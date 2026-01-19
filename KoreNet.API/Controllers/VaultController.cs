@@ -176,6 +176,35 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpGet("list")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ListVaults()
+        {
+            try
+            {
+                var vaults = await _vaultHandler.GetAllVaultsAsync();
+                return Ok(new { 
+                    success = true, 
+                    vaults = vaults.Select(v => new {
+                        vaultId = v.VaultId,
+                        vaultName = v.VaultName,
+                        balance = v.Balance,
+                        currency = v.Currency,
+                        owner = v.Owner,
+                        issuedCards = v.IssuedCards,
+                        pairedWallets = v.PairedWallets,
+                        createdAt = v.CreatedAt.ToString("O")
+                    }),
+                    totalCount = vaults.Count,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
         [HttpGet("all")]
         [AllowAnonymous]
         public async Task<IActionResult> GetAllVaults()

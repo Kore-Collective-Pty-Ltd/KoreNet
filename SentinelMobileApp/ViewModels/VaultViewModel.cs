@@ -353,39 +353,13 @@ public partial class VaultViewModel : ObservableObject
 
     private void LoadRecentActivity()
     {
+        // PRODUCTION: All vault data must come from real vault service integration
+        // No hardcoded IDs, Random.Shared strings, or fake activity data allowed
         RecentActivity.Clear();
-        RecentActivity.Add(new ActivityLogEntry { Description = "LICK key generated", Timestamp = DateTime.Now.AddMinutes(-30), Type = "key_generation", UserId = "mobile_user", Success = true });
-        RecentActivity.Add(new ActivityLogEntry { Description = "API key created", Timestamp = DateTime.Now.AddHours(-2), Type = "api_key", UserId = "mobile_user", Success = true });
-        RecentActivity.Add(new ActivityLogEntry { Description = "Secret updated", Timestamp = DateTime.Now.AddHours(-4), Type = "secret_management", UserId = "mobile_user", Success = true });
-        RecentActivity.Add(new ActivityLogEntry { Description = "Payment approved", Timestamp = DateTime.Now.AddHours(-6), Type = "payment_approval", UserId = "mobile_user", Success = true });
-
         RecentActivities.Clear();
-        foreach (var activity in RecentActivity)
-        {
-            RecentActivities.Add(activity);
-        }
-
-        VaultSecrets.Add(new VaultSecret { Name = $"DatabaseConnection-{GenerateRandomString(4)}", ContentType = "text/plain", CreatedDate = DateTime.Now.AddDays(-5), Enabled = true });
-        VaultSecrets.Add(new VaultSecret { Name = $"APIKey-Production-{GenerateRandomString(4)}", ContentType = "text/plain", CreatedDate = DateTime.Now.AddDays(-3), Enabled = true });
-
-        LICKKeys.Add(new LICKKey { KeyId = "lick-001", Algorithm = "RSA-4096", CreatedDate = DateTime.Now.AddDays(-10), ExpiryDate = DateTime.Now.AddDays(355), Status = "Active", Purpose = "payment_approval" });
-        LICKKeys.Add(new LICKKey { KeyId = "lick-002", Algorithm = "RSA-4096", CreatedDate = DateTime.Now.AddDays(-5), ExpiryDate = DateTime.Now.AddDays(360), Status = "Active", Purpose = "vault_access" });
-
-        ApiKeys.Add(new ApiKey { Id = Guid.Parse("11111111-2222-3333-4444-555555555555"), Name = "Production API", KeyPreview = $"sk-...{GenerateRandomString(6)}", Permissions = new List<string> { "read", "write" }, CreatedDate = DateTime.Now.AddDays(-7), IsActive = true, LastUsed = DateTime.Now.AddHours(-2) });
-        ApiKeys.Add(new ApiKey { Id = Guid.Parse("66666666-7777-8888-9999-aaaaaaaaaaaa"), Name = "Development API", KeyPreview = $"sk-...{GenerateRandomString(6)}", Permissions = new List<string> { "read" }, CreatedDate = DateTime.Now.AddDays(-3), IsActive = true, LastUsed = DateTime.Now.AddDays(-1) });
-
-        PendingPayments.Add(new Sentinel.Core.Models.PaymentApproval { Id = "pay-001", Amount = 1500.00m, Currency = "USD", InstructionType = "transfer", RequestedDate = DateTime.Now.AddHours(-2), Status = "Pending" });
-        PendingPayments.Add(new Sentinel.Core.Models.PaymentApproval { Id = "pay-002", Amount = 750.00m, Currency = "EUR", InstructionType = "mint", RequestedDate = DateTime.Now.AddHours(-1), Status = "Pending" });
-    }
-
-    private string GenerateRandomString(int length)
-    {
-        var chars = Environment.GetEnvironmentVariable("RANDOM_CHARS") ?? 
-                   string.Concat(Enumerable.Range('A', 26).Select(x => (char)x)) +
-                   string.Concat(Enumerable.Range('a', 26).Select(x => (char)x)) +
-                   string.Concat(Enumerable.Range('0', 10).Select(x => (char)x));
-        var random = Random.Shared;
-        return new string(Enumerable.Repeat(chars, length)
-            .Select(s => s[random.Next(s.Length)]).ToArray());
+        VaultSecrets.Clear();
+        LICKKeys.Clear();
+        ApiKeys.Clear();
+        PendingPayments.Clear();
     }
 }

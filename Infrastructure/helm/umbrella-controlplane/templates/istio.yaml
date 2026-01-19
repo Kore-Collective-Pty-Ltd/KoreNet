@@ -1,0 +1,106 @@
+{{- if .Values.istio.enabled }}
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: umbrella-strict-mtls
+  namespace: {{ include "umbrella-controlplane.namespace" . }}
+  labels:
+    {{- include "umbrella-controlplane.labels" . | nindent 4 }}
+spec:
+  mtls:
+    mode: STRICT
+---
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: umbrella-api-authz
+  namespace: {{ include "umbrella-controlplane.namespace" . }}
+  labels:
+    {{- include "umbrella-controlplane.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: api
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            namespaces:
+              - {{ include "umbrella-controlplane.namespace" . }}
+              - istio-system
+              - ingress-nginx
+---
+{{- if .Values.istio.gateway.enabled }}
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: umbrella-gateway
+  namespace: {{ include "umbrella-controlplane.namespace" . }}
+  labels:
+    {{- include "umbrella-controlplane.labels" . | nindent 4 }}
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port:
+        number: 443
+        name: https
+        protocol: HTTPS
+      tls:
+        mode: SIMPLE
+        credentialName: {{ .Values.host.tls.secretName }}
+      hosts:
+        - {{ .Values.istio.gateway.host }}
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: umbrella-vs
+  namespace: {{ include "umbrella-controlplane.namespace" . }}
+  labels:
+    {{- include "umbrella-controlplane.labels" . | nindent 4 }}
+spec:
+  hosts:
+    - {{ .Values.istio.gateway.host }}
+  gateways:
+    - umbrella-gateway
+  http:
+    - match:
+        - uri:
+            prefix: /api
+      route:
+        - destination:
+            host: umbrella-api
+            port:
+              number: 80
+    - match:
+        - uri:
+            prefix: /dashboard
+      route:
+        - destination:
+            host: umbrella-dashboard
+            port:
+              number: 80
+    - match:
+        - uri:
+            prefix: /evidence
+      route:
+        - destination:
+            host: umbrella-evidence-worker
+            port:
+              number: 80
+    - match:
+        - uri:
+            prefix: /pdf
+      route:
+        - destination:
+            host: umbrella-pdf-renderer
+            port:
+              number: 80
+    - route:
+        - destination:
+            host: umbrella-dashboard
+            port:
+              number: 80
+{{- end }}
+{{- end }}

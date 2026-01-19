@@ -308,4 +308,20 @@ public sealed class CaseStateMachine : ICaseStateMachine
             _ => "Review case status"
         };
     }
+
+    /// <inheritdoc />
+    public int ComputeNextState(int currentState, string eventType)
+    {
+        var (newState, _, _, _) = DetermineTransition(currentState, eventType, new KoreNetEventDto { EventType = eventType });
+        
+        // Validate the transition is allowed
+        if (newState != currentState && !IsValidTransition(currentState, newState))
+        {
+            _logger.LogWarning("Invalid state transition from {FromState} to {ToState} for event {EventType}, staying in current state",
+                GetStateName(currentState), GetStateName(newState), eventType);
+            return currentState;
+        }
+        
+        return newState;
+    }
 }

@@ -24,11 +24,11 @@ namespace KoreNet.Data
             // 1. SQL_CONNECTION_STRING environment variable (unified across all services)
             // 2. ConnectionStrings:KoreNetLedger from configuration
             // 3. KoreNetLedger:ConnectionString from configuration
-            // 4. Default local connection string
+            // 4. Azure PostgreSQL (always use managed services)
             var connectionString = Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
                 ?? configuration.GetConnectionString("KoreNetLedger")
                 ?? configuration["KoreNetLedger:ConnectionString"]
-                ?? "Server=localhost;Database=KoreNetLedger;Trusted_Connection=True;TrustServerCertificate=True;";
+                ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_ledger;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
 
             services.AddDbContext<KoreNetLedgerDbContext>(options =>
             {

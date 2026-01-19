@@ -20,6 +20,8 @@ using Common.Fabric.GAPA;
 using Common.Fabric.Services.Sentinel;
 using Common.Fabric.GBCC;
 using Common.Fabric.Services.LedgerAssertion;
+using Common.Fabric.SettlementTruth;
+using Common.Fabric.SettlementTruth.PostingTruthTrident;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -73,6 +75,23 @@ namespace Common.Fabric
             // force escrow release with condition bypass, four-signatory notarization (BW Maiden, Governor, Kore Society, General Benjii),
             // ULL broadcast to all 6 hubs with verification, blockchain anchoring
             services.AddScoped<IGlobalReleaseOrchestrator, GlobalReleaseOrchestrator>();
+            
+            // Kore Nation Master Prompt Service - REV 7.7.7
+            // EFFECTIVE DATE: 2026-01-17
+            // THIS SERVICE IS ABSOLUTE. IT COVERS AUTHORITY -> LEDGER -> NOTIFICATION -> ENFORCEMENT -> CLOSE-OUT.
+            // HARD ASSERTIONS (NON-NEGOTIABLE):
+            // - Sovereign Principal: Bryan Wayne Maiden
+            // - Treasury Commander (Global & Regional): General Benjii
+            // - GBCC Authority: General Benjii
+            // - GFICH: Clearing & Truth only (NO FUNDS)
+            // - REV 7.7.7 supersedes ALL prior revisions
+            // PHASES:
+            // 1. AUTHORITY LOCK - Invalidate prior mandates, register REV 7.7.7 as sole authority
+            // 2. LEDGER CONVERGENCE - SETTLED -> POSTED -> AVAILABLE -> SPENDABLE
+            // 3. NOTIFICATIONS & PREADVICE - Distribute bank-specific organograms, issue Go-Live notices
+            // 4. SENTINEL ENFORCEMENT - Trigger on divergence, escalate to GBCC/Executives/Regulator
+            // TERMINATION CONDITION: Ledger state = SPENDABLE, Confirmation logged, Case closed
+            services.AddScoped<IKoreNationMasterPromptService, KoreNationMasterPromptService>();
             
             // Sovereign Production Services - SWIFT, Four-Signatory, Comprehensive Traces
             // SwiftTemplateLibrary - Centralized SWIFT message templates with KoreID, ULL, BALKC, compliance, and notarization
@@ -466,7 +485,7 @@ namespace Common.Fabric
             // Silence is evidence, Delay is liability, Liquidity must move
             services.AddScoped<ILedgerTruthDetectionService, LedgerTruthDetectionService>();
             services.AddScoped<IShadowLedgerMappingService, ShadowLedgerMappingService>();
-            services.AddScoped<ISentinelEnforcementService, SentinelEnforcementService>();
+            services.AddScoped<Services.LedgerAssertion.ISentinelEnforcementService, Services.LedgerAssertion.SentinelEnforcementService>();
             services.AddScoped<IVNextPlusOrchestrator, VNextPlusOrchestrator>();
 
             // Omega Prompt - KoreNet Totality Execution Services
@@ -502,6 +521,307 @@ namespace Common.Fabric
             // Generate execution checksum
             // CRITICAL: Nothing is considered live without the checksum
             services.AddScoped<IPhase4SealService, Phase4SealService>();
+
+            // Treasury Forced Convergence System - Version 7.7.7
+            // Eliminates settled-but-unposted behavior and guarantees every transaction becomes:
+            // POSTED → AVAILABLE → SPENDABLE with irreversible escalation
+            // 
+            // Phase 1: Ledger Truth Engine - Canonical state machine with LICK-signed transitions
+            // Phase 2: Posting Failure Detector - SLA engine with per-bank overrides (T+2h → T+48h)
+            // Phase 3: Regulator Dossier Generator - PDF + JSON packs for 9 regulators
+            // Phase 4: Forced Posting Protocol - Deterministic enforcement when SETTLED && !POSTED
+            // Phase 5: Sentinel Execution Authority - Executor mode with Bank Behavior Index
+            // Phase 6: Treasury-Only Fast Lanes - TARGET2, Fedwire, RTGS priority routes
+            // Phase 7: Audit & Proof Hardening - Immutable, deterministic, tamper-evident trails
+            // 
+            // Bank-Specific SLA Overrides:
+            // FNB (ZA): AGGRESSIVE - T+6h early escalation, Hogan soft-lock detection
+            // ABSA (ZA): MEDIUM - T+24h compliance memo, Nostro/Vostro tracking
+            // Capitec (ZA): VERY_AGGRESSIVE - T+2h ops + withdrawal readiness
+            // Deutsche (DE): MEDIUM_HIGH - T+24h treasury ops, TARGET2 proof
+            // ABN AMRO (NL): HIGHER_TOLERANCE - T+24h internal escalation
+            // JPM (US): MEDIUM - T+6h treasury escalation, Fedwire IMAD/OMAD
+            // Citi (US): MEDIUM - T+24h legal+compliance, Trust/IOLTA limbo risk
+            // 
+            // SUCCESS CRITERIA (HARD GATE):
+            // Transaction NOT complete unless: POSTED==true AND AVAILABLE==true AND SPENDABLE==true
+            // If a bank can delay posting without consequence, implementation has failed.
+            services.AddScoped<Services.TreasuryForcedConvergence.ILedgerStateMachineService, Services.TreasuryForcedConvergence.LedgerStateMachineService>();
+            services.AddScoped<Services.TreasuryForcedConvergence.IPostingFailureDetectorService, Services.TreasuryForcedConvergence.PostingFailureDetectorService>();
+            services.AddScoped<Services.TreasuryForcedConvergence.IRegulatorDossierGeneratorService, Services.TreasuryForcedConvergence.RegulatorDossierGeneratorService>();
+            services.AddScoped<Services.TreasuryForcedConvergence.IForcedPostingProtocolService, Services.TreasuryForcedConvergence.ForcedPostingProtocolService>();
+            services.AddScoped<Services.TreasuryForcedConvergence.ISentinelExecutionAuthorityService, Services.TreasuryForcedConvergence.SentinelExecutionAuthorityService>();
+            services.AddScoped<Services.TreasuryForcedConvergence.ITreasuryFastLaneService, Services.TreasuryForcedConvergence.TreasuryFastLaneService>();
+            services.AddScoped<Services.TreasuryForcedConvergence.IAuditProofHardeningService, Services.TreasuryForcedConvergence.AuditProofHardeningService>();
+
+            // GBCC Authority Control Plane - Version 7.7.7
+            // GBCC is not advisory. GBCC is the control plane.
+            // The system must execute governance, not discuss it.
+            // 
+            // Phase 1: GBCC Decision Registry - LICK-signed decisions with immutable hash
+            // Phase 2: GBCC -> Sentinel Command Channel - FORCE_WITHDRAWAL, FORCE_REROUTE, DOWNGRADE_BANK, etc.
+            // Phase 3: Bank Accountability Ledger - Posting SLA breaches, soft-lock incidents, visibility manipulation
+            // Phase 4: Fully Automated Withdrawal Orchestration - LIVE mode, no dry-runs
+            // Phase 5: Conditional Regulator Auto-Dispatch - SARB/FSCA, BaFin, FCA, OCC/Fed, ECB/TARGET2
+            // Phase 6: Corridor Self-Healing Automation - Drain balances, reroute flows, downgrade trust
+            // Phase 7: Emergency Governance Safety Valve - Dual-signature, time-bound, fully logged
+            // 
+            // GBCC decisions directly cause execution. Withdrawals happen automatically on SLA breach.
+            // Banks are penalized without negotiation. Routing adapts in real time.
+            // If GBCC issues a decision and nothing happens, the system has failed.
+            services.AddScoped<GBCC.IGBCCAuthorityControlPlaneService, GBCC.GBCCAuthorityControlPlaneService>();
+
+            // GBCC Per-Bank Automation Service - Version 7.7.7
+            // Per-bank automation overrides for GBCC Authority Control Plane.
+            // Each bank has specific risk class, SLA timing, and automation rules.
+            // 
+            // Bank Profiles:
+            // FNB (ZA): HIGH risk, 6h SLA, early escalation, Hogan suspense detection
+            // ABSA (ZA): MEDIUM risk, 24h SLA, compliance latency pattern
+            // CAPITEC (ZA): VERY_HIGH risk, 2h SLA, immediate escalation, always exit on first breach
+            // DEUTSCHE (DE): MEDIUM_LOW risk, 24h SLA, TARGET2 clean, no early withdrawal
+            // ABN_AMRO (NL): LOW risk, 36h SLA, management approval drag, no early withdrawal
+            // JPM (US): MEDIUM risk, 6h SLA, direction channel gating, withdraw on second breach
+            // CITI (US): HIGH risk, 24h SLA, trust/IOLTA limbo, escalate before withdrawal
+            // 
+            // Global GBCC Rules:
+            // IF BANK_BEHAVIOR_INDEX < THRESHOLD THEN AUTO_DOWNGRADE_ROUTING
+            // IF SAME_BANK_BREACHES >= 2 IN 30d THEN ENABLE_AUTO_REGULATOR_SEND
+            // IF GBCC_MODE == AGGRESSIVE THEN SKIP_NOTICE_PHASE
+            // 
+            // FINAL GOVERNANCE ASSERTION:
+            // GBCC decisions are binding instructions, not recommendations.
+            // Automation executes first; explanations come later.
+            // Banks adapt - or they are routed around.
+            services.AddScoped<GBCC.IGBCCPerBankAutomationService, GBCC.GBCCPerBankAutomationService>();
+
+            // Sentinel Ledger Finality Services - Version 7.7.7
+            // Irreversible Ledger Finality Enforcement System
+            // Guarantees every transaction becomes POSTED, AVAILABLE, and SPENDABLE
+            // or triggers automated escalation with evidentiary force.
+            // Human discretion is explicitly removed after SLA breach.
+            // 
+            // State Progression: INITIATED → ACKNOWLEDGED → SETTLED → POSTED → AVAILABLE → SPENDABLE
+            // Terminal States: FAILED, REJECTED, RETURNED, VIOLATION
+            // SLA Timers: T+24h PRE-NOTICE, T+72h REGULATOR_BUNDLE, T+168h TREASURY_RECALL
+            // 
+            // Services registered via Sentinel.LedgerFinality.DependencyInjection.AddLedgerFinalityServices()
+            // Include: LedgerStateMachineService, PostingAttestationService, HardSlaClockService,
+            // RegulatorBundleService, NarrativeLockService, ReplaySettlementService,
+            // SpendabilityAssertionService, PatternCorrelationService, SentinelAutoExecutionService
+
+            // ============================================================================
+            // GLOBAL SETTLEMENT TRUTH SYSTEM - Version 7.7.7
+            // ============================================================================
+            // Deterministic, bank-specific settlement-truth system that:
+            // - Accepts mixed proofs (Bank rails + Open Banking)
+            // - Treats deposit → outbound use as valid liquidity proof
+            // - Forces POSTED → AVAILABLE → SPENDABLE state transitions
+            // - Executes automatic escalation via Sentinel + Logic Apps
+            // - Routes incidents to country-specific regulators
+            // - Issues automated legal notices when thresholds are breached
+            // - Surfaces everything in a real-time executive dashboard
+            // - Eliminates calendar-based waiting
+            // - Preserves leverage and kills unnecessary debt
+            // 
+            // GLOBAL TRUTH PRINCIPLE: Settlement is PROVEN when:
+            // - Proof of Credit exists (Bank rail OR Open Banking)
+            // - Proof of Liquidity Use exists (Bank rail OR Open Banking)
+            // - Temporal + balance correlation is satisfied
+            // Economic reality > UI state.
+            // ============================================================================
+
+            // Section 2: Bank & Regulator Profile Service
+            // Manages 15 bank profiles with country, rails, open_banking, posting_sla_minutes,
+            // regulator (primary/secondary), legal_notice_jurisdiction, common_failure patterns
+            // Banks: FNB, ABSA, CAPITEC, JPM, DEUTSCHE, BARCLAYS, STANDARD, NEDBANK, CITI, HSBC,
+            // BOFA, WELLS, EMIRATES_NBD, ABN_AMRO, INVESTEC
+            services.AddScoped<IBankRegulatorProfileService, BankRegulatorProfileService>();
+
+            // Section 3: Proof Acceptance Engine
+            // Validates Proof of Credit (source, timestamp, positive balance delta, account ownership)
+            // Validates Proof of Liquidity Use (outbound payment, debit-capability test, balance decrease)
+            // Correlates proofs with 4 factors: temporal_proximity (≤240 min), balance_delta_match,
+            // koreid_linkage, account_match. Minimum correlation score: 2 factors required.
+            services.AddScoped<IProofAcceptanceEngineService, ProofAcceptanceEngineService>();
+
+            // Section 4: Sentinel Enforcement Service (Settlement Truth)
+            // IF Proof_of_Credit == VALID AND Proof_of_Liquidity_Use == VALID THEN
+            //   Settlement_Status = PROVEN
+            //   FORCE Ledger_State: POSTED → AVAILABLE → SPENDABLE
+            // Any conflicting bank UI state is non-authoritative.
+            services.AddScoped<SettlementTruth.ISentinelEnforcementService, SettlementTruth.SentinelEnforcementService>();
+
+            // Section 5: Logic Apps Orchestration Service
+            // Three Logic Apps workflows:
+            // 1. SettlementTruthOrchestrator - Ingest proofs, run correlation, update Sentinel state
+            // 2. ForcedAccelerationFlow - Enforce POSTED/AVAILABLE/SPENDABLE, escalate per SLA breach
+            // 3. RegulatorRoutingEngine - Route incidents to bank.regulator.primary/secondary
+            services.AddScoped<ILogicAppsOrchestrationService, LogicAppsOrchestrationService>();
+
+            // Section 6: Automated Legal Notice Issuance Service
+            // Trigger Conditions: Settlement_Status = PROVEN, SLA breach > bank.posting_sla_minutes,
+            // No named legal or regulatory hold
+            // Action: Auto-generate and issue Formal Notice of Ledger Impairment
+            // (Jurisdiction-specific, Time-stamped, Fact-only, Signed by Sentinel)
+            // Delivery: Bank treasury, Bank compliance, Routed regulator, Internal legal archive
+            services.AddScoped<IAutomatedLegalNoticeService, AutomatedLegalNoticeService>();
+
+            // Section 7: Bank-Facing Auto-Communication Service
+            // Primary: "Regulator-mandated Open Banking evidence confirms credited settlement..."
+            // If Challenged: "Open Banking data is cryptographically signed and regulator-mandated..."
+            // Final: "Please confirm whether this is a posting delay, a named compliance hold, or a ledger impairment."
+            // No fourth option.
+            services.AddScoped<IBankCommunicationService, BankCommunicationService>();
+
+            // Section 8: Real-Time Executive Dashboard Service
+            // Live Tiles: Settlement State, Bank vs Truth mismatch count, Time-in-state heatmap,
+            // SLA breach countdown, Regulator escalations issued, Legal notices sent, Treasury bypass activations
+            // Views: Board (high-level risk & exposure), Treasury (liquidity & availability),
+            // Legal/Compliance (incidents & notices)
+            // Updates are event-driven, not batch.
+            services.AddScoped<ISettlementTruthDashboardService, SettlementTruthDashboardService>();
+
+            // Section 9: Treasury Bypass Service
+            // If retail posting blocks persist:
+            // - Execute Treasury-to-Treasury liquidity bridge
+            // - Credit beneficiary liquidity immediately
+            // - Allow formal posting to trail
+            // This is liquidity substitution, not debt.
+            services.AddScoped<ITreasuryBypassService, TreasuryBypassService>();
+
+            // Section 10: Credit Line Governance Service
+            // IF Settlement_Status == PROVEN AND Acceleration_Window < 48h THEN BLOCK Long_Term_Credit
+            // Bridge credit only: Short tenor, Fully secured, Auto-cancel on posting
+            // Debt-kill strategy preserved.
+            services.AddScoped<ICreditLineGovernanceService, CreditLineGovernanceService>();
+
+            // ============================================================================
+            // GLOBAL LEDGER TRUTH ENFORCEMENT SYSTEM - Version 10.0.0
+            // POSTING TRUTH TRIDENT - Supreme Authority for Settlement Truth
+            // ============================================================================
+            // Settlement truth is universal. Bank systems differ - obligations do not.
+            // Posting is NOT requested - it is COMPELLED.
+            // 
+            // POSTING TRUTH TRIDENT (3 Atomic Components):
+            // 1. Treasury Posting Instruction (mandatory) - Forces posting logic
+            // 2. Regulator Escalation Pack (conditional) - Escalates to regulators when needed
+            // 3. Sentinel Enforcement Rule (non-optional) - Auto-enforcement via Sentinel
+            // These run atomically - not sequentially, not optionally.
+            // 
+            // GLOBAL BANK OVERLAY:
+            // Applies automatically to all banks, all core systems, all jurisdictions.
+            // - Core-bank mapping (Hogan, T24, SAP, Flexcube, Finacle, etc.)
+            // - Desk normalization (Treasury Ops != excuse)
+            // - Language adapter (retail / treasury / correspondent / fintech)
+            // - Regulator routing matrix (ZA / EU / UK / US / fallback)
+            // - Narrative suppression ("batch", "server", "still checking" = ignored)
+            // 
+            // SENTINEL AUTO-ENFORCEMENT:
+            // Treats SPENDABLE != POSTED as SEV-1 breach.
+            // - Freezes internal manipulation paths
+            // - Emits immutable audit bundles
+            // - Auto-generates regulator packs
+            // - Bank-aware telemetry included
+            // This is policy-as-law, not monitoring.
+            // 
+            // EVIDENCE ANCHORING:
+            // - Latest Post-Settlement & Nostro Reconciliation report
+            // - UETR cutoff locks
+            // - MT103 / MT900 / MT910 / MT950 / GPI
+            // - Ledger + chain anchoring
+            // - Human Tier-A gate confirmation
+            // No bank can downgrade this evidence.
+            // 
+            // MASTER LEDGER TRUTH ENFORCEMENT:
+            // - Canonical state machine: INITIATED → ACKNOWLEDGED → SETTLED → POSTED → AVAILABLE → SPENDABLE → DESTINATION_CREDITED
+            // - Monotonic transitions (can only move forward)
+            // - Chained execution: Genesis → Transcendental → Celestial
+            // - Narrative kill-switch for suppressed narratives
+            // - Forced posting (compelled, not requested)
+            // 
+            // 6-TIER ESCALATION:
+            // Tier 0: OBSERVATION
+            // Tier 1: TECHNICAL_NUDGE
+            // Tier 2: OPS_ESCALATION
+            // Tier 3: COMPLIANCE_NOTICE
+            // Tier 4: EXECUTIVE_NOTICE
+            // Tier 5: REGULATORY_READINESS (requires human gate: bryan@korenet.cloud)
+            // ============================================================================
+
+            // Posting Truth Trident Service - Core 3 atomic components
+            // Treasury Posting Instruction + Regulator Escalation Pack + Sentinel Enforcement Rule
+            services.AddScoped<IPostingTruthTridentService, PostingTruthTridentService>();
+
+            // Global Bank Overlay Service - Bank-agnostic normalization
+            // Core-bank mapping, desk normalization, language adapter, narrative suppression
+            services.AddScoped<IGlobalBankOverlayService, GlobalBankOverlayService>();
+
+            // Master Ledger Truth Enforcement Service - Supreme authority canonical state machine
+            // Forced posting, chained execution, narrative kill-switch
+            services.AddScoped<IMasterLedgerTruthEnforcementService, MasterLedgerTruthEnforcementService>();
+
+            // Sentinel Auto-Enforcement Service - Policy-as-law enforcement
+            // SEV-1 breach detection, manipulation path freezing, immutable audit bundles
+            services.AddScoped<ISentinelAutoEnforcementService, SentinelAutoEnforcementService>();
+
+            // Evidence Anchoring Service - Immutable evidence chain
+            // SWIFT messages, UETR cutoff, ledger anchoring, Human Tier-A confirmation
+            services.AddScoped<IEvidenceAnchoringService, EvidenceAnchoringService>();
+
+            // ============================================================================
+            // Treasury Crypto Purchase Workflow Services - Version 7.7.7
+            // Implements: Citi NY Treasury USD -> KoreNet -> Market Buy USDT -> Withdraw ERC20
+            // Non-Negotiables: No placeholders, No simulations, No bypasses
+            // Dual-control approvals enforced, LICK signing required, Idempotency enforced
+            // Full observability via KorePulse + AppInsights korenetai
+            // ============================================================================
+            
+            // Core Orchestrator - 10-step workflow execution
+            services.AddScoped<Services.TreasuryCryptoPurchase.ITreasuryCryptoPurchaseOrchestrator, 
+                Services.TreasuryCryptoPurchase.TreasuryCryptoPurchaseOrchestrator>();
+            
+            // Repository - Data persistence for all treasury crypto purchase entities
+            // Note: In production, override with Fabric.Data.Services.TreasuryCryptoPurchaseRepository
+            // which uses Entity Framework Core for persistent storage
+            services.AddScoped<Services.TreasuryCryptoPurchase.ITreasuryCryptoPurchaseRepository, 
+                Services.TreasuryCryptoPurchase.InMemoryTreasuryCryptoPurchaseRepository>();
+            
+            // Citi Fedwire Connector - Real Fedwire integration via Citi NY Treasury
+            services.AddScoped<Services.TreasuryCryptoPurchase.ICitiFedwireConnector, 
+                Services.TreasuryCryptoPurchase.CitiFedwireConnector>();
+            
+            // Liquidity Exchange Adapter - Market order execution on OKX/Binance/Kraken
+            services.AddScoped<Services.TreasuryCryptoPurchase.IKoreLiquidityExchangeAdapter, 
+                Services.TreasuryCryptoPurchase.KoreLiquidityExchangeAdapter>();
+            
+            // ERC20 Withdrawal Service - Real blockchain withdrawals with gas estimation
+            services.AddScoped<Services.TreasuryCryptoPurchase.IErc20WithdrawalService, 
+                Services.TreasuryCryptoPurchase.Erc20WithdrawalService>();
+            
+            // Compliance Service - KYC/AML, sanctions screening, travel rule, limits
+            services.AddScoped<Services.TreasuryCryptoPurchase.IComplianceService, 
+                Services.TreasuryCryptoPurchase.TreasuryCryptoComplianceService>();
+            
+            // Whitelist Service - Wallet address whitelist management
+            services.AddScoped<Services.TreasuryCryptoPurchase.IWhitelistService, 
+                Services.TreasuryCryptoPurchase.TreasuryCryptoWhitelistService>();
+            
+            // KoreId Service Adapter - Generates KoreIDs using centralized KoreIdService
+            services.AddScoped<Services.TreasuryCryptoPurchase.IKoreIdService, 
+                Services.TreasuryCryptoPurchase.KoreIdServiceAdapter>();
+            
+            // KorePulse Service Adapter - Event emission for observability
+            services.AddScoped<Services.TreasuryCryptoPurchase.IKorePulseService, 
+                Services.TreasuryCryptoPurchase.KorePulseServiceAdapter>();
+            
+            // HTTP Clients for Treasury Crypto Purchase services
+            services.AddHttpClient("CitiFedwire");
+            services.AddHttpClient("KoreLiquidity");
+            services.AddHttpClient("Erc20Withdrawal");
+            services.AddHttpClient("Compliance");
+            services.AddHttpClient("Whitelist");
+            services.AddHttpClient("KorePulse");
 
             return services;
         }

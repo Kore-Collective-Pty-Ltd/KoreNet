@@ -20,6 +20,7 @@ builder.Services.AddSwaggerGen();
 
 // Add module services
 builder.Services.AddScoped<ITreasuryService, TreasuryService>();
+builder.Services.AddScoped<ITreasuryCryptoService, TreasuryCryptoService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()

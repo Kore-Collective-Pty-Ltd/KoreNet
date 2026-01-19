@@ -1,0 +1,60 @@
+{
+  "document_id": "ESC-BARCLAYS-20260118_154324-6A4A96CF",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "10.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_154324-4E5AE347",
+  "timestamp": "2026-01-18T15:43:24.027059+00:00",
+  "bank": {
+    "code": "BARCLAYS",
+    "name": "Barclays",
+    "swift": "BARCGB2L"
+  },
+  "internal_responsibility_domain": "Barclays Corporate Banking / Treasury",
+  "desk_responsibilities": {
+    "treasury": "Barclays Treasury",
+    "compliance": "Barclays Compliance",
+    "operations": "Barclays Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 24,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 24,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 48,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 72,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 96,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 120,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 144,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "FCA",
+    "PRA"
+  ],
+  "lick_signature": "LICK-F676366613FC0FB45E89D3C9998D6FA0",
+  "confirmation_hash": "0ee7bbf9c1e1359f775ce8664bfd6bb30b56feacfa47d4b3914515490cea53fc"
+}
