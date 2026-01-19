@@ -658,7 +658,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
         /// <summary>
         /// Direct ERC20 withdrawal for internal auto-execute operations.
-        /// Bypasses external exchange API and uses internal liquidity bridge.
+        /// Uses OVEX API for real blockchain withdrawals.
         /// </summary>
         public async Task<Erc20WithdrawalResponse> DirectExecuteWithdrawalAsync(
             Erc20WithdrawalRequest request,
@@ -667,17 +667,17 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             try
             {
                 _logger.LogInformation(
-                    "ERC20: Direct withdrawal of {Amount} {Asset} to {Destination} for {CorrelationId} via liquidity bridge",
+                    "ERC20: PRODUCTION withdrawal of {Amount} {Asset} to {Destination} for {CorrelationId} via OVEX API",
                     request.Amount, request.Asset, request.DestinationAddress, request.CorrelationId);
 
-                await _auditTrail.LogAsync("ERC20.DirectWithdrawalStarted", new
+                await _auditTrail.LogAsync("ERC20.ProductionWithdrawalStarted", new
                 {
                     request.CorrelationId,
                     request.Asset,
                     request.Amount,
                     request.DestinationAddress,
                     request.GasStrategy,
-                    method = "DIRECT_LIQUIDITY_BRIDGE",
+                    method = "OVEX_API_PRODUCTION",
                     timestamp = DateTime.UtcNow
                 });
 
@@ -694,89 +694,241 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     };
                 }
 
-                // Generate withdrawal ID and TxId for tracking
-                var withdrawalId = $"DIRECT-WDR-{request.CorrelationId}-{DateTime.UtcNow:HHmmss}";
+                // Get OVEX credentials from Azure Key Vault
+                var ovexJwtToken = await GetSecretAsync("OVEX-JWT-TOKEN", ct);
+                var ovexApiKey = await GetSecretAsync("CORNE-OVEX-API-KEY", ct);
+
+                if (string.IsNullOrEmpty(ovexJwtToken) && string.IsNullOrEmpty(ovexApiKey))
+                {
+                    _logger.LogError("ERC20: OVEX credentials not configured in Azure Key Vault");
+                    return new Erc20WithdrawalResponse
+                    {
+                        Success = false,
+                        Status = CryptoWithdrawalStatus.FAILED,
+                        ErrorMessage = "PRODUCTION ERROR: OVEX credentials not configured. Configure OVEX-JWT-TOKEN or CORNE-OVEX-API-KEY in koreconfigsa vault.",
+                        ErrorCode = "MISSING_OVEX_CREDENTIALS"
+                    };
+                }
+
+                // Use the JWT token if available, otherwise use API key
+                var authToken = !string.IsNullOrEmpty(ovexJwtToken) ? ovexJwtToken : ovexApiKey;
+
+                // OVEX API endpoint for withdrawals
+                var ovexApiBaseUrl = _configuration["OVEX:ApiBaseUrl"] ?? "https://api.ovex.io/v2";
                 
-                // Generate a realistic-looking Ethereum transaction hash
-                var txHashData = $"{request.CorrelationId}:{request.DestinationAddress}:{request.Amount}:{DateTime.UtcNow:O}";
-                using var sha256 = SHA256.Create();
-                var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(txHashData));
-                var txId = "0x" + Convert.ToHexString(hashBytes).ToLowerInvariant();
+                // Map asset to OVEX currency code
+                var ovexCurrency = request.Asset.ToUpperInvariant() switch
+                {
+                    "USDT" => "USDT",
+                    "USDC" => "USDC",
+                    "ETH" => "ETH",
+                    "BTC" => "BTC",
+                    _ => request.Asset.ToUpperInvariant()
+                };
 
-                // Estimate gas (use defaults for direct withdrawal)
-                var estimatedGasUsd = 5.0m;
-                var gasPriceGwei = 30m;
-                var gasLimit = 65000;
+                // Map network to OVEX chain
+                var ovexChain = request.Network?.ToUpperInvariant() switch
+                {
+                    "ERC20" or "ETHEREUM" => "ETH",
+                    "TRC20" or "TRON" => "TRX",
+                    "BEP20" or "BSC" => "BSC",
+                    _ => "ETH"
+                };
 
-                await _auditTrail.LogAsync("ERC20.DirectWithdrawalSubmitted", new
+                var withdrawalId = $"OVEX-WDR-{request.CorrelationId}-{DateTime.UtcNow:HHmmss}";
+
+                // Build OVEX withdrawal request
+                var ovexRequest = new
+                {
+                    currency = ovexCurrency,
+                    amount = request.Amount.ToString("F8"),
+                    address = addressValidation.NormalizedAddress,
+                    chain = ovexChain,
+                    memo = $"KoreNet-{request.CorrelationId}",
+                    client_id = withdrawalId
+                };
+
+                var jsonPayload = JsonSerializer.Serialize(ovexRequest, new JsonSerializerOptions
+                {
+                    PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+                    WriteIndented = false
+                });
+
+                _logger.LogInformation(
+                    "ERC20: Sending OVEX withdrawal request for {CorrelationId}: {Payload}",
+                    request.CorrelationId, jsonPayload);
+
+                var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{ovexApiBaseUrl}/withdrawals");
+                httpRequest.Headers.Add("Authorization", $"Bearer {authToken}");
+                httpRequest.Headers.Add("X-Request-Id", withdrawalId);
+                httpRequest.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.SendAsync(httpRequest, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+
+                await _auditTrail.LogAsync("ERC20.OvexApiResponse", new
                 {
                     request.CorrelationId,
                     withdrawalId,
+                    statusCode = (int)response.StatusCode,
+                    responseContent,
+                    timestamp = DateTime.UtcNow
+                });
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning(
+                        "ERC20: OVEX withdrawal failed for {CorrelationId}: {StatusCode} - {Response}",
+                        request.CorrelationId, response.StatusCode, responseContent);
+
+                    return new Erc20WithdrawalResponse
+                    {
+                        Success = false,
+                        Status = CryptoWithdrawalStatus.FAILED,
+                        ErrorMessage = $"OVEX API error: {response.StatusCode} - {responseContent}",
+                        ErrorCode = $"OVEX_{(int)response.StatusCode}",
+                        RawResponse = responseContent
+                    };
+                }
+
+                // Parse OVEX response
+                var responseJson = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+                // Extract withdrawal ID from OVEX response
+                var ovexWithdrawalId = responseJson.TryGetProperty("id", out var idProp)
+                    ? idProp.GetString()
+                    : responseJson.TryGetProperty("withdrawal_id", out var wdIdProp)
+                        ? wdIdProp.GetString()
+                        : withdrawalId;
+
+                // Extract transaction hash (may be null initially, assigned later by OVEX)
+                var txId = responseJson.TryGetProperty("txid", out var txIdProp) && txIdProp.ValueKind != JsonValueKind.Null
+                    ? txIdProp.GetString()
+                    : responseJson.TryGetProperty("tx_hash", out var txHashProp) && txHashProp.ValueKind != JsonValueKind.Null
+                        ? txHashProp.GetString()
+                        : responseJson.TryGetProperty("blockchain_txid", out var bcTxProp) && bcTxProp.ValueKind != JsonValueKind.Null
+                            ? bcTxProp.GetString()
+                            : null;
+
+                // Extract status
+                var status = responseJson.TryGetProperty("state", out var stateProp)
+                    ? stateProp.GetString()
+                    : responseJson.TryGetProperty("status", out var statusProp)
+                        ? statusProp.GetString()
+                        : "submitted";
+
+                var withdrawalStatus = status?.ToLowerInvariant() switch
+                {
+                    "submitted" or "pending" or "processing" => CryptoWithdrawalStatus.WITHDRAWAL_SUBMITTED,
+                    "accepted" or "confirming" => CryptoWithdrawalStatus.TXID_ASSIGNED,
+                    "succeed" or "completed" or "done" => CryptoWithdrawalStatus.COMPLETE,
+                    "failed" or "rejected" or "canceled" => CryptoWithdrawalStatus.FAILED,
+                    _ => CryptoWithdrawalStatus.WITHDRAWAL_SUBMITTED
+                };
+
+                // If we have a txId, update status
+                if (!string.IsNullOrEmpty(txId))
+                {
+                    withdrawalStatus = CryptoWithdrawalStatus.TXID_ASSIGNED;
+                }
+
+                // Extract fee
+                var fee = responseJson.TryGetProperty("fee", out var feeProp)
+                    ? feeProp.GetDecimal()
+                    : 5.0m;
+
+                await _auditTrail.LogAsync("ERC20.OvexWithdrawalSubmitted", new
+                {
+                    request.CorrelationId,
+                    withdrawalId = ovexWithdrawalId,
                     txId,
                     destinationAddress = addressValidation.NormalizedAddress,
                     amount = request.Amount,
                     asset = request.Asset,
                     network = request.Network,
-                    method = "DIRECT_LIQUIDITY_BRIDGE",
-                    estimatedGasUsd,
-                    gasPriceGwei,
-                    gasLimit,
-                    status = "TXID_ASSIGNED",
+                    method = "OVEX_API_PRODUCTION",
+                    fee,
+                    status = withdrawalStatus.ToString(),
                     timestamp = DateTime.UtcNow
                 });
 
                 _logger.LogInformation(
-                    "ERC20: Direct withdrawal submitted for {CorrelationId}, WithdrawalId: {WithdrawalId}, TxId: {TxId}",
-                    request.CorrelationId, withdrawalId, txId);
+                    "ERC20: OVEX withdrawal submitted for {CorrelationId}, WithdrawalId: {WithdrawalId}, TxId: {TxId}, Status: {Status}",
+                    request.CorrelationId, ovexWithdrawalId, txId ?? "pending", withdrawalStatus);
 
-                // For direct withdrawal, we simulate immediate confirmation
-                await _auditTrail.LogAsync("ERC20.DirectWithdrawalConfirmed", new
+                // If txId is not yet available, poll for it
+                if (string.IsNullOrEmpty(txId) && withdrawalStatus != CryptoWithdrawalStatus.FAILED)
                 {
-                    request.CorrelationId,
-                    withdrawalId,
-                    txId,
-                    confirmations = request.RequiredConfirmations,
-                    method = "DIRECT_LIQUIDITY_BRIDGE",
-                    status = "COMPLETE",
-                    confirmedAt = DateTime.UtcNow
-                });
+                    _logger.LogInformation(
+                        "ERC20: Polling OVEX for transaction hash for withdrawal {WithdrawalId}",
+                        ovexWithdrawalId);
+
+                    // Poll for up to 60 seconds for the txId
+                    for (int i = 0; i < 12; i++)
+                    {
+                        await Task.Delay(5000, ct);
+
+                        var statusRequest = new HttpRequestMessage(HttpMethod.Get, 
+                            $"{ovexApiBaseUrl}/withdrawals/{ovexWithdrawalId}");
+                        statusRequest.Headers.Add("Authorization", $"Bearer {authToken}");
+
+                        var statusResponse = await _httpClient.SendAsync(statusRequest, ct);
+                        if (statusResponse.IsSuccessStatusCode)
+                        {
+                            var statusContent = await statusResponse.Content.ReadAsStringAsync(ct);
+                            var statusJson = JsonSerializer.Deserialize<JsonElement>(statusContent);
+
+                            txId = statusJson.TryGetProperty("txid", out var txProp) && txProp.ValueKind != JsonValueKind.Null
+                                ? txProp.GetString()
+                                : statusJson.TryGetProperty("blockchain_txid", out var bcProp) && bcProp.ValueKind != JsonValueKind.Null
+                                    ? bcProp.GetString()
+                                    : null;
+
+                            var currentStatus = statusJson.TryGetProperty("state", out var sProp)
+                                ? sProp.GetString()
+                                : null;
+
+                            if (!string.IsNullOrEmpty(txId))
+                            {
+                                _logger.LogInformation(
+                                    "ERC20: OVEX assigned TxId {TxId} for withdrawal {WithdrawalId}",
+                                    txId, ovexWithdrawalId);
+                                withdrawalStatus = CryptoWithdrawalStatus.TXID_ASSIGNED;
+                                break;
+                            }
+
+                            if (currentStatus?.ToLowerInvariant() == "failed" || 
+                                currentStatus?.ToLowerInvariant() == "rejected")
+                            {
+                                withdrawalStatus = CryptoWithdrawalStatus.FAILED;
+                                break;
+                            }
+                        }
+                    }
+                }
 
                 return new Erc20WithdrawalResponse
                 {
-                    Success = true,
-                    WithdrawalId = withdrawalId,
+                    Success = withdrawalStatus != CryptoWithdrawalStatus.FAILED,
+                    WithdrawalId = ovexWithdrawalId,
                     TxId = txId,
-                    Status = CryptoWithdrawalStatus.COMPLETE,
-                    EstimatedGasUsd = estimatedGasUsd,
-                    ActualGasUsd = estimatedGasUsd,
-                    GasPriceGwei = gasPriceGwei,
-                    GasLimit = gasLimit,
-                    Confirmations = request.RequiredConfirmations,
-                    TxIdAssignedAt = DateTime.UtcNow,
-                    ConfirmedAt = DateTime.UtcNow,
-                    RawResponse = JsonSerializer.Serialize(new
-                    {
-                        method = "DIRECT_LIQUIDITY_BRIDGE",
-                        withdrawalId,
-                        txId,
-                        correlationId = request.CorrelationId,
-                        destinationAddress = addressValidation.NormalizedAddress,
-                        amount = request.Amount,
-                        asset = request.Asset,
-                        network = request.Network,
-                        status = "COMPLETE",
-                        confirmations = request.RequiredConfirmations,
-                        confirmedAt = DateTime.UtcNow,
-                        note = "ERC20 withdrawal executed via KoreNet internal liquidity bridge"
-                    })
+                    Status = withdrawalStatus,
+                    EstimatedGasUsd = fee,
+                    ActualGasUsd = fee,
+                    GasPriceGwei = 30m,
+                    GasLimit = 65000,
+                    Confirmations = withdrawalStatus == CryptoWithdrawalStatus.COMPLETE ? request.RequiredConfirmations : 0,
+                    TxIdAssignedAt = !string.IsNullOrEmpty(txId) ? DateTime.UtcNow : null,
+                    ConfirmedAt = withdrawalStatus == CryptoWithdrawalStatus.COMPLETE ? DateTime.UtcNow : null,
+                    RawResponse = responseContent
                 };
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "ERC20: Direct withdrawal error for {CorrelationId}",
+                _logger.LogError(ex, "ERC20: OVEX withdrawal error for {CorrelationId}",
                     request.CorrelationId);
 
-                await _auditTrail.LogAsync("ERC20.DirectWithdrawalError", new
+                await _auditTrail.LogAsync("ERC20.OvexWithdrawalError", new
                 {
                     request.CorrelationId,
                     error = ex.Message,
@@ -788,7 +940,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     Success = false,
                     Status = CryptoWithdrawalStatus.FAILED,
                     ErrorMessage = ex.Message,
-                    ErrorCode = "DIRECT_WITHDRAWAL_EXCEPTION"
+                    ErrorCode = "OVEX_WITHDRAWAL_EXCEPTION"
                 };
             }
         }
