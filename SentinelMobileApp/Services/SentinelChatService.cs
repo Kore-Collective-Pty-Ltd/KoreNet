@@ -5,7 +5,7 @@ namespace SentinelMobileApp.Services;
 public interface ISentinelChatService
 {
     Task<string> SendMessageAsync(string message, string persona, string model);
-    Task<SystemHealthResponse> GetSystemHealthAsync();
+    Task<ChatSystemHealthResponse> GetSystemHealthAsync();
     Task<SecurityAlertsResponse> GetSecurityAlertsAsync();
     Task<TransactionPipelineResponse> GetTransactionPipelineAsync();
     Task<ComplianceStatusResponse> GetComplianceStatusAsync();
@@ -74,9 +74,9 @@ public class SentinelChatService : ISentinelChatService
         return GetGeneralResponse(persona, model);
     }
 
-    public Task<SystemHealthResponse> GetSystemHealthAsync()
+    public Task<ChatSystemHealthResponse> GetSystemHealthAsync()
     {
-        return Task.FromResult(new SystemHealthResponse
+        return Task.FromResult(new ChatSystemHealthResponse
         {
             OverallStatus = "OPERATIONAL",
             HealthScore = 98.5m,
@@ -289,7 +289,7 @@ public class SentinelChatService : ISentinelChatService
         });
     }
 
-    private string FormatHealthResponse(SystemHealthResponse health)
+    private string FormatHealthResponse(ChatSystemHealthResponse health)
     {
         var services = string.Join("\n", health.Services.Select(s => $"  - {s.Name}: {s.Status} ({s.Latency}ms)"));
         return $@"System Health Report
@@ -474,7 +474,7 @@ Model: {model}";
 
 #region Response Models
 
-public class SystemHealthResponse
+public class ChatSystemHealthResponse
 {
     public string OverallStatus { get; set; } = "";
     public decimal HealthScore { get; set; }
