@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Logging;
-using Sentinel.Core.Services;
 using SentinelMobileApp.Services;
 using SentinelMobileApp.ViewModels;
 using SentinelMobileApp.Views;
@@ -23,17 +22,24 @@ public static class MauiProgram
         builder.Services.AddSingleton<ITriggerService, TriggerService>();
         builder.Services.AddSingleton<ISentinelEventService, SentinelEventService>();
         builder.Services.AddSingleton<IMonitorService, MonitorService>();
-        builder.Services.AddHttpClient();
+        builder.Services.AddSingleton<HttpClient>();
+        builder.Services.AddSingleton<IKoreNetServiceClient, KoreNetServiceClient>();
+        builder.Services.AddSingleton<ISentinelChatService, SentinelChatService>();
+        builder.Services.AddSingleton<IOrchestrationService, OrchestrationService>();
 
         builder.Services.AddTransient<MainViewModel>();
         builder.Services.AddTransient<PersonaViewModel>();
         builder.Services.AddTransient<DeployViewModel>();
         builder.Services.AddTransient<VaultViewModel>();
+        builder.Services.AddTransient<ChatViewModel>();
+        builder.Services.AddTransient<OrchestrationViewModel>();
 
         builder.Services.AddTransient<MainPage>();
         builder.Services.AddTransient<PersonaPage>();
         builder.Services.AddTransient<DeployPage>();
         builder.Services.AddTransient<VaultPage>();
+        builder.Services.AddTransient<ChatPage>();
+        builder.Services.AddTransient<OrchestrationPage>();
         
         builder.Services.AddTransient<KrptApprovalsPage>();
         builder.Services.AddTransient<KrptApprovalsViewModel>();
