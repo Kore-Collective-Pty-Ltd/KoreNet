@@ -634,8 +634,21 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
                 await _repository.SaveLiquidityCreditAsync(liquidityCredit, ct);
 
-                var creditResult = await _exchangeAdapter.CreditLiquidityPoolAsync(
-                    "USD", intent.AmountUsd, request.CorrelationId, ct);
+                // Use direct liquidity access for internal auto-execute operations
+                LiquidityCreditResult creditResult;
+                if (request.UseDirectLiquidityAccess)
+                {
+                    _logger.LogInformation(
+                        "TreasuryCryptoPurchase: Using direct liquidity access for {CorrelationId}",
+                        request.CorrelationId);
+                    creditResult = await _exchangeAdapter.DirectCreditLiquidityPoolAsync(
+                        "USD", intent.AmountUsd, request.CorrelationId, ct);
+                }
+                else
+                {
+                    creditResult = await _exchangeAdapter.CreditLiquidityPoolAsync(
+                        "USD", intent.AmountUsd, request.CorrelationId, ct);
+                }
 
                 if (!creditResult.Success)
                 {
@@ -688,13 +701,27 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
                 await _repository.SaveMarketOrderAsync(marketOrder, ct);
 
-                var marketBuyResult = await _exchangeAdapter.ExecuteMarketBuyAsync(new MarketBuyRequest
+                // Use direct market buy for internal auto-execute operations
+                MarketBuyResponse marketBuyResult;
+                var marketBuyRequest = new MarketBuyRequest
                 {
                     Asset = intent.Asset,
                     QuoteAmountUsd = intent.AmountUsd,
                     CorrelationId = request.CorrelationId,
                     IdempotencyKey = $"MKT-{intent.IdempotencyKey}"
-                }, ct);
+                };
+
+                if (request.UseDirectLiquidityAccess)
+                {
+                    _logger.LogInformation(
+                        "TreasuryCryptoPurchase: Using direct market buy via liquidity bridge for {CorrelationId}",
+                        request.CorrelationId);
+                    marketBuyResult = await _exchangeAdapter.DirectExecuteMarketBuyAsync(marketBuyRequest, ct);
+                }
+                else
+                {
+                    marketBuyResult = await _exchangeAdapter.ExecuteMarketBuyAsync(marketBuyRequest, ct);
+                }
 
                 if (!marketBuyResult.Success)
                 {

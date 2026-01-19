@@ -81,6 +81,12 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         /// Only set to true for internal cluster operations via /treasury/crypto/internal/auto-execute
         /// </summary>
         public bool UseDirectBankAccess { get; set; } = false;
+        /// <summary>
+        /// Internal flag to use direct liquidity operations for server-side auto-execute operations.
+        /// When true, bypasses external liquidity service calls and uses internal liquidity bridge.
+        /// Only set to true for internal cluster operations via /treasury/crypto/internal/auto-execute
+        /// </summary>
+        public bool UseDirectLiquidityAccess { get; set; } = false;
     }
 
     public class ExecuteTreasuryCryptoIntentResponse
