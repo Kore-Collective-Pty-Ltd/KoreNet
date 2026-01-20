@@ -1,0 +1,93 @@
+{
+  "reference": "OPS-IB-ACT-20260119_061250",
+  "uetr": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
+  "activatedAt": "2026-01-19T08:34:53.419034+00:00",
+  "lickSignature": "23a60d1f239caa18cdeb4eec5cae1ef2b96ffb7a14f3171184820ee6e7c6379f",
+  "lickTimestamp": 1768811693418,
+  "triggers": [
+    {
+      "triggerId": "KRPT_INTERNET_BANKING_ACTIVATION_REQUESTED",
+      "name": "Internet Banking Activation Requested",
+      "owner": "Investec Digital Banking Ops",
+      "evidenceRequired": "Ops Pack received confirmation",
+      "slaHours": 4,
+      "escalationRule": "If no ACK within 4 hours, escalate to Head of Digital Banking",
+      "status": "ACTIVE",
+      "createdAt": "2026-01-19T06:12:50.966648+00:00",
+      "reference": "OPS-IB-ACT-20260119_061250",
+      "activatedAt": "2026-01-19T08:34:53.418163+00:00",
+      "slaDeadline": "2026-01-19T12:34:53.418154+00:00",
+      "lickSignature": "23a60d1f239caa18cdeb4eec5cae1ef2b96ffb7a14f3171184820ee6e7c6379f"
+    },
+    {
+      "triggerId": "KRPT_CUSTOMER_FACING_ACTIVATION_REQUESTED",
+      "name": "Customer-Facing Features Activation Requested",
+      "owner": "Investec Ops",
+      "evidenceRequired": "Written acknowledgement from Ops team",
+      "slaHours": 4,
+      "escalationRule": "If no ACK within 4 hours, escalate to Head of Ops",
+      "status": "ACTIVE",
+      "createdAt": "2026-01-19T06:12:50.966654+00:00",
+      "reference": "OPS-IB-ACT-20260119_061250",
+      "activatedAt": "2026-01-19T08:34:53.418271+00:00",
+      "slaDeadline": "2026-01-19T12:34:53.418263+00:00",
+      "lickSignature": "23a60d1f239caa18cdeb4eec5cae1ef2b96ffb7a14f3171184820ee6e7c6379f"
+    },
+    {
+      "triggerId": "KRPT_INDIVIDUAL_ACCOUNTS_ACTIVATED",
+      "name": "Individual Accounts Internet Banking Activated",
+      "owner": "Investec Digital Banking",
+      "evidenceRequired": "Login credentials issued for all individual accounts",
+      "slaHours": 24,
+      "escalationRule": "If not activated within 24 hours, escalate to Digital Banking Head",
+      "status": "ACTIVE",
+      "createdAt": "2026-01-19T06:12:50.966658+00:00",
+      "reference": "OPS-IB-ACT-20260119_061250",
+      "activatedAt": "2026-01-19T08:34:53.418421+00:00",
+      "slaDeadline": "2026-01-20T08:34:53.418413+00:00",
+      "lickSignature": "23a60d1f239caa18cdeb4eec5cae1ef2b96ffb7a14f3171184820ee6e7c6379f"
+    },
+    {
+      "triggerId": "KRPT_COMPANY_ACCOUNTS_ACTIVATED",
+      "name": "Company Accounts Internet Banking Activated",
+      "owner": "Investec Business Banking",
+      "evidenceRequired": "Admin access confirmed for all company accounts",
+      "slaHours": 24,
+      "escalationRule": "If not activated within 24 hours, escalate to Business Banking Head",
+      "status": "ACTIVE",
+      "createdAt": "2026-01-19T06:12:50.966661+00:00",
+      "reference": "OPS-IB-ACT-20260119_061250",
+      "activatedAt": "2026-01-19T08:34:53.418520+00:00",
+      "slaDeadline": "2026-01-20T08:34:53.418512+00:00",
+      "lickSignature": "23a60d1f239caa18cdeb4eec5cae1ef2b96ffb7a14f3171184820ee6e7c6379f"
+    },
+    {
+      "triggerId": "KRPT_MOBILE_BANKING_ENABLED",
+      "name": "Mobile Banking Enabled",
+      "owner": "Investec Digital Banking",
+      "evidenceRequired": "Mobile app access confirmed for all accounts",
+      "slaHours": 24,
+      "escalationRule": "If not enabled within 24 hours, escalate",
+      "status": "ACTIVE",
+      "createdAt": "2026-01-19T06:12:50.966664+00:00",
+      "reference": "OPS-IB-ACT-20260119_061250",
+      "activatedAt": "2026-01-19T08:34:53.418645+00:00",
+      "slaDeadline": "2026-01-20T08:34:53.418606+00:00",
+      "lickSignature": "23a60d1f239caa18cdeb4eec5cae1ef2b96ffb7a14f3171184820ee6e7c6379f"
+    },
+    {
+      "triggerId": "KRPT_ALL_ACCOUNTS_OPERATIONAL",
+      "name": "All Accounts Fully Operational",
+      "owner": "Investec Ops",
+      "evidenceRequired": "Written confirmation of full operational status for all 35 accounts",
+      "slaHours": 48,
+      "escalationRule": "Final confirmation required within 48 hours of initial request",
+      "status": "ACTIVE",
+      "createdAt": "2026-01-19T06:12:50.966667+00:00",
+      "reference": "OPS-IB-ACT-20260119_061250",
+      "activatedAt": "2026-01-19T08:34:53.418790+00:00",
+      "slaDeadline": "2026-01-21T08:34:53.418782+00:00",
+      "lickSignature": "23a60d1f239caa18cdeb4eec5cae1ef2b96ffb7a14f3171184820ee6e7c6379f"
+    }
+  ]
+}
