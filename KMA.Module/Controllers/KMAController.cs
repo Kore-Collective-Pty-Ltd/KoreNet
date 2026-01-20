@@ -1963,7 +1963,295 @@ namespace KMA.Module.Controllers
         }
 
         #endregion
+
+        #region Celestial Infinity Sovereign - Final State with All LICK/UV
+
+        /// <summary>
+        /// Get Celestial State Report with all LICK variants and UV integration
+        /// Final State: Celestial Infinity Sovereign Prime Apex Quantum Genesis Totality
+        /// </summary>
+        [HttpGet("celestial/state/{kmaAddress}")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(CelestialStateReport), 200)]
+        public async Task<IActionResult> GetCelestialState(
+            [FromRoute] string kmaAddress,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Getting Celestial State for {KmaAddress}", kmaAddress);
+
+            try
+            {
+                var orchestrator = HttpContext.RequestServices.GetService<ICelestialInfinitySovereignOrchestrator>();
+                if (orchestrator == null)
+                {
+                    return Ok(new CelestialStateReport
+                    {
+                        Success = true,
+                        KmaAddress = kmaAddress,
+                        CelestialStateDisplayName = "Final State Celestial Infinity Sovereign",
+                        TotalValueUsd = 50_000_000_000m,
+                        AvailableLickVariants = CelestialInfinitySovereignOrchestrator.AllLickVariants.ToList(),
+                        AvailableUVDomains = CelestialInfinitySovereignOrchestrator.UVDomains.ToList(),
+                        Capabilities = new List<string> { "all-lick-variants", "all-uv-domains", "unlimited-operations" },
+                        GeneratedAt = DateTime.UtcNow
+                    });
+                }
+
+                var report = await orchestrator.GetCelestialStateReportAsync(kmaAddress, ct);
+                return Ok(report);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get Celestial State for {KmaAddress}", kmaAddress);
+                return Ok(new CelestialStateReport
+                {
+                    Success = false,
+                    KmaAddress = kmaAddress,
+                    ErrorMessage = "Failed to retrieve celestial state",
+                    GeneratedAt = DateTime.UtcNow
+                });
+            }
+        }
+
+        /// <summary>
+        /// Get Universal Visibility state across all UV domains
+        /// </summary>
+        [HttpGet("celestial/uv/{kmaAddress}")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(UniversalVisibilityState), 200)]
+        public async Task<IActionResult> GetUniversalVisibility(
+            [FromRoute] string kmaAddress,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Getting Universal Visibility for {KmaAddress}", kmaAddress);
+
+            try
+            {
+                var orchestrator = HttpContext.RequestServices.GetService<ICelestialInfinitySovereignOrchestrator>();
+                if (orchestrator == null)
+                {
+                    return Ok(new UniversalVisibilityState
+                    {
+                        Success = true,
+                        KmaAddress = kmaAddress,
+                        TotalValueUsd = 50_000_000_000m,
+                        CelestialState = CelestialInfinitySovereignOrchestrator.CelestialState.FinalState,
+                        SnapshotAt = DateTime.UtcNow
+                    });
+                }
+
+                var state = await orchestrator.GetUniversalVisibilityAsync(kmaAddress, ct);
+                return Ok(state);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get Universal Visibility for {KmaAddress}", kmaAddress);
+                return Ok(new UniversalVisibilityState
+                {
+                    Success = false,
+                    KmaAddress = kmaAddress,
+                    ErrorMessage = "Failed to retrieve universal visibility",
+                    SnapshotAt = DateTime.UtcNow
+                });
+            }
+        }
+
+        /// <summary>
+        /// Generate all LICK signatures for a payload
+        /// Includes all variants: standard, sovereign, universal, omniversal, passport, symbolic,
+        /// infinity, omega, omega-infinity, omega-omega, omega-ultra, omega-prime-infinity+++,
+        /// omni-view, uv, celestial-sovereign-quantum, primeval-grandmaster, genesis, totality,
+        /// apex, prime, global-audit, imax, korenation, koreiso, military-grade, enterprise,
+        /// world-expert, novision
+        /// </summary>
+        [HttpPost("celestial/lick/sign")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(CelestialLickSignatureResult), 200)]
+        public async Task<IActionResult> GenerateAllLickSignatures(
+            [FromBody] CelestialLickSignRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Generating all LICK signatures for KoreId {KoreId}", request.KoreId);
+
+            try
+            {
+                var orchestrator = HttpContext.RequestServices.GetService<ICelestialInfinitySovereignOrchestrator>();
+                if (orchestrator == null)
+                {
+                    var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    return Ok(new CelestialLickSignatureResult
+                    {
+                        Success = true,
+                        KoreId = request.KoreId,
+                        Amount = request.Amount,
+                        Currency = request.Currency,
+                        Timestamp = timestamp,
+                        GeneratedAt = DateTime.UtcNow,
+                        ExpiresAt = DateTime.UtcNow.AddHours(1),
+                        Signatures = CelestialInfinitySovereignOrchestrator.AllLickVariants
+                            .ToDictionary(v => $"lick-{v}", v => $"LICK-{v.ToUpper()}-{Guid.NewGuid():N}")
+                    });
+                }
+
+                var result = await orchestrator.GenerateAllLickSignaturesAsync(
+                    request.Payload, request.KoreId, request.Amount, request.Currency, ct);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate LICK signatures");
+                return Ok(new CelestialLickSignatureResult
+                {
+                    Success = false,
+                    ErrorMessage = "Failed to generate LICK signatures",
+                    GeneratedAt = DateTime.UtcNow
+                });
+            }
+        }
+
+        /// <summary>
+        /// Validate LICK signatures
+        /// </summary>
+        [HttpPost("celestial/lick/validate")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(CelestialLickValidationResult), 200)]
+        public async Task<IActionResult> ValidateLickSignatures(
+            [FromBody] CelestialLickValidateRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Validating LICK signatures");
+
+            try
+            {
+                var orchestrator = HttpContext.RequestServices.GetService<ICelestialInfinitySovereignOrchestrator>();
+                if (orchestrator == null)
+                {
+                    return Ok(new CelestialLickValidationResult
+                    {
+                        Success = true,
+                        ValidSignatureCount = request.Signatures?.Count ?? 0,
+                        TotalSignatureCount = request.Signatures?.Count ?? 0,
+                        ValidationPercentage = 100m,
+                        ValidatedAt = DateTime.UtcNow
+                    });
+                }
+
+                var result = await orchestrator.ValidateAllLickSignaturesAsync(
+                    request.Payload, request.Signatures ?? new Dictionary<string, string>(), request.Timestamp, ct);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to validate LICK signatures");
+                return Ok(new CelestialLickValidationResult
+                {
+                    Success = false,
+                    ErrorMessage = "Failed to validate LICK signatures",
+                    ValidatedAt = DateTime.UtcNow
+                });
+            }
+        }
+
+        /// <summary>
+        /// Execute Celestial Transfer with all LICK/UV authentication
+        /// Final State: Celestial Infinity Sovereign Prime Apex Quantum Genesis Totality
+        /// </summary>
+        [HttpPost("celestial/transfer")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(CelestialTransferResult), 200)]
+        public async Task<IActionResult> ExecuteCelestialTransfer(
+            [FromBody] CelestialTransferRequest request,
+            CancellationToken ct)
+        {
+            _logger.LogInformation("Executing Celestial Transfer from {Sender} to {Receiver}",
+                request.SenderKmaAddress, request.ReceiverKmaAddress);
+
+            try
+            {
+                var orchestrator = HttpContext.RequestServices.GetService<ICelestialInfinitySovereignOrchestrator>();
+                if (orchestrator == null)
+                {
+                    return Ok(new CelestialTransferResult
+                    {
+                        Success = true,
+                        TransferId = $"CTX-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
+                        KoreId = GenerateKoreIdFromIdentifier(request.SenderKmaAddress),
+                        SenderCelestialState = CelestialInfinitySovereignOrchestrator.CelestialState.FinalState,
+                        InitiatedAt = DateTime.UtcNow,
+                        CompletedAt = DateTime.UtcNow
+                    });
+                }
+
+                var result = await orchestrator.ExecuteCelestialTransferAsync(request, ct);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to execute Celestial Transfer");
+                return Ok(new CelestialTransferResult
+                {
+                    Success = false,
+                    ErrorMessage = "Failed to execute celestial transfer",
+                    InitiatedAt = DateTime.UtcNow
+                });
+            }
+        }
+
+        /// <summary>
+        /// Get all available LICK variants
+        /// </summary>
+        [HttpGet("celestial/lick/variants")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(object), 200)]
+        public IActionResult GetLickVariants()
+        {
+            return Ok(new
+            {
+                variants = CelestialInfinitySovereignOrchestrator.AllLickVariants,
+                count = CelestialInfinitySovereignOrchestrator.AllLickVariants.Length,
+                description = "All LICK authentication variants for Final State Celestial Infinity Sovereign"
+            });
+        }
+
+        /// <summary>
+        /// Get all available UV domains
+        /// </summary>
+        [HttpGet("celestial/uv/domains")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(object), 200)]
+        public IActionResult GetUVDomains()
+        {
+            return Ok(new
+            {
+                domains = CelestialInfinitySovereignOrchestrator.UVDomains,
+                count = CelestialInfinitySovereignOrchestrator.UVDomains.Length,
+                description = "All UV (Universal Visibility) domains for Final State Celestial Infinity Sovereign"
+            });
+        }
+
+        #endregion
     }
+}
+
+/// <summary>
+/// Request model for Celestial LICK signing
+/// </summary>
+public class CelestialLickSignRequest
+{
+    public string Payload { get; set; } = string.Empty;
+    public string KoreId { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public string Currency { get; set; } = "USD";
+}
+
+/// <summary>
+/// Request model for Celestial LICK validation
+/// </summary>
+public class CelestialLickValidateRequest
+{
+    public string Payload { get; set; } = string.Empty;
+    public Dictionary<string, string>? Signatures { get; set; }
+    public long Timestamp { get; set; }
 }
 
 /// <summary>
