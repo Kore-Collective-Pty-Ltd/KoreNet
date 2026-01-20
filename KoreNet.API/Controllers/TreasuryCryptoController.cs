@@ -38,7 +38,7 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpPost("usd/intent")]
         public async Task<IActionResult> CreatePaymentIntent(
-            [FromBody] CreateTreasuryCryptoIntentRequest request,
+            [FromBody] TreasuryCryptoCreateIntentRequest request,
             [FromHeader(Name = "x-lick-ts")] string? lickTimestamp,
             [FromHeader(Name = "x-lick-sig")] string? lickSignature,
             [FromHeader(Name = "x-lick-variant")] string? lickVariant,
@@ -537,7 +537,7 @@ namespace KoreNet.API.Controllers
 
     #region Request Models
 
-    public class CreateTreasuryCryptoIntentRequest
+    public class TreasuryCryptoCreateIntentRequest
     {
         [Required]
         public decimal AmountUsd { get; set; }
