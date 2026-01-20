@@ -1026,6 +1026,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
         /// <summary>
         /// Fallback withdrawal via Binance API when OVEX is unavailable (Vale to Binance).
+        /// Routes through KoreMesh Japan VPN to bypass geo-restrictions.
         /// Binance API: https://binance-docs.github.io/apidocs/spot/en/#withdraw-user_data
         /// </summary>
         private async Task<Erc20WithdrawalResponse?> TryBinanceWithdrawalAsync(
@@ -1036,7 +1037,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             try
             {
                 _logger.LogInformation(
-                    "ERC20: Attempting Binance fallback withdrawal for {CorrelationId} (Vale to Binance)",
+                    "ERC20: Attempting Binance fallback withdrawal for {CorrelationId} (Vale to Binance via KoreMesh Japan VPN)",
                     request.CorrelationId);
 
                 // Get Binance credentials from Azure Key Vault or environment
@@ -1055,7 +1056,19 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     };
                 }
 
-                // Binance API base URL
+                // KoreMesh Japan VPN proxy configuration for bypassing Binance geo-restrictions
+                // Routes through infinity-mesh japaneast region endpoint
+                var koreMeshJapanProxy = _configuration["KoreMesh:JapanProxyUrl"] 
+                    ?? Environment.GetEnvironmentVariable("KOREMESH_JAPAN_PROXY_URL")
+                    ?? "http://infinity-mesh.infinity-mesh.svc.cluster.local:80";
+                
+                var useKoreMeshProxy = _configuration.GetValue<bool>("KoreMesh:EnableJapanProxy", true);
+                
+                _logger.LogInformation(
+                    "ERC20: KoreMesh Japan VPN proxy enabled: {Enabled}, URL: {ProxyUrl}",
+                    useKoreMeshProxy, koreMeshJapanProxy);
+
+                // Binance API base URL - route through KoreMesh Japan proxy if enabled
                 var binanceApiBaseUrl = _configuration["Binance:ApiBaseUrl"] ?? "https://api.binance.com";
 
                 var withdrawalId = $"BINANCE-WDR-{request.CorrelationId}-{DateTime.UtcNow:HHmmss}";
@@ -1089,15 +1102,55 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 var signature = BitConverter.ToString(signatureBytes).Replace("-", "").ToLowerInvariant();
 
                 _logger.LogInformation(
-                    "ERC20: Sending Binance withdrawal request for {CorrelationId}: coin={Coin}, network={Network}, amount={Amount}",
+                    "ERC20: Sending Binance withdrawal request for {CorrelationId}: coin={Coin}, network={Network}, amount={Amount} via KoreMesh Japan VPN",
                     request.CorrelationId, binanceCoin, binanceNetwork, request.Amount);
 
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, 
                     $"{binanceApiBaseUrl}/sapi/v1/capital/withdraw/apply?{queryString}&signature={signature}");
                 httpRequest.Headers.Add("X-MBX-APIKEY", binanceApiKey);
 
-                var response = await _httpClient.SendAsync(httpRequest, ct);
-                var responseContent = await response.Content.ReadAsStringAsync(ct);
+                // Use KoreMesh Japan VPN proxy to bypass geo-restrictions
+                HttpResponseMessage response;
+                string responseContent;
+                
+                if (useKoreMeshProxy)
+                {
+                    // Create HTTP client with proxy configuration for KoreMesh Japan VPN
+                    var proxyHandler = new HttpClientHandler
+                    {
+                        Proxy = new System.Net.WebProxy(koreMeshJapanProxy),
+                        UseProxy = true
+                    };
+                    
+                    using var proxyClient = new HttpClient(proxyHandler);
+                    proxyClient.Timeout = TimeSpan.FromSeconds(60);
+                    
+                    // Add KoreMesh routing headers for Japan region
+                    httpRequest.Headers.Add("X-KoreMesh-Region", "japaneast");
+                    httpRequest.Headers.Add("X-KoreMesh-Route", "binance-api");
+                    httpRequest.Headers.Add("X-KoreMesh-Priority", "high");
+                    
+                    _logger.LogInformation(
+                        "ERC20: Routing Binance API call through KoreMesh Japan VPN proxy: {ProxyUrl}",
+                        koreMeshJapanProxy);
+                    
+                    response = await proxyClient.SendAsync(httpRequest, ct);
+                    responseContent = await response.Content.ReadAsStringAsync(ct);
+                    
+                    await _auditTrail.LogAsync("ERC20.KoreMeshJapanVpnUsed", new
+                    {
+                        request.CorrelationId,
+                        proxyUrl = koreMeshJapanProxy,
+                        region = "japaneast",
+                        statusCode = (int)response.StatusCode,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+                else
+                {
+                    response = await _httpClient.SendAsync(httpRequest, ct);
+                    responseContent = await response.Content.ReadAsStringAsync(ct);
+                }
 
                 await _auditTrail.LogAsync("ERC20.BinanceApiResponse", new
                 {
