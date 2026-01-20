@@ -160,6 +160,12 @@ public class ConvergenceConfig
     public bool EscalateUntaggedDelays { get; set; } = true;
 
     /// <summary>
+    /// Granular enforcement rules configuration.
+    /// Allows per-rule enable/disable and mode control.
+    /// </summary>
+    public EnforcementRulesConfig EnforcementRules { get; set; } = new();
+
+    /// <summary>
     /// Gets the SLA timespan for a specific stage transition.
     /// </summary>
     public TimeSpan GetSlaForStage(int stage) => stage switch
@@ -185,6 +191,178 @@ public class ConvergenceConfig
         "REGULATORY_HOLD" => TimeSpan.FromHours(RegulatoryHoldMaxHours),
         _ => TimeSpan.FromHours(48)
     };
+}
+
+/// <summary>
+/// Configuration for granular enforcement rules.
+/// Each rule can be independently enabled/disabled and set to different modes.
+/// Supports: POSTED_NOT_SPENDABLE_NO_HOLD, DESTINATION_NOT_CREDITED, and future rules.
+/// </summary>
+public class EnforcementRulesConfig
+{
+    /// <summary>
+    /// Rule: POSTED_NOT_SPENDABLE_NO_HOLD
+    /// Triggers when: transaction.state == POSTED AND spendable == false AND legal_hold == null
+    /// Action: Escalate immediately (treasury + ops), generate evidence pack, mark as ESCALATED
+    /// </summary>
+    public EnforcementRuleConfig PostedNotSpendableNoHold { get; set; } = new()
+    {
+        RuleName = "POSTED_NOT_SPENDABLE_NO_HOLD",
+        Enabled = true,
+        Mode = EnforcementMode.ENFORCE,
+        SlaMinutes = 30,
+        EscalationTargets = new List<string> { "treasury", "ops" },
+        GenerateEvidencePack = true,
+        MarkAsEscalated = true
+    };
+
+    /// <summary>
+    /// Rule: DESTINATION_NOT_CREDITED
+    /// Triggers when: transaction.state in {ACKNOWLEDGED, POSTED} AND destination_credited == false AND SLA exceeded
+    /// Action: Escalate (ops + treasury), attribute custody/intermediary hop, generate evidence pack
+    /// </summary>
+    public EnforcementRuleConfig DestinationNotCredited { get; set; } = new()
+    {
+        RuleName = "DESTINATION_NOT_CREDITED",
+        Enabled = true,
+        Mode = EnforcementMode.ENFORCE,
+        SlaMinutes = 60,
+        EscalationTargets = new List<string> { "ops", "treasury" },
+        GenerateEvidencePack = true,
+        MarkAsEscalated = true,
+        AttributeCustodyHop = true
+    };
+
+    /// <summary>
+    /// Gets a rule configuration by name.
+    /// </summary>
+    public EnforcementRuleConfig? GetRule(string ruleName) => ruleName.ToUpperInvariant() switch
+    {
+        "POSTED_NOT_SPENDABLE_NO_HOLD" => PostedNotSpendableNoHold,
+        "DESTINATION_NOT_CREDITED" => DestinationNotCredited,
+        _ => null
+    };
+
+    /// <summary>
+    /// Checks if a rule is enabled and in ENFORCE mode.
+    /// </summary>
+    public bool IsEnforcing(string ruleName)
+    {
+        var rule = GetRule(ruleName);
+        return rule != null && rule.Enabled && rule.Mode == EnforcementMode.ENFORCE;
+    }
+
+    /// <summary>
+    /// Checks if a rule is enabled (in any mode: OBSERVE or ENFORCE).
+    /// </summary>
+    public bool IsEnabled(string ruleName)
+    {
+        var rule = GetRule(ruleName);
+        return rule != null && rule.Enabled;
+    }
+
+    /// <summary>
+    /// Gets all configured rules.
+    /// </summary>
+    public IEnumerable<EnforcementRuleConfig> GetAllRules()
+    {
+        yield return PostedNotSpendableNoHold;
+        yield return DestinationNotCredited;
+    }
+}
+
+/// <summary>
+/// Configuration for a single enforcement rule.
+/// </summary>
+public class EnforcementRuleConfig
+{
+    /// <summary>
+    /// Logical name of the rule (e.g., POSTED_NOT_SPENDABLE_NO_HOLD).
+    /// </summary>
+    public string RuleName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Whether the rule is enabled.
+    /// </summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>
+    /// Enforcement mode: OFF, OBSERVE, or ENFORCE.
+    /// OFF = rule disabled
+    /// OBSERVE = rule fires but only logs (shadow mode)
+    /// ENFORCE = rule fires and takes action (live mode)
+    /// </summary>
+    public EnforcementMode Mode { get; set; } = EnforcementMode.OBSERVE;
+
+    /// <summary>
+    /// SLA window in minutes before escalation triggers.
+    /// </summary>
+    public int SlaMinutes { get; set; } = 30;
+
+    /// <summary>
+    /// Escalation targets (e.g., treasury, ops, compliance).
+    /// </summary>
+    public List<string> EscalationTargets { get; set; } = new();
+
+    /// <summary>
+    /// Whether to automatically generate an evidence pack on trigger.
+    /// </summary>
+    public bool GenerateEvidencePack { get; set; } = true;
+
+    /// <summary>
+    /// Whether to mark the transaction state as ESCALATED (non-terminal).
+    /// </summary>
+    public bool MarkAsEscalated { get; set; } = true;
+
+    /// <summary>
+    /// Whether to attribute the custody/intermediary hop (for destination finality).
+    /// </summary>
+    public bool AttributeCustodyHop { get; set; } = false;
+
+    /// <summary>
+    /// Gets the SLA as a TimeSpan.
+    /// </summary>
+    public TimeSpan GetSlaTimeSpan() => TimeSpan.FromMinutes(SlaMinutes);
+
+    /// <summary>
+    /// Checks if the rule should fire (enabled and not OFF).
+    /// </summary>
+    public bool ShouldFire() => Enabled && Mode != EnforcementMode.OFF;
+
+    /// <summary>
+    /// Checks if the rule should take action (enabled and ENFORCE mode).
+    /// </summary>
+    public bool ShouldEnforce() => Enabled && Mode == EnforcementMode.ENFORCE;
+}
+
+/// <summary>
+/// Enforcement mode for rules.
+/// </summary>
+public enum EnforcementMode
+{
+    /// <summary>
+    /// Rule is disabled - does not fire.
+    /// </summary>
+    OFF = 0,
+
+    /// <summary>
+    /// Rule fires but only logs (shadow/dry-run mode).
+    /// </summary>
+    OBSERVE = 1,
+
+    /// <summary>
+    /// Rule fires and takes action (live enforcement mode).
+    /// </summary>
+    ENFORCE = 2
+}
+
+/// <summary>
+/// Static class containing enforcement rule names.
+/// </summary>
+public static class EnforcementRuleNames
+{
+    public const string PostedNotSpendableNoHold = "POSTED_NOT_SPENDABLE_NO_HOLD";
+    public const string DestinationNotCredited = "DESTINATION_NOT_CREDITED";
 }
 
 /// <summary>
