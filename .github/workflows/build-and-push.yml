@@ -311,6 +311,9 @@ jobs:
             "mesh")
               DOCKERFILE_PATH="GlobalMesh.Dashboard/Dockerfile"
               ;;
+            "teams-integration")
+              DOCKERFILE_PATH="Teams.Integration.Module/Dockerfile"
+              ;;
             # Services with Dockerfiles in charts/ directories
             "atomicswap"|"bitcoin-node"|"charts"|"common-fabric"|"compliance"|"controlcenter"|"docs"|"flashloan"|"flashmint"|"governance"|"isdo"|"keymanager"|"korehq"|"korenow"|"korevault-master"|"paylockx-monitor"|"quest"|"security"|"smartcontract"|"unify")
               DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
