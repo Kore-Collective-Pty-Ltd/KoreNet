@@ -1769,6 +1769,85 @@ forensic-pack:
 # settlement-authority removed from umbrella chart - env configuration issues (Not a table)
 # Deploy separately if needed
 
+# Microsoft Teams Integration - Ops visibility, approvals, command control, bank escalation pipeline
+teams-integration:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/teams-integration
+    tag: "7.7.7"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: teams.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: teams-bot.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - teams.korenet.cloud
+      - teams-bot.korenet.cloud
+      secretName: korenetcloud
+  grpcIngress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: teams-grpc.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - teams-grpc.korenet.cloud
+      secretName: korenetcloud
+  teams:
+    enabled: true
+    graph:
+      tenantId: ""
+      clientId: ""
+    bot:
+      appId: ""
+      messagingEndpoint: "https://teams-bot.korenet.cloud/api/messages"
+    approval:
+      requiredApprovers: 2
+      expirationMinutes: 60
+    lick:
+      baseUrl: "https://lick.korenet.cloud"
+      timeoutSeconds: 30
+  crossIntegration:
+    enabled: true
+    sentinel:
+      enabled: true
+      endpoint: "http://sentinel.korenet.svc.cluster.local:8080"
+    korenetApi:
+      enabled: true
+      endpoint: "http://korenet-api.korenet.svc.cluster.local:8080"
+    fabricData:
+      enabled: true
+      endpoint: "http://fabric-data.korenet.svc.cluster.local:50051"
+
 # Treasury Forced Convergence System - Version 7.7.7
 # Eliminates settled-but-unposted behavior and guarantees every transaction becomes:
 # POSTED → AVAILABLE → SPENDABLE with irreversible escalation (ops → treasury → compliance → regulator-pack → withdrawal/reroute)
