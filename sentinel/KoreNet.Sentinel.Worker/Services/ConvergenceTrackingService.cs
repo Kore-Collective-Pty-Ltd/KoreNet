@@ -45,8 +45,53 @@ public class ConvergenceTransaction
     public string Currency { get; set; } = string.Empty;
     public string? BeneficiaryAccount { get; set; }
     public string? BeneficiaryName { get; set; }
+
+    /// <summary>
+    /// Whether the funds are spendable at the current stage.
+    /// Funds are considered spendable only at SPENDABLE or DESTINATION_CREDITED stages.
+    /// </summary>
+    public bool IsSpendable { get; set; } = false;
+
+    /// <summary>
+    /// Whether the transaction has a legal hold applied.
+    /// Different from HasValidHold - this specifically tracks LEGAL_HOLD reason.
+    /// </summary>
+    public bool HasLegalHold => HoldReason?.ToUpperInvariant() == "LEGAL_HOLD";
+
+    /// <summary>
+    /// Whether the destination has been credited.
+    /// </summary>
+    public bool IsDestinationCredited => CurrentStage == ConvergenceStage.DESTINATION_CREDITED;
+
+    /// <summary>
+    /// Current custody hop in the correspondent chain (for destination finality tracking).
+    /// </summary>
+    public string? CurrentCustodyHop { get; set; }
+
+    /// <summary>
+    /// Whether the transaction has reached terminal state.
+    /// </summary>
     public bool IsTerminal => CurrentStage == ConvergenceStage.DESTINATION_CREDITED;
+
+    /// <summary>
+    /// Whether the transaction has a valid hold with proper authority.
+    /// </summary>
     public bool HasValidHold => !string.IsNullOrEmpty(HoldReason) && !string.IsNullOrEmpty(HoldAuthority);
+
+    /// <summary>
+    /// Whether the transaction is marked as ESCALATED (non-terminal state).
+    /// </summary>
+    public bool IsEscalated { get; set; } = false;
+
+    /// <summary>
+    /// The escalation case ID if the transaction is escalated.
+    /// </summary>
+    public string? EscalationCaseId { get; set; }
+
+    /// <summary>
+    /// The rule that triggered the escalation.
+    /// </summary>
+    public string? EscalationRule { get; set; }
 }
 
 /// <summary>
@@ -137,6 +182,15 @@ public interface IConvergenceTrackingService
     Task<ConvergenceStats> GetConvergenceStatsAsync(CancellationToken ct = default);
 
     Task<ConvergenceTransaction?> GetTransactionAsync(Guid koreId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Marks a transaction as ESCALATED (non-terminal state) due to a specific rule trigger.
+    /// </summary>
+    Task MarkTransactionAsEscalatedAsync(
+        Guid koreId,
+        string caseId,
+        string ruleName,
+        CancellationToken ct = default);
 }
 
 /// <summary>
@@ -385,6 +439,33 @@ public class ConvergenceTrackingService : IConvergenceTrackingService
     {
         _transactions.TryGetValue(koreId, out var transaction);
         return Task.FromResult(transaction);
+    }
+
+    public Task MarkTransactionAsEscalatedAsync(
+        Guid koreId,
+        string caseId,
+        string ruleName,
+        CancellationToken ct = default)
+    {
+        if (_transactions.TryGetValue(koreId, out var transaction))
+        {
+            transaction.IsEscalated = true;
+            transaction.EscalationCaseId = caseId;
+            transaction.EscalationRule = ruleName;
+
+            _logger.LogWarning(
+                "TRANSACTION MARKED AS ESCALATED: KoreId={KoreId}, CaseId={CaseId}, Rule={RuleName}. " +
+                "Transaction is now in ESCALATED state (non-terminal).",
+                koreId, caseId, ruleName);
+        }
+        else
+        {
+            _logger.LogWarning(
+                "Cannot mark transaction {KoreId} as escalated - transaction not found in tracking.",
+                koreId);
+        }
+
+        return Task.CompletedTask;
     }
 
     private static string ComputeRecordHash(ConvergenceEscalationRecord record)
