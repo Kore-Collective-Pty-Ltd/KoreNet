@@ -1288,7 +1288,10 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 // OKX API base URL
                 var okxApiBaseUrl = _configuration["OKX:ApiBaseUrl"] ?? "https://www.okx.com";
 
-                var withdrawalId = $"OKX-WDR-{request.CorrelationId}-{DateTime.UtcNow:HHmmss}";
+                // OKX clientId must be alphanumeric only, max 32 chars
+                var clientIdBase = request.CorrelationId.Replace("-", "").Replace("TCP", "");
+                var withdrawalId = $"OKX{clientIdBase}{DateTime.UtcNow:HHmmss}";
+                if (withdrawalId.Length > 32) withdrawalId = withdrawalId.Substring(0, 32);
 
                 // Map asset to OKX currency code
                 var okxCurrency = request.Asset.ToUpperInvariant() switch
