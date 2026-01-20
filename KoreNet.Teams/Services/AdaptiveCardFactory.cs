@@ -60,6 +60,15 @@ public sealed partial class AdaptiveCardFactory : IAdaptiveCardFactory
     public string CreateApprovalCard(
         TeamsCaseDto caseDto,
         TeamsApprovalDto approvalDto,
+        string cardToken)
+    {
+        return CreateApprovalCard(caseDto, approvalDto, cardToken, Guid.NewGuid());
+    }
+
+    /// <inheritdoc />
+    public string CreateApprovalCard(
+        TeamsCaseDto caseDto,
+        TeamsApprovalDto approvalDto,
         string cardToken,
         Guid correlationId)
     {
