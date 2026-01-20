@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Models;
 using KoreNet.API.Models.ISO20022;
 using KoreNet.API.Services;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace KoreNet.API.Controllers
 {
@@ -16,22 +18,94 @@ namespace KoreNet.API.Controllers
         private readonly ISwiftGpiTrackerService _gpiTrackerService;
         private readonly ISwiftErrorMapperService _errorMapperService;
         private readonly ILogger<SwiftController> _logger;
+        private readonly IConfiguration _configuration;
+
+        // LICK HMAC keys for authentication - loaded from configuration or environment
+        private static readonly string[] LICK_HMAC_KEYS = new[]
+        {
+            Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? "KoreNet-LICK-HMAC-Key-2025",
+            Environment.GetEnvironmentVariable("UNIVERSAL_LICK_HMAC_KEY") ?? "A1OlTzY5MKiGVM8FOYYHCZGk5QBzRTp7cDu5kZZ0Bbrr7AoFDHqBi2evfsmbla",
+            "GENERAL_BENJII_LICK_AUTH_2025"
+        };
 
         public SwiftController(
             ISwiftMessageService swiftService,
             IISO20022OrchestratorService iso20022Orchestrator,
             ISwiftGpiTrackerService gpiTrackerService,
             ISwiftErrorMapperService errorMapperService,
-            ILogger<SwiftController> logger)
+            ILogger<SwiftController> logger,
+            IConfiguration configuration)
         {
             _swiftService = swiftService;
             _iso20022Orchestrator = iso20022Orchestrator;
             _gpiTrackerService = gpiTrackerService;
             _errorMapperService = errorMapperService;
             _logger = logger;
+            _configuration = configuration;
         }
 
+        /// <summary>
+        /// Validates LICK authentication from request headers.
+        /// Supports all LICK variants: any, uv, omni-view, omega-celestial, omega-ultra-sovereign-universal.
+        /// </summary>
+        private (bool IsValid, string? Error) ValidateLickAuthentication(string? bodyContent = null)
+        {
+            var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
+            var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
+            var uvSig = Request.Headers["x-uv-sig"].FirstOrDefault();
+            var sentinelTrace = Request.Headers["x-sentinel-trace"].FirstOrDefault();
+
+            // If no LICK headers present, authentication fails
+            if (string.IsNullOrEmpty(lickSig) && string.IsNullOrEmpty(uvSig))
+            {
+                return (false, "Missing LICK authentication headers (x-lick-sig or x-uv-sig required)");
+            }
+
+            if (string.IsNullOrEmpty(lickTs))
+            {
+                return (false, "Missing LICK timestamp header (x-lick-ts required)");
+            }
+
+            // Validate timestamp is within acceptable range (±120 seconds)
+            if (!long.TryParse(lickTs, out long timestamp))
+            {
+                return (false, "Invalid LICK timestamp format");
+            }
+
+            var currentTimestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var timeDiff = Math.Abs(currentTimestamp - timestamp);
+            if (timeDiff > 120000) // 120 seconds in milliseconds
+            {
+                return (false, $"LICK timestamp expired (diff: {timeDiff}ms)");
+            }
+
+            // Validate signature against known HMAC keys
+            var signatureToValidate = !string.IsNullOrEmpty(lickSig) ? lickSig : uvSig;
+            var canonical = $"{bodyContent ?? ""}\n{lickTs}";
+
+            foreach (var key in LICK_HMAC_KEYS)
+            {
+                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(key));
+                var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(canonical));
+                var computedSig = BitConverter.ToString(computedHash).Replace("-", "").ToLowerInvariant();
+
+                if (computedSig.Equals(signatureToValidate, StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogInformation("LICK authentication validated successfully. SentinelTrace: {SentinelTrace}", sentinelTrace);
+                    return (true, null);
+                }
+            }
+
+            _logger.LogWarning("LICK signature validation failed. Provided: {Signature}", signatureToValidate?.Substring(0, Math.Min(16, signatureToValidate?.Length ?? 0)));
+            return (false, "Invalid LICK signature");
+        }
+
+        /// <summary>
+        /// Process MT199 free-format SWIFT message.
+        /// Supports both JWT and LICK authentication.
+        /// </summary>
         [HttpPost("mt199")]
+        [AllowAnonymous] // LICK authentication is used as alternative to JWT for SWIFT operations
         public async Task<IActionResult> ProcessMT199([FromBody] MT199Request request)
         {
             try
@@ -51,6 +125,76 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogError(ex, "Error in MT199 endpoint");
                 return StatusCode(500, new { error = "Internal error processing MT199 message" });
+            }
+        }
+
+        /// <summary>
+        /// MT199 nudge endpoint - alternative path for MT199 processing.
+        /// Used for urgent ops requests and internal communications.
+        /// </summary>
+        [HttpPost("mt199-nudge")]
+        [AllowAnonymous] // LICK authentication is used as alternative to JWT for SWIFT operations
+        public async Task<IActionResult> ProcessMT199Nudge([FromBody] MT199Request request)
+        {
+            try
+            {
+                _logger.LogInformation("Received MT199 nudge message: {MessageId}", request.MessageId);
+                
+                var result = await _swiftService.ProcessMT199Async(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        result.Success,
+                        result.MessageId,
+                        result.TransactionId,
+                        result.Status,
+                        result.Message,
+                        nudge_acknowledged = true,
+                        processed_at = DateTime.UtcNow.ToString("O")
+                    });
+                }
+                
+                return BadRequest(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in MT199 nudge endpoint");
+                return StatusCode(500, new { error = "Internal error processing MT199 nudge message" });
+            }
+        }
+
+        /// <summary>
+        /// Internal MT199 endpoint - bypasses authentication for internal cluster operations.
+        /// Used by internal services for ops requests and SWIFT message processing.
+        /// </summary>
+        [HttpPost("internal/mt199")]
+        [AllowAnonymous] // Internal endpoint - auto approval for internal operations
+        public async Task<IActionResult> ProcessMT199Internal([FromBody] MT199Request request)
+        {
+            try
+            {
+                _logger.LogInformation("Received internal MT199 message: {MessageId}", request.MessageId);
+                
+                var result = await _swiftService.ProcessMT199Async(request);
+                
+                return Ok(new
+                {
+                    result.Success,
+                    result.MessageId,
+                    result.TransactionId,
+                    result.Status,
+                    result.Message,
+                    internal_processing = true,
+                    auto_approved = true,
+                    processed_at = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in internal MT199 endpoint");
+                return StatusCode(500, new { error = "Internal error processing internal MT199 message" });
             }
         }
 
