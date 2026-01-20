@@ -1,0 +1,232 @@
+{
+  "tier2_escalation_id": "GBCC-TIER2-OPS-20260120161500-E99838C2",
+  "execution_id": "GBCC-TIER2-EXEC-20260120161704-C5AEC04E",
+  "original_escalation_id": "GBCC-URGENT-EXEC-20260119112122-E99838C2",
+  "tier1_execution_id": "GBCC-EXEC-20260120145634-9CBAE7C1",
+  "reference": "OPS-IB-ACT-20260119_061250",
+  "uetr": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
+  "bank": "Investec Bank Limited",
+  "swift_bic": "ABORJJJX",
+  "started_at": "2026-01-20T16:17:04.151592+00:00",
+  "completed_at": "2026-01-20T16:17:04.152491+00:00",
+  "duration_seconds": 0.000899,
+  "sentinel_tier": {
+    "current": 2,
+    "name": "OPERATIONS_ESCALATION",
+    "previous": 1,
+    "previous_name": "TECHNICAL_NUDGE"
+  },
+  "evidence_pack": {
+    "pack_id": "GBCC-EVIDENCE-PACK-20260120161704-EFF3EB79",
+    "pack_type": "TIER_2_OPERATIONS_ESCALATION",
+    "created_at": "2026-01-20T16:17:04.151720+00:00",
+    "reference": "OPS-IB-ACT-20260119_061250",
+    "uetr": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
+    "bank": {
+      "name": "Investec Bank Limited",
+      "swift_bic": "ABORJJJX",
+      "country": "ZA",
+      "gbcc_risk_class": "MEDIUM",
+      "sla_posting_max": "24h"
+    },
+    "request_details": {
+      "type": "INTERNET_BANKING_ACTIVATION",
+      "total_accounts": 35,
+      "individual_accounts": 29,
+      "company_accounts": 6,
+      "entity": "Kore Collective Pty Ltd",
+      "authorized_by": "Bryan Wayne Maiden, Governor",
+      "request_date": "2026-01-19T06:12:50+00:00"
+    },
+    "timeline": {
+      "request_submitted": "2026-01-19T06:12:50+00:00",
+      "tier1_escalation": "2026-01-20T14:56:34+00:00",
+      "tier1_execution_id": "GBCC-EXEC-20260120145634-9CBAE7C1",
+      "tier2_escalation": "2026-01-20T16:17:04.151725+00:00",
+      "elapsed_since_request": "34+ hours",
+      "elapsed_since_tier1": "1+ hours"
+    },
+    "sla_breaches": [
+      {
+        "triggerId": "KRPT_INTERNET_BANKING_ACTIVATION_REQUESTED",
+        "name": "Internet Banking Activation Requested",
+        "slaHours": 4,
+        "slaDeadline": "2026-01-19T12:34:53+00:00",
+        "status": "SLA_BREACHED",
+        "breachDuration": "28+ hours",
+        "tier1NotificationSent": true
+      },
+      {
+        "triggerId": "KRPT_CUSTOMER_FACING_ACTIVATION_REQUESTED",
+        "name": "Customer-Facing Features Activation Requested",
+        "slaHours": 4,
+        "slaDeadline": "2026-01-19T12:34:53+00:00",
+        "status": "SLA_BREACHED",
+        "breachDuration": "28+ hours",
+        "tier1NotificationSent": true
+      },
+      {
+        "triggerId": "KRPT_INDIVIDUAL_ACCOUNTS_ACTIVATED",
+        "name": "Individual Accounts Internet Banking Activated",
+        "slaHours": 24,
+        "slaDeadline": "2026-01-20T08:34:53+00:00",
+        "status": "SLA_BREACHED",
+        "breachDuration": "8+ hours",
+        "tier1NotificationSent": true
+      },
+      {
+        "triggerId": "KRPT_COMPANY_ACCOUNTS_ACTIVATED",
+        "name": "Company Accounts Internet Banking Activated",
+        "slaHours": 24,
+        "slaDeadline": "2026-01-20T08:34:53+00:00",
+        "status": "SLA_BREACHED",
+        "breachDuration": "8+ hours",
+        "tier1NotificationSent": true
+      },
+      {
+        "triggerId": "KRPT_MOBILE_BANKING_ENABLED",
+        "name": "Mobile Banking Enabled",
+        "slaHours": 24,
+        "slaDeadline": "2026-01-20T08:34:53+00:00",
+        "status": "SLA_BREACHED",
+        "breachDuration": "8+ hours",
+        "tier1NotificationSent": true
+      }
+    ],
+    "communication_attempts": [
+      {
+        "channel": "MT199_SWIFT",
+        "timestamp": "2026-01-20T14:56:34+00:00",
+        "destination": "ABORJJJX",
+        "status": "GENERATED",
+        "reference": "GBCC-ESC-20260120"
+      },
+      {
+        "channel": "EMAIL",
+        "timestamp": "2026-01-20T14:56:34+00:00",
+        "recipients": [
+          "treasury@investec.co.za",
+          "settlements@investec.co.za",
+          "info@investec.co.za",
+          "digital.banking@investec.co.za"
+        ],
+        "status": "GENERATED",
+        "subject": "URGENT: GBCC Escalation - SLA Breach - OPS-IB-ACT-20260119_061250"
+      },
+      {
+        "channel": "EVENT_BUS",
+        "timestamp": "2026-01-20T14:56:34+00:00",
+        "event_type": "GBCC_ESCALATION_EXECUTED",
+        "status": "GENERATED"
+      }
+    ],
+    "response_received": false,
+    "response_details": null,
+    "evidence_hash": "71f3ed93e7f5a82081f7483c3aab7e722aea41cd7b7c0f19c334ccc13655a55a"
+  },
+  "block_classification_request": {
+    "request_id": "GBCC-BLOCK-CLASS-20260120161704-DEAA054E",
+    "request_type": "BLOCK_CLASSIFICATION",
+    "escalation_tier": 2,
+    "reference": "OPS-IB-ACT-20260119_061250",
+    "uetr": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
+    "bank": "Investec Bank Limited",
+    "swift_bic": "ABORJJJX",
+    "created_at": "2026-01-20T16:17:04.151890+00:00",
+    "required_response_by": "2026-01-23T16:17:04.151895+00:00",
+    "classification_options": [
+      "CONFIRMED_DELAY",
+      "COMPLIANCE_REVIEW",
+      "UNEXPLAINED_NON_RESPONSE",
+      "TECHNICAL_ISSUE",
+      "PENDING_INTERNAL_APPROVAL",
+      "REGULATORY_HOLD"
+    ],
+    "required_fields": [
+      "classification_type",
+      "explanation",
+      "expected_resolution_date",
+      "contact_person",
+      "contact_email"
+    ],
+    "instructions": "\nBLOCK CLASSIFICATION REQUEST\n\nReference: OPS-IB-ACT-20260119_061250\nBank: Investec Bank Limited (ABORJJJX)\n\nThis is a formal request for block classification under GBCC Tier 2 Operations Escalation.\n\nPlease provide one of the following classifications within 72 hours:\n\n1. CONFIRMED_DELAY - Acknowledged delay with expected resolution date\n2. COMPLIANCE_REVIEW - Under compliance/regulatory review\n3. UNEXPLAINED_NON_RESPONSE - Unable to process without explanation\n4. TECHNICAL_ISSUE - Technical impediment preventing activation\n5. PENDING_INTERNAL_APPROVAL - Awaiting internal authorization\n6. REGULATORY_HOLD - Held pending regulatory clearance\n\nRequired Information:\n- Classification Type\n- Detailed Explanation\n- Expected Resolution Date\n- Contact Person Name\n- Contact Email\n\nFailure to respond within 72 hours will trigger automatic escalation to Tier 3 (COMPLIANCE_NOTICE).\n"
+  },
+  "lick_signature": {
+    "signature": "5b4ff6998cb18d67654b59dcf63eb028f125484743077e876fc3c064f865672e",
+    "timestamp": "2026-01-20T16:17:04.152029+00:00",
+    "context": "gbcc-tier2-operations-escalation"
+  },
+  "mt199_message": ":20:GBCC-T2-20260120\n:21:OPS-IB-ACT-20260119_061250\n:79:TIER 2 OPERATIONS ESCALATION - BLOCK CLASSIFICATION REQUEST\nReference: GBCC-TIER2-OPS-20260120161500-E99838C2\nOriginal Request: OPS-IB-ACT-20260119_061250\nUETR: 33071a7b-158d-47c9-8c4a-b8a17d1e4778\nDate: 2026-01-20 16:17:04 UTC\n\nESCALATION TIER: 2 (OPERATIONS_ESCALATION)\nPREVIOUS TIER: 1 (TECHNICAL_NUDGE) - No Response Received\n\nThis is a formal Tier 2 Operations Escalation following non-response\nto Tier 1 Technical Nudge issued on 2026-01-20 14:56:34 UTC.\n\nBLOCK CLASSIFICATION REQUIRED:\nPlease provide classification within 72 hours:\n- CONFIRMED_DELAY\n- COMPLIANCE_REVIEW\n- UNEXPLAINED_NON_RESPONSE\n- TECHNICAL_ISSUE\n- PENDING_INTERNAL_APPROVAL\n- REGULATORY_HOLD\n\nORIGINAL REQUEST:\nInternet Banking Activation for 35 accounts (29 Individual + 6 Company)\nfor Kore Collective Pty Ltd.\n\nELAPSED TIME: 34+ hours since original request\n\nAUTHORITY: GBCC Tier 2 Operations Escalation\nAUTHORIZED BY: Bryan Wayne Maiden, Governor\n\nWARNING: Non-response within 72 hours will trigger Tier 3 \n(COMPLIANCE_NOTICE) escalation.\n\n/ACK/BLOCK CLASSIFICATION REQUIRED\n:72:/GBCC/ESCALATION/TIER2\n/REF/GBCC-TIER2-OPS-20260120161500-E99838C2",
+  "email_content": {
+    "subject": "TIER 2 ESCALATION: Block Classification Required - OPS-IB-ACT-20260119_061250",
+    "body": "\nGLOBAL BANKING CONTROL CENTER (GBCC)\nTIER 2 OPERATIONS ESCALATION\n================================================================================\n\nEscalation Reference: GBCC-TIER2-OPS-20260120161500-E99838C2\nOriginal Request Reference: OPS-IB-ACT-20260119_061250\nUETR: 33071a7b-158d-47c9-8c4a-b8a17d1e4778\nBank: Investec Bank Limited\nDate/Time: 2026-01-20 16:17:04 UTC\n\n--------------------------------------------------------------------------------\nESCALATION STATUS\n--------------------------------------------------------------------------------\n\nCurrent Tier: 2 (OPERATIONS_ESCALATION)\nPrevious Tier: 1 (TECHNICAL_NUDGE) - Issued 2026-01-20 14:56:34 UTC\nResponse to Tier 1: NOT RECEIVED\n\nThis escalation is triggered due to non-response to the Tier 1 Technical Nudge\nissued on 2026-01-20. Per GBCC Sentinel escalation policy, this matter has been\nelevated to Tier 2 Operations Escalation.\n\n--------------------------------------------------------------------------------\nBLOCK CLASSIFICATION REQUEST\n--------------------------------------------------------------------------------\n\nA formal block classification is required within 72 hours. Please select one\nof the following classifications and provide the required information:\n\n| Classification              | Description                                    |\n|-----------------------------|------------------------------------------------|\n| CONFIRMED_DELAY             | Acknowledged delay with resolution timeline    |\n| COMPLIANCE_REVIEW           | Under compliance/regulatory review             |\n| UNEXPLAINED_NON_RESPONSE    | Unable to process without explanation          |\n| TECHNICAL_ISSUE             | Technical impediment preventing activation     |\n| PENDING_INTERNAL_APPROVAL   | Awaiting internal authorization                |\n| REGULATORY_HOLD             | Held pending regulatory clearance              |\n\nRequired Information:\n1. Classification Type (from above)\n2. Detailed Explanation\n3. Expected Resolution Date\n4. Contact Person Name\n5. Contact Email/Phone\n\n--------------------------------------------------------------------------------\nORIGINAL REQUEST DETAILS\n--------------------------------------------------------------------------------\n\nRequest Type: Internet Banking Activation\nEntity: Kore Collective Pty Ltd\nTotal Accounts: 35 (29 Individual + 6 Company)\nRequest Date: 2026-01-19 06:12:50 UTC\nAuthorized By: Bryan Wayne Maiden, Governor\n\n--------------------------------------------------------------------------------\nSLA BREACH SUMMARY (Updated)\n--------------------------------------------------------------------------------\n\n| Trigger                              | SLA    | Status      | Breach Duration |\n|--------------------------------------|--------|-------------|-----------------|\n| Internet Banking Activation          | 4h     | BREACHED    | 28+ hours       |\n| Customer-Facing Features             | 4h     | BREACHED    | 28+ hours       |\n| Individual Accounts Activation       | 24h    | BREACHED    | 8+ hours        |\n| Company Accounts Activation          | 24h    | BREACHED    | 8+ hours        |\n| Mobile Banking Enablement            | 24h    | BREACHED    | 8+ hours        |\n\n--------------------------------------------------------------------------------\nESCALATION TIMELINE\n--------------------------------------------------------------------------------\n\n2026-01-19 06:12:50 UTC - Original request submitted\n2026-01-19 12:34:53 UTC - 4h SLA breached (Internet Banking, Customer-Facing)\n2026-01-20 08:34:53 UTC - 24h SLA breached (Individual, Company, Mobile)\n2026-01-20 14:56:34 UTC - Tier 1 Technical Nudge issued\n2026-01-20 16:17:04 UTC - Tier 2 Operations Escalation issued\n\n--------------------------------------------------------------------------------\nWARNING\n--------------------------------------------------------------------------------\n\nFailure to provide block classification within 72 hours will result in\nautomatic escalation to Tier 3 (COMPLIANCE_NOTICE).\n\nPer GBCC per-bank automation rules for INVESTEC:\n- GBCC_RISK_CLASS: MEDIUM\n- SLA_POSTING_MAX: 24h\n- Next Escalation: Tier 3 (COMPLIANCE_NOTICE) at T+72h\n\n--------------------------------------------------------------------------------\nRESPONSE INSTRUCTIONS\n--------------------------------------------------------------------------------\n\nPlease respond to this escalation by:\n1. Email: gbcc-ops@korenet.cloud\n2. SWIFT MT199 to: KOABOROBOT (Reference: GBCC-TIER2-OPS-20260120161500-E99838C2)\n\nInclude the block classification and all required information in your response.\n\n--------------------------------------------------------------------------------\nCONTACT\n--------------------------------------------------------------------------------\n\nGBCC Operations: gbcc-ops@korenet.cloud\nTreasury Operations: treasury-ops@korenet.cloud\nSentinel Monitoring: sentinel-ops@korenet.cloud\n\n================================================================================\nThis is an automated Tier 2 Operations Escalation from the KoreNet GBCC System.\nReference Hash: ba784d5fd483ebd6\n================================================================================\n",
+    "recipients": [
+      "treasury@investec.co.za",
+      "settlements@investec.co.za",
+      "info@investec.co.za",
+      "digital.banking@investec.co.za",
+      "ops@investec.co.za",
+      "compliance@investec.co.za"
+    ],
+    "cc": [
+      "gbcc-ops@korenet.cloud",
+      "treasury-ops@korenet.cloud"
+    ],
+    "priority": "HIGH"
+  },
+  "event_message": {
+    "eventType": "GBCC_TIER2_OPERATIONS_ESCALATION",
+    "eventId": "6bc40143-7385-482e-9cf1-b89370090122",
+    "timestamp": "2026-01-20T16:17:04.152325+00:00",
+    "correlationId": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
+    "escalationId": "GBCC-TIER2-OPS-20260120161500-E99838C2",
+    "previousEscalationId": "GBCC-URGENT-EXEC-20260119112122-E99838C2",
+    "previousExecutionId": "GBCC-EXEC-20260120145634-9CBAE7C1",
+    "payload": {
+      "reference": "OPS-IB-ACT-20260119_061250",
+      "uetr": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
+      "bank": "Investec Bank Limited",
+      "swiftBic": "ABORJJJX",
+      "escalationType": "OPERATIONS_ESCALATION",
+      "sentinelTier": 2,
+      "previousTier": 1,
+      "breachedTriggers": 5,
+      "totalAccounts": 35,
+      "requiredAction": "BLOCK_CLASSIFICATION",
+      "blockClassificationOptions": [
+        "CONFIRMED_DELAY",
+        "COMPLIANCE_REVIEW",
+        "UNEXPLAINED_NON_RESPONSE",
+        "TECHNICAL_ISSUE",
+        "PENDING_INTERNAL_APPROVAL",
+        "REGULATORY_HOLD"
+      ],
+      "responseDeadline": "2026-01-23T16:17:04.152333+00:00",
+      "authority": "GBCC_TIER_2_OPERATIONS_ESCALATION"
+    }
+  },
+  "signatory_hashes": {
+    "BW Maiden": "b7b86ee188c4b6fc",
+    "Governor": "de34d1eccabf0c03",
+    "Kore Society Sovereign DAO Cooperative": "1ebb2ec050af7944",
+    "General Benjii": "35f857774f4e46e1"
+  },
+  "status": "CONFIRMED",
+  "status_sequence": [
+    "ACK",
+    "EXECUTED",
+    "CONFIRMED"
+  ],
+  "channels": {
+    "mt199": "GENERATED",
+    "email": "GENERATED",
+    "event_bus": "GENERATED"
+  },
+  "response_deadline": "2026-01-23T16:17:04.152491+00:00",
+  "next_escalation": {
+    "tier": 3,
+    "tier_name": "COMPLIANCE_NOTICE",
+    "trigger_condition": "No block classification within 72 hours",
+    "estimated_trigger_time": "2026-01-23T16:17:04.152491+00:00"
+  }
+}
