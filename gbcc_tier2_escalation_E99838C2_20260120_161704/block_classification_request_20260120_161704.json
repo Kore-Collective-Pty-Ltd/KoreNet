@@ -1,0 +1,27 @@
+{
+  "request_id": "GBCC-BLOCK-CLASS-20260120161704-DEAA054E",
+  "request_type": "BLOCK_CLASSIFICATION",
+  "escalation_tier": 2,
+  "reference": "OPS-IB-ACT-20260119_061250",
+  "uetr": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
+  "bank": "Investec Bank Limited",
+  "swift_bic": "ABORJJJX",
+  "created_at": "2026-01-20T16:17:04.151890+00:00",
+  "required_response_by": "2026-01-23T16:17:04.151895+00:00",
+  "classification_options": [
+    "CONFIRMED_DELAY",
+    "COMPLIANCE_REVIEW",
+    "UNEXPLAINED_NON_RESPONSE",
+    "TECHNICAL_ISSUE",
+    "PENDING_INTERNAL_APPROVAL",
+    "REGULATORY_HOLD"
+  ],
+  "required_fields": [
+    "classification_type",
+    "explanation",
+    "expected_resolution_date",
+    "contact_person",
+    "contact_email"
+  ],
+  "instructions": "\nBLOCK CLASSIFICATION REQUEST\n\nReference: OPS-IB-ACT-20260119_061250\nBank: Investec Bank Limited (ABORJJJX)\n\nThis is a formal request for block classification under GBCC Tier 2 Operations Escalation.\n\nPlease provide one of the following classifications within 72 hours:\n\n1. CONFIRMED_DELAY - Acknowledged delay with expected resolution date\n2. COMPLIANCE_REVIEW - Under compliance/regulatory review\n3. UNEXPLAINED_NON_RESPONSE - Unable to process without explanation\n4. TECHNICAL_ISSUE - Technical impediment preventing activation\n5. PENDING_INTERNAL_APPROVAL - Awaiting internal authorization\n6. REGULATORY_HOLD - Held pending regulatory clearance\n\nRequired Information:\n- Classification Type\n- Detailed Explanation\n- Expected Resolution Date\n- Contact Person Name\n- Contact Email\n\nFailure to respond within 72 hours will trigger automatic escalation to Tier 3 (COMPLIANCE_NOTICE).\n"
+}
