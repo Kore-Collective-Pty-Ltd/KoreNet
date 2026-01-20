@@ -1,0 +1,90 @@
+SWIFT MT199 - FREE FORMAT MESSAGE
+======================================================================
+Message Type: MT199
+Destination: ABORJJJX
+Reference: OPS-IB-ACT-20260119_061250
+UETR: 33071a7b-158d-47c9-8c4a-b8a17d1e4778
+Date: 2026-01-19 12:02:43 UTC
+======================================================================
+
+:20:INVESTEC-OPS-20260119120242
+:21:OPS-IB-ACT-20260119_061250
+:79:URGENT REQUEST - INTERNET BANKING ACTIVATION
+
+Reference: OPS-IB-ACT-20260119_061250
+UETR: 33071a7b-158d-47c9-8c4a-b8a17d1e4778
+Date: 2026-01-19 12:02:42 UTC
+
+REQUEST SUMMARY:
+We hereby formally request the URGENT activation of Internet 
+Banking and all Customer-Facing features on ALL accounts held 
+at Investec Bank Limited for Kore Collective Pty Ltd.
+
+TOTAL ACCOUNTS: 35 (29 Individual + 6 Company)
+
+ACTIVATION REQUIREMENTS:
+1. Internet Banking - Full online banking access
+2. Mobile Banking - iOS and Android app access
+3. Customer Portal - Full portal access
+4. Statement Access - Online viewing and download
+5. Beneficiary Management - Add and manage beneficiaries
+6. Internal Transfers - Execute internal transfers
+7. Payment Initiation - EFT, RTGS, SWIFT payments
+8. Card Management - Online card controls
+9. Alert Configuration - Transaction and balance alerts
+10. API Access - Open Banking API where applicable
+
+INDIVIDUAL ACCOUNTS (29):
+1. Bryan Wayne Maiden - 9022788817 - KORE-ENT-05530DDE-1D34
+2. David A Ford - 9077700620 - KORE-ENT-0309A318-1337
+3. Francis Hendrika van Heerden - 9047683782 - KORE-ENT-02448543-1D53
+4. Marjorie Bingham - 9042479716 - KORE-ENT-0232257B-0827
+5. Zelmarie Botha - 1057831684 - KORE-ENT-0322FE39-13EC
+6. Zaheer Sheikh - 1092398196 - KORE-ENT-034A4887-1502
+7. Cornelius Hlatswayo - 1065964873 - KORE-ENT-058BFF96-0C2E
+8. Philip Sklar Jr - 1066897792 - KORE-ENT-01380CF3-0B7E
+9. Erica Swart - 1091327456 - KORE-ENT-03C474FC-12B6
+10. Luke Anthony Maiden - 1060598878 - KORE-ENT-035B7968-24F3
+11. Promise Ncube - 1095776160 - KORE-ENT-02DAD691-1489
+12. Lwandisa Princess Majali - 1015752799 - KORE-ENT-036EE3FC-22DA
+13. Corne van Tonder - 1070215963 - KORE-ENT-03EDE831-1E6D
+14. Stephen Senkubuge - 1079922737 - KORE-ENT-040CBC9B-1E5E
+15. Thabiso Mokoena - 1049722300 - KORE-ENT-02B0458E-1527
+16. Kate Lily Maiden - 1045938133 - KORE-ENT-00C523F1-11CB
+17. Philip Sklar Snr - 1093454567 - KORE-ENT-00BC4261-1D73
+18. Christiaan Sklar - 1048564939 - KORE-ENT-015D6E85-1A92
+19. Jonathan Gumbi - 1069276220 - KORE-ENT-01E1E776-0E88
+20. Wyatt Milton - 1014032004 - KORE-ENT-04724F05-0B6B
+21. Eugene Joubert - 1078405400 - KORE-ENT-038E332C-17A7
+22. Corne Kotze - 1020053318 - KORE-ENT-00F210BB-0F62
+23. Elise Tshilumba - 1084898855 - KORE-ENT-034C0A66-0823
+24. Dr Neo Coangae - 1070309384 - KORE-ENT-02D7C81B-0FE3
+25. Philip Smith - 1035957385 - KORE-ENT-01749EBF-141F
+26. Jethro Rombwa - 1031627156 - KORE-ENT-05EF7AC9-1163
+27. Alexander Sklar - 1090438485 - KORE-ENT-03F541C3-0843
+28. Aloysius Christopher Obinna Grandson - 1021100457 - KORE-ENT-010E5111-230B
+29. Jerome Malcolm Van Der Byl - 1073668602 - KORE-ENT-053C0DFE-15A5
+
+COMPANY ACCOUNTS (6):
+1. NOMFC - 7795487888 - KORE-ENT-0203A88D-0D81
+2. Kore Collective Pty Ltd - 7778979940 - KORE-ENT-058F062B-0E5A
+3. Attorneys Trust Account - 7785850300 - KORE-ENT-0593A574-0D95
+4. Strategic Five - 7744623385 - KORE-ENT-04A05870-14C0
+5. Morrison Connect - 7734246095 - KORE-ENT-0185C853-0CD8
+6. Ambient - 7799839834 - KORE-ENT-02EA66B9-0DD9
+
+SLA REQUIREMENTS:
+- Acknowledgement: Within 4 hours
+- Internet Banking Activation: Within 24 hours
+- Mobile Banking Activation: Within 24 hours
+- Full Operational Status: Within 48 hours
+
+AUTHORIZED SIGNATORY:
+Bryan Wayne Maiden
+Governor
+Kore Collective Pty Ltd
+Registration: 2020/118214/07
+
+LICK + UV AUTHENTICATED
+/ACK/REQUEST ACKNOWLEDGMENT
+:72:/ACK/REQUEST ACKNOWLEDGMENT

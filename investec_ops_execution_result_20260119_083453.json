@@ -1,0 +1,8 @@
+{
+  "reference": "OPS-IB-ACT-20260119_061250",
+  "uetr": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
+  "executedAt": "2026-01-19T08:34:53.691707+00:00",
+  "emailStatus": "FAILED (403)",
+  "triggersActivated": 6,
+  "triggersFile": "/home/ubuntu/repos/KoreNet/krpt_triggers_activated_20260119_083453.json"
+}
