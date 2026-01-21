@@ -517,6 +517,78 @@ def generate_pacs008_content(transfer):
     return pacs008
 
 
+def generate_bank_id_guidance_section(story, styles, transfer):
+    """Generate Bank ID Guidance section at the front of the pack - PERMANENTLY LOCKED IN"""
+    add_letterhead(story, styles, transfer)
+    story.append(Paragraph("BANK ID GUIDANCE", styles['KoreHeader']))
+    story.append(Spacer(1, 0.15*inch))
+    
+    story.append(Paragraph("HANDLING BANK ID VISIBILITY ISSUES", styles['KoreSubHeader']))
+    story.append(Spacer(1, 0.1*inch))
+    
+    # Transaction Reference Box
+    ref_data = [
+        ["Transaction References", ""],
+        ["UETR", transfer['uetr']],
+        ["KoreID", transfer['kore_id']],
+        ["TRN", transfer['trn']],
+        ["Value Date", transfer['value_date']],
+        ["Amount", transfer['formatted_amount']],
+    ]
+    ref_table = Table(ref_data, colWidths=[2*inch, 4.5*inch])
+    ref_table.setStyle(create_table_style())
+    story.append(ref_table)
+    story.append(Spacer(1, 0.15*inch))
+    
+    # Beneficiary Bank Details
+    story.append(Paragraph("Beneficiary Bank Details", styles['KoreSubHeader']))
+    bank_data = [
+        ["Field", "Value"],
+        ["Bank Name", transfer['beneficiary']['bank']],
+        ["SWIFT BIC", transfer['beneficiary']['swift']],
+        ["Branch/Routing", transfer['beneficiary']['branch']],
+        ["Account Number", transfer['beneficiary']['account']],
+        ["Account Name", transfer['beneficiary']['name']],
+    ]
+    bank_table = Table(bank_data, colWidths=[2*inch, 4.5*inch])
+    bank_table.setStyle(create_table_style())
+    story.append(bank_table)
+    story.append(Spacer(1, 0.15*inch))
+    
+    # Guidance Steps
+    story.append(Paragraph("Resolution Steps for Bank ID Visibility", styles['KoreSubHeader']))
+    story.append(Spacer(1, 0.1*inch))
+    
+    guidance_steps = [
+        "1. VERIFY UETR IN GPI TRACKER: Use the 32-character UETR above to search in SWIFT gpi Tracker. The UETR is immutable and searchable across all participating banks.",
+        "2. CHECK NOSTRO/VOSTRO ACCOUNTS: If funds show in correspondent bank but not beneficiary account, request the bank to check their nostro reconciliation using the UETR.",
+        "3. REQUEST MT199 TRACE: Send MT199 inquiry to beneficiary bank referencing the UETR and KoreID. Include TRN in Field 20.",
+        "4. VERIFY SUSPENSE ACCOUNTS: Ask beneficiary bank to check suspense/holding accounts. Funds may be held pending additional verification.",
+        "5. CONFIRM ACCOUNT DETAILS: Verify account number and SWIFT BIC match exactly. Any mismatch may cause funds to be held.",
+        "6. ESCALATE TO OPERATIONS: If unresolved after 24 hours, escalate to bank operations with full MT103 copy and UETR reference.",
+    ]
+    
+    for step in guidance_steps:
+        story.append(Paragraph(step, styles['BodyText']))
+        story.append(Spacer(1, 0.05*inch))
+    
+    story.append(Spacer(1, 0.1*inch))
+    
+    # Important Notes
+    story.append(Paragraph("Important Notes", styles['KoreSubHeader']))
+    notes = [
+        "- The UETR (32 hex characters, no hyphens) is the primary reference for tracking this transfer across all banks.",
+        "- All participating SWIFT gpi banks can search by UETR to locate the payment status.",
+        "- The KoreID provides internal reference for Kore Collective systems.",
+        "- Settlement was executed as T+0 with immediate finality.",
+    ]
+    for note in notes:
+        story.append(Paragraph(note, styles['BodyText']))
+    
+    add_page_footer(story, styles, transfer)
+    story.append(PageBreak())
+
+
 def generate_official_stamp(story, styles, transfer):
     """Generate official KoreNet stamp with digital notarization"""
     stamp_data = f"KORENET-{transfer['kore_id']}-{transfer['uetr']}-{TIMESTAMP_STR}"
@@ -606,27 +678,31 @@ def generate_individual_final_pack(transfer):
     story.append(Paragraph(f"Generated: {TIMESTAMP.isoformat()}", styles['KoreFooter']))
     story.append(PageBreak())
     
-    # ==================== 1. TABLE OF CONTENTS ====================
+    # ==================== 1. BANK ID GUIDANCE (FRONT OF PACK) ====================
+    generate_bank_id_guidance_section(story, styles, transfer)
+    
+    # ==================== 2. TABLE OF CONTENTS ====================
     add_letterhead(story, styles, transfer)
     story.append(Paragraph("TABLE OF CONTENTS", styles['KoreHeader']))
     story.append(Spacer(1, 0.15*inch))
     toc_items = [
-        "1. Table of Contents",
-        "2. Key Information (UETR, TRN, KoreID)",
-        "3. Originator Details",
-        "4. Beneficiary Details",
-        "5. Proof of Payment",
-        "6. Audit Log",
-        "7. MT103 Official Original Raw Copy",
-        "8. PACS.008 Official Original Raw Copy",
-        "9. Debit and Credit Ledger",
-        "10. Nostro Reconciliation",
-        "11. GPI Tracker",
-        "12. Confirmation of Credit",
-        "13. All ACKs and Confirmations",
-        "14. Deep Root Downstream Trace",
-        "15. Compliance Section",
-        "16. Digital Signatures with Stamp",
+        "1. Bank ID Guidance (How to Handle Visibility Issues)",
+        "2. Table of Contents",
+        "3. Key Information (UETR, TRN, KoreID)",
+        "4. Originator Details",
+        "5. Beneficiary Details",
+        "6. Proof of Payment",
+        "7. Audit Log",
+        "8. MT103 Official Original Raw Copy",
+        "9. PACS.008 Official Original Raw Copy",
+        "10. Debit and Credit Ledger",
+        "11. Nostro Reconciliation",
+        "12. GPI Tracker",
+        "13. Confirmation of Credit",
+        "14. All ACKs and Confirmations",
+        "15. Deep Root Downstream Trace",
+        "16. Compliance Section",
+        "17. Digital Signatures with Stamp",
     ]
     for item in toc_items:
         story.append(Paragraph(item, styles['TOCItem']))
