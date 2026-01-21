@@ -97,37 +97,16 @@ public interface IRbacEvaluator
     IReadOnlyList<string> GetRequiredRolesForAction(string actionType);
 
     /// <summary>
-    /// Evaluates if an actor is authorized for a specific role and action asynchronously.
+    /// Evaluates if an actor is authorized for an action asynchronously.
     /// </summary>
     /// <param name="actorAadId">Actor Azure AD ID</param>
     /// <param name="actorGroups">Actor's group memberships</param>
     /// <param name="requiredRole">Required role for the action</param>
-    /// <param name="action">Action being performed</param>
-    /// <returns>Evaluation response with IsAuthorized and MatchedRole</returns>
-    Task<RbacEvaluationResult> EvaluateAsync(
+    /// <param name="actionType">Action type</param>
+    /// <returns>Evaluation response</returns>
+    Task<RbacEvaluationResponse> EvaluateAsync(
         string actorAadId,
         IEnumerable<string> actorGroups,
         string requiredRole,
-        string action);
-}
-
-/// <summary>
-/// Result of an RBAC evaluation.
-/// </summary>
-public sealed class RbacEvaluationResult
-{
-    /// <summary>
-    /// Whether the actor is authorized.
-    /// </summary>
-    public bool IsAuthorized { get; set; }
-
-    /// <summary>
-    /// The role that matched (if authorized).
-    /// </summary>
-    public string MatchedRole { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Denial reason if not authorized.
-    /// </summary>
-    public string? DenialReason { get; set; }
+        string actionType);
 }

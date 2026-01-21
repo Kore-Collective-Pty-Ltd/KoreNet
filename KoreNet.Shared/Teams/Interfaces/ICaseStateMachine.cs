@@ -66,9 +66,9 @@ public interface ICaseStateMachine
     /// <summary>
     /// Computes the next state based on current state and event type.
     /// </summary>
-    /// <param name="currentState">Current state value</param>
-    /// <param name="eventType">Event type that triggers the transition</param>
-    /// <returns>Next state value</returns>
+    /// <param name="currentState">Current state</param>
+    /// <param name="eventType">Event type</param>
+    /// <returns>Next state</returns>
     int ComputeNextState(int currentState, string eventType);
 }
 
