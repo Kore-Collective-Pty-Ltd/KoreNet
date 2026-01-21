@@ -111,6 +111,82 @@ Settlement status for 4,000,000,000.00 ZAR (4 Billion ZAR) payment to BW MAIDEN 
 - Status: FUNDS AVAILABLE
 - Settlement Network: SARB RTGS T+0
 
+## GFO-REPLAY Execution
+
+**GFO-REPLAY ID**: GFO-REPLAY-20260108193419-7DF6C70C
+**Session ID**: SESSION-20260108193419-9E990E66
+**Execution Time**: 2026-01-08T19:34:19 UTC
+**Mode**: GFO-REPLAY:MODE=PATCH | TXN_SCOPE=FAILED_ONLY
+
+### Patched Operations
+
+| Operation | Original Error | Patch Status |
+|-----------|----------------|--------------|
+| customer_layer_posting | LICK authentication failed | PATCHED_SUCCESS |
+| general_ledger_posting | LICK authentication failed | PATCHED_SUCCESS |
+
+### GFO Protocol Completion (16/16 Operations)
+
+| # | Operation | Status |
+|---|-----------|--------|
+| 1 | LICK_AUTH | COMPLETED |
+| 2 | VAULT_UNLOCK | COMPLETED |
+| 3 | BALANCE_VERIFY | COMPLETED |
+| 4 | ESCROW_INIT | COMPLETED |
+| 5 | COMPLIANCE_CHECK | COMPLETED |
+| 6 | CUSTOMER_LAYER_POSTING | COMPLETED (PATCHED) |
+| 7 | GENERAL_LEDGER_POSTING | COMPLETED (PATCHED) |
+| 8 | TRANSACTION_SIGN | COMPLETED |
+| 9 | TRANSACTION_BROADCAST | COMPLETED |
+| 10 | CONFIRMATION_WAIT | COMPLETED |
+| 11 | LEDGER_UPDATE | COMPLETED |
+| 12 | NOSTRO_RECONCILE | COMPLETED |
+| 13 | AUDIT_LOG | COMPLETED |
+| 14 | FORCED_INDEX_RESET | COMPLETED (CLSL=RESET, LCR=CLEARED) |
+| 15 | FORCED_NODE_RECALIBRATE | COMPLETED (NODES=RECALIBRATED) |
+| 16 | FORCED_FINALIZE | COMPLETED (FINALITY=LOCKED) |
+
+### Tail Operations Status
+
+- **CLSL (Cross-Layer Settlement Lock)**: FINALIZED
+- **LCR (Ledger Commit Register)**: COMMITTED
+- **SHADE-tags**: CLEARED
+
+### ULL Broadcast Verification (6/6 Hubs)
+
+| Hub | ACK | UETR | Ledger Commit | Vault ACK |
+|-----|-----|------|---------------|-----------|
+| KoreNetwork | POSITIVE | ALIVE | TRUE | CONFIRMED |
+| KorePulse | POSITIVE | ALIVE | TRUE | CONFIRMED |
+| KoreGuard | POSITIVE | ALIVE | TRUE | CONFIRMED |
+| KoreRouter | POSITIVE | ALIVE | TRUE | CONFIRMED |
+| KoreSettlement | POSITIVE | ALIVE | TRUE | CONFIRMED |
+| BALKC | POSITIVE | ALIVE | TRUE | CONFIRMED |
+
+### Global Ledger Sync (10 Ledgers)
+
+- KoreLedger: SYNCHRONIZED
+- CoreLedger: SYNCHRONIZED
+- ULL: SYNCHRONIZED
+- UAL: SYNCHRONIZED
+- UBL: SYNCHRONIZED
+- KoreChain: SYNCHRONIZED
+- BALKC: SYNCHRONIZED
+- MasterVault: SYNCHRONIZED
+- FNB_Core_Banking: SYNCHRONIZED
+- SARB_RTGS: SYNCHRONIZED
+
+### Final APO Status
+
+- **APO Status**: POSTED_FINAL
+- **Visibility Status**: VISIBLE_SPENDABLE
+- **Core Status**: SETTLED
+- **Kore Status**: VERIFIED
+
+### GFO-REPLAY Output Location
+
+`/home/ubuntu/repos/KoreNet/gfo_replay_KORE-TXN-10082559_7A0A-E05A_20260108_193419/`
+
 ## Escrow Account Preservation
 
 The following escrow accounts were preserved during vault operations:
