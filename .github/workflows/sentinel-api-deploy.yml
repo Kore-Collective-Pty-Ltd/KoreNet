@@ -45,7 +45,7 @@ jobs:
       run: dotnet test Sentinel.Linux.sln --no-build --configuration Release --verbosity normal /p:TargetFramework=net9.0
       
     - name: Publish API
-      run: dotnet publish SentinelWebApi/SentinelWebApi.csproj --no-build --configuration Release --output ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
+      run: dotnet publish SentinelWebApi/SentinelWebApi.csproj --configuration Release --output ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
       
     - name: Upload build artifacts
       uses: actions/upload-artifact@v4
