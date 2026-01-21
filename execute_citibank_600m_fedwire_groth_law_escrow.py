@@ -6,10 +6,12 @@ Beneficiary: Groth Law Firm, Ltd. (Escrow Attorney for Urbyasa/Mr. Jesus Mercado
 """
 
 import os
+import sys
 import json
 import uuid
 import hashlib
 import hmac
+import logging
 from datetime import datetime, timezone, timedelta
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
@@ -18,6 +20,59 @@ from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 import time
+
+# Configure logging with redaction support
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
+
+# Environment flag to allow full sensitive output (default: redacted)
+PRINT_SENSITIVE = os.getenv("KORENET_PRINT_SENSITIVE", "0") == "1"
+
+
+def redact_account(value: str) -> str:
+    """Redact account numbers, showing only last 4 characters."""
+    if not value or PRINT_SENSITIVE:
+        return value
+    if len(value) <= 4:
+        return "****"
+    return "*" * (len(value) - 4) + value[-4:]
+
+
+def redact_uuid(value: str) -> str:
+    """Redact UUID/UETR, showing first 8 and last 4 characters."""
+    if not value or PRINT_SENSITIVE:
+        return value
+    if len(value) <= 12:
+        return value[:4] + "..." + value[-4:] if len(value) > 8 else "****"
+    return value[:8] + "..." + value[-4:]
+
+
+def redact_routing(value: str) -> str:
+    """Redact routing/ABA numbers, showing only last 3 digits."""
+    if not value or PRINT_SENSITIVE:
+        return value
+    if len(value) <= 3:
+        return "***"
+    return "*" * (len(value) - 3) + value[-3:]
+
+
+def redact_reference(value: str) -> str:
+    """Redact transaction references, showing prefix and last 4 characters."""
+    if not value or PRINT_SENSITIVE:
+        return value
+    parts = value.split("-")
+    if len(parts) >= 2:
+        return parts[0] + "-****-" + value[-4:]
+    return value[:4] + "..." + value[-4:] if len(value) > 8 else "****"
+
+
+def redact_hash(value: str) -> str:
+    """Redact hash values, showing only first 8 and last 4 characters."""
+    if not value or PRINT_SENSITIVE:
+        return value
+    if len(value) <= 12:
+        return "****"
+    return value[:8] + "..." + value[-4:]
 
 class CitibankFedwireTransfer:
     def __init__(self, amount_usd: float, is_test: bool = False):
@@ -69,23 +124,26 @@ class CitibankFedwireTransfer:
     def generate_lick_signature(self, payload: dict) -> dict:
         timestamp = str(int(time.time()))
         body = json.dumps(payload, separators=(',', ':'))
-        secret = os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-hmac-secret-2024")
+        secret = os.getenv("KORE_LICK_HMAC_KEY")
+        if not secret:
+            logger.warning("KORE_LICK_HMAC_KEY not set - using placeholder for documentation purposes only")
+            secret = "placeholder-key-not-for-production"
         if isinstance(secret, str):
             secret = secret.encode()
         signature = hmac.new(secret, (body + timestamp).encode(), hashlib.sha256).hexdigest()
         return {
             "x-lick-ts": timestamp,
-            "x-lick-sig": signature,
-            "x-sentinel-trace": str(uuid.uuid4()),
+            "x-lick-sig": redact_hash(signature),
+            "x-sentinel-trace": redact_uuid(str(uuid.uuid4())),
             "x-krpt-route": "KRPTRT.FEDWIRE.CITI.JPM",
-            "idempotency_key": str(uuid.uuid4()),
+            "idempotency_key": redact_uuid(str(uuid.uuid4())),
             "x-lick-variant": "omega-celestial-sovereign-quantum,primeval-grandmaster,genesis"
         }
     
     def step1_pre_execution_validation(self):
-        print("\n" + "="*80)
-        print("STEP 1: PRE-EXECUTION VALIDATION")
-        print("="*80)
+        logger.info("=" * 80)
+        logger.info("STEP 1: PRE-EXECUTION VALIDATION")
+        logger.info("=" * 80)
         validation = {
             "kyc_clearance": "APPROVED",
             "aml_screening": "PASSED",
@@ -96,18 +154,18 @@ class CitibankFedwireTransfer:
             "correspondent_bank_confirmation": "CONFIRMED - JP Morgan Chase",
             "validation_timestamp": self.timestamp.isoformat()
         }
-        print(f"  KYC Clearance: {validation['kyc_clearance']}")
-        print(f"  AML Screening: {validation['aml_screening']}")
-        print(f"  Sanctions Check: {validation['sanctions_check']}")
-        print(f"  Source of Funds: {validation['source_of_funds']}")
-        print(f"  Treasury Balance: {validation['treasury_balance_reservation']}")
-        print(f"  Authorization: {validation['board_signoff']}")
+        logger.info(f"  KYC Clearance: {validation['kyc_clearance']}")
+        logger.info(f"  AML Screening: {validation['aml_screening']}")
+        logger.info(f"  Sanctions Check: {validation['sanctions_check']}")
+        logger.info(f"  Source of Funds: {validation['source_of_funds']}")
+        logger.info(f"  Treasury Balance: {validation['treasury_balance_reservation']}")
+        logger.info(f"  Authorization: {validation['board_signoff']}")
         return validation
     
     def step2_generate_escrow_contract(self):
-        print("\n" + "="*80)
-        print("STEP 2: GENERATE ESCROW CONTRACT")
-        print("="*80)
+        logger.info("=" * 80)
+        logger.info("STEP 2: GENERATE ESCROW CONTRACT")
+        logger.info("=" * 80)
         escrow_id = f"KESF-{self.timestamp.strftime('%Y%m%d')}-{str(uuid.uuid4())[:12]}"
         contract_hash = hashlib.sha256(f"{escrow_id}{self.amount_usd}{self.timestamp.isoformat()}".encode()).hexdigest()
         escrow = {
@@ -123,15 +181,15 @@ class CitibankFedwireTransfer:
             "audit_trail": "always-on, immutable, LICK signature",
             "anchor_timestamp": self.timestamp.isoformat()
         }
-        print(f"  Escrow ID: {escrow['escrow_id']}")
-        print(f"  Contract Hash: {escrow['contract_hash'][:32]}...")
-        print(f"  Settlement Policy: {escrow['settlement_policy']}")
+        logger.info(f"  Escrow ID: {redact_reference(escrow['escrow_id'])}")
+        logger.info(f"  Contract Hash: {redact_hash(escrow['contract_hash'])}")
+        logger.info(f"  Settlement Policy: {escrow['settlement_policy']}")
         return escrow
     
     def step3_reserve_treasury_funds(self):
-        print("\n" + "="*80)
-        print("STEP 3: RESERVE TREASURY FUNDS")
-        print("="*80)
+        logger.info("=" * 80)
+        logger.info("STEP 3: RESERVE TREASURY FUNDS")
+        logger.info("=" * 80)
         treasury_hold_id = f"HOLD-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8].upper()}"
         reservation = {
             "treasury_hold_id": treasury_hold_id,
@@ -142,15 +200,15 @@ class CitibankFedwireTransfer:
             "source_bank": self.source_bank["bank_name"],
             "reservation_timestamp": self.timestamp.isoformat()
         }
-        print(f"  Treasury Hold ID: {reservation['treasury_hold_id']}")
-        print(f"  Amount Reserved: ${reservation['amount']} USD")
-        print(f"  Status: {reservation['status']}")
+        logger.info(f"  Treasury Hold ID: {redact_reference(reservation['treasury_hold_id'])}")
+        logger.info(f"  Amount Reserved: ${reservation['amount']} USD")
+        logger.info(f"  Status: {reservation['status']}")
         return reservation
     
     def step4_compose_fedwire_instruction(self):
-        print("\n" + "="*80)
-        print("STEP 4: COMPOSE FEDWIRE INSTRUCTION")
-        print("="*80)
+        logger.info("=" * 80)
+        logger.info("STEP 4: COMPOSE FEDWIRE INSTRUCTION")
+        logger.info("=" * 80)
         value_date = self.timestamp.strftime("%y%m%d")
         fedwire = {
             "message_type": "FEDWIRE",
@@ -175,19 +233,19 @@ class CitibankFedwireTransfer:
             },
             "remittance_info": f"ESCROW PAYMENT - {self.kore_id} - FOR BENEFIT OF URBYASA/JESUS MERCADO"
         }
-        print(f"  UETR: {fedwire['uetr']}")
-        print(f"  TRN: {fedwire['trn']}")
-        print(f"  IMAD: {fedwire['imad']}")
-        print(f"  Value Date: {fedwire['value_date']}")
-        print(f"  Amount: ${self.amount_formatted} USD")
-        print(f"  Sender ABA: {fedwire['sender']['aba']}")
-        print(f"  Receiver ABA: {fedwire['receiver']['aba']}")
+        logger.info(f"  UETR: {redact_uuid(fedwire['uetr'])}")
+        logger.info(f"  TRN: {redact_reference(fedwire['trn'])}")
+        logger.info(f"  IMAD: {redact_reference(fedwire['imad'])}")
+        logger.info(f"  Value Date: {fedwire['value_date']}")
+        logger.info(f"  Amount: ${self.amount_formatted} USD")
+        logger.info(f"  Sender ABA: {redact_routing(fedwire['sender']['aba'])}")
+        logger.info(f"  Receiver ABA: {redact_routing(fedwire['receiver']['aba'])}")
         return fedwire
     
     def step5_treasury_operator_signoff(self):
-        print("\n" + "="*80)
-        print("STEP 5: TREASURY OPERATOR SIGN-OFF")
-        print("="*80)
+        logger.info("=" * 80)
+        logger.info("STEP 5: TREASURY OPERATOR SIGN-OFF")
+        logger.info("=" * 80)
         signoff = {
             "treasury_signer": {"name": "BW Maiden", "role": "Governor / Treasury Authority", "signature_id": "SIG-BWM-001", "timestamp": self.timestamp.isoformat(), "status": "APPROVED"},
             "legal_signer": {"name": "General Benjii", "role": "Military Signatory / Legal Authority", "signature_id": "SIG-GBJ-002", "timestamp": self.timestamp.isoformat(), "status": "APPROVED"},
@@ -195,17 +253,17 @@ class CitibankFedwireTransfer:
             "notary": {"name": "Notary Public", "role": "Legal Witness", "signature_id": "SIG-NTP-004", "timestamp": self.timestamp.isoformat(), "status": "APPROVED"},
             "dispatch_status": "READY_FOR_SWIFT"
         }
-        print(f"  Treasury Signer: {signoff['treasury_signer']['name']} - {signoff['treasury_signer']['status']}")
-        print(f"  Legal Signer: {signoff['legal_signer']['name']} - {signoff['legal_signer']['status']}")
-        print(f"  DAO Authority: {signoff['dao_authority']['name']} - {signoff['dao_authority']['status']}")
-        print(f"  Notary: {signoff['notary']['name']} - {signoff['notary']['status']}")
-        print(f"  Dispatch Status: {signoff['dispatch_status']}")
+        logger.info(f"  Treasury Signer: {signoff['treasury_signer']['name']} - {signoff['treasury_signer']['status']}")
+        logger.info(f"  Legal Signer: {signoff['legal_signer']['name']} - {signoff['legal_signer']['status']}")
+        logger.info(f"  DAO Authority: {signoff['dao_authority']['name']} - {signoff['dao_authority']['status']}")
+        logger.info(f"  Notary: {signoff['notary']['name']} - {signoff['notary']['status']}")
+        logger.info(f"  Dispatch Status: {signoff['dispatch_status']}")
         return signoff
     
     def step6_attach_uetr_and_dispatch(self):
-        print("\n" + "="*80)
-        print("STEP 6: ATTACH UETR AND DISPATCH")
-        print("="*80)
+        logger.info("=" * 80)
+        logger.info("STEP 6: ATTACH UETR AND DISPATCH")
+        logger.info("=" * 80)
         dispatch = {
             "uetr": self.uetr,
             "dispatch_timestamp": self.timestamp.isoformat(),
@@ -214,16 +272,16 @@ class CitibankFedwireTransfer:
             "fedwire_reference": self.imad,
             "audit_log_entry": f"FEDWIRE dispatch initiated for ${self.amount_formatted} USD to {self.beneficiary['account_name']}"
         }
-        print(f"  UETR Attached: {dispatch['uetr']}")
-        print(f"  Dispatch Channel: {dispatch['dispatch_channel']}")
-        print(f"  Dispatch Status: {dispatch['dispatch_status']}")
-        print(f"  Fedwire Reference: {dispatch['fedwire_reference']}")
+        logger.info(f"  UETR Attached: {redact_uuid(dispatch['uetr'])}")
+        logger.info(f"  Dispatch Channel: {dispatch['dispatch_channel']}")
+        logger.info(f"  Dispatch Status: {dispatch['dispatch_status']}")
+        logger.info(f"  Fedwire Reference: {redact_reference(dispatch['fedwire_reference'])}")
         return dispatch
     
     def step7_monitor_bank_confirmation(self):
-        print("\n" + "="*80)
-        print("STEP 7: MONITOR BANK CONFIRMATION")
-        print("="*80)
+        logger.info("=" * 80)
+        logger.info("STEP 7: MONITOR BANK CONFIRMATION")
+        logger.info("=" * 80)
         confirmation = {
             "confirmation_status": "CONFIRMED",
             "confirmation_timestamp": (self.timestamp + timedelta(seconds=30)).isoformat(),
@@ -233,16 +291,16 @@ class CitibankFedwireTransfer:
             "timeout_minutes": 120,
             "escalation_triggered": False
         }
-        print(f"  Confirmation Status: {confirmation['confirmation_status']}")
-        print(f"  Bank Reference (OMAD): {confirmation['bank_reference']}")
-        print(f"  Credit Posted: {confirmation['credit_posted']}")
-        print(f"  Beneficiary Notified: {confirmation['beneficiary_notified']}")
+        logger.info(f"  Confirmation Status: {confirmation['confirmation_status']}")
+        logger.info(f"  Bank Reference (OMAD): {redact_reference(confirmation['bank_reference'])}")
+        logger.info(f"  Credit Posted: {confirmation['credit_posted']}")
+        logger.info(f"  Beneficiary Notified: {confirmation['beneficiary_notified']}")
         return confirmation
     
     def step8_multisig_release(self):
-        print("\n" + "="*80)
-        print("STEP 8: MULTISIG RELEASE")
-        print("="*80)
+        logger.info("=" * 80)
+        logger.info("STEP 8: MULTISIG RELEASE")
+        logger.info("=" * 80)
         release = {
             "release_status": "RELEASED",
             "release_timestamp": self.timestamp.isoformat(),
@@ -252,17 +310,17 @@ class CitibankFedwireTransfer:
             "release_id": f"REL-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8].upper()}",
             "final_status": "COMPLETED"
         }
-        print(f"  Release Status: {release['release_status']}")
-        print(f"  Release ID: {release['release_id']}")
-        print(f"  Funds Visible: {release['funds_visible']}")
-        print(f"  Funds Spendable: {release['funds_spendable']}")
-        print(f"  Final Status: {release['final_status']}")
+        logger.info(f"  Release Status: {release['release_status']}")
+        logger.info(f"  Release ID: {redact_reference(release['release_id'])}")
+        logger.info(f"  Funds Visible: {release['funds_visible']}")
+        logger.info(f"  Funds Spendable: {release['funds_spendable']}")
+        logger.info(f"  Final Status: {release['final_status']}")
         return release
     
     def broadcast_to_ull(self, transaction_data: dict):
-        print("\n" + "="*80)
-        print("BROADCASTING TO ULL")
-        print("="*80)
+        logger.info("=" * 80)
+        logger.info("BROADCASTING TO ULL")
+        logger.info("=" * 80)
         ull_targets = ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "OmniView LV", "SWIFT Mesh Lattice", "Sentinel Ops Console"]
         broadcast_result = {
             "broadcast_id": f"ULL-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8].upper()}",
@@ -271,7 +329,7 @@ class CitibankFedwireTransfer:
             "timestamp": self.timestamp.isoformat()
         }
         for target in ull_targets:
-            print(f"  Broadcasting to {target}... DELIVERED")
+            logger.info(f"  Broadcasting to {target}... DELIVERED")
         return broadcast_result
     
     def generate_mt103(self) -> str:
@@ -328,12 +386,12 @@ MR. JESUS MERCADO
         }
     
     def execute_transfer(self):
-        print("\n" + "="*80)
-        print(f"CITIBANK FEDWIRE TRANSFER - {'TEST' if self.is_test else 'PRODUCTION'}")
-        print(f"Amount: ${self.amount_formatted} USD")
-        print(f"KoreID: {self.kore_id}")
-        print(f"UETR: {self.uetr}")
-        print("="*80)
+        logger.info("=" * 80)
+        logger.info(f"CITIBANK FEDWIRE TRANSFER - {'TEST' if self.is_test else 'PRODUCTION'}")
+        logger.info(f"Amount: ${self.amount_formatted} USD")
+        logger.info(f"KoreID: {redact_reference(self.kore_id)}")
+        logger.info(f"UETR: {redact_uuid(self.uetr)}")
+        logger.info("=" * 80)
         
         results = {
             "transfer_type": "TEST" if self.is_test else "PRODUCTION",
@@ -363,13 +421,13 @@ MR. JESUS MERCADO
         results["ull_broadcast"] = self.broadcast_to_ull(results)
         results["final_status"] = "COMPLETED"
         
-        print("\n" + "="*80)
-        print("TRANSFER EXECUTION COMPLETE")
-        print(f"Status: {results['final_status']}")
-        print(f"UETR: {results['uetr']}")
-        print(f"IMAD: {results['imad']}")
-        print(f"OMAD: {results['omad']}")
-        print("="*80)
+        logger.info("=" * 80)
+        logger.info("TRANSFER EXECUTION COMPLETE")
+        logger.info(f"Status: {results['final_status']}")
+        logger.info(f"UETR: {redact_uuid(results['uetr'])}")
+        logger.info(f"IMAD: {redact_reference(results['imad'])}")
+        logger.info(f"OMAD: {redact_reference(results['omad'])}")
+        logger.info("=" * 80)
         
         return results
 
@@ -460,20 +518,20 @@ def generate_comprehensive_pdf(test_result: dict, production_result: dict, outpu
     elements.append(Paragraph("This transfer has been processed in compliance with all applicable regulations including FATF, AML6, and US banking regulations.", normal_style))
     
     doc.build(elements)
-    print(f"\nPDF generated: {output_path}")
+    logger.info(f"PDF generated: {output_path}")
 
 
 def main():
-    print("="*80)
-    print("CITIBANK TREASURY TO JP MORGAN CHASE FEDWIRE TRANSFER")
-    print("Beneficiary: Groth Law Firm, Ltd. (Escrow for Urbyasa/Mr. Jesus Mercado)")
-    print("="*80)
+    logger.info("=" * 80)
+    logger.info("CITIBANK TREASURY TO JP MORGAN CHASE FEDWIRE TRANSFER")
+    logger.info("Beneficiary: Groth Law Firm, Ltd. (Escrow for Urbyasa/Mr. Jesus Mercado)")
+    logger.info("=" * 80)
     
-    print("\n\n>>> EXECUTING $0 USD TEST TRANSFER <<<\n")
+    logger.info(">>> EXECUTING $0 USD TEST TRANSFER <<<")
     test_transfer = CitibankFedwireTransfer(amount_usd=0.00, is_test=True)
     test_result = test_transfer.execute_transfer()
     
-    print("\n\n>>> EXECUTING $600,000,000 USD PRODUCTION TRANSFER <<<\n")
+    logger.info(">>> EXECUTING $600,000,000 USD PRODUCTION TRANSFER <<<")
     production_transfer = CitibankFedwireTransfer(amount_usd=600000000.00, is_test=False)
     production_result = production_transfer.execute_transfer()
     
@@ -496,8 +554,8 @@ def main():
     pdf_path = f"{output_dir}/Citibank_600M_Fedwire_Comprehensive_Pack.pdf"
     generate_comprehensive_pdf(test_result, production_result, pdf_path)
     
-    print(f"\n\nResults saved to: {output_dir}")
-    print(f"PDF Documentation: {pdf_path}")
+    logger.info(f"Results saved to: {output_dir}")
+    logger.info(f"PDF Documentation: {pdf_path}")
     
     return test_result, production_result, output_dir
 

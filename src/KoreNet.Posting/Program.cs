@@ -2,6 +2,7 @@ using KoreNet.Posting.Services;
 using Common.Fabric;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric.Genesis;
 using Common.Fabric.Genesis.Activation;
 using OpenTelemetry.Trace;
 

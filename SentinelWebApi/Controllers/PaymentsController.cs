@@ -71,17 +71,6 @@ public class PaymentsController : ControllerBase
             throw new InvalidOperationException(
                 "Payment processing requires real payment gateway integration (SWIFT, SEPA, RTP, etc.). " +
                 "No environment variable transaction IDs allowed in production.");
-
-            return Ok(new
-            {
-                TransactionId = transactionId,
-                Status = "Completed",
-                Amount = request.Amount,
-                Currency = request.Currency,
-                ProcessedAt = DateTime.UtcNow,
-                Field52 = field52Value,
-                Field50 = field50Value
-            });
         }
         catch (Exception ex)
         {

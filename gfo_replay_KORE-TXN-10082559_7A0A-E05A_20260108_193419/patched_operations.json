@@ -1,0 +1,35 @@
+[
+  {
+    "operation_number": 6,
+    "operation_name": "CUSTOMER_LAYER_POSTING",
+    "description": "Post to customer layer (PATCH)",
+    "status": "COMPLETED",
+    "timestamp": "2026-01-08T19:34:19.704883+00:00",
+    "hash": "bcd2b8f28c054e97",
+    "patch_mode": true,
+    "original_error": "LICK authentication failed",
+    "patch_status": "RESUBMITTED_WITH_ALL_LICK_VARIANTS",
+    "posting_id": "CBS-POST-961AE650",
+    "account": "63143136273",
+    "amount": 4000000000.0,
+    "currency": "ZAR",
+    "dual_auth_status": "DUAL_AUTH_APPROVED"
+  },
+  {
+    "operation_number": 7,
+    "operation_name": "GENERAL_LEDGER_POSTING",
+    "description": "Post to general ledger (PATCH)",
+    "status": "COMPLETED",
+    "timestamp": "2026-01-08T19:34:19.704928+00:00",
+    "hash": "97aa36177d6af025",
+    "patch_mode": true,
+    "original_error": "LICK authentication failed",
+    "patch_status": "RESUBMITTED_WITH_ALL_LICK_VARIANTS",
+    "reconciliation_id": "GL-RECON-D705997B",
+    "debit_account": "1560706447",
+    "credit_account": "63143136273",
+    "amount": 4000000000.0,
+    "currency": "ZAR",
+    "dual_auth_status": "DUAL_AUTH_APPROVED"
+  }
+]

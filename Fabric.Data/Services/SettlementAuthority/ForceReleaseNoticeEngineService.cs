@@ -25,12 +25,12 @@ namespace Fabric.Data.Services.SettlementAuthority
         Task<List<SettlementAuthorityForceReleaseNoticeEntity>> GetPendingNoticesAsync(CancellationToken ct = default);
         Task<FRNESummary> GetEngineSummaryAsync(CancellationToken ct = default);
         Task<ForceReleaseNoticeResult> GenerateForceReleaseNoticeAsync(ForceReleaseNoticeRequest request, CancellationToken ct = default);
+        Task<ForceReleaseResult> GenerateNoticeForBankAsync(string bankName, CancellationToken ct = default);
         Task<ForceReleaseNoticeResult> GenerateNoticeForBankAsync(string eventId, string bankName, CancellationToken ct = default);
         Task<ForceReleaseNoticeResult> GenerateNoticeForBankAsync(Guid eventId, string bankName, CancellationToken ct = default);
-        Task<ForceReleaseNoticeResult> GenerateBulkNoticesAsync(List<string> eventIds, CancellationToken ct = default);
-        Task<IEnumerable<ForceReleaseNoticeResult>> GenerateBulkNoticesAsync(List<Guid> eventIds, CancellationToken ct = default);
-        Task<List<SettlementAuthorityForceReleaseNoticeEntity>> GetNoticesByEventIdAsync(string eventId, CancellationToken ct = default);
-        Task<List<SettlementAuthorityForceReleaseNoticeEntity>> GetNoticesAsync(string? bankName, CancellationToken ct = default);
+        Task<List<ForceReleaseResult>> GenerateBulkNoticesAsync(List<string> eventIds, CancellationToken ct = default);
+        Task<ForceReleaseResult> GenerateBulkNoticesAsync(List<Guid> eventIds, CancellationToken ct = default);
+        Task<List<SettlementAuthorityForceReleaseNoticeEntity>> GetNoticesAsync(string? eventId, CancellationToken ct = default);
         Task<ForceReleaseNoticeSummary> GetNoticeSummaryAsync(CancellationToken ct = default);
     }
 
@@ -194,6 +194,141 @@ namespace Fabric.Data.Services.SettlementAuthority
             catch (Exception ex) { return new FRNESummary { Error = ex.Message }; }
         }
 
+        public async Task<ForceReleaseNoticeResult> GenerateForceReleaseNoticeAsync(ForceReleaseNoticeRequest request, CancellationToken ct = default)
+        {
+            var operationId = $"FRNE-REQ-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            try
+            {
+                var result = await GenerateNoticeAsync(new ForceReleaseInput
+                {
+                    EventId = request.EventId,
+                    BankName = request.BankName ?? request.TargetBank,
+                    Amount = request.Amount,
+                    Currency = request.Currency
+                }, ct);
+
+                return new ForceReleaseNoticeResult
+                {
+                    OperationId = operationId,
+                    NoticeId = result.NoticeId,
+                    EventId = request.EventId,
+                    KoreId = request.KoreId,
+                    Success = result.Success,
+                    NoticeStatus = result.Success ? "GENERATED" : "FAILED",
+                    NoticeReference = result.NoticeId,
+                    IssuedAt = DateTime.UtcNow,
+                    Deadline = result.Deadline,
+                    Message = result.Message,
+                    Error = result.Error
+                };
+            }
+            catch (Exception ex) { return new ForceReleaseNoticeResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<ForceReleaseResult> GenerateNoticeForBankAsync(string bankName, CancellationToken ct = default)
+        {
+            var operationId = $"FRNE-BANK-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            try
+            {
+                var events = await _dbContext.SettlementAuthorityEvents.Where(e => e.SourceBank == bankName && e.BankAckReceived && !e.InternallyPosted).ToListAsync(ct);
+                if (!events.Any()) return new ForceReleaseResult { OperationId = operationId, Success = true, Message = $"No pending events for bank: {bankName}" };
+
+                var firstEvent = events.First();
+                return await GenerateNoticeAsync(new ForceReleaseInput { EventId = firstEvent.EventId, BankName = bankName }, ct);
+            }
+            catch (Exception ex) { return new ForceReleaseResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<ForceReleaseNoticeResult> GenerateNoticeForBankAsync(string eventId, string bankName, CancellationToken ct = default)
+        {
+            var operationId = $"FRNE-BANK-EVT-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            try
+            {
+                var result = await GenerateNoticeAsync(new ForceReleaseInput { EventId = eventId, BankName = bankName }, ct);
+                return new ForceReleaseNoticeResult
+                {
+                    OperationId = operationId,
+                    NoticeId = result.NoticeId,
+                    EventId = eventId,
+                    Success = result.Success,
+                    NoticeStatus = result.Success ? "GENERATED" : "FAILED",
+                    NoticeReference = result.NoticeId,
+                    IssuedAt = DateTime.UtcNow,
+                    Deadline = result.Deadline,
+                    Message = result.Message,
+                    Error = result.Error
+                };
+            }
+            catch (Exception ex) { return new ForceReleaseNoticeResult { OperationId = operationId, Success = false, Error = ex.Message }; }
+        }
+
+        public async Task<List<ForceReleaseResult>> GenerateBulkNoticesAsync(List<string> eventIds, CancellationToken ct = default)
+        {
+            var results = new List<ForceReleaseResult>();
+            foreach (var eventId in eventIds)
+            {
+                var evt = await _dbContext.SettlementAuthorityEvents.FirstOrDefaultAsync(e => e.EventId == eventId, ct);
+                if (evt != null)
+                {
+                    var result = await GenerateNoticeAsync(new ForceReleaseInput { EventId = eventId, BankName = evt.SourceBank }, ct);
+                    results.Add(result);
+                }
+            }
+            return results;
+        }
+
+        public async Task<ForceReleaseNoticeResult> GenerateNoticeForBankAsync(Guid eventId, string bankName, CancellationToken ct = default)
+        {
+            return await GenerateNoticeForBankAsync(eventId.ToString(), bankName, ct);
+        }
+
+        public async Task<ForceReleaseResult> GenerateBulkNoticesAsync(List<Guid> eventIds, CancellationToken ct = default)
+        {
+            var operationId = $"FRN-BULK-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var results = new List<ForceReleaseResult>();
+            foreach (var eventId in eventIds)
+            {
+                var evt = await _dbContext.SettlementAuthorityEvents.FirstOrDefaultAsync(e => e.EventId == eventId.ToString(), ct);
+                if (evt != null)
+                {
+                    var result = await GenerateNoticeAsync(new ForceReleaseInput { EventId = eventId.ToString(), BankName = evt.SourceBank }, ct);
+                    results.Add(result);
+                }
+            }
+            return new ForceReleaseResult { OperationId = operationId, Success = true, Message = $"Generated {results.Count} notices" };
+        }
+
+        public async Task<List<SettlementAuthorityForceReleaseNoticeEntity>> GetNoticesAsync(string? eventId, CancellationToken ct = default)
+        {
+            var query = _dbContext.SettlementAuthorityForceReleaseNotices.AsQueryable();
+            if (!string.IsNullOrEmpty(eventId))
+                query = query.Where(n => n.EventId == eventId);
+            return await query.OrderByDescending(n => n.GeneratedAt).ToListAsync(ct);
+        }
+
+        public async Task<ForceReleaseNoticeSummary> GetNoticeSummaryAsync(CancellationToken ct = default)
+        {
+            try
+            {
+                var notices = await _dbContext.SettlementAuthorityForceReleaseNotices.ToListAsync(ct);
+                var now = DateTime.UtcNow;
+                return new ForceReleaseNoticeSummary
+                {
+                    GeneratedAt = now,
+                    TotalNotices = notices.Count,
+                    IssuedCount = notices.Count(n => n.NoticeStatus == "GENERATED" || n.NoticeStatus == "DELIVERED"),
+                    AcknowledgedCount = notices.Count(n => n.NoticeStatus == "ACKNOWLEDGED"),
+                    ExpiredCount = notices.Count(n => n.NoticeStatus == "GENERATED" && n.Deadline < now),
+                    ComplianceAchievedCount = notices.Count(n => n.NoticeStatus == "COMPLIED"),
+                    TotalNoticeAmount = notices.Sum(n => n.Amount ?? 0),
+                    Currency = "ZAR",
+                    NoticesByBank = notices.GroupBy(n => n.BankName).Select(g => new NoticeSummaryItem { Category = g.Key, Count = g.Count(), TotalAmount = g.Sum(n => n.Amount ?? 0) }).ToList(),
+                    NoticesByStatus = notices.GroupBy(n => n.NoticeStatus).Select(g => new NoticeSummaryItem { Category = g.Key, Count = g.Count(), TotalAmount = g.Sum(n => n.Amount ?? 0) }).ToList()
+                };
+            }
+            catch (Exception ex) { return new ForceReleaseNoticeSummary { Error = ex.Message }; }
+        }
+
         private string GenerateSlaBreachDescription(SettlementAuthorityEventEntity? evt)
         {
             if (evt == null) return "Settlement event details unavailable";
@@ -213,123 +348,10 @@ namespace Fabric.Data.Services.SettlementAuthority
             };
         }
 
-        public async Task<ForceReleaseNoticeResult> GenerateForceReleaseNoticeAsync(ForceReleaseNoticeRequest request, CancellationToken ct = default)
-        {
-            var result = await GenerateNoticeAsync(new ForceReleaseInput
-            {
-                EventId = request.EventId,
-                BankName = request.BankName,
-                Amount = request.Amount,
-                Currency = request.Currency,
-                DeadlineHours = request.DeadlineHours
-            }, ct);
-            return new ForceReleaseNoticeResult
-            {
-                OperationId = result.OperationId,
-                NoticeId = result.NoticeId,
-                Success = result.Success,
-                BankName = result.BankName,
-                Deadline = result.Deadline,
-                Message = result.Message,
-                Error = result.Error
-            };
-        }
-
-        public async Task<ForceReleaseNoticeResult> GenerateNoticeForBankAsync(string eventId, string bankName, CancellationToken ct = default)
-        {
-            var result = await GenerateNoticeForEventAsync(eventId, bankName, ct);
-            return new ForceReleaseNoticeResult
-            {
-                OperationId = result.OperationId,
-                NoticeId = result.NoticeId,
-                Success = result.Success,
-                BankName = result.BankName,
-                Deadline = result.Deadline,
-                Message = result.Message,
-                Error = result.Error
-            };
-        }
-
-        public async Task<ForceReleaseNoticeResult> GenerateNoticeForBankAsync(Guid eventId, string bankName, CancellationToken ct = default)
-        {
-            return await GenerateNoticeForBankAsync(eventId.ToString(), bankName, ct);
-        }
-
-        public async Task<ForceReleaseNoticeResult> GenerateBulkNoticesAsync(List<string> eventIds, CancellationToken ct = default)
-        {
-            var operationId = $"FRNE-BULK-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            try
-            {
-                var results = new List<string>();
-                foreach (var eventId in eventIds)
-                {
-                    var settlementEvent = await _dbContext.SettlementAuthorityEvents.FirstOrDefaultAsync(e => e.EventId == eventId, ct);
-                    if (settlementEvent != null)
-                    {
-                        var result = await GenerateNoticeForEventAsync(eventId, settlementEvent.SourceBank ?? "UNKNOWN", ct);
-                        if (result.Success && result.NoticeId != null) results.Add(result.NoticeId);
-                    }
-                }
-                return new ForceReleaseNoticeResult { OperationId = operationId, Success = true, NoticeId = string.Join(",", results), Message = $"Generated {results.Count} notices" };
-            }
-            catch (Exception ex) { return new ForceReleaseNoticeResult { OperationId = operationId, Success = false, Error = ex.Message }; }
-        }
-
-        public async Task<IEnumerable<ForceReleaseNoticeResult>> GenerateBulkNoticesAsync(List<Guid> eventIds, CancellationToken ct = default)
-        {
-            var results = new List<ForceReleaseNoticeResult>();
-            foreach (var eventId in eventIds)
-            {
-                var settlementEvent = await _dbContext.SettlementAuthorityEvents.FirstOrDefaultAsync(e => e.EventId == eventId.ToString(), ct);
-                if (settlementEvent != null)
-                {
-                    var result = await GenerateNoticeForBankAsync(eventId, settlementEvent.SourceBank ?? "UNKNOWN", ct);
-                    results.Add(result);
-                }
-                else
-                {
-                    results.Add(new ForceReleaseNoticeResult { Success = false, Error = $"Event not found: {eventId}" });
-                }
-            }
-            return results;
-        }
-
-        public async Task<List<SettlementAuthorityForceReleaseNoticeEntity>> GetNoticesByEventIdAsync(string eventId, CancellationToken ct = default)
-        {
-            return await GetNoticesByEventAsync(eventId, ct);
-        }
-
-        public async Task<List<SettlementAuthorityForceReleaseNoticeEntity>> GetNoticesAsync(string? bankName, CancellationToken ct = default)
-        {
-            if (string.IsNullOrEmpty(bankName))
-                return await _dbContext.SettlementAuthorityForceReleaseNotices.OrderByDescending(n => n.GeneratedAt).ToListAsync(ct);
-            return await GetNoticesByBankAsync(bankName, ct);
-        }
-
-        public async Task<ForceReleaseNoticeSummary> GetNoticeSummaryAsync(CancellationToken ct = default)
-        {
-            try
-            {
-                var notices = await _dbContext.SettlementAuthorityForceReleaseNotices.ToListAsync(ct);
-                var now = DateTime.UtcNow;
-                return new ForceReleaseNoticeSummary
-                {
-                    GeneratedAt = now,
-                    TotalNotices = notices.Count,
-                    PendingNotices = notices.Count(n => n.NoticeStatus == "GENERATED"),
-                    DeliveredNotices = notices.Count(n => n.NoticeStatus == "DELIVERED"),
-                    OverdueNotices = notices.Count(n => n.NoticeStatus == "GENERATED" && n.Deadline < now),
-                    BankBreakdown = notices.GroupBy(n => n.BankName).ToDictionary(g => g.Key, g => g.Count()),
-                    TotalAmount = notices.Sum(n => n.Amount ?? 0)
-                };
-            }
-            catch (Exception ex) { return new ForceReleaseNoticeSummary { Error = ex.Message }; }
-        }
-
         private string ComputeHash(string content) { using var sha256 = SHA256.Create(); return Convert.ToHexString(sha256.ComputeHash(Encoding.UTF8.GetBytes(content))); }
     }
 
-    public class BankNoticeConfig{ public string FullName { get; set; } = string.Empty; public string Country { get; set; } = string.Empty; public string Swift { get; set; } = string.Empty; public string EscalationPath { get; set; } = string.Empty; }
+    public class BankNoticeConfig { public string FullName { get; set; } = string.Empty; public string Country { get; set; } = string.Empty; public string Swift { get; set; } = string.Empty; public string EscalationPath { get; set; } = string.Empty; }
     public class ForceReleaseInput { public string? EventId { get; set; } public string? BankName { get; set; } public decimal? Amount { get; set; } public string? Currency { get; set; } public int? DeadlineHours { get; set; } }
     public class ForceReleaseResult { public string? OperationId { get; set; } public string? NoticeId { get; set; } public bool Success { get; set; } public string? BankName { get; set; } public DateTime? Deadline { get; set; } public string? Message { get; set; } public string? Error { get; set; } }
     public class ForceReleaseNoticeContent { public string? NoticeId { get; set; } public string? EventId { get; set; } public string? KoreId { get; set; } public string? BankName { get; set; } public string? BankSwift { get; set; } public string? Country { get; set; } public DateTime GeneratedAt { get; set; } public DateTime Deadline { get; set; } public decimal Amount { get; set; } public string? Currency { get; set; } public List<string> AckReferences { get; set; } = new(); public string? SlaBreachDescription { get; set; } public List<string> DemandedActions { get; set; } = new(); public string? EscalationPath { get; set; } public string? LegalBasis { get; set; } public string? Authority { get; set; } }

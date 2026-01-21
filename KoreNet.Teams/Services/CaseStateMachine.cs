@@ -312,16 +312,21 @@ public sealed class CaseStateMachine : ICaseStateMachine
     /// <inheritdoc />
     public int ComputeNextState(int currentState, string eventType)
     {
-        var (newState, _, _, _) = DetermineTransition(currentState, eventType, new KoreNetEventDto { EventType = eventType });
-        
+        _logger.LogDebug("Computing next state from {CurrentState} for event {EventType}",
+            GetStateName(currentState), eventType);
+
+        // Use the existing DetermineTransition logic but return just the new state
+        var dummyEvent = new KoreNetEventDto { EventType = eventType };
+        var (newState, _, _, _) = DetermineTransition(currentState, eventType, dummyEvent);
+
         // Validate the transition is allowed
         if (newState != currentState && !IsValidTransition(currentState, newState))
         {
-            _logger.LogWarning("Invalid state transition from {FromState} to {ToState} for event {EventType}, staying in current state",
-                GetStateName(currentState), GetStateName(newState), eventType);
+            _logger.LogWarning("Invalid state transition from {FromState} to {ToState}, returning current state",
+                GetStateName(currentState), GetStateName(newState));
             return currentState;
         }
-        
+
         return newState;
     }
 }
