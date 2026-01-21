@@ -1,0 +1,27 @@
+{
+  "payment_id": "KORE-TXN-SUI0HHCE-1WJ7",
+  "uetr": "79e82c69-2702-4ce3-8a0e-83398bdc7982",
+  "trn": "TRN-20260119122000-IXVP9HSP",
+  "confirmation_number": "CONF-20260119-32HUBX",
+  "amount": 1000000000.0,
+  "currency": "USD",
+  "sender": {
+    "name": "Standard Bank Treasury",
+    "account": "STANDARD-BANK-NOSTRO-TREASURY-USD",
+    "swift": "SBZAZAJJ",
+    "address": "Standard Bank Centre, 5 Simmonds Street, Johannesburg, 2001, South Africa"
+  },
+  "beneficiary": {
+    "name": "Elaine D. Papas, Attorney at Law, Escrow Account for US Energy Group Inc.",
+    "account": "6877035346",
+    "bank": "Citibank N.A.",
+    "swift": "CITIUS33",
+    "aba": "21000089",
+    "address": "New York, NY, United States"
+  },
+  "settlement_rail": "FEDWIRE",
+  "value_date": "2026-01-19",
+  "execution_timestamp": "2026-01-19T12:20:00.538704",
+  "status": "COMPLETED",
+  "gpi_status": "ACCC"
+}
