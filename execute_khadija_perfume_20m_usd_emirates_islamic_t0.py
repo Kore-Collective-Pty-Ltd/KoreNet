@@ -365,8 +365,9 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)"""
-    return str(uuid.uuid4())
+    """Generate SWIFT gpi UETR - 32 hex characters (0-f), no hyphens - PERMANENTLY LOCKED IN"""
+    import secrets
+    return secrets.token_hex(16)  # 16 bytes = 32 hex characters
 
 
 def generate_trn(prefix: str = "PAY") -> str:
