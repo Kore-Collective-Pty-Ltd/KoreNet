@@ -19,21 +19,22 @@ namespace Fabric.Data.Services.SettlementAuthority
     {
         Task<EscalationResult> CreateEscalationAsync(EscalationInput input, CancellationToken ct = default);
         Task<EscalationResult> TriggerEscalationAsync(string eventId, string trigger, CancellationToken ct = default);
-        Task<EscalationResult> TriggerEscalationAsync(EscalationTriggerInput input, CancellationToken ct = default);
         Task<EscalationResult> AdvanceTierAsync(string escalationId, CancellationToken ct = default);
         Task<List<SettlementAuthoritySentinelEscalationEntity>> GetActiveEscalationsAsync(CancellationToken ct = default);
         Task<List<SettlementAuthoritySentinelEscalationEntity>> GetActiveEscalationsAsync(string? bankName, CancellationToken ct = default);
         Task<List<SettlementAuthoritySentinelEscalationEntity>> GetEscalationsByEventAsync(string eventId, CancellationToken ct = default);
         Task ProcessSlaBreachesAsync(CancellationToken ct = default);
+        Task<int> ProcessPendingEscalationsAsync(CancellationToken ct = default);
         Task<SentinelSummary> GetSentinelSummaryAsync(CancellationToken ct = default);
         Task<EscalationSummary> GetEscalationSummaryAsync(CancellationToken ct = default);
-        Task<int> ProcessPendingEscalationsAsync(CancellationToken ct = default);
+        Task<EscalationResult> TriggerEscalationAsync(EscalationTriggerInput input, CancellationToken ct = default);
+        Task<EscalationResult> ProcessEventForEscalationAsync(string eventId, CancellationToken ct = default);
         Task<EscalationResult> ProcessEventForEscalationAsync(Guid eventId, CancellationToken ct = default);
-        Task<EscalationResult> ProcessEventForEscalationAsync(EscalationTriggerInput input, CancellationToken ct = default);
-        Task<EscalationResult> AdvanceEscalationTierAsync(Guid escalationId, CancellationToken ct = default);
         Task<EscalationResult> AdvanceEscalationTierAsync(string escalationId, CancellationToken ct = default);
+        Task<EscalationResult> AdvanceEscalationTierAsync(Guid escalationId, CancellationToken ct = default);
+        Task<EscalationResult> AcknowledgeHumanGateAsync(string escalationId, string acknowledger, CancellationToken ct = default);
         Task<EscalationResult> AcknowledgeHumanGateAsync(Guid escalationId, string actor, string? reason, CancellationToken ct = default);
-        Task<EscalationResult> AcknowledgeHumanGateAsync(string escalationId, string approver, CancellationToken ct = default);
+        Task<EscalationResult> AcknowledgeHumanGateAsync(string escalationId, string acknowledger, string? reason, CancellationToken ct = default);
     }
 
     public class SentinelAutoEscalationService : ISentinelAutoEscalationService
@@ -173,6 +174,14 @@ namespace Fabric.Data.Services.SettlementAuthority
             return await _dbContext.SettlementAuthoritySentinelEscalations.Where(e => e.EscalationStatus == "ACTIVE").OrderByDescending(e => e.CurrentTier).ThenBy(e => e.TierSlaDeadline).ToListAsync(ct);
         }
 
+        public async Task<List<SettlementAuthoritySentinelEscalationEntity>> GetActiveEscalationsAsync(string? bankName, CancellationToken ct = default)
+        {
+            var query = _dbContext.SettlementAuthoritySentinelEscalations.Where(e => e.EscalationStatus == "ACTIVE");
+            if (!string.IsNullOrEmpty(bankName))
+                query = query.Where(e => e.BankName == bankName);
+            return await query.OrderByDescending(e => e.CurrentTier).ThenBy(e => e.TierSlaDeadline).ToListAsync(ct);
+        }
+
         public async Task<List<SettlementAuthoritySentinelEscalationEntity>> GetEscalationsByEventAsync(string eventId, CancellationToken ct = default)
         {
             return await _dbContext.SettlementAuthoritySentinelEscalations.Where(e => e.EventId == eventId).OrderByDescending(e => e.CreatedAt).ToListAsync(ct);
@@ -226,6 +235,22 @@ namespace Fabric.Data.Services.SettlementAuthority
             catch (Exception ex) { return new SentinelSummary { Error = ex.Message }; }
         }
 
+        public async Task<int> ProcessPendingEscalationsAsync(CancellationToken ct = default)
+        {
+            _logger.LogInformation("SENTINEL_V7.7.7: Processing pending escalations");
+            try
+            {
+                await ProcessSlaBreachesAsync(ct);
+                var processed = await _dbContext.SettlementAuthoritySentinelEscalations.CountAsync(e => e.EscalationStatus == "ACTIVE", ct);
+                return processed;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "SENTINEL_V7.7.7: Failed to process pending escalations");
+                return 0;
+            }
+        }
+
         public async Task<EscalationSummary> GetEscalationSummaryAsync(CancellationToken ct = default)
         {
             try
@@ -237,64 +262,41 @@ namespace Fabric.Data.Services.SettlementAuthority
                     GeneratedAt = now,
                     TotalEscalations = escalations.Count,
                     ActiveEscalations = escalations.Count(e => e.EscalationStatus == "ACTIVE"),
-                    ResolvedEscalations = escalations.Count(e => e.EscalationStatus == "RESOLVED"),
                     PendingHumanGate = escalations.Count(e => e.HumanGateRequired && !e.HumanGateAcknowledged),
-                    TierBreakdown = escalations.Where(e => e.EscalationStatus == "ACTIVE").GroupBy(e => e.CurrentTier).ToDictionary(g => g.Key, g => g.Count()),
-                    BankBreakdown = escalations.GroupBy(e => e.BankName).ToDictionary(g => g.Key, g => g.Count()),
-                    BreachingSlaCount = escalations.Count(e => e.EscalationStatus == "ACTIVE" && e.TierSlaDeadline != null && e.TierSlaDeadline < now),
-                    TotalAmount = escalations.Sum(e => e.Amount ?? 0)
+                    ResolvedEscalations = escalations.Count(e => e.EscalationStatus == "RESOLVED"),
+                    Tier1Count = escalations.Count(e => e.CurrentTier == 1),
+                    Tier2Count = escalations.Count(e => e.CurrentTier == 2),
+                    Tier3Count = escalations.Count(e => e.CurrentTier >= 3),
+                    TotalEscalatedAmount = escalations.Sum(e => e.Amount ?? 0),
+                    Currency = "ZAR",
+                    EscalationsByBank = escalations.GroupBy(e => e.BankName).Select(g => new EscalationSummaryItem { Category = g.Key, Count = g.Count(), TotalAmount = g.Sum(e => e.Amount ?? 0) }).ToList(),
+                    EscalationsByType = escalations.GroupBy(e => e.TriggerType).Select(g => new EscalationSummaryItem { Category = g.Key, Count = g.Count(), TotalAmount = g.Sum(e => e.Amount ?? 0) }).ToList()
                 };
             }
             catch (Exception ex) { return new EscalationSummary { Error = ex.Message }; }
         }
 
-        public async Task<int> ProcessPendingEscalationsAsync(CancellationToken ct = default)
-        {
-            var breachedCount = await _dbContext.SettlementAuthoritySentinelEscalations
-                .Where(e => e.EscalationStatus == "ACTIVE" && e.TierSlaDeadline != null && e.TierSlaDeadline < DateTime.UtcNow)
-                .CountAsync(ct);
-            await ProcessSlaBreachesAsync(ct);
-            return breachedCount;
-        }
-
-        public async Task<EscalationResult> ProcessEventForEscalationAsync(Guid eventId, CancellationToken ct = default)
-        {
-            return await TriggerEscalationAsync(eventId.ToString(), "AUTO_PROCESS", ct);
-        }
-
         public async Task<EscalationResult> TriggerEscalationAsync(EscalationTriggerInput input, CancellationToken ct = default)
         {
-            return await CreateEscalationAsync(new EscalationInput
-            {
-                EventId = input.EventId,
-                KoreId = input.KoreId,
-                UETR = input.UETR,
-                BankName = input.BankName,
-                Trigger = input.TriggerType ?? input.Trigger,
-                TriggerDescription = input.TriggerDescription,
-                Amount = input.Amount,
-                Currency = input.Currency
-            }, ct);
+            return await TriggerEscalationAsync(input.EventId ?? Guid.NewGuid().ToString(), input.TriggerType ?? input.EscalationType ?? "MANUAL", ct);
         }
 
-        public async Task<EscalationResult> ProcessEventForEscalationAsync(EscalationTriggerInput input, CancellationToken ct = default)
+        public async Task<EscalationResult> ProcessEventForEscalationAsync(string eventId, CancellationToken ct = default)
         {
-            return await CreateEscalationAsync(new EscalationInput
+            var operationId = $"SENTINEL-PROCESS-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            try
             {
-                EventId = input.EventId,
-                KoreId = input.KoreId,
-                UETR = input.UETR,
-                BankName = input.BankName,
-                Trigger = input.Trigger,
-                TriggerDescription = input.TriggerDescription,
-                Amount = input.Amount,
-                Currency = input.Currency
-            }, ct);
-        }
+                var settlementEvent = await _dbContext.SettlementAuthorityEvents.FirstOrDefaultAsync(e => e.EventId == eventId, ct);
+                if (settlementEvent == null) return new EscalationResult { OperationId = operationId, Success = false, Error = $"Event not found: {eventId}" };
 
-        public async Task<EscalationResult> AdvanceEscalationTierAsync(Guid escalationId, CancellationToken ct = default)
-        {
-            return await AdvanceTierAsync(escalationId.ToString(), ct);
+                if (settlementEvent.BankAckReceived && !settlementEvent.InternallyPosted)
+                {
+                    return await TriggerEscalationAsync(eventId, "T0_ACK_NO_POST", ct);
+                }
+
+                return new EscalationResult { OperationId = operationId, Success = true, Message = "No escalation required for this event" };
+            }
+            catch (Exception ex) { return new EscalationResult { OperationId = operationId, Success = false, Error = ex.Message }; }
         }
 
         public async Task<EscalationResult> AdvanceEscalationTierAsync(string escalationId, CancellationToken ct = default)
@@ -302,35 +304,12 @@ namespace Fabric.Data.Services.SettlementAuthority
             return await AdvanceTierAsync(escalationId, ct);
         }
 
-        public async Task<List<SettlementAuthoritySentinelEscalationEntity>> GetActiveEscalationsAsync(string? bankName, CancellationToken ct = default)
+        public async Task<EscalationResult> AcknowledgeHumanGateAsync(string escalationId, string acknowledger, CancellationToken ct = default)
         {
-            var query = _dbContext.SettlementAuthoritySentinelEscalations.Where(e => e.EscalationStatus == "ACTIVE");
-            if (!string.IsNullOrEmpty(bankName))
-                query = query.Where(e => e.BankName == bankName);
-            return await query.OrderByDescending(e => e.CurrentTier).ThenBy(e => e.TierSlaDeadline).ToListAsync(ct);
+            return await AcknowledgeHumanGateAsync(escalationId, acknowledger, null, ct);
         }
 
-        public async Task<EscalationResult> AcknowledgeHumanGateAsync(Guid escalationId, string actor, string? reason, CancellationToken ct = default)
-        {
-            var operationId = $"SENTINEL-ACK-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            try
-            {
-                var escalation = await _dbContext.SettlementAuthoritySentinelEscalations.FirstOrDefaultAsync(e => e.EscalationId == escalationId.ToString(), ct);
-                if (escalation == null) return new EscalationResult { OperationId = operationId, Success = false, Error = $"Escalation not found: {escalationId}" };
-
-                escalation.HumanGateAcknowledged = true;
-                escalation.HumanGateAcknowledgedBy = actor;
-                escalation.HumanGateAcknowledgedAt = DateTime.UtcNow;
-                escalation.UpdatedAt = DateTime.UtcNow;
-                await _dbContext.SaveChangesAsync(ct);
-
-                await _auditTrail.LogAsync("SENTINEL_HumanGateAcknowledged", new { operationId, escalationId = escalationId.ToString(), actor, reason, timestamp = DateTime.UtcNow });
-                return new EscalationResult { OperationId = operationId, EscalationId = escalationId.ToString(), Success = true, Message = $"Human gate acknowledged by {actor}" };
-            }
-            catch (Exception ex) { return new EscalationResult { OperationId = operationId, Success = false, Error = ex.Message }; }
-        }
-
-        public async Task<EscalationResult> AcknowledgeHumanGateAsync(string escalationId, string approver, CancellationToken ct = default)
+        public async Task<EscalationResult> AcknowledgeHumanGateAsync(string escalationId, string acknowledger, string? reason, CancellationToken ct = default)
         {
             var operationId = $"SENTINEL-ACK-{DateTime.UtcNow:yyyyMMddHHmmss}";
             try
@@ -339,21 +318,37 @@ namespace Fabric.Data.Services.SettlementAuthority
                 if (escalation == null) return new EscalationResult { OperationId = operationId, Success = false, Error = $"Escalation not found: {escalationId}" };
 
                 escalation.HumanGateAcknowledged = true;
-                escalation.HumanGateAcknowledgedBy = approver;
                 escalation.HumanGateAcknowledgedAt = DateTime.UtcNow;
+                escalation.HumanGateAcknowledgedBy = acknowledger;
                 escalation.UpdatedAt = DateTime.UtcNow;
                 await _dbContext.SaveChangesAsync(ct);
 
-                await _auditTrail.LogAsync("SENTINEL_HumanGateAcknowledged", new { operationId, escalationId, approver, timestamp = DateTime.UtcNow });
-                return new EscalationResult { OperationId = operationId, EscalationId = escalationId, Success = true, Message = $"Human gate acknowledged by {approver}" };
+                await _auditTrail.LogAsync("SENTINEL_HumanGateAcknowledged", new { operationId, escalationId, acknowledger, reason, timestamp = DateTime.UtcNow });
+
+                return new EscalationResult { OperationId = operationId, EscalationId = escalationId, Success = true, CurrentTier = escalation.CurrentTier, Message = $"Human gate acknowledged by {acknowledger}" };
             }
             catch (Exception ex) { return new EscalationResult { OperationId = operationId, Success = false, Error = ex.Message }; }
         }
 
-        private string ComputeHash(string content) { using var sha256 = SHA256.Create(); return Convert.ToHexString(sha256.ComputeHash(Encoding.UTF8.GetBytes(content))); }
+        public async Task<EscalationResult> ProcessEventForEscalationAsync(Guid eventId, CancellationToken ct = default)
+        {
+            return await ProcessEventForEscalationAsync(eventId.ToString(), ct);
+        }
+
+        public async Task<EscalationResult> AdvanceEscalationTierAsync(Guid escalationId, CancellationToken ct = default)
+        {
+            return await AdvanceEscalationTierAsync(escalationId.ToString(), ct);
+        }
+
+        public async Task<EscalationResult> AcknowledgeHumanGateAsync(Guid escalationId, string actor, string? reason, CancellationToken ct = default)
+        {
+            return await AcknowledgeHumanGateAsync(escalationId.ToString(), actor, reason, ct);
+        }
+
+        private string ComputeHash(string content){ using var sha256 = SHA256.Create(); return Convert.ToHexString(sha256.ComputeHash(Encoding.UTF8.GetBytes(content))); }
     }
 
-    public class EscalationInput{ public string? EventId { get; set; } public string? KoreId { get; set; } public string? UETR { get; set; } public string? BankName { get; set; } public string? BankSwift { get; set; } public string? Trigger { get; set; } public string? TriggerDescription { get; set; } public decimal? Amount { get; set; } public string? Currency { get; set; } }
+    public class EscalationInput { public string? EventId { get; set; } public string? KoreId { get; set; } public string? UETR { get; set; } public string? BankName { get; set; } public string? BankSwift { get; set; } public string? Trigger { get; set; } public string? TriggerDescription { get; set; } public decimal? Amount { get; set; } public string? Currency { get; set; } }
     public class EscalationResult { public string? OperationId { get; set; } public string? EscalationId { get; set; } public bool Success { get; set; } public int CurrentTier { get; set; } public string? TierName { get; set; } public DateTime? SlaDeadline { get; set; } public string? Message { get; set; } public bool RequiresHumanGate { get; set; } public string? Error { get; set; } }
     public class SentinelSummary { public DateTime GeneratedAt { get; set; } public int TotalEscalations { get; set; } public int ActiveEscalations { get; set; } public int ResolvedEscalations { get; set; } public int PendingHumanGate { get; set; } public Dictionary<int, int> TierBreakdown { get; set; } = new(); public Dictionary<string, int> BankBreakdown { get; set; } = new(); public int BreachingSlaCount { get; set; } public decimal TotalAmount { get; set; } public string? Error { get; set; } }
 }
