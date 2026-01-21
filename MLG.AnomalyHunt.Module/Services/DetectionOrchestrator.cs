@@ -62,15 +62,16 @@ namespace MLG.AnomalyHunt.Module.Services
             _logger.LogInformation("Starting detection run {RunId} for window {Start} to {End}",
                 runId, request.WindowStart, request.WindowEnd);
 
-            var runEntity = new MLGDetectionRunEntity
-            {
-                RunId = runId,
-                WindowStart = request.WindowStart,
-                WindowEnd = request.WindowEnd,
-                BankCodeFilter = request.BankCodeFilter,
-                Status = "RUNNING",
-                StartedAt = DateTime.UtcNow
-            };
+                        var runEntity = new MLGDetectionRunEntity
+                        {
+                            RunId = runId,
+                            WindowStart = DateTime.SpecifyKind(request.WindowStart, DateTimeKind.Utc),
+                            WindowEnd = DateTime.SpecifyKind(request.WindowEnd, DateTimeKind.Utc),
+                            BankCodeFilter = request.BankCodeFilter,
+                            Status = "RUNNING",
+                            StartedAt = DateTime.UtcNow,
+                            CreatedAt = DateTime.UtcNow
+                        };
 
             _dbContext.DetectionRuns.Add(runEntity);
             await _dbContext.SaveChangesAsync(ct);

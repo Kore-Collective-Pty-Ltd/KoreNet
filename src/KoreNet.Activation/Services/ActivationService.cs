@@ -9,6 +9,9 @@ using Common.Fabric.Security;
 using Common.Fabric.Services;
 using Common.Fabric.Genesis.Activation;
 
+using FabricActivationState = Common.Fabric.Genesis.Activation.ActivationState;
+using FabricActivationRecord = Common.Fabric.Genesis.Activation.ActivationRecord;
+
 namespace KoreNet.Activation.Services;
 
 /// <summary>
@@ -62,7 +65,7 @@ public class ActivationService : IActivationService
                 request.EpochId, request.InitiatedBy);
 
             var currentActivation = await _repository.GetCurrentActivationAsync(request.EpochId, ct);
-            var currentState = currentActivation?.CurrentState ?? Common.Fabric.Genesis.Activation.ActivationState.GENESIS_LOCKED;
+            var currentState = currentActivation?.CurrentState ?? FabricActivationState.GENESIS_LOCKED;
 
             if (!ActivationStateTransitions.IsValidTransition(
                 MapToLocalState(currentState), 
@@ -75,7 +78,7 @@ public class ActivationService : IActivationService
                 response.CurrentState = MapToLocalState(currentState);
 
                 await PublishFailedEvent(request.EpochId, currentState, 
-                    Common.Fabric.Genesis.Activation.ActivationState.ACTIVATION_PENDING, 
+                    FabricActivationState.ACTIVATION_PENDING, 
                     response.ErrorCode, response.ErrorMessage, request.InitiatedBy, request.CorrelationId);
 
                 return response;
@@ -87,11 +90,11 @@ public class ActivationService : IActivationService
             var lickResult = await _universalLickService.GenerateLickSignatureAsync(payload, "activation", ct);
             var auditHash = ComputeAuditHash(activationId, request.EpochId, currentState.ToString(), "ACTIVATION_PENDING", timestamp);
 
-            var newActivation = new Common.Fabric.Genesis.Activation.ActivationRecord
+            var newActivation = new FabricActivationRecord
             {
                 ActivationId = activationId,
                 EpochId = request.EpochId,
-                CurrentState = Common.Fabric.Genesis.Activation.ActivationState.ACTIVATION_PENDING,
+                CurrentState = FabricActivationState.ACTIVATION_PENDING,
                 PreviousState = currentState,
                 CreatedAtUtc = DateTime.UtcNow,
                 LastTransitionAtUtc = DateTime.UtcNow,
@@ -209,7 +212,7 @@ public class ActivationService : IActivationService
                 response.CurrentState = MapToLocalState(currentState);
 
                 await PublishFailedEvent(request.EpochId, currentState, 
-                    Common.Fabric.Genesis.Activation.ActivationState.ACTIVE, 
+                    FabricActivationState.ACTIVE, 
                     response.ErrorCode, response.ErrorMessage, request.CompletedBy, request.CorrelationId);
 
                 return response;
@@ -221,11 +224,11 @@ public class ActivationService : IActivationService
             var lickResult = await _universalLickService.GenerateLickSignatureAsync(payload, "activation", ct);
             var auditHash = ComputeAuditHash(activationId, request.EpochId, currentState.ToString(), "ACTIVE", timestamp);
 
-            var newActivation = new Common.Fabric.Genesis.Activation.ActivationRecord
+            var newActivation = new FabricActivationRecord
             {
                 ActivationId = activationId,
                 EpochId = request.EpochId,
-                CurrentState = Common.Fabric.Genesis.Activation.ActivationState.ACTIVE,
+                CurrentState = FabricActivationState.ACTIVE,
                 PreviousState = currentState,
                 CreatedAtUtc = DateTime.UtcNow,
                 ActivatedAtUtc = DateTime.UtcNow,
@@ -325,7 +328,7 @@ public class ActivationService : IActivationService
             ActivatedAtUtc = currentActivation.ActivatedAtUtc,
             LastTransitionAtUtc = currentActivation.LastTransitionAtUtc ?? DateTime.UtcNow,
             TransitionedBy = currentActivation.TransitionedBy,
-            PostingEnabled = currentActivation.CurrentState == Common.Fabric.Genesis.Activation.ActivationState.ACTIVE,
+            PostingEnabled = currentActivation.CurrentState == FabricActivationState.ACTIVE,
             LickSignature = currentActivation.LickSignature
         };
     }
@@ -350,7 +353,7 @@ public class ActivationService : IActivationService
     public async Task<bool> IsPostingAllowedAsync(string epochId, CancellationToken ct = default)
     {
         var currentActivation = await _repository.GetCurrentActivationAsync(epochId, ct);
-        return currentActivation?.CurrentState == Common.Fabric.Genesis.Activation.ActivationState.ACTIVE;
+        return currentActivation?.CurrentState == FabricActivationState.ACTIVE;
     }
 
     public async Task<ActivationResponse> SuspendActivationAsync(string epochId, string suspendedBy, string reason, CancellationToken ct = default)
@@ -364,7 +367,7 @@ public class ActivationService : IActivationService
         try
         {
             var currentActivation = await _repository.GetCurrentActivationAsync(epochId, ct);
-            if (currentActivation == null || currentActivation.CurrentState != Common.Fabric.Genesis.Activation.ActivationState.ACTIVE)
+            if (currentActivation == null || currentActivation.CurrentState != FabricActivationState.ACTIVE)
             {
                 response.Success = false;
                 response.ErrorCode = "INVALID_STATE";
@@ -377,12 +380,12 @@ public class ActivationService : IActivationService
             var lickResult = await _universalLickService.GenerateLickSignatureAsync(
                 $"{activationId}:{epochId}:ACTIVE:SUSPENDED:{timestamp}", "activation", ct);
 
-            var newActivation = new Common.Fabric.Genesis.Activation.ActivationRecord
+            var newActivation = new FabricActivationRecord
             {
                 ActivationId = activationId,
                 EpochId = epochId,
-                CurrentState = Common.Fabric.Genesis.Activation.ActivationState.SUSPENDED,
-                PreviousState = Common.Fabric.Genesis.Activation.ActivationState.ACTIVE,
+                CurrentState = FabricActivationState.SUSPENDED,
+                PreviousState = FabricActivationState.ACTIVE,
                 CreatedAtUtc = DateTime.UtcNow,
                 LastTransitionAtUtc = DateTime.UtcNow,
                 TransitionedBy = suspendedBy,
@@ -445,7 +448,7 @@ public class ActivationService : IActivationService
         try
         {
             var currentActivation = await _repository.GetCurrentActivationAsync(epochId, ct);
-            if (currentActivation == null || currentActivation.CurrentState != Common.Fabric.Genesis.Activation.ActivationState.SUSPENDED)
+            if (currentActivation == null || currentActivation.CurrentState != FabricActivationState.SUSPENDED)
             {
                 response.Success = false;
                 response.ErrorCode = "INVALID_STATE";
@@ -458,12 +461,12 @@ public class ActivationService : IActivationService
             var lickResult = await _universalLickService.GenerateLickSignatureAsync(
                 $"{activationId}:{epochId}:SUSPENDED:ACTIVE:{timestamp}", "activation", ct);
 
-            var newActivation = new Common.Fabric.Genesis.Activation.ActivationRecord
+            var newActivation = new FabricActivationRecord
             {
                 ActivationId = activationId,
                 EpochId = epochId,
-                CurrentState = Common.Fabric.Genesis.Activation.ActivationState.ACTIVE,
-                PreviousState = Common.Fabric.Genesis.Activation.ActivationState.SUSPENDED,
+                CurrentState = FabricActivationState.ACTIVE,
+                PreviousState = FabricActivationState.SUSPENDED,
                 CreatedAtUtc = DateTime.UtcNow,
                 ActivatedAtUtc = DateTime.UtcNow,
                 LastTransitionAtUtc = DateTime.UtcNow,
@@ -538,7 +541,7 @@ public class ActivationService : IActivationService
             }
 
             var currentState = currentActivation.CurrentState;
-            if (currentState == Common.Fabric.Genesis.Activation.ActivationState.DEACTIVATED)
+            if (currentState == FabricActivationState.DEACTIVATED)
             {
                 response.Success = false;
                 response.ErrorCode = "ALREADY_DEACTIVATED";
@@ -551,11 +554,11 @@ public class ActivationService : IActivationService
             var lickResult = await _universalLickService.GenerateLickSignatureAsync(
                 $"{activationId}:{epochId}:{currentState}:DEACTIVATED:{timestamp}", "activation", ct);
 
-            var newActivation = new Common.Fabric.Genesis.Activation.ActivationRecord
+            var newActivation = new FabricActivationRecord
             {
                 ActivationId = activationId,
                 EpochId = epochId,
-                CurrentState = Common.Fabric.Genesis.Activation.ActivationState.DEACTIVATED,
+                CurrentState = FabricActivationState.DEACTIVATED,
                 PreviousState = currentState,
                 CreatedAtUtc = DateTime.UtcNow,
                 LastTransitionAtUtc = DateTime.UtcNow,
@@ -609,8 +612,8 @@ public class ActivationService : IActivationService
     }
 
     private async Task PublishFailedEvent(string epochId, 
-        Common.Fabric.Genesis.Activation.ActivationState fromState, 
-        Common.Fabric.Genesis.Activation.ActivationState toState, 
+        FabricActivationState fromState, 
+        FabricActivationState toState, 
         string errorCode, string errorMessage, string attemptedBy, string? correlationId)
     {
         var failedEvent = new ActivationFailedEvent
@@ -627,15 +630,15 @@ public class ActivationService : IActivationService
         await _eventPublisher.PublishActivationFailedAsync(failedEvent);
     }
 
-    private static Models.ActivationState MapToLocalState(Common.Fabric.Genesis.Activation.ActivationState state)
+    private static Models.ActivationState MapToLocalState(FabricActivationState state)
     {
         return state switch
         {
-            Common.Fabric.Genesis.Activation.ActivationState.GENESIS_LOCKED => Models.ActivationState.GENESIS_LOCKED,
-            Common.Fabric.Genesis.Activation.ActivationState.ACTIVATION_PENDING => Models.ActivationState.ACTIVATION_PENDING,
-            Common.Fabric.Genesis.Activation.ActivationState.ACTIVE => Models.ActivationState.ACTIVE,
-            Common.Fabric.Genesis.Activation.ActivationState.SUSPENDED => Models.ActivationState.SUSPENDED,
-            Common.Fabric.Genesis.Activation.ActivationState.DEACTIVATED => Models.ActivationState.DEACTIVATED,
+            FabricActivationState.GENESIS_LOCKED => Models.ActivationState.GENESIS_LOCKED,
+            FabricActivationState.ACTIVATION_PENDING => Models.ActivationState.ACTIVATION_PENDING,
+            FabricActivationState.ACTIVE => Models.ActivationState.ACTIVE,
+            FabricActivationState.SUSPENDED => Models.ActivationState.SUSPENDED,
+            FabricActivationState.DEACTIVATED => Models.ActivationState.DEACTIVATED,
             _ => Models.ActivationState.GENESIS_LOCKED
         };
     }

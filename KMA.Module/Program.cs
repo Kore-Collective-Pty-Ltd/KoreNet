@@ -128,6 +128,17 @@ namespace KMA.Module
                         // KoreID, Transcendental, KoreVault, PayLockx, PayBlockx, KoreChain, Blockchain, Escrow
                         services.AddSingleton<IParallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator, Parallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator>();
 
+                        // Register Celestial Infinity Sovereign Prime Apex Quantum Genesis Totality Orchestrator
+                        // Version 7.7.7 - Final State with ALL LICK variants and UV (Universal Visibility) integration
+                        // All LICK variants: standard, sovereign, universal, omniversal, passport, symbolic,
+                        // infinity, omega, omega-infinity, omega-omega, omega-ultra, omega-prime-infinity+++,
+                        // omni-view, uv, celestial-sovereign-quantum, primeval-grandmaster, genesis, totality,
+                        // apex, prime, global-audit, imax, korenation, koreiso, military-grade, enterprise,
+                        // world-expert, novision
+                        // All UV domains: visibility, escrow, settlement, payment-gateway, ledger, chain,
+                        // sentinel, omniview, treasury, infinity-pool, vault, crypto, fiat, cross-border, compliance
+                        services.AddSingleton<ICelestialInfinitySovereignOrchestrator, CelestialInfinitySovereignOrchestrator>();
+
                         // Register SWIFT Universal Settlement Service
                         // Version 7.7.7 - Genesis Celestial Quantum State with parallel 15 concurrency
                         // Full production - no stubs, mocks, simulations, or placeholders
