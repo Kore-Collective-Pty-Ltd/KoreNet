@@ -30,6 +30,7 @@ namespace Fabric.Data.Services.SettlementAuthority
     public class FedwireInput
     {
         public string? EventId { get; set; }
+        public string? UETR { get; set; }
         public string? IMAD { get; set; }
         public string? OMAD { get; set; }
         public string? SenderABA { get; set; }
@@ -101,9 +102,12 @@ namespace Fabric.Data.Services.SettlementAuthority
         public string? UETR { get; set; }
         public string? PackType { get; set; }
         public string? TargetRegulator { get; set; }
+        public string? Regulator { get; set; }
         public string? Jurisdiction { get; set; }
         public string? BankName { get; set; }
         public string? BankSwift { get; set; }
+        public decimal Amount { get; set; }
+        public string? Currency { get; set; }
         public bool IncludeTimeline { get; set; } = true;
         public bool IncludeAckProofs { get; set; } = true;
         public bool IncludePostingFailures { get; set; } = true;
@@ -117,6 +121,7 @@ namespace Fabric.Data.Services.SettlementAuthority
         public string? UETR { get; set; }
         public string? EscalationType { get; set; }
         public string? TriggerType { get; set; }
+        public string? Trigger { get; set; }
         public string? TriggerReason { get; set; }
         public string? BankName { get; set; }
         public string? BankSwift { get; set; }
@@ -149,7 +154,9 @@ namespace Fabric.Data.Services.SettlementAuthority
         public string? KoreId { get; set; }
         public string? UETR { get; set; }
         public string? EvidencePackId { get; set; }
+        public string? PackId { get; set; }
         public string? TargetRegulator { get; set; }
+        public string? Regulator { get; set; }
         public string? Jurisdiction { get; set; }
         public string? SubmissionType { get; set; }
         public string? Priority { get; set; }
