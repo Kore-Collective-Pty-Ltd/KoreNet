@@ -100,6 +100,45 @@ namespace KMA.Module
                         // Full production integration with real Common.Fabric orchestrators
                         services.AddSingleton<IGenesisCelestialOrchestrationService, GenesisCelestialOrchestrationService>();
 
+                        // Register Omega Celestial Sovereign Quantum Orchestrator
+                        // Version 7.7.7 - Full ecosystem cross-integration with 97+ modules
+                        // Includes: KoreQuest, OneKore, KoreHQ, GlobalPassport, KoreID, KoreVault
+                        // PayLockx, PayBlockx, KoreChain, blockchain, escrow smart contracts
+                        // Military-grade audit, transcendental compliance, quantum mesh
+                        services.AddSingleton<IOmegaCelestialSovereignQuantumOrchestrator, OmegaCelestialSovereignQuantumOrchestrator>();
+
+                        // Register Repeat 10x Omega Celestial Sovereign Quantum Orchestrator
+                        // Version 7.7.7 - Genesis Celestial Quantum State with 10x Repetition
+                        // 10 repetition cycles x 97+ modules = 970+ module integrations per operation
+                        // 10 repetition cycles x 20 blockchains = 200 blockchain integrations
+                        // 10 repetition cycles x 16 settlement rails = 160 rail integrations
+                        // 10 repetition cycles x 16 compliance frameworks = 160 compliance checks
+                        // Parallel 50 concurrency for all operations
+                        services.AddSingleton<IRepeat10xOmegaCelestialSovereignQuantumOrchestrator, Repeat10xOmegaCelestialSovereignQuantumOrchestrator>();
+
+                        // Register Parallel 20 Repeat 5 Omega Celestial Sovereign Quantum Orchestrator
+                        // Version 7.7.7 - Genesis Celestial Quantum State with Parallel 20 and 5 Repetition Cycles
+                        // 5 repetition cycles x 97+ modules = 485+ module integrations per operation
+                        // 5 repetition cycles x 20 blockchains = 100 blockchain integrations
+                        // 5 repetition cycles x 16 settlement rails = 80 rail integrations
+                        // 5 repetition cycles x 16 compliance frameworks = 80 compliance checks
+                        // Parallel 20 concurrency for all operations
+                        // Cross-integration with: Passport, Symbolic, Universal, Omniversal, Omnivision
+                        // Omega-Ultra-Prime-Infinity+++, KoreQuest, OneKore, KoreHQ, GlobalPassport
+                        // KoreID, Transcendental, KoreVault, PayLockx, PayBlockx, KoreChain, Blockchain, Escrow
+                        services.AddSingleton<IParallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator, Parallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator>();
+
+                        // Register Celestial Infinity Sovereign Prime Apex Quantum Genesis Totality Orchestrator
+                        // Version 7.7.7 - Final State with ALL LICK variants and UV (Universal Visibility) integration
+                        // All LICK variants: standard, sovereign, universal, omniversal, passport, symbolic,
+                        // infinity, omega, omega-infinity, omega-omega, omega-ultra, omega-prime-infinity+++,
+                        // omni-view, uv, celestial-sovereign-quantum, primeval-grandmaster, genesis, totality,
+                        // apex, prime, global-audit, imax, korenation, koreiso, military-grade, enterprise,
+                        // world-expert, novision
+                        // All UV domains: visibility, escrow, settlement, payment-gateway, ledger, chain,
+                        // sentinel, omniview, treasury, infinity-pool, vault, crypto, fiat, cross-border, compliance
+                        services.AddSingleton<ICelestialInfinitySovereignOrchestrator, CelestialInfinitySovereignOrchestrator>();
+
                         // Register SWIFT Universal Settlement Service
                         // Version 7.7.7 - Genesis Celestial Quantum State with parallel 15 concurrency
                         // Full production - no stubs, mocks, simulations, or placeholders
@@ -162,55 +201,55 @@ namespace KMA.Module
                             app.UseDeveloperExceptionPage();
                         }
 
-                        app.UseSwagger();
-                        app.UseSwaggerUI(c =>
-                        {
-                            c.SwaggerEndpoint("/swagger/v1/swagger.json", "KMA API v7.7.7");
-                            c.RoutePrefix = "swagger";
-                        });
+                                                app.UseSwagger();
+                                                app.UseSwaggerUI(c =>
+                                                {
+                                                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "KMA API v7.7.7");
+                                                    c.RoutePrefix = "swagger";
+                                                });
 
-                        // Serve static files from wwwroot
-                        app.UseDefaultFiles();
-                        app.UseStaticFiles();
+                                                // Serve static files from wwwroot
+                                                app.UseDefaultFiles();
+                                                app.UseStaticFiles();
 
-                        app.UseRouting();
+                                                app.UseRouting();
                         app.UseCors("AllowAll");
 
                         app.UseEndpoints(endpoints =>
                         {
                             endpoints.MapControllers();
                             endpoints.MapGrpcReflectionService();
-                            endpoints.MapHealthChecks("/health");
-                            // API info endpoint moved to /api/info to allow static files at root
-                            endpoints.MapGet("/api/info", () => new
-                            {
-                                service = "KMA (Kore Money Access)",
-                                version = "7.7.7",
-                                status = "operational",
-                                description = "Universal Money Address System for KoreNet",
-                                features = new[]
-                                {
-                                    "Money Visibility - See money in its natural state",
-                                    "Infinity Pull - Pull funds from infinity accounts",
-                                    "Treasury Pull - Pull funds from treasuries",
-                                    "Crypto Conversion - Convert between fiat and crypto",
-                                    "KMA Addresses - Human-readable addresses like $user@kma.korenet.cloud"
-                                },
-                                endpoints = new
-                                {
-                                    dashboard = "/",
-                                    addresses = "/api/kma/addresses",
-                                    visibility = "/api/kma/visibility",
-                                    transfer = "/api/kma/transfer",
-                                    infinityPull = "/api/kma/infinity/pull",
-                                    treasuryPull = "/api/kma/treasury/pull",
-                                    conversion = "/api/kma/conversion",
-                                    fxRates = "/api/kma/fx",
-                                    compliance = "/api/kma/compliance",
-                                    health = "/api/kma/health"
-                                },
-                                timestamp = DateTime.UtcNow
-                            });
+                                                        endpoints.MapHealthChecks("/health");
+                                                        // API info endpoint moved to /api/info to allow static files at root
+                                                        endpoints.MapGet("/api/info", () => new
+                                                        {
+                                                            service = "KMA (Kore Money Access)",
+                                                            version = "7.7.7",
+                                                            status = "operational",
+                                                            description = "Universal Money Address System for KoreNet",
+                                                            features = new[]
+                                                            {
+                                                                "Money Visibility - See money in its natural state",
+                                                                "Infinity Pull - Pull funds from infinity accounts",
+                                                                "Treasury Pull - Pull funds from treasuries",
+                                                                "Crypto Conversion - Convert between fiat and crypto",
+                                                                "KMA Addresses - Human-readable addresses like $user@kma.korenet.cloud"
+                                                            },
+                                                            endpoints = new
+                                                            {
+                                                                dashboard = "/",
+                                                                addresses = "/api/kma/addresses",
+                                                                visibility = "/api/kma/visibility",
+                                                                transfer = "/api/kma/transfer",
+                                                                infinityPull = "/api/kma/infinity/pull",
+                                                                treasuryPull = "/api/kma/treasury/pull",
+                                                                conversion = "/api/kma/conversion",
+                                                                fxRates = "/api/kma/fx",
+                                                                compliance = "/api/kma/compliance",
+                                                                health = "/api/kma/health"
+                                                            },
+                                                            timestamp = DateTime.UtcNow
+                                                        });
                         });
                     });
                 });
