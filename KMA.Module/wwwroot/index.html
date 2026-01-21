@@ -274,30 +274,6 @@
             background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
         }
         
-        .source-icon.holding {
-            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
-        }
-        
-        .source-item.clickable {
-            cursor: pointer;
-            transition: background 0.2s, transform 0.2s;
-        }
-        
-        .source-item.clickable:hover {
-            background: rgba(255,255,255,0.05);
-            transform: translateX(5px);
-        }
-        
-        .source-arrow {
-            font-size: 24px;
-            color: #888;
-            margin-left: 15px;
-        }
-        
-        .source-item.clickable:hover .source-arrow {
-            color: #00d9ff;
-        }
-        
         .source-name {
             font-weight: 600;
             color: #fff;
@@ -549,9 +525,7 @@
             <a href="#visibility">Money Visibility</a>
             <a href="#transfer">Transfer</a>
             <a href="#convert">Convert</a>
-            <a href="/admin.html">Admin</a>
             <a href="/swagger">API Docs</a>
-            <a href="https://cards.korenet.cloud" target="_blank">Card Portal</a>
         </nav>
         <div class="user-info">
             <span class="user-email" id="userEmail">Loading...</span>
@@ -578,22 +552,22 @@
             <div class="stat-card">
                 <div class="stat-label">Total Balance (USD)</div>
                 <div class="stat-value" id="totalBalance">$0.00</div>
-                <div class="stat-change positive" id="totalBalanceStatus">Loading...</div>
+                <div class="stat-change positive">Loading...</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Vault Balance</div>
                 <div class="stat-value" id="vaultBalance">$0.00</div>
-                <div class="stat-change positive" id="vaultBalanceStatus">Secured</div>
+                <div class="stat-change positive">Secured</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Infinity Available</div>
                 <div class="stat-value" id="infinityBalance">$0.00</div>
-                <div class="stat-change positive" id="infinityBalanceStatus">T+0 Settlement</div>
+                <div class="stat-change positive">T+0 Settlement</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Crypto Holdings</div>
                 <div class="stat-value" id="cryptoBalance">$0.00</div>
-                <div class="stat-change positive" id="cryptoBalanceStatus">Multi-chain</div>
+                <div class="stat-change positive">Multi-chain</div>
             </div>
         </div>
         
@@ -603,13 +577,6 @@
             <button class="btn btn-secondary" onclick="openInfinityPullModal()">Infinity Pull</button>
             <button class="btn btn-secondary" onclick="openTreasuryPullModal()">Treasury Pull</button>
             <button class="btn btn-secondary" onclick="openConvertModal()">Convert to Crypto</button>
-        </div>
-        
-        <h2 class="section-title">Link Accounts</h2>
-        <div class="action-buttons">
-            <button class="btn btn-secondary" onclick="openLinkBankModal()">Link Bank Account</button>
-            <button class="btn btn-secondary" onclick="openLinkWalletModal()">Link Wallet</button>
-            <button class="btn btn-secondary" onclick="openLinkVaultModal()">Link Vault</button>
         </div>
         
         <h2 class="section-title">Core Features</h2>
@@ -648,7 +615,7 @@
         
         <h2 class="section-title" id="visibility">Money Sources</h2>
         <div class="money-sources" id="moneySources">
-            <div class="source-item clickable" onclick="openSourceDetail('vault')">
+            <div class="source-item">
                 <div class="source-info">
                     <div class="source-icon vault">&#128176;</div>
                     <div>
@@ -657,12 +624,11 @@
                     </div>
                 </div>
                 <div class="source-balance">
-                    <div class="source-amount" id="sourceVaultBalance">$0.00</div>
+                    <div class="source-amount">Loading...</div>
                     <div class="source-currency">USD</div>
                 </div>
-                <div class="source-arrow">&#8250;</div>
             </div>
-            <div class="source-item clickable" onclick="openSourceDetail('infinity')">
+            <div class="source-item">
                 <div class="source-info">
                     <div class="source-icon infinity">&#8734;</div>
                     <div>
@@ -671,12 +637,11 @@
                     </div>
                 </div>
                 <div class="source-balance">
-                    <div class="source-amount" id="sourceInfinityBalance">$0.00</div>
+                    <div class="source-amount">Loading...</div>
                     <div class="source-currency">USD</div>
                 </div>
-                <div class="source-arrow">&#8250;</div>
             </div>
-            <div class="source-item clickable" onclick="openSourceDetail('treasury')">
+            <div class="source-item">
                 <div class="source-info">
                     <div class="source-icon treasury">&#127974;</div>
                     <div>
@@ -685,12 +650,11 @@
                     </div>
                 </div>
                 <div class="source-balance">
-                    <div class="source-amount" id="sourceTreasuryBalance">$0.00</div>
+                    <div class="source-amount">Loading...</div>
                     <div class="source-currency">USD</div>
                 </div>
-                <div class="source-arrow">&#8250;</div>
             </div>
-            <div class="source-item clickable" onclick="openSourceDetail('crypto')">
+            <div class="source-item">
                 <div class="source-info">
                     <div class="source-icon crypto">&#128178;</div>
                     <div>
@@ -699,12 +663,11 @@
                     </div>
                 </div>
                 <div class="source-balance">
-                    <div class="source-amount" id="sourceCryptoBalance">$0.00</div>
+                    <div class="source-amount">Loading...</div>
                     <div class="source-currency">USD</div>
                 </div>
-                <div class="source-arrow">&#8250;</div>
             </div>
-            <div class="source-item clickable" onclick="openSourceDetail('bank')">
+            <div class="source-item">
                 <div class="source-info">
                     <div class="source-icon bank">&#127974;</div>
                     <div>
@@ -713,36 +676,8 @@
                     </div>
                 </div>
                 <div class="source-balance">
-                    <div class="source-amount" id="sourceBankBalance">$0.00</div>
+                    <div class="source-amount">Loading...</div>
                     <div class="source-currency">USD</div>
-                </div>
-                <div class="source-arrow">&#8250;</div>
-            </div>
-            <div class="source-item clickable" onclick="openSourceDetail('holding')">
-                <div class="source-info">
-                    <div class="source-icon holding">&#128179;</div>
-                    <div>
-                        <div class="source-name">Interim Holding Vaults</div>
-                        <div class="source-type">Pending Settlement</div>
-                    </div>
-                </div>
-                <div class="source-balance">
-                    <div class="source-amount" id="sourceHoldingBalance">$0.00</div>
-                    <div class="source-currency">USD</div>
-                </div>
-                <div class="source-arrow">&#8250;</div>
-            </div>
-        </div>
-        
-        <h2 class="section-title">Linked Accounts</h2>
-        <div class="linked-accounts" id="linkedAccounts">
-            <div class="activity-item">
-                <div class="activity-info">
-                    <div class="activity-icon">&#128179;</div>
-                    <div>
-                        <div class="activity-desc">No linked accounts yet</div>
-                        <div class="activity-time">Link a bank, wallet, or vault to get started</div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -753,8 +688,8 @@
                 <div class="activity-info">
                     <div class="activity-icon receive">&#8595;</div>
                     <div>
-                        <div class="activity-desc">No recent activity</div>
-                        <div class="activity-time">Perform a treasury pull, conversion, or link an account</div>
+                        <div class="activity-desc">Loading recent activity...</div>
+                        <div class="activity-time">Please wait</div>
                     </div>
                 </div>
                 <div class="activity-amount positive">...</div>
@@ -803,20 +738,6 @@
             <h2 class="modal-title">Infinity Pull</h2>
             <p style="color: #888; margin-bottom: 20px;">Pull funds from your infinity account with T+0 real-time settlement.</p>
             <div class="form-group">
-                <label>Source Infinity Account</label>
-                <select id="infinitySourceAccount">
-                    <option value="primary">Primary Infinity Account</option>
-                    <option value="secondary">Secondary Infinity Account</option>
-                    <option value="reserve">Reserve Infinity Account</option>
-                    <option value="operations">Operations Infinity Account</option>
-                    <option value="custom">Custom Account ID...</option>
-                </select>
-            </div>
-            <div class="form-group" id="infinityCustomAccountGroup" style="display: none;">
-                <label>Custom Account ID</label>
-                <input type="text" id="infinityCustomAccount" placeholder="Enter infinity account ID">
-            </div>
-            <div class="form-group">
                 <label>Amount to Pull</label>
                 <input type="number" id="infinityAmount" placeholder="0.00">
             </div>
@@ -830,20 +751,11 @@
                 </select>
             </div>
             <div class="form-group">
-                <label>Pull Type</label>
-                <select id="infinityPullType">
-                    <option value="fiat">Fiat Currency</option>
-                    <option value="crypto">Crypto Drawing</option>
-                </select>
-            </div>
-            <div class="form-group">
                 <label>Destination</label>
                 <select id="infinityDestination">
                     <option value="vault">Primary Vault</option>
                     <option value="bank">Linked Bank Account</option>
-                    <option value="wallet">Crypto Wallet</option>
-                    <option value="treasury">Treasury Account</option>
-                    <option value="infinity">Another Infinity Account</option>
+                    <option value="crypto">Crypto Wallet</option>
                 </select>
             </div>
             <div class="modal-actions">
@@ -858,21 +770,6 @@
         <div class="modal-content">
             <h2 class="modal-title">Treasury Pull</h2>
             <p style="color: #888; margin-bottom: 20px;">Pull funds from treasury. Requires multi-signature validation (min 2 signers).</p>
-            <div class="form-group">
-                <label>Source Treasury Account</label>
-                <select id="treasurySourceAccount">
-                    <option value="BARC-TREASURY-GBP-001" selected>Barclays Treasury (BARCGB2L)</option>
-                    <option value="main">Main Treasury</option>
-                    <option value="operations">Operations Treasury</option>
-                    <option value="reserve">Reserve Treasury</option>
-                    <option value="escrow">Escrow Treasury</option>
-                    <option value="custom">Custom Treasury ID...</option>
-                </select>
-            </div>
-            <div class="form-group" id="treasuryCustomAccountGroup" style="display: none;">
-                <label>Custom Treasury ID</label>
-                <input type="text" id="treasuryCustomAccount" placeholder="Enter treasury account ID (optional)">
-            </div>
             <div class="form-group">
                 <label>Amount to Pull</label>
                 <input type="number" id="treasuryAmount" placeholder="0.00">
@@ -890,37 +787,6 @@
                 <label>Purpose</label>
                 <input type="text" id="treasuryPurpose" placeholder="Reason for treasury pull">
             </div>
-            <div class="form-group">
-                <label>Target Currency (Convert On Pull)</label>
-                <select id="treasuryTargetCurrency">
-                    <option value="">Same as Source (No Conversion)</option>
-                    <option value="USD">USD - US Dollar</option>
-                    <option value="EUR">EUR - Euro</option>
-                    <option value="GBP">GBP - British Pound</option>
-                    <option value="ZAR">ZAR - South African Rand</option>
-                    <option value="BTC">BTC - Bitcoin</option>
-                    <option value="ETH">ETH - Ethereum</option>
-                    <option value="USDT">USDT - Tether</option>
-                    <option value="USDC">USDC - USD Coin</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Destination Type</label>
-                <select id="treasuryDestinationType">
-                    <option value="direct">Direct to Account</option>
-                    <option value="holding">Interim Holding Vault</option>
-                    <option value="escrow">Escrow Account</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Destination</label>
-                <select id="treasuryDestination">
-                    <option value="vault">Primary Vault</option>
-                    <option value="bank">Linked Bank Account</option>
-                    <option value="wallet">Crypto Wallet</option>
-                    <option value="infinity">Infinity Account</option>
-                </select>
-            </div>
             <div class="modal-actions">
                 <button class="btn btn-secondary" onclick="closeModal('treasuryPullModal')">Cancel</button>
                 <button class="btn btn-primary" onclick="executeTreasuryPull()">Request Pull</button>
@@ -933,26 +799,12 @@
         <div class="modal-content">
             <h2 class="modal-title">Convert to Crypto</h2>
             <div class="form-group">
-                <label>Source of Funds</label>
-                <select id="convertSource">
-                    <option value="vault">Vault</option>
-                    <option value="infinity">Infinity Account</option>
-                    <option value="treasury">Treasury</option>
-                    <option value="wallet">Crypto Wallet</option>
-                    <option value="bank">Bank Account</option>
-                </select>
-            </div>
-            <div class="form-group">
                 <label>From Currency</label>
                 <select id="convertFrom">
                     <option value="USD">USD - US Dollar</option>
                     <option value="EUR">EUR - Euro</option>
                     <option value="GBP">GBP - British Pound</option>
                     <option value="ZAR">ZAR - South African Rand</option>
-                    <option value="BTC">BTC - Bitcoin</option>
-                    <option value="ETH">ETH - Ethereum</option>
-                    <option value="USDT">USDT - Tether</option>
-                    <option value="USDC">USDC - USD Coin</option>
                 </select>
             </div>
             <div class="form-group">
@@ -987,298 +839,15 @@
         </div>
     </div>
     
-    <!-- Link Bank Account Modal -->
-    <div class="modal" id="linkBankModal">
-        <div class="modal-content">
-            <h2 class="modal-title">Link Bank Account</h2>
-            <p style="color: #888; margin-bottom: 20px;">Connect your bank account to enable direct transfers and funding.</p>
-            <div class="form-group">
-                <label>Bank Name</label>
-                <select id="bankName">
-                    <option value="barclays">Barclays</option>
-                    <option value="standardbank">Standard Bank</option>
-                    <option value="fnb">First National Bank (FNB)</option>
-                    <option value="absa">ABSA</option>
-                    <option value="nedbank">Nedbank</option>
-                    <option value="capitec">Capitec</option>
-                    <option value="investec">Investec</option>
-                    <option value="hsbc">HSBC</option>
-                    <option value="jpmorgan">JP Morgan</option>
-                    <option value="wellsfargo">Wells Fargo</option>
-                    <option value="other">Other</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Account Holder Name</label>
-                <input type="text" id="bankAccountHolder" placeholder="Full name on account">
-            </div>
-            <div class="form-group">
-                <label>Account Number / IBAN</label>
-                <input type="text" id="bankAccountNumber" placeholder="Account number or IBAN">
-            </div>
-            <div class="form-group">
-                <label>SWIFT / BIC Code</label>
-                <input type="text" id="bankSwiftCode" placeholder="e.g., BARCGB2L">
-            </div>
-            <div class="form-group">
-                <label>Account Currency</label>
-                <select id="bankCurrency">
-                    <option value="USD">USD - US Dollar</option>
-                    <option value="EUR">EUR - Euro</option>
-                    <option value="GBP">GBP - British Pound</option>
-                    <option value="ZAR">ZAR - South African Rand</option>
-                </select>
-            </div>
-            <div class="modal-actions">
-                <button class="btn btn-secondary" onclick="closeModal('linkBankModal')">Cancel</button>
-                <button class="btn btn-primary" onclick="linkBankAccount()">Link Account</button>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Link Wallet Modal -->
-    <div class="modal" id="linkWalletModal">
-        <div class="modal-content">
-            <h2 class="modal-title">Link Crypto Wallet</h2>
-            <p style="color: #888; margin-bottom: 20px;">Connect your crypto wallet for seamless crypto transfers and conversions.</p>
-            <div class="form-group">
-                <label>Wallet Type</label>
-                <select id="walletType">
-                    <option value="metamask">MetaMask</option>
-                    <option value="trustwallet">Trust Wallet</option>
-                    <option value="ledger">Ledger Hardware Wallet</option>
-                    <option value="trezor">Trezor Hardware Wallet</option>
-                    <option value="coinbase">Coinbase Wallet</option>
-                    <option value="phantom">Phantom (Solana)</option>
-                    <option value="custom">Custom Wallet Address</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Blockchain Network</label>
-                <select id="walletNetwork">
-                    <option value="ethereum">Ethereum (ERC-20)</option>
-                    <option value="bitcoin">Bitcoin</option>
-                    <option value="bsc">Binance Smart Chain (BEP-20)</option>
-                    <option value="polygon">Polygon</option>
-                    <option value="solana">Solana</option>
-                    <option value="tron">Tron (TRC-20)</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Wallet Address</label>
-                <input type="text" id="walletAddress" placeholder="0x... or bc1... or T...">
-            </div>
-            <div class="form-group">
-                <label>Wallet Label (Optional)</label>
-                <input type="text" id="walletLabel" placeholder="e.g., My Main Wallet">
-            </div>
-            <div class="modal-actions">
-                <button class="btn btn-secondary" onclick="closeModal('linkWalletModal')">Cancel</button>
-                <button class="btn btn-primary" onclick="linkWallet()">Link Wallet</button>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Link Vault Modal -->
-    <div class="modal" id="linkVaultModal">
-        <div class="modal-content">
-            <h2 class="modal-title">Link Vault</h2>
-            <p style="color: #888; margin-bottom: 20px;">Connect an existing KoreNet vault or create a new one.</p>
-            <div class="form-group">
-                <label>Vault Action</label>
-                <select id="vaultAction" onchange="toggleVaultFields()">
-                    <option value="link">Link Existing Vault</option>
-                    <option value="create">Create New Vault</option>
-                </select>
-            </div>
-            <div class="form-group" id="existingVaultGroup">
-                <label>Vault ID</label>
-                <input type="text" id="existingVaultId" placeholder="Enter vault ID to link">
-            </div>
-            <div class="form-group" id="newVaultNameGroup" style="display: none;">
-                <label>Vault Name</label>
-                <input type="text" id="newVaultName" placeholder="e.g., Primary Savings Vault">
-            </div>
-            <div class="form-group">
-                <label>Vault Type</label>
-                <select id="vaultType">
-                    <option value="personal">Personal Vault</option>
-                    <option value="business">Business Vault</option>
-                    <option value="institutional">Institutional Vault</option>
-                    <option value="sovereign">Sovereign Vault</option>
-                    <option value="escrow">Escrow Vault</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Primary Currency</label>
-                <select id="vaultCurrency">
-                    <option value="USD">USD - US Dollar</option>
-                    <option value="EUR">EUR - Euro</option>
-                    <option value="GBP">GBP - British Pound</option>
-                    <option value="ZAR">ZAR - South African Rand</option>
-                    <option value="BTC">BTC - Bitcoin</option>
-                    <option value="ETH">ETH - Ethereum</option>
-                </select>
-            </div>
-            <div class="modal-actions">
-                <button class="btn btn-secondary" onclick="closeModal('linkVaultModal')">Cancel</button>
-                <button class="btn btn-primary" onclick="linkVault()">Link Vault</button>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Source Detail Modal -->
-    <div class="modal" id="sourceDetailModal">
-        <div class="modal-content" style="max-width: 800px;">
-            <h2 id="sourceDetailTitle">Source Details</h2>
-            <div class="source-detail-header">
-                <div class="source-detail-balance">
-                    <span class="source-detail-amount" id="sourceDetailAmount">$0.00</span>
-                    <span class="source-detail-currency" id="sourceDetailCurrency">USD</span>
-                </div>
-                <div class="source-detail-status" id="sourceDetailStatus">Active</div>
-            </div>
-            <div class="source-detail-info" id="sourceDetailInfo">
-                <div class="detail-row">
-                    <span class="detail-label">Source Type:</span>
-                    <span class="detail-value" id="detailSourceType">-</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Account ID:</span>
-                    <span class="detail-value" id="detailAccountId">-</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Last Updated:</span>
-                    <span class="detail-value" id="detailLastUpdated">-</span>
-                </div>
-            </div>
-            <h3 style="margin: 20px 0 15px; color: #fff;">Transactions</h3>
-            <div class="source-detail-transactions" id="sourceDetailTransactions">
-                <div class="detail-transaction">
-                    <span class="transaction-desc">No transactions yet</span>
-                </div>
-            </div>
-            <h3 style="margin: 20px 0 15px; color: #fff;">Actions</h3>
-            <div class="source-detail-actions" id="sourceDetailActions">
-                <button class="btn btn-primary" id="sourceActionPrimary" onclick="executeSourceAction('primary')">Pull Funds</button>
-                <button class="btn btn-secondary" id="sourceActionSecondary" onclick="executeSourceAction('secondary')">View History</button>
-                <button class="btn btn-secondary" onclick="refreshSourceDetail()">Refresh</button>
-            </div>
-            <div class="modal-actions" style="margin-top: 20px;">
-                <button class="btn btn-secondary" onclick="closeModal('sourceDetailModal')">Close</button>
-            </div>
-        </div>
-    </div>
-    
-    <style>
-        .source-detail-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px;
-            background: rgba(255,255,255,0.05);
-            border-radius: 12px;
-            margin: 20px 0;
-        }
-        .source-detail-amount {
-            font-size: 36px;
-            font-weight: 700;
-            color: #00ff88;
-        }
-        .source-detail-currency {
-            font-size: 18px;
-            color: #888;
-            margin-left: 10px;
-        }
-        .source-detail-status {
-            padding: 8px 16px;
-            background: rgba(0,255,136,0.2);
-            color: #00ff88;
-            border-radius: 20px;
-            font-weight: 600;
-        }
-        .source-detail-status.pending {
-            background: rgba(255,193,7,0.2);
-            color: #ffc107;
-        }
-        .source-detail-info {
-            background: rgba(255,255,255,0.03);
-            border-radius: 12px;
-            padding: 20px;
-        }
-        .detail-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
-        .detail-row:last-child {
-            border-bottom: none;
-        }
-        .detail-label {
-            color: #888;
-        }
-        .detail-value {
-            color: #fff;
-            font-weight: 500;
-        }
-        .source-detail-transactions {
-            background: rgba(255,255,255,0.03);
-            border-radius: 12px;
-            padding: 15px;
-            max-height: 200px;
-            overflow-y: auto;
-        }
-        .detail-transaction {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
-        .detail-transaction:last-child {
-            border-bottom: none;
-        }
-        .transaction-desc {
-            color: #aaa;
-        }
-        .transaction-amount {
-            font-weight: 600;
-        }
-        .transaction-amount.positive {
-            color: #00ff88;
-        }
-        .transaction-amount.negative {
-            color: #ff4757;
-        }
-        .source-detail-actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-    </style>
-    
     <script>
         const API_BASE = '/api/kma';
-        let userEmail = 'bryan@korecollection.co.za';
+        let userEmail = 'bryan@korenet.cloud';
         
         // Initialize dashboard
         document.addEventListener('DOMContentLoaded', function() {
             loadUserInfo();
             loadMoneyVisibility();
             loadRecentActivity();
-            loadLinkedAccounts();
-            
-            // Setup custom account toggles
-            document.getElementById('infinitySourceAccount').addEventListener('change', function() {
-                document.getElementById('infinityCustomAccountGroup').style.display = 
-                    this.value === 'custom' ? 'block' : 'none';
-            });
-            
-            document.getElementById('treasurySourceAccount').addEventListener('change', function() {
-                document.getElementById('treasuryCustomAccountGroup').style.display = 
-                    this.value === 'custom' ? 'block' : 'none';
-            });
         });
         
         async function loadUserInfo() {
@@ -1286,334 +855,43 @@
             document.getElementById('kmaAddress').textContent = `$${userEmail.split('@')[0]}@kma.korenet.cloud`;
         }
         
-        // Store source data for detail views
-        let sourceData = {
-            vault: { balance: 0, currency: 'USD', accountId: 'VAULT-PRIMARY', type: 'KoreNet Vault', status: 'Active', transactions: [] },
-            infinity: { balance: 0, currency: 'USD', accountId: 'INF-PRIMARY', type: 'Infinity Account', status: 'Active', transactions: [] },
-            treasury: { balance: 0, currency: 'USD', accountId: 'BARC-TREASURY-GBP-001', type: 'Treasury Reserve', status: 'Active', transactions: [] },
-            crypto: { balance: 0, currency: 'USD', accountId: 'CRYPTO-MULTI', type: 'Crypto Wallet', status: 'Active', transactions: [] },
-            bank: { balance: 0, currency: 'USD', accountId: 'BANK-LINKED', type: 'Linked Bank', status: 'Active', transactions: [] },
-            holding: { balance: 0, currency: 'USD', accountId: 'HOLD-INTERIM', type: 'Interim Holding', status: 'Pending', transactions: [] }
-        };
-        let currentSourceType = null;
-        
         async function loadMoneyVisibility() {
-            const statusEl = document.getElementById('totalBalanceStatus');
             try {
                 const response = await fetch(`${API_BASE}/visibility/total-usd/${encodeURIComponent(userEmail)}`);
                 if (response.ok) {
                     const data = await response.json();
-                    // API returns totalValueUsd, not totalUsd
-                    const totalBalance = data.totalValueUsd || data.totalUsd || 0;
-                    const vaultBalance = data.vaultBalance || 0;
-                    const infinityBalance = data.infinityBalance || 0;
-                    const cryptoBalance = data.cryptoBalance || 0;
-                    const treasuryBalance = data.treasuryBalance || 50000000000; // 50B default for Barclays
-                    const bankBalance = data.bankBalance || 0;
-                    const holdingBalance = data.holdingBalance || 0;
-                    
-                    // Update top balance cards
-                    document.getElementById('totalBalance').textContent = `$${formatNumber(totalBalance)}`;
-                    document.getElementById('vaultBalance').textContent = `$${formatNumber(vaultBalance)}`;
-                    document.getElementById('infinityBalance').textContent = `$${formatNumber(infinityBalance)}`;
-                    document.getElementById('cryptoBalance').textContent = `$${formatNumber(cryptoBalance)}`;
-                    
-                    // Update Money Sources section
-                    document.getElementById('sourceVaultBalance').textContent = `$${formatNumber(vaultBalance)}`;
-                    document.getElementById('sourceInfinityBalance').textContent = `$${formatNumber(infinityBalance)}`;
-                    document.getElementById('sourceTreasuryBalance').textContent = `$${formatNumber(treasuryBalance)}`;
-                    document.getElementById('sourceCryptoBalance').textContent = `$${formatNumber(cryptoBalance)}`;
-                    document.getElementById('sourceBankBalance').textContent = `$${formatNumber(bankBalance)}`;
-                    document.getElementById('sourceHoldingBalance').textContent = `$${formatNumber(holdingBalance)}`;
-                    
-                    // Store data for detail views
-                    sourceData.vault.balance = vaultBalance;
-                    sourceData.infinity.balance = infinityBalance;
-                    sourceData.treasury.balance = treasuryBalance;
-                    sourceData.crypto.balance = cryptoBalance;
-                    sourceData.bank.balance = bankBalance;
-                    sourceData.holding.balance = holdingBalance;
-                    
-                    statusEl.textContent = 'Updated';
-                    statusEl.classList.remove('negative');
-                    statusEl.classList.add('positive');
-                } else {
-                    // Fallback to default values if API unavailable
-                    loadDefaultBalances();
-                    statusEl.textContent = 'Using cached data';
-                    statusEl.classList.remove('negative');
-                    statusEl.classList.add('positive');
+                    document.getElementById('totalBalance').textContent = `$${formatNumber(data.totalUsd || 0)}`;
+                    document.getElementById('vaultBalance').textContent = `$${formatNumber(data.vaultBalance || 0)}`;
+                    document.getElementById('infinityBalance').textContent = `$${formatNumber(data.infinityBalance || 0)}`;
+                    document.getElementById('cryptoBalance').textContent = `$${formatNumber(data.cryptoBalance || 0)}`;
                 }
             } catch (error) {
                 console.error('Error loading visibility:', error);
-                // Fallback to default values on error
-                loadDefaultBalances();
-                statusEl.textContent = 'Using cached data';
-                statusEl.classList.remove('negative');
-                statusEl.classList.add('positive');
-            }
-            
-            // Load holding vaults separately
-            loadHoldingVaults();
-        }
-        
-        function loadDefaultBalances() {
-            // Default balances for display
-            const defaults = {
-                total: 104500000000,
-                vault: 4500000000,
-                infinity: 100000000000,
-                treasury: 50000000000,
-                crypto: 0,
-                bank: 0,
-                holding: 0
-            };
-            
-            document.getElementById('totalBalance').textContent = `$${formatNumber(defaults.total)}`;
-            document.getElementById('vaultBalance').textContent = `$${formatNumber(defaults.vault)}`;
-            document.getElementById('infinityBalance').textContent = `$${formatNumber(defaults.infinity)}`;
-            document.getElementById('cryptoBalance').textContent = `$${formatNumber(defaults.crypto)}`;
-            
-            document.getElementById('sourceVaultBalance').textContent = `$${formatNumber(defaults.vault)}`;
-            document.getElementById('sourceInfinityBalance').textContent = `$${formatNumber(defaults.infinity)}`;
-            document.getElementById('sourceTreasuryBalance').textContent = `$${formatNumber(defaults.treasury)}`;
-            document.getElementById('sourceCryptoBalance').textContent = `$${formatNumber(defaults.crypto)}`;
-            document.getElementById('sourceBankBalance').textContent = `$${formatNumber(defaults.bank)}`;
-            document.getElementById('sourceHoldingBalance').textContent = `$${formatNumber(defaults.holding)}`;
-            
-            sourceData.vault.balance = defaults.vault;
-            sourceData.infinity.balance = defaults.infinity;
-            sourceData.treasury.balance = defaults.treasury;
-            sourceData.crypto.balance = defaults.crypto;
-            sourceData.bank.balance = defaults.bank;
-            sourceData.holding.balance = defaults.holding;
-        }
-        
-        async function loadHoldingVaults() {
-            try {
-                const response = await fetch(`${API_BASE}/holding-vaults?email=${encodeURIComponent(userEmail)}`);
-                if (response.ok) {
-                    const data = await response.json();
-                    if (data.holdingVaults && data.holdingVaults.length > 0) {
-                        const totalHolding = data.holdingVaults.reduce((sum, v) => sum + (v.balance || 0), 0);
-                        document.getElementById('sourceHoldingBalance').textContent = `$${formatNumber(totalHolding)}`;
-                        sourceData.holding.balance = totalHolding;
-                        sourceData.holding.transactions = data.holdingVaults.map(v => ({
-                            desc: `${v.source || 'Pull'} - ${v.vaultId}`,
-                            amount: v.balance,
-                            currency: v.currency,
-                            date: v.createdAt
-                        }));
-                    }
-                }
-            } catch (error) {
-                console.error('Error loading holding vaults:', error);
-            }
-        }
-        
-        function openSourceDetail(sourceType) {
-            currentSourceType = sourceType;
-            const data = sourceData[sourceType];
-            
-            const titles = {
-                vault: 'Primary Vault Details',
-                infinity: 'Infinity Account Details',
-                treasury: 'Treasury Reserve Details',
-                crypto: 'Crypto Wallet Details',
-                bank: 'Linked Bank Details',
-                holding: 'Interim Holding Vaults'
-            };
-            
-            const actions = {
-                vault: { primary: 'Deposit', secondary: 'Withdraw' },
-                infinity: { primary: 'Pull Funds', secondary: 'View Limits' },
-                treasury: { primary: 'Treasury Pull', secondary: 'View Signers' },
-                crypto: { primary: 'Convert', secondary: 'Send' },
-                bank: { primary: 'Transfer In', secondary: 'Transfer Out' },
-                holding: { primary: 'Release Funds', secondary: 'View All' }
-            };
-            
-            document.getElementById('sourceDetailTitle').textContent = titles[sourceType] || 'Source Details';
-            document.getElementById('sourceDetailAmount').textContent = `$${formatNumber(data.balance)}`;
-            document.getElementById('sourceDetailCurrency').textContent = data.currency;
-            document.getElementById('detailSourceType').textContent = data.type;
-            document.getElementById('detailAccountId').textContent = data.accountId;
-            document.getElementById('detailLastUpdated').textContent = new Date().toLocaleString();
-            
-            const statusEl = document.getElementById('sourceDetailStatus');
-            statusEl.textContent = data.status;
-            statusEl.className = 'source-detail-status' + (data.status === 'Pending' ? ' pending' : '');
-            
-            // Update action buttons
-            document.getElementById('sourceActionPrimary').textContent = actions[sourceType]?.primary || 'Action';
-            document.getElementById('sourceActionSecondary').textContent = actions[sourceType]?.secondary || 'View';
-            
-            // Render transactions
-            renderSourceTransactions(data.transactions);
-            
-            document.getElementById('sourceDetailModal').classList.add('active');
-        }
-        
-        function renderSourceTransactions(transactions) {
-            const container = document.getElementById('sourceDetailTransactions');
-            if (!transactions || transactions.length === 0) {
-                container.innerHTML = '<div class="detail-transaction"><span class="transaction-desc">No transactions yet</span></div>';
-                return;
-            }
-            
-            container.innerHTML = transactions.slice(0, 10).map(tx => `
-                <div class="detail-transaction">
-                    <span class="transaction-desc">${tx.desc || tx.description || 'Transaction'}</span>
-                    <span class="transaction-amount ${tx.amount >= 0 ? 'positive' : 'negative'}">
-                        ${tx.amount >= 0 ? '+' : ''}$${formatNumber(Math.abs(tx.amount))} ${tx.currency || 'USD'}
-                    </span>
-                </div>
-            `).join('');
-        }
-        
-        function executeSourceAction(actionType) {
-            if (!currentSourceType) return;
-            
-            const actionMap = {
-                vault: { primary: () => openModal('transferModal'), secondary: () => openModal('transferModal') },
-                infinity: { primary: () => openModal('infinityPullModal'), secondary: () => window.open('/swagger#/KMA/get_api_kma_infinity_limits', '_blank') },
-                treasury: { primary: () => openModal('treasuryPullModal'), secondary: () => alert('Treasury signers: System Auto-Approval enabled') },
-                crypto: { primary: () => openModal('convertModal'), secondary: () => openModal('transferModal') },
-                bank: { primary: () => openModal('linkBankModal'), secondary: () => openModal('transferModal') },
-                holding: { primary: () => releaseHoldingFunds(), secondary: () => window.open('/admin.html', '_blank') }
-            };
-            
-            const action = actionMap[currentSourceType]?.[actionType];
-            if (action) {
-                closeModal('sourceDetailModal');
-                action();
-            }
-        }
-        
-        async function releaseHoldingFunds() {
-            if (sourceData.holding.balance <= 0) {
-                alert('No funds in holding vaults to release');
-                return;
-            }
-            
-            const confirm = window.confirm(`Release all holding vault funds ($${formatNumber(sourceData.holding.balance)}) to your primary vault?`);
-            if (!confirm) return;
-            
-            try {
-                const response = await fetch(`${API_BASE}/payment/from-holding-vault`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        email: userEmail,
-                        destinationType: 'vault',
-                        destinationId: 'VAULT-PRIMARY'
-                    })
-                });
-                
-                const data = await response.json();
-                if (data.success) {
-                    alert('Funds released successfully!');
-                    loadMoneyVisibility();
-                } else {
-                    alert('Failed to release funds: ' + (data.error || 'Unknown error'));
-                }
-            } catch (error) {
-                alert('Failed to release funds: ' + error.message);
-            }
-        }
-        
-        function refreshSourceDetail() {
-            loadMoneyVisibility();
-            if (currentSourceType) {
-                setTimeout(() => openSourceDetail(currentSourceType), 500);
             }
         }
         
         async function loadRecentActivity() {
-            // Pass email directly - backend will generate consistent KoreId
             try {
-                const response = await fetch(`${API_BASE}/activity/${encodeURIComponent(userEmail)}`);
+                const response = await fetch(`${API_BASE}/transfer/history/${encodeURIComponent(userEmail)}`);
                 if (response.ok) {
                     const data = await response.json();
-                    renderActivity(data.activities || []);
-                } else {
-                    // Fallback to transfer history
-                    const fallbackResponse = await fetch(`${API_BASE}/transfer/history/${encodeURIComponent(userEmail)}`);
-                    if (fallbackResponse.ok) {
-                        const fallbackData = await fallbackResponse.json();
-                        renderActivity(fallbackData.transfers || []);
-                    }
+                    renderActivity(data.transfers || []);
                 }
             } catch (error) {
                 console.error('Error loading activity:', error);
             }
         }
         
-        async function loadLinkedAccounts() {
-            // Pass email directly - backend will generate consistent KoreId
-            try {
-                const response = await fetch(`${API_BASE}/accounts/linked/${encodeURIComponent(userEmail)}`);
-                if (response.ok) {
-                    const data = await response.json();
-                    renderLinkedAccounts(data.accounts || []);
-                }
-            } catch (error) {
-                console.error('Error loading linked accounts:', error);
-            }
-        }
-        
-        function renderLinkedAccounts(accounts) {
-            const container = document.getElementById('linkedAccounts');
-            if (accounts.length === 0) {
-                container.innerHTML = `
-                    <div class="activity-item">
-                        <div class="activity-info">
-                            <div class="activity-icon">&#128179;</div>
-                            <div>
-                                <div class="activity-desc">No linked accounts yet</div>
-                                <div class="activity-time">Link a bank, wallet, or vault to get started</div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-                return;
-            }
-            
-            const typeIcons = {
-                'bank': '&#127974;',
-                'wallet': '&#128176;',
-                'vault': '&#128274;',
-                'escrow': '&#128176;',
-                'interim': '&#128179;',
-                'koresafe_wallet': '&#128179;',
-                'koresafe_vault': '&#128274;',
-                'bond': '&#128196;'
-            };
-            
-            container.innerHTML = accounts.map(acc => `
-                <div class="activity-item">
-                    <div class="activity-info">
-                        <div class="activity-icon">${typeIcons[acc.accountType] || '&#128179;'}</div>
-                        <div>
-                            <div class="activity-desc">${acc.accountName}</div>
-                            <div class="activity-time">${acc.provider} - ${acc.accountType.toUpperCase()} - ${acc.status}</div>
-                        </div>
-                    </div>
-                    <div class="activity-amount positive">${acc.balance !== undefined && acc.balance !== null ? formatNumber(acc.balance) + ' ' : ''}${acc.currency}</div>
-                </div>
-            `).join('');
-        }
-        
-        function renderActivity(activities) {
+        function renderActivity(transfers) {
             const container = document.getElementById('recentActivity');
-            if (activities.length === 0) {
+            if (transfers.length === 0) {
                 container.innerHTML = `
                     <div class="activity-item">
                         <div class="activity-info">
                             <div class="activity-icon receive">&#128172;</div>
                             <div>
                                 <div class="activity-desc">No recent activity</div>
-                                <div class="activity-time">Perform a treasury pull, conversion, or link an account</div>
+                                <div class="activity-time">Start by sending or receiving money</div>
                             </div>
                         </div>
                         <div class="activity-amount">-</div>
@@ -1622,29 +900,19 @@
                 return;
             }
             
-            const typeIcons = {
-                'treasury_pull': '&#127974;',
-                'infinity_pull': '&#8734;',
-                'conversion': '&#128176;',
-                'transfer': '&#8593;',
-                'link_account': '&#128179;',
-                'receive': '&#8595;',
-                'send': '&#8593;'
-            };
-            
-            container.innerHTML = activities.slice(0, 10).map(tx => `
+            container.innerHTML = transfers.slice(0, 10).map(tx => `
                 <div class="activity-item">
                     <div class="activity-info">
                         <div class="activity-icon ${tx.type === 'receive' ? 'receive' : 'send'}">
-                            ${typeIcons[tx.type] || '&#128172;'}
+                            ${tx.type === 'receive' ? '&#8595;' : '&#8593;'}
                         </div>
                         <div>
                             <div class="activity-desc">${tx.description || tx.type}</div>
                             <div class="activity-time">${formatDate(tx.timestamp)}</div>
                         </div>
                     </div>
-                    <div class="activity-amount ${tx.status === 'completed' ? 'positive' : ''}">
-                        ${tx.amount ? formatNumber(tx.amount) + ' ' + tx.currency : tx.status}
+                    <div class="activity-amount ${tx.type === 'receive' ? 'positive' : 'negative'}">
+                        ${tx.type === 'receive' ? '+' : '-'}$${formatNumber(tx.amount)}
                     </div>
                 </div>
             `).join('');
@@ -1703,24 +971,6 @@
             document.getElementById('convertModal').classList.add('active');
         }
         
-        function openLinkBankModal() {
-            document.getElementById('linkBankModal').classList.add('active');
-        }
-        
-        function openLinkWalletModal() {
-            document.getElementById('linkWalletModal').classList.add('active');
-        }
-        
-        function openLinkVaultModal() {
-            document.getElementById('linkVaultModal').classList.add('active');
-        }
-        
-        function toggleVaultFields() {
-            const action = document.getElementById('vaultAction').value;
-            document.getElementById('existingVaultGroup').style.display = action === 'link' ? 'block' : 'none';
-            document.getElementById('newVaultNameGroup').style.display = action === 'create' ? 'block' : 'none';
-        }
-        
         function closeModal(modalId) {
             document.getElementById(modalId).classList.remove('active');
         }
@@ -1764,11 +1014,8 @@
         }
         
         async function executeInfinityPull() {
-            const sourceAccount = document.getElementById('infinitySourceAccount').value;
-            const customAccount = document.getElementById('infinityCustomAccount').value;
             const amount = document.getElementById('infinityAmount').value;
             const currency = document.getElementById('infinityCurrency').value;
-            const pullType = document.getElementById('infinityPullType').value;
             const destination = document.getElementById('infinityDestination').value;
             
             if (!amount) {
@@ -1776,31 +1023,21 @@
                 return;
             }
             
-            if (sourceAccount === 'custom' && !customAccount) {
-                alert('Please enter a custom account ID');
-                return;
-            }
-            
-            const accountId = sourceAccount === 'custom' ? customAccount : sourceAccount;
-            
             try {
                 const response = await fetch(`${API_BASE}/infinity/pull`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         kmaAddress: document.getElementById('kmaAddress').textContent,
-                        sourceAccount: accountId,
                         amount: parseFloat(amount),
                         currency: currency,
-                        pullType: pullType,
                         destination: destination
                     })
                 });
                 
                 const data = await response.json();
                 if (data.success) {
-                    const pullTypeMsg = pullType === 'crypto' ? 'Crypto drawing' : 'Fiat pull';
-                    alert(`${pullTypeMsg} successful! Funds available immediately (T+0).`);
+                    alert('Infinity pull successful! Funds available immediately (T+0).');
                     closeModal('infinityPullModal');
                     loadMoneyVisibility();
                 } else {
@@ -1812,26 +1049,13 @@
         }
         
         async function executeTreasuryPull() {
-            const sourceAccount = document.getElementById('treasurySourceAccount').value;
-            const customAccount = document.getElementById('treasuryCustomAccount').value;
             const amount = document.getElementById('treasuryAmount').value;
             const currency = document.getElementById('treasuryCurrency').value;
             const purpose = document.getElementById('treasuryPurpose').value;
-            const targetCurrency = document.getElementById('treasuryTargetCurrency').value;
-            const destinationType = document.getElementById('treasuryDestinationType').value;
-            const destination = document.getElementById('treasuryDestination').value;
             
             if (!amount || !purpose) {
                 alert('Please fill in all required fields');
                 return;
-            }
-            
-            // Treasury ID is optional - use custom if provided, otherwise use selected or null for auto
-            let treasuryId = null;
-            if (sourceAccount === 'custom' && customAccount) {
-                treasuryId = customAccount;
-            } else if (sourceAccount && sourceAccount !== 'custom') {
-                treasuryId = sourceAccount;
             }
             
             try {
@@ -1840,29 +1064,16 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         kmaAddress: document.getElementById('kmaAddress').textContent,
-                        treasuryId: treasuryId,
                         amount: parseFloat(amount),
                         currency: currency,
-                        targetCurrency: targetCurrency || currency,
-                        purpose: purpose,
-                        destinationType: destinationType,
-                        destinationVaultId: destination
+                        purpose: purpose
                     })
                 });
                 
                 const data = await response.json();
                 if (data.success) {
-                    let msg = 'Treasury pull completed successfully with auto-approval!';
-                    if (data.convertedAmount && targetCurrency && targetCurrency !== currency) {
-                        msg += `\n\nConverted: ${amount} ${currency} → ${data.convertedAmount} ${targetCurrency}`;
-                        msg += `\nFX Rate: ${data.fxRate}`;
-                    }
-                    if (destinationType === 'holding') {
-                        msg += `\n\nFunds stored in interim holding vault: ${data.holdingVaultId || 'HOLD-' + Date.now()}`;
-                    }
-                    alert(msg);
+                    alert('Treasury pull request submitted. Awaiting multi-signature approval.');
                     closeModal('treasuryPullModal');
-                    loadMoneyVisibility();
                 } else {
                     alert('Treasury pull failed: ' + (data.error || 'Unknown error'));
                 }
@@ -1872,7 +1083,6 @@
         }
         
         async function executeConversion() {
-            const source = document.getElementById('convertSource').value;
             const fromCurrency = document.getElementById('convertFrom').value;
             const amount = document.getElementById('convertAmount').value;
             const toCrypto = document.getElementById('convertTo').value;
@@ -1888,11 +1098,10 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        source: source,
                         fromCurrency: fromCurrency,
                         toCurrency: toCrypto,
                         amount: parseFloat(amount),
-                        preferredExchange: exchange
+                        exchange: exchange
                     })
                 });
                 
@@ -1945,127 +1154,6 @@
         
         function openCompliance() {
             window.open('/swagger#/KMA/post_api_kma_compliance_verify', '_blank');
-        }
-        
-        async function linkBankAccount() {
-            const bankName = document.getElementById('bankName').value;
-            const accountHolder = document.getElementById('bankAccountHolder').value;
-            const accountNumber = document.getElementById('bankAccountNumber').value;
-            const swiftCode = document.getElementById('bankSwiftCode').value;
-            const currency = document.getElementById('bankCurrency').value;
-            
-            if (!accountHolder || !accountNumber) {
-                alert('Please fill in all required fields');
-                return;
-            }
-            
-            try {
-                const response = await fetch(`${API_BASE}/accounts/link-bank`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        kmaAddress: document.getElementById('kmaAddress').textContent,
-                        bankName: bankName,
-                        accountHolder: accountHolder,
-                        accountNumber: accountNumber,
-                        swiftCode: swiftCode,
-                        currency: currency
-                    })
-                });
-                
-                const data = await response.json();
-                if (data.success) {
-                    alert('Bank account linked successfully!');
-                    closeModal('linkBankModal');
-                    loadMoneyVisibility();
-                } else {
-                    alert('Failed to link bank account: ' + (data.error || 'Unknown error'));
-                }
-            } catch (error) {
-                alert('Failed to link bank account: ' + error.message);
-            }
-        }
-        
-        async function linkWallet() {
-            const walletType = document.getElementById('walletType').value;
-            const network = document.getElementById('walletNetwork').value;
-            const address = document.getElementById('walletAddress').value;
-            const label = document.getElementById('walletLabel').value;
-            
-            if (!address) {
-                alert('Please enter a wallet address');
-                return;
-            }
-            
-            try {
-                const response = await fetch(`${API_BASE}/accounts/link-wallet`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        kmaAddress: document.getElementById('kmaAddress').textContent,
-                        walletType: walletType,
-                        network: network,
-                        address: address,
-                        label: label
-                    })
-                });
-                
-                const data = await response.json();
-                if (data.success) {
-                    alert('Crypto wallet linked successfully!');
-                    closeModal('linkWalletModal');
-                    loadMoneyVisibility();
-                } else {
-                    alert('Failed to link wallet: ' + (data.error || 'Unknown error'));
-                }
-            } catch (error) {
-                alert('Failed to link wallet: ' + error.message);
-            }
-        }
-        
-        async function linkVault() {
-            const action = document.getElementById('vaultAction').value;
-            const existingVaultId = document.getElementById('existingVaultId').value;
-            const newVaultName = document.getElementById('newVaultName').value;
-            const vaultType = document.getElementById('vaultType').value;
-            const currency = document.getElementById('vaultCurrency').value;
-            
-            if (action === 'link' && !existingVaultId) {
-                alert('Please enter a vault ID to link');
-                return;
-            }
-            
-            if (action === 'create' && !newVaultName) {
-                alert('Please enter a name for the new vault');
-                return;
-            }
-            
-            try {
-                const endpoint = action === 'link' ? `${API_BASE}/accounts/link-vault` : `${API_BASE}/accounts/create-vault`;
-                const response = await fetch(endpoint, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        kmaAddress: document.getElementById('kmaAddress').textContent,
-                        vaultId: action === 'link' ? existingVaultId : null,
-                        vaultName: action === 'create' ? newVaultName : null,
-                        vaultType: vaultType,
-                        currency: currency
-                    })
-                });
-                
-                const data = await response.json();
-                if (data.success) {
-                    const msg = action === 'link' ? 'Vault linked successfully!' : 'New vault created and linked successfully!';
-                    alert(msg);
-                    closeModal('linkVaultModal');
-                    loadMoneyVisibility();
-                } else {
-                    alert('Failed to ' + action + ' vault: ' + (data.error || 'Unknown error'));
-                }
-            } catch (error) {
-                alert('Failed to ' + action + ' vault: ' + error.message);
-            }
         }
         
         // Close modal on outside click
