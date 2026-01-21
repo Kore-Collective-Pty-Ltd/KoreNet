@@ -160,6 +160,249 @@ class ComprehensiveTradeKYCOKXGenerator:
                 "balance": "On File",
                 "status": "ACTIVE"
             },
+            {
+                "bank": "QNB (Qatar National Bank) - Europe",
+                "account_name": "KORE COLLECTIVE PTY LTD - European Treasury",
+                "account_number": "Pending Setup",
+                "swift": "QNBAQAQA",
+                "currency": "EUR/USD",
+                "balance": "Pending",
+                "status": "PENDING SETUP"
+            },
+            {
+                "bank": "Deutsche Bank AG",
+                "account_name": "KORE COLLECTIVE PTY LTD - EU Operations",
+                "account_number": "On File",
+                "swift": "DEUTDEFF",
+                "currency": "EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "BNP Paribas",
+                "account_name": "KORE COLLECTIVE PTY LTD - France",
+                "account_number": "On File",
+                "swift": "BNPAFRPP",
+                "currency": "EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Credit Suisse (UBS)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Swiss Treasury",
+                "account_number": "On File",
+                "swift": "CRESCHZZ",
+                "currency": "CHF/EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "ING Bank N.V.",
+                "account_name": "KORE COLLECTIVE PTY LTD - Netherlands",
+                "account_number": "On File",
+                "swift": "INGBNL2A",
+                "currency": "EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Emirates NBD",
+                "account_name": "KORE COLLECTIVE PTY LTD - UAE Treasury",
+                "account_number": "On File",
+                "swift": "ABORAEADXXX",
+                "currency": "AED/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "First Abu Dhabi Bank (FAB)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Abu Dhabi",
+                "account_number": "On File",
+                "swift": "NBABORJX",
+                "currency": "AED/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Saudi National Bank (SNB)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Saudi Arabia",
+                "account_number": "On File",
+                "swift": "NCBKSAJE",
+                "currency": "SAR/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Mashreq Bank",
+                "account_name": "KORE COLLECTIVE PTY LTD - Dubai",
+                "account_number": "On File",
+                "swift": "BOMLAEAD",
+                "currency": "AED/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "HSBC Hong Kong",
+                "account_name": "KORE COLLECTIVE PTY LTD - Hong Kong Treasury",
+                "account_number": "On File",
+                "swift": "HSBCHKHH",
+                "currency": "HKD/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "DBS Bank Singapore",
+                "account_name": "KORE COLLECTIVE PTY LTD - Singapore",
+                "account_number": "On File",
+                "swift": "DBSSSGSG",
+                "currency": "SGD/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "OCBC Bank",
+                "account_name": "KORE COLLECTIVE PTY LTD - ASEAN Treasury",
+                "account_number": "On File",
+                "swift": "OCBCSGSG",
+                "currency": "SGD/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Bank of China",
+                "account_name": "KORE COLLECTIVE PTY LTD - China Operations",
+                "account_number": "On File",
+                "swift": "BKCHCNBJ",
+                "currency": "CNY/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Sumitomo Mitsui Banking Corporation (SMBC)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Japan",
+                "account_number": "On File",
+                "swift": "SMBCJPJT",
+                "currency": "JPY/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Mizuho Bank",
+                "account_name": "KORE COLLECTIVE PTY LTD - Tokyo Treasury",
+                "account_number": "On File",
+                "swift": "MHCBJPJT",
+                "currency": "JPY/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Volksbank (Austria)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Austria",
+                "account_number": "On File",
+                "swift": "VABORJX",
+                "currency": "EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "ABN AMRO",
+                "account_name": "KORE COLLECTIVE PTY LTD - Netherlands Corporate",
+                "account_number": "On File",
+                "swift": "ABNANL2A",
+                "currency": "EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Rabobank",
+                "account_name": "KORE COLLECTIVE PTY LTD - Netherlands Treasury",
+                "account_number": "On File",
+                "swift": "RABONL2U",
+                "currency": "EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Zurich Cantonal Bank (ZKB)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Zurich",
+                "account_number": "On File",
+                "swift": "ZKBKCHZZ",
+                "currency": "CHF/EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Bank of Montreal (BMO)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Canada",
+                "account_number": "On File",
+                "swift": "BOFMCAM2",
+                "currency": "CAD/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Sohar International Bank",
+                "account_name": "KORE COLLECTIVE PTY LTD - Oman",
+                "account_number": "On File",
+                "swift": "SABORJX",
+                "currency": "OMR/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Bank of Commerce (Philippines)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Philippines",
+                "account_number": "On File",
+                "swift": "BABORJX",
+                "currency": "PHP/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Commonwealth Bank of Australia (CBA)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Australia",
+                "account_number": "On File",
+                "swift": "CTBAAU2S",
+                "currency": "AUD/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Piraeus Bank",
+                "account_name": "KORE COLLECTIVE PTY LTD - Greece",
+                "account_number": "On File",
+                "swift": "PIABORJX",
+                "currency": "EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "LGT Bank (Liechtenstein)",
+                "account_name": "KORE COLLECTIVE PTY LTD - Private Banking",
+                "account_number": "On File",
+                "swift": "BABORJX",
+                "currency": "CHF/EUR/USD",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Revolut Business",
+                "account_name": "KORE COLLECTIVE PTY LTD - Digital Treasury",
+                "account_number": "On File",
+                "swift": "REVOGB21",
+                "currency": "Multi-Currency",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
+            {
+                "bank": "Lloyds Bank",
+                "account_name": "KORE COLLECTIVE PTY LTD - UK Corporate",
+                "account_number": "On File",
+                "swift": "LOYDGB2L",
+                "currency": "GBP/EUR",
+                "balance": "On File",
+                "status": "ACTIVE"
+            },
         ]
         
         self.credit_lines = [
@@ -263,6 +506,7 @@ class ComprehensiveTradeKYCOKXGenerator:
             "KoreTitle",
             parent=self.styles["Heading1"],
             fontSize=24,
+            spaceBefore=20,
             spaceAfter=20,
             alignment=TA_CENTER,
             textColor=colors.white,
@@ -355,75 +599,30 @@ class ComprehensiveTradeKYCOKXGenerator:
         )
 
     def create_letterhead(self):
-        """Create Kore Collective letterhead"""
+        """Create spacing to clear background header area"""
         elements = []
         
-        letterhead_data = [
-            [
-                Paragraph("<b>KORE COLLECTIVE PTY LTD</b>", ParagraphStyle(
-                    "LetterheadTitle",
-                    parent=self.styles["Normal"],
-                    fontSize=18,
-                    textColor=colors.white,
-                    fontName="Helvetica-Bold",
-                    alignment=TA_CENTER,
-                )),
-            ],
-            [
-                Paragraph("Registration No: 2020/118214/07", ParagraphStyle(
-                    "LetterheadReg",
-                    parent=self.styles["Normal"],
-                    fontSize=9,
-                    textColor=colors.Color(0.7, 0.7, 0.7),
-                    alignment=TA_CENTER,
-                )),
-            ],
-            [
-                Paragraph("Sovereign Financial Infrastructure | Global Treasury Operations", ParagraphStyle(
-                    "LetterheadTagline",
-                    parent=self.styles["Normal"],
-                    fontSize=9,
-                    textColor=self.kore_gold,
-                    alignment=TA_CENTER,
-                )),
-            ],
-            [
-                Paragraph("70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa", ParagraphStyle(
-                    "LetterheadAddress",
-                    parent=self.styles["Normal"],
-                    fontSize=8,
-                    textColor=colors.Color(0.7, 0.7, 0.7),
-                    alignment=TA_CENTER,
-                )),
-            ],
-        ]
+        # Add spacer to clear the background header area (logo is at top of template)
+        # The template background has "KORE COLLECTIVE" logo at top, so we skip that area
+        elements.append(Spacer(1, 80))
         
-        letterhead_table = Table(letterhead_data, colWidths=[6*inch])
-        letterhead_table.setStyle(TableStyle([
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-        ]))
-        
-        elements.append(letterhead_table)
-        elements.append(Spacer(1, 5))
-        
+        # Add gold separator line
         line_data = [[""]]
         line_table = Table(line_data, colWidths=[6.5*inch])
         line_table.setStyle(TableStyle([
             ('LINEBELOW', (0, 0), (-1, -1), 2, self.kore_gold),
         ]))
         elements.append(line_table)
-        elements.append(Spacer(1, 20))
+        elements.append(Spacer(1, 30))
         
         return elements
 
     def create_document_header(self):
-        """Create document title and reference"""
+        """Create document reference info (title is in background template)"""
         elements = []
         
-        elements.append(Paragraph("COMPREHENSIVE TRADE KYC DOCUMENT", self.title_style))
-        elements.append(Paragraph("OKX Wallets | Treasury Accounts | Credit Lines | Liquidity Pools", self.subtitle_style))
-        elements.append(Spacer(1, 10))
+        # Title removed - using background template header instead
+        # Just add the document reference info
         
         ref_data = [
             ["Document Reference:", self.document_id],
@@ -903,35 +1102,53 @@ class ComprehensiveTradeKYCOKXGenerator:
         section_elements.append(PageBreak())
         section_elements.append(Paragraph("5. TREASURY ACCOUNTS", self.header_style))
         
+        cell_style = ParagraphStyle(
+            "TableCell",
+            parent=self.styles["Normal"],
+            fontSize=9,
+            leading=11,
+            textColor=colors.black,
+        )
+        
+        header_cell_style = ParagraphStyle(
+            "HeaderCell",
+            parent=self.styles["Normal"],
+            fontSize=9,
+            leading=11,
+            fontName="Helvetica-Bold",
+            textColor=colors.white,
+        )
+        
         for i, account in enumerate(self.treasury_accounts, 1):
-            section_elements.append(Paragraph(f"<b>{account['bank']}</b>", self.subheader_style))
+            account_elements = []
+            account_elements.append(Paragraph(f"<b>{account['bank']}</b>", self.subheader_style))
             
             acc_data = [
-                ["Field", "Details"],
-                ["Account Name", account['account_name']],
-                ["Account Number", account['account_number']],
-                ["SWIFT/BIC", account['swift']],
-                ["Currency", account['currency']],
-                ["Balance", account['balance']],
-                ["Status", account['status']],
+                [Paragraph("Field", header_cell_style), Paragraph("Details", header_cell_style)],
+                [Paragraph("Account Name", cell_style), Paragraph(account['account_name'], cell_style)],
+                [Paragraph("Account Number", cell_style), Paragraph(account['account_number'], cell_style)],
+                [Paragraph("SWIFT/BIC", cell_style), Paragraph(account['swift'], cell_style)],
+                [Paragraph("Currency", cell_style), Paragraph(account['currency'], cell_style)],
+                [Paragraph("Balance", cell_style), Paragraph(account['balance'], cell_style)],
+                [Paragraph("Status", cell_style), Paragraph(account['status'], cell_style)],
             ]
             
             acc_table = Table(acc_data, colWidths=[2*inch, 4.5*inch])
             acc_table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, 0), self.kore_blue),
-                ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
                 ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
-                ('FONTSIZE', (0, 0), (-1, -1), 9),
                 ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
                 ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
-                ('TOPPADDING', (0, 0), (-1, -1), 4),
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+                ('TOPPADDING', (0, 0), (-1, -1), 6),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
                 ('LEFTPADDING', (0, 0), (-1, -1), 6),
+                ('VALIGN', (0, 0), (-1, -1), 'TOP'),
             ]))
             
-            section_elements.append(acc_table)
-            section_elements.append(Spacer(1, 10))
+            account_elements.append(acc_table)
+            account_elements.append(Spacer(1, 10))
+            
+            section_elements.append(KeepTogether(account_elements))
         
         return section_elements
 

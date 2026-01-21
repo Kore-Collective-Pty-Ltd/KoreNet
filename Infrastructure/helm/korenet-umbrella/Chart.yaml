@@ -213,7 +213,10 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/sentinel-omniview"
     condition: sentinel-omniview.enabled
-  # sentinel-krpt-api removed - env configuration issues (Not a table)
+  - name: sentinel-krpt-api
+    version: 7.7.7
+    repository: "file://./charts/sentinel-krpt-api"
+    condition: sentinel-krpt-api.enabled
   - name: jpm
     version: 7.7.7
     repository: "file://./charts/jpm"
@@ -446,11 +449,6 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/sentinel"
     condition: sentinel.enabled
-  # Sentinel Ledger Finality - Irreversible Ledger Finality Enforcement System
-  - name: sentinel-ledger-finality
-    version: 7.7.7
-    repository: "file://./charts/sentinel-ledger-finality"
-    condition: sentinel-ledger-finality.enabled
   # API KoreMesh - KoreMesh API Gateway
   - name: apikoremesh
     version: 7.7.7
@@ -891,9 +889,13 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/forensic-pack"
     condition: forensic-pack.enabled
-  # Microsoft Teams Integration - Ops visibility, approvals, command control, bank escalation pipeline
-  - name: teams-integration
+  # KoreNet Messaging - Azure Service Bus, RabbitMQ, Redis messaging with failover
+  - name: messaging
     version: 7.7.7
-    repository: "file://./charts/teams-integration"
-    condition: teams-integration.enabled
-  # settlement-authority removed - env configuration issues (Not a table)
+    repository: "file://./charts/messaging"
+    condition: messaging.enabled
+  # KoreNet Observability - Structured logging, App Insights, OpenTelemetry
+  - name: observability
+    version: 7.7.7
+    repository: "file://./charts/observability"
+    condition: observability.enabled
