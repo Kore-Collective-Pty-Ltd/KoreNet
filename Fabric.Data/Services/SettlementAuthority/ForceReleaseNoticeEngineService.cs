@@ -29,7 +29,7 @@ namespace Fabric.Data.Services.SettlementAuthority
         Task<ForceReleaseNoticeResult> GenerateNoticeForBankAsync(string eventId, string bankName, CancellationToken ct = default);
         Task<ForceReleaseNoticeResult> GenerateNoticeForBankAsync(Guid eventId, string bankName, CancellationToken ct = default);
         Task<List<ForceReleaseResult>> GenerateBulkNoticesAsync(List<string> eventIds, CancellationToken ct = default);
-        Task<ForceReleaseResult> GenerateBulkNoticesAsync(List<Guid> eventIds, CancellationToken ct = default);
+        Task<List<ForceReleaseResult>> GenerateBulkNoticesAsync(List<Guid> eventIds, CancellationToken ct = default);
         Task<List<SettlementAuthorityForceReleaseNoticeEntity>> GetNoticesAsync(string? eventId, CancellationToken ct = default);
         Task<ForceReleaseNoticeSummary> GetNoticeSummaryAsync(CancellationToken ct = default);
     }
@@ -282,9 +282,8 @@ namespace Fabric.Data.Services.SettlementAuthority
             return await GenerateNoticeForBankAsync(eventId.ToString(), bankName, ct);
         }
 
-        public async Task<ForceReleaseResult> GenerateBulkNoticesAsync(List<Guid> eventIds, CancellationToken ct = default)
+        public async Task<List<ForceReleaseResult>> GenerateBulkNoticesAsync(List<Guid> eventIds, CancellationToken ct = default)
         {
-            var operationId = $"FRN-BULK-{DateTime.UtcNow:yyyyMMddHHmmss}";
             var results = new List<ForceReleaseResult>();
             foreach (var eventId in eventIds)
             {
@@ -295,7 +294,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                     results.Add(result);
                 }
             }
-            return new ForceReleaseResult { OperationId = operationId, Success = true, Message = $"Generated {results.Count} notices" };
+            return results;
         }
 
         public async Task<List<SettlementAuthorityForceReleaseNoticeEntity>> GetNoticesAsync(string? eventId, CancellationToken ct = default)
