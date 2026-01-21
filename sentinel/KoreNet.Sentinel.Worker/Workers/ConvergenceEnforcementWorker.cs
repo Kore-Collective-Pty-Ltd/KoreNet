@@ -125,6 +125,14 @@ public class ConvergenceEnforcementWorker : BackgroundService
             rules.DestinationNotCredited.Enabled,
             rules.DestinationNotCredited.Mode,
             rules.DestinationNotCredited.SlaMinutes);
+
+        _logger.LogInformation(
+            "ENFORCEMENT RULE STATUS: {RuleName} - Enabled={Enabled}, Mode={Mode}, SLA={SlaMinutes}min, ValidHoldReasons=[{ValidReasons}]",
+            EnforcementRuleNames.DelayWithoutHoldReason,
+            rules.DelayWithoutHoldReason.Enabled,
+            rules.DelayWithoutHoldReason.Mode,
+            rules.DelayWithoutHoldReason.SlaMinutes,
+            string.Join(", ", rules.DelayWithoutHoldReason.ValidHoldReasons));
     }
 
     /// <summary>
@@ -172,6 +180,7 @@ public class ConvergenceEnforcementWorker : BackgroundService
             // Process granular enforcement rules
             await ProcessSpendabilityEnforcementAsync(cancellationToken);
             await ProcessDestinationFinalityEnforcementAsync(cancellationToken);
+            await ProcessHoldAttributionEnforcementAsync(cancellationToken);
         }
         catch (Exception ex)
         {
@@ -329,6 +338,95 @@ public class ConvergenceEnforcementWorker : BackgroundService
                     "At {Stage} but destination NOT CREDITED. Time since ACK: {TimeInStage}min.",
                     transaction.KoreId,
                     transaction.CurrentStage,
+                    timeInStage.TotalMinutes.ToString("F0"));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Processes DELAY_WITHOUT_HOLD_REASON enforcement rule.
+    /// Condition: transaction.state in {ACKNOWLEDGED, POSTED, ESCALATED} AND SLA breached
+    ///            AND (hold_reason == null OR hold_reason not in {LEGAL, COMPLIANCE, TECHNICAL})
+    /// Action: Immediate escalation (ops + compliance), generate evidence pack with hold attribution
+    /// Eliminates silent or ambiguous "processing" states - every delay must be explicitly attributed.
+    /// </summary>
+    private async Task ProcessHoldAttributionEnforcementAsync(CancellationToken cancellationToken)
+    {
+        var rule = _config.Convergence.EnforcementRules.DelayWithoutHoldReason;
+
+        if (!rule.ShouldFire())
+        {
+            _logger.LogDebug(
+                "Rule {RuleName} is disabled or OFF. Skipping hold attribution enforcement.",
+                rule.RuleName);
+            return;
+        }
+
+        var slaThreshold = rule.GetSlaTimeSpan();
+        var stalledTransactions = await _convergenceService.GetStalledTransactionsAsync(
+            slaThreshold, _maxTransactionsPerBatch, cancellationToken);
+
+        // Filter for transactions in ACKNOWLEDGED, POSTED, or ESCALATED state
+        // that have SLA breach AND (no hold reason OR invalid hold reason)
+        var holdAttributionViolations = stalledTransactions
+            .Where(t => (t.CurrentStage == ConvergenceStage.ACK_RECEIVED ||
+                        t.CurrentStage == ConvergenceStage.POSTED ||
+                        t.IsEscalated) &&
+                       !rule.IsValidHoldReason(t.HoldReason))
+            .ToList();
+
+        if (holdAttributionViolations.Count == 0)
+        {
+            return;
+        }
+
+        var isEnforcing = rule.ShouldEnforce();
+        var modeLabel = isEnforcing ? "ENFORCE" : "OBSERVE";
+
+        _logger.LogWarning(
+            "HOLD ATTRIBUTION ENFORCEMENT [{Mode}]: Found {Count} transactions with SLA breach but NO VALID HOLD REASON. " +
+            "SLA: {SlaMinutes}min. Valid reasons: [{ValidReasons}]. Rule: {RuleName}",
+            modeLabel, holdAttributionViolations.Count, rule.SlaMinutes,
+            string.Join(", ", rule.ValidHoldReasons), rule.RuleName);
+
+        foreach (var transaction in holdAttributionViolations)
+        {
+            if (cancellationToken.IsCancellationRequested)
+                break;
+
+            var timeInStage = DateTime.UtcNow - transaction.LastStageChangeAt;
+            var holdReasonDisplay = string.IsNullOrEmpty(transaction.HoldReason)
+                ? "NULL"
+                : $"'{transaction.HoldReason}' (INVALID)";
+
+            if (isEnforcing)
+            {
+                _logger.LogWarning(
+                    "HOLD ATTRIBUTION ENFORCEMENT [ENFORCE]: Transaction {KoreId} at {Stage} has SLA breach " +
+                    "but hold_reason={HoldReason}. Time in stage: {TimeInStage}min. " +
+                    "Silence is not an option - TRIGGERING ESCALATION to {Targets}.",
+                    transaction.KoreId,
+                    transaction.CurrentStage,
+                    holdReasonDisplay,
+                    timeInStage.TotalMinutes.ToString("F0"),
+                    string.Join(", ", rule.EscalationTargets));
+
+                await TriggerRuleBasedEscalationAsync(
+                    transaction,
+                    rule,
+                    "DELAY_WITHOUT_HOLD_REASON",
+                    timeInStage,
+                    slaThreshold,
+                    cancellationToken);
+            }
+            else
+            {
+                _logger.LogInformation(
+                    "HOLD ATTRIBUTION ENFORCEMENT [OBSERVE]: Transaction {KoreId} would be escalated. " +
+                    "At {Stage} with SLA breach but hold_reason={HoldReason}. Time in stage: {TimeInStage}min.",
+                    transaction.KoreId,
+                    transaction.CurrentStage,
+                    holdReasonDisplay,
                     timeInStage.TotalMinutes.ToString("F0"));
             }
         }
