@@ -234,12 +234,33 @@ public class EnforcementRulesConfig
     };
 
     /// <summary>
+    /// Rule: DELAY_WITHOUT_HOLD_REASON
+    /// Triggers when: transaction.state in {ACKNOWLEDGED, POSTED, ESCALATED} AND SLA breached
+    ///                AND (hold_reason == null OR hold_reason not in {LEGAL, COMPLIANCE, TECHNICAL})
+    /// Action: Immediate escalation (ops + compliance), generate evidence pack with hold attribution
+    /// Eliminates silent or ambiguous "processing" states - every delay must be explicitly attributed.
+    /// </summary>
+    public EnforcementRuleConfig DelayWithoutHoldReason { get; set; } = new()
+    {
+        RuleName = "DELAY_WITHOUT_HOLD_REASON",
+        Enabled = true,
+        Mode = EnforcementMode.ENFORCE,
+        SlaMinutes = 30,
+        EscalationTargets = new List<string> { "ops", "compliance" },
+        GenerateEvidencePack = true,
+        MarkAsEscalated = true,
+        RequireValidHoldReason = true,
+        ValidHoldReasons = new List<string> { "LEGAL", "COMPLIANCE", "TECHNICAL" }
+    };
+
+    /// <summary>
     /// Gets a rule configuration by name.
     /// </summary>
     public EnforcementRuleConfig? GetRule(string ruleName) => ruleName.ToUpperInvariant() switch
     {
         "POSTED_NOT_SPENDABLE_NO_HOLD" => PostedNotSpendableNoHold,
         "DESTINATION_NOT_CREDITED" => DestinationNotCredited,
+        "DELAY_WITHOUT_HOLD_REASON" => DelayWithoutHoldReason,
         _ => null
     };
 
@@ -268,6 +289,7 @@ public class EnforcementRulesConfig
     {
         yield return PostedNotSpendableNoHold;
         yield return DestinationNotCredited;
+        yield return DelayWithoutHoldReason;
     }
 }
 
@@ -320,6 +342,33 @@ public class EnforcementRuleConfig
     public bool AttributeCustodyHop { get; set; } = false;
 
     /// <summary>
+    /// Whether this rule requires a valid hold reason for delayed transactions.
+    /// Used by DELAY_WITHOUT_HOLD_REASON rule.
+    /// </summary>
+    public bool RequireValidHoldReason { get; set; } = false;
+
+    /// <summary>
+    /// List of valid hold reasons that exempt a transaction from escalation.
+    /// Only used when RequireValidHoldReason is true.
+    /// Default valid reasons: LEGAL, COMPLIANCE, TECHNICAL
+    /// </summary>
+    public List<string> ValidHoldReasons { get; set; } = new();
+
+    /// <summary>
+    /// Checks if a hold reason is valid according to this rule's configuration.
+    /// </summary>
+    public bool IsValidHoldReason(string? holdReason)
+    {
+        if (string.IsNullOrEmpty(holdReason))
+            return false;
+
+        if (ValidHoldReasons.Count == 0)
+            return true; // No restrictions if no valid reasons configured
+
+        return ValidHoldReasons.Contains(holdReason.ToUpperInvariant());
+    }
+
+    /// <summary>
     /// Gets the SLA as a TimeSpan.
     /// </summary>
     public TimeSpan GetSlaTimeSpan() => TimeSpan.FromMinutes(SlaMinutes);
@@ -363,6 +412,7 @@ public static class EnforcementRuleNames
 {
     public const string PostedNotSpendableNoHold = "POSTED_NOT_SPENDABLE_NO_HOLD";
     public const string DestinationNotCredited = "DESTINATION_NOT_CREDITED";
+    public const string DelayWithoutHoldReason = "DELAY_WITHOUT_HOLD_REASON";
 }
 
 /// <summary>
