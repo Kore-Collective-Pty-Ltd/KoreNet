@@ -25,13 +25,12 @@ namespace Fabric.Data.Services.SettlementAuthority
         Task<List<SettlementAuthorityRegulatorCaseEntity>> GetCasesByRegulatorAsync(string regulator, CancellationToken ct = default);
         Task ProcessAutoSubmissionsAsync(CancellationToken ct = default);
         Task<RASSummary> GetServiceSummaryAsync(CancellationToken ct = default);
+        Task<SubmissionResult> ProcessAutoSubmissionAsync(string eventId, CancellationToken ct = default);
         Task<SubmissionResult> ProcessAutoSubmissionAsync(Guid eventId, CancellationToken ct = default);
-        Task ProcessAutoSubmissionAsync(SubmissionRequest request, CancellationToken ct = default);
-        Task<SubmissionResult> ApproveManualSubmissionAsync(string caseId, string approver, string? reason, CancellationToken ct = default);
         Task<SubmissionResult> ApproveManualSubmissionAsync(string caseId, string approver, CancellationToken ct = default);
         Task<SubmissionResult> ApproveManualSubmissionAsync(Guid caseId, string approver, string? reason, CancellationToken ct = default);
+        Task<SubmissionResult> ApproveManualSubmissionAsync(string caseId, string approver, string? reason, CancellationToken ct = default);
         Task<List<SettlementAuthorityRegulatorCaseEntity>> GetPendingSubmissionsAsync(CancellationToken ct = default);
-        Task<List<SettlementAuthorityRegulatorCaseEntity>> GetSubmittedCasesAsync(CancellationToken ct = default);
         Task<List<SettlementAuthorityRegulatorCaseEntity>> GetSubmittedCasesAsync(string? regulator, CancellationToken ct = default);
         Task<SubmissionPolicySummary> GetSubmissionPolicySummaryAsync(CancellationToken ct = default);
         Task<int> ProcessAutoSubmissionQueueAsync(CancellationToken ct = default);
@@ -241,34 +240,54 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<SubmissionResult> SubmitToRegulatorAsync(SubmissionRequest request, CancellationToken ct = default)
         {
-            return await SubmitToRegulatorAsync(new SubmissionInput { PackId = request.PackId, Regulator = request.TargetRegulator ?? request.Regulator }, ct);
+            return await SubmitToRegulatorAsync(new SubmissionInput
+            {
+                PackId = request.EvidencePackId,
+                Regulator = request.TargetRegulator
+            }, ct);
         }
 
-        public async Task<SubmissionResult> ProcessAutoSubmissionAsync(Guid eventId, CancellationToken ct = default)
+        public async Task<SubmissionResult> ProcessAutoSubmissionAsync(string eventId, CancellationToken ct = default)
         {
             var operationId = $"RAS-AUTO-{DateTime.UtcNow:yyyyMMddHHmmss}";
             try
             {
-                var pack = await _dbContext.SettlementAuthorityEvidencePacks.FirstOrDefaultAsync(p => p.EventId == eventId.ToString(), ct);
-                if (pack == null) return new SubmissionResult { OperationId = operationId, Success = false, Error = $"No evidence pack found for event: {eventId}" };
+                var packs = await _dbContext.SettlementAuthorityEvidencePacks.Where(p => p.EventId == eventId && !p.IsSubmitted).ToListAsync(ct);
+                if (!packs.Any()) return new SubmissionResult { OperationId = operationId, Success = true, Message = $"No pending packs for event: {eventId}" };
+
+                var pack = packs.First();
                 return await SubmitToRegulatorAsync(new SubmissionInput { PackId = pack.PackId, Regulator = pack.TargetRegulator }, ct);
             }
             catch (Exception ex) { return new SubmissionResult { OperationId = operationId, Success = false, Error = ex.Message }; }
         }
 
-        public async Task ProcessAutoSubmissionAsync(SubmissionRequest request, CancellationToken ct = default)
+        public async Task<SubmissionResult> ApproveManualSubmissionAsync(string caseId, string approver, CancellationToken ct = default)
         {
-            await SubmitToRegulatorAsync(new SubmissionInput { PackId = request.PackId, Regulator = request.Regulator }, ct);
+            return await ApproveSubmissionAsync(caseId, approver, ct);
         }
 
         public async Task<SubmissionResult> ApproveManualSubmissionAsync(string caseId, string approver, string? reason, CancellationToken ct = default)
         {
-            return await ApproveSubmissionAsync(caseId, approver, ct);
+            var operationId = $"RAS-APPROVE-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            try
+            {
+                var caseEntity = await _dbContext.SettlementAuthorityRegulatorCases.FirstOrDefaultAsync(c => c.CaseId == caseId, ct);
+                if (caseEntity == null) return new SubmissionResult { OperationId = operationId, Success = false, Error = $"Case not found: {caseId}" };
+
+                caseEntity.CaseStatus = "APPROVED";
+                caseEntity.UpdatedAt = DateTime.UtcNow;
+                await _dbContext.SaveChangesAsync(ct);
+
+                await _auditTrail.LogAsync("RAS_ManualApproval", new { operationId, caseId, approver, reason, timestamp = DateTime.UtcNow });
+
+                return new SubmissionResult { OperationId = operationId, CaseId = caseId, Success = true, Status = "APPROVED", Message = $"Manual submission approved by {approver}" };
+            }
+            catch (Exception ex) { return new SubmissionResult { OperationId = operationId, Success = false, Error = ex.Message }; }
         }
 
-        public async Task<SubmissionResult> ApproveManualSubmissionAsync(string caseId, string approver, CancellationToken ct = default)
+        public async Task<SubmissionResult> ProcessAutoSubmissionAsync(Guid eventId, CancellationToken ct = default)
         {
-            return await ApproveSubmissionAsync(caseId, approver, ct);
+            return await ProcessAutoSubmissionAsync(eventId.ToString(), ct);
         }
 
         public async Task<SubmissionResult> ApproveManualSubmissionAsync(Guid caseId, string approver, string? reason, CancellationToken ct = default)
@@ -279,11 +298,6 @@ namespace Fabric.Data.Services.SettlementAuthority
         public async Task<List<SettlementAuthorityRegulatorCaseEntity>> GetPendingSubmissionsAsync(CancellationToken ct = default)
         {
             return await GetPendingCasesAsync(ct);
-        }
-
-        public async Task<List<SettlementAuthorityRegulatorCaseEntity>> GetSubmittedCasesAsync(CancellationToken ct = default)
-        {
-            return await _dbContext.SettlementAuthorityRegulatorCases.Where(c => c.CaseStatus == "SUBMITTED").OrderByDescending(c => c.SubmittedAt).ToListAsync(ct);
         }
 
         public async Task<List<SettlementAuthorityRegulatorCaseEntity>> GetSubmittedCasesAsync(string? regulator, CancellationToken ct = default)
@@ -302,11 +316,15 @@ namespace Fabric.Data.Services.SettlementAuthority
                 return new SubmissionPolicySummary
                 {
                     GeneratedAt = DateTime.UtcNow,
-                    RegulatorPolicies = RegulatorPolicies.ToDictionary(kv => kv.Key, kv => kv.Value.ToString()),
-                    TotalCases = cases.Count,
-                    PendingApproval = cases.Count(c => c.CaseStatus == "PENDING_APPROVAL"),
-                    Submitted = cases.Count(c => c.CaseStatus == "SUBMITTED"),
-                    Acknowledged = cases.Count(c => c.CaseStatus == "ACKNOWLEDGED")
+                    TotalPolicies = RegulatorPolicies.Count,
+                    AutoSubmissionEnabled = RegulatorPolicies.Count(p => p.Value == SubmissionPolicy.AUTO_ON_T_PLUS_1 || p.Value == SubmissionPolicy.AUTO_ON_NARRATIVE_LIE),
+                    ManualApprovalRequired = RegulatorPolicies.Count(p => p.Value == SubmissionPolicy.MANUAL_APPROVAL),
+                    PendingSubmissions = cases.Count(c => c.CaseStatus == "PENDING_APPROVAL"),
+                    SubmittedCases = cases.Count(c => c.CaseStatus == "SUBMITTED"),
+                    AcknowledgedCases = cases.Count(c => c.CaseStatus == "ACKNOWLEDGED"),
+                    ResolvedCases = cases.Count(c => c.CaseStatus == "RESOLVED"),
+                    PoliciesByRegulator = RegulatorPolicies.Select(p => new SubmissionPolicyItem { Category = p.Key, Count = cases.Count(c => c.Regulator == p.Key), AutoSubmissionEnabled = p.Value != SubmissionPolicy.MANUAL_APPROVAL && p.Value != SubmissionPolicy.OFF }).ToList(),
+                    PoliciesByJurisdiction = new List<SubmissionPolicyItem>()
                 };
             }
             catch (Exception ex) { return new SubmissionPolicySummary { Error = ex.Message }; }
@@ -314,15 +332,23 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<int> ProcessAutoSubmissionQueueAsync(CancellationToken ct = default)
         {
-            var pendingCount = await _dbContext.SettlementAuthorityEvidencePacks.Where(p => !p.IsSubmitted).CountAsync(ct);
-            await ProcessAutoSubmissionsAsync(ct);
-            return pendingCount;
+            _logger.LogInformation("RAS_V7.7.7: Processing auto-submission queue");
+            try
+            {
+                await ProcessAutoSubmissionsAsync(ct);
+                return await _dbContext.SettlementAuthorityRegulatorCases.CountAsync(c => c.CaseStatus == "SUBMITTED", ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "RAS_V7.7.7: Failed to process auto-submission queue");
+                return 0;
+            }
         }
 
         private string ComputeHash(string content) { using var sha256 = SHA256.Create(); return Convert.ToHexString(sha256.ComputeHash(Encoding.UTF8.GetBytes(content))); }
     }
 
-    public class SubmissionInput{ public string? PackId { get; set; } public string? Regulator { get; set; } }
-    public class SubmissionResult { public string? OperationId { get; set; } public string? CaseId { get; set; } public bool Success { get; set; } public string? Regulator { get; set; } public string? Status { get; set; } public bool RequiresApproval { get; set; } public string? Policy { get; set; } public string? Message { get; set; } public string? Error { get; set; } public string? SubmissionReference { get; set; } }
+    public class SubmissionInput { public string? PackId { get; set; } public string? Regulator { get; set; } }
+    public class SubmissionResult { public string? OperationId { get; set; } public string? CaseId { get; set; } public bool Success { get; set; } public string? Regulator { get; set; } public string? Status { get; set; } public bool RequiresApproval { get; set; } public string? Policy { get; set; } public string? SubmissionReference { get; set; } public string? Message { get; set; } public string? Error { get; set; } }
     public class RASSummary { public DateTime GeneratedAt { get; set; } public int TotalCases { get; set; } public int PendingApproval { get; set; } public int Submitted { get; set; } public int Acknowledged { get; set; } public Dictionary<string, int> RegulatorBreakdown { get; set; } = new(); public Dictionary<string, int> PolicyBreakdown { get; set; } = new(); public decimal TotalAmount { get; set; } public string? Error { get; set; } }
 }

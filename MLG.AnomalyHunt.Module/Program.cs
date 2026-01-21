@@ -23,9 +23,12 @@ namespace MLG.AnomalyHunt.Module
     /// </summary>
     public class Program
     {
-        public static async Task<int> Main(string[] args)
-        {
-            var host = CreateHostBuilder(args).Build();
+                public static async Task<int> Main(string[] args)
+                {
+                    // Enable legacy timestamp behavior for Npgsql to handle DateTime without UTC kind
+                    AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+            
+                    var host = CreateHostBuilder(args).Build();
 
             using var scope = host.Services.CreateScope();
             var services = scope.ServiceProvider;
@@ -81,13 +84,20 @@ namespace MLG.AnomalyHunt.Module
             configuration.GetSection("MLGAnomalyHunt").Bind(config);
             services.AddSingleton(config);
 
-            // Always use Azure PostgreSQL
-            var connectionString = configuration.GetConnectionString("MLGAnomalyHunt")
-                ?? Environment.GetEnvironmentVariable("MLG_DATABASE_CONNECTION_STRING")
-                ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=mlg_anomaly_hunt;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
+                        var connectionString = configuration.GetConnectionString("MLGAnomalyHunt")
+                            ?? Environment.GetEnvironmentVariable("MLG_DATABASE_CONNECTION_STRING")
+                            ?? "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=mlg_anomaly_hunt;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
 
-            var useInMemory = configuration.GetValue<bool>("UseInMemoryDatabase")
-                || Environment.GetEnvironmentVariable("MLG_USE_IN_MEMORY_DB") == "true";
+                        // Append password from environment variable if not already in connection string
+                        var dbPassword = Environment.GetEnvironmentVariable("MLG_DATABASE_PASSWORD")
+                            ?? Environment.GetEnvironmentVariable("POSTGRES_PASSWORD");
+                        if (!string.IsNullOrEmpty(dbPassword) && !connectionString.Contains("Password=", StringComparison.OrdinalIgnoreCase))
+                        {
+                            connectionString = $"{connectionString};Password={dbPassword}";
+                        }
+
+                        var useInMemory = configuration.GetValue<bool>("UseInMemoryDatabase")
+                            || Environment.GetEnvironmentVariable("MLG_USE_IN_MEMORY_DB") == "true";
 
             if (useInMemory)
             {

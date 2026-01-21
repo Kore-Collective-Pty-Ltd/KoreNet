@@ -211,27 +211,32 @@ public sealed class RbacEvaluator : IRbacEvaluator
     }
 
     /// <inheritdoc />
-    public Task<RbacEvaluationResult> EvaluateAsync(
+    public async Task<RbacEvaluationResponse> EvaluateAsync(
         string actorAadId,
         IEnumerable<string> actorGroups,
         string requiredRole,
-        string action)
+        string actionType)
     {
         var groupsList = actorGroups.ToList();
         var actorRoles = GetRolesForGroups(groupsList);
 
-        _logger.LogDebug("Evaluating RBAC async for actor {ActorId} with groups [{Groups}], required role {RequiredRole}, action {Action}",
-            actorAadId, string.Join(", ", groupsList), requiredRole, action);
+        _logger.LogDebug("Async RBAC evaluation for actor {ActorId}, required role {RequiredRole}, action {ActionType}",
+            actorAadId, requiredRole, actionType);
 
         // Check if actor has admin role and admin override is allowed
         if (_options.AllowAdminOverride && actorRoles.Contains(TeamsConstants.RbacRoles.Admin))
         {
             _logger.LogDebug("Actor {ActorId} has admin role, granting access via admin override", actorAadId);
-            return Task.FromResult(new RbacEvaluationResult
+            await Task.CompletedTask;
+            return new RbacEvaluationResponse
             {
+                Allowed = true,
                 IsAuthorized = true,
+                ActorAadId = actorAadId,
+                Roles = actorRoles.ToList(),
+                Groups = groupsList,
                 MatchedRole = TeamsConstants.RbacRoles.Admin
-            });
+            };
         }
 
         // Check if actor has the required role
@@ -240,22 +245,31 @@ public sealed class RbacEvaluator : IRbacEvaluator
         if (hasRequiredRole)
         {
             _logger.LogDebug("Actor {ActorId} has required role {RequiredRole}, granting access", actorAadId, requiredRole);
-            return Task.FromResult(new RbacEvaluationResult
+            await Task.CompletedTask;
+            return new RbacEvaluationResponse
             {
+                Allowed = true,
                 IsAuthorized = true,
+                ActorAadId = actorAadId,
+                Roles = actorRoles.ToList(),
+                Groups = groupsList,
                 MatchedRole = requiredRole
-            });
+            };
         }
 
         // Access denied
         var denialReason = $"Actor does not have required role: {requiredRole}";
         _logger.LogWarning("RBAC denied for actor {ActorId}: {Reason}", actorAadId, denialReason);
 
-        return Task.FromResult(new RbacEvaluationResult
+        await Task.CompletedTask;
+        return new RbacEvaluationResponse
         {
+            Allowed = false,
             IsAuthorized = false,
-            MatchedRole = string.Empty,
+            ActorAadId = actorAadId,
+            Roles = actorRoles.ToList(),
+            Groups = groupsList,
             DenialReason = denialReason
-        });
+        };
     }
 }
