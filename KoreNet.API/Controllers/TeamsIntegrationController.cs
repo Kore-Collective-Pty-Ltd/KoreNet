@@ -857,7 +857,8 @@ public class TeamsIntegrationController : ControllerBase
                     await _cardTokenSigner.GenerateTokenAsync(
                         command.CaseId,
                         "approve",
-                        correlationId));
+                        correlationId),
+                    correlationId);
 
                 await _teamsClient.PostAdaptiveCardAsync(
                     caseDto.TeamsTeamId,
