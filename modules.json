@@ -68,5 +68,12 @@
     "dockerfile": "Sentinel.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/korenet/sentinel",
     "version": "7.7.7"
+  },
+  {
+    "name": "teams-integration",
+    "path": "Teams.Integration.Module",
+    "dockerfile": "Teams.Integration.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/teams-integration",
+    "version": "7.7.7"
   }
 ]
