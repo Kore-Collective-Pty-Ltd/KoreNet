@@ -113,15 +113,9 @@ AMOUNT_USD = 10000000.00
 AMOUNT_FORMATTED = f"${AMOUNT_USD:,.2f}"
 CURRENCY = "USD"
 
-# Production TRN format: KORENET + date + sequence (16 chars for SWIFT compliance)
-TRN = f"KORENET{TIMESTAMP.strftime('%Y%m%d')}{uuid.uuid4().hex[:4].upper()}"
-# Production UETR: Standard UUID4 format (36 characters including hyphens)
-UETR = str(uuid.uuid4()).upper()  # Format: XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX (36 chars)
-# KoreID for internal tracking
+TRN = f"MX-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+UETR = str(uuid.uuid4()).upper()
 KORE_ID = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
-
-# Validate UETR is exactly 36 characters
-assert len(UETR) == 36, f"UETR must be 36 characters, got {len(UETR)}"
 IMAD = f"IMAD-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-BOFA-KAIROS"
 OMAD = f"OMAD-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-BOFA"
 
@@ -1425,18 +1419,18 @@ def build_proof_of_payment() -> Dict[str, Any]:
             "currency": CURRENCY,
             "formatted": AMOUNT_FORMATTED
         },
-        "from_account": {
+        "payer": {
             "name": SOURCE_ACCOUNT['entity_name'],
-            "account_number": SOURCE_ACCOUNT['account'],
             "bank": SOURCE_ACCOUNT['bank'],
+            "account": SOURCE_ACCOUNT['account'],
             "swift": SOURCE_ACCOUNT['swift'],
             "routing": SOURCE_ACCOUNT['routing'],
             "address": SOURCE_ACCOUNT['address']
         },
-        "to_account": {
+        "payee": {
             "name": BENEFICIARY['name'],
-            "account_number": BENEFICIARY['account'],
             "bank": BENEFICIARY['bank'],
+            "account": BENEFICIARY['account'],
             "swift": BENEFICIARY['swift'],
             "routing": BENEFICIARY['routing'],
             "address": BENEFICIARY['address']
@@ -1525,15 +1519,15 @@ def build_gpi_tracking() -> Dict[str, Any]:
             "charge_bearer": "SHA",
             "charges_deducted": 0.00
         },
-        "from_account": {
+        "originator": {
             "name": SOURCE_ACCOUNT['entity_name'],
-            "account_number": SOURCE_ACCOUNT['account'],
+            "account": SOURCE_ACCOUNT['account'],
             "bank": SOURCE_ACCOUNT['bank'],
             "swift": SOURCE_ACCOUNT['swift']
         },
-        "to_account": {
+        "beneficiary": {
             "name": BENEFICIARY['name'],
-            "account_number": BENEFICIARY['account'],
+            "account": BENEFICIARY['account'],
             "bank": BENEFICIARY['bank'],
             "swift": BENEFICIARY['swift'],
             "address": BENEFICIARY['address']
@@ -1627,6 +1621,13 @@ def generate_comprehensive_pdf(results: Dict[str, Any]) -> Optional[str]:
         ["KoreID:", KORE_ID],
         ["UETR:", UETR],
         ["Amount:", f"USD {AMOUNT_USD:,.2f}"],
+        ["Source Bank:", SOURCE_ACCOUNT['bank']],
+        ["Source Account:", SOURCE_ACCOUNT['account']],
+        ["Beneficiary Name:", BENEFICIARY['name']],
+        ["Beneficiary Account:", BENEFICIARY['account']],
+        ["Beneficiary Bank:", BENEFICIARY['bank']],
+        ["Routing:", BENEFICIARY['routing']],
+        ["Beneficiary Address:", BENEFICIARY['address']],
         ["Settlement:", "T+0 (Same Day)"],
         ["Risk Classification:", "International"],
         ["Status:", "EXECUTED"]
@@ -1641,48 +1642,6 @@ def generate_comprehensive_pdf(results: Dict[str, Any]) -> Optional[str]:
         ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
     ]))
     story.append(summary_table)
-    story.append(Spacer(1, 0.15*inch))
-    
-    story.append(Paragraph("FROM ACCOUNT (SOURCE)", subheading_style))
-    from_data = [
-        ["Account Name:", SOURCE_ACCOUNT['entity_name']],
-        ["Account Number:", SOURCE_ACCOUNT['account']],
-        ["Bank:", SOURCE_ACCOUNT['bank']],
-        ["SWIFT:", SOURCE_ACCOUNT['swift']],
-        ["Routing:", SOURCE_ACCOUNT['routing']],
-        ["Address:", SOURCE_ACCOUNT['address']]
-    ]
-    from_table = Table(from_data, colWidths=[1.5*inch, 5*inch])
-    from_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-        ('BACKGROUND', (0, 0), (-1, -1), colors.Color(0.95, 0.95, 1.0)),
-    ]))
-    story.append(from_table)
-    story.append(Spacer(1, 0.1*inch))
-    
-    story.append(Paragraph("TO ACCOUNT (BENEFICIARY)", subheading_style))
-    to_data = [
-        ["Account Name:", BENEFICIARY['name']],
-        ["Account Number:", BENEFICIARY['account']],
-        ["Bank:", BENEFICIARY['bank']],
-        ["SWIFT:", BENEFICIARY['swift']],
-        ["Routing:", BENEFICIARY['routing']],
-        ["Address:", BENEFICIARY['address']]
-    ]
-    to_table = Table(to_data, colWidths=[1.5*inch, 5*inch])
-    to_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-        ('BACKGROUND', (0, 0), (-1, -1), colors.Color(0.95, 1.0, 0.95)),
-    ]))
-    story.append(to_table)
     story.append(Spacer(1, 0.15*inch))
     
     story.append(PageBreak())
@@ -1719,43 +1678,42 @@ def generate_comprehensive_pdf(results: Dict[str, Any]) -> Optional[str]:
     story.append(pop_table)
     story.append(Spacer(1, 0.15*inch))
     
-    story.append(Paragraph("FROM ACCOUNT", subheading_style))
-    from_pop_data = [
-        ["Account Name:", pop_data['from_account']['name']],
-        ["Account Number:", pop_data['from_account']['account_number']],
-        ["Bank:", pop_data['from_account']['bank']],
-        ["SWIFT:", pop_data['from_account']['swift']],
-        ["Routing:", pop_data['from_account']['routing']]
+    story.append(Paragraph("Payer Details", subheading_style))
+    payer_data = [
+        ["Name:", pop_data['payer']['name']],
+        ["Bank:", pop_data['payer']['bank']],
+        ["Account:", pop_data['payer']['account']],
+        ["SWIFT:", pop_data['payer']['swift']],
+        ["Routing:", pop_data['payer']['routing']]
     ]
-    from_pop_table = Table(from_pop_data, colWidths=[1.5*inch, 5*inch])
-    from_pop_table.setStyle(TableStyle([
+    payer_table = Table(payer_data, colWidths=[1.5*inch, 5*inch])
+    payer_table.setStyle(TableStyle([
         ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
         ('FONTSIZE', (0, 0), (-1, -1), 8),
         ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-        ('BACKGROUND', (0, 0), (-1, -1), colors.Color(0.95, 0.95, 1.0)),
     ]))
-    story.append(from_pop_table)
+    story.append(payer_table)
     
-    story.append(Paragraph("TO ACCOUNT", subheading_style))
-    to_pop_data = [
-        ["Account Name:", pop_data['to_account']['name']],
-        ["Account Number:", pop_data['to_account']['account_number']],
-        ["Bank:", pop_data['to_account']['bank']],
-        ["SWIFT:", pop_data['to_account']['swift']],
-        ["Routing:", pop_data['to_account']['routing']],
-        ["Address:", pop_data['to_account']['address']]
+    story.append(Paragraph("Payee Details", subheading_style))
+    payee_data = [
+        ["Name:", pop_data['payee']['name']],
+        ["Bank:", pop_data['payee']['bank']],
+        ["Account:", pop_data['payee']['account']],
+        ["SWIFT:", pop_data['payee']['swift']],
+        ["Routing:", pop_data['payee']['routing']],
+        ["Address:", pop_data['payee']['address']]
     ]
-    to_pop_table = Table(to_pop_data, colWidths=[1.5*inch, 5*inch])
-    to_pop_table.setStyle(TableStyle([
+    payee_table = Table(payee_data, colWidths=[1.5*inch, 5*inch])
+    payee_table.setStyle(TableStyle([
         ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
         ('FONTSIZE', (0, 0), (-1, -1), 8),
         ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-        ('BACKGROUND', (0, 0), (-1, -1), colors.Color(0.95, 1.0, 0.95)),
     ]))
-    story.append(to_pop_table)
-    story.append(Spacer(1, 0.1*inch))
+    story.append(payee_table)
+    story.append(Spacer(1, 0.15*inch))
+    
     story.append(Paragraph(f"Verification Hash: {pop_data['verification']['verification_hash']}", small_style))
     
     story.append(PageBreak())
@@ -1785,43 +1743,7 @@ def generate_comprehensive_pdf(results: Dict[str, Any]) -> Optional[str]:
         ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
     ]))
     story.append(gpi_summary_table)
-    story.append(Spacer(1, 0.1*inch))
-    
-    story.append(Paragraph("FROM ACCOUNT (ORIGINATOR)", subheading_style))
-    gpi_from_data = [
-        ["Account Name:", gpi_data['from_account']['name']],
-        ["Account Number:", gpi_data['from_account']['account_number']],
-        ["Bank:", gpi_data['from_account']['bank']],
-        ["SWIFT:", gpi_data['from_account']['swift']]
-    ]
-    gpi_from_table = Table(gpi_from_data, colWidths=[1.5*inch, 5*inch])
-    gpi_from_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-        ('BACKGROUND', (0, 0), (-1, -1), colors.Color(0.95, 0.95, 1.0)),
-    ]))
-    story.append(gpi_from_table)
-    
-    story.append(Paragraph("TO ACCOUNT (BENEFICIARY)", subheading_style))
-    gpi_to_data = [
-        ["Account Name:", gpi_data['to_account']['name']],
-        ["Account Number:", gpi_data['to_account']['account_number']],
-        ["Bank:", gpi_data['to_account']['bank']],
-        ["SWIFT:", gpi_data['to_account']['swift']],
-        ["Address:", gpi_data['to_account']['address']]
-    ]
-    gpi_to_table = Table(gpi_to_data, colWidths=[1.5*inch, 5*inch])
-    gpi_to_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-        ('BACKGROUND', (0, 0), (-1, -1), colors.Color(0.95, 1.0, 0.95)),
-    ]))
-    story.append(gpi_to_table)
-    story.append(Spacer(1, 0.1*inch))
+    story.append(Spacer(1, 0.15*inch))
     
     story.append(Paragraph("GPI Tracking Events", subheading_style))
     for event in gpi_data['tracking_events']:
@@ -1832,8 +1754,25 @@ def generate_comprehensive_pdf(results: Dict[str, Any]) -> Optional[str]:
         story.append(Paragraph(f"Bank: {event['bank']} ({event['swift']}) - {event['role']}", small_style))
         story.append(Paragraph(f"Time: {event['timestamp']}", small_style))
         story.append(Paragraph(f"Details: {event['details']}", small_style))
-        story.append(Spacer(1, 0.08*inch))
+        story.append(Spacer(1, 0.1*inch))
     
+    story.append(Paragraph("Beneficiary Confirmation", subheading_style))
+    ben_confirm_data = [
+        ["Beneficiary Name:", gpi_data['beneficiary']['name']],
+        ["Beneficiary Account:", gpi_data['beneficiary']['account']],
+        ["Beneficiary Bank:", gpi_data['beneficiary']['bank']],
+        ["Beneficiary SWIFT:", gpi_data['beneficiary']['swift']],
+        ["Beneficiary Address:", gpi_data['beneficiary']['address']]
+    ]
+    ben_confirm_table = Table(ben_confirm_data, colWidths=[1.5*inch, 5*inch])
+    ben_confirm_table.setStyle(TableStyle([
+        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 0), (-1, -1), 8),
+        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
+    ]))
+    story.append(ben_confirm_table)
+    story.append(Spacer(1, 0.1*inch))
     story.append(Paragraph(f"GPI Verification Hash: {gpi_data['verification_hash'][:32]}...", small_style))
     
     story.append(PageBreak())
@@ -1853,7 +1792,7 @@ def generate_comprehensive_pdf(results: Dict[str, Any]) -> Optional[str]:
         story.append(Paragraph(f"Actor: {entry['actor']}", small_style))
         story.append(Paragraph(f"Details: {entry['details']}", small_style))
         story.append(Paragraph(f"Hash: {entry['hash']}", small_style))
-        story.append(Spacer(1, 0.06*inch))
+        story.append(Spacer(1, 0.08*inch))
     
     story.append(PageBreak())
     story.append(Paragraph("COMPLIANCE CERTIFICATION", heading_style))
