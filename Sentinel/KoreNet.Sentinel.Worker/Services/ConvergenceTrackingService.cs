@@ -1,211 +1,27 @@
-using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using KoreNet.Sentinel.Worker.Models;
 
 namespace KoreNet.Sentinel.Worker.Services;
 
 /// <summary>
-/// Convergence stages for the payment chain.
-/// Only DESTINATION_CREDITED is terminal - everything else must progress or escalate.
-/// </summary>
-public enum ConvergenceStage
-{
-    INITIATED = 0,
-    ACK_RECEIVED = 1,
-    POSTED = 2,
-    SPENDABLE = 3,
-    DESTINATION_CREDITED = 4
-}
-
-/// <summary>
-/// Represents a transaction being tracked through the convergence chain.
-/// </summary>
-public class ConvergenceTransaction
-{
-    public Guid KoreId { get; set; }
-    public string CorrelationId { get; set; } = string.Empty;
-    public string? Uetr { get; set; }
-    public ConvergenceStage CurrentStage { get; set; } = ConvergenceStage.INITIATED;
-    public DateTime InitiatedAt { get; set; }
-    public DateTime? AckReceivedAt { get; set; }
-    public DateTime? PostedAt { get; set; }
-    public DateTime? SpendableAt { get; set; }
-    public DateTime? DestinationCreditedAt { get; set; }
-    public DateTime LastStageChangeAt { get; set; }
-    public string? HoldReason { get; set; }
-    public string? HoldAuthority { get; set; }
-    public DateTime? HoldStartedAt { get; set; }
-    public string? SwiftBic { get; set; }
-    public string? Country { get; set; }
-    public decimal Amount { get; set; }
-    public string Currency { get; set; } = string.Empty;
-    public string? BeneficiaryAccount { get; set; }
-    public string? BeneficiaryName { get; set; }
-
-    /// <summary>
-    /// Whether the funds are spendable at the current stage.
-    /// Funds are considered spendable only at SPENDABLE or DESTINATION_CREDITED stages.
-    /// </summary>
-    public bool IsSpendable { get; set; } = false;
-
-    /// <summary>
-    /// Whether the transaction has a legal hold applied.
-    /// Different from HasValidHold - this specifically tracks LEGAL_HOLD reason.
-    /// </summary>
-    public bool HasLegalHold => HoldReason?.ToUpperInvariant() == "LEGAL_HOLD";
-
-    /// <summary>
-    /// Whether the destination has been credited.
-    /// </summary>
-    public bool IsDestinationCredited => CurrentStage == ConvergenceStage.DESTINATION_CREDITED;
-
-    /// <summary>
-    /// Current custody hop in the correspondent chain (for destination finality tracking).
-    /// </summary>
-    public string? CurrentCustodyHop { get; set; }
-
-    /// <summary>
-    /// Whether the transaction has reached terminal state.
-    /// </summary>
-    public bool IsTerminal => CurrentStage == ConvergenceStage.DESTINATION_CREDITED;
-
-    /// <summary>
-    /// Whether the transaction has a valid hold with proper authority.
-    /// </summary>
-    public bool HasValidHold => !string.IsNullOrEmpty(HoldReason) && !string.IsNullOrEmpty(HoldAuthority);
-
-    /// <summary>
-    /// Whether the transaction is marked as ESCALATED (non-terminal state).
-    /// </summary>
-    public bool IsEscalated { get; set; } = false;
-
-    /// <summary>
-    /// The escalation case ID if the transaction is escalated.
-    /// </summary>
-    public string? EscalationCaseId { get; set; }
-
-    /// <summary>
-    /// The rule that triggered the escalation.
-    /// </summary>
-    public string? EscalationRule { get; set; }
-}
-
-/// <summary>
-/// Record of an escalation triggered by convergence enforcement.
-/// </summary>
-public class ConvergenceEscalationRecord
-{
-    public string RecordId { get; set; } = Guid.NewGuid().ToString();
-    public Guid KoreId { get; set; }
-    public string CaseId { get; set; } = string.Empty;
-    public ConvergenceStage StalledStage { get; set; }
-    public string TriggerReason { get; set; } = string.Empty;
-    public TimeSpan TimeInStage { get; set; }
-    public TimeSpan SlaThreshold { get; set; }
-    public DateTime TriggeredAt { get; set; } = DateTime.UtcNow;
-    public string? HoldReason { get; set; }
-    public string? HoldAuthority { get; set; }
-    public string Hash { get; set; } = string.Empty;
-}
-
-/// <summary>
-/// Statistics for convergence tracking.
-/// </summary>
-public class ConvergenceStats
-{
-    public int TotalTracked { get; set; }
-    public int AtInitiated { get; set; }
-    public int AtAckReceived { get; set; }
-    public int AtPosted { get; set; }
-    public int AtSpendable { get; set; }
-    public int AtDestinationCredited { get; set; }
-    public int WithValidHold { get; set; }
-    public int WithoutHold { get; set; }
-    public int EscalationsTriggered { get; set; }
-    public DateTime ComputedAt { get; set; } = DateTime.UtcNow;
-}
-
-/// <summary>
-/// Interface for convergence tracking service.
-/// </summary>
-public interface IConvergenceTrackingService
-{
-    Task<IReadOnlyList<ConvergenceTransaction>> GetStalledTransactionsAsync(
-        TimeSpan slaThreshold,
-        int maxRecords = 100,
-        CancellationToken ct = default);
-
-    Task RegisterTransactionAsync(
-        Guid koreId,
-        string correlationId,
-        string? uetr,
-        string? swiftBic,
-        string? country,
-        decimal amount,
-        string currency,
-        string? beneficiaryAccount,
-        string? beneficiaryName,
-        CancellationToken ct = default);
-
-    Task UpdateStageAsync(
-        Guid koreId,
-        ConvergenceStage newStage,
-        CancellationToken ct = default);
-
-    Task MarkDestinationCreditedAsync(
-        Guid koreId,
-        CancellationToken ct = default);
-
-    Task SetHoldReasonAsync(
-        Guid koreId,
-        string holdReason,
-        string holdAuthority,
-        CancellationToken ct = default);
-
-    Task ClearHoldReasonAsync(
-        Guid koreId,
-        CancellationToken ct = default);
-
-    Task RecordEscalationAsync(
-        Guid koreId,
-        string caseId,
-        ConvergenceStage stalledStage,
-        string triggerReason,
-        TimeSpan timeInStage,
-        TimeSpan slaThreshold,
-        CancellationToken ct = default);
-
-    Task<ConvergenceStats> GetConvergenceStatsAsync(CancellationToken ct = default);
-
-    Task<ConvergenceTransaction?> GetTransactionAsync(Guid koreId, CancellationToken ct = default);
-
-    /// <summary>
-    /// Marks a transaction as ESCALATED (non-terminal state) due to a specific rule trigger.
-    /// </summary>
-    Task MarkTransactionAsEscalatedAsync(
-        Guid koreId,
-        string caseId,
-        string ruleName,
-        CancellationToken ct = default);
-}
-
-/// <summary>
 /// Service for tracking transactions through the convergence chain:
-/// ACK -> POST -> SPENDABLE -> DESTINATION
+/// ACK → POST → SPENDABLE → DESTINATION
 /// 
-/// Implements mandatory hold attribution and automatic escalation for untagged delays.
-/// Only DESTINATION_CREDITED is terminal - everything else must progress or escalate.
+/// Implements hard convergence enforcement where each transition is time-bound
+/// and non-optional. Only DESTINATION_CREDITED is terminal - everything else
+/// must progress or escalate.
 /// </summary>
 public class ConvergenceTrackingService : IConvergenceTrackingService
 {
-    private readonly ConcurrentDictionary<Guid, ConvergenceTransaction> _transactions = new();
-    private readonly ConcurrentDictionary<string, ConvergenceEscalationRecord> _escalations = new();
     private readonly SentinelTieredConfig _config;
     private readonly ILogger<ConvergenceTrackingService> _logger;
+
+    private readonly Dictionary<Guid, ConvergenceTransaction> _trackedTransactions = new();
+    private readonly Dictionary<Guid, ConvergenceEscalationRecord> _escalationRecords = new();
+    private readonly object _lock = new();
 
     public ConvergenceTrackingService(
         IOptions<SentinelTieredConfig> config,
@@ -215,277 +31,338 @@ public class ConvergenceTrackingService : IConvergenceTrackingService
         _logger = logger;
     }
 
+    /// <summary>
+    /// Gets transactions that are stalled in the convergence chain.
+    /// A transaction is stalled if it has exceeded the SLA for its current stage
+    /// and has not progressed to the next stage.
+    /// </summary>
     public Task<IReadOnlyList<ConvergenceTransaction>> GetStalledTransactionsAsync(
-        TimeSpan slaThreshold,
         int maxRecords = 100,
         CancellationToken ct = default)
     {
         var now = DateTime.UtcNow;
-        var stalledTransactions = _transactions.Values
-            .Where(t => !t.IsTerminal)
-            .Where(t =>
-            {
-                var timeInStage = now - t.LastStageChangeAt;
 
-                if (t.HasValidHold)
-                {
-                    var holdDuration = now - (t.HoldStartedAt ?? t.LastStageChangeAt);
-                    var maxHoldDuration = _config.Convergence.GetHoldMaxDuration(t.HoldReason!);
-                    return holdDuration > maxHoldDuration;
-                }
+        lock (_lock)
+        {
+            var stalledTransactions = _trackedTransactions.Values
+                .Where(t => !t.IsTerminal && !HasBeenEscalated(t.KoreId))
+                .Where(t => IsStalled(t, now))
+                .OrderBy(t => t.StageEnteredAt)
+                .Take(maxRecords)
+                .ToList();
 
-                return timeInStage > slaThreshold;
-            })
-            .OrderBy(t => t.LastStageChangeAt)
-            .Take(maxRecords)
-            .ToList();
+            _logger.LogDebug(
+                "Found {Count} stalled transactions in convergence chain",
+                stalledTransactions.Count);
 
-        return Task.FromResult<IReadOnlyList<ConvergenceTransaction>>(stalledTransactions);
+            return Task.FromResult<IReadOnlyList<ConvergenceTransaction>>(stalledTransactions);
+        }
     }
 
+    /// <summary>
+    /// Records that an escalation was triggered for a transaction.
+    /// </summary>
+    public Task RecordEscalationAsync(
+        Guid koreId,
+        string caseId,
+        string triggerType,
+        Dictionary<string, object> metadata,
+        CancellationToken ct = default)
+    {
+        var record = new ConvergenceEscalationRecord
+        {
+            KoreId = koreId,
+            CaseId = caseId,
+            TriggerType = triggerType,
+            TriggeredAt = DateTime.UtcNow,
+            Metadata = metadata
+        };
+
+        record.ComputeHash();
+
+        lock (_lock)
+        {
+            _escalationRecords[koreId] = record;
+        }
+
+        _logger.LogInformation(
+            "Recorded convergence escalation for KoreId {KoreId}: CaseId={CaseId}, " +
+            "TriggerType={TriggerType}, Hash={Hash}",
+            koreId, caseId, triggerType, record.Hash);
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Registers a transaction for convergence tracking.
+    /// </summary>
     public Task RegisterTransactionAsync(
         Guid koreId,
         string correlationId,
-        string? uetr,
-        string? swiftBic,
-        string? country,
+        string destinationAccount,
+        string destinationBank,
         decimal amount,
         string currency,
-        string? beneficiaryAccount,
-        string? beneficiaryName,
         CancellationToken ct = default)
     {
         var transaction = new ConvergenceTransaction
         {
             KoreId = koreId,
             CorrelationId = correlationId,
-            Uetr = uetr,
-            CurrentStage = ConvergenceStage.INITIATED,
-            InitiatedAt = DateTime.UtcNow,
-            LastStageChangeAt = DateTime.UtcNow,
-            SwiftBic = swiftBic,
-            Country = country,
+            DestinationAccount = destinationAccount,
+            DestinationBank = destinationBank,
             Amount = amount,
             Currency = currency,
-            BeneficiaryAccount = beneficiaryAccount,
-            BeneficiaryName = beneficiaryName
+            CurrentStage = ConvergenceStage.INITIATED,
+            StageEnteredAt = DateTime.UtcNow
         };
 
-        if (_transactions.TryAdd(koreId, transaction))
+        lock (_lock)
         {
-            _logger.LogInformation(
-                "Registered transaction {KoreId} for convergence tracking. " +
-                "Beneficiary: {BeneficiaryName} ({BeneficiaryAccount})",
-                koreId, beneficiaryName, beneficiaryAccount);
+            _trackedTransactions[koreId] = transaction;
         }
+
+        _logger.LogInformation(
+            "Registered transaction {KoreId} for convergence tracking. " +
+            "Destination: {Account} @ {Bank}, Amount: {Amount} {Currency}",
+            koreId, destinationAccount, destinationBank, amount, currency);
 
         return Task.CompletedTask;
     }
 
+    /// <summary>
+    /// Updates the convergence stage for a transaction.
+    /// </summary>
     public Task UpdateStageAsync(
         Guid koreId,
         ConvergenceStage newStage,
+        string? holdReason = null,
         CancellationToken ct = default)
     {
-        if (_transactions.TryGetValue(koreId, out var transaction))
+        lock (_lock)
         {
-            if ((int)newStage <= (int)transaction.CurrentStage)
+            if (_trackedTransactions.TryGetValue(koreId, out var transaction))
+            {
+                var oldStage = transaction.CurrentStage;
+                
+                if (newStage <= oldStage && newStage != ConvergenceStage.DESTINATION_CREDITED)
+                {
+                    _logger.LogWarning(
+                        "Attempted to regress transaction {KoreId} from {OldStage} to {NewStage}. " +
+                        "Convergence is monotonic - regression not allowed.",
+                        koreId, oldStage, newStage);
+                    return Task.CompletedTask;
+                }
+
+                transaction.CurrentStage = newStage;
+                transaction.StageEnteredAt = DateTime.UtcNow;
+
+                if (!string.IsNullOrEmpty(holdReason))
+                {
+                    transaction.HoldReason = holdReason;
+                    transaction.HoldStartedAt = DateTime.UtcNow;
+                    
+                    _logger.LogInformation(
+                        "Transaction {KoreId} stage updated: {OldStage} → {NewStage} with hold reason: {HoldReason}",
+                        koreId, oldStage, newStage, holdReason);
+                }
+                else
+                {
+                    transaction.HoldReason = null;
+                    transaction.HoldStartedAt = null;
+                    
+                    _logger.LogInformation(
+                        "Transaction {KoreId} stage updated: {OldStage} → {NewStage}",
+                        koreId, oldStage, newStage);
+                }
+
+                if (newStage == ConvergenceStage.DESTINATION_CREDITED)
+                {
+                    _logger.LogInformation(
+                        "CONVERGENCE COMPLETE: Transaction {KoreId} reached terminal state (DESTINATION_CREDITED). " +
+                        "Total convergence time: {Hours}h",
+                        koreId, (DateTime.UtcNow - transaction.StageEnteredAt).TotalHours.ToString("F1"));
+                }
+            }
+            else
             {
                 _logger.LogWarning(
-                    "Attempted to regress transaction {KoreId} from {CurrentStage} to {NewStage}. " +
-                    "Convergence is monotonic - regression not allowed.",
-                    koreId, transaction.CurrentStage, newStage);
-                return Task.CompletedTask;
+                    "Attempted to update stage for untracked transaction {KoreId}",
+                    koreId);
             }
-
-            var previousStage = transaction.CurrentStage;
-            transaction.CurrentStage = newStage;
-            transaction.LastStageChangeAt = DateTime.UtcNow;
-
-            switch (newStage)
-            {
-                case ConvergenceStage.ACK_RECEIVED:
-                    transaction.AckReceivedAt = DateTime.UtcNow;
-                    break;
-                case ConvergenceStage.POSTED:
-                    transaction.PostedAt = DateTime.UtcNow;
-                    break;
-                case ConvergenceStage.SPENDABLE:
-                    transaction.SpendableAt = DateTime.UtcNow;
-                    break;
-                case ConvergenceStage.DESTINATION_CREDITED:
-                    transaction.DestinationCreditedAt = DateTime.UtcNow;
-                    break;
-            }
-
-            _logger.LogInformation(
-                "Transaction {KoreId} progressed from {PreviousStage} to {NewStage}",
-                koreId, previousStage, newStage);
         }
 
         return Task.CompletedTask;
     }
 
-    public Task MarkDestinationCreditedAsync(Guid koreId, CancellationToken ct = default)
+    /// <summary>
+    /// Marks a transaction as having reached destination.
+    /// </summary>
+    public Task MarkDestinationCreditedAsync(
+        Guid koreId,
+        DateTime creditedAt,
+        CancellationToken ct = default)
     {
-        return UpdateStageAsync(koreId, ConvergenceStage.DESTINATION_CREDITED, ct);
+        lock (_lock)
+        {
+            if (_trackedTransactions.TryGetValue(koreId, out var transaction))
+            {
+                var totalTime = creditedAt - transaction.StageEnteredAt;
+                
+                transaction.CurrentStage = ConvergenceStage.DESTINATION_CREDITED;
+                transaction.StageEnteredAt = creditedAt;
+                transaction.HoldReason = null;
+                transaction.HoldStartedAt = null;
+
+                _logger.LogInformation(
+                    "DESTINATION CREDITED: Transaction {KoreId} reached final destination. " +
+                    "Credited at: {CreditedAt}, Total convergence time: {Hours}h. " +
+                    "Finality condition met - transaction is DONE.",
+                    koreId, creditedAt, totalTime.TotalHours.ToString("F1"));
+
+                _trackedTransactions.Remove(koreId);
+            }
+        }
+
+        return Task.CompletedTask;
     }
 
+    /// <summary>
+    /// Sets a hold reason for a transaction.
+    /// </summary>
     public Task SetHoldReasonAsync(
         Guid koreId,
         string holdReason,
-        string holdAuthority,
         CancellationToken ct = default)
     {
-        if (!_config.Convergence.ValidHoldReasons.Contains(holdReason.ToUpperInvariant()))
+        lock (_lock)
         {
-            _logger.LogWarning(
-                "Invalid hold reason '{HoldReason}' for transaction {KoreId}. " +
-                "Valid reasons: {ValidReasons}",
-                holdReason, koreId, string.Join(", ", _config.Convergence.ValidHoldReasons));
-            return Task.CompletedTask;
-        }
+            if (_trackedTransactions.TryGetValue(koreId, out var transaction))
+            {
+                transaction.HoldReason = holdReason;
+                transaction.HoldStartedAt = DateTime.UtcNow;
 
-        if (_transactions.TryGetValue(koreId, out var transaction))
-        {
-            transaction.HoldReason = holdReason.ToUpperInvariant();
-            transaction.HoldAuthority = holdAuthority;
-            transaction.HoldStartedAt = DateTime.UtcNow;
-
-            _logger.LogInformation(
-                "Hold set on transaction {KoreId}: Reason={HoldReason}, Authority={HoldAuthority}",
-                koreId, holdReason, holdAuthority);
+                _logger.LogInformation(
+                    "Hold reason set for transaction {KoreId}: {HoldReason}. " +
+                    "Attribution recorded - silence is not an option.",
+                    koreId, holdReason);
+            }
         }
 
         return Task.CompletedTask;
     }
 
-    public Task ClearHoldReasonAsync(Guid koreId, CancellationToken ct = default)
-    {
-        if (_transactions.TryGetValue(koreId, out var transaction))
-        {
-            var previousHold = transaction.HoldReason;
-            transaction.HoldReason = null;
-            transaction.HoldAuthority = null;
-            transaction.HoldStartedAt = null;
-
-            _logger.LogInformation(
-                "Hold cleared on transaction {KoreId}. Previous hold: {PreviousHold}",
-                koreId, previousHold);
-        }
-
-        return Task.CompletedTask;
-    }
-
-    public Task RecordEscalationAsync(
+    /// <summary>
+    /// Clears a hold reason for a transaction.
+    /// </summary>
+    public Task ClearHoldReasonAsync(
         Guid koreId,
-        string caseId,
-        ConvergenceStage stalledStage,
-        string triggerReason,
-        TimeSpan timeInStage,
-        TimeSpan slaThreshold,
         CancellationToken ct = default)
     {
-        var transaction = _transactions.GetValueOrDefault(koreId);
-
-        var record = new ConvergenceEscalationRecord
+        lock (_lock)
         {
-            KoreId = koreId,
-            CaseId = caseId,
-            StalledStage = stalledStage,
-            TriggerReason = triggerReason,
-            TimeInStage = timeInStage,
-            SlaThreshold = slaThreshold,
-            HoldReason = transaction?.HoldReason,
-            HoldAuthority = transaction?.HoldAuthority
-        };
+            if (_trackedTransactions.TryGetValue(koreId, out var transaction))
+            {
+                var previousReason = transaction.HoldReason;
+                transaction.HoldReason = null;
+                transaction.HoldStartedAt = null;
 
-        record.Hash = ComputeRecordHash(record);
-        _escalations.TryAdd(record.RecordId, record);
-
-        _logger.LogWarning(
-            "CONVERGENCE ESCALATION RECORDED: KoreId={KoreId}, CaseId={CaseId}, " +
-            "StalledStage={StalledStage}, TriggerReason={TriggerReason}, " +
-            "TimeInStage={TimeInStage}h, SlaThreshold={SlaThreshold}h, Hash={Hash}",
-            koreId, caseId, stalledStage, triggerReason,
-            timeInStage.TotalHours.ToString("F1"),
-            slaThreshold.TotalHours.ToString("F1"),
-            record.Hash);
+                _logger.LogInformation(
+                    "Hold reason cleared for transaction {KoreId}. Previous: {PreviousReason}",
+                    koreId, previousReason);
+            }
+        }
 
         return Task.CompletedTask;
     }
 
+    /// <summary>
+    /// Gets convergence statistics for dashboard display.
+    /// </summary>
     public Task<ConvergenceStats> GetConvergenceStatsAsync(CancellationToken ct = default)
     {
-        var transactions = _transactions.Values.ToList();
+        var now = DateTime.UtcNow;
 
-        var stats = new ConvergenceStats
+        lock (_lock)
         {
-            TotalTracked = transactions.Count,
-            AtInitiated = transactions.Count(t => t.CurrentStage == ConvergenceStage.INITIATED),
-            AtAckReceived = transactions.Count(t => t.CurrentStage == ConvergenceStage.ACK_RECEIVED),
-            AtPosted = transactions.Count(t => t.CurrentStage == ConvergenceStage.POSTED),
-            AtSpendable = transactions.Count(t => t.CurrentStage == ConvergenceStage.SPENDABLE),
-            AtDestinationCredited = transactions.Count(t => t.CurrentStage == ConvergenceStage.DESTINATION_CREDITED),
-            WithValidHold = transactions.Count(t => t.HasValidHold),
-            WithoutHold = transactions.Count(t => !t.HasValidHold && !t.IsTerminal),
-            EscalationsTriggered = _escalations.Count
+            var stats = new ConvergenceStats
+            {
+                TotalTracked = _trackedTransactions.Count,
+                ByStage = _trackedTransactions.Values
+                    .GroupBy(t => t.CurrentStage)
+                    .ToDictionary(g => g.Key.ToString(), g => g.Count()),
+                Stalled = _trackedTransactions.Values.Count(t => IsStalled(t, now)),
+                WithHoldReason = _trackedTransactions.Values.Count(t => !string.IsNullOrEmpty(t.HoldReason)),
+                WithoutHoldReason = _trackedTransactions.Values.Count(t => 
+                    string.IsNullOrEmpty(t.HoldReason) && IsStalled(t, now)),
+                EscalationsTriggered = _escalationRecords.Count,
+                HoldReasonBreakdown = _trackedTransactions.Values
+                    .Where(t => !string.IsNullOrEmpty(t.HoldReason))
+                    .GroupBy(t => t.HoldReason!)
+                    .ToDictionary(g => g.Key, g => g.Count())
+            };
+
+            return Task.FromResult(stats);
+        }
+    }
+
+    private bool IsStalled(ConvergenceTransaction transaction, DateTime now)
+    {
+        var sla = GetSlaForStage(transaction.CurrentStage);
+        var timeInStage = now - transaction.StageEnteredAt;
+        return timeInStage >= sla;
+    }
+
+    private TimeSpan GetSlaForStage(ConvergenceStage stage)
+    {
+        return stage switch
+        {
+            ConvergenceStage.INITIATED => TimeSpan.FromHours(_config.Convergence.AckToPostHours),
+            ConvergenceStage.ACK_RECEIVED => TimeSpan.FromHours(_config.Convergence.AckToPostHours),
+            ConvergenceStage.POSTED => TimeSpan.FromHours(_config.Convergence.PostToSpendableHours),
+            ConvergenceStage.SPENDABLE => TimeSpan.FromHours(_config.Convergence.SpendableToDestinationHours),
+            ConvergenceStage.DESTINATION_CREDITED => TimeSpan.MaxValue,
+            _ => TimeSpan.FromHours(_config.Timers.Tier0Hours)
         };
-
-        return Task.FromResult(stats);
     }
 
-    public Task<ConvergenceTransaction?> GetTransactionAsync(Guid koreId, CancellationToken ct = default)
+    private bool HasBeenEscalated(Guid koreId)
     {
-        _transactions.TryGetValue(koreId, out var transaction);
-        return Task.FromResult(transaction);
+        return _escalationRecords.ContainsKey(koreId);
     }
+}
 
-    public Task MarkTransactionAsEscalatedAsync(
-        Guid koreId,
-        string caseId,
-        string ruleName,
-        CancellationToken ct = default)
+/// <summary>
+/// Record of a convergence escalation for audit purposes.
+/// </summary>
+public class ConvergenceEscalationRecord
+{
+    public Guid KoreId { get; set; }
+    public string CaseId { get; set; } = string.Empty;
+    public string TriggerType { get; set; } = string.Empty;
+    public DateTime TriggeredAt { get; set; }
+    public Dictionary<string, object> Metadata { get; set; } = new();
+    public string Hash { get; set; } = string.Empty;
+
+    public void ComputeHash()
     {
-        if (_transactions.TryGetValue(koreId, out var transaction))
-        {
-            transaction.IsEscalated = true;
-            transaction.EscalationCaseId = caseId;
-            transaction.EscalationRule = ruleName;
-
-            _logger.LogWarning(
-                "TRANSACTION MARKED AS ESCALATED: KoreId={KoreId}, CaseId={CaseId}, Rule={RuleName}. " +
-                "Transaction is now in ESCALATED state (non-terminal).",
-                koreId, caseId, ruleName);
-        }
-        else
-        {
-            _logger.LogWarning(
-                "Cannot mark transaction {KoreId} as escalated - transaction not found in tracking.",
-                koreId);
-        }
-
-        return Task.CompletedTask;
-    }
-
-    private static string ComputeRecordHash(ConvergenceEscalationRecord record)
-    {
-        var content = JsonSerializer.Serialize(new
-        {
-            record.RecordId,
-            record.KoreId,
-            record.CaseId,
-            record.StalledStage,
-            record.TriggerReason,
-            TimeInStageHours = record.TimeInStage.TotalHours,
-            SlaThresholdHours = record.SlaThreshold.TotalHours,
-            record.TriggeredAt,
-            record.HoldReason,
-            record.HoldAuthority
-        });
-
+        var content = $"{KoreId}|{CaseId}|{TriggerType}|{TriggeredAt:O}|{JsonSerializer.Serialize(Metadata)}";
         using var sha256 = SHA256.Create();
         var bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(content));
-        return Convert.ToHexString(bytes);
+        Hash = Convert.ToHexString(bytes);
     }
+}
+
+/// <summary>
+/// Statistics for convergence tracking dashboard.
+/// </summary>
+public class ConvergenceStats
+{
+    public int TotalTracked { get; set; }
+    public Dictionary<string, int> ByStage { get; set; } = new();
+    public int Stalled { get; set; }
+    public int WithHoldReason { get; set; }
+    public int WithoutHoldReason { get; set; }
+    public int EscalationsTriggered { get; set; }
+    public Dictionary<string, int> HoldReasonBreakdown { get; set; } = new();
 }
