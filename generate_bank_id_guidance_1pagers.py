@@ -36,7 +36,7 @@ TRANSFERS = [
         "amount": "ZAR 59,100,552.00",
         "currency": "ZAR",
         "kore_id": "KORE-TXN-4995A00A-786C",
-        "uetr": "fffa6fd7480494fff528d162943e122d",  # 32 hex chars (0-f), no hyphens - PERMANENTLY LOCKED IN
+        "uetr": "Ub2ab9827-b633-4afd-a992-0f64fa6c10adR",  # U + UUID v4 (with dashes) + R - PERMANENTLY LOCKED IN
         "trn": "PAY-20260121-0F37",
         "value_date": "2026-01-21",
         "source": {
@@ -61,7 +61,7 @@ TRANSFERS = [
         "amount": "USD 20,000,000.00",
         "currency": "USD",
         "kore_id": "KORE-TXN-0C990528-A590",
-        "uetr": "4c10705e20804b3e258705dd2bf520f4",  # 32 hex chars (0-f), no hyphens - PERMANENTLY LOCKED IN
+        "uetr": "U29e6ba0d-e42d-42d9-a95c-59e546d18583R",  # U + UUID v4 (with dashes) + R - PERMANENTLY LOCKED IN
         "trn": "PAY-20260121-6AFC",
         "value_date": "2026-01-21",
         "source": {
@@ -86,7 +86,7 @@ TRANSFERS = [
         "amount": "USD 6,000,000.00",
         "currency": "USD",
         "kore_id": "KORE-TXN-2BB6BF0C-C087",
-        "uetr": "bf26969371a19dc8b2a39c71634d586f",  # 32 hex chars (0-f), no hyphens - PERMANENTLY LOCKED IN
+        "uetr": "U9790153f-8900-4f2d-a316-32d48e153311R",  # U + UUID v4 (with dashes) + R - PERMANENTLY LOCKED IN
         "trn": "PAY-20260121-0B5F",
         "value_date": "2026-01-21",
         "source": {
@@ -111,7 +111,7 @@ TRANSFERS = [
         "amount": "USD 6,000,000.00",
         "currency": "USD",
         "kore_id": "KORE-TXN-3EE33433-6211",
-        "uetr": "87a378afa5f01f8b1587a56f6b66c3b6",  # 32 hex chars (0-f), no hyphens - PERMANENTLY LOCKED IN
+        "uetr": "Uc0ac8fc3-af8d-455f-8ee2-839517a94421R",  # U + UUID v4 (with dashes) + R - PERMANENTLY LOCKED IN
         "trn": "PAY-20260121-9284",
         "value_date": "2026-01-21",
         "source": {
