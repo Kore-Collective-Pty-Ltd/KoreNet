@@ -23,12 +23,25 @@ export const OpsHub: React.FC<OpsHubProps> = () => {
   const [runbookStatus, setRunbookStatus] = useState<string | null>(null);
 
   useEffect(() => {
-    loadAITriage();
+    let interval: NodeJS.Timeout | null = null;
     
-    configService.loadConfig().then(config => {
-      const interval = setInterval(loadAITriage, config.healthCheckInterval || 30000);
-      return () => clearInterval(interval);
-    });
+    const initializeAITriage = async () => {
+      try {
+        await loadAITriage();
+        const config = await configService.loadConfig();
+        interval = setInterval(loadAITriage, config.healthCheckInterval || 30000);
+      } catch (err) {
+        console.error('Failed to initialize AI triage:', err);
+      }
+    };
+    
+    initializeAITriage();
+    
+    return () => {
+      if (interval) {
+        clearInterval(interval);
+      }
+    };
   }, []);
 
   const loadAITriage = async () => {

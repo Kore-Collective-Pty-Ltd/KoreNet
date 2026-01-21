@@ -1,7 +1,8 @@
-# values-prod-tls.yaml — TLS configuration for Umbrella Control Plane
-# Use with: helm upgrade --install korenet-umbrella ./korenet-umbrella -f values-prod-tls.yaml
-
 host:
+  enabled: true
+  domain: umbrella.korenet.cloud
+  ingressClassName: nginx
+
   tls:
     enabled: true
-    secretName: korenetcloud
+    secretName: wildcardcloudcert

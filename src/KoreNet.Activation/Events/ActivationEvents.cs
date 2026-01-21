@@ -9,6 +9,7 @@ public abstract class ActivationEventBase
 {
     public string EventId { get; set; } = Guid.NewGuid().ToString("N");
     public string EventType { get; set; } = string.Empty;
+    public string EpochId { get; set; } = string.Empty;
     public DateTime EmittedAtUtc { get; set; } = DateTime.UtcNow;
     public string Source { get; set; } = "KoreNet.Activation";
     public string Version { get; set; } = "7.7.7";

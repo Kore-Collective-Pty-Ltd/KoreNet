@@ -302,16 +302,20 @@ public sealed class CardTokenSigner : ICardTokenSigner
     }
 
     /// <inheritdoc />
-    public Task<CardTokenVerificationResponse> ValidateTokenAsync(string token)
+    public async Task<CardTokenValidationResult> ValidateTokenAsync(string token)
     {
-        var response = VerifyToken(token);
-        return Task.FromResult(response);
+        var result = VerifyToken(token);
+        await Task.CompletedTask;
+        return result.IsValid
+            ? CardTokenValidationResult.Success()
+            : CardTokenValidationResult.Failure(result.Error ?? "Token validation failed");
     }
 
     /// <inheritdoc />
-    public Task<string> GenerateTokenAsync(Guid caseId, string action, Guid correlationId)
+    public async Task<string> GenerateTokenAsync(Guid caseId, string action, Guid correlationId)
     {
         var token = CreateToken(caseId, action, correlationId);
-        return Task.FromResult(token);
+        await Task.CompletedTask;
+        return token;
     }
 }
