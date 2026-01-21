@@ -2,7 +2,7 @@ using KoreNet.Activation.Services;
 using Common.Fabric;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
-using Common.Fabric.Genesis.Activation;
+using Common.Fabric.Genesis;
 using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,8 +24,8 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-builder.Services.AddScoped<IActivationService, ActivationService>();
-builder.Services.AddSingleton<IActivationEventPublisher, ActivationEventPublisher>();
+builder.Services.AddScoped<KoreNet.Activation.Services.IActivationService, KoreNet.Activation.Services.ActivationService>();
+builder.Services.AddSingleton<KoreNet.Activation.Services.IActivationEventPublisher, KoreNet.Activation.Services.ActivationEventPublisher>();
 
 builder.Services.AddActivationServices(builder.Configuration);
 
