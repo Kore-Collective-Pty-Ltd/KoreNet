@@ -188,7 +188,84 @@ public enum StressScenarioType
     SYSTEMIC = 4,
     
     /// <summary>Combined scenario - multiple stress factors</summary>
-    COMBINED = 5
+    COMBINED = 5,
+    
+    /// <summary>Liquidity crisis scenario</summary>
+    LIQUIDITY_CRISIS = 6,
+    
+    /// <summary>Market shock scenario</summary>
+    MARKET_SHOCK = 7
+}
+
+/// <summary>
+/// Credit rating for counterparty risk assessment.
+/// LOCKED - DO NOT MODIFY VALUES.
+/// </summary>
+public enum CreditRating
+{
+    /// <summary>AAA - Highest quality</summary>
+    AAA = 0,
+    
+    /// <summary>AA - Very high quality</summary>
+    AA = 1,
+    
+    /// <summary>A - High quality</summary>
+    A = 2,
+    
+    /// <summary>BBB - Good quality</summary>
+    BBB = 3,
+    
+    /// <summary>BB - Speculative</summary>
+    BB = 4,
+    
+    /// <summary>B - Highly speculative</summary>
+    B = 5,
+    
+    /// <summary>CCC - Substantial risk</summary>
+    CCC = 6,
+    
+    /// <summary>CC - Very high risk</summary>
+    CC = 7,
+    
+    /// <summary>C - Near default</summary>
+    C = 8,
+    
+    /// <summary>D - Default</summary>
+    D = 9,
+    
+    /// <summary>NR - Not rated</summary>
+    NR = 10
+}
+
+/// <summary>
+/// Mandate type for signing requirements.
+/// LOCKED - DO NOT MODIFY VALUES.
+/// </summary>
+public enum MandateType
+{
+    /// <summary>Standard mandate - normal signing requirements</summary>
+    STANDARD = 0,
+    
+    /// <summary>High value mandate - enhanced signing requirements</summary>
+    HIGH_VALUE = 1,
+    
+    /// <summary>Emergency mandate - expedited signing</summary>
+    EMERGENCY = 2,
+    
+    /// <summary>Regulatory mandate - compliance-driven signing</summary>
+    REGULATORY = 3,
+    
+    /// <summary>Single signature mandate</summary>
+    SINGLE_SIGNATURE = 4,
+    
+    /// <summary>Dual control mandate - requires two signatories</summary>
+    DUAL_CONTROL = 5,
+    
+    /// <summary>Multi-signature mandate - requires multiple signatories</summary>
+    MULTI_SIGNATURE = 6,
+    
+    /// <summary>Board approval mandate - requires board-level approval</summary>
+    BOARD_APPROVAL = 7
 }
 
 /// <summary>
