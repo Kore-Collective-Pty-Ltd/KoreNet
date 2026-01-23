@@ -13,7 +13,7 @@ namespace KoreNet.API.Services
         Task<BondCreationResult> CreateCallableSuretyBondAsync(CallableSuretyBondRequest request);
         Task<BondCreationResult> CreatePromissoryBondAsync(PromissoryBondRequest request);
         Task<bool> ExecuteDrawdownStageAsync(string bondId, string stageType);
-        Task<AssayerResolution> InitiateDisputeResolutionAsync(DisputeResolutionRequest request);
+        Task<AssayerResolution> InitiateDisputeResolutionAsync(Models.DisputeResolutionRequest request);
         Task<bool> ValidateComplianceAsync(string bondId, string jurisdiction);
         
         Task<Controllers.BondSearchResult> SearchBondsAsync(Controllers.BondSearchCriteria criteria);
@@ -271,7 +271,7 @@ namespace KoreNet.API.Services
             }
         }
 
-        public async Task<AssayerResolution> InitiateDisputeResolutionAsync(DisputeResolutionRequest request)
+        public async Task<AssayerResolution> InitiateDisputeResolutionAsync(Models.DisputeResolutionRequest request)
         {
             var resolutionId = $"RES-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
