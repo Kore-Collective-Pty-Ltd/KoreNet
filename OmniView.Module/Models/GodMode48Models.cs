@@ -115,6 +115,244 @@ namespace OmniView.Module.Models
         public Dictionary<string, object> Parameters { get; set; } = new();
     }
 
+    /// <summary>
+    /// Request model for comprehensive sovereign visibility enforcement using SovereignLICK and UV.
+    /// Enforces visibility states (SPENDABLE, DEPENDABLE, AVAILABLE) and APO states (CREDITED, POSTED, SETTLED).
+    /// </summary>
+    public class SovereignVisibilityEnforcementRequest
+    {
+        public string TransactionId { get; set; } = string.Empty;
+        public string? VaultId { get; set; }
+        public string? KoreId { get; set; }
+        public string? Uetr { get; set; }
+        public string AuthorizedBy { get; set; } = string.Empty;
+        public string OverrideReason { get; set; } = "Sovereign visibility enforcement";
+        
+        // Target visibility states to enforce
+        public bool EnforceSpendable { get; set; } = true;
+        public bool EnforceDependable { get; set; } = true;
+        public bool EnforceAvailable { get; set; } = true;
+        public bool EnforceVisible { get; set; } = true;
+        
+        // Target APO states to enforce
+        public bool EnforceCredited { get; set; } = true;
+        public bool EnforcePosted { get; set; } = true;
+        public bool EnforceSettled { get; set; } = true;
+        
+        // LICK and UV configuration
+        public LickVariant LickVariant { get; set; } = LickVariant.Sovereign;
+        public UvVariant UvVariant { get; set; } = UvVariant.Universal;
+        public bool UseSovereignLick { get; set; } = true;
+        public bool UseUniversalVisibility { get; set; } = true;
+        
+        // Additional enforcement options
+        public bool LiftAllHolds { get; set; } = true;
+        public bool BroadcastToUll { get; set; } = true;
+        public bool AnchorToBlockchain { get; set; } = true;
+        public bool GenerateEvidence { get; set; } = true;
+        public bool ForceOverride { get; set; } = false;
+        
+        /// <summary>
+        /// When true, the enforcement is irrevocable and cannot be reversed.
+        /// This creates a permanent, immutable record anchored to blockchain.
+        /// </summary>
+        public bool Irrevocable { get; set; } = true;
+        
+        // Multi-signature requirements
+        public List<string> RequiredSigners { get; set; } = new();
+        public int SignatureThreshold { get; set; } = 2;
+        
+        public Dictionary<string, object> AdditionalParameters { get; set; } = new();
+    }
+
+    /// <summary>
+    /// Result model for sovereign visibility enforcement operation.
+    /// </summary>
+    public class SovereignVisibilityEnforcementResult
+    {
+        public string EnforcementId { get; set; } = string.Empty;
+        public string TransactionId { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public DateTime ExecutedAt { get; set; }
+        public string ExecutedBy { get; set; } = string.Empty;
+        public string? ErrorMessage { get; set; }
+        
+        // Visibility state results
+        public VisibilityStateEnforcementResult VisibilityStates { get; set; } = new();
+        
+        // APO state results
+        public ApoStateEnforcementResult ApoStates { get; set; } = new();
+        
+        // LICK signature details
+        public SovereignLickSignatureResult SovereignLickSignature { get; set; } = new();
+        
+        // UV broadcast details
+        public UniversalVisibilityBroadcastResult UvBroadcast { get; set; } = new();
+        
+        // Hold release details
+        public HoldReleaseResult HoldRelease { get; set; } = new();
+        
+        // ULL broadcast details
+        public UllBroadcastResult? UllBroadcast { get; set; }
+        
+        // Blockchain anchor details
+        public BlockchainAnchorResult? BlockchainAnchor { get; set; }
+        
+        // Evidence pack
+        public EnforcementEvidencePack? EvidencePack { get; set; }
+        
+        // Full trace of enforcement steps
+        public List<EnforcementTraceStep> FullTrace { get; set; } = new();
+        
+        // Authority chain
+        public AuthorityChainResult AuthorityChain { get; set; } = new();
+        
+        // Audit trail
+        public List<string> AuditTrail { get; set; } = new();
+        
+        // Irrevocable enforcement details
+        public IrrevocableEnforcementResult? IrrevocableEnforcement { get; set; }
+    }
+
+    public class IrrevocableEnforcementResult
+    {
+        public bool IsIrrevocable { get; set; }
+        public string IrrevocableId { get; set; } = string.Empty;
+        public DateTime SealedAt { get; set; }
+        public string SealedBy { get; set; } = string.Empty;
+        public string BlockchainSealHash { get; set; } = string.Empty;
+        public string BlockchainNetwork { get; set; } = string.Empty;
+        public long? BlockNumber { get; set; }
+        public string ImmutabilityProof { get; set; } = string.Empty;
+        public List<string> WitnessSignatures { get; set; } = new();
+        public string LegalBinding { get; set; } = "SOVEREIGN_IRREVOCABLE_ENFORCEMENT";
+        public string JurisdictionalAuthority { get; set; } = string.Empty;
+        public bool CannotBeReversed { get; set; } = true;
+        public string ReversalAttemptPolicy { get; set; } = "DENIED_PERMANENTLY";
+    }
+
+    public class VisibilityStateEnforcementResult
+    {
+        public bool SpendableEnforced { get; set; }
+        public bool DependableEnforced { get; set; }
+        public bool AvailableEnforced { get; set; }
+        public bool VisibleEnforced { get; set; }
+        public string PreviousVisibilityState { get; set; } = string.Empty;
+        public string NewVisibilityState { get; set; } = string.Empty;
+        public DateTime? SpendableAt { get; set; }
+        public DateTime? DependableAt { get; set; }
+        public DateTime? AvailableAt { get; set; }
+        public DateTime? VisibleAt { get; set; }
+    }
+
+    public class ApoStateEnforcementResult
+    {
+        public bool CreditedEnforced { get; set; }
+        public bool PostedEnforced { get; set; }
+        public bool SettledEnforced { get; set; }
+        public string PreviousApoState { get; set; } = string.Empty;
+        public string NewApoState { get; set; } = string.Empty;
+        public DateTime? CreditedAt { get; set; }
+        public DateTime? PostedAt { get; set; }
+        public DateTime? SettledAt { get; set; }
+    }
+
+    public class SovereignLickSignatureResult
+    {
+        public bool Success { get; set; }
+        public string Signature { get; set; } = string.Empty;
+        public string SignerId { get; set; } = string.Empty;
+        public LickVariant Variant { get; set; }
+        public string Algorithm { get; set; } = "HMAC-SHA256";
+        public DateTime GeneratedAt { get; set; }
+        public string? ErrorMessage { get; set; }
+    }
+
+    public class UniversalVisibilityBroadcastResult
+    {
+        public bool Success { get; set; }
+        public string BroadcastId { get; set; } = string.Empty;
+        public UvVariant Variant { get; set; }
+        public List<string> TargetSystems { get; set; } = new();
+        public Dictionary<string, bool> SystemAcknowledgements { get; set; } = new();
+        public DateTime BroadcastedAt { get; set; }
+        public string? ErrorMessage { get; set; }
+    }
+
+    public class HoldReleaseResult
+    {
+        public bool Success { get; set; }
+        public int TotalHoldsReleased { get; set; }
+        public List<HoldReleaseDetail> ReleasedHolds { get; set; } = new();
+        public decimal TotalAmountReleased { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string? ErrorMessage { get; set; }
+    }
+
+    public class HoldReleaseDetail
+    {
+        public string HoldId { get; set; } = string.Empty;
+        public string HoldType { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public DateTime ReleasedAt { get; set; }
+        public string ReleasedBy { get; set; } = string.Empty;
+    }
+
+    public class BlockchainAnchorResult
+    {
+        public bool Success { get; set; }
+        public string TxHash { get; set; } = string.Empty;
+        public string Network { get; set; } = string.Empty;
+        public long? BlockNumber { get; set; }
+        public DateTime AnchoredAt { get; set; }
+        public string? ErrorMessage { get; set; }
+    }
+
+    public class EnforcementEvidencePack
+    {
+        public string EvidenceId { get; set; } = string.Empty;
+        public DateTime GeneratedAt { get; set; }
+        public string TransactionId { get; set; } = string.Empty;
+        public Dictionary<string, object> PreEnforcementState { get; set; } = new();
+        public Dictionary<string, object> PostEnforcementState { get; set; } = new();
+        public List<string> SignatureProofs { get; set; } = new();
+        public List<string> BroadcastProofs { get; set; } = new();
+        public string? PdfPath { get; set; }
+        public byte[]? PdfContent { get; set; }
+    }
+
+    public class EnforcementTraceStep
+    {
+        public int StepNumber { get; set; }
+        public string StepName { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public DateTime ExecutedAt { get; set; }
+        public TimeSpan Duration { get; set; }
+        public Dictionary<string, object> StepData { get; set; } = new();
+        public string? ErrorMessage { get; set; }
+    }
+
+    public class AuthorityChainResult
+    {
+        public string FinalAuthority { get; set; } = string.Empty;
+        public string AuthorityLevel { get; set; } = string.Empty;
+        public List<AuthorityChainLink> Chain { get; set; } = new();
+        public bool OverridePossible { get; set; }
+        public string OverrideRequirements { get; set; } = string.Empty;
+    }
+
+    public class AuthorityChainLink
+    {
+        public int Level { get; set; }
+        public string AuthorityName { get; set; } = string.Empty;
+        public string AuthorityType { get; set; } = string.Empty;
+        public string Decision { get; set; } = string.Empty;
+        public DateTime DecisionAt { get; set; }
+        public string? SignerId { get; set; }
+    }
+
     public class ReleaseWorkflowRequest
     {
         public string TransactionId { get; set; } = string.Empty;
