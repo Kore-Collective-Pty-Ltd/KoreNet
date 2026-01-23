@@ -5,6 +5,8 @@ using KoreNet.Teams.Extensions;
 using KoreNet.Config.Options;
 using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
+using Teams.Integration.Module.Services;
+using Teams.Integration.Module.Grpc;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -85,6 +87,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 
 builder.Services.AddTeamsIntegration(builder.Configuration);
+
+builder.Services.AddScoped<IProactiveMessagingService, ProactiveMessagingService>();
+builder.Services.AddScoped<TeamsGrpcService>();
 
 builder.Services.AddHealthChecks();
 
