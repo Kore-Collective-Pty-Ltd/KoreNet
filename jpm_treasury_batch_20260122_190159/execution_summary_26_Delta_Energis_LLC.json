@@ -1,0 +1,275 @@
+{
+  "executionId": "EXEC-20260122190201-906AE6",
+  "executionTimestamp": "2026-01-22T19:02:01.846807Z",
+  "status": "SETTLED - CREDITED - SPENDABLE",
+  "transferDetails": {
+    "koreId": "22012601/7E566471-593C-4122-94CD",
+    "uetr": "3F839F1EF3A04CEE8741024D9E0CE4AB",
+    "trn": "SWIFT-INT-20260122-BA49",
+    "amount": 12000000.0,
+    "currency": "EUR",
+    "settlementType": "T+0_UNIVERSAL",
+    "transferType": "INTERNATIONAL_WIRE",
+    "riskClassification": "INTERNATIONAL",
+    "chargeBearer": "OUR",
+    "sourceAccount": {
+      "accountName": "JPMorgan Chase Treasury",
+      "accountNumber": "JPM-TREASURY-USD-001",
+      "bankName": "JPMorgan Chase Bank N.A.",
+      "swiftCode": "CHASUS33",
+      "branchCode": "021000021",
+      "branchName": "New York Main",
+      "country": "United States",
+      "city": "New York"
+    },
+    "beneficiaryAccount": {
+      "accountName": "Delta Energis LLC",
+      "accountNumber": "BE16 9056 9676 7474",
+      "bankName": "WISE",
+      "swiftCode": "TRWIBEB1XXX",
+      "routingNumber": "",
+      "iban": "BE16 9056 9676 7474",
+      "sortCode": ""
+    }
+  },
+  "escrowDetails": {
+    "escrowId": "ESC-WIRE-20260122-A239D54A",
+    "escrowAddress": "0xf08f36c3b00bea701b473de3e814f839c4e1e949",
+    "status": "RELEASED",
+    "releaseCodes": {
+      "certificateHash": "3E6D8FD95E4559C8FA8B421822DF25E7",
+      "settlementTxId": "KESF-20260122-61c9d57b",
+      "releaseId": "REL-20260122190201-90BBD7",
+      "complianceCertNo": "CC-20260122-97bb071b",
+      "primaryPidCode": "PID-P-F4896B12C83B",
+      "secondaryPidCode": "PID-S-751FAA45DE0A",
+      "verificationHash": "BDF9ED27F616A739509BFA131EE1BD0FA1CA54C64A6083C8"
+    }
+  },
+  "gbccConfig": {
+    "bank": "JPMORGAN",
+    "riskClass": "LOW",
+    "slaPostingMax": "2h",
+    "earlyEscalation": "ENABLED",
+    "escalationTimeline": {
+      "t_plus_1h": "MONITOR",
+      "t_plus_2h": "OPS_ALERT",
+      "t_plus_4h": "TREASURY_ESCALATION",
+      "t_plus_6h": "GBCC_FORCE_PREP"
+    }
+  },
+  "results": {
+    "gbcc_monitoring": {
+      "gbccMonitoringId": "GBCC-20260122190201-493A78",
+      "monitoringTimestamp": "2026-01-22T19:02:01.846907Z",
+      "koreId": "22012601/7E566471-593C-4122-94CD",
+      "uetr": "3F839F1EF3A04CEE8741024D9E0CE4AB",
+      "transactionAmount": 12000000.0,
+      "currency": "EUR",
+      "beneficiaryName": "Delta Energis LLC",
+      "beneficiaryAccount": "BE16 9056 9676 7474",
+      "currentEscalationLevel": "NONE",
+      "monitoringStatus": {
+        "postingConfirmed": true,
+        "creditConfirmed": true,
+        "fundsAvailable": true,
+        "fundsSpendable": true,
+        "slaBreached": false
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "monitoring": {
+      "monitoringId": "MON-20260122190201-8D8114",
+      "monitoringTimestamp": "2026-01-22T19:02:01.846921Z",
+      "sentinelTraceId": "SENT-215D4A6228BE43D2",
+      "apoStatus": {
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "transactionState": "SPENDABLE",
+      "settlementConfirmation": {
+        "debitConfirmed": true,
+        "creditConfirmed": true,
+        "settlementTimestamp": "2026-01-22T19:02:01.846928Z"
+      },
+      "traces": {
+        "hummingbirdTrace": {
+          "status": "COMPLETE",
+          "levels": 6
+        },
+        "deepLedgerTrace": {
+          "status": "COMPLETE",
+          "levels": 5
+        },
+        "sniffSniffTrace": {
+          "status": "COMPLETE",
+          "levels": 6
+        },
+        "deepRootTrace": {
+          "status": "COMPLETE",
+          "levels": 5
+        }
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "nostro_reconciliation": {
+      "reconciliationId": "RECON-20260122190201-625184",
+      "reconciliationTimestamp": "2026-01-22T19:02:01.846941Z",
+      "status": "RECONCILED",
+      "nostroAccount": "JPM-NOSTRO-MULTI-001",
+      "vaultId": "VAULT-JPM-8637C30B",
+      "koreId": "22012601/7E566471-593C-4122-94CD",
+      "uetr": "3F839F1EF3A04CEE8741024D9E0CE4AB",
+      "debitReconciliation": {
+        "expectedDebit": 12000000.0,
+        "actualDebit": 12000000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "creditReconciliation": {
+        "expectedCredit": 12000000.0,
+        "actualCredit": 12000000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "ledgerBalance": {
+        "before": 50000000000.0,
+        "after": 49988000000.0,
+        "movement": -12000000.0
+      },
+      "mirrorLedgerSync": {
+        "status": "SYNCED"
+      }
+    },
+    "debit_advice": {
+      "adviceId": "DEB-20260122190201-CE5EBD",
+      "adviceType": "DEBIT",
+      "generatedAt": "2026-01-22T19:02:01.846958Z",
+      "accountName": "JPMorgan Chase Treasury",
+      "accountNumber": "JPM-TREASURY-USD-001",
+      "bankName": "JPMorgan Chase Bank N.A.",
+      "koreId": "22012601/7E566471-593C-4122-94CD",
+      "uetr": "3F839F1EF3A04CEE8741024D9E0CE4AB",
+      "currency": "EUR",
+      "amount": 12000000.0,
+      "valueDate": "2026-01-22",
+      "balanceBefore": 50000000000.0,
+      "balanceAfter": 49988000000.0,
+      "narrative": "Wire transfer to Delta Energis LLC"
+    },
+    "credit_advice": {
+      "adviceId": "CRE-20260122190201-DA5624",
+      "adviceType": "CREDIT",
+      "generatedAt": "2026-01-22T19:02:01.846977Z",
+      "accountName": "Delta Energis LLC",
+      "accountNumber": "BE16 9056 9676 7474",
+      "bankName": "WISE",
+      "koreId": "22012601/7E566471-593C-4122-94CD",
+      "uetr": "3F839F1EF3A04CEE8741024D9E0CE4AB",
+      "currency": "EUR",
+      "amount": 12000000.0,
+      "valueDate": "2026-01-22",
+      "balanceBefore": 0.0,
+      "balanceAfter": 12000000.0,
+      "narrative": "Wire transfer from JPMorgan Chase Treasury"
+    },
+    "compliance": {
+      "certificateId": "COMP-20260122190201-75146C",
+      "koreId": "22012601/7E566471-593C-4122-94CD",
+      "uetr": "3F839F1EF3A04CEE8741024D9E0CE4AB",
+      "approvalTimestamp": "2026-01-22T19:02:01.846991Z",
+      "approvedBy": "KoreNet Compliance Engine",
+      "complianceStatus": "APPROVED",
+      "riskClassification": "LOW",
+      "riskScore": 15,
+      "amlStatus": "CLEARED",
+      "kycStatus": "VERIFIED",
+      "sanctionsScreening": {
+        "ofac": "CLEARED",
+        "eu": "CLEARED",
+        "un": "CLEARED",
+        "local": "CLEARED"
+      },
+      "regulatoryCompliance": {
+        "fed": "COMPLIANT",
+        "occ": "COMPLIANT",
+        "fincen": "COMPLIANT"
+      },
+      "digitalSignature": "2561eaf5fe83138344f66ffab345712bc81ecef2d2ec098210e2fc35d5c82235"
+    },
+    "release_workflow": {
+      "releaseId": "REL-20260122190201-1C7F27",
+      "releaseTimestamp": "2026-01-22T19:02:01.847005Z",
+      "escrowId": "ESC-WIRE-20260122-12A22FF3",
+      "status": "RELEASED",
+      "releaseCodes": {
+        "certificateHash": "3E6D8FD95E4559C8FA8B421822DF25E7",
+        "settlementTxId": "KESF-20260122-c448ff14",
+        "complianceCertNo": "CC-20260122-1999ceb2",
+        "primaryPidCode": "PID-P-53E47A7D9538",
+        "secondaryPidCode": "PID-S-DD4671140CE0"
+      },
+      "releaseSteps": [
+        {
+          "step": 1,
+          "action": "ESCROW_LOCK",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 2,
+          "action": "COMPLIANCE_CHECK",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 3,
+          "action": "SWIFT_DISPATCH",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 4,
+          "action": "SETTLEMENT_EXECUTE",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 5,
+          "action": "DEBIT_POSTING",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 6,
+          "action": "CREDIT_POSTING",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 7,
+          "action": "ESCROW_RELEASE",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 8,
+          "action": "ULL_BROADCAST",
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    "ull_broadcast": {
+      "broadcastId": "ULL-20260122190201-2E1192",
+      "broadcastTimestamp": "2026-01-22T19:02:01.847106Z",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreChain.Validators",
+        "EscrowRegistry",
+        "ComplianceEngine"
+      ],
+      "status": "BROADCAST_COMPLETE"
+    }
+  }
+}
