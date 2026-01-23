@@ -173,6 +173,24 @@ namespace OmniView.Module.Controllers
         }
 
         /// <summary>
+        /// Execute comprehensive sovereign visibility enforcement using SovereignLICK and UV.
+        /// Enforces visibility states (SPENDABLE, DEPENDABLE, AVAILABLE) and APO states (CREDITED, POSTED, SETTLED).
+        /// When irrevocable is true, creates permanent, immutable record anchored to blockchain that cannot be reversed.
+        /// </summary>
+        [HttpPost("sovereign/visibility-enforcement")]
+        [AllowAnonymous]
+        public async Task<ActionResult<SovereignVisibilityEnforcementResult>> ExecuteSovereignVisibilityEnforcement(
+            [FromBody] SovereignVisibilityEnforcementRequest request,
+            CancellationToken ct = default)
+        {
+            _logger.LogInformation(
+                "Executing sovereign visibility enforcement for {TransactionId} with SovereignLICK={UseSovereignLick}, UV={UseUV}, Irrevocable={Irrevocable}",
+                request.TransactionId, request.UseSovereignLick, request.UseUniversalVisibility, request.Irrevocable);
+            var result = await _godMode48Service.ExecuteSovereignVisibilityEnforcementAsync(request, ct);
+            return Ok(result);
+        }
+
+        /// <summary>
         /// Get APO (Available, Pending, Outstanding) visibility for 48-hour window.
         /// </summary>
         [HttpGet("apo/{vaultId}")]
