@@ -823,6 +823,56 @@ namespace Common.Fabric
             services.AddHttpClient("Whitelist");
             services.AddHttpClient("KorePulse");
 
+            // ============================================================================
+            // KORENET ADVANCED LAYER ARCHITECTURE - Version 7.7.7
+            // Teleological + Reflexive + Sovereign Layers
+            // ============================================================================
+            // These three layers transform KoreNet from a deterministic settlement system
+            // into a self-optimizing, self-modeling, domain-defining system.
+            // 
+            // Existing Layers (preserved):
+            // - Transcendental Layer: Divergence tracking between intended and observed states
+            // - Foundational Invariants Layer (FIL): Core axioms and validation
+            // - Deterministic Pre-Settlement Control (DPSCL): Pre-settlement validation
+            // - Self-Governing Coherence Layer (SGCL): Coherence enforcement
+            // 
+            // New Layers (deployed):
+            // - Layer 4: Teleological (Purpose Engine) - System optimizes outcomes
+            // - Layer 5: Reflexive (Self-Modeling) - System adapts itself
+            // - Layer 6: Sovereign (Domain Authority) - System defines reality
+            // 
+            // The domain aligns to KoreNet because no other reference frame remains coherent.
+            // ============================================================================
+
+            // Layer 4: Teleological Layer Service - Purpose Engine
+            // Version 1.0.0 - Introduces explicit system goals and continuous optimization
+            // Objective Functions:
+            // 1. Minimize mean time to settlement
+            // 2. Minimize unresolved ACK states
+            // 3. Minimize escalations per volume
+            // 4. Maximize first-pass completion rate
+            // 5. Maximize counterparty trust score
+            // Features: Metrics collection, route optimization, SLA adjustment, trust scoring,
+            // pathological intermediary identification, optimization recommendations
+            services.AddScoped<ITeleologicalLayerService, TeleologicalLayerService>();
+
+            // Layer 5: Reflexive Layer Service - Self-Modeling
+            // Version 1.0.0 - Enables KoreNet to observe itself, identify patterns, and adapt
+            // Telemetry: Rule firings, escalation clusters, failure modes
+            // Internal Model: Bottleneck identification, behavior pattern detection, failure classification
+            // Adaptive Control: SLA tuning, escalation threshold adjustment, routing strategy improvement
+            // Features: System self-model generation, full reflexive analysis cycles
+            services.AddScoped<IReflexiveLayerService, ReflexiveLayerService>();
+
+            // Layer 6: Sovereign Layer Service - Domain Authority
+            // Version 1.0.0 - Makes KoreNet the canonical reference frame for settlement reality
+            // Canonical Definitions: RECEIVED, ACKNOWLEDGED, POSTED, VISIBLE, DEPENDABLE, AVAILABLE, SPENDABLE, SETTLED, FINAL
+            // Truth APIs: IsTransactionSettled, FundOwnership, WhereDidStall, WhoIsResponsible
+            // Dispute Resolution: System state as arbiter, no external narrative overrides
+            // Rule Evolution: Coherence validation before adoption (no human overrides, regulatory visibility maintained)
+            // Features: Sovereignty assertion, cryptographic proofs, domain authority status
+            services.AddScoped<ISovereignLayerService, SovereignLayerService>();
+
             return services;
         }
     }
