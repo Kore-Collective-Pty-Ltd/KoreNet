@@ -1,0 +1,823 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using System.Text.Json;
+using KoreNet.Config.Options;
+using KoreNet.Shared.Teams.DTOs;
+using KoreNet.Shared.Teams.Interfaces;
+
+namespace Teams.Integration.Module.Controllers;
+
+/// <summary>
+/// Controller for handling Microsoft Teams webhook callbacks and bot activities.
+/// Processes incoming bot messages, adaptive card actions, and Teams events.
+/// </summary>
+[ApiController]
+[Route("api/teams")]
+public class TeamsWebhookController : ControllerBase
+{
+    private readonly ILogger<TeamsWebhookController> _logger;
+    private readonly TeamsOptions _options;
+    private readonly ICaseService _caseService;
+    private readonly IApprovalService _approvalService;
+    private readonly IAuditWriter _auditWriter;
+    private readonly ICardTokenSigner _cardTokenSigner;
+    private readonly IRbacEvaluator _rbacEvaluator;
+    private readonly ITeamsClient _teamsClient;
+    private readonly ITeamsMessageComposer _messageComposer;
+    private readonly IAdaptiveCardFactory _cardFactory;
+    private readonly ICaseStateMachine _stateMachine;
+    private readonly ILickSignatureVerifier _lickVerifier;
+
+    public TeamsWebhookController(
+        ILogger<TeamsWebhookController> logger,
+        IOptions<TeamsOptions> options,
+        ICaseService caseService,
+        IApprovalService approvalService,
+        IAuditWriter auditWriter,
+        ICardTokenSigner cardTokenSigner,
+        IRbacEvaluator rbacEvaluator,
+        ITeamsClient teamsClient,
+        ITeamsMessageComposer messageComposer,
+        IAdaptiveCardFactory cardFactory,
+        ICaseStateMachine stateMachine,
+        ILickSignatureVerifier lickVerifier)
+    {
+        _logger = logger;
+        _options = options.Value;
+        _caseService = caseService;
+        _approvalService = approvalService;
+        _auditWriter = auditWriter;
+        _cardTokenSigner = cardTokenSigner;
+        _rbacEvaluator = rbacEvaluator;
+        _teamsClient = teamsClient;
+        _messageComposer = messageComposer;
+        _cardFactory = cardFactory;
+        _stateMachine = stateMachine;
+        _lickVerifier = lickVerifier;
+    }
+
+    /// <summary>
+    /// Webhook endpoint for Teams Bot Framework activities.
+    /// Handles incoming messages, adaptive card submissions, and conversation updates.
+    /// </summary>
+    [HttpPost("webhook")]
+    [AllowAnonymous]
+    public async Task<IActionResult> HandleWebhook([FromBody] JsonElement activity)
+    {
+        var correlationId = Guid.NewGuid();
+        
+        try
+        {
+            var activityType = activity.TryGetProperty("type", out var typeElement) 
+                ? typeElement.GetString() 
+                : "unknown";
+
+            _logger.LogInformation("Received Teams webhook activity type: {ActivityType}, correlation: {CorrelationId}",
+                activityType, correlationId);
+
+            return activityType switch
+            {
+                "message" => await HandleMessageActivity(activity, correlationId),
+                "invoke" => await HandleInvokeActivity(activity, correlationId),
+                "conversationUpdate" => await HandleConversationUpdate(activity, correlationId),
+                _ => Ok(new { status = "ignored", activityType, correlationId })
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error processing Teams webhook, correlation: {CorrelationId}", correlationId);
+            return BadRequest(new { success = false, error = ex.Message, correlationId });
+        }
+    }
+
+    /// <summary>
+    /// Handles adaptive card action submissions from Teams.
+    /// </summary>
+    [HttpPost("actions")]
+    [Authorize]
+    public async Task<IActionResult> HandleCardAction([FromBody] TeamsCardActionDto action)
+    {
+        var correlationId = action.CorrelationId != Guid.Empty ? action.CorrelationId : Guid.NewGuid();
+        
+        _logger.LogInformation("Processing card action {Action} for case {CaseId}, correlation: {CorrelationId}",
+            action.Action, action.CaseId, correlationId);
+
+        try
+        {
+            var tokenValidation = await _cardTokenSigner.ValidateTokenAsync(action.CardToken);
+            if (!tokenValidation.IsValid)
+            {
+                await _auditWriter.WriteCardActionAsync(
+                    action.CaseId,
+                    action.ActorAadId,
+                    action.ActorDisplayName,
+                    action.Action,
+                    action.CardToken,
+                    false,
+                    correlationId,
+                    false,
+                    tokenValidation.Error);
+
+                return BadRequest(new { success = false, error = "Invalid card token", correlationId });
+            }
+
+            return action.Action.ToUpperInvariant() switch
+            {
+                "TRACE" => await HandleTraceAction(action, correlationId),
+                "ESCALATE" => await HandleEscalateAction(action, correlationId),
+                "APPROVE" => await HandleApproveAction(action, correlationId),
+                "REJECT" => await HandleRejectAction(action, correlationId),
+                "EXECUTE" => await HandleExecuteAction(action, correlationId),
+                _ => BadRequest(new { success = false, error = $"Unknown action: {action.Action}", correlationId })
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error processing card action {Action}, correlation: {CorrelationId}",
+                action.Action, correlationId);
+            return BadRequest(new { success = false, error = ex.Message, correlationId });
+        }
+    }
+
+    /// <summary>
+    /// Processes KoreNet events and creates/updates Teams cases.
+    /// </summary>
+    [HttpPost("events")]
+    [Authorize]
+    public async Task<IActionResult> ProcessEvent([FromBody] KoreNetEventDto eventDto)
+    {
+        var correlationId = eventDto.CorrelationId != Guid.Empty ? eventDto.CorrelationId : Guid.NewGuid();
+        
+        _logger.LogInformation("Processing event {EventType} for KoreId {KoreId}, correlation: {CorrelationId}",
+            eventDto.EventType, eventDto.KoreId, correlationId);
+
+        try
+        {
+            var caseDto = await _caseService.FindOrCreateCaseAsync(eventDto);
+            var transitionResult = _stateMachine.ProcessEvent(caseDto, eventDto);
+
+            if (transitionResult.TransitionOccurred)
+            {
+                caseDto = await _caseService.UpdateCaseStateAsync(
+                    caseDto.Id,
+                    transitionResult.NewState,
+                    transitionResult.TransitionSummary ?? eventDto.HumanSummary,
+                    transitionResult.NextAction ?? eventDto.NextAction);
+            }
+
+            await _auditWriter.WriteCaseActionAsync(
+                caseDto.Id,
+                "SYSTEM",
+                "System",
+                "SYSTEM",
+                $"EVENT_{eventDto.EventType}",
+                eventDto,
+                correlationId,
+                true);
+
+            return Ok(new
+            {
+                success = true,
+                caseId = caseDto.Id,
+                state = caseDto.StateString,
+                teamsMessageId = caseDto.TeamsMessageId,
+                correlationId
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error processing event {EventType}, correlation: {CorrelationId}",
+                eventDto.EventType, correlationId);
+            return BadRequest(new { success = false, error = ex.Message, correlationId });
+        }
+    }
+
+    /// <summary>
+    /// Gets case details by ID.
+    /// </summary>
+    [HttpGet("cases/{caseId:guid}")]
+    [Authorize]
+    public async Task<IActionResult> GetCase(Guid caseId)
+    {
+        _logger.LogInformation("Getting case {CaseId}", caseId);
+
+        try
+        {
+            var caseDto = await _caseService.GetCaseAsync(caseId);
+            if (caseDto == null)
+            {
+                return NotFound(new { success = false, error = "Case not found" });
+            }
+
+            return Ok(new
+            {
+                success = true,
+                caseId = caseDto.Id,
+                koreId = caseDto.KoreId,
+                uetr = caseDto.Uetr,
+                trn = caseDto.Trn,
+                bank = caseDto.Bank,
+                severity = caseDto.Severity,
+                state = caseDto.StateString,
+                currentMilestone = caseDto.CurrentMilestone,
+                amount = caseDto.Amount,
+                currency = caseDto.Currency,
+                humanSummary = caseDto.HumanSummary,
+                nextAction = caseDto.NextAction,
+                teamsWebUrl = caseDto.TeamsWebUrl,
+                caseUrl = caseDto.CaseUrl,
+                createdAt = caseDto.CreatedAt,
+                updatedAt = caseDto.UpdatedAt
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting case {CaseId}", caseId);
+            return BadRequest(new { success = false, error = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Lists cases with optional filtering.
+    /// </summary>
+    [HttpGet("cases")]
+    [Authorize]
+    public async Task<IActionResult> ListCases(
+        [FromQuery] string? bank = null,
+        [FromQuery] int? state = null,
+        [FromQuery] int limit = 50,
+        [FromQuery] int offset = 0)
+    {
+        _logger.LogInformation("Listing cases with bank={Bank}, state={State}, limit={Limit}, offset={Offset}",
+            bank, state, limit, offset);
+
+        try
+        {
+            IReadOnlyList<TeamsCaseDto> cases;
+            if (!string.IsNullOrEmpty(bank))
+            {
+                cases = await _caseService.GetCasesByBankAsync(bank, state);
+            }
+            else if (state == null)
+            {
+                cases = await _caseService.GetOpenCasesAsync();
+            }
+            else
+            {
+                cases = await _caseService.GetOpenCasesAsync();
+            }
+            
+            var pagedCases = cases.Skip(offset).Take(limit).ToList();
+            return Ok(new
+            {
+                success = true,
+                cases = pagedCases.Select(c => new
+                {
+                    caseId = c.Id,
+                    koreId = c.KoreId,
+                    bank = c.Bank,
+                    state = c.StateString,
+                    amount = c.Amount,
+                    currency = c.Currency,
+                    createdAt = c.CreatedAt
+                }),
+                count = pagedCases.Count,
+                total = cases.Count,
+                limit,
+                offset
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error listing cases");
+            return BadRequest(new { success = false, error = ex.Message });
+        }
+    }
+
+    private async Task<IActionResult> HandleMessageActivity(JsonElement activity, Guid correlationId)
+    {
+        var text = activity.TryGetProperty("text", out var textElement) 
+            ? textElement.GetString() ?? string.Empty 
+            : string.Empty;
+
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return Ok(new { status = "no_text", correlationId });
+        }
+
+        var command = ParseCommand(text);
+        if (command == null)
+        {
+            return Ok(new { status = "no_command", correlationId });
+        }
+
+        _logger.LogInformation("Parsed command {Command} with args {Args}, correlation: {CorrelationId}",
+            command.Name, string.Join(", ", command.Args), correlationId);
+
+        var conversationId = activity.TryGetProperty("conversation", out var conv) &&
+                            conv.TryGetProperty("id", out var convId)
+            ? convId.GetString()
+            : null;
+
+        return command.Name.ToUpperInvariant() switch
+        {
+            "TRACE" => await HandleTraceCommand(command, conversationId, correlationId),
+            "ESCALATE" => await HandleEscalateCommand(command, conversationId, correlationId),
+            "RELEASE" => await HandleReleaseCommand(command, conversationId, correlationId),
+            "CASE" => await HandleCaseCommand(command, conversationId, correlationId),
+            "HELP" => await HandleHelpCommand(conversationId, correlationId),
+            _ => Ok(new { status = "unknown_command", command = command.Name, correlationId })
+        };
+    }
+
+    private async Task<IActionResult> HandleInvokeActivity(JsonElement activity, Guid correlationId)
+    {
+        var invokeName = activity.TryGetProperty("name", out var nameElement)
+            ? nameElement.GetString()
+            : null;
+
+        if (invokeName == "adaptiveCard/action")
+        {
+            var value = activity.TryGetProperty("value", out var valueElement)
+                ? valueElement
+                : default;
+
+            if (value.ValueKind != JsonValueKind.Undefined)
+            {
+                var action = value.TryGetProperty("action", out var actionElement)
+                    ? actionElement.Deserialize<TeamsCardActionDto>()
+                    : null;
+
+                if (action != null)
+                {
+                    return await HandleCardAction(action);
+                }
+            }
+        }
+
+        return Ok(new { status = "invoke_processed", invokeName, correlationId });
+    }
+
+    private Task<IActionResult> HandleConversationUpdate(JsonElement activity, Guid correlationId)
+    {
+        _logger.LogInformation("Conversation update received, correlation: {CorrelationId}", correlationId);
+        return Task.FromResult<IActionResult>(Ok(new { status = "conversation_updated", correlationId }));
+    }
+
+    private async Task<IActionResult> HandleTraceAction(TeamsCardActionDto action, Guid correlationId)
+    {
+        var caseDto = await _caseService.GetCaseAsync(action.CaseId);
+        if (caseDto == null)
+        {
+            return NotFound(new { success = false, error = "Case not found", correlationId });
+        }
+
+        await _auditWriter.WriteCardActionAsync(
+            action.CaseId,
+            action.ActorAadId,
+            action.ActorDisplayName,
+            "TRACE",
+            action.CardToken,
+            true,
+            correlationId,
+            true);
+
+        return Ok(new
+        {
+            success = true,
+            action = "trace",
+            caseId = action.CaseId,
+            message = "Trace pack generation initiated",
+            correlationId
+        });
+    }
+
+    private async Task<IActionResult> HandleEscalateAction(TeamsCardActionDto action, Guid correlationId)
+    {
+        var caseDto = await _caseService.GetCaseAsync(action.CaseId);
+        if (caseDto == null)
+        {
+            return NotFound(new { success = false, error = "Case not found", correlationId });
+        }
+
+        await _auditWriter.WriteCardActionAsync(
+            action.CaseId,
+            action.ActorAadId,
+            action.ActorDisplayName,
+            "ESCALATE",
+            action.CardToken,
+            true,
+            correlationId,
+            true);
+
+        return Ok(new
+        {
+            success = true,
+            action = "escalate",
+            caseId = action.CaseId,
+            targetBank = action.BankTarget,
+            message = "Escalation pack routed to bank channel",
+            correlationId
+        });
+    }
+
+    private async Task<IActionResult> HandleApproveAction(TeamsCardActionDto action, Guid correlationId)
+    {
+        var rbacResult = await _rbacEvaluator.EvaluateAsync(
+            action.ActorAadId,
+            action.ActorGroups ?? Array.Empty<string>(),
+            "APPROVER_TREASURY",
+            "approve");
+
+        if (!rbacResult.IsAuthorized)
+        {
+            rbacResult = await _rbacEvaluator.EvaluateAsync(
+                action.ActorAadId,
+                action.ActorGroups ?? Array.Empty<string>(),
+                "APPROVER_COMPLIANCE",
+                "approve");
+        }
+
+        if (!rbacResult.IsAuthorized)
+        {
+            await _auditWriter.WriteRbacActionAsync(
+                action.ActorAadId,
+                action.ActorDisplayName,
+                "APPROVER_TREASURY or APPROVER_COMPLIANCE",
+                false,
+                "actions/approve",
+                correlationId);
+
+            return StatusCode(403, new { success = false, error = "Not authorized to approve", correlationId });
+        }
+
+        var decision = await _approvalService.RecordDecisionAsync(
+            action.ApprovalId,
+            action.ActorAadId,
+            action.ActorDisplayName,
+            rbacResult.MatchedRole,
+            1,
+            action.Reason,
+            HttpContext.RequestAborted);
+
+        var approval = await _approvalService.GetApprovalAsync(action.ApprovalId);
+
+        await _auditWriter.WriteApprovalActionAsync(
+            action.CaseId,
+            action.ApprovalId,
+            action.ActorAadId,
+            action.ActorDisplayName,
+            rbacResult.MatchedRole,
+            "APPROVE",
+            1,
+            action.Reason,
+            correlationId,
+            true);
+
+        return Ok(new
+        {
+            success = true,
+            action = "approve",
+            approvalId = action.ApprovalId,
+            approvalStatus = approval?.StatusString,
+            isFullyApproved = approval?.Status == 1,
+            correlationId
+        });
+    }
+
+    private async Task<IActionResult> HandleRejectAction(TeamsCardActionDto action, Guid correlationId)
+    {
+        var rbacResult = await _rbacEvaluator.EvaluateAsync(
+            action.ActorAadId,
+            action.ActorGroups ?? Array.Empty<string>(),
+            "APPROVER_TREASURY",
+            "reject");
+
+        if (!rbacResult.IsAuthorized)
+        {
+            rbacResult = await _rbacEvaluator.EvaluateAsync(
+                action.ActorAadId,
+                action.ActorGroups ?? Array.Empty<string>(),
+                "APPROVER_COMPLIANCE",
+                "reject");
+        }
+
+        if (!rbacResult.IsAuthorized)
+        {
+            return StatusCode(403, new { success = false, error = "Not authorized to reject", correlationId });
+        }
+
+        await _approvalService.RecordDecisionAsync(
+            action.ApprovalId,
+            action.ActorAadId,
+            action.ActorDisplayName,
+            rbacResult.MatchedRole,
+            2,
+            action.Reason,
+            HttpContext.RequestAborted);
+
+        await _caseService.UpdateCaseStateAsync(
+            action.CaseId,
+            6,
+            $"Rejected by {action.ActorDisplayName}: {action.Reason}",
+            "Case closed - rejected");
+
+        await _auditWriter.WriteApprovalActionAsync(
+            action.CaseId,
+            action.ApprovalId,
+            action.ActorAadId,
+            action.ActorDisplayName,
+            rbacResult.MatchedRole,
+            "REJECT",
+            2,
+            action.Reason,
+            correlationId,
+            true);
+
+        return Ok(new
+        {
+            success = true,
+            action = "reject",
+            approvalId = action.ApprovalId,
+            correlationId
+        });
+    }
+
+    private async Task<IActionResult> HandleExecuteAction(TeamsCardActionDto action, Guid correlationId)
+    {
+        var rbacResult = await _rbacEvaluator.EvaluateAsync(
+            action.ActorAadId,
+            action.ActorGroups ?? Array.Empty<string>(),
+            "SENTINEL_EXECUTOR",
+            "execute");
+
+        if (!rbacResult.IsAuthorized)
+        {
+            return StatusCode(403, new { success = false, error = "Not authorized to execute", correlationId });
+        }
+
+        var approval = await _approvalService.GetApprovalByCaseAsync(action.CaseId);
+        if (approval == null || approval.Status != 1)
+        {
+            return BadRequest(new
+            {
+                success = false,
+                error = "Execution requires dual approval",
+                approvalStatus = approval?.StatusString ?? "No approval found",
+                correlationId
+            });
+        }
+
+        if (!string.IsNullOrEmpty(action.LickSignature))
+        {
+            var lickResult = await _lickVerifier.VerifySignatureAsync(
+                action.LickSignature,
+                action.CaseId,
+                action.ActionName ?? "EXECUTE",
+                action.KoreId,
+                action.Uetr,
+                DateTimeOffset.UtcNow,
+                action.ActorAadId,
+                HttpContext.RequestAborted);
+
+            if (!lickResult.IsValid)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    error = "LICK signature verification failed",
+                    lickError = lickResult.Error,
+                    correlationId
+                });
+            }
+        }
+
+        await _caseService.UpdateCaseStateAsync(
+            action.CaseId,
+            4,
+            $"Execution started by {action.ActorDisplayName}",
+            "Sentinel action in progress");
+
+        await _auditWriter.WriteExecutionActionAsync(
+            action.CaseId,
+            action.ActorAadId,
+            action.ActorDisplayName,
+            action.ActionName ?? "EXECUTE",
+            action.ActionHash ?? string.Empty,
+            true,
+            null,
+            correlationId,
+            true);
+
+        return Ok(new
+        {
+            success = true,
+            action = "execute",
+            caseId = action.CaseId,
+            state = "EXECUTING",
+            correlationId
+        });
+    }
+
+    private async Task<IActionResult> HandleTraceCommand(BotCommand command, string? conversationId, Guid correlationId)
+    {
+        if (command.Args.Length == 0)
+        {
+            return BadRequest(new { success = false, error = "Usage: /trace <koreId|uetr>", correlationId });
+        }
+
+        var identifier = command.Args[0];
+        TeamsCaseDto? caseDto = null;
+        
+        if (Guid.TryParse(identifier, out var guidId))
+        {
+            caseDto = await _caseService.FindCaseByKoreIdAsync(guidId);
+            if (caseDto == null)
+            {
+                caseDto = await _caseService.FindCaseByUetrAsync(guidId);
+            }
+        }
+        else
+        {
+            caseDto = await _caseService.FindCaseByTrnAsync(identifier);
+        }
+
+        if (caseDto == null)
+        {
+            return NotFound(new { success = false, error = $"No case found for identifier: {identifier}", correlationId });
+        }
+
+        return Ok(new
+        {
+            success = true,
+            command = "trace",
+            caseId = caseDto.Id,
+            koreId = caseDto.KoreId,
+            state = caseDto.StateString,
+            correlationId
+        });
+    }
+
+    private async Task<IActionResult> HandleEscalateCommand(BotCommand command, string? conversationId, Guid correlationId)
+    {
+        if (command.Args.Length < 2)
+        {
+            return BadRequest(new { success = false, error = "Usage: /escalate <caseId> <bank>", correlationId });
+        }
+
+        if (!Guid.TryParse(command.Args[0], out var caseId))
+        {
+            return BadRequest(new { success = false, error = "Invalid case ID format", correlationId });
+        }
+
+        var bank = command.Args[1].ToUpperInvariant();
+        var caseDto = await _caseService.GetCaseAsync(caseId);
+
+        if (caseDto == null)
+        {
+            return NotFound(new { success = false, error = "Case not found", correlationId });
+        }
+
+        return Ok(new
+        {
+            success = true,
+            command = "escalate",
+            caseId,
+            bank,
+            message = "Escalation initiated",
+            correlationId
+        });
+    }
+
+    private async Task<IActionResult> HandleReleaseCommand(BotCommand command, string? conversationId, Guid correlationId)
+    {
+        if (command.Args.Length == 0)
+        {
+            return BadRequest(new { success = false, error = "Usage: /release <caseId>", correlationId });
+        }
+
+        if (!Guid.TryParse(command.Args[0], out var caseId))
+        {
+            return BadRequest(new { success = false, error = "Invalid case ID format", correlationId });
+        }
+
+        var caseDto = await _caseService.GetCaseAsync(caseId);
+        if (caseDto == null)
+        {
+            return NotFound(new { success = false, error = "Case not found", correlationId });
+        }
+
+        return Ok(new
+        {
+            success = true,
+            command = "release",
+            caseId,
+            state = caseDto.StateString,
+            correlationId
+        });
+    }
+
+    private async Task<IActionResult> HandleCaseCommand(BotCommand command, string? conversationId, Guid correlationId)
+    {
+        if (command.Args.Length == 0)
+        {
+            return BadRequest(new { success = false, error = "Usage: /case <caseId>", correlationId });
+        }
+
+        if (!Guid.TryParse(command.Args[0], out var caseId))
+        {
+            return BadRequest(new { success = false, error = "Invalid case ID format", correlationId });
+        }
+
+        var caseDto = await _caseService.GetCaseAsync(caseId);
+        if (caseDto == null)
+        {
+            return NotFound(new { success = false, error = "Case not found", correlationId });
+        }
+
+        return Ok(new
+        {
+            success = true,
+            command = "case",
+            caseId = caseDto.Id,
+            koreId = caseDto.KoreId,
+            bank = caseDto.Bank,
+            state = caseDto.StateString,
+            milestone = caseDto.CurrentMilestone,
+            amount = caseDto.Amount,
+            currency = caseDto.Currency,
+            correlationId
+        });
+    }
+
+    private Task<IActionResult> HandleHelpCommand(string? conversationId, Guid correlationId)
+    {
+        var helpText = """
+            KoreNet Ops Bot Commands:
+            
+            /trace <koreId|uetr> - Generate trace pack for a transaction
+            /escalate <caseId> <bank> - Escalate case to bank channel
+            /release <caseId> - Initiate release workflow
+            /case <caseId> - View case details
+            /help - Show this help message
+            """;
+
+        return Task.FromResult<IActionResult>(Ok(new
+        {
+            success = true,
+            command = "help",
+            message = helpText,
+            correlationId
+        }));
+    }
+
+    private static BotCommand? ParseCommand(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text) || !text.StartsWith('/'))
+        {
+            return null;
+        }
+
+        var parts = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0)
+        {
+            return null;
+        }
+
+        return new BotCommand
+        {
+            Name = parts[0].TrimStart('/'),
+            Args = parts.Skip(1).ToArray()
+        };
+    }
+
+    private sealed class BotCommand
+    {
+        public string Name { get; set; } = string.Empty;
+        public string[] Args { get; set; } = Array.Empty<string>();
+    }
+}
+
+/// <summary>
+/// DTO for Teams card action submissions.
+/// </summary>
+public class TeamsCardActionDto
+{
+    public string Action { get; set; } = string.Empty;
+    public Guid CaseId { get; set; }
+    public Guid ApprovalId { get; set; }
+    public Guid KoreId { get; set; }
+    public Guid? Uetr { get; set; }
+    public string CardToken { get; set; } = string.Empty;
+    public string ActorAadId { get; set; } = string.Empty;
+    public string ActorDisplayName { get; set; } = string.Empty;
+    public string[]? ActorGroups { get; set; }
+    public string? BankTarget { get; set; }
+    public string? Reason { get; set; }
+    public string? LickSignature { get; set; }
+    public string? ActionName { get; set; }
+    public string? ActionHash { get; set; }
+    public Guid CorrelationId { get; set; }
+}
