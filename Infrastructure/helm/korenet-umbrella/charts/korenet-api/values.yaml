@@ -266,6 +266,32 @@ env:
   value: '0.4'
 - name: ULL__DecayLambdas__LONG
   value: '0.1'
+# Microsoft Graph Email Service Configuration
+# Uses Azure AD app registration for M365 mailbox access (ops@korenet.cloud, bryan@korenet.cloud)
+- name: MicrosoftGraph__TenantId
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: AZURE_TENANT_ID
+      optional: true
+- name: MicrosoftGraph__ClientId
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: AZURE_CLIENT_ID
+      optional: true
+- name: MicrosoftGraph__ClientSecret
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: AZURE_CLIENT_SECRET
+      optional: true
+- name: MicrosoftGraph__OpsMailbox
+  value: 'ops@korenet.cloud'
+- name: MicrosoftGraph__TreasuryOpsMailbox
+  value: 'treasuryops@korenet.cloud'
+- name: MicrosoftGraph__BankOpsMailbox
+  value: 'bankops@korenet.cloud'
 configMapRefs: []
 secretRefs:
 - korenet-secrets
