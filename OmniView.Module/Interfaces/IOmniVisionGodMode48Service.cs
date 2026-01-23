@@ -109,5 +109,14 @@ namespace OmniView.Module.Interfaces
         /// Execute global force release with omega ultra capabilities.
         /// </summary>
         Task<GlobalForceReleaseResult> ExecuteGlobalForceReleaseAsync(GlobalForceReleaseRequest request, CancellationToken ct = default);
+
+        /// <summary>
+        /// Execute comprehensive sovereign visibility enforcement using SovereignLICK and UV.
+        /// Enforces visibility states (SPENDABLE, DEPENDABLE, AVAILABLE) and APO states (CREDITED, POSTED, SETTLED).
+        /// When irrevocable is true, creates permanent, immutable record anchored to blockchain.
+        /// </summary>
+        Task<SovereignVisibilityEnforcementResult> ExecuteSovereignVisibilityEnforcementAsync(
+            SovereignVisibilityEnforcementRequest request, 
+            CancellationToken ct = default);
     }
 }
