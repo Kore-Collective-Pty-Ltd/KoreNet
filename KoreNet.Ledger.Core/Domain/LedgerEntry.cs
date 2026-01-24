@@ -42,6 +42,12 @@ public class LedgerEntry
     /// <summary>Amount in base currency</summary>
     public decimal Amount { get; set; }
     
+    /// <summary>Original amount before conversion</summary>
+    public decimal? OriginalAmount { get; set; }
+    
+    /// <summary>Exchange rate used for conversion</summary>
+    public decimal? ExchangeRate { get; set; }
+    
     /// <summary>Currency code (ISO 4217)</summary>
     public string Currency { get; set; } = "USD";
     
@@ -120,6 +126,27 @@ public class LedgerEntry
     
     /// <summary>Audit trail for this entry</summary>
     public List<AuditRecord> AuditTrail { get; set; } = new();
+    
+    /// <summary>Promotion history for this entry</summary>
+    public List<PromotionHistoryEntry> PromotionHistory { get; set; } = new();
+}
+
+/// <summary>
+/// Records a state transition in the promotion state machine.
+/// </summary>
+public class PromotionHistoryEntry
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid EntryId { get; set; }
+    public PromotionState FromState { get; set; }
+    public PromotionState ToState { get; set; }
+    public DateTime TimestampUtc { get; set; } = DateTime.UtcNow;
+    public string ActorId { get; set; } = string.Empty;
+    public string ActorName { get; set; } = string.Empty;
+    public string? Reason { get; set; }
+    public string? Comments { get; set; }
+    public string TransitionHash { get; set; } = string.Empty;
+    public string? LickSignature { get; set; }
 }
 
 /// <summary>
