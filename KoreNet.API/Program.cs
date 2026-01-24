@@ -134,6 +134,11 @@ builder.Services.AddScoped<KoreNet.API.Services.IKipPaymentService, KoreNet.API.
 builder.Services.AddScoped<KoreNet.API.Services.IKipResyncOrchestrator, KoreNet.API.Services.KipResyncOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.IInvestecOnboardingService, KoreNet.API.Services.InvestecOnboardingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWelcomePackGenerator, KoreNet.API.Services.WelcomePackGenerator>();
+
+// Investec Open Banking Integration Service - Version 7.7.7
+// Comprehensive integration with all LICK variants, UV (Universal Visibility),
+// OmniVision, and Celestial Sovereign Quantum Audit capabilities
+builder.Services.AddScoped<global::Common.Fabric.Services.IInvestecOpenBankingService, global::Common.Fabric.Services.InvestecOpenBankingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBankOfAmericaService, KoreNet.API.Services.BankOfAmericaService>();
 builder.Services.AddScoped<KoreNet.API.Services.IPrologisBankOfAmericaService, KoreNet.API.Services.PrologisBankOfAmericaService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultProofOfFundsGenerator, KoreNet.API.Services.VaultProofOfFundsGenerator>();
@@ -612,6 +617,15 @@ builder.Services.AddScoped<KoreNet.API.Services.IEscrowSettlementService, KoreNe
 builder.Services.AddScoped<KoreNet.API.Services.INotificationService, KoreNet.API.Services.NotificationService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IEscrowSmartContractService, global::Common.Fabric.Services.EscrowSmartContractService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalSettlementService, global::Common.Fabric.Services.UniversalSettlementService>();
+
+// STP/1 Layer Service - Straight-Through Processing for automated end-to-end payment processing
+builder.Services.AddScoped<global::Common.Fabric.Services.ISTP1LayerService, global::Common.Fabric.Services.STP1LayerService>();
+
+// IPFS/IA Layer Service - Immutable Archive for decentralized payment documentation storage
+builder.Services.AddScoped<global::Common.Fabric.Services.IIPFSIALayerService, global::Common.Fabric.Services.IPFSIALayerService>();
+
+// Universal Payment Gateway Service with STP/1 and IPFS/IA integration
+builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalPaymentGatewayService, global::Common.Fabric.Services.UniversalPaymentGatewayService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRegionalComplianceService, KoreNet.API.Services.RegionalComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementRelayService, KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet.API.Services.BarclaysQuantumService>();
