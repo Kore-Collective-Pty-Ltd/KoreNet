@@ -186,14 +186,14 @@ namespace IFICH.Module.Services
                         KoreId = request.KoreId,
                         EvidencePayload = JsonSerializer.Serialize(new
                         {
-                            EventType = "RECOGNITION_SUBMITTED",
-                            recognitionEvent.Id,
+                            Action = "RECOGNITION_SUBMITTED",
+                            RecognitionEventId = recognitionEvent.Id,
                             recognitionEvent.KoreId,
                             recognitionEvent.Uetr,
-                            recognitionEvent.EventType,
+                            EventType = recognitionEvent.EventType.ToString(),
                             recognitionEvent.Amount,
                             recognitionEvent.Currency,
-                            recognitionEvent.CurrentState,
+                            CurrentState = recognitionEvent.CurrentState.ToString(),
                             recognitionEvent.StateChainHash,
                             recognitionEvent.LickSignature,
                             Timestamp = now
@@ -587,11 +587,11 @@ namespace IFICH.Module.Services
                     KoreId = koreId,
                     EvidencePayload = JsonSerializer.Serialize(new
                     {
-                        EventType = "RECOGNITION_PUBLISHED",
-                        recognitionEvent.Id,
+                        Action = "RECOGNITION_PUBLISHED",
+                        RecognitionEventId = recognitionEvent.Id,
                         recognitionEvent.KoreId,
                         recognitionEvent.Uetr,
-                        recognitionEvent.EventType,
+                        EventType = recognitionEvent.EventType.ToString(),
                         recognitionEvent.Amount,
                         recognitionEvent.Currency,
                         recognitionEvent.SourceParticipantId,
