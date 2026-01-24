@@ -39,7 +39,7 @@ global:
   # Omega Ultra Sovereign Edition Configuration
   omegaUltraSovereign:
     enabled: true
-    mode: "READ_ONLY"
+    mode: "READ_WRITE"
     version: "7.7.7"
     krpt:
       enabled: true
@@ -58,7 +58,7 @@ global:
         ETH: 1000
     visibility:
       enabled: true
-      sweepMode: "READ_ONLY"
+      sweepMode: "READ_WRITE"
       apoStates:
         - "VISIBLE"
         - "DEPENDABLE"
@@ -212,7 +212,7 @@ global:
     # LICK Redis Integration
     redis:
       enabled: true
-      cacheSignatures: true
+      cacheSignatures: false
       cacheTtlSeconds: 300
   paylockx:
     apiKey: your-paylockx-api-key
@@ -1531,7 +1531,7 @@ sentinel-enforce:
     ASPNETCORE_ENVIRONMENT: Production
     BLOCKCHAIN_MODE: PRODUCTION
     LICK_VARIANT: sovereign
-    ENFORCEMENT_MODE: PASSIVE
+    ENFORCEMENT_MODE: ENFORCEMENT
   enforcementModes:
     PASSIVE:
       description: "Monitor only - no automatic actions"
@@ -1561,17 +1561,17 @@ sentinel-enforce:
     COMPLIANCE_NOTICE:
       level: 4
       slaHours: 96
-      autoTrigger: false
+      autoTrigger: true
     EXECUTIVE_NOTICE:
       level: 5
       slaHours: 120
-      autoTrigger: false
+      autoTrigger: true
     REGULATORY_READINESS:
       level: 6
       slaHours: 168
       autoTrigger: false
   humanGate:
-    mode: SINGLE_STEP
+    mode: BYPASS
     requiredActor: bryan@korenet.cloud
     strictIdentityEnforcement: true
   globalPolicies:
