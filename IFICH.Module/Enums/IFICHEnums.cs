@@ -461,4 +461,35 @@ namespace IFICH.Module.Enums
         /// </summary>
         REGULATORY_SUBMISSION = 6
     }
+
+    /// <summary>
+    /// IFICH Guarantee Status - Status of a guarantee in the system
+    /// </summary>
+    public enum GuaranteeStatus
+    {
+        /// <summary>
+        /// Guarantee is active and available for claims
+        /// </summary>
+        ACTIVE = 0,
+
+        /// <summary>
+        /// Guarantee has been partially claimed
+        /// </summary>
+        PARTIALLY_CLAIMED = 1,
+
+        /// <summary>
+        /// Guarantee has been fully claimed
+        /// </summary>
+        FULLY_CLAIMED = 2,
+
+        /// <summary>
+        /// Guarantee has been revoked
+        /// </summary>
+        REVOKED = 3,
+
+        /// <summary>
+        /// Guarantee has expired
+        /// </summary>
+        EXPIRED = 4
+    }
 }
