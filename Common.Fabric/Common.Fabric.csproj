@@ -21,6 +21,7 @@
     <PackageReference Include="JsonSchema.Net" Version="5.*" />
     <PackageReference Include="Azure.Security.KeyVault.Keys" Version="4.8.0" />
     <PackageReference Include="Azure.Identity" Version="1.14.1" />
+    <PackageReference Include="Microsoft.Graph" Version="5.78.0" />
     <PackageReference Include="Stripe.net" Version="45.*" />
       <PackageReference Include="StackExchange.Redis" Version="2.7.33" />
       <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.1" />
