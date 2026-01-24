@@ -142,7 +142,7 @@ data:
           "triggerCondition": "isDuplicate(eventId, eventType, koreId, correlationId, 300)",
           "action": "SUPPRESS",
           "priority": 0,
-          "enabled": true
+          "enabled": false
         }
       ]
     }
