@@ -867,13 +867,19 @@ namespace Common.Fabric
             // Layer 6: Sovereign Layer Service - Domain Authority
             // Version 1.0.0 - Makes KoreNet the canonical reference frame for settlement reality
             // Canonical Definitions: RECEIVED, ACKNOWLEDGED, POSTED, VISIBLE, DEPENDABLE, AVAILABLE, SPENDABLE, SETTLED, FINAL
-            // Truth APIs: IsTransactionSettled, FundOwnership, WhereDidStall, WhoIsResponsible
-            // Dispute Resolution: System state as arbiter, no external narrative overrides
-            // Rule Evolution: Coherence validation before adoption (no human overrides, regulatory visibility maintained)
-            // Features: Sovereignty assertion, cryptographic proofs, domain authority status
-            services.AddScoped<ISovereignLayerService, SovereignLayerService>();
+                        // Truth APIs: IsTransactionSettled, FundOwnership, WhereDidStall, WhoIsResponsible
+                        // Dispute Resolution: System state as arbiter, no external narrative overrides
+                        // Rule Evolution: Coherence validation before adoption (no human overrides, regulatory visibility maintained)
+                        // Features: Sovereignty assertion, cryptographic proofs, domain authority status
+                        services.AddScoped<ISovereignLayerService, SovereignLayerService>();
 
-            return services;
+                        // Microsoft Graph Email Service - Shared email functionality for all KoreNet modules
+                        // Version 7.7.7 - Microsoft 365 integration for ops@korenet.cloud, treasuryops@korenet.cloud, bankops@korenet.cloud
+                        // Used by: GBCC, Sentinel, Treasury Ops Contact Service, and all modules requiring email notifications
+                        // Requires: AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET environment variables
+                        services.AddScoped<IEmailService, MicrosoftGraphEmailService>();
+
+                        return services;
         }
     }
 }
