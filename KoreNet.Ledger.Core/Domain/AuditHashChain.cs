@@ -38,6 +38,9 @@ public class AuditHashChain
     /// <summary>Last block number</summary>
     public long LastBlockNumber { get; set; }
     
+    /// <summary>Whether the chain is active</summary>
+    public bool IsActive { get; set; } = true;
+    
     /// <summary>Whether the chain is sealed (no more blocks can be added)</summary>
     public bool IsSealed { get; set; }
     
