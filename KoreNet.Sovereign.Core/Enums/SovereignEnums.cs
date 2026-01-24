@@ -818,3 +818,319 @@ public enum PeoplesBankMemberType
     /// <summary>Suspended member</summary>
     SUSPENDED = 7
 }
+
+/// <summary>
+/// Constitutional invariant type for enforcement service.
+/// LOCKED - DO NOT MODIFY VALUES.
+/// </summary>
+public enum ConstitutionalInvariantType
+{
+    /// <summary>Recognition is not settlement</summary>
+    RecognitionNotSettlement = 0,
+    
+    /// <summary>No settlement without legal finality</summary>
+    NoSettlementWithoutFinality = 1,
+    
+    /// <summary>Dual control required everywhere</summary>
+    DualControlEverywhere = 2,
+    
+    /// <summary>Treasury cannot compel monetary issuance</summary>
+    TreasuryCannotCompelIssuance = 3,
+    
+    /// <summary>Audit authority cannot be overridden</summary>
+    AuditAuthorityInviolable = 4,
+    
+    /// <summary>Public repository is immutable</summary>
+    PublicRepositoryImmutable = 5
+}
+
+/// <summary>
+/// Constitutional event severity level.
+/// LOCKED - DO NOT MODIFY VALUES.
+/// </summary>
+public enum ConstitutionalEventSeverity
+{
+    /// <summary>Informational event</summary>
+    Info = 0,
+    
+    /// <summary>Low severity</summary>
+    Low = 1,
+    
+    /// <summary>Medium severity</summary>
+    Medium = 2,
+    
+    /// <summary>High severity</summary>
+    High = 3,
+    
+    /// <summary>Critical severity - requires immediate action</summary>
+    Critical = 4
+}
+
+/// <summary>
+/// Vote type for governance proposals.
+/// LOCKED - DO NOT MODIFY VALUES.
+/// </summary>
+public enum VoteType
+{
+    /// <summary>Vote in favor</summary>
+    For = 0,
+    
+    /// <summary>Vote against</summary>
+    Against = 1,
+    
+    /// <summary>Abstain from voting</summary>
+    Abstain = 2
+}
+
+/// <summary>
+/// Backstop drawdown status.
+/// LOCKED - DO NOT MODIFY VALUES.
+/// </summary>
+public enum BackstopDrawdownStatus
+{
+    /// <summary>Drawdown requested</summary>
+    Requested = 0,
+    
+    /// <summary>Drawdown approved</summary>
+    Approved = 1,
+    
+    /// <summary>Drawdown disbursed</summary>
+    Disbursed = 2,
+    
+    /// <summary>Drawdown repaid</summary>
+    Repaid = 3,
+    
+    /// <summary>Drawdown rejected</summary>
+    Rejected = 4
+}
+
+/// <summary>
+/// Reserve rebalancing status.
+/// LOCKED - DO NOT MODIFY VALUES.
+/// </summary>
+public enum RebalancingStatus
+{
+    /// <summary>Rebalancing initiated</summary>
+    Initiated = 0,
+    
+    /// <summary>Rebalancing approved</summary>
+    Approved = 1,
+    
+    /// <summary>Rebalancing executed</summary>
+    Executed = 2,
+    
+    /// <summary>Rebalancing cancelled</summary>
+    Cancelled = 3
+}
+
+/// <summary>
+/// Vault attestation status.
+/// LOCKED - DO NOT MODIFY VALUES.
+/// </summary>
+public enum AttestationStatus
+{
+    /// <summary>Attestation in progress</summary>
+    InProgress = 0,
+    
+    /// <summary>Attestation verified</summary>
+    Verified = 1,
+    
+    /// <summary>Discrepancies found</summary>
+    DiscrepanciesFound = 2,
+    
+    /// <summary>Attestation failed</summary>
+    Failed = 3
+}
+
+/// <summary>
+/// Rehypothecation event type.
+/// LOCKED - DO NOT MODIFY VALUES.
+/// </summary>
+public enum RehypothecationEventType
+{
+    /// <summary>Asset rehypothecated</summary>
+    Rehypothecated = 0,
+    
+    /// <summary>Asset returned</summary>
+    Returned = 1,
+    
+    /// <summary>Consent granted</summary>
+    ConsentGranted = 2,
+    
+    /// <summary>Consent revoked</summary>
+    ConsentRevoked = 3
+}
+
+/// <summary>
+/// Audit engagement status.
+/// LOCKED - DO NOT MODIFY VALUES.
+/// </summary>
+public enum AuditEngagementStatus
+{
+    /// <summary>Planning phase</summary>
+    Planning = 0,
+    
+    /// <summary>Fieldwork phase</summary>
+    Fieldwork = 1,
+    
+    /// <summary>Reporting phase</summary>
+    Reporting = 2,
+    
+    /// <summary>Completed</summary>
+    Completed = 3,
+    
+    /// <summary>Cancelled</summary>
+    Cancelled = 4
+}
+
+/// <summary>
+/// Forensic investigation status.
+/// LOCKED - DO NOT MODIFY VALUES.
+/// </summary>
+public enum ForensicInvestigationStatus
+{
+    /// <summary>Investigation active</summary>
+    Active = 0,
+    
+    /// <summary>Investigation completed</summary>
+    Completed = 1,
+    
+    /// <summary>Investigation suspended</summary>
+    Suspended = 2,
+    
+    /// <summary>Referred to law enforcement</summary>
+    ReferredToLawEnforcement = 3
+}
+
+/// <summary>
+/// Governance audit status.
+/// LOCKED - DO NOT MODIFY VALUES.
+/// </summary>
+public enum GovernanceAuditStatus
+{
+    /// <summary>Audit in progress</summary>
+    InProgress = 0,
+    
+    /// <summary>Audit completed</summary>
+    Completed = 1,
+    
+    /// <summary>Audit cancelled</summary>
+    Cancelled = 2
+}
+
+/// <summary>
+/// Member bank status for People's Bank Network.
+/// LOCKED - DO NOT MODIFY VALUES.
+/// </summary>
+public enum MemberBankStatus
+{
+    /// <summary>Bank registration pending</summary>
+    PENDING = 0,
+    
+    /// <summary>Bank active in network</summary>
+    ACTIVE = 1,
+    
+    /// <summary>Bank suspended</summary>
+    SUSPENDED = 2,
+    
+    /// <summary>Bank terminated</summary>
+    TERMINATED = 3
+}
+
+/// <summary>
+/// Service subscription status.
+/// LOCKED - DO NOT MODIFY VALUES.
+/// </summary>
+public enum SubscriptionStatus
+{
+    /// <summary>Subscription active</summary>
+    ACTIVE = 0,
+    
+    /// <summary>Subscription cancelled</summary>
+    CANCELLED = 1,
+    
+    /// <summary>Subscription suspended</summary>
+    SUSPENDED = 2,
+    
+    /// <summary>Subscription expired</summary>
+    EXPIRED = 3
+}
+
+/// <summary>
+/// Settlement status for network settlements.
+/// LOCKED - DO NOT MODIFY VALUES.
+/// </summary>
+public enum SettlementStatus
+{
+    /// <summary>Settlement initiated</summary>
+    INITIATED = 0,
+    
+    /// <summary>Settlement processing</summary>
+    PROCESSING = 1,
+    
+    /// <summary>Settlement completed</summary>
+    COMPLETED = 2,
+    
+    /// <summary>Settlement failed</summary>
+    FAILED = 3
+}
+
+/// <summary>
+/// Insurance claim status.
+/// LOCKED - DO NOT MODIFY VALUES.
+/// </summary>
+public enum ClaimStatus
+{
+    /// <summary>Claim filed</summary>
+    FILED = 0,
+    
+    /// <summary>Claim under review</summary>
+    UNDER_REVIEW = 1,
+    
+    /// <summary>Claim approved</summary>
+    APPROVED = 2,
+    
+    /// <summary>Claim denied</summary>
+    DENIED = 3,
+    
+    /// <summary>Claim paid</summary>
+    PAID = 4
+}
+
+/// <summary>
+/// Insurance payout status.
+/// LOCKED - DO NOT MODIFY VALUES.
+/// </summary>
+public enum PayoutStatus
+{
+    /// <summary>Payout pending</summary>
+    PENDING = 0,
+    
+    /// <summary>Payout processed</summary>
+    PROCESSED = 1,
+    
+    /// <summary>Payout failed</summary>
+    FAILED = 2
+}
+
+/// <summary>
+/// Audit finding status.
+/// LOCKED - DO NOT MODIFY VALUES.
+/// </summary>
+public enum FindingStatus
+{
+    /// <summary>Finding open</summary>
+    OPEN = 0,
+    
+    /// <summary>Finding in progress</summary>
+    IN_PROGRESS = 1,
+    
+    /// <summary>Finding remediated</summary>
+    REMEDIATED = 2,
+    
+    /// <summary>Finding closed</summary>
+    CLOSED = 3,
+    
+    /// <summary>Finding accepted</summary>
+    ACCEPTED = 4
+}
