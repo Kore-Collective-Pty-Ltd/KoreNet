@@ -899,3 +899,8 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/observability"
     condition: observability.enabled
+  # KoreNet Ledger Core - Three-Layer Ledger Model with Enterprise SOC
+  - name: ledger-core
+    version: 7.7.7
+    repository: "file://./charts/ledger-core"
+    condition: ledger-core.enabled
