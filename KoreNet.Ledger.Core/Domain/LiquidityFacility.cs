@@ -68,6 +68,12 @@ public class LiquidityFacility
     /// <summary>Reason for freeze if frozen</summary>
     public string? FreezeReason { get; set; }
     
+    /// <summary>Timestamp when facility was frozen</summary>
+    public DateTime? FrozenAtUtc { get; set; }
+    
+    /// <summary>User who froze the facility</summary>
+    public string? FrozenBy { get; set; }
+    
     /// <summary>Effective date of the facility</summary>
     public DateTime EffectiveDate { get; set; }
     
@@ -203,6 +209,7 @@ public class RecognizedLiquidityDeposit
     public Guid? PreviousDepositId { get; set; }
     public string? LickSignature { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime ModifiedAtUtc { get; set; } = DateTime.UtcNow;
 }
 
 /// <summary>
@@ -250,6 +257,8 @@ public class FacilityDrawdown
     public Guid? LinkedEntryId { get; set; }
     public string? LickSignature { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime ModifiedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? MaturityDate { get; set; }
 }
 
 /// <summary>
