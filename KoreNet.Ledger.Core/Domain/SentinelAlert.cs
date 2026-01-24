@@ -26,6 +26,15 @@ public class SentinelAlert
     /// <summary>Alert description</summary>
     public string Description { get; set; } = string.Empty;
     
+    /// <summary>Amount involved in the alert</summary>
+    public decimal? Amount { get; set; }
+    
+    /// <summary>Affected KoreIDs</summary>
+    public List<string> AffectedKoreIds { get; set; } = new();
+    
+    /// <summary>Tags for categorization</summary>
+    public List<string> Tags { get; set; } = new();
+    
     /// <summary>Related entry ID if applicable</summary>
     public Guid? RelatedEntryId { get; set; }
     

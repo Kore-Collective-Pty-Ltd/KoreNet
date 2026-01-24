@@ -107,24 +107,6 @@ public class PromotionValidationResult
 }
 
 /// <summary>
-/// Entry in the promotion history.
-/// </summary>
-public class PromotionHistoryEntry
-{
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public Guid EntryId { get; set; }
-    public PromotionState FromState { get; set; }
-    public PromotionState ToState { get; set; }
-    public DateTime TimestampUtc { get; set; } = DateTime.UtcNow;
-    public string ActorId { get; set; } = string.Empty;
-    public string ActorName { get; set; } = string.Empty;
-    public string? Reason { get; set; }
-    public string? Comments { get; set; }
-    public string TransitionHash { get; set; } = string.Empty;
-    public string? LickSignature { get; set; }
-}
-
-/// <summary>
 /// Result of batch promotion.
 /// </summary>
 public class BatchPromotionResult
