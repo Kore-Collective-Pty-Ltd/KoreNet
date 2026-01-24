@@ -93,7 +93,7 @@ data:
         ]
       },
       "deduplication": {
-        "enabled": true,
+        "enabled": false,
         "windowSeconds": 300,
         "keyFields": ["eventId", "eventType", "koreId", "correlationId"]
       },
