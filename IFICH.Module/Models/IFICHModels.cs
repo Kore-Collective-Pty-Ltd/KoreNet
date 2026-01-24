@@ -143,14 +143,17 @@ namespace IFICH.Module.Models
         public string ReceiverParticipantId { get; set; } = string.Empty;
         public DateTime ReceivedAt { get; set; } = DateTime.UtcNow;
         public DateTime? ValidatedAt { get; set; }
-        public DateTime? NotarisedAt { get; set; }
+        public DateTime NotarisedAt { get; set; } = DateTime.UtcNow;
         public bool IsValid { get; set; }
-        public string? ValidationErrors { get; set; }
+        public List<string> ValidationErrors { get; set; } = new();
         public string NotarisationHash { get; set; } = string.Empty;
         public string LickSignature { get; set; } = string.Empty;
         public string? RelatedKoreId { get; set; }
         public string? EvidenceRegistryId { get; set; }
         public Dictionary<string, string> Metadata { get; set; } = new();
+        public string? PreviousMessageHash { get; set; }
+        public string ChainHash { get; set; } = string.Empty;
+        public string NotarisedBy { get; set; } = "IFICH";
     }
 
     /// <summary>
@@ -369,11 +372,14 @@ namespace IFICH.Module.Models
         public string? LegalBasis { get; set; }
         public string? CourtReference { get; set; }
         public DateTime RequestedAt { get; set; } = DateTime.UtcNow;
+        public DateTime SubmittedAt { get; set; } = DateTime.UtcNow;
         public DateTime? ProcessedAt { get; set; }
         public string Status { get; set; } = "PENDING";
         public string RequestHash { get; set; } = string.Empty;
         public string LickSignature { get; set; } = string.Empty;
         public Dictionary<string, string> Metadata { get; set; } = new();
+        public int EntriesFound { get; set; }
+        public string? ExportId { get; set; }
     }
 
     /// <summary>
@@ -397,6 +403,8 @@ namespace IFICH.Module.Models
         public string CertifiedBy { get; set; } = string.Empty;
         public DateTime CertifiedAt { get; set; } = DateTime.UtcNow;
         public Dictionary<string, string> Metadata { get; set; } = new();
+        public string ExportFormat { get; set; } = "PDF";
+        public string ExportContent { get; set; } = string.Empty;
     }
 
     #endregion
@@ -424,6 +432,10 @@ namespace IFICH.Module.Models
         public string PositionHash { get; set; } = string.Empty;
         public string LickSignature { get; set; } = string.Empty;
         public Dictionary<string, string> Metadata { get; set; } = new();
+        public decimal Tier1Capital { get; set; }
+        public decimal Tier2Capital { get; set; }
+        public decimal MinimumCapitalRatio { get; set; }
+        public decimal CapitalBuffer { get; set; }
     }
 
     /// <summary>
@@ -436,10 +448,12 @@ namespace IFICH.Module.Models
         public string ParticipantId { get; set; } = string.Empty;
         public ParticipantType ParticipantType { get; set; }
         public RiskCategory RiskCategory { get; set; }
+        public RiskCategory Category { get; set; }
         public string Currency { get; set; } = "USD";
         public decimal GrossExposure { get; set; }
         public decimal NetExposure { get; set; }
         public decimal CollateralValue { get; set; }
+        public decimal CollateralHeld { get; set; }
         public decimal UncollateralisedExposure { get; set; }
         public string? CounterpartyId { get; set; }
         public DateTime CalculatedAt { get; set; } = DateTime.UtcNow;
@@ -447,6 +461,8 @@ namespace IFICH.Module.Models
         public string ExposureHash { get; set; } = string.Empty;
         public string LickSignature { get; set; } = string.Empty;
         public Dictionary<string, string> Metadata { get; set; } = new();
+        public decimal ExposureLimit { get; set; }
+        public decimal UtilizationRate { get; set; }
     }
 
     /// <summary>
@@ -464,16 +480,20 @@ namespace IFICH.Module.Models
         public decimal GuaranteeAmount { get; set; }
         public string Currency { get; set; } = "USD";
         public string GuaranteeType { get; set; } = string.Empty;
+        public GuaranteeStatus Status { get; set; } = GuaranteeStatus.ACTIVE;
         public DateTime IssuedAt { get; set; } = DateTime.UtcNow;
         public DateTime? ExpiresAt { get; set; }
         public bool IsActive { get; set; } = true;
         public bool IsClaimed { get; set; }
         public DateTime? ClaimedAt { get; set; }
         public decimal? ClaimedAmount { get; set; }
+        public string? ClaimReason { get; set; }
         public string GuaranteeHash { get; set; } = string.Empty;
         public string LickSignature { get; set; } = string.Empty;
         public string? EvidenceRegistryId { get; set; }
         public Dictionary<string, string> Metadata { get; set; } = new();
+        public DateTime? RevokedAt { get; set; }
+        public string? RevocationReason { get; set; }
     }
 
     /// <summary>
@@ -495,6 +515,11 @@ namespace IFICH.Module.Models
         public string AssessmentHash { get; set; } = string.Empty;
         public string LickSignature { get; set; } = string.Empty;
         public Dictionary<string, string> Metadata { get; set; } = new();
+        public decimal TotalSystemExposure { get; set; }
+        public decimal SystemicRiskLimit { get; set; }
+        public decimal UtilizationRate { get; set; }
+        public int ParticipantCount { get; set; }
+        public List<string> ConcentrationRisks { get; set; } = new();
     }
 
     #endregion

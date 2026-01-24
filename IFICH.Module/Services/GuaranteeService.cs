@@ -70,7 +70,7 @@ namespace IFICH.Module.Services
                 GuaranteeAmount = request.GuaranteeAmount,
                 Currency = request.Currency,
                 GuaranteeType = request.GuaranteeType,
-                Status = "ACTIVE",
+                Status = GuaranteeStatus.ACTIVE,
                 IssuedAt = now,
                 ExpiresAt = request.ExpiresAt,
                 ClaimedAmount = 0,
@@ -136,7 +136,7 @@ namespace IFICH.Module.Services
                 throw new InvalidOperationException($"Guarantee {guaranteeId} not found");
             }
 
-            if (guarantee.Status != "ACTIVE")
+            if (guarantee.Status != GuaranteeStatus.ACTIVE)
             {
                 throw new InvalidOperationException($"Guarantee {guaranteeId} is not active. Status: {guarantee.Status}");
             }
@@ -164,11 +164,11 @@ namespace IFICH.Module.Services
 
             if (guarantee.ClaimedAmount >= guarantee.GuaranteeAmount)
             {
-                guarantee.Status = "FULLY_CLAIMED";
+                guarantee.Status = GuaranteeStatus.FULLY_CLAIMED;
             }
             else
             {
-                guarantee.Status = "PARTIALLY_CLAIMED";
+                guarantee.Status = GuaranteeStatus.PARTIALLY_CLAIMED;
             }
 
             await _evidenceRegistry.RecordEvidenceAsync(new RecordEvidenceRequest
@@ -210,7 +210,7 @@ namespace IFICH.Module.Services
                 return false;
             }
 
-            if (guarantee.Status != "ACTIVE")
+            if (guarantee.Status != GuaranteeStatus.ACTIVE)
             {
                 _logger.LogWarning(
                     "IFICH_GUARANTEE: Cannot revoke guarantee {GuaranteeId}. Status: {Status}",
@@ -223,7 +223,7 @@ namespace IFICH.Module.Services
                 guaranteeId, reason);
 
             var now = DateTime.UtcNow;
-            guarantee.Status = "REVOKED";
+            guarantee.Status = GuaranteeStatus.REVOKED;
             guarantee.RevokedAt = now;
             guarantee.RevocationReason = reason;
 
