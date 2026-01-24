@@ -39,10 +39,10 @@ public class AuditHashChainServiceTests
             CreatedBy = "test-user"
         };
 
-        _repositoryMock.Setup(r => r.CreateChainAsync(It.IsAny<AuditHashChain>()))
-            .ReturnsAsync((AuditHashChain c) => c);
-        _repositoryMock.Setup(r => r.AddBlockAsync(It.IsAny<AuditBlock>()))
-            .ReturnsAsync((AuditBlock b) => b);
+                _repositoryMock.Setup(r => r.CreateChainAsync(It.IsAny<AuditHashChain>(), It.IsAny<CancellationToken>()))
+                    .ReturnsAsync((AuditHashChain c, CancellationToken _) => c);
+                _repositoryMock.Setup(r => r.AddBlockAsync(It.IsAny<AuditBlock>(), It.IsAny<CancellationToken>()))
+                    .ReturnsAsync((AuditBlock b, CancellationToken _) => b);
 
         var result = await _auditHashChainService.CreateChainAsync(request);
 
@@ -58,12 +58,12 @@ public class AuditHashChainServiceTests
         var chainId = Guid.NewGuid();
         var chain = CreateTestChain(chainId);
         
-        _repositoryMock.Setup(r => r.GetChainAsync(chainId))
-            .ReturnsAsync(chain);
-        _repositoryMock.Setup(r => r.AddEntryAsync(It.IsAny<AuditEntry>()))
-            .Returns(Task.CompletedTask);
-        _repositoryMock.Setup(r => r.UpdateChainAsync(It.IsAny<AuditHashChain>()))
-            .ReturnsAsync((AuditHashChain c) => c);
+                _repositoryMock.Setup(r => r.GetChainAsync(chainId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(chain);
+                _repositoryMock.Setup(r => r.AddEntryAsync(It.IsAny<AuditEntry>(), It.IsAny<CancellationToken>()))
+                    .Returns(Task.CompletedTask);
+                _repositoryMock.Setup(r => r.UpdateChainAsync(It.IsAny<AuditHashChain>(), It.IsAny<CancellationToken>()))
+                    .ReturnsAsync((AuditHashChain c, CancellationToken _) => c);
 
         var request = new AppendEntryRequest
         {
@@ -88,8 +88,8 @@ public class AuditHashChainServiceTests
         var chainId = Guid.NewGuid();
         var chain = CreateTestChainWithBlocks(chainId);
         
-        _repositoryMock.Setup(r => r.GetChainAsync(chainId))
-            .ReturnsAsync(chain);
+                _repositoryMock.Setup(r => r.GetChainAsync(chainId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(chain);
 
         var result = await _auditHashChainService.VerifyChainIntegrityAsync(chainId);
 
@@ -103,8 +103,8 @@ public class AuditHashChainServiceTests
         var chainId = Guid.NewGuid();
         var chain = CreateTestChainWithTamperedBlock(chainId);
         
-        _repositoryMock.Setup(r => r.GetChainAsync(chainId))
-            .ReturnsAsync(chain);
+                _repositoryMock.Setup(r => r.GetChainAsync(chainId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(chain);
 
         var result = await _auditHashChainService.VerifyChainIntegrityAsync(chainId);
 
@@ -118,10 +118,10 @@ public class AuditHashChainServiceTests
         var chainId = Guid.NewGuid();
         var chain = CreateTestChainWithBlocks(chainId);
         
-        _repositoryMock.Setup(r => r.GetChainAsync(chainId))
-            .ReturnsAsync(chain);
-        _repositoryMock.Setup(r => r.AddCheckpointAsync(It.IsAny<ChainCheckpoint>()))
-            .Returns(Task.CompletedTask);
+                _repositoryMock.Setup(r => r.GetChainAsync(chainId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(chain);
+                _repositoryMock.Setup(r => r.AddCheckpointAsync(It.IsAny<ChainCheckpoint>(), It.IsAny<CancellationToken>()))
+                    .Returns(Task.CompletedTask);
 
         var result = await _auditHashChainService.CreateCheckpointAsync(chainId, "test-user");
 
@@ -135,12 +135,12 @@ public class AuditHashChainServiceTests
         var chainId = Guid.NewGuid();
         var chain = CreateTestChainWithBlocks(chainId);
         
-        _repositoryMock.Setup(r => r.GetChainAsync(chainId))
-            .ReturnsAsync(chain);
-        _repositoryMock.Setup(r => r.GetBlockByNumberAsync(chainId, 1))
-            .ReturnsAsync(chain.Blocks[1]);
-        _repositoryMock.Setup(r => r.PublishToRepositoryAsync(It.IsAny<SovereignRepositoryEntry>()))
-            .ReturnsAsync((SovereignRepositoryEntry e) => e);
+                _repositoryMock.Setup(r => r.GetChainAsync(chainId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(chain);
+                _repositoryMock.Setup(r => r.GetBlockByNumberAsync(chainId, 1, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(chain.Blocks[1]);
+                _repositoryMock.Setup(r => r.PublishToRepositoryAsync(It.IsAny<SovereignRepositoryEntry>(), It.IsAny<CancellationToken>()))
+                    .ReturnsAsync((SovereignRepositoryEntry e, CancellationToken _) => e);
 
         var result = await _auditHashChainService.PublishToSovereignRepositoryAsync(chainId, 1, "test-user");
 
@@ -160,10 +160,10 @@ public class AuditHashChainServiceTests
             CreateTestEntry(AuditEventType.ENTRY_PROMOTED)
         };
 
-        _repositoryMock.Setup(r => r.GetChainAsync(chainId))
-            .ReturnsAsync(chain);
-        _repositoryMock.Setup(r => r.QueryEntriesAsync(It.IsAny<LegalReplayRequest>()))
-            .ReturnsAsync(entries);
+                _repositoryMock.Setup(r => r.GetChainAsync(chainId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(chain);
+                _repositoryMock.Setup(r => r.QueryEntriesAsync(It.IsAny<LegalReplayRequest>(), It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(entries);
 
         var request = new LegalReplayRequest
         {
@@ -185,10 +185,10 @@ public class AuditHashChainServiceTests
         var chainId = Guid.NewGuid();
         var chain = CreateTestChainWithBlocks(chainId);
         
-        _repositoryMock.Setup(r => r.GetChainAsync(chainId))
-            .ReturnsAsync(chain);
-        _repositoryMock.Setup(r => r.UpdateChainAsync(It.IsAny<AuditHashChain>()))
-            .ReturnsAsync((AuditHashChain c) => { c.IsSealed = true; return c; });
+                _repositoryMock.Setup(r => r.GetChainAsync(chainId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(chain);
+                _repositoryMock.Setup(r => r.UpdateChainAsync(It.IsAny<AuditHashChain>(), It.IsAny<CancellationToken>()))
+                    .ReturnsAsync((AuditHashChain c, CancellationToken _) => { c.IsSealed = true; return c; });
 
         var result = await _auditHashChainService.SealChainAsync(chainId, "admin-user");
 
@@ -203,8 +203,8 @@ public class AuditHashChainServiceTests
         var chain = CreateTestChain(chainId);
         chain.IsSealed = true;
         
-        _repositoryMock.Setup(r => r.GetChainAsync(chainId))
-            .ReturnsAsync(chain);
+                _repositoryMock.Setup(r => r.GetChainAsync(chainId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(chain);
 
         var request = new AppendEntryRequest
         {
