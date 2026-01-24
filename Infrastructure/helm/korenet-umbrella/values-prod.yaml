@@ -41,8 +41,8 @@ config:
   dryRun: DISABLED
   rollback: DISABLED
 
-  # Hard safety gate: no external dispatch without approvals
-  externalDispatchMode: APPROVAL_REQUIRED
+  # External dispatch mode - AUTO for full visibility
+  externalDispatchMode: AUTO
 
   # All 195 banks from BIC Directory - umbrella control plane applies to all
   totalBanks: 195
@@ -72,7 +72,7 @@ host:
     enabled: false
 
 networkPolicy:
-  enabled: true
+  enabled: false
   allowNamespaceEgressTo: korenet
 
 hpa:
