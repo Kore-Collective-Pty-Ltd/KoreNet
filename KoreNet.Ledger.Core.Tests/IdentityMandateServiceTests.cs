@@ -44,8 +44,8 @@ public class IdentityMandateServiceTests
             CreatedBy = "admin"
         };
 
-        _repositoryMock.Setup(r => r.CreateIdentityAsync(It.IsAny<InstitutionalIdentity>()))
-            .ReturnsAsync((InstitutionalIdentity i) => i);
+        _repositoryMock.Setup(r => r.CreateIdentityAsync(It.IsAny<InstitutionalIdentity>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((InstitutionalIdentity i, CancellationToken _) => i);
 
         var result = await _identityMandateService.CreateInstitutionAsync(request);
 
@@ -60,10 +60,10 @@ public class IdentityMandateServiceTests
         var institutionId = Guid.NewGuid();
         var institution = CreateTestInstitution(institutionId);
         
-        _repositoryMock.Setup(r => r.GetIdentityAsync(institutionId))
+        _repositoryMock.Setup(r => r.GetIdentityAsync(institutionId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(institution);
-        _repositoryMock.Setup(r => r.AddSignatoryAsync(It.IsAny<AuthorizedSignatory>()))
-            .ReturnsAsync((AuthorizedSignatory s) => s);
+        _repositoryMock.Setup(r => r.AddSignatoryAsync(It.IsAny<AuthorizedSignatory>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((AuthorizedSignatory s, CancellationToken _) => s);
 
         var request = new AddSignatoryRequest
         {
@@ -90,10 +90,10 @@ public class IdentityMandateServiceTests
         var institutionId = Guid.NewGuid();
         var institution = CreateTestInstitution(institutionId);
         
-        _repositoryMock.Setup(r => r.GetIdentityAsync(institutionId))
+        _repositoryMock.Setup(r => r.GetIdentityAsync(institutionId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(institution);
-        _repositoryMock.Setup(r => r.AddMandateAsync(It.IsAny<SigningMandate>()))
-            .ReturnsAsync((SigningMandate m) => m);
+        _repositoryMock.Setup(r => r.AddMandateAsync(It.IsAny<SigningMandate>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((SigningMandate m, CancellationToken _) => m);
 
         var request = new CreateMandateRequest
         {
@@ -123,10 +123,10 @@ public class IdentityMandateServiceTests
         var entryId = Guid.NewGuid();
         var mandate = CreateTestMandate(mandateId);
         
-        _repositoryMock.Setup(r => r.GetMandateAsync(mandateId))
+        _repositoryMock.Setup(r => r.GetMandateAsync(mandateId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(mandate);
-        _repositoryMock.Setup(r => r.CreateSigningSessionAsync(It.IsAny<SigningSession>()))
-            .ReturnsAsync((SigningSession s) => s);
+        _repositoryMock.Setup(r => r.CreateSigningSessionAsync(It.IsAny<SigningSession>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((SigningSession s, CancellationToken _) => s);
 
         var result = await _identityMandateService.InitiateSigningSessionAsync(mandateId, entryId, "user-001");
 
@@ -143,14 +143,14 @@ public class IdentityMandateServiceTests
         var session = CreateTestSession(sessionId, requiredSignatures: 2);
         var signatory = CreateTestSignatory(signatoryId);
         
-        _repositoryMock.Setup(r => r.GetSigningSessionAsync(sessionId))
+        _repositoryMock.Setup(r => r.GetSigningSessionAsync(sessionId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(session);
-        _repositoryMock.Setup(r => r.GetSignatoryAsync(signatoryId))
+        _repositoryMock.Setup(r => r.GetSignatoryAsync(signatoryId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(signatory);
-        _repositoryMock.Setup(r => r.AddSignatureRecordAsync(It.IsAny<SignatureRecord>()))
+        _repositoryMock.Setup(r => r.AddSignatureRecordAsync(It.IsAny<SignatureRecord>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
-        _repositoryMock.Setup(r => r.UpdateSigningSessionAsync(It.IsAny<SigningSession>()))
-            .ReturnsAsync((SigningSession s) => s);
+        _repositoryMock.Setup(r => r.UpdateSigningSessionAsync(It.IsAny<SigningSession>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((SigningSession s, CancellationToken _) => s);
         _signingServiceMock.Setup(s => s.VerifyAsync(It.IsAny<string>(), It.IsAny<string>()))
             .ReturnsAsync(true);
 
@@ -182,9 +182,9 @@ public class IdentityMandateServiceTests
         });
         var signatory = CreateTestSignatory(signatoryId);
         
-        _repositoryMock.Setup(r => r.GetSigningSessionAsync(sessionId))
+        _repositoryMock.Setup(r => r.GetSigningSessionAsync(sessionId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(session);
-        _repositoryMock.Setup(r => r.GetSignatoryAsync(signatoryId))
+        _repositoryMock.Setup(r => r.GetSignatoryAsync(signatoryId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(signatory);
 
         var request = new AddSignatureRequest
@@ -217,10 +217,10 @@ public class IdentityMandateServiceTests
         var signatoryId = Guid.NewGuid();
         var signatory = CreateTestSignatory(signatoryId);
         
-        _repositoryMock.Setup(r => r.GetSignatoryAsync(signatoryId))
+        _repositoryMock.Setup(r => r.GetSignatoryAsync(signatoryId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(signatory);
-        _repositoryMock.Setup(r => r.UpdateSignatoryAsync(It.IsAny<AuthorizedSignatory>()))
-            .ReturnsAsync((AuthorizedSignatory s) => { s.IsSuspended = true; return s; });
+        _repositoryMock.Setup(r => r.UpdateSignatoryAsync(It.IsAny<AuthorizedSignatory>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((AuthorizedSignatory s, CancellationToken _) => { s.IsSuspended = true; return s; });
 
         var result = await _identityMandateService.SuspendSignatoryAsync(signatoryId, "admin", "Security review");
 
@@ -239,10 +239,10 @@ public class IdentityMandateServiceTests
         var institutionId = Guid.NewGuid();
         var institution = CreateTestInstitution(institutionId);
         
-        _repositoryMock.Setup(r => r.GetIdentityAsync(institutionId))
+        _repositoryMock.Setup(r => r.GetIdentityAsync(institutionId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(institution);
-        _repositoryMock.Setup(r => r.AddMandateAsync(It.IsAny<SigningMandate>()))
-            .ReturnsAsync((SigningMandate m) => m);
+        _repositoryMock.Setup(r => r.AddMandateAsync(It.IsAny<SigningMandate>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((SigningMandate m, CancellationToken _) => m);
 
         var request = new CreateMandateRequest
         {

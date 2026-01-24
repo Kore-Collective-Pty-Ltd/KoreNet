@@ -113,8 +113,8 @@ public class PromotionEngineTests
     public async Task PromoteAsync_EntryNotFound_ShouldReturnFailure()
     {
         var entryId = Guid.NewGuid();
-        _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId))
-            .ReturnsAsync((LedgerEntry?)null);
+                _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync((LedgerEntry?)null);
 
         var result = await _promotionEngine.PromoteAsync(entryId, "test-user");
 
@@ -128,12 +128,12 @@ public class PromotionEngineTests
         var entryId = Guid.NewGuid();
         var entry = CreateTestEntry(entryId, PromotionState.EVENT);
         
-        _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId))
-            .ReturnsAsync(entry);
-        _ledgerRepositoryMock.Setup(r => r.UpdateEntryAsync(It.IsAny<LedgerEntry>()))
-            .ReturnsAsync((LedgerEntry e) => e);
-        _ledgerRepositoryMock.Setup(r => r.AddPromotionHistoryAsync(It.IsAny<PromotionHistoryEntry>()))
-            .Returns(Task.CompletedTask);
+                _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(entry);
+                _ledgerRepositoryMock.Setup(r => r.UpdateEntryAsync(It.IsAny<LedgerEntry>(), It.IsAny<CancellationToken>()))
+                    .ReturnsAsync((LedgerEntry e, CancellationToken _) => e);
+                _ledgerRepositoryMock.Setup(r => r.AddPromotionHistoryAsync(It.IsAny<PromotionHistoryEntry>(), It.IsAny<CancellationToken>()))
+                    .Returns(Task.CompletedTask);
 
         var result = await _promotionEngine.PromoteAsync(entryId, "test-user");
 
@@ -148,12 +148,12 @@ public class PromotionEngineTests
         var entryId = Guid.NewGuid();
         var entry = CreateTestEntry(entryId, PromotionState.RECOGNIZED);
         
-        _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId))
-            .ReturnsAsync(entry);
-        _ledgerRepositoryMock.Setup(r => r.UpdateEntryAsync(It.IsAny<LedgerEntry>()))
-            .ReturnsAsync((LedgerEntry e) => e);
-        _ledgerRepositoryMock.Setup(r => r.AddPromotionHistoryAsync(It.IsAny<PromotionHistoryEntry>()))
-            .Returns(Task.CompletedTask);
+                _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(entry);
+                _ledgerRepositoryMock.Setup(r => r.UpdateEntryAsync(It.IsAny<LedgerEntry>(), It.IsAny<CancellationToken>()))
+                    .ReturnsAsync((LedgerEntry e, CancellationToken _) => e);
+                _ledgerRepositoryMock.Setup(r => r.AddPromotionHistoryAsync(It.IsAny<PromotionHistoryEntry>(), It.IsAny<CancellationToken>()))
+                    .Returns(Task.CompletedTask);
 
         var result = await _promotionEngine.RejectAsync(entryId, "test-user", "Test rejection");
 
@@ -167,8 +167,8 @@ public class PromotionEngineTests
         var entryId = Guid.NewGuid();
         var entry = CreateTestEntry(entryId, PromotionState.IMMUTABLE);
         
-        _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId))
-            .ReturnsAsync(entry);
+                _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(entry);
 
         var result = await _promotionEngine.RejectAsync(entryId, "test-user", "Test rejection");
 
@@ -182,12 +182,12 @@ public class PromotionEngineTests
         var entryId = Guid.NewGuid();
         var entry = CreateTestEntry(entryId, PromotionState.RECOGNIZED);
         
-        _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId))
-            .ReturnsAsync(entry);
-        _ledgerRepositoryMock.Setup(r => r.UpdateEntryAsync(It.IsAny<LedgerEntry>()))
-            .ReturnsAsync((LedgerEntry e) => e);
-        _ledgerRepositoryMock.Setup(r => r.AddPromotionHistoryAsync(It.IsAny<PromotionHistoryEntry>()))
-            .Returns(Task.CompletedTask);
+                _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(entry);
+                _ledgerRepositoryMock.Setup(r => r.UpdateEntryAsync(It.IsAny<LedgerEntry>(), It.IsAny<CancellationToken>()))
+                    .ReturnsAsync((LedgerEntry e, CancellationToken _) => e);
+                _ledgerRepositoryMock.Setup(r => r.AddPromotionHistoryAsync(It.IsAny<PromotionHistoryEntry>(), It.IsAny<CancellationToken>()))
+                    .Returns(Task.CompletedTask);
 
         var result = await _promotionEngine.SuspendAsync(entryId, "test-user", "Test suspension");
 
@@ -199,8 +199,8 @@ public class PromotionEngineTests
     public async Task ValidatePromotionAsync_EntryNotFound_ShouldReturnCannotPromote()
     {
         var entryId = Guid.NewGuid();
-        _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId))
-            .ReturnsAsync((LedgerEntry?)null);
+                _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync((LedgerEntry?)null);
 
         var result = await _promotionEngine.ValidatePromotionAsync(entryId);
 
@@ -214,8 +214,8 @@ public class PromotionEngineTests
         var entryId = Guid.NewGuid();
         var entry = CreateTestEntry(entryId, PromotionState.SUSPENDED);
         
-        _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId))
-            .ReturnsAsync(entry);
+                _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(entry);
 
         var result = await _promotionEngine.ValidatePromotionAsync(entryId);
 
@@ -233,8 +233,8 @@ public class PromotionEngineTests
             new() { EntryId = entryId, FromState = PromotionState.RECOGNIZED, ToState = PromotionState.LEGALLY_PENDING }
         };
 
-        _ledgerRepositoryMock.Setup(r => r.GetPromotionHistoryAsync(entryId))
-            .ReturnsAsync(history);
+                _ledgerRepositoryMock.Setup(r => r.GetPromotionHistoryAsync(entryId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(history);
 
         var result = await _promotionEngine.GetPromotionHistoryAsync(entryId);
 
