@@ -117,6 +117,24 @@ public class LedgerEntry
     /// <summary>Additional metadata as JSON</summary>
     public string? Metadata { get; set; }
     
+    /// <summary>Source vault ID for vault-to-vault transfers</summary>
+    public string? SourceVaultId { get; set; }
+    
+    /// <summary>Destination vault ID for vault-to-vault transfers</summary>
+    public string? DestinationVaultId { get; set; }
+    
+    /// <summary>Soft delete flag</summary>
+    public bool IsDeleted { get; set; }
+    
+    /// <summary>Timestamp when entry was soft deleted</summary>
+    public DateTime? DeletedAtUtc { get; set; }
+    
+    /// <summary>User who soft deleted the entry</summary>
+    public string? DeletedBy { get; set; }
+    
+    /// <summary>Reason for soft deletion</summary>
+    public string? DeletionReason { get; set; }
+    
     /// <summary>Capital impact assessment</summary>
     [JsonIgnore]
     public CapitalImpact? CapitalImpact { get; set; }
@@ -138,11 +156,14 @@ public class PromotionHistoryEntry
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid EntryId { get; set; }
-    public PromotionState FromState { get; set; }
-    public PromotionState ToState { get; set; }
+    public PromotionState PreviousState { get; set; }
+    public PromotionState NewState { get; set; }
+    public PromotionState FromState { get => PreviousState; set => PreviousState = value; }
+    public PromotionState ToState { get => NewState; set => NewState = value; }
     public DateTime TimestampUtc { get; set; } = DateTime.UtcNow;
     public string ActorId { get; set; } = string.Empty;
     public string ActorName { get; set; } = string.Empty;
+    public string PerformedBy { get; set; } = string.Empty;
     public string? Reason { get; set; }
     public string? Comments { get; set; }
     public string TransitionHash { get; set; } = string.Empty;
