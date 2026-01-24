@@ -41,6 +41,15 @@ public class InstitutionalIdentity
     /// <summary>Suspension reason if suspended</summary>
     public string? SuspensionReason { get; set; }
     
+    /// <summary>Suspended at timestamp</summary>
+    public DateTime? SuspendedAtUtc { get; set; }
+    
+    /// <summary>Suspended by user</summary>
+    public string? SuspendedBy { get; set; }
+    
+    /// <summary>Country of the institution</summary>
+    public string? Country { get; set; }
+    
     /// <summary>Timestamp when identity was created</summary>
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     
@@ -81,6 +90,8 @@ public class AuthorizedSignatory
     public bool IsActive { get; set; } = true;
     public bool IsSuspended { get; set; }
     public string? SuspensionReason { get; set; }
+    public DateTime? SuspendedAtUtc { get; set; }
+    public string? SuspendedBy { get; set; }
     public DateTime EffectiveFrom { get; set; }
     public DateTime? EffectiveTo { get; set; }
     public string? PublicKeyFingerprint { get; set; }
@@ -137,6 +148,7 @@ public class RoleAssignment
     public DateTime? AssignedAtUtc { get; set; }
     public string? RevokedBy { get; set; }
     public DateTime? RevokedAtUtc { get; set; }
+    public string? RevocationReason { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 }
 
@@ -148,10 +160,12 @@ public class SigningSession
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid MandateId { get; set; }
     public Guid EntryId { get; set; }
+    public Guid InstitutionId { get; set; }
     public string SessionReference { get; set; } = string.Empty;
     public SigningSessionStatus Status { get; set; } = SigningSessionStatus.PENDING;
     public int RequiredSignatures { get; set; }
     public int CollectedSignatures { get; set; }
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public DateTime InitiatedAtUtc { get; set; } = DateTime.UtcNow;
     public DateTime? CompletedAtUtc { get; set; }
     public DateTime? ExpiresAtUtc { get; set; }
