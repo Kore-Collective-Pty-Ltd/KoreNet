@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using KoreNet.Sovereign.Core.Domain;
 
 namespace KoreNet.Sovereign.Core.Data;
@@ -6,11 +8,85 @@ namespace KoreNet.Sovereign.Core.Data;
 /// <summary>
 /// Entity Framework Core DbContext for Kore Nation Sovereign Financial Architecture.
 /// Manages all 9 sovereign modules with full audit trail and constitutional invariant enforcement.
+/// Production-ready with soft delete, automatic audit timestamps, and optimized indexes.
 /// </summary>
 public class SovereignDbContext : DbContext
 {
+    private readonly string _currentUserId;
+
     public SovereignDbContext(DbContextOptions<SovereignDbContext> options) : base(options)
     {
+        _currentUserId = "SYSTEM";
+    }
+
+    public SovereignDbContext(DbContextOptions<SovereignDbContext> options, string currentUserId) : base(options)
+    {
+        _currentUserId = currentUserId ?? "SYSTEM";
+    }
+
+    public override int SaveChanges()
+    {
+        ApplyAuditInfo();
+        return base.SaveChanges();
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        ApplyAuditInfo();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        ApplyAuditInfo();
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        ApplyAuditInfo();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    private void ApplyAuditInfo()
+    {
+        var entries = ChangeTracker.Entries()
+            .Where(e => e.State == EntityState.Added || e.State == EntityState.Modified);
+
+        foreach (var entry in entries)
+        {
+            var now = DateTime.UtcNow;
+
+            if (entry.State == EntityState.Added)
+            {
+                SetPropertyIfExists(entry, "CreatedAtUtc", now);
+                SetPropertyIfExists(entry, "CreatedBy", _currentUserId);
+            }
+
+            SetPropertyIfExists(entry, "ModifiedAtUtc", now);
+            SetPropertyIfExists(entry, "ModifiedBy", _currentUserId);
+        }
+    }
+
+    private static void SetPropertyIfExists(EntityEntry entry, string propertyName, object value)
+    {
+        var property = entry.Properties.FirstOrDefault(p => p.Metadata.Name == propertyName);
+        if (property != null && !property.Metadata.IsKey())
+        {
+            property.CurrentValue = value;
+        }
+    }
+
+    public void SetDeleted<T>(T entity) where T : class
+    {
+        var entry = Entry(entity);
+        var isActiveProperty = entry.Properties.FirstOrDefault(p => p.Metadata.Name == "IsActive");
+        if (isActiveProperty != null)
+        {
+            isActiveProperty.CurrentValue = false;
+            SetPropertyIfExists(entry, "ModifiedAtUtc", DateTime.UtcNow);
+            SetPropertyIfExists(entry, "ModifiedBy", _currentUserId);
+        }
     }
 
     public DbSet<SovereignDAO> SovereignDAOs => Set<SovereignDAO>();
@@ -127,6 +203,7 @@ public class SovereignDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        ConfigureSoftDeleteFilters(modelBuilder);
         ConfigureSovereignDAO(modelBuilder);
         ConfigureCentralBank(modelBuilder);
         ConfigureSovereignTreasury(modelBuilder);
@@ -137,6 +214,126 @@ public class SovereignDbContext : DbContext
         ConfigureArbitrationCourt(modelBuilder);
         ConfigureSystemicInsuranceFund(modelBuilder);
         ConfigurePeoplesBankNetwork(modelBuilder);
+        ConfigureAdditionalIndexes(modelBuilder);
+    }
+
+    private static void ConfigureSoftDeleteFilters(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<SovereignDAO>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<Chamber>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<ChamberMember>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<CentralBank>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<CapitalRule>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<SovereignTreasury>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<Budget>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<SovereignGuarantee>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<ReserveAllocation>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<CommonwealthReserve>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<ReserveAsset>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<DefaultWaterfall>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<CustodialTrust>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<TitleRegistration>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<BeneficialOwnership>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<TitleEncumbrance>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<RehypothecationControl>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<AuditAuthority>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<StandardsAuthority>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<Standard>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<PayoutAutomationRule>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<ArbitrationCourt>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<Arbitrator>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<SystemicInsuranceFund>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<InsuranceCoverage>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<PeoplesBankNetwork>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<NetworkMember>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<NetworkService>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<NetworkAgreement>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<CorrespondentRelationship>().HasQueryFilter(e => e.IsActive);
+        modelBuilder.Entity<MemberAccount>().HasQueryFilter(e => e.IsActive);
+    }
+
+    private static void ConfigureAdditionalIndexes(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<SovereignDAO>().HasIndex(e => e.IsActive);
+        modelBuilder.Entity<SovereignDAO>().HasIndex(e => e.CreatedAtUtc);
+        
+        modelBuilder.Entity<GovernanceProposal>().HasIndex(e => e.Status);
+        modelBuilder.Entity<GovernanceProposal>().HasIndex(e => e.SubmittedAtUtc);
+        modelBuilder.Entity<GovernanceProposal>().HasIndex(e => e.SponsorId);
+        
+        modelBuilder.Entity<ConstitutionalEvent>().HasIndex(e => e.EventType);
+        modelBuilder.Entity<ConstitutionalEvent>().HasIndex(e => e.DetectedAtUtc);
+        modelBuilder.Entity<ConstitutionalEvent>().HasIndex(e => e.IsActive);
+        
+        modelBuilder.Entity<License>().HasIndex(e => e.Status);
+        modelBuilder.Entity<License>().HasIndex(e => e.LicenseeId);
+        modelBuilder.Entity<License>().HasIndex(e => e.ExpiryDateUtc);
+        
+        modelBuilder.Entity<SupervisoryAction>().HasIndex(e => e.ActionType);
+        modelBuilder.Entity<SupervisoryAction>().HasIndex(e => e.TargetEntityId);
+        
+        modelBuilder.Entity<ResolutionAction>().HasIndex(e => e.ActionType);
+        modelBuilder.Entity<ResolutionAction>().HasIndex(e => e.TargetEntityId);
+        
+        modelBuilder.Entity<Budget>().HasIndex(e => e.Category);
+        modelBuilder.Entity<Budget>().HasIndex(e => e.FiscalYearStart);
+        
+        modelBuilder.Entity<SovereignGuarantee>().HasIndex(e => e.Type);
+        modelBuilder.Entity<SovereignGuarantee>().HasIndex(e => e.BeneficiaryId);
+        
+        modelBuilder.Entity<ReserveAsset>().HasIndex(e => e.AssetType);
+        modelBuilder.Entity<ReserveAsset>().HasIndex(e => e.ValuationCurrency);
+        
+        modelBuilder.Entity<ProofOfReserves>().HasIndex(e => e.AttestationDateUtc);
+        modelBuilder.Entity<ProofOfReserves>().HasIndex(e => e.IsPublished);
+        
+        modelBuilder.Entity<TitleRegistration>().HasIndex(e => e.TitleType);
+        modelBuilder.Entity<TitleRegistration>().HasIndex(e => e.LegalOwnerId);
+        modelBuilder.Entity<TitleRegistration>().HasIndex(e => e.IsActive);
+        
+        modelBuilder.Entity<BeneficialOwnership>().HasIndex(e => e.BeneficialOwnerId);
+        modelBuilder.Entity<BeneficialOwnership>().HasIndex(e => e.LegalOwnerId);
+        
+        modelBuilder.Entity<AuditEngagement>().HasIndex(e => e.AuditType);
+        modelBuilder.Entity<AuditEngagement>().HasIndex(e => e.AuditeeId);
+        
+        modelBuilder.Entity<AuditReport>().HasIndex(e => e.IsPublished);
+        modelBuilder.Entity<AuditReport>().HasIndex(e => e.PublishedAtUtc);
+        
+        modelBuilder.Entity<ForensicInvestigation>().HasIndex(e => e.IsCompleted);
+        modelBuilder.Entity<ForensicInvestigation>().HasIndex(e => e.SubjectId);
+        
+        modelBuilder.Entity<Certification>().HasIndex(e => e.Status);
+        modelBuilder.Entity<Certification>().HasIndex(e => e.CertifiedEntityId);
+        modelBuilder.Entity<Certification>().HasIndex(e => e.ExpiryDateUtc);
+        
+        modelBuilder.Entity<ConformityAssessment>().HasIndex(e => e.IsConformant);
+        modelBuilder.Entity<ConformityAssessment>().HasIndex(e => e.AssessedEntityId);
+        
+        modelBuilder.Entity<Dispute>().HasIndex(e => e.Status);
+        modelBuilder.Entity<Dispute>().HasIndex(e => e.Type);
+        modelBuilder.Entity<Dispute>().HasIndex(e => e.ClaimantId);
+        modelBuilder.Entity<Dispute>().HasIndex(e => e.RespondentId);
+        modelBuilder.Entity<Dispute>().HasIndex(e => e.FiledAtUtc);
+        
+        modelBuilder.Entity<ArbitrationRuling>().HasIndex(e => e.DisputeId);
+        modelBuilder.Entity<ArbitrationRuling>().HasIndex(e => e.IssuedAtUtc);
+        
+        modelBuilder.Entity<EnforcementAction>().HasIndex(e => e.IsExecuted);
+        modelBuilder.Entity<EnforcementAction>().HasIndex(e => e.TargetEntityId);
+        
+        modelBuilder.Entity<InsuranceClaim>().HasIndex(e => e.ClaimStatus);
+        modelBuilder.Entity<InsuranceClaim>().HasIndex(e => e.ClaimantId);
+        modelBuilder.Entity<InsuranceClaim>().HasIndex(e => e.FiledAtUtc);
+        
+        modelBuilder.Entity<WaterfallExecution>().HasIndex(e => e.TriggerEvent);
+        modelBuilder.Entity<WaterfallExecution>().HasIndex(e => e.TriggerEntityId);
+        
+        modelBuilder.Entity<NetworkMember>().HasIndex(e => e.MemberType);
+        modelBuilder.Entity<NetworkMember>().HasIndex(e => e.JoinedAtUtc);
+        
+        modelBuilder.Entity<NetworkSettlement>().HasIndex(e => e.SettlementStatus);
+        modelBuilder.Entity<NetworkSettlement>().HasIndex(e => e.SettlementDateUtc);
     }
 
     private static void ConfigureSovereignDAO(ModelBuilder modelBuilder)
