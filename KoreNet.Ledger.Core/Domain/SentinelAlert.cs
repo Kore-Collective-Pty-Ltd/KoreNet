@@ -86,6 +86,45 @@ public class SentinelAlert
     /// <summary>False positive reason</summary>
     public string? FalsePositiveReason { get; set; }
     
+    /// <summary>User who marked as false positive</summary>
+    public string? FalsePositiveMarkedBy { get; set; }
+    
+    /// <summary>Timestamp when marked as false positive</summary>
+    public DateTime? FalsePositiveMarkedAtUtc { get; set; }
+    
+    /// <summary>Assigned to user</summary>
+    public string? AssignedTo { get; set; }
+    
+    /// <summary>Assigned by user</summary>
+    public string? AssignedBy { get; set; }
+    
+    /// <summary>Timestamp when assigned</summary>
+    public DateTime? AssignedAtUtc { get; set; }
+    
+    /// <summary>Escalation tier (0-5 for 6-tier system)</summary>
+    public int EscalationTier { get; set; }
+    
+    /// <summary>Escalated by user</summary>
+    public string? EscalatedBy { get; set; }
+    
+    /// <summary>Timestamp when escalated</summary>
+    public DateTime? EscalatedAtUtc { get; set; }
+    
+    /// <summary>Escalation reason</summary>
+    public string? EscalationReason { get; set; }
+    
+    /// <summary>Resolution description</summary>
+    public string? Resolution { get; set; }
+    
+    /// <summary>Closed by user</summary>
+    public string? ClosedBy { get; set; }
+    
+    /// <summary>Timestamp when closed</summary>
+    public DateTime? ClosedAtUtc { get; set; }
+    
+    /// <summary>Close reason</summary>
+    public string? CloseReason { get; set; }
+    
     /// <summary>Detection rule that triggered the alert</summary>
     public string DetectionRule { get; set; } = string.Empty;
     
@@ -264,4 +303,19 @@ public class SentinelDetectionRule
     public DateTime ModifiedAtUtc { get; set; } = DateTime.UtcNow;
     public string CreatedBy { get; set; } = string.Empty;
     public string ModifiedBy { get; set; } = string.Empty;
+    
+    /// <summary>User who enabled the rule</summary>
+    public string? EnabledBy { get; set; }
+    
+    /// <summary>Timestamp when rule was enabled</summary>
+    public DateTime? EnabledAtUtc { get; set; }
+    
+    /// <summary>User who disabled the rule</summary>
+    public string? DisabledBy { get; set; }
+    
+    /// <summary>Timestamp when rule was disabled</summary>
+    public DateTime? DisabledAtUtc { get; set; }
+    
+    /// <summary>Reason for disabling the rule</summary>
+    public string? DisabledReason { get; set; }
 }

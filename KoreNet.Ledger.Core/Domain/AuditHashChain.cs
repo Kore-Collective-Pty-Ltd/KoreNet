@@ -53,6 +53,9 @@ public class AuditHashChain
     /// <summary>Seal signature</summary>
     public string? SealSignature { get; set; }
     
+    /// <summary>Seal reason</summary>
+    public string? SealReason { get; set; }
+    
     /// <summary>Chain creation timestamp</summary>
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     
@@ -97,6 +100,9 @@ public class AuditBlock
     
     /// <summary>Block timestamp</summary>
     public DateTime TimestampUtc { get; set; } = DateTime.UtcNow;
+    
+    /// <summary>Block creation timestamp</summary>
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     
     /// <summary>Number of entries in this block</summary>
     public int EntryCount { get; set; }
@@ -211,6 +217,7 @@ public class ChainCheckpoint
     public long BlockNumber { get; set; }
     public string BlockHash { get; set; } = string.Empty;
     public string MerkleRoot { get; set; } = string.Empty;
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public DateTime CheckpointAtUtc { get; set; } = DateTime.UtcNow;
     public string CheckpointedBy { get; set; } = string.Empty;
     public string? ExternalAnchor { get; set; }
