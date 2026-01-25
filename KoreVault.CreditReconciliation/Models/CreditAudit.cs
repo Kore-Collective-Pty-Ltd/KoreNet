@@ -2,9 +2,6 @@ namespace KoreVault.CreditReconciliation.Models;
 
 public class CreditAudit
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public Guid TransactionId { get; set; }
     public string Action { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
