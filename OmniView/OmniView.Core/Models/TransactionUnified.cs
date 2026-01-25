@@ -5,9 +5,6 @@ namespace OmniView.Core.Models
 {
     public class TransactionUnified
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public string? Uetr { get; set; }
         public string? Trn { get; set; }
         public string? KoreId { get; set; }
@@ -129,9 +126,6 @@ namespace OmniView.Core.Models
 
     public class TransactionAuditEntry
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
         public string Operation { get; set; } = string.Empty;
         public string Actor { get; set; } = string.Empty;
