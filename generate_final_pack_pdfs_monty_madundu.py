@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate Final Pack PDFs for:
-1. Monty Mindful - R3,750,000 from FNB Treasury to FNB account 105360050
+1. Monty Mindful - R3,750,000 from FNB Treasury to Capitec account 1053600550
 2. Madundu Projects - R5,250,000 from Capitec Treasury to FNB account 63041800160
 
 Both with MX (ISO 20022) Universal Settlement and Monitoring
@@ -67,22 +67,22 @@ class FinalPackPDFGenerator:
         self.output_dir = f"/home/ubuntu/repos/KoreNet/final_pack_pdfs_monty_madundu_{int(self.timestamp.timestamp())}"
         os.makedirs(self.output_dir, exist_ok=True)
 
-        # Payment 1: Monty Mindful R3.75M from FNB Treasury
+        # Payment 1: Monty Mindful R3.75M from FNB Treasury to Capitec
         self.payment_monty = {
             "id": 1,
             "beneficiary_name": "Monty Mindful",
             "entity_name": "Monty Mindful",
-            "bank_name": "First National Bank",
-            "account_number": "105360050",
-            "branch_code": "250655",
-            "swift_code": "FIRNZAJJ",
+            "bank_name": "Capitec Bank Limited",
+            "account_number": "1053600550",
+            "branch_code": "470010",
+            "swift_code": "CABORJJX",
             "amount": 3750000.00,
             "currency": "ZAR",
             "jurisdiction": "ZA",
             "payment_type": "MX_PACS008",
             "purpose": "Approved payment to Monty Mindful",
             "purpose_code": "6110",
-            "bank_address": "4 First Place, Bank City, Johannesburg, 2001, South Africa",
+            "bank_address": "5 Neutron Avenue, Techno Park, Stellenbosch, 7600, South Africa",
             "beneficiary_address": "South Africa",
             "source_bank": {
                 "swift_code": "FIRNZAJJ",
