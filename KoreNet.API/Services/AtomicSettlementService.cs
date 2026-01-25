@@ -56,10 +56,8 @@ namespace KoreNet.API.Services
             {
                 Success = true,
                 TransactionId = transactionId,
-                SettlementId = request.SettlementId,
                 Status = "SUBMITTED_TO_FEDNOW",
-                Message = "Settlement submitted to FedNow for processing",
-                Timestamp = DateTime.UtcNow
+                TotalAmount = request.Amount
             };
         }
 
@@ -91,10 +89,8 @@ namespace KoreNet.API.Services
             {
                 Success = true,
                 TransactionId = transactionId,
-                SettlementId = request.SettlementId,
                 Status = "SUBMITTED_TO_RIPPLENET",
-                Message = "Settlement submitted to RippleNet ODL for processing",
-                Timestamp = DateTime.UtcNow
+                TotalAmount = request.Amount
             };
         }
 
@@ -126,10 +122,8 @@ namespace KoreNet.API.Services
             {
                 Success = true,
                 TransactionId = transactionId,
-                SettlementId = request.SettlementId,
                 Status = "SUBMITTED_TO_CBDC",
-                Message = $"Settlement submitted to {request.CBDCType} CBDC rails for processing",
-                Timestamp = DateTime.UtcNow
+                TotalAmount = request.Amount
             };
         }
 
@@ -160,10 +154,10 @@ namespace KoreNet.API.Services
             {
                 Success = true,
                 TransactionId = transactionId,
-                SettlementId = settlementId,
                 Status = "SUBMITTED_TO_SETTLEMENT_RAIL",
-                Message = $"Atomic settlement submitted - Obligee: ${obligeeAmount:N2}, Lender: ${lenderAmount:N2}",
-                Timestamp = DateTime.UtcNow
+                TotalAmount = obligeeAmount + lenderAmount,
+                ObligeeAmount = obligeeAmount,
+                LenderAmount = lenderAmount
             };
         }
     }
