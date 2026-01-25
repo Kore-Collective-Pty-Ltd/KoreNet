@@ -2,6 +2,7 @@ using KoreOrchestrator.Module.Models;
 using KoreOrchestrator.Module.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Common.Fabric.Services;
 
 namespace KoreOrchestrator.Module.Controllers;
 
@@ -24,13 +25,16 @@ public class GenesisOrchestrationController : ControllerBase
 {
     private readonly ILogger<GenesisOrchestrationController> _logger;
     private readonly IGenesisOrchestrationService _genesisOrchestrator;
+    private readonly IKoreIdService _koreIdService;
 
     public GenesisOrchestrationController(
         ILogger<GenesisOrchestrationController> logger,
-        IGenesisOrchestrationService genesisOrchestrator)
+        IGenesisOrchestrationService genesisOrchestrator,
+        IKoreIdService koreIdService)
     {
         _logger = logger;
         _genesisOrchestrator = genesisOrchestrator;
+        _koreIdService = koreIdService;
     }
 
     /// <summary>
@@ -89,9 +93,7 @@ public class GenesisOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        var corrId = correlationId ?? _koreIdService.GenerateKoreId(KoreIdType.Transaction);
         _logger.LogInformation("Validating ecosystem readiness: CorrelationId={CorrelationId}", corrId);
 
         try
@@ -114,9 +116,7 @@ public class GenesisOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        var corrId = correlationId ?? _koreIdService.GenerateKoreId(KoreIdType.Transaction);
         _logger.LogInformation("Executing cross-integration: CorrelationId={CorrelationId}", corrId);
 
         try
@@ -139,9 +139,7 @@ public class GenesisOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        var corrId = correlationId ?? _koreIdService.GenerateKoreId(KoreIdType.Transaction);
         _logger.LogInformation("Executing genesis deployment: CorrelationId={CorrelationId}", corrId);
 
         try
@@ -164,9 +162,7 @@ public class GenesisOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        var corrId = correlationId ?? _koreIdService.GenerateKoreId(KoreIdType.Transaction);
         _logger.LogInformation("Activating genesis monitoring: CorrelationId={CorrelationId}", corrId);
 
         try
@@ -189,9 +185,7 @@ public class GenesisOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        var corrId = correlationId ?? _koreIdService.GenerateKoreId(KoreIdType.Transaction);
         _logger.LogInformation("Completing korenation sovereignty: CorrelationId={CorrelationId}", corrId);
 
         try
@@ -214,9 +208,7 @@ public class GenesisOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        var corrId = correlationId ?? _koreIdService.GenerateKoreId(KoreIdType.Transaction);
         _logger.LogInformation("Executing genesis audit: CorrelationId={CorrelationId}", corrId);
 
         try
@@ -239,9 +231,7 @@ public class GenesisOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        var corrId = correlationId ?? _koreIdService.GenerateKoreId(KoreIdType.Transaction);
         _logger.LogInformation("Broadcasting genesis completion: CorrelationId={CorrelationId}", corrId);
 
         try
