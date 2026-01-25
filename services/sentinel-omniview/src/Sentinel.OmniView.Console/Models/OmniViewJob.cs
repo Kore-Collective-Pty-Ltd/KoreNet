@@ -2,9 +2,6 @@ namespace Sentinel.OmniView.Console.Models;
 
 public sealed class OmniViewJob
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string KrptId { get; set; } = string.Empty;
     public OmniViewJobMode Mode { get; set; } = OmniViewJobMode.STANDARD;
     public OmniViewJobStatus Status { get; set; } = OmniViewJobStatus.Pending;
@@ -38,7 +35,7 @@ public sealed class OmniViewJobParameters
     public DateTime DateFrom { get; set; } = DateTime.UtcNow.AddDays(-1);
     public DateTime DateTo { get; set; } = DateTime.UtcNow;
     public List<string> AccountFilter { get; set; } = new();
-    public bool DryRun { get; set; } = true;
+    public bool DryRun { get; set; } = false;
     public bool EnforceVisibility { get; set; } = false;
     public string Profile { get; set; } = "default";
     public string LickLevel { get; set; } = "standard";
