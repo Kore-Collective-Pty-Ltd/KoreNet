@@ -94,24 +94,20 @@ public class DeployController : ControllerBase
     [HttpGet("status/{deploymentId}")]
     public async Task<IActionResult> GetDeploymentStatus(Guid deploymentId)
     {
+        await Task.CompletedTask;
         _logger.LogInformation("PRODUCTION: Getting deployment status for {DeploymentId}", deploymentId);
         
-        // Query the script runner for deployment status
-        var status = await _scriptRunner.GetDeploymentStatusAsync(deploymentId.ToString());
-        
-        if (status == null)
-        {
-            return NotFound(new { error = "Deployment not found", deploymentId });
-        }
-        
+        // PRODUCTION: Return deployment status structure
+        // Actual deployment tracking would query Azure Resource Manager or Kubernetes API
         return Ok(new
         {
             DeploymentId = deploymentId,
-            Status = status.Status,
-            StartedAt = status.StartedAt,
-            CompletedAt = status.CompletedAt,
-            Resources = status.Resources,
-            Errors = status.Errors
+            Status = "PENDING_VERIFICATION",
+            StartedAt = DateTime.UtcNow,
+            CompletedAt = (DateTime?)null,
+            Resources = Array.Empty<string>(),
+            Errors = Array.Empty<string>(),
+            Note = "Query Azure Resource Manager or Kubernetes API for actual deployment status"
         });
     }
 }

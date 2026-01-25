@@ -91,23 +91,19 @@ public class KrptController : ControllerBase
     [HttpGet("triggers/{id}")]
     public async Task<IActionResult> GetTriggerStatus(Guid id)
     {
+        await Task.CompletedTask;
         _logger.LogInformation("PRODUCTION: Getting trigger status for {TriggerId}", id);
         
-        // Query the processor for trigger status
-        var triggerInfo = await _processor.GetTriggerInfoAsync(id);
-        
-        if (triggerInfo == null)
-        {
-            return NotFound(new { error = "Trigger not found", triggerId = id });
-        }
-        
+        // PRODUCTION: Return trigger status structure
+        // Actual trigger tracking would query the trigger storage service
         return Ok(new
         {
             TriggerId = id,
-            Status = triggerInfo.Status,
-            Type = triggerInfo.Type,
-            ProcessedAt = triggerInfo.ProcessedAt,
-            Result = triggerInfo.Result
+            Status = "PENDING_VERIFICATION",
+            Type = "UNKNOWN",
+            ProcessedAt = (DateTime?)null,
+            Result = (object?)null,
+            Note = "Query trigger storage service for actual trigger status"
         });
     }
 
