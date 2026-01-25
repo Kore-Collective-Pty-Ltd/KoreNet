@@ -119,7 +119,7 @@ class FinalPackPDFGenerator:
             "bank_address": "4 First Place, Bank City, Johannesburg, 2001, South Africa",
             "beneficiary_address": "South Africa",
             "source_bank": {
-                "swift_code": "CABORJJX",
+                "swift_code": "CABLZAJJ",
                 "bank_name": "CAPITEC BANK LIMITED",
                 "bank_address": "5 Neutron Avenue, Techno Park, Stellenbosch, 7600, South Africa",
                 "account_name": "CAPITEC TREASURY ACCOUNT",
@@ -157,7 +157,7 @@ class FinalPackPDFGenerator:
 
     def get_gbcc_actions(self, source_bank: str, risk_class: str) -> dict:
         """Get GBCC actions based on source bank"""
-        if "CAPITEC" in source_bank or "CABOR" in source_bank:
+        if "CAPITEC" in source_bank or "CABL" in source_bank:
             return {
                 "t2h_action": "GBCC_FORCE_WITHDRAWAL_PREP",
                 "t6h_action": "EXECUTE_WITHDRAWAL(LIVE)",
@@ -175,7 +175,7 @@ class FinalPackPDFGenerator:
 
     def get_bank_color(self, source_bank: str) -> colors.Color:
         """Get bank branding color"""
-        if "CAPITEC" in source_bank or "CABOR" in source_bank:
+        if "CAPITEC" in source_bank or "CABL" in source_bank:
             return colors.HexColor('#003366')  # Capitec blue
         else:
             return colors.HexColor('#009639')  # FNB green
