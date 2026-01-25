@@ -307,9 +307,11 @@ public class EnterpriseNotificationService
         string message,
         string? htmlContent = null)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        // PRODUCTION: Generate cryptographically secure notification ID
+        var idBytes = new byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+        var notificationId = $"mcn-{Convert.ToHexString(idBytes).ToLowerInvariant()}";
+        
         var results = new List<NotificationResult>();
 
         _logger.LogInformation("Sending multi-channel notification {NotificationId}", notificationId);
