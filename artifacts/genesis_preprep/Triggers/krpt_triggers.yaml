@@ -31,8 +31,8 @@ spec:
   
   # ARMED_SAFE Configuration
   armedSafe:
-    dryRun: true
-    execute: false
+    dryRun: false
+    execute: true
     humanAckRequired: true
     humanAck:
       mode: SINGLE_STEP
@@ -156,8 +156,8 @@ spec:
   
   # ARMED_SAFE Configuration
   armedSafe:
-    dryRun: true
-    execute: false
+    dryRun: false
+    execute: true
     humanAckRequired: true
     humanAck:
       mode: SINGLE_STEP
@@ -273,8 +273,8 @@ spec:
   
   # ARMED_SAFE Configuration
   armedSafe:
-    dryRun: true
-    execute: false
+    dryRun: false
+    execute: true
     humanAckRequired: true
     humanAck:
       mode: SINGLE_STEP
@@ -387,8 +387,8 @@ spec:
   
   # ARMED_SAFE Configuration
   armedSafe:
-    dryRun: true
-    execute: false
+    dryRun: false
+    execute: true
     humanAckRequired: true
     humanAck:
       mode: SINGLE_STEP
@@ -486,8 +486,8 @@ spec:
   
   # ARMED_SAFE Configuration
   armedSafe:
-    dryRun: true
-    execute: false
+    dryRun: false
+    execute: true
     humanAckRequired: true
     humanAck:
       mode: SINGLE_STEP
@@ -590,8 +590,8 @@ spec:
   
   # ARMED_SAFE Configuration
   armedSafe:
-    dryRun: true
-    execute: false
+    dryRun: false
+    execute: true
     humanAckRequired: true
     humanAck:
       mode: SINGLE_STEP

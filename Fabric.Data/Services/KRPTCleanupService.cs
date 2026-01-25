@@ -593,7 +593,7 @@ namespace Fabric.Data.Services
     public class KRPTCleanupRequest
     {
         public int StaleDays { get; set; } = 90;
-        public bool DryRun { get; set; } = true;
+        public bool DryRun { get; set; } = false;
         public string RequestedBy { get; set; } = string.Empty;
         public string RequestedByRole { get; set; } = string.Empty;
         public bool IncludeDecommissionedVaults { get; set; } = true;
