@@ -323,11 +323,6 @@ public class ManagementController : ControllerBase
         }
         catch (Exception ex)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-            _logger.LogError(ex, "Error retrieving MT103 trace for transaction {TransactionId}", transactionId);
-            return StatusCode(500, new { error = "Failed to retrieve MT103 trace" });
             _logger.LogError(ex, "Error processing forced SEPA transfer");
             return StatusCode(500, new { error = "Failed to process forced SEPA transfer" });
         }
