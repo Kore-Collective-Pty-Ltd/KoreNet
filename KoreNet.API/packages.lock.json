@@ -218,8 +218,8 @@
       "Microsoft.Graph": {
         "type": "Direct",
         "requested": "[5.*, )",
-        "resolved": "5.100.0",
-        "contentHash": "BTDBvGGnCMAzbE03YlgcvawDYmBZtiaUIXuWSDk59py/KJMjqlyQCzdGGqqUPdkBOFgVPHS2HhZB2cxSc7jkdg==",
+        "resolved": "5.101.0",
+        "contentHash": "BKsy534D1KYAcO8ZJcMLpgbjlzWNm8QC2DfdWsx3vPKnE0cdV6CbVjprTbgdu60V3n+cZ0KrbF0Qlyk1JlNI6Q==",
         "dependencies": {
           "Microsoft.Graph.Core": "3.2.5"
         }
@@ -2757,6 +2757,7 @@
           "Microsoft.Extensions.DependencyInjection": "[9.0.9, )",
           "Microsoft.Extensions.Hosting.Abstractions": "[9.0.0, )",
           "Microsoft.Extensions.Logging": "[9.0.9, )",
+          "Microsoft.Graph": "[5.78.0, )",
           "Newtonsoft.Json": "[13.0.3, )",
           "OpenTelemetry": "[1.9.0, )",
           "OpenTelemetry.Api": "[1.9.0, )",
