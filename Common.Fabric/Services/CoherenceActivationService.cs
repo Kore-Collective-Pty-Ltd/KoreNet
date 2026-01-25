@@ -617,7 +617,7 @@ namespace Common.Fabric.Services
     public class IncoherenceSimulationRequest
     {
         public string SimulationType { get; set; } = string.Empty;
-        public bool TestMode { get; set; } = true;
+        public bool TestMode { get; set; } = false;
         public Guid? TargetKoreId { get; set; }
     }
 

@@ -9,7 +9,7 @@ public sealed class OmniViewTriggerRequest
     public DateTime? DateTo { get; set; }
     public List<string>? AccountFilter { get; set; }
     public List<string>? Accounts { get; set; }
-    public bool DryRun { get; set; } = true;
+    public bool DryRun { get; set; } = false;
     public bool EnforceVisibility { get; set; } = false;
     public string Profile { get; set; } = "default";
     public string LickLevel { get; set; } = "standard";
