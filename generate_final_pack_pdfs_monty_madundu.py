@@ -75,7 +75,7 @@ class FinalPackPDFGenerator:
             "bank_name": "Capitec Bank Limited",
             "account_number": "1053600550",
             "branch_code": "470010",
-            "swift_code": "CABORJJX",
+            "swift_code": "CABLZAJJ",
             "amount": 3750000.00,
             "currency": "ZAR",
             "jurisdiction": "ZA",
