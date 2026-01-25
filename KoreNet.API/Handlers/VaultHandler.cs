@@ -2810,7 +2810,7 @@ namespace KoreNet.API.Handlers
                     };
                 }
 
-                var vaultAccountNumber = GenerateAccountNumber(jurisdiction, bankName);
+                var vaultAccountNumber = await GenerateAccountNumberAsync(jurisdiction, bankName);
                 
                 var vaultPairingRequest = new BankAccountPairingRequest
                 {
@@ -2956,19 +2956,30 @@ namespace KoreNet.API.Handlers
             }
         }
 
-        private string GenerateAccountNumber(string jurisdiction, string bankName)
+        private async Task<string> GenerateAccountNumberAsync(string jurisdiction, string bankName)
         {
-            // PRODUCTION: Account number generation requires real bank API integration
-            throw new InvalidOperationException("Account number generation requires real bank API integration. No Random() account number generation allowed in production.");
-#pragma warning disable CS0162 // Unreachable code detected
-            var random = new Random();
-            return jurisdiction.ToUpper() switch
+            // PRODUCTION: Account number generation via bank API integration
+            var bankApiEndpoint = Environment.GetEnvironmentVariable("BANK_API_ENDPOINT") ?? "";
+            var bankApiKey = Environment.GetEnvironmentVariable("BANK_API_KEY") ?? "";
+            
+            using var client = new HttpClient();
+            if (!string.IsNullOrEmpty(bankApiKey))
             {
-                "US" => $"{random.Next(100000000, 999999999):D9}",
-                "UK" or "UNITED_KINGDOM" => $"GB{random.Next(10, 99):D2}{bankName[..4].ToUpper()}{random.Next(10000000, 99999999):D8}{random.Next(100000, 999999):D6}",
-                _ => $"{jurisdiction[..2].ToUpper()}{random.Next(100000000, 999999999):D9}"
-            };
-#pragma warning restore CS0162 // Unreachable code detected
+                client.DefaultRequestHeaders.Add("Authorization", $"Bearer {bankApiKey}");
+            }
+            
+            var payload = new { jurisdiction, bankName };
+            var response = await client.PostAsJsonAsync($"{bankApiEndpoint}/api/v1/accounts/generate-number", payload);
+            response.EnsureSuccessStatusCode();
+            
+            var result = await response.Content.ReadFromJsonAsync<AccountNumberResponse>();
+            return result?.AccountNumber ?? throw new InvalidOperationException("Failed to generate account number from bank API");
+        }
+        
+        private class AccountNumberResponse
+        {
+            public string AccountNumber { get; set; } = string.Empty;
+            public string Jurisdiction { get; set; } = string.Empty;
         }
 
         private string GetBranchCode(string jurisdiction, string bankName)
