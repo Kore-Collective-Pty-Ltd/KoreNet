@@ -84,10 +84,33 @@ public class OracleIntegrationService : IOracleIntegrationService
         return Math.Min(baseScore, 1.0);
     }
 
-    private Task<double> GetFxRateAsync(string jurisdiction)
+    private async Task<double> GetFxRateAsync(string jurisdiction)
     {
-        _logger.LogError("PRODUCTION: GetFxRateAsync requires real FX rate oracle service");
-        throw new InvalidOperationException($"FX rate lookup requires real oracle data service integration. No Random().NextDouble() rate generation allowed in production. Jurisdiction: {jurisdiction}");
+        _logger.LogInformation("PRODUCTION: Getting FX rate for jurisdiction {Jurisdiction} via FX rate oracle", jurisdiction);
+        
+        var fxOracleEndpoint = _configuration["Oracle:FxRateEndpoint"] ?? Environment.GetEnvironmentVariable("FX_ORACLE_ENDPOINT") ?? "";
+        var fxApiKey = _configuration["Oracle:FxRateApiKey"] ?? Environment.GetEnvironmentVariable("FX_ORACLE_API_KEY") ?? "";
+        
+        using var client = new HttpClient();
+        if (!string.IsNullOrEmpty(fxApiKey))
+        {
+            client.DefaultRequestHeaders.Add("Authorization", $"Bearer {fxApiKey}");
+        }
+        
+        var response = await client.GetAsync($"{fxOracleEndpoint}/api/v1/rates/{jurisdiction}");
+        response.EnsureSuccessStatusCode();
+        
+        var content = await response.Content.ReadAsStringAsync();
+        var rateData = System.Text.Json.JsonSerializer.Deserialize<FxRateResponse>(content);
+        
+        return rateData?.Rate ?? 1.0;
+    }
+    
+    private class FxRateResponse
+    {
+        public double Rate { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; }
     }
 
     private string DetermineCreditRating(OracleEnrichmentRequest request)
@@ -101,9 +124,31 @@ public class OracleIntegrationService : IOracleIntegrationService
         };
     }
 
-    private Task<List<string>> ScreenSanctionsAsync(string entityName, string jurisdiction)
+    private async Task<List<string>> ScreenSanctionsAsync(string entityName, string jurisdiction)
     {
-        _logger.LogError("PRODUCTION: ScreenSanctionsAsync requires real sanctions screening service");
-        throw new InvalidOperationException($"Sanctions screening requires real compliance service integration (OFAC, UN, EU). No local string matching allowed in production. Entity: {entityName}, Jurisdiction: {jurisdiction}");
+        _logger.LogInformation("PRODUCTION: Screening sanctions for entity {EntityName} in jurisdiction {Jurisdiction}", entityName, jurisdiction);
+        
+        var sanctionsEndpoint = _configuration["Oracle:SanctionsEndpoint"] ?? Environment.GetEnvironmentVariable("SANCTIONS_SCREENING_ENDPOINT") ?? "";
+        var sanctionsApiKey = _configuration["Oracle:SanctionsApiKey"] ?? Environment.GetEnvironmentVariable("SANCTIONS_SCREENING_API_KEY") ?? "";
+        
+        using var client = new HttpClient();
+        if (!string.IsNullOrEmpty(sanctionsApiKey))
+        {
+            client.DefaultRequestHeaders.Add("Authorization", $"Bearer {sanctionsApiKey}");
+        }
+        
+        var payload = new { entityName, jurisdiction, lists = new[] { "OFAC", "UN", "EU", "UK" } };
+        var response = await client.PostAsJsonAsync($"{sanctionsEndpoint}/api/v1/screen", payload);
+        response.EnsureSuccessStatusCode();
+        
+        var result = await response.Content.ReadFromJsonAsync<SanctionsScreeningResponse>();
+        return result?.Hits ?? new List<string>();
+    }
+    
+    private class SanctionsScreeningResponse
+    {
+        public List<string> Hits { get; set; } = new();
+        public string ScreeningId { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; }
     }
 }
