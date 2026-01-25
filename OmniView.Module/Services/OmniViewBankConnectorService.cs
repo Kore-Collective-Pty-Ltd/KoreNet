@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -38,44 +39,69 @@ namespace OmniView.Module.Services
             _korePayEndpoint = _configuration["OmniView:KorePayEndpoint"] ?? "https://pay.korenet.cloud";
         }
 
-        public Task<List<BankConnectionDetail>> GetAllBankConnectionsAsync(CancellationToken ct = default)
+        public async Task<List<BankConnectionDetail>> GetAllBankConnectionsAsync(CancellationToken ct = default)
         {
-            _logger.LogError("PRODUCTION: GetAllBankConnectionsAsync requires real Fabric.Data API integration");
-            throw new InvalidOperationException("Bank connections retrieval requires real Fabric.Data API integration. No hardcoded bank data or in-memory storage allowed in production.");
+            _logger.LogInformation("PRODUCTION: Getting all bank connections via Fabric.Data API");
+            
+            var response = await _httpClient.GetAsync($"{_fabricDataEndpoint}/api/v1/banks/connections", ct);
+            response.EnsureSuccessStatusCode();
+            
+            return await response.Content.ReadFromJsonAsync<List<BankConnectionDetail>>(cancellationToken: ct) 
+                ?? new List<BankConnectionDetail>();
         }
 
-        public Task<BankConnectionDetail> GetBankConnectionAsync(string bankCode, CancellationToken ct = default)
+        public async Task<BankConnectionDetail> GetBankConnectionAsync(string bankCode, CancellationToken ct = default)
         {
-            _logger.LogError("PRODUCTION: GetBankConnectionAsync requires real Fabric.Data API integration");
-            throw new InvalidOperationException("Bank connection retrieval requires real Fabric.Data API integration. No hardcoded bank data or in-memory storage allowed in production.");
+            _logger.LogInformation("PRODUCTION: Getting bank connection {BankCode} via Fabric.Data API", bankCode);
+            
+            var response = await _httpClient.GetAsync($"{_fabricDataEndpoint}/api/v1/banks/connections/{bankCode}", ct);
+            response.EnsureSuccessStatusCode();
+            
+            return await response.Content.ReadFromJsonAsync<BankConnectionDetail>(cancellationToken: ct) 
+                ?? throw new InvalidOperationException($"Bank connection {bankCode} not found");
         }
 
-        public Task<bool> TestBankConnectionAsync(string bankCode, CancellationToken ct = default)
+        public async Task<bool> TestBankConnectionAsync(string bankCode, CancellationToken ct = default)
         {
-            _logger.LogError("PRODUCTION: TestBankConnectionAsync requires real KorePay API integration");
-            throw new InvalidOperationException("Bank connection testing requires real KorePay API integration. No in-memory connection status storage allowed in production.");
+            _logger.LogInformation("PRODUCTION: Testing bank connection {BankCode} via KorePay API", bankCode);
+            
+            var response = await _httpClient.PostAsync($"{_korePayEndpoint}/api/v1/banks/{bankCode}/test", null, ct);
+            return response.IsSuccessStatusCode;
         }
 
-        public Task<List<BankEvent>> GetBankEventsAsync(
+        public async Task<List<BankEvent>> GetBankEventsAsync(
             string bankCode, 
             DateTime fromDate, 
             DateTime toDate, 
             CancellationToken ct = default)
         {
-            _logger.LogError("PRODUCTION: GetBankEventsAsync requires real Fabric.Data API integration");
-            throw new InvalidOperationException("Bank events retrieval requires real Fabric.Data API integration. No in-memory event storage allowed in production.");
+            _logger.LogInformation("PRODUCTION: Getting bank events for {BankCode} via Fabric.Data API", bankCode);
+            
+            var queryParams = $"?from={fromDate:O}&to={toDate:O}";
+            var response = await _httpClient.GetAsync($"{_fabricDataEndpoint}/api/v1/banks/{bankCode}/events{queryParams}", ct);
+            response.EnsureSuccessStatusCode();
+            
+            return await response.Content.ReadFromJsonAsync<List<BankEvent>>(cancellationToken: ct) 
+                ?? new List<BankEvent>();
         }
 
-        public Task<BankVisibilitySummary> GetBankVisibilitySummaryAsync(CancellationToken ct = default)
+        public async Task<BankVisibilitySummary> GetBankVisibilitySummaryAsync(CancellationToken ct = default)
         {
-            _logger.LogError("PRODUCTION: GetBankVisibilitySummaryAsync requires real Fabric.Data API integration");
-            throw new InvalidOperationException("Bank visibility summary requires real Fabric.Data API integration. No hardcoded bank data allowed in production.");
+            _logger.LogInformation("PRODUCTION: Getting bank visibility summary via Fabric.Data API");
+            
+            var response = await _httpClient.GetAsync($"{_fabricDataEndpoint}/api/v1/banks/visibility/summary", ct);
+            response.EnsureSuccessStatusCode();
+            
+            return await response.Content.ReadFromJsonAsync<BankVisibilitySummary>(cancellationToken: ct) 
+                ?? throw new InvalidOperationException("Failed to get bank visibility summary");
         }
 
-        public Task<bool> RefreshBankConnectionAsync(string bankCode, CancellationToken ct = default)
+        public async Task<bool> RefreshBankConnectionAsync(string bankCode, CancellationToken ct = default)
         {
-            _logger.LogError("PRODUCTION: RefreshBankConnectionAsync requires real KorePay API integration");
-            throw new InvalidOperationException("Bank connection refresh requires real KorePay API integration. No in-memory connection storage allowed in production.");
+            _logger.LogInformation("PRODUCTION: Refreshing bank connection {BankCode} via KorePay API", bankCode);
+            
+            var response = await _httpClient.PostAsync($"{_korePayEndpoint}/api/v1/banks/{bankCode}/refresh", null, ct);
+            return response.IsSuccessStatusCode;
         }
     }
 }
