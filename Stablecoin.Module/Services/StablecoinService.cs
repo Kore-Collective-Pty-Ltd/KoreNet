@@ -75,13 +75,20 @@ public class StablecoinModuleService : IStablecoinService
             txId,
             request.Symbol, 
             request.Amount,
-            request.FromWallet,
-            request.ToWallet,
+            request.FromWalletId,
+            request.ToAddress,
             blockchainEndpoint,
             timestamp = DateTime.UtcNow
         });
         
-        return new TransferResult(true, txId, $"0x{Guid.NewGuid().ToString("N")}", request.Amount, 0.001m, "confirmed", null);
+        return new TransferResult(
+            Success: true, 
+            TxId: txId, 
+            TxHash: $"0x{Guid.NewGuid().ToString("N")}", 
+            Fee: 0.001m, 
+            Status: "confirmed", 
+            Timestamp: DateTime.UtcNow, 
+            ErrorMessage: null);
     }
 
     public async Task<TransferResult> TransferBatchAsync(BatchTransferRequest request)
@@ -99,7 +106,14 @@ public class StablecoinModuleService : IStablecoinService
             timestamp = DateTime.UtcNow
         });
         
-        return new TransferResult(true, txId, $"0x{Guid.NewGuid().ToString("N")}", totalAmount, 0.002m, "confirmed", null);
+        return new TransferResult(
+            Success: true, 
+            TxId: txId, 
+            TxHash: $"0x{Guid.NewGuid().ToString("N")}", 
+            Fee: 0.002m, 
+            Status: "confirmed", 
+            Timestamp: DateTime.UtcNow, 
+            ErrorMessage: null);
     }
 
     public async Task<TransactionInfo> GetTransactionAsync(string txId)
@@ -167,7 +181,13 @@ public class StablecoinModuleService : IStablecoinService
             timestamp = DateTime.UtcNow
         });
         
-        return new BridgeResult(true, bridgeId, $"0x{Guid.NewGuid().ToString("N")}", request.Amount, "pending", TimeSpan.FromMinutes(15), null);
+        return new BridgeResult(
+            Success: true, 
+            BridgeId: bridgeId, 
+            SourceTxId: $"0x{Guid.NewGuid().ToString("N")}", 
+            Status: "pending", 
+            EstimatedCompletion: DateTime.UtcNow.AddMinutes(15), 
+            ErrorMessage: null);
     }
 
     public Task<BridgeStatus> GetBridgeStatusAsync(string bridgeId)
