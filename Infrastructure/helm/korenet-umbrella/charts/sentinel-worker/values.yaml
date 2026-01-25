@@ -102,19 +102,43 @@ env:
     value: "50"
   - name: Sentinel__OutboxMaxRetries
     value: "3"
-  # Microsoft Graph API for email notifications
+  # Microsoft Graph API for email notifications (GBCC, Sentinel escalations)
+  - name: AZURE_TENANT_ID
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-tenant-id
+  - name: AZURE_CLIENT_ID
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-id
+  - name: AZURE_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-secret
   - name: MicrosoftGraph__TenantId
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: microsoft-graph-tenant-id
-        optional: true
+        key: azure-tenant-id
   - name: MicrosoftGraph__ClientId
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: microsoft-graph-client-id
-        optional: true
+        key: azure-client-id
+  - name: MicrosoftGraph__ClientSecret
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-secret
+  - name: MicrosoftGraph__OpsMailbox
+    value: "ops@korenet.cloud"
+  - name: MicrosoftGraph__TreasuryOpsMailbox
+    value: "treasuryops@korenet.cloud"
+  - name: MicrosoftGraph__BankOpsMailbox
+    value: "bankops@korenet.cloud"
 
 livenessProbe:
   httpGet:
