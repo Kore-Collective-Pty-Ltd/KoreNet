@@ -19,7 +19,7 @@ jobs:
     
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       
       - name: Azure Login
         uses: azure/login@v2
@@ -34,12 +34,25 @@ jobs:
       
       - name: Install dependencies
         run: |
-          # Install kubectl
-          curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
-          sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+          # Install kubectl with retry for transient network issues
+          for i in 1 2 3; do
+            KUBECTL_VERSION=$(curl -L -s https://dl.k8s.io/release/stable.txt 2>/dev/null || echo "v1.32.0")
+            curl -LO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl" && break || sleep 10
+          done
+          sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl || true
           
-          # Install kubelogin for AAD authentication
-          az aks install-cli
+          # Install kubelogin directly from GitHub releases (more reliable than az aks install-cli)
+          KUBELOGIN_VERSION="v0.1.4"
+          curl -LO "https://github.com/Azure/kubelogin/releases/download/${KUBELOGIN_VERSION}/kubelogin-linux-amd64.zip" || {
+            echo "Failed to download kubelogin from GitHub, trying az aks install-cli as fallback..."
+            for i in 1 2 3; do
+              az aks install-cli && break || sleep 10
+            done
+          }
+          if [[ -f "kubelogin-linux-amd64.zip" ]]; then
+            unzip -o kubelogin-linux-amd64.zip -d /tmp/kubelogin/
+            sudo install -o root -g root -m 0755 /tmp/kubelogin/bin/linux_amd64/kubelogin /usr/local/bin/kubelogin
+          fi
           
           # Install helm
           curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
@@ -80,7 +93,7 @@ jobs:
       
       - name: Upload logs as artifact
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: fullfix-logs
           path: |

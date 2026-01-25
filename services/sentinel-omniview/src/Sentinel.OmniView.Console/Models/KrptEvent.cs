@@ -7,11 +7,9 @@ namespace Sentinel.OmniView.Console.Models;
 public sealed class KrptEvent
 {
     /// <summary>
-    /// Unique identifier for the event.
+    /// Unique identifier for the event. Uses timestamp-based ID for production.
     /// </summary>
-    // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    public string Id { get; set; } = $"KRPT-{DateTime.UtcNow:yyyyMMddHHmmssfff}";
 
     /// <summary>
     /// Name of the KRPT trigger (e.g., "krpt.visibility.repair.v2").

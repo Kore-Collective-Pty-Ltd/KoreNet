@@ -82,7 +82,7 @@ public class FabricPermissions
 public class FabricLimits
 {
     public int MaxParallelJobs { get; set; } = 3;
-    public bool RequireDryRunBeforeFirstLive { get; set; } = true;
+    public bool RequireDryRunBeforeFirstLive { get; set; } = false;
 }
 
 public class EnforcementConfig

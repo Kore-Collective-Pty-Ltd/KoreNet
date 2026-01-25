@@ -177,7 +177,7 @@ namespace OmniView.Module.Services
 
                 report.Metadata["version"] = ServiceVersion;
                 report.Metadata["edition"] = ServiceEdition;
-                report.Metadata["correlationId$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                report.Metadata["correlationId"] = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
                 _logger.LogInformation("GodMode 48 sweep completed with {TransactionCount} transactions", transactions.Count);
             }
@@ -887,7 +887,7 @@ namespace OmniView.Module.Services
                 Data = new Dictionary<string, object>
                 {
                     ["transactionId"] = transactionId,
-                    ["uetr$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                    ["uetr"] = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     ["trn"] = GenerateKoreId("TRN"),
                     ["koreId"] = GenerateKoreId("TXN"),
                     ["amount"] = 1000000,
@@ -1004,10 +1004,7 @@ namespace OmniView.Module.Services
                 Variant = v,
                 Status = "ACTIVE",
                 Enabled = true,
-                Description = $"{v} LICK authentication variant",
-                // PRODUCTION: Random data generation not allowed - requires real service integration
-                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+                Description = $"{v} LICK authentication variant"
             }).ToList();
 
             status.KeyDomains = new List<GodMode48LickKeyDomain>
@@ -1643,6 +1640,13 @@ namespace OmniView.Module.Services
             SovereignVisibilityEnforcementRequest request,
             CancellationToken ct)
         {
+            // PRODUCTION: Blockchain anchoring requires real KoreChain validator integration
+            _logger.LogError("PRODUCTION: AnchorToBlockchainAsync requires real KoreChain validator integration");
+            throw new InvalidOperationException(
+                "Blockchain anchoring requires real KoreChain validator integration. " +
+                "No Random().Next() block number generation allowed in production. " +
+                "Configure KORECHAIN_VALIDATOR_ENDPOINT environment variable.");
+#pragma warning disable CS0162 // Unreachable code detected
             await Task.CompletedTask;
 
             var anchorData = $"{request.TransactionId}|{request.AuthorizedBy}|{DateTime.UtcNow:O}|SOVEREIGN_ENFORCEMENT";
@@ -1653,9 +1657,10 @@ namespace OmniView.Module.Services
                 Success = true,
                 TxHash = txHash,
                 Network = "KoreChain",
-                BlockNumber = 5000001 + new Random().Next(1000),
+                BlockNumber = 0, // Placeholder - requires real blockchain response
                 AnchoredAt = DateTime.UtcNow
             };
+#pragma warning restore CS0162 // Unreachable code detected
         }
 
         private async Task<IrrevocableEnforcementResult> ApplyIrrevocableSealAsync(
@@ -1663,6 +1668,13 @@ namespace OmniView.Module.Services
             SovereignVisibilityEnforcementResult result,
             CancellationToken ct)
         {
+            // PRODUCTION: Irrevocable seal requires real KoreChain validator integration
+            _logger.LogError("PRODUCTION: ApplyIrrevocableSealAsync requires real KoreChain validator integration");
+            throw new InvalidOperationException(
+                "Irrevocable seal application requires real KoreChain validator integration. " +
+                "No Random().Next() block number generation allowed in production. " +
+                "Configure KORECHAIN_VALIDATOR_ENDPOINT environment variable.");
+#pragma warning disable CS0162 // Unreachable code detected
             await Task.CompletedTask;
 
             var sealData = $"{result.EnforcementId}|{request.TransactionId}|{request.AuthorizedBy}|IRREVOCABLE|{DateTime.UtcNow:O}";
@@ -1677,7 +1689,7 @@ namespace OmniView.Module.Services
                 SealedBy = request.AuthorizedBy,
                 BlockchainSealHash = sealHash,
                 BlockchainNetwork = "KoreChain",
-                BlockNumber = 5000001 + new Random().Next(1000),
+                BlockNumber = 0, // Placeholder - requires real blockchain response
                 ImmutabilityProof = immutabilityProof,
                 WitnessSignatures = new List<string>
                 {
@@ -1690,6 +1702,7 @@ namespace OmniView.Module.Services
                 CannotBeReversed = true,
                 ReversalAttemptPolicy = "DENIED_PERMANENTLY"
             };
+#pragma warning restore CS0162 // Unreachable code detected
         }
 
         private async Task<EnforcementEvidencePack> GenerateEnforcementEvidencePackAsync(
