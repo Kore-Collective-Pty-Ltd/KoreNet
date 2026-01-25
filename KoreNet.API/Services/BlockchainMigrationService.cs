@@ -1,4 +1,6 @@
 using System;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -62,11 +64,36 @@ namespace KoreNet.API.Services
                         "No mock hashes allowed.");
                 }
                 
-                // TODO: Implement real blockchain anchoring via configured endpoint
-                // For now, throw error to prevent mock hash generation
-                throw new NotImplementedException(
-                    $"Real blockchain anchoring not yet implemented. Configure blockchain anchor service at {blockchainEndpoint}. " +
-                    "No mock hashes allowed in production.");
+                // PRODUCTION: Real blockchain anchoring via configured endpoint
+                var httpClient = new HttpClient();
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {blockchainApiKey}");
+                httpClient.DefaultRequestHeaders.Add("X-KoreNet-Service", "BlockchainMigrationService");
+                
+                var anchorPayload = new
+                {
+                    migrationId,
+                    userId,
+                    eventType = eventType.ToString(),
+                    eventHash,
+                    anchorId,
+                    timestamp = DateTime.UtcNow,
+                    network = "KoreChain_Production"
+                };
+                
+                var response = await httpClient.PostAsJsonAsync(
+                    $"{blockchainEndpoint}/api/v1/anchor",
+                    anchorPayload,
+                    ct);
+                
+                if (!response.IsSuccessStatusCode)
+                {
+                    var errorContent = await response.Content.ReadAsStringAsync(ct);
+                    _logger.LogError("Blockchain anchoring failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                    throw new InvalidOperationException($"Blockchain anchoring failed: {response.StatusCode} - {errorContent}");
+                }
+                
+                var anchorResponse = await response.Content.ReadFromJsonAsync<BlockchainAnchorApiResponse>(ct);
+                txHash = anchorResponse?.TransactionHash ?? throw new InvalidOperationException("No transaction hash returned from blockchain anchor service");
 
                 await _auditTrail.LogAsync("MIGRATION_EVENT_ANCHORED", new
                 {
@@ -133,15 +160,42 @@ namespace KoreNet.API.Services
                     };
                 }
                 
-                // TODO: Implement real blockchain verification via configured endpoint
-                _logger.LogError("Real blockchain verification not yet implemented for migration {MigrationId}", migrationId);
-                return new BlockchainVerificationResult
+                // PRODUCTION: Real blockchain verification via configured endpoint
+                var httpClient = new HttpClient();
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {blockchainApiKey}");
+                httpClient.DefaultRequestHeaders.Add("X-KoreNet-Service", "BlockchainMigrationService");
+                
+                var response = await httpClient.GetAsync(
+                    $"{blockchainEndpoint}/api/v1/verify/{migrationId}",
+                    ct);
+                
+                if (!response.IsSuccessStatusCode)
                 {
-                    Success = false,
-                    Verified = false,
-                    ErrorMessage = $"Real blockchain verification not yet implemented. Configure blockchain anchor service at {blockchainEndpoint}. " +
-                        "No mock hashes allowed in production."
-                };
+                    var errorContent = await response.Content.ReadAsStringAsync(ct);
+                    _logger.LogError("Blockchain verification failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                    return new BlockchainVerificationResult
+                    {
+                        Success = false,
+                        Verified = false,
+                        ErrorMessage = $"Blockchain verification failed: {response.StatusCode} - {errorContent}"
+                    };
+                }
+                
+                var verifyResponse = await response.Content.ReadFromJsonAsync<BlockchainVerifyApiResponse>(ct);
+                if (verifyResponse == null)
+                {
+                    return new BlockchainVerificationResult
+                    {
+                        Success = false,
+                        Verified = false,
+                        ErrorMessage = "No response from blockchain verification service"
+                    };
+                }
+                
+                txHash = verifyResponse.TransactionHash;
+                blockNumber = verifyResponse.BlockNumber;
+                confirmations = verifyResponse.Confirmations;
+                verified = verifyResponse.Verified;
 
                 await _auditTrail.LogAsync("MIGRATION_VERIFIED_ON_CHAIN", new
                 {
@@ -230,5 +284,23 @@ namespace KoreNet.API.Services
         public int Confirmations { get; set; }
         public DateTime VerifiedAt { get; set; }
         public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class BlockchainAnchorApiResponse
+    {
+        public bool Success { get; set; }
+        public string TransactionHash { get; set; } = string.Empty;
+        public string AnchorId { get; set; } = string.Empty;
+        public long BlockNumber { get; set; }
+        public string Network { get; set; } = string.Empty;
+    }
+
+    public class BlockchainVerifyApiResponse
+    {
+        public bool Verified { get; set; }
+        public string TransactionHash { get; set; } = string.Empty;
+        public long BlockNumber { get; set; }
+        public int Confirmations { get; set; }
+        public string MigrationId { get; set; } = string.Empty;
     }
 }
