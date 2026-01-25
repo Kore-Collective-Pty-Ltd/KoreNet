@@ -211,6 +211,44 @@ env:
         name: teams-secrets
         key: client-id
         optional: true
+  - name: Teams__Graph__ClientSecret
+    valueFrom:
+      secretKeyRef:
+        name: teams-secrets
+        key: client-secret
+        optional: true
+  - name: Teams__Graph__TeamId
+    valueFrom:
+      secretKeyRef:
+        name: teams-secrets
+        key: team-id
+        optional: true
+  - name: Teams__ChannelRouting__OpsChannelId
+    valueFrom:
+      secretKeyRef:
+        name: teams-secrets
+        key: ops-channel-id
+        optional: true
+  - name: Teams__ChannelRouting__TreasuryChannelId
+    valueFrom:
+      secretKeyRef:
+        name: teams-secrets
+        key: treasury-channel-id
+        optional: true
+  - name: Teams__ChannelRouting__ComplianceChannelId
+    valueFrom:
+      secretKeyRef:
+        name: teams-secrets
+        key: compliance-channel-id
+        optional: true
+  - name: Teams__ChannelRouting__BankEscalationsChannelId
+    valueFrom:
+      secretKeyRef:
+        name: teams-secrets
+        key: bank-escalations-channel-id
+        optional: true
+  - name: Teams__Graph__UseCertificateAuth
+    value: "false"
   - name: Teams__CardSecurity__HmacSecret
     valueFrom:
       secretKeyRef:
