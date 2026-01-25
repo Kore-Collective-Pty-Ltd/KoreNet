@@ -176,9 +176,9 @@ env:
   - name: KORENET_PRODUCTION_MODE
     value: "true"
   - name: ENABLE_SANDBOX
-    value: "true"
+    value: "false"
   - name: ENABLE_LEDGER_SIMULATION
-    value: "true"
+    value: "false"
   - name: ENABLE_NOSTRO_VOSTRO_MIRROR
     value: "true"
   - name: ENABLE_STUCK_LEDGER_DIAGNOSTICS
@@ -186,7 +186,7 @@ env:
   - name: ENABLE_FORCED_RELEASE
     value: "true"
   - name: ENABLE_CALLBACK_SIMULATION
-    value: "true"
+    value: "false"
   - name: ENABLE_TRACE_LOGGING
     value: "true"
 
@@ -259,7 +259,7 @@ logging:
 # Feature flags
 features:
   pacs008Generation: true
-  sandboxSimulation: true
+  sandboxSimulation: false
   nostroVostroMirror: true
   stuckLedgerDiagnostics: true
   forcedRelease: true
