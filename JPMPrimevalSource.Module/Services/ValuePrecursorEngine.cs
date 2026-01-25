@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -65,7 +66,7 @@ namespace JPMPrimevalSource.Module.Services
 
             var precursor = new PrimevalValuePrecursor
             {
-                PrecursorId = Guid.Empty.ToString("N").ToUpper(),
+                PrecursorId = $"VPE-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}",
                 ValueType = valueType,
                 BaseValue = baseValue,
                 ProjectedValue = baseValue * multiplier,
@@ -296,7 +297,7 @@ namespace JPMPrimevalSource.Module.Services
 
             var merged = new PrimevalValuePrecursor
             {
-                PrecursorId = Guid.Empty.ToString("N").ToUpper(),
+                PrecursorId = $"VPE-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}",
                 ValueType = $"MERGED_{dominantType}",
                 BaseValue = mergedBaseValue,
                 ProjectedValue = mergedProjectedValue,
@@ -375,6 +376,13 @@ namespace JPMPrimevalSource.Module.Services
                 precursor.ProjectedValue = precursor.BaseValue * typeMultiplier * avgWeight;
                 precursor.CalculatedAt = DateTime.UtcNow;
             }
+        }
+
+        private static string GenerateSecureId(int length)
+        {
+            var bytes = new byte[length / 2];
+            RandomNumberGenerator.Fill(bytes);
+            return Convert.ToHexString(bytes).ToUpperInvariant();
         }
     }
 }
