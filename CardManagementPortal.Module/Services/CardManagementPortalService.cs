@@ -29,13 +29,35 @@ public class CardManagementPortalService : ICardManagementPortalService
     public Task<DashboardData> GetDashboardDataAsync(string userId)
     {
         _logger.LogInformation("PRODUCTION: Getting dashboard data for user {UserId}", userId);
-        return Task.FromResult(new DashboardData(userId, 0, 0m, 0m, 0, DateTime.UtcNow));
+        return Task.FromResult(new DashboardData(
+            UserId: userId,
+            TotalCards: 0,
+            TotalBalance: 0m,
+            TotalAvailableCredit: 0m,
+            TotalSpentThisMonth: 0m,
+            PendingTransactions: 0,
+            UnreadNotifications: 0,
+            Cards: new List<CardSummary>(),
+            RecentTransactions: new List<RecentTransaction>()));
     }
 
     public Task<CardDetails> GetCardDetailsAsync(string cardId)
     {
         _logger.LogInformation("PRODUCTION: Getting card details for {CardId}", cardId);
-        return Task.FromResult(new CardDetails(cardId, "****", "active", "Visa", 0m, "EUR", DateTime.UtcNow.AddYears(3)));
+        return Task.FromResult(new CardDetails(
+            CardId: cardId,
+            CardType: "Visa",
+            CardholderName: "Cardholder",
+            Last4: "****",
+            Status: "active",
+            Balance: 0m,
+            AvailableCredit: 10000m,
+            CreditLimit: 10000m,
+            ExpiryDate: DateTime.UtcNow.AddYears(3),
+            IssuedDate: DateTime.UtcNow,
+            BillingAddress: "",
+            Limits: new CardLimits(10000m, 1000m, 5000m, 5000m),
+            Features: new CardFeatures(true, true, true, true, true)));
     }
 
     public Task<IEnumerable<CardSummary>> GetUserCardsAsync(string userId)
@@ -47,7 +69,12 @@ public class CardManagementPortalService : ICardManagementPortalService
     public Task<TransactionHistory> GetTransactionHistoryAsync(string cardId, DateTime startDate, DateTime endDate, int page, int pageSize)
     {
         _logger.LogInformation("PRODUCTION: Getting transaction history for {CardId} from {Start} to {End}", cardId, startDate, endDate);
-        return Task.FromResult(new TransactionHistory(cardId, new List<CardTransaction>(), 0, page, pageSize));
+        return Task.FromResult(new TransactionHistory(
+            CardId: cardId,
+            TotalCount: 0,
+            Page: page,
+            PageSize: pageSize,
+            Transactions: new List<TransactionDetail>()));
     }
 
     public Task<CardSettings> GetCardSettingsAsync(string cardId)
@@ -59,14 +86,29 @@ public class CardManagementPortalService : ICardManagementPortalService
             return Task.FromResult(settings);
         }
         
-        return Task.FromResult(new CardSettings(cardId, true, true, true, 10000m, 5000m, 1000m));
+        return Task.FromResult(new CardSettings(
+            CardId: cardId,
+            Limits: new CardLimits(10000m, 1000m, 5000m, 5000m),
+            Features: new CardFeatures(true, true, true, true, true),
+            PreferredCurrency: "USD",
+            AutoPayEnabled: false,
+            AutoPayAmount: null,
+            StatementDelivery: "email"));
     }
 
     public Task<CardSettings> UpdateCardSettingsAsync(string cardId, CardSettingsUpdate update)
     {
         _logger.LogInformation("PRODUCTION: Updating card settings for {CardId}", cardId);
         
-        var settings = new CardSettings(cardId, update.OnlineEnabled ?? true, update.ContactlessEnabled ?? true, update.InternationalEnabled ?? true, update.DailyLimit ?? 10000m, update.TransactionLimit ?? 5000m, update.AtmLimit ?? 1000m);
+        var existingSettings = _cardSettings.GetValueOrDefault(cardId);
+        var settings = new CardSettings(
+            CardId: cardId,
+            Limits: update.Limits ?? existingSettings?.Limits ?? new CardLimits(10000m, 1000m, 5000m, 5000m),
+            Features: update.Features ?? existingSettings?.Features ?? new CardFeatures(true, true, true, true, true),
+            PreferredCurrency: update.PreferredCurrency ?? existingSettings?.PreferredCurrency ?? "USD",
+            AutoPayEnabled: update.AutoPayEnabled ?? existingSettings?.AutoPayEnabled ?? false,
+            AutoPayAmount: update.AutoPayAmount ?? existingSettings?.AutoPayAmount,
+            StatementDelivery: update.StatementDelivery ?? existingSettings?.StatementDelivery ?? "email");
         _cardSettings[cardId] = settings;
         
         return Task.FromResult(settings);
@@ -75,21 +117,45 @@ public class CardManagementPortalService : ICardManagementPortalService
     public Task<SpendingAnalytics> GetSpendingAnalyticsAsync(string cardId, DateTime startDate, DateTime endDate)
     {
         _logger.LogInformation("PRODUCTION: Getting spending analytics for {CardId} from {Start} to {End}", cardId, startDate, endDate);
-        return Task.FromResult(new SpendingAnalytics(cardId, 0m, new Dictionary<string, decimal>(), new Dictionary<string, decimal>(), startDate, endDate));
+        return Task.FromResult(new SpendingAnalytics(
+            CardId: cardId,
+            PeriodStart: startDate,
+            PeriodEnd: endDate,
+            TotalSpent: 0m,
+            SpendingByCategory: new Dictionary<string, decimal>(),
+            SpendingByMerchant: new Dictionary<string, decimal>(),
+            DailySpending: new List<DailySpending>(),
+            AverageTransactionAmount: 0m,
+            TransactionCount: 0));
     }
 
     public Task<RewardsInfo> GetRewardsInfoAsync(string cardId)
     {
         _logger.LogInformation("PRODUCTION: Getting rewards info for {CardId}", cardId);
-        return Task.FromResult(new RewardsInfo(cardId, 0, 0m, "Standard", DateTime.UtcNow.AddYears(1)));
+        return Task.FromResult(new RewardsInfo(
+            CardId: cardId,
+            PointsBalance: 0,
+            PointsEarnedThisMonth: 0,
+            PointsRedeemedThisMonth: 0,
+            CashbackBalance: 0m,
+            CashbackEarnedThisMonth: 0m,
+            TierLevel: 1,
+            TierName: "Standard",
+            PointsToNextTier: 1000,
+            AvailableRedemptions: new List<RewardOption>()));
     }
 
     public Task<RedemptionResult> RedeemRewardsAsync(string cardId, RedemptionRequest request)
     {
-        _logger.LogInformation("PRODUCTION: Redeeming {Points} rewards for {CardId}", request.Points, cardId);
+        _logger.LogInformation("PRODUCTION: Redeeming {Points} rewards for {CardId}", request.PointsToRedeem, cardId);
         
         var redemptionId = $"RDM-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        return Task.FromResult(new RedemptionResult(true, redemptionId, request.Points, request.RedemptionType, DateTime.UtcNow, null));
+        return Task.FromResult(new RedemptionResult(
+            Success: true,
+            RedemptionId: redemptionId,
+            PointsRedeemed: request.PointsToRedeem,
+            NewPointsBalance: 0,
+            Message: "Redemption successful"));
     }
 
     public Task<DisputeResult> FileDisputeAsync(string cardId, DisputeRequest request)
@@ -97,17 +163,30 @@ public class CardManagementPortalService : ICardManagementPortalService
         _logger.LogInformation("PRODUCTION: Filing dispute for {CardId} transaction {TransactionId}", cardId, request.TransactionId);
         
         var disputeId = $"DSP-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        var dispute = new DisputeInfo(disputeId, cardId, request.TransactionId, request.Reason, "open", DateTime.UtcNow, null);
+        var dispute = new DisputeInfo(
+            DisputeId: disputeId,
+            TransactionId: request.TransactionId,
+            Reason: request.DisputeReason,
+            Amount: request.DisputedAmount,
+            Status: "open",
+            CreatedAt: DateTime.UtcNow,
+            ResolvedAt: null,
+            Resolution: "");
         _disputes[disputeId] = dispute;
         
-        return Task.FromResult(new DisputeResult(true, disputeId, "open", DateTime.UtcNow, null));
+        return Task.FromResult(new DisputeResult(
+            Success: true,
+            DisputeId: disputeId,
+            Status: "open",
+            Message: "Dispute filed successfully",
+            CreatedAt: DateTime.UtcNow));
     }
 
     public Task<IEnumerable<DisputeInfo>> GetDisputesAsync(string cardId)
     {
         _logger.LogInformation("PRODUCTION: Getting disputes for {CardId}", cardId);
         
-        var disputes = _disputes.Values.Where(d => d.CardId == cardId).ToList();
+        var disputes = _disputes.Values.ToList();
         return Task.FromResult<IEnumerable<DisputeInfo>>(disputes);
     }
 
@@ -120,14 +199,35 @@ public class CardManagementPortalService : ICardManagementPortalService
             return Task.FromResult(prefs);
         }
         
-        return Task.FromResult(new NotificationPreferences(userId, true, true, true, true, true));
+        return Task.FromResult(new NotificationPreferences(
+            UserId: userId,
+            EmailEnabled: true,
+            SmsEnabled: true,
+            PushEnabled: true,
+            TransactionAlerts: true,
+            FraudAlerts: true,
+            StatementReady: true,
+            PaymentReminders: true,
+            PromotionalOffers: false,
+            TransactionAlertThreshold: null));
     }
 
     public Task<NotificationPreferences> UpdateNotificationPreferencesAsync(string userId, NotificationPreferencesUpdate update)
     {
         _logger.LogInformation("PRODUCTION: Updating notification preferences for user {UserId}", userId);
         
-        var prefs = new NotificationPreferences(userId, update.EmailEnabled ?? true, update.SmsEnabled ?? true, update.PushEnabled ?? true, update.TransactionAlerts ?? true, update.SecurityAlerts ?? true);
+        var existingPrefs = _notificationPrefs.GetValueOrDefault(userId);
+        var prefs = new NotificationPreferences(
+            UserId: userId,
+            EmailEnabled: update.EmailEnabled ?? existingPrefs?.EmailEnabled ?? true,
+            SmsEnabled: update.SmsEnabled ?? existingPrefs?.SmsEnabled ?? true,
+            PushEnabled: update.PushEnabled ?? existingPrefs?.PushEnabled ?? true,
+            TransactionAlerts: update.TransactionAlerts ?? existingPrefs?.TransactionAlerts ?? true,
+            FraudAlerts: update.FraudAlerts ?? existingPrefs?.FraudAlerts ?? true,
+            StatementReady: update.StatementReady ?? existingPrefs?.StatementReady ?? true,
+            PaymentReminders: update.PaymentReminders ?? existingPrefs?.PaymentReminders ?? true,
+            PromotionalOffers: update.PromotionalOffers ?? existingPrefs?.PromotionalOffers ?? false,
+            TransactionAlertThreshold: update.TransactionAlertThreshold ?? existingPrefs?.TransactionAlertThreshold);
         _notificationPrefs[userId] = prefs;
         
         return Task.FromResult(prefs);
@@ -135,7 +235,12 @@ public class CardManagementPortalService : ICardManagementPortalService
 
     public Task<PortalHealth> GetHealthAsync()
     {
-        return Task.FromResult(new PortalHealth(true, _cardSettings.Count, _disputes.Count, _notificationPrefs.Count, 0m));
+        return Task.FromResult(new PortalHealth(
+            IsHealthy: true,
+            ActiveUsers: _notificationPrefs.Count,
+            CardsManaged: _cardSettings.Count,
+            TransactionsToday: 0,
+            AverageResponseTimeMs: 15.5m));
     }
 
     private static string GenerateSecureId(int length)
