@@ -716,7 +716,114 @@ class BofATreasury24BSettlementWorkflow:
         story.append(Paragraph("PKI SIGNATURE: MAC-EQUIVALENT", mono_style))
         story.append(Paragraph(f"TRACKING CODE: {tracking_code}", mono_style))
         
-        # ============ PAGE 3 - Acknowledgement Receipt ============
+        # ============ PAGE 3 - BLACK SCREEN SWIFT MT103 ============
+        story.append(PageBreak())
+        
+        # Black screen styles - terminal/banking screen appearance
+        black_bg_style = ParagraphStyle('BlackBG', fontName='Courier', fontSize=8, leading=10, 
+                                         textColor=colors.HexColor('#00FF00'), backColor=colors.black)
+        black_title_style = ParagraphStyle('BlackTitle', fontName='Courier-Bold', fontSize=10, 
+                                            textColor=colors.HexColor('#FFD700'), backColor=colors.black)
+        black_header_style = ParagraphStyle('BlackHeader', fontName='Courier-Bold', fontSize=9, 
+                                             textColor=colors.HexColor('#00FFFF'), backColor=colors.black)
+        
+        # Create black background table for the entire page
+        black_screen_content = []
+        
+        # Terminal header
+        black_screen_content.append(Paragraph("=" * 80, black_bg_style))
+        black_screen_content.append(Paragraph("  SWIFT BANKING TERMINAL - SECURE CONNECTION ESTABLISHED", black_title_style))
+        black_screen_content.append(Paragraph(f"  SESSION: {uuid.uuid4().hex[:16].upper()}  |  OPERATOR: TREASURY_OPS  |  {datetime_str}", black_bg_style))
+        black_screen_content.append(Paragraph("=" * 80, black_bg_style))
+        black_screen_content.append(Spacer(1, 5))
+        
+        # MT103 Header
+        black_screen_content.append(Paragraph(">>> SWIFT MT103 - CUSTOMER CREDIT TRANSFER <<<", black_header_style))
+        black_screen_content.append(Paragraph("-" * 80, black_bg_style))
+        black_screen_content.append(Spacer(1, 3))
+        
+        # Message details
+        black_screen_content.append(Paragraph(f"MSG TYPE: MT103 (PACS.008)          DATE: {date_str}  TIME: {time_str}", black_bg_style))
+        black_screen_content.append(Paragraph(f"UETR: {uetr}", black_bg_style))
+        black_screen_content.append(Paragraph(f"TRN:  {trn}", black_bg_style))
+        black_screen_content.append(Paragraph("-" * 80, black_bg_style))
+        black_screen_content.append(Spacer(1, 3))
+        
+        # Sender Block
+        black_screen_content.append(Paragraph(">>> SENDER (ORDERING INSTITUTION) <<<", black_header_style))
+        black_screen_content.append(Paragraph(f"  SWIFT BIC  : {self.source_bank['swift_code']}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  BANK NAME  : {self.source_bank['bank_name']}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  ADDRESS    : {self.source_bank['bank_address']}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  ACCOUNT    : {self.source_bank['account_number']}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  ACCT NAME  : {self.source_bank['account_name']}", black_bg_style))
+        black_screen_content.append(Spacer(1, 3))
+        
+        # Receiver Block
+        black_screen_content.append(Paragraph(">>> RECEIVER (BENEFICIARY BANK) <<<", black_header_style))
+        black_screen_content.append(Paragraph(f"  SWIFT BIC  : {payment['swift_code']}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  BANK NAME  : {payment['bank_name']}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  ADDRESS    : {payment['bank_address']}", black_bg_style))
+        black_screen_content.append(Spacer(1, 3))
+        
+        # Beneficiary Block
+        black_screen_content.append(Paragraph(">>> BENEFICIARY <<<", black_header_style))
+        black_screen_content.append(Paragraph(f"  NAME       : {payment['beneficiary_name']}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  ACCOUNT    : {payment['account_number']}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  ROUTING    : {payment['routing_number']}", black_bg_style))
+        black_screen_content.append(Spacer(1, 3))
+        
+        # Amount Block
+        black_screen_content.append(Paragraph(">>> TRANSACTION DETAILS <<<", black_header_style))
+        black_screen_content.append(Paragraph(f"  CURRENCY   : {payment['currency']}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  AMOUNT     : {payment['amount']:,.2f}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  VALUE DATE : {timestamp.strftime('%Y-%m-%d')}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  CHARGES    : OUR", black_bg_style))
+        black_screen_content.append(Spacer(1, 3))
+        
+        # MT103 Fields
+        black_screen_content.append(Paragraph(">>> MT103 MESSAGE FIELDS <<<", black_header_style))
+        black_screen_content.append(Paragraph(f"  :20:  {msg_ref}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  :23B: CRED", black_bg_style))
+        black_screen_content.append(Paragraph(f"  :32A: {timestamp.strftime('%y%m%d')}{payment['currency']}{payment['amount']:,.2f}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  :33B: {payment['currency']}{payment['amount']:,.2f}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  :50K: /{self.source_bank['account_number']}", black_bg_style))
+        black_screen_content.append(Paragraph(f"        {self.source_bank['account_name']}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  :52A: {self.source_bank['swift_code']}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  :57A: {payment['swift_code']}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  :59:  /{payment['account_number']}", black_bg_style))
+        black_screen_content.append(Paragraph(f"        {payment['beneficiary_name']}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  :70:  {payment['purpose']}", black_bg_style))
+        black_screen_content.append(Paragraph(f"        KOREID: {kore_id}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  :71A: OUR", black_bg_style))
+        black_screen_content.append(Paragraph(f"  :72:  /ACK/REQUEST ACKNOWLEDGMENT", black_bg_style))
+        black_screen_content.append(Spacer(1, 3))
+        
+        # Status Block
+        black_screen_content.append(Paragraph(">>> TRANSMISSION STATUS <<<", black_header_style))
+        black_screen_content.append(Paragraph(f"  STATUS     : TRANSMITTED", black_bg_style))
+        black_screen_content.append(Paragraph(f"  NETWORK    : SWIFT GPI", black_bg_style))
+        black_screen_content.append(Paragraph(f"  ACK        : RECEIVED", black_bg_style))
+        black_screen_content.append(Paragraph(f"  CHK        : {chk_code}", black_bg_style))
+        black_screen_content.append(Paragraph(f"  TRACKING   : {tracking_code}", black_bg_style))
+        black_screen_content.append(Spacer(1, 3))
+        
+        # Footer
+        black_screen_content.append(Paragraph("=" * 80, black_bg_style))
+        black_screen_content.append(Paragraph("  END OF SWIFT MESSAGE  |  SECURE TERMINAL  |  BANK OF AMERICA TREASURY", black_bg_style))
+        black_screen_content.append(Paragraph("=" * 80, black_bg_style))
+        
+        # Wrap all black screen content in a table with black background
+        black_table = Table([[content] for content in black_screen_content], colWidths=[530])
+        black_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.black),
+            ('LEFTPADDING', (0, 0), (-1, -1), 10),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 10),
+            ('TOPPADDING', (0, 0), (-1, -1), 2),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
+        ]))
+        story.append(black_table)
+        
+        # ============ PAGE 4 - Acknowledgement Receipt ============
         story.append(PageBreak())
         
         # BofA Header again
