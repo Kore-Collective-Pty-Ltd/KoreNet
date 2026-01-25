@@ -44,7 +44,7 @@ namespace KoreNet.API.Controllers
             var cleanupRequest = new KRPTCleanupRequest
             {
                 StaleDays = request.StaleDays,
-                DryRun = true,
+                DryRun = false,
                 RequestedBy = User.Identity?.Name ?? "anonymous",
                 RequestedByRole = GetUserRole(),
                 IncludeDecommissionedVaults = request.IncludeDecommissionedVaults,
@@ -166,7 +166,7 @@ namespace KoreNet.API.Controllers
 
             var pruneRequest = new SentinelPruneRequest
             {
-                DryRun = true,
+                DryRun = false,
                 RequestedBy = User.Identity?.Name ?? "anonymous",
                 RequestedByRole = GetUserRole(),
                 ReviewKRPTActions = request.ReviewKRPTActions
