@@ -263,8 +263,8 @@ spec:
     status: WAITING_FOR_HUMAN_ACK
     currentStage: HUMAN_ACK_GATE
     currentTier: C
-    dryRun: true
-    execute: false
+    dryRun: false
+    execute: true
   
   # Health Status
   health:

@@ -107,7 +107,7 @@ public class KrptBlockRegistrationService : IKrptBlockRegistrationService
                 Limits = new FabricLimits
                 {
                     MaxParallelJobs = 3,
-                    RequireDryRunBeforeFirstLive = true
+                    RequireDryRunBeforeFirstLive = false
                 }
             },
             Enforcement = new EnforcementConfig
