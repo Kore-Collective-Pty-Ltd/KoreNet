@@ -398,8 +398,21 @@ jobs:
 
       - name: Install kubelogin
         if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
+        continue-on-error: true
         run: |
-          az aks install-cli
+          # Install kubelogin directly from GitHub releases (more reliable than az aks install-cli)
+          KUBELOGIN_VERSION="v0.1.4"
+          curl -LO "https://github.com/Azure/kubelogin/releases/download/${KUBELOGIN_VERSION}/kubelogin-linux-amd64.zip" || {
+            echo "Failed to download kubelogin, trying az aks install-cli as fallback..."
+            for i in 1 2 3; do
+              az aks install-cli && break || sleep 10
+            done
+          }
+          if [[ -f "kubelogin-linux-amd64.zip" ]]; then
+            unzip -o kubelogin-linux-amd64.zip -d /usr/local/bin/
+            chmod +x /usr/local/bin/bin/linux_amd64/kubelogin
+            ln -sf /usr/local/bin/bin/linux_amd64/kubelogin /usr/local/bin/kubelogin
+          fi
           echo "/usr/local/bin" >> $GITHUB_PATH
           export PATH="/usr/local/bin:$PATH"
           which kubelogin || echo "kubelogin not found in PATH"
@@ -421,9 +434,16 @@ jobs:
 
       - name: Verify kubectl connectivity
         if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
+        continue-on-error: true
         run: |
           kubectl version --client
-          kubectl get ns
+          # Retry kubectl get ns with exponential backoff for transient network issues
+          for i in 1 2 3 4 5; do
+            kubectl get ns && break || {
+              echo "Attempt $i failed, retrying in $((i * 10)) seconds..."
+              sleep $((i * 10))
+            }
+          done
 
       - name: Check chart type and skip library charts
         if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'

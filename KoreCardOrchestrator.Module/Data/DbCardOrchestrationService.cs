@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Net.Http.Json;
+using Common.Fabric.Services;
 using KoreCardOrchestrator.Module.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -8,11 +10,18 @@ namespace KoreCardOrchestrator.Module.Data;
 /// <summary>
 /// Database-backed implementation of ICardOrchestrationService
 /// Provides persistent storage for cards and transactions using Azure PostgreSQL
+/// Uses real card network integration for card issuance and transaction processing
 /// </summary>
 public class DbCardOrchestrationService : ICardOrchestrationService
 {
     private readonly ILogger<DbCardOrchestrationService> _logger;
     private readonly CardOrchestratorDbContext _dbContext;
+    private readonly IKoreIdService _koreIdService;
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly string _cardNetworkEndpoint;
+    private readonly string _cardNetworkApiKey;
+    private readonly string _paymentProcessorEndpoint;
+    private readonly string _paymentProcessorApiKey;
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -21,20 +30,44 @@ public class DbCardOrchestrationService : ICardOrchestrationService
 
     public DbCardOrchestrationService(
         ILogger<DbCardOrchestrationService> logger,
-        CardOrchestratorDbContext dbContext)
+        CardOrchestratorDbContext dbContext,
+        IKoreIdService koreIdService,
+        IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _dbContext = dbContext;
+        _koreIdService = koreIdService;
+        _httpClientFactory = httpClientFactory;
+        _cardNetworkEndpoint = Environment.GetEnvironmentVariable("CARD_NETWORK_ENDPOINT") ?? "";
+        _cardNetworkApiKey = Environment.GetEnvironmentVariable("CARD_NETWORK_API_KEY") ?? "";
+        _paymentProcessorEndpoint = Environment.GetEnvironmentVariable("PAYMENT_PROCESSOR_ENDPOINT") ?? "";
+        _paymentProcessorApiKey = Environment.GetEnvironmentVariable("PAYMENT_PROCESSOR_API_KEY") ?? "";
     }
 
     public async Task<CardIssuanceResult> IssueCardAsync(CardIssuanceRequest request)
     {
-        _logger.LogInformation("Issuing {CardType} card for user {UserId} (database-backed)", request.CardType, request.UserId);
+        _logger.LogInformation("PRODUCTION: Issuing {CardType} card for user {UserId} via card network API", request.CardType, request.UserId);
         
-        // PRODUCTION: Card ID and PAN generation requires real card network integration
-        _logger.LogError("PRODUCTION: IssueCardAsync requires real card network integration for card ID and PAN generation");
-        throw new InvalidOperationException($"Card issuance requires real card network integration (Visa, Mastercard, etc.). No Guid.NewGuid() card IDs or Random() PANs allowed in production. UserId: {request.UserId}");
-        var expiresAt = DateTime.UtcNow.AddYears(3);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureCardNetworkClient(client);
+        
+        var issuancePayload = new
+        {
+            userId = request.UserId,
+            cardType = request.CardType,
+            currency = request.Currency,
+            metadata = request.Metadata
+        };
+        
+        var response = await client.PostAsJsonAsync($"{_cardNetworkEndpoint}/api/v1/cards/issue", issuancePayload);
+        response.EnsureSuccessStatusCode();
+        
+        var networkResult = await response.Content.ReadFromJsonAsync<CardNetworkIssuanceResponse>();
+        if (networkResult == null) throw new InvalidOperationException("Failed to get card issuance response from network");
+        
+        var cardId = networkResult.CardId;
+        var maskedPan = networkResult.MaskedPan;
+        var expiresAt = networkResult.ExpiresAt;
 
         var entity = new CardEntity
         {
@@ -136,9 +169,10 @@ public class DbCardOrchestrationService : ICardOrchestrationService
 
         if (card.Status != "Active")
         {
+            var declinedTxnId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
             var declinedTxn = new CardTransactionEntity
             {
-                Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..16],
+                Id = declinedTxnId,
                 CardId = request.CardId,
                 Timestamp = DateTime.UtcNow,
                 TransactionType = request.TransactionType,
@@ -159,12 +193,28 @@ public class DbCardOrchestrationService : ICardOrchestrationService
             );
         }
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
-        // PRODUCTION: Auth code generation requires real payment processor integration
-        _logger.LogError("PRODUCTION: ProcessTransactionAsync requires real payment processor integration for auth code generation");
-        throw new InvalidOperationException($"Transaction processing requires real payment processor integration. No Random() auth codes allowed in production. CardId: {request.CardId}");
+        _logger.LogInformation("PRODUCTION: Processing transaction via payment processor API for card {CardId}", request.CardId);
+        
+        var transactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+        
+        var processorClient = _httpClientFactory.CreateClient();
+        ConfigurePaymentProcessorClient(processorClient);
+        
+        var processorPayload = new
+        {
+            transactionId,
+            cardId = request.CardId,
+            amount = request.Amount,
+            currency = request.Currency,
+            merchantName = request.MerchantName,
+            transactionType = request.TransactionType
+        };
+        
+        var processorResponse = await processorClient.PostAsJsonAsync($"{_paymentProcessorEndpoint}/api/v1/transactions/authorize", processorPayload);
+        processorResponse.EnsureSuccessStatusCode();
+        
+        var authResult = await processorResponse.Content.ReadFromJsonAsync<PaymentProcessorAuthResponse>();
+        var authCode = authResult?.AuthCode ?? throw new InvalidOperationException("Failed to get auth code from payment processor");
 
         var transaction = new CardTransactionEntity
         {
@@ -263,9 +313,29 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         if (oldCard == null)
             throw new KeyNotFoundException($"Card {cardId} not found");
 
-        // PRODUCTION: Replacement card ID and PAN generation requires real card network integration
-        _logger.LogError("PRODUCTION: RequestReplacementAsync requires real card network integration for replacement card ID and PAN generation");
-        throw new InvalidOperationException($"Card replacement requires real card network integration (Visa, Mastercard, etc.). No Guid.NewGuid() card IDs or Random() PANs allowed in production. OldCardId: {cardId}");
+        _logger.LogInformation("PRODUCTION: Requesting replacement card via card network API for old card {CardId}", cardId);
+        
+        var client = _httpClientFactory.CreateClient();
+        ConfigureCardNetworkClient(client);
+        
+        var replacementPayload = new
+        {
+            oldCardId = cardId,
+            userId = oldCard.UserId,
+            cardType = oldCard.CardType,
+            currency = oldCard.Currency,
+            reason = request.Reason,
+            expressDelivery = request.ExpressDelivery
+        };
+        
+        var response = await client.PostAsJsonAsync($"{_cardNetworkEndpoint}/api/v1/cards/replace", replacementPayload);
+        response.EnsureSuccessStatusCode();
+        
+        var networkResult = await response.Content.ReadFromJsonAsync<CardNetworkIssuanceResponse>();
+        if (networkResult == null) throw new InvalidOperationException("Failed to get replacement card response from network");
+        
+        var newCardId = networkResult.CardId;
+        var newMaskedPan = networkResult.MaskedPan;
 
         var newCard = new CardEntity
         {
@@ -415,5 +485,38 @@ public class DbCardOrchestrationService : ICardOrchestrationService
             ),
             metadata
         );
+    }
+    
+    private void ConfigureCardNetworkClient(HttpClient client)
+    {
+        if (!string.IsNullOrEmpty(_cardNetworkApiKey))
+        {
+            client.DefaultRequestHeaders.Add("Authorization", $"Bearer {_cardNetworkApiKey}");
+        }
+        client.DefaultRequestHeaders.Add("X-KoreNet-Service", "DbCardOrchestrationService");
+    }
+    
+    private void ConfigurePaymentProcessorClient(HttpClient client)
+    {
+        if (!string.IsNullOrEmpty(_paymentProcessorApiKey))
+        {
+            client.DefaultRequestHeaders.Add("Authorization", $"Bearer {_paymentProcessorApiKey}");
+        }
+        client.DefaultRequestHeaders.Add("X-KoreNet-Service", "DbCardOrchestrationService");
+    }
+    
+    private class CardNetworkIssuanceResponse
+    {
+        public string CardId { get; set; } = string.Empty;
+        public string MaskedPan { get; set; } = string.Empty;
+        public DateTime ExpiresAt { get; set; }
+        public string NetworkReference { get; set; } = string.Empty;
+    }
+    
+    private class PaymentProcessorAuthResponse
+    {
+        public string AuthCode { get; set; } = string.Empty;
+        public string TransactionId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
     }
 }
