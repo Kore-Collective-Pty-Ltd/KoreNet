@@ -206,7 +206,7 @@ class FinalPackPDFGenerator:
         story.append(Paragraph(f"{source_bank['bank_address']} | SWIFT: {source_bank['swift_code']}", ParagraphStyle('Small', fontName='Helvetica', fontSize=7, textColor=colors.gray)))
         story.append(Spacer(1, 20))
         
-        story.append(Paragraph("FINAL PACK - T+0 INTERNATIONAL SETTLEMENT", ParagraphStyle('CoverTitle', fontName='Helvetica-Bold', fontSize=18, alignment=TA_CENTER)))
+        story.append(Paragraph("FINAL PACK - T+0 MX UNIVERSAL SETTLEMENT", ParagraphStyle('CoverTitle', fontName='Helvetica-Bold', fontSize=18, alignment=TA_CENTER)))
         story.append(Spacer(1, 10))
         story.append(Paragraph(f"Transaction Reference: {kore_id}", ParagraphStyle('CoverRef', fontName='Helvetica', fontSize=12, alignment=TA_CENTER)))
         story.append(Spacer(1, 30))
@@ -223,7 +223,7 @@ class FinalPackPDFGenerator:
             ["UETR:", uetr],
             ["VALUE DATE:", timestamp.strftime("%Y-%m-%d")],
             ["GBCC STATUS:", f"{gbcc['monitoring_status']} ({gbcc['risk_class']})"],
-            ["ROUTING:", f"Barclays -> SEPA -> NY Mellon -> Hamilton Reserve"],
+            ["ROUTING:", f"Barclays -> MX (ISO 20022) -> Universal Settlement -> NY Mellon -> Hamilton Reserve"],
         ]
         
         summary_table = Table(summary_data, colWidths=[150, 350])
@@ -390,7 +390,7 @@ CHK: {chk_code}
 UETR: {uetr}
 {'-'*80}
 ROUTING: {source_bank['swift_code']} -> BABORJJXXX -> {correspondent.get('swift_code', 'IRVTUS3N')} -> {payment['swift_code']}
-SETTLEMENT: SEPA via Barclays -> NY Mellon -> Hamilton Reserve
+SETTLEMENT: MX (ISO 20022) via Universal Settlement -> NY Mellon -> Hamilton Reserve
 ================================================================================
 """
         
