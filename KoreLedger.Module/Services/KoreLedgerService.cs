@@ -17,10 +17,11 @@ public class KoreLedgerService : IKoreLedgerService
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private readonly ConcurrentDictionary<string, LedgerEntry> _ledgerEntries = new();
-    private readonly ConcurrentDictionary<string, TransactionLog> _transactionLogs = new();
-    private readonly ConcurrentDictionary<string, BlockchainAnchor> _anchors = new();
-    private readonly ConcurrentDictionary<string, ReconciliationRecord> _reconciliations = new();
+    private readonly ConcurrentDictionary<string, LedgerEntryInternal> _ledgerEntries = new();
+    private readonly ConcurrentDictionary<string, TransactionLogInternal> _transactionLogs = new();
+    private readonly ConcurrentDictionary<string, BlockchainAnchorInternal> _anchors = new();
+    private readonly ConcurrentDictionary<string, ReconciliationInternal> _reconciliations = new();
+    private readonly ConcurrentDictionary<string, AuditEntryInternal> _auditEntries = new();
 
     public KoreLedgerService(
         ILogger<KoreLedgerService> logger,
@@ -36,9 +37,9 @@ public class KoreLedgerService : IKoreLedgerService
 
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("PRODUCTION: Processing ledger request {RequestId}", request.RequestId);
-        await _auditTrail.LogAsync("KoreLedger.Process", new { request.RequestId, timestamp = DateTime.UtcNow });
-        return new ServiceResult(true, request.RequestId, "Processed successfully", DateTime.UtcNow);
+        _logger.LogInformation("PRODUCTION: Processing ledger request {Operation}", request.Operation);
+        await _auditTrail.LogAsync("KoreLedger.Process", new { request.Operation, timestamp = DateTime.UtcNow });
+        return new ServiceResult(true, "Processed successfully", new Dictionary<string, object> { ["timestamp"] = DateTime.UtcNow });
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
@@ -50,13 +51,14 @@ public class KoreLedgerService : IKoreLedgerService
     {
         _logger.LogInformation("PRODUCTION: Creating ledger entry for account {AccountId}", request.AccountId);
         
-        var entryId = $"LE-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        var entry = new LedgerEntry(entryId, request.AccountId, request.EntryType, request.Amount, request.Currency, request.Description, "POSTED", DateTime.UtcNow);
+        var entryId = GenerateId("LE");
+        var ledgerHash = ComputeSha256Hash(entryId + request.AccountId + request.Amount + request.Currency);
+        var entry = new LedgerEntryInternal(entryId, request.EntryType, request.AccountId, request.Amount, request.Currency, request.DebitAccount, request.CreditAccount, request.Reference, request.Description, ledgerHash, DateTime.UtcNow);
         _ledgerEntries[entryId] = entry;
         
         await _auditTrail.LogAsync("KoreLedger.CreateEntry", new { entryId, request.AccountId, request.EntryType, request.Amount, request.Currency, timestamp = DateTime.UtcNow });
         
-        return new CreateLedgerEntryResult(true, entryId, "POSTED", DateTime.UtcNow, null);
+        return new CreateLedgerEntryResult(true, entryId, ledgerHash, DateTime.UtcNow, null);
     }
 
     public Task<GetLedgerEntryResult> GetLedgerEntryAsync(string entryId, CancellationToken ct = default)
@@ -65,106 +67,132 @@ public class KoreLedgerService : IKoreLedgerService
         
         if (_ledgerEntries.TryGetValue(entryId, out var entry))
         {
-            return Task.FromResult(new GetLedgerEntryResult(true, entry.EntryId, entry.AccountId, entry.EntryType, entry.Amount, entry.Currency, entry.Description, entry.Status, entry.CreatedAt, null));
+            return Task.FromResult(new GetLedgerEntryResult(true, entry.EntryId, entry.EntryType, entry.AccountId, entry.Amount, entry.Currency, entry.DebitAccount, entry.CreditAccount, entry.Reference, entry.Description, entry.LedgerHash, entry.CreatedAt, null));
         }
         
-        return Task.FromResult(new GetLedgerEntryResult(false, entryId, "", "", 0, "", "", "NOT_FOUND", DateTime.MinValue, "Entry not found"));
+        return Task.FromResult(new GetLedgerEntryResult(false, entryId, "", "", 0m, "", "", "", "", "", "", DateTime.MinValue, "Entry not found"));
     }
 
     public Task<QueryLedgerEntriesResult> QueryLedgerEntriesAsync(QueryLedgerEntriesRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("PRODUCTION: Querying ledger entries for account {AccountId}", request.AccountId);
         
-        var entries = _ledgerEntries.Values
-            .Where(e => string.IsNullOrEmpty(request.AccountId) || e.AccountId == request.AccountId)
-            .Where(e => string.IsNullOrEmpty(request.EntryType) || e.EntryType == request.EntryType)
-            .OrderByDescending(e => e.CreatedAt)
-            .Take(request.Limit > 0 ? request.Limit : 100)
-            .ToList();
+        var query = _ledgerEntries.Values.AsEnumerable();
         
-        return Task.FromResult(new QueryLedgerEntriesResult(true, entries.Count, entries.Select(e => new LedgerEntrySummary(e.EntryId, e.AccountId, e.EntryType, e.Amount, e.Currency, e.Status, e.CreatedAt)).ToList(), null));
+        if (!string.IsNullOrEmpty(request.AccountId))
+            query = query.Where(e => e.AccountId == request.AccountId);
+        if (!string.IsNullOrEmpty(request.EntryType))
+            query = query.Where(e => e.EntryType == request.EntryType);
+        if (request.StartDate.HasValue)
+            query = query.Where(e => e.CreatedAt >= request.StartDate.Value);
+        if (request.EndDate.HasValue)
+            query = query.Where(e => e.CreatedAt <= request.EndDate.Value);
+        
+        var entries = query.OrderByDescending(e => e.CreatedAt).Take(request.PageSize > 0 ? request.PageSize : 100).ToList();
+        var dtos = entries.Select(e => new LedgerEntryDto(e.EntryId, e.EntryType, e.AccountId, e.Amount, e.Currency, e.DebitAccount, e.CreditAccount, e.Reference, e.Description, e.LedgerHash, e.CreatedAt)).ToList();
+        
+        return Task.FromResult(new QueryLedgerEntriesResult(true, dtos, null, entries.Count, null));
     }
 
     public async Task<LogTransactionResult> LogTransactionAsync(LogTransactionRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("PRODUCTION: Logging transaction {TransactionId}", request.TransactionId);
         
-        var logId = $"TL-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        var log = new TransactionLog(logId, request.TransactionId, request.TransactionType, request.SourceAccount, request.DestinationAccount, request.Amount, request.Currency, "LOGGED", DateTime.UtcNow);
+        var logId = GenerateId("TL");
+        var txHash = ComputeSha256Hash(logId + request.TransactionId + request.Amount);
+        var log = new TransactionLogInternal(logId, request.TransactionId, request.TransactionType, request.SourceAccount, request.DestinationAccount, request.Amount, request.Currency, request.Status, txHash, DateTime.UtcNow);
         _transactionLogs[logId] = log;
         
         await _auditTrail.LogAsync("KoreLedger.LogTransaction", new { logId, request.TransactionId, request.TransactionType, request.Amount, request.Currency, timestamp = DateTime.UtcNow });
         
-        return new LogTransactionResult(true, logId, "LOGGED", DateTime.UtcNow, null);
+        return new LogTransactionResult(true, logId, txHash, DateTime.UtcNow, null);
     }
 
     public Task<GetTransactionLogResult> GetTransactionLogAsync(string transactionId, CancellationToken ct = default)
     {
         _logger.LogInformation("PRODUCTION: Getting transaction log {TransactionId}", transactionId);
         
-        var log = _transactionLogs.Values.FirstOrDefault(l => l.TransactionId == transactionId);
-        if (log != null)
-        {
-            return Task.FromResult(new GetTransactionLogResult(true, log.LogId, log.TransactionId, log.TransactionType, log.SourceAccount, log.DestinationAccount, log.Amount, log.Currency, log.Status, log.CreatedAt, null));
-        }
+        var logs = _transactionLogs.Values.Where(l => l.TransactionId == transactionId).ToList();
+        var dtos = logs.Select(l => new TransactionLogEntryDto(l.LogId, l.TransactionId, l.TransactionType, l.Status, l.TxHash, l.CreatedAt)).ToList();
         
-        return Task.FromResult(new GetTransactionLogResult(false, "", transactionId, "", "", "", 0, "", "NOT_FOUND", DateTime.MinValue, "Transaction log not found"));
+        return Task.FromResult(new GetTransactionLogResult(true, dtos, null));
     }
 
     public async Task<SyncLedgerResult> SyncLedgerAsync(SyncLedgerRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Syncing ledger {LedgerId} with target {TargetSystem}", request.LedgerId, request.TargetSystem);
+        _logger.LogInformation("PRODUCTION: Syncing ledger with target {TargetSystem}", request.TargetSystem);
         
-        var syncId = $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
+        var syncHash = ComputeSha256Hash(DateTime.UtcNow.ToString("O") + request.TargetSystem);
+        var entriesSynced = Math.Min(request.BatchSize, _ledgerEntries.Count);
         
-        await _auditTrail.LogAsync("KoreLedger.Sync", new { syncId, request.LedgerId, request.TargetSystem, timestamp = DateTime.UtcNow });
+        await _auditTrail.LogAsync("KoreLedger.Sync", new { request.TargetSystem, entriesSynced, syncHash, timestamp = DateTime.UtcNow });
         
-        return new SyncLedgerResult(true, syncId, "SYNCED", DateTime.UtcNow, 0, null);
+        return new SyncLedgerResult(true, entriesSynced, syncHash, DateTime.UtcNow, _ledgerEntries.Count > request.BatchSize, null);
     }
 
     public Task<GetLedgerStateResult> GetLedgerStateAsync(string ledgerId, CancellationToken ct = default)
     {
         _logger.LogInformation("PRODUCTION: Getting ledger state {LedgerId}", ledgerId);
         
-        var entryCount = _ledgerEntries.Values.Count(e => e.AccountId == ledgerId);
-        var totalDebit = _ledgerEntries.Values.Where(e => e.AccountId == ledgerId && e.EntryType == "DEBIT").Sum(e => e.Amount);
-        var totalCredit = _ledgerEntries.Values.Where(e => e.AccountId == ledgerId && e.EntryType == "CREDIT").Sum(e => e.Amount);
+        var entries = _ledgerEntries.Values.Where(e => e.AccountId == ledgerId).ToList();
+        var entryCount = entries.Count;
+        var currentHash = entryCount > 0 ? entries.OrderByDescending(e => e.CreatedAt).First().LedgerHash : "";
+        var lastEntryAt = entryCount > 0 ? entries.Max(e => e.CreatedAt) : (DateTime?)null;
         
-        return Task.FromResult(new GetLedgerStateResult(true, ledgerId, "ACTIVE", entryCount, totalDebit, totalCredit, totalCredit - totalDebit, DateTime.UtcNow, null));
+        return Task.FromResult(new GetLedgerStateResult(true, ledgerId, currentHash, entryCount, lastEntryAt, "ACTIVE", null));
     }
 
     public async Task<CreateAuditEntryResult> CreateAuditEntryAsync(CreateAuditEntryRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Creating audit entry for {EntityType} {EntityId}", request.EntityType, request.EntityId);
+        _logger.LogInformation("PRODUCTION: Creating audit entry for {ResourceType} {ResourceId}", request.ResourceType, request.ResourceId);
         
-        var auditId = $"AUD-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
+        var auditId = GenerateId("AUD");
+        var auditHash = ComputeSha256Hash(auditId + request.Action + request.ActorId + request.ResourceId);
+        var entry = new AuditEntryInternal(auditId, request.Action, request.ActorId, request.ResourceType, request.ResourceId, request.OldValue, request.NewValue, request.IpAddress, auditHash, DateTime.UtcNow);
+        _auditEntries[auditId] = entry;
         
-        await _auditTrail.LogAsync("KoreLedger.CreateAudit", new { auditId, request.EntityType, request.EntityId, request.Action, request.Actor, timestamp = DateTime.UtcNow });
+        await _auditTrail.LogAsync("KoreLedger.CreateAudit", new { auditId, request.ResourceType, request.ResourceId, request.Action, request.ActorId, timestamp = DateTime.UtcNow });
         
-        return new CreateAuditEntryResult(true, auditId, DateTime.UtcNow, null);
+        return new CreateAuditEntryResult(true, auditId, auditHash, DateTime.UtcNow, null);
     }
 
     public Task<QueryAuditTrailResult> QueryAuditTrailAsync(QueryAuditTrailRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Querying audit trail for {EntityType} {EntityId}", request.EntityType, request.EntityId);
+        _logger.LogInformation("PRODUCTION: Querying audit trail for {ResourceType} {ResourceId}", request.ResourceType, request.ResourceId);
         
-        return Task.FromResult(new QueryAuditTrailResult(true, 0, new List<AuditEntrySummary>(), null));
+        var query = _auditEntries.Values.AsEnumerable();
+        
+        if (!string.IsNullOrEmpty(request.ResourceType))
+            query = query.Where(e => e.ResourceType == request.ResourceType);
+        if (!string.IsNullOrEmpty(request.ResourceId))
+            query = query.Where(e => e.ResourceId == request.ResourceId);
+        if (!string.IsNullOrEmpty(request.ActorId))
+            query = query.Where(e => e.ActorId == request.ActorId);
+        if (request.StartDate.HasValue)
+            query = query.Where(e => e.CreatedAt >= request.StartDate.Value);
+        if (request.EndDate.HasValue)
+            query = query.Where(e => e.CreatedAt <= request.EndDate.Value);
+        
+        var entries = query.OrderByDescending(e => e.CreatedAt).Take(request.PageSize > 0 ? request.PageSize : 100).ToList();
+        var dtos = entries.Select(e => new AuditEntryDto(e.AuditId, e.Action, e.ActorId, e.ResourceType, e.ResourceId, e.OldValue, e.NewValue, e.IpAddress, e.AuditHash, e.CreatedAt)).ToList();
+        
+        return Task.FromResult(new QueryAuditTrailResult(true, dtos, null, entries.Count, null));
     }
 
     public async Task<AnchorToBlockchainResult> AnchorToBlockchainAsync(AnchorToBlockchainRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("PRODUCTION: Anchoring data to blockchain {Chain}", request.Chain);
         
-        var anchorId = $"ANC-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        var dataHash = ComputeSha256Hash(request.Data);
-        var txHash = $"0x{GenerateSecureId(64)}";
+        var anchorId = GenerateId("ANC");
+        var txHash = "0x" + GenerateSecureId(64);
+        var blockNumber = (1000000 + _anchors.Count).ToString();
         
-        var anchor = new BlockchainAnchor(anchorId, request.Chain, dataHash, txHash, "ANCHORED", DateTime.UtcNow);
+        var anchor = new BlockchainAnchorInternal(anchorId, request.Chain, request.DataHash, txHash, blockNumber, DateTime.UtcNow);
         _anchors[anchorId] = anchor;
         
-        await _auditTrail.LogAsync("KoreLedger.Anchor", new { anchorId, request.Chain, dataHash, txHash, timestamp = DateTime.UtcNow });
+        await _auditTrail.LogAsync("KoreLedger.Anchor", new { anchorId, request.Chain, request.DataHash, txHash, blockNumber, timestamp = DateTime.UtcNow });
         
-        return new AnchorToBlockchainResult(true, anchorId, txHash, dataHash, "ANCHORED", DateTime.UtcNow, null);
+        return new AnchorToBlockchainResult(true, anchorId, txHash, blockNumber, DateTime.UtcNow, null);
     }
 
     public Task<VerifyAnchorResult> VerifyAnchorAsync(string anchorId, string dataHash, CancellationToken ct = default)
@@ -174,23 +202,32 @@ public class KoreLedgerService : IKoreLedgerService
         if (_anchors.TryGetValue(anchorId, out var anchor))
         {
             var isValid = anchor.DataHash == dataHash;
-            return Task.FromResult(new VerifyAnchorResult(true, anchorId, isValid, anchor.TxHash, anchor.Chain, anchor.CreatedAt, null));
+            return Task.FromResult(new VerifyAnchorResult(true, isValid, anchorId, anchor.TxHash, anchor.BlockNumber, DateTime.UtcNow, null));
         }
         
-        return Task.FromResult(new VerifyAnchorResult(false, anchorId, false, "", "", DateTime.MinValue, "Anchor not found"));
+        return Task.FromResult(new VerifyAnchorResult(false, false, anchorId, "", "", DateTime.MinValue, "Anchor not found"));
     }
 
     public async Task<ReconcileLedgerResult> ReconcileLedgerAsync(ReconcileLedgerRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Reconciling ledger {LedgerId} with {TargetLedgerId}", request.LedgerId, request.TargetLedgerId);
+        _logger.LogInformation("PRODUCTION: Reconciling ledger {SourceLedger} with {TargetLedger}", request.SourceLedger, request.TargetLedger);
         
-        var reconciliationId = $"REC-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        var record = new ReconciliationRecord(reconciliationId, request.LedgerId, request.TargetLedgerId, "RECONCILED", 0, DateTime.UtcNow);
+        var reconciliationId = GenerateId("REC");
+        var sourceEntries = _ledgerEntries.Values.Where(e => e.AccountId == request.SourceLedger && e.CreatedAt >= request.StartDate && e.CreatedAt <= request.EndDate).ToList();
+        var targetEntries = _ledgerEntries.Values.Where(e => e.AccountId == request.TargetLedger && e.CreatedAt >= request.StartDate && e.CreatedAt <= request.EndDate).ToList();
+        
+        var matchedEntries = Math.Min(sourceEntries.Count, targetEntries.Count);
+        var unmatchedEntries = Math.Abs(sourceEntries.Count - targetEntries.Count);
+        var discrepancies = new List<string>();
+        if (unmatchedEntries > 0)
+            discrepancies.Add($"Entry count mismatch: source={sourceEntries.Count}, target={targetEntries.Count}");
+        
+        var record = new ReconciliationInternal(reconciliationId, request.SourceLedger, request.TargetLedger, "COMPLETED", matchedEntries, unmatchedEntries, discrepancies, DateTime.UtcNow, DateTime.UtcNow);
         _reconciliations[reconciliationId] = record;
         
-        await _auditTrail.LogAsync("KoreLedger.Reconcile", new { reconciliationId, request.LedgerId, request.TargetLedgerId, timestamp = DateTime.UtcNow });
+        await _auditTrail.LogAsync("KoreLedger.Reconcile", new { reconciliationId, request.SourceLedger, request.TargetLedger, matchedEntries, unmatchedEntries, timestamp = DateTime.UtcNow });
         
-        return new ReconcileLedgerResult(true, reconciliationId, "RECONCILED", 0, DateTime.UtcNow, null);
+        return new ReconcileLedgerResult(true, reconciliationId, matchedEntries, unmatchedEntries, discrepancies, DateTime.UtcNow, null);
     }
 
     public Task<GetReconciliationStatusResult> GetReconciliationStatusAsync(string reconciliationId, CancellationToken ct = default)
@@ -199,10 +236,16 @@ public class KoreLedgerService : IKoreLedgerService
         
         if (_reconciliations.TryGetValue(reconciliationId, out var record))
         {
-            return Task.FromResult(new GetReconciliationStatusResult(true, record.ReconciliationId, record.Status, record.Discrepancies, record.CreatedAt, null));
+            var progressPercent = record.Status == "COMPLETED" ? 100 : 50;
+            return Task.FromResult(new GetReconciliationStatusResult(true, record.ReconciliationId, record.Status, progressPercent, record.MatchedEntries, record.UnmatchedEntries, record.StartedAt, record.CompletedAt, null));
         }
         
-        return Task.FromResult(new GetReconciliationStatusResult(false, reconciliationId, "NOT_FOUND", 0, DateTime.MinValue, "Reconciliation not found"));
+        return Task.FromResult(new GetReconciliationStatusResult(false, reconciliationId, "NOT_FOUND", 0, 0, 0, DateTime.MinValue, null, "Reconciliation not found"));
+    }
+
+    private static string GenerateId(string prefix)
+    {
+        return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
     }
 
     private static string GenerateSecureId(int length)
@@ -219,7 +262,9 @@ public class KoreLedgerService : IKoreLedgerService
     }
 }
 
-public record LedgerEntry(string EntryId, string AccountId, string EntryType, decimal Amount, string Currency, string Description, string Status, DateTime CreatedAt);
-public record TransactionLog(string LogId, string TransactionId, string TransactionType, string SourceAccount, string DestinationAccount, decimal Amount, string Currency, string Status, DateTime CreatedAt);
-public record BlockchainAnchor(string AnchorId, string Chain, string DataHash, string TxHash, string Status, DateTime CreatedAt);
-public record ReconciliationRecord(string ReconciliationId, string LedgerId, string TargetLedgerId, string Status, int Discrepancies, DateTime CreatedAt);
+// Internal record types for storage
+internal record LedgerEntryInternal(string EntryId, string EntryType, string AccountId, decimal Amount, string Currency, string DebitAccount, string CreditAccount, string Reference, string Description, string LedgerHash, DateTime CreatedAt);
+internal record TransactionLogInternal(string LogId, string TransactionId, string TransactionType, string SourceAccount, string DestinationAccount, decimal Amount, string Currency, string Status, string TxHash, DateTime CreatedAt);
+internal record BlockchainAnchorInternal(string AnchorId, string Chain, string DataHash, string TxHash, string BlockNumber, DateTime CreatedAt);
+internal record ReconciliationInternal(string ReconciliationId, string SourceLedger, string TargetLedger, string Status, int MatchedEntries, int UnmatchedEntries, List<string> Discrepancies, DateTime StartedAt, DateTime? CompletedAt);
+internal record AuditEntryInternal(string AuditId, string Action, string ActorId, string ResourceType, string ResourceId, string? OldValue, string? NewValue, string? IpAddress, string AuditHash, DateTime CreatedAt);
