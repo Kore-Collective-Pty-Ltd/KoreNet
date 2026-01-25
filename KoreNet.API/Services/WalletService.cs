@@ -60,10 +60,14 @@ namespace KoreNet.API.Services
             
             return Task.FromResult(new PaginatedResponse<WalletResponse>
             {
-                Items = items,
-                Page = page,
-                PerPage = perPage,
-                Total = total
+                Data = items,
+                Pagination = new PaginationMeta
+                {
+                    Page = page,
+                    PerPage = perPage,
+                    Total = total,
+                    TotalPages = (int)Math.Ceiling((double)total / perPage)
+                }
             });
         }
 
