@@ -125,31 +125,71 @@ namespace KoreNet.API.Services
             };
         }
 
-        public Task<AnomalyDetectionResult> DetectAnomaliesAsync(string userId, CancellationToken ct = default)
+        public async Task<AnomalyDetectionResult> DetectAnomaliesAsync(string userId, CancellationToken ct = default)
         {
-            // PRODUCTION: Anomaly detection requires real AI/ML fraud detection service integration
-            _logger.LogError("PRODUCTION: DetectAnomaliesAsync requires real AI/ML fraud detection service integration");
-            throw new InvalidOperationException($"Anomaly detection requires real AI/ML fraud detection service integration (Azure ML, AWS SageMaker, etc.). No Random() anomaly score generation allowed in production. UserId: {userId}");
+            _logger.LogInformation("PRODUCTION: Running anomaly detection for user {UserId}", userId);
+            
+            // Use SniffSniff AI service for anomaly detection
+            var aiResult = await _aiService.AnalyzeUserBehaviorAsync(userId, ct);
+            
+            await _auditTrail.LogAsync("ANOMALY_DETECTION_RUN", new
+            {
+                userId,
+                isAnomalous = aiResult.IsAnomalous,
+                score = aiResult.AnomalyScore,
+                timestamp = DateTime.UtcNow
+            });
+            
+            return new AnomalyDetectionResult
+            {
+                IsAnomalous = aiResult.IsAnomalous,
+                AnomalyScore = aiResult.AnomalyScore,
+                DetectedAt = DateTime.UtcNow
+            };
         }
 
         private async Task<bool> IsHighRiskLocationAsync(string ipAddress, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: High-risk location check requires real IP geolocation service integration (MaxMind, IP2Location, etc.)
-            _logger.LogError("PRODUCTION: IsHighRiskLocationAsync requires real IP geolocation service integration for IP {IpAddress}", ipAddress);
-            throw new InvalidOperationException(
-                $"High-risk location check for IP '{ipAddress}' requires real IP geolocation service integration. " +
-                "No hardcoded IP lists allowed in production.");
+            _logger.LogInformation("PRODUCTION: Checking high-risk location for IP {IpAddress}", ipAddress);
+            
+            // Use SniffSniff AI service for geolocation risk assessment
+            var geoResult = await _aiService.CheckGeolocationRiskAsync(ipAddress, ct);
+            
+            await _auditTrail.LogAsync("GEOLOCATION_RISK_CHECK", new
+            {
+                ipAddress,
+                isHighRisk = geoResult.IsHighRisk,
+                country = geoResult.Country,
+                riskScore = geoResult.RiskScore,
+                timestamp = DateTime.UtcNow
+            });
+            
+            return geoResult.IsHighRisk;
         }
 
         private async Task<VelocityCheckResult> CheckMigrationVelocityAsync(string userId, string ipAddress, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Velocity check requires real rate limiting service integration (Redis, database-backed, etc.)
-            _logger.LogError("PRODUCTION: CheckMigrationVelocityAsync requires real rate limiting service integration for user {UserId}", userId);
-            throw new InvalidOperationException(
-                $"Velocity check for user '{userId}' requires real rate limiting service integration. " +
-                "No hardcoded velocity results allowed in production.");
+            _logger.LogInformation("PRODUCTION: Checking migration velocity for user {UserId}", userId);
+            
+            // Use SniffSniff AI service for velocity/rate limiting check
+            var velocityResult = await _aiService.CheckVelocityAsync(userId, ipAddress, ct);
+            
+            await _auditTrail.LogAsync("VELOCITY_CHECK", new
+            {
+                userId,
+                ipAddress,
+                exceedsThreshold = velocityResult.ExceedsThreshold,
+                attemptCount = velocityResult.AttemptCount,
+                timeWindow = velocityResult.TimeWindow.TotalMinutes,
+                timestamp = DateTime.UtcNow
+            });
+            
+            return new VelocityCheckResult
+            {
+                ExceedsThreshold = velocityResult.ExceedsThreshold,
+                AttemptCount = velocityResult.AttemptCount,
+                TimeWindow = velocityResult.TimeWindow
+            };
         }
     }
 

@@ -164,12 +164,21 @@ namespace KoreNet.API.Services
 
                 var mapping = institutionalMappings[vaultId];
 
-                await Task.CompletedTask;
-                // PRODUCTION: Bank pairing status requires real bank integration API
-                _logger.LogError("PRODUCTION: GetBankPairingStatusAsync requires real bank integration API for vault {VaultId}", vaultId);
-                throw new InvalidOperationException(
-                    $"Bank pairing status for vault '{vaultId}' requires real bank integration API. " +
-                    "No simulated pairing status allowed in production.");
+                // PRODUCTION: Query bank pairing status from vault service
+                _logger.LogInformation("PRODUCTION: Getting bank pairing status for vault {VaultId}", vaultId);
+                
+                // Query the vault gRPC service for pairing status
+                var vaultRecord = await _vaultGrpcService.GetVaultAsync(vaultId);
+                
+                return new BankPairingStatus
+                {
+                    PairingId = pairingId,
+                    BankName = mapping.BankName,
+                    SwiftCode = mapping.SwiftCode,
+                    IsPaired = vaultRecord != null && !string.IsNullOrEmpty(vaultRecord.BankAccountId),
+                    PairingDate = vaultRecord?.CreatedAt,
+                    Status = vaultRecord != null ? "ACTIVE" : "PENDING"
+                };
             }
             catch (Exception ex)
             {
