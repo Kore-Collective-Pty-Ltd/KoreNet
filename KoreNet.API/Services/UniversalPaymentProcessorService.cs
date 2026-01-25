@@ -9,6 +9,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Security;
+using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Services
 {
@@ -26,6 +27,8 @@ namespace KoreNet.API.Services
         private readonly ILogger<UniversalPaymentProcessorService> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly ILickSigner _lickSigner;
+        private readonly ISTP1LayerService _stp1Service;
+        private readonly IIPFSIALayerService _ipfsIaService;
 
         private readonly Dictionary<string, string> _supportedProcessors = new()
         {
@@ -41,13 +44,17 @@ namespace KoreNet.API.Services
             IConfiguration configuration,
             ILogger<UniversalPaymentProcessorService> logger,
             IAuditTrail auditTrail,
-            ILickSigner lickSigner)
+            ILickSigner lickSigner,
+            ISTP1LayerService stp1Service = null,
+            IIPFSIALayerService ipfsIaService = null)
         {
             _httpClient = httpClientFactory.CreateClient();
             _configuration = configuration;
             _logger = logger;
             _auditTrail = auditTrail;
             _lickSigner = lickSigner;
+            _stp1Service = stp1Service;
+            _ipfsIaService = ipfsIaService;
         }
 
         public async Task<PaymentProcessorResult> ProcessPaymentAsync(string processorName, PaymentProcessorRequest request)
@@ -62,6 +69,45 @@ namespace KoreNet.API.Services
                     throw new ArgumentException($"Unsupported payment processor: {processorName}");
                 }
 
+                _logger.LogInformation("Processing payment via {ProcessorName} with STP/1 and IPFS/IA layers: {Amount} {Currency}",
+                    processorName, request.Amount, request.Currency);
+
+                // STP/1 Layer Processing - Straight-Through Processing
+                STP1ProcessingResult stp1Result = null;
+                if (_stp1Service != null)
+                {
+                    var stp1Request = new STP1PaymentRequest
+                    {
+                        PaymentId = operationId,
+                        Amount = request.Amount,
+                        Currency = request.Currency,
+                        SourceAccount = "KORENET-PROCESSOR-ACCOUNT",
+                        DestinationAccount = request.CustomerId,
+                        Channel = processorName,
+                        InitiatorId = "UNIVERSAL-PROCESSOR"
+                    };
+
+                    stp1Result = await _stp1Service.ProcessPaymentAsync(stp1Request);
+                    _logger.LogInformation("STP/1 Processing completed for {ProcessorName} payment {OperationId}: {Status}", 
+                        processorName, operationId, stp1Result.Status);
+
+                    if (!stp1Result.Success)
+                    {
+                        return new PaymentProcessorResult
+                        {
+                            Success = false,
+                            ProcessorName = processorName,
+                            OperationId = operationId,
+                            Message = $"STP/1 Processing failed: {stp1Result.ErrorMessage}",
+                            Error = stp1Result.ErrorMessage,
+                            LickAuthenticated = false,
+                            TraceId = traceId,
+                            STP1Id = stp1Result.STP1Id,
+                            STP1Status = stp1Result.Status
+                        };
+                    }
+                }
+
                 var configPath = _supportedProcessors[processorName];
                 var baseUrl = _configuration[$"{configPath}:BaseUrl"];
                 var apiKey = _configuration[$"{configPath}:ApiKey"];
@@ -73,9 +119,6 @@ namespace KoreNet.API.Services
                     throw new InvalidOperationException($"{processorName} integration is disabled");
                 }
 
-                _logger.LogInformation("Processing payment via {ProcessorName}: {Amount} {Currency}",
-                    processorName, request.Amount, request.Currency);
-
                 var paymentPayload = new
                 {
                     amount = request.Amount,
@@ -85,7 +128,8 @@ namespace KoreNet.API.Services
                     description = request.Description,
                     operation_id = operationId,
                     initiated_by = "KORENET_UNIVERSAL_LICK",
-                    timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                    timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                    stp1_id = stp1Result?.STP1Id
                 };
 
                 var jsonPayload = JsonSerializer.Serialize(paymentPayload);
@@ -102,6 +146,44 @@ namespace KoreNet.API.Services
                 var response = await _httpClient.SendAsync(httpRequest);
                 var responseContent = await response.Content.ReadAsStringAsync();
 
+                // IPFS/IA Layer Processing - Immutable Archive (after successful payment)
+                IPFSArchiveResult ipfsResult = null;
+                IPFSComplianceProof ipfsComplianceProof = null;
+                if (_ipfsIaService != null && response.IsSuccessStatusCode)
+                {
+                    var archiveRequest = new IPFSArchiveRequest
+                    {
+                        PaymentId = operationId,
+                        DocumentType = "PROCESSOR_PAYMENT_RECORD",
+                        Content = JsonSerializer.Serialize(new
+                        {
+                            operationId = operationId,
+                            processorName = processorName,
+                            amount = request.Amount,
+                            currency = request.Currency,
+                            customerId = request.CustomerId,
+                            stp1Id = stp1Result?.STP1Id,
+                            responseContent = responseContent,
+                            processedAt = DateTime.UtcNow
+                        }),
+                        MimeType = "application/json",
+                        Metadata = new Dictionary<string, object>
+                        {
+                            ["processor"] = processorName,
+                            ["stp1_id"] = stp1Result?.STP1Id ?? "N/A",
+                            ["trace_id"] = traceId
+                        }
+                    };
+
+                    ipfsResult = await _ipfsIaService.ArchivePaymentDocumentAsync(archiveRequest);
+                    _logger.LogInformation("IPFS/IA Archive completed for {ProcessorName} payment {OperationId}: CID={IPFSCid}", 
+                        processorName, operationId, ipfsResult.IPFSCid);
+
+                    ipfsComplianceProof = await _ipfsIaService.GenerateComplianceProofAsync(operationId);
+                    _logger.LogInformation("IPFS/IA Compliance proof generated for {ProcessorName} payment {OperationId}: {ProofId}", 
+                        processorName, operationId, ipfsComplianceProof.ProofId);
+                }
+
                 await _auditTrail.LogAsync($"{processorName}_payment_processed", new
                 {
                     processor = processorName,
@@ -110,7 +192,11 @@ namespace KoreNet.API.Services
                     currency = request.Currency,
                     customer_id = request.CustomerId,
                     status_code = response.StatusCode,
-                    lick_authenticated = true
+                    lick_authenticated = true,
+                    stp1_id = stp1Result?.STP1Id,
+                    stp1_status = stp1Result?.Status,
+                    ipfs_cid = ipfsResult?.IPFSCid,
+                    ipfs_archive_id = ipfsResult?.ArchiveId
                 });
 
                 if (response.IsSuccessStatusCode)
@@ -126,7 +212,7 @@ namespace KoreNet.API.Services
                         ? st.GetString() 
                         : "completed";
 
-                    _logger.LogInformation("{ProcessorName} payment successful: {PaymentId}", processorName, paymentId);
+                    _logger.LogInformation("{ProcessorName} payment successful with STP/1 and IPFS/IA: {PaymentId}", processorName, paymentId);
 
                     return new PaymentProcessorResult
                     {
@@ -137,9 +223,16 @@ namespace KoreNet.API.Services
                         Amount = request.Amount,
                         Currency = request.Currency,
                         Status = status,
-                        Message = $"Payment processed successfully via {processorName}",
+                        Message = $"Payment processed successfully via {processorName} with STP/1 and IPFS/IA layers",
                         LickAuthenticated = true,
-                        TraceId = traceId
+                        TraceId = traceId,
+                        STP1Id = stp1Result?.STP1Id,
+                        STP1Status = stp1Result?.Status,
+                        STP1CertificateHash = stp1Result?.CertificateHash,
+                        IPFSCid = ipfsResult?.IPFSCid,
+                        IPFSArchiveId = ipfsResult?.ArchiveId,
+                        IPFSBlockchainAnchor = ipfsResult?.BlockchainAnchor,
+                        IPFSComplianceProofId = ipfsComplianceProof?.ProofId
                     };
                 }
                 else
@@ -155,7 +248,9 @@ namespace KoreNet.API.Services
                         Message = $"{processorName} payment failed: {response.StatusCode}",
                         Error = responseContent,
                         LickAuthenticated = true,
-                        TraceId = traceId
+                        TraceId = traceId,
+                        STP1Id = stp1Result?.STP1Id,
+                        STP1Status = stp1Result?.Status
                     };
                 }
             }
@@ -367,6 +462,17 @@ namespace KoreNet.API.Services
         public string Error { get; set; } = string.Empty;
         public bool LickAuthenticated { get; set; }
         public string TraceId { get; set; } = string.Empty;
+
+        // STP/1 Layer Properties
+        public string STP1Id { get; set; } = string.Empty;
+        public string STP1Status { get; set; } = string.Empty;
+        public string STP1CertificateHash { get; set; } = string.Empty;
+
+        // IPFS/IA Layer Properties
+        public string IPFSCid { get; set; } = string.Empty;
+        public string IPFSArchiveId { get; set; } = string.Empty;
+        public string IPFSBlockchainAnchor { get; set; } = string.Empty;
+        public string IPFSComplianceProofId { get; set; } = string.Empty;
     }
 
     public class PaymentProcessorRefundResult
