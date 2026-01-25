@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Dapper;
 using KoreNet.API.Models;
 using Npgsql;
+using Common.Fabric.Services;
 
 namespace KoreNet.API.Services
 {
@@ -14,13 +15,21 @@ namespace KoreNet.API.Services
         private readonly IConfiguration _configuration;
         private readonly ILogger<KipPaymentService> _logger;
         private readonly string _connectionString;
+        private readonly ISTP1LayerService _stp1Service;
+        private readonly IIPFSIALayerService _ipfsIaService;
 
-        public KipPaymentService(IConfiguration configuration, ILogger<KipPaymentService> logger)
+        public KipPaymentService(
+            IConfiguration configuration, 
+            ILogger<KipPaymentService> logger,
+            ISTP1LayerService stp1Service = null,
+            IIPFSIALayerService ipfsIaService = null)
         {
             _configuration = configuration;
             _logger = logger;
             _connectionString = configuration.GetConnectionString("DefaultConnection") ?? 
                                "postgresql://korenet:korenet_prod_password@postgres:5432/korenet";
+            _stp1Service = stp1Service;
+            _ipfsIaService = ipfsIaService;
         }
 
         private IDbConnection GetConnection() => new NpgsqlConnection(_connectionString);
@@ -30,9 +39,42 @@ namespace KoreNet.API.Services
             var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
+                _logger.LogInformation("Executing KIP payment {PaymentId} with STP/1 and IPFS/IA layers", paymentId);
+
+                // STP/1 Layer Processing - Straight-Through Processing
+                STP1ProcessingResult stp1Result = null;
+                if (_stp1Service != null)
+                {
+                    var stp1Request = new STP1PaymentRequest
+                    {
+                        PaymentId = paymentId,
+                        Amount = request.Amount,
+                        Currency = request.Currency,
+                        SourceAccount = "INVESTEC-NOSTRO-MARJORIE-20B",
+                        DestinationAccount = request.Beneficiary?.AccountNumber ?? "",
+                        Channel = "KIP",
+                        InitiatorId = "KIP-SERVICE"
+                    };
+
+                    stp1Result = await _stp1Service.ProcessPaymentAsync(stp1Request);
+                    _logger.LogInformation("STP/1 Processing completed for KIP payment {PaymentId}: {Status}", 
+                        paymentId, stp1Result.Status);
+
+                    if (!stp1Result.Success)
+                    {
+                        return new KipPaymentExecutionResult
+                        {
+                            Success = false,
+                            PaymentId = paymentId,
+                            Error = $"STP/1 Processing failed: {stp1Result.ErrorMessage}",
+                            STP1Id = stp1Result.STP1Id,
+                            STP1Status = stp1Result.Status
+                        };
+                    }
+                }
+
                 using var conn = new NpgsqlConnection(_connectionString);
                 await conn.OpenAsync();
-
 
                 await conn.ExecuteAsync(@"
                     CREATE TABLE IF NOT EXISTS payments (
@@ -46,17 +88,26 @@ namespace KoreNet.API.Services
                         status VARCHAR(50),
                         created_at TIMESTAMP DEFAULT NOW(),
                         updated_at TIMESTAMP DEFAULT NOW(),
-                        metadata JSONB
+                        metadata JSONB,
+                        stp1_id VARCHAR(100),
+                        stp1_status VARCHAR(50),
+                        stp1_certificate_hash VARCHAR(256),
+                        ipfs_cid VARCHAR(200),
+                        ipfs_archive_id VARCHAR(100),
+                        ipfs_blockchain_anchor VARCHAR(256)
                     )
                 ");
 
                 await conn.ExecuteAsync(@"
                     INSERT INTO payments (payment_id, source_account, beneficiary_name, beneficiary_account,
-                                        amount, currency, status, metadata)
+                                        amount, currency, status, metadata, stp1_id, stp1_status, stp1_certificate_hash)
                     VALUES (@PaymentId, @SourceAccount, @BeneficiaryName, @BeneficiaryAccount,
-                            @Amount, @Currency, @Status, @Metadata::jsonb)
+                            @Amount, @Currency, @Status, @Metadata::jsonb, @STP1Id, @STP1Status, @STP1CertificateHash)
                     ON CONFLICT (payment_id) DO UPDATE SET
                         status = @Status,
+                        stp1_id = @STP1Id,
+                        stp1_status = @STP1Status,
+                        stp1_certificate_hash = @STP1CertificateHash,
                         updated_at = NOW()
                 ",
                     new
@@ -75,28 +126,95 @@ namespace KoreNet.API.Services
                             superadminOverride = request.SuperadminOverride,
                             forceExecution = request.ForceExecution,
                             productionMode = request.ProductionMode,
-                            executedAt = DateTime.UtcNow
-                        })
+                            executedAt = DateTime.UtcNow,
+                            stp1Processing = stp1Result != null
+                        }),
+                        STP1Id = stp1Result?.STP1Id ?? "",
+                        STP1Status = stp1Result?.Status ?? "",
+                        STP1CertificateHash = stp1Result?.CertificateHash ?? ""
                     });
 
-                _logger.LogInformation("Payment {PaymentId} executed successfully", paymentId);
+                // IPFS/IA Layer Processing - Immutable Archive
+                IPFSArchiveResult ipfsResult = null;
+                IPFSComplianceProof ipfsComplianceProof = null;
+                if (_ipfsIaService != null)
+                {
+                    var archiveRequest = new IPFSArchiveRequest
+                    {
+                        PaymentId = paymentId,
+                        DocumentType = "KIP_PAYMENT_RECORD",
+                        Content = System.Text.Json.JsonSerializer.Serialize(new
+                        {
+                            paymentId = paymentId,
+                            amount = request.Amount,
+                            currency = request.Currency,
+                            sourceAccount = "INVESTEC-NOSTRO-MARJORIE-20B",
+                            beneficiary = request.Beneficiary,
+                            reference = request.Reference,
+                            stp1Id = stp1Result?.STP1Id,
+                            processedAt = DateTime.UtcNow
+                        }),
+                        MimeType = "application/json",
+                        Metadata = new Dictionary<string, object>
+                        {
+                            ["payment_type"] = "KIP",
+                            ["stp1_id"] = stp1Result?.STP1Id ?? "N/A",
+                            ["beneficiary_name"] = request.Beneficiary?.Name ?? "Unknown"
+                        }
+                    };
+
+                    ipfsResult = await _ipfsIaService.ArchivePaymentDocumentAsync(archiveRequest);
+                    _logger.LogInformation("IPFS/IA Archive completed for KIP payment {PaymentId}: CID={IPFSCid}", 
+                        paymentId, ipfsResult.IPFSCid);
+
+                    ipfsComplianceProof = await _ipfsIaService.GenerateComplianceProofAsync(paymentId);
+                    _logger.LogInformation("IPFS/IA Compliance proof generated for KIP payment {PaymentId}: {ProofId}", 
+                        paymentId, ipfsComplianceProof.ProofId);
+
+                    // Update payment record with IPFS/IA data
+                    await conn.ExecuteAsync(@"
+                        UPDATE payments SET
+                            ipfs_cid = @IPFSCid,
+                            ipfs_archive_id = @IPFSArchiveId,
+                            ipfs_blockchain_anchor = @IPFSBlockchainAnchor,
+                            updated_at = NOW()
+                        WHERE payment_id = @PaymentId
+                    ",
+                        new
+                        {
+                            PaymentId = paymentId,
+                            IPFSCid = ipfsResult.IPFSCid,
+                            IPFSArchiveId = ipfsResult.ArchiveId,
+                            IPFSBlockchainAnchor = ipfsResult.BlockchainAnchor
+                        });
+                }
+
+                _logger.LogInformation("KIP Payment {PaymentId} executed successfully with STP/1 and IPFS/IA layers", paymentId);
 
                 return new KipPaymentExecutionResult
                 {
                     Success = true,
                     PaymentId = paymentId,
                     Status = "COMPLETED",
-                    Message = $"Payment {paymentId} executed successfully",
+                    Message = $"Payment {paymentId} executed successfully with STP/1 and IPFS/IA layers",
                     Mt103PdfPath = $"/pdfs/{paymentId}/mt103.pdf",
-                    KipPdfPath = $"/pdfs/{paymentId}/kip_pack.pdf"
+                    KipPdfPath = $"/pdfs/{paymentId}/kip_pack.pdf",
+                    STP1Id = stp1Result?.STP1Id,
+                    STP1Status = stp1Result?.Status,
+                    STP1CertificateHash = stp1Result?.CertificateHash,
+                    IPFSCid = ipfsResult?.IPFSCid,
+                    IPFSArchiveId = ipfsResult?.ArchiveId,
+                    IPFSBlockchainAnchor = ipfsResult?.BlockchainAnchor,
+                    IPFSComplianceProofId = ipfsComplianceProof?.ProofId
                 };
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Payment execution failed");
+                _logger.LogError(ex, "KIP Payment execution failed for {PaymentId}", paymentId);
                 return new KipPaymentExecutionResult
                 {
                     Success = false,
+                    PaymentId = paymentId,
                     Error = ex.Message
                 };
             }
