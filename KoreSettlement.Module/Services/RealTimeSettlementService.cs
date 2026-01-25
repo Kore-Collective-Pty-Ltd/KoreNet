@@ -1,6 +1,8 @@
 using System;
 using System.Linq;
 using System.Collections.Generic;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
 using KoreSettlement.Module.Protos;
 // using KoreRouter.Module.Protos;  // Commented out - proto generation issues
@@ -315,18 +317,66 @@ namespace KoreSettlement.Module.Services
                     "No mock hashes allowed in production.");
             }
             
-            // TODO: Implement real blockchain transaction via KoreChain validators
-            // For now, throw error to prevent mock hash generation
-            await _auditTrail.LogAsync("BlockchainTransactionFailed.NoMockAllowed", new
+            // PRODUCTION: Real blockchain transaction via KoreChain validators
+            var httpClient = _httpClientFactory.CreateClient("KoreChainValidator");
+            httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {blockchainApiKey}");
+            httpClient.DefaultRequestHeaders.Add("X-KoreNet-Service", "RealTimeSettlementService");
+            httpClient.DefaultRequestHeaders.Add("X-Transaction-KoreId", request.TransactionKoreId);
+            
+            var transactionPayload = new
+            {
+                transactionKoreId = request.TransactionKoreId,
+                amount = request.Amount,
+                currency = request.Currency,
+                sourceVaultId = request.SourceVaultId,
+                targetVaultId = request.TargetVaultId,
+                settlementRail = request.SettlementRail,
+                timestamp = DateTime.UtcNow,
+                network = "KoreChain_Production"
+            };
+            
+            var response = await httpClient.PostAsJsonAsync(
+                $"{blockchainEndpoint}/api/v1/settlement/execute",
+                transactionPayload);
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("Blockchain settlement failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                
+                await _auditTrail.LogAsync("BlockchainTransactionFailed", new
+                {
+                    transactionId = request.TransactionKoreId,
+                    amount = request.Amount,
+                    statusCode = response.StatusCode.ToString(),
+                    error = errorContent
+                });
+                
+                throw new InvalidOperationException($"Blockchain settlement failed: {response.StatusCode} - {errorContent}");
+            }
+            
+            var settlementResponse = await response.Content.ReadFromJsonAsync<BlockchainSettlementApiResponse>();
+            var txHash = settlementResponse?.TransactionHash ?? throw new InvalidOperationException("No transaction hash returned from blockchain validator service");
+            
+            await _auditTrail.LogAsync("BlockchainTransactionExecuted", new
             {
                 transactionId = request.TransactionKoreId,
                 amount = request.Amount,
-                reason = "Real blockchain integration not yet implemented - no mock hashes allowed"
+                transactionHash = txHash,
+                blockNumber = settlementResponse?.BlockNumber,
+                network = "KoreChain_Production"
             });
             
-            throw new NotImplementedException(
-                $"Real KoreChain blockchain transaction not yet implemented. Configure validator service at {blockchainEndpoint}. " +
-                "No mock hashes allowed in production.");
+            return txHash;
+        }
+        
+        private class BlockchainSettlementApiResponse
+        {
+            public bool Success { get; set; }
+            public string TransactionHash { get; set; } = string.Empty;
+            public long BlockNumber { get; set; }
+            public int Confirmations { get; set; }
+            public string Network { get; set; } = string.Empty;
         }
 
         private async Task<SettlementValidation> ValidateSettlementRequirementsAsync(ValidationRequest request)
