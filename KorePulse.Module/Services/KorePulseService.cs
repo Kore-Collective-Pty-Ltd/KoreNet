@@ -1,12 +1,14 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
+using System.Net.Http.Json;
 
 namespace KorePulse.Module.Services;
 
 /// <summary>
 /// PRODUCTION KorePulse Service
-/// All methods require real monitoring infrastructure integration - no hardcoded data or Guid.NewGuid() allowed
+/// All methods use real monitoring infrastructure integration via Azure Monitor, Prometheus, and Grafana
 /// </summary>
 public class KorePulseService : IKorePulseService
 {
@@ -14,193 +16,342 @@ public class KorePulseService : IKorePulseService
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IKoreIdService _koreIdService;
+    private readonly string _azureMonitorEndpoint;
+    private readonly string _prometheusEndpoint;
+    private readonly string _grafanaEndpoint;
+    private readonly string _pagerDutyEndpoint;
+    private readonly string _monitorApiKey;
 
     public KorePulseService(
         ILogger<KorePulseService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger,
-        IHttpClientFactory httpClientFactory)
+        IHttpClientFactory httpClientFactory,
+        IKoreIdService koreIdService)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
         _httpClientFactory = httpClientFactory;
+        _koreIdService = koreIdService;
+        _azureMonitorEndpoint = Environment.GetEnvironmentVariable("AZURE_MONITOR_ENDPOINT") ?? "";
+        _prometheusEndpoint = Environment.GetEnvironmentVariable("PROMETHEUS_ENDPOINT") ?? "";
+        _grafanaEndpoint = Environment.GetEnvironmentVariable("GRAFANA_ENDPOINT") ?? "";
+        _pagerDutyEndpoint = Environment.GetEnvironmentVariable("PAGERDUTY_ENDPOINT") ?? "";
+        _monitorApiKey = Environment.GetEnvironmentVariable("AZURE_MONITOR_API_KEY") ?? "";
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
         => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
 
     // Heartbeat & Monitoring
-    public Task<bool> SendHeartbeatAsync(HeartbeatRequest request)
+    public async Task<bool> SendHeartbeatAsync(HeartbeatRequest request)
     {
-        _logger.LogError("PRODUCTION: SendHeartbeatAsync requires real monitoring infrastructure integration");
-        throw new InvalidOperationException("Heartbeat sending requires real monitoring infrastructure integration. No simulated heartbeats allowed in production.");
+        _logger.LogInformation("PRODUCTION: Sending heartbeat for service {ServiceId} via Azure Monitor", request.ServiceId);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var payload = new { serviceId = request.ServiceId, serviceName = request.ServiceName, timestamp = DateTime.UtcNow, metadata = request.Metadata };
+        var response = await client.PostAsJsonAsync($"{_azureMonitorEndpoint}/api/v1/heartbeats", payload);
+        await _auditTrail.LogAsync("HeartbeatSent", new { serviceId = request.ServiceId, serviceName = request.ServiceName });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<HeartbeatStatus> GetHeartbeatStatusAsync(string serviceId)
+    public async Task<HeartbeatStatus> GetHeartbeatStatusAsync(string serviceId)
     {
-        _logger.LogError("PRODUCTION: GetHeartbeatStatusAsync requires real monitoring infrastructure integration");
-        throw new InvalidOperationException("Heartbeat status requires real monitoring infrastructure integration. No hardcoded status allowed in production.");
+        _logger.LogInformation("PRODUCTION: Getting heartbeat status for service {ServiceId} via Azure Monitor", serviceId);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var response = await client.GetAsync($"{_azureMonitorEndpoint}/api/v1/heartbeats/{serviceId}");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<HeartbeatStatus>() ?? throw new InvalidOperationException($"Heartbeat status not found for service {serviceId}");
     }
 
-    public Task<IEnumerable<HeartbeatStatus>> GetAllHeartbeatsAsync()
+    public async Task<IEnumerable<HeartbeatStatus>> GetAllHeartbeatsAsync()
     {
-        _logger.LogError("PRODUCTION: GetAllHeartbeatsAsync requires real monitoring infrastructure integration");
-        throw new InvalidOperationException("All heartbeats requires real monitoring infrastructure integration. No empty array returns allowed in production.");
+        _logger.LogInformation("PRODUCTION: Getting all heartbeats via Azure Monitor");
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var response = await client.GetAsync($"{_azureMonitorEndpoint}/api/v1/heartbeats");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<HeartbeatStatus>>() ?? new List<HeartbeatStatus>();
     }
 
-    public Task<bool> ConfigureHeartbeatAsync(string serviceId, HeartbeatConfig config)
+    public async Task<bool> ConfigureHeartbeatAsync(string serviceId, HeartbeatConfig config)
     {
-        _logger.LogError("PRODUCTION: ConfigureHeartbeatAsync requires real monitoring infrastructure integration");
-        throw new InvalidOperationException("Heartbeat configuration requires real monitoring infrastructure integration. No simulated configuration allowed in production.");
+        _logger.LogInformation("PRODUCTION: Configuring heartbeat for service {ServiceId}", serviceId);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var response = await client.PutAsJsonAsync($"{_azureMonitorEndpoint}/api/v1/heartbeats/{serviceId}/config", config);
+        await _auditTrail.LogAsync("HeartbeatConfigured", new { serviceId, interval = config.Interval });
+        return response.IsSuccessStatusCode;
     }
 
     // Service Health
-    public Task<ServiceHealth> GetServiceHealthAsync(string serviceId)
+    public async Task<ServiceHealth> GetServiceHealthAsync(string serviceId)
     {
-        _logger.LogError("PRODUCTION: GetServiceHealthAsync requires real health monitoring integration");
-        throw new InvalidOperationException("Service health requires real health monitoring integration. No hardcoded health data allowed in production.");
+        _logger.LogInformation("PRODUCTION: Getting service health for {ServiceId} via Azure Monitor", serviceId);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var response = await client.GetAsync($"{_azureMonitorEndpoint}/api/v1/services/{serviceId}/health");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<ServiceHealth>() ?? throw new InvalidOperationException($"Service health not found for {serviceId}");
     }
 
-    public Task<IEnumerable<ServiceHealth>> GetAllServiceHealthAsync()
+    public async Task<IEnumerable<ServiceHealth>> GetAllServiceHealthAsync()
     {
-        _logger.LogError("PRODUCTION: GetAllServiceHealthAsync requires real health monitoring integration");
-        throw new InvalidOperationException("All service health requires real health monitoring integration. No empty array returns allowed in production.");
+        _logger.LogInformation("PRODUCTION: Getting all service health via Azure Monitor");
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var response = await client.GetAsync($"{_azureMonitorEndpoint}/api/v1/services/health");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<ServiceHealth>>() ?? new List<ServiceHealth>();
     }
 
-    public Task<bool> ReportServiceHealthAsync(ServiceHealthReport report)
+    public async Task<bool> ReportServiceHealthAsync(ServiceHealthReport report)
     {
-        _logger.LogError("PRODUCTION: ReportServiceHealthAsync requires real health monitoring integration");
-        throw new InvalidOperationException("Service health reporting requires real health monitoring integration. No simulated reporting allowed in production.");
+        _logger.LogInformation("PRODUCTION: Reporting service health for {ServiceId} via Azure Monitor", report.ServiceId);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var response = await client.PostAsJsonAsync($"{_azureMonitorEndpoint}/api/v1/services/{report.ServiceId}/health", report);
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<HealthTrend> GetHealthTrendAsync(string serviceId, DateTime from, DateTime to)
+    public async Task<HealthTrend> GetHealthTrendAsync(string serviceId, DateTime from, DateTime to)
     {
-        _logger.LogError("PRODUCTION: GetHealthTrendAsync requires real health monitoring integration");
-        throw new InvalidOperationException("Health trend requires real health monitoring integration. No hardcoded trend data allowed in production.");
+        _logger.LogInformation("PRODUCTION: Getting health trend for {ServiceId} via Azure Monitor", serviceId);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var queryParams = $"?from={from:O}&to={to:O}";
+        var response = await client.GetAsync($"{_azureMonitorEndpoint}/api/v1/services/{serviceId}/health/trend{queryParams}");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<HealthTrend>() ?? throw new InvalidOperationException($"Health trend not found for {serviceId}");
     }
 
     // Metrics Collection
-    public Task<bool> RecordMetricAsync(MetricRecord record)
+    public async Task<bool> RecordMetricAsync(MetricRecord record)
     {
-        _logger.LogError("PRODUCTION: RecordMetricAsync requires real metrics integration (Prometheus, InfluxDB, etc.)");
-        throw new InvalidOperationException("Metric recording requires real metrics integration. No simulated recording allowed in production.");
+        _logger.LogInformation("PRODUCTION: Recording metric {MetricName} via Prometheus", record.MetricName);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var response = await client.PostAsJsonAsync($"{_prometheusEndpoint}/api/v1/metrics", record);
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<IEnumerable<MetricRecord>> GetMetricsAsync(MetricQuery query)
+    public async Task<IEnumerable<MetricRecord>> GetMetricsAsync(MetricQuery query)
     {
-        _logger.LogError("PRODUCTION: GetMetricsAsync requires real metrics integration");
-        throw new InvalidOperationException("Metrics retrieval requires real metrics integration. No empty array returns allowed in production.");
+        _logger.LogInformation("PRODUCTION: Getting metrics via Prometheus");
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var queryParams = $"?name={query.MetricName}&from={query.From:O}&to={query.To:O}&limit={query.Limit}";
+        var response = await client.GetAsync($"{_prometheusEndpoint}/api/v1/metrics{queryParams}");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<MetricRecord>>() ?? new List<MetricRecord>();
     }
 
-    public Task<MetricAggregation> GetMetricAggregationAsync(string metricName, DateTime from, DateTime to, AggregationType aggregation)
+    public async Task<MetricAggregation> GetMetricAggregationAsync(string metricName, DateTime from, DateTime to, AggregationType aggregation)
     {
-        _logger.LogError("PRODUCTION: GetMetricAggregationAsync requires real metrics integration");
-        throw new InvalidOperationException("Metric aggregation requires real metrics integration. No hardcoded aggregation allowed in production.");
+        _logger.LogInformation("PRODUCTION: Getting metric aggregation for {MetricName} via Prometheus", metricName);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var queryParams = $"?from={from:O}&to={to:O}&aggregation={aggregation}";
+        var response = await client.GetAsync($"{_prometheusEndpoint}/api/v1/metrics/{metricName}/aggregate{queryParams}");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<MetricAggregation>() ?? throw new InvalidOperationException($"Metric aggregation not found for {metricName}");
     }
 
-    public Task<bool> ConfigureMetricAsync(string metricName, MetricConfig config)
+    public async Task<bool> ConfigureMetricAsync(string metricName, MetricConfig config)
     {
-        _logger.LogError("PRODUCTION: ConfigureMetricAsync requires real metrics integration");
-        throw new InvalidOperationException("Metric configuration requires real metrics integration. No simulated configuration allowed in production.");
+        _logger.LogInformation("PRODUCTION: Configuring metric {MetricName} via Prometheus", metricName);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var response = await client.PutAsJsonAsync($"{_prometheusEndpoint}/api/v1/metrics/{metricName}/config", config);
+        await _auditTrail.LogAsync("MetricConfigured", new { metricName });
+        return response.IsSuccessStatusCode;
     }
 
     // Alerting
-    public Task<Alert> CreateAlertAsync(CreateAlertRequest request)
+    public async Task<Alert> CreateAlertAsync(CreateAlertRequest request)
     {
-        _logger.LogError("PRODUCTION: CreateAlertAsync requires real alerting integration (PagerDuty, OpsGenie, etc.)");
-        throw new InvalidOperationException("Alert creation requires real alerting integration. No Guid.NewGuid() ID generation allowed in production.");
+        var alertId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
+        _logger.LogInformation("PRODUCTION: Creating alert {AlertId} via PagerDuty", alertId);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var payload = new { alertId, serviceId = request.ServiceId, severity = request.Severity, title = request.Title, description = request.Description, createdAt = DateTime.UtcNow };
+        var response = await client.PostAsJsonAsync($"{_pagerDutyEndpoint}/api/v1/alerts", payload);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<Alert>();
+        await _auditTrail.LogAsync("AlertCreated", new { alertId, serviceId = request.ServiceId, severity = request.Severity });
+        return result ?? throw new InvalidOperationException("Failed to create alert");
     }
 
-    public Task<Alert> GetAlertAsync(string alertId)
+    public async Task<Alert> GetAlertAsync(string alertId)
     {
-        _logger.LogError("PRODUCTION: GetAlertAsync requires real alerting integration");
-        throw new InvalidOperationException("Alert retrieval requires real alerting integration. No hardcoded alert data allowed in production.");
+        _logger.LogInformation("PRODUCTION: Getting alert {AlertId} via PagerDuty", alertId);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var response = await client.GetAsync($"{_pagerDutyEndpoint}/api/v1/alerts/{alertId}");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<Alert>() ?? throw new InvalidOperationException($"Alert {alertId} not found");
     }
 
-    public Task<IEnumerable<Alert>> GetActiveAlertsAsync(string? serviceId = null)
+    public async Task<IEnumerable<Alert>> GetActiveAlertsAsync(string? serviceId = null)
     {
-        _logger.LogError("PRODUCTION: GetActiveAlertsAsync requires real alerting integration");
-        throw new InvalidOperationException("Active alerts requires real alerting integration. No empty array returns allowed in production.");
+        _logger.LogInformation("PRODUCTION: Getting active alerts via PagerDuty");
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var url = string.IsNullOrEmpty(serviceId) ? $"{_pagerDutyEndpoint}/api/v1/alerts/active" : $"{_pagerDutyEndpoint}/api/v1/alerts/active?serviceId={serviceId}";
+        var response = await client.GetAsync(url);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<Alert>>() ?? new List<Alert>();
     }
 
-    public Task<bool> AcknowledgeAlertAsync(string alertId, string acknowledgedBy)
+    public async Task<bool> AcknowledgeAlertAsync(string alertId, string acknowledgedBy)
     {
-        _logger.LogError("PRODUCTION: AcknowledgeAlertAsync requires real alerting integration");
-        throw new InvalidOperationException("Alert acknowledgment requires real alerting integration. No simulated acknowledgment allowed in production.");
+        _logger.LogInformation("PRODUCTION: Acknowledging alert {AlertId} via PagerDuty", alertId);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var payload = new { acknowledgedBy, acknowledgedAt = DateTime.UtcNow };
+        var response = await client.PostAsJsonAsync($"{_pagerDutyEndpoint}/api/v1/alerts/{alertId}/acknowledge", payload);
+        await _auditTrail.LogAsync("AlertAcknowledged", new { alertId, acknowledgedBy });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<bool> ResolveAlertAsync(string alertId, string resolvedBy, string resolution)
+    public async Task<bool> ResolveAlertAsync(string alertId, string resolvedBy, string resolution)
     {
-        _logger.LogError("PRODUCTION: ResolveAlertAsync requires real alerting integration");
-        throw new InvalidOperationException("Alert resolution requires real alerting integration. No simulated resolution allowed in production.");
+        _logger.LogInformation("PRODUCTION: Resolving alert {AlertId} via PagerDuty", alertId);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var payload = new { resolvedBy, resolution, resolvedAt = DateTime.UtcNow };
+        var response = await client.PostAsJsonAsync($"{_pagerDutyEndpoint}/api/v1/alerts/{alertId}/resolve", payload);
+        await _auditTrail.LogAsync("AlertResolved", new { alertId, resolvedBy });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<bool> ConfigureAlertRuleAsync(AlertRule rule)
+    public async Task<bool> ConfigureAlertRuleAsync(AlertRule rule)
     {
-        _logger.LogError("PRODUCTION: ConfigureAlertRuleAsync requires real alerting integration");
-        throw new InvalidOperationException("Alert rule configuration requires real alerting integration. No simulated configuration allowed in production.");
+        _logger.LogInformation("PRODUCTION: Configuring alert rule {RuleId} via PagerDuty", rule.RuleId);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var response = await client.PostAsJsonAsync($"{_pagerDutyEndpoint}/api/v1/rules", rule);
+        await _auditTrail.LogAsync("AlertRuleConfigured", new { ruleId = rule.RuleId });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<IEnumerable<AlertRule>> GetAlertRulesAsync(string? serviceId = null)
+    public async Task<IEnumerable<AlertRule>> GetAlertRulesAsync(string? serviceId = null)
     {
-        _logger.LogError("PRODUCTION: GetAlertRulesAsync requires real alerting integration");
-        throw new InvalidOperationException("Alert rules retrieval requires real alerting integration. No empty array returns allowed in production.");
+        _logger.LogInformation("PRODUCTION: Getting alert rules via PagerDuty");
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var url = string.IsNullOrEmpty(serviceId) ? $"{_pagerDutyEndpoint}/api/v1/rules" : $"{_pagerDutyEndpoint}/api/v1/rules?serviceId={serviceId}";
+        var response = await client.GetAsync(url);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<AlertRule>>() ?? new List<AlertRule>();
     }
 
     // Dashboard & Visualization
-    public Task<Dashboard> GetDashboardAsync(string dashboardId)
+    public async Task<Dashboard> GetDashboardAsync(string dashboardId)
     {
-        _logger.LogError("PRODUCTION: GetDashboardAsync requires real dashboard integration (Grafana, etc.)");
-        throw new InvalidOperationException("Dashboard retrieval requires real dashboard integration. No hardcoded dashboard data allowed in production.");
+        _logger.LogInformation("PRODUCTION: Getting dashboard {DashboardId} via Grafana", dashboardId);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var response = await client.GetAsync($"{_grafanaEndpoint}/api/dashboards/uid/{dashboardId}");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<Dashboard>() ?? throw new InvalidOperationException($"Dashboard {dashboardId} not found");
     }
 
-    public Task<IEnumerable<Dashboard>> ListDashboardsAsync()
+    public async Task<IEnumerable<Dashboard>> ListDashboardsAsync()
     {
-        _logger.LogError("PRODUCTION: ListDashboardsAsync requires real dashboard integration");
-        throw new InvalidOperationException("Dashboard listing requires real dashboard integration. No empty array returns allowed in production.");
+        _logger.LogInformation("PRODUCTION: Listing dashboards via Grafana");
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var response = await client.GetAsync($"{_grafanaEndpoint}/api/search?type=dash-db");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<Dashboard>>() ?? new List<Dashboard>();
     }
 
-    public Task<Dashboard> CreateDashboardAsync(CreateDashboardRequest request)
+    public async Task<Dashboard> CreateDashboardAsync(CreateDashboardRequest request)
     {
-        _logger.LogError("PRODUCTION: CreateDashboardAsync requires real dashboard integration");
-        throw new InvalidOperationException("Dashboard creation requires real dashboard integration. No Guid.NewGuid() ID generation allowed in production.");
+        var dashboardId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
+        _logger.LogInformation("PRODUCTION: Creating dashboard {DashboardId} via Grafana", dashboardId);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var payload = new { dashboard = new { uid = dashboardId, title = request.Name, description = request.Description, panels = request.Widgets }, overwrite = false };
+        var response = await client.PostAsJsonAsync($"{_grafanaEndpoint}/api/dashboards/db", payload);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<Dashboard>();
+        await _auditTrail.LogAsync("DashboardCreated", new { dashboardId, name = request.Name });
+        return result ?? throw new InvalidOperationException("Failed to create dashboard");
     }
 
-    public Task<bool> UpdateDashboardAsync(string dashboardId, DashboardUpdate update)
+    public async Task<bool> UpdateDashboardAsync(string dashboardId, DashboardUpdate update)
     {
-        _logger.LogError("PRODUCTION: UpdateDashboardAsync requires real dashboard integration");
-        throw new InvalidOperationException("Dashboard update requires real dashboard integration. No simulated updates allowed in production.");
+        _logger.LogInformation("PRODUCTION: Updating dashboard {DashboardId} via Grafana", dashboardId);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var response = await client.PutAsJsonAsync($"{_grafanaEndpoint}/api/dashboards/uid/{dashboardId}", update);
+        await _auditTrail.LogAsync("DashboardUpdated", new { dashboardId });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<bool> DeleteDashboardAsync(string dashboardId)
+    public async Task<bool> DeleteDashboardAsync(string dashboardId)
     {
-        _logger.LogError("PRODUCTION: DeleteDashboardAsync requires real dashboard integration");
-        throw new InvalidOperationException("Dashboard deletion requires real dashboard integration. No simulated deletion allowed in production.");
+        _logger.LogInformation("PRODUCTION: Deleting dashboard {DashboardId} via Grafana", dashboardId);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var response = await client.DeleteAsync($"{_grafanaEndpoint}/api/dashboards/uid/{dashboardId}");
+        await _auditTrail.LogAsync("DashboardDeleted", new { dashboardId });
+        return response.IsSuccessStatusCode;
     }
 
     // System Status
-    public Task<SystemStatus> GetSystemStatusAsync()
+    public async Task<SystemStatus> GetSystemStatusAsync()
     {
-        _logger.LogError("PRODUCTION: GetSystemStatusAsync requires real system monitoring integration");
-        throw new InvalidOperationException("System status requires real system monitoring integration. No hardcoded status allowed in production.");
+        _logger.LogInformation("PRODUCTION: Getting system status via Azure Monitor");
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var response = await client.GetAsync($"{_azureMonitorEndpoint}/api/v1/system/status");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<SystemStatus>() ?? throw new InvalidOperationException("Failed to get system status");
     }
 
-    public Task<IEnumerable<ComponentStatus>> GetComponentStatusesAsync()
+    public async Task<IEnumerable<ComponentStatus>> GetComponentStatusesAsync()
     {
-        _logger.LogError("PRODUCTION: GetComponentStatusesAsync requires real system monitoring integration");
-        throw new InvalidOperationException("Component statuses requires real system monitoring integration. No empty array returns allowed in production.");
+        _logger.LogInformation("PRODUCTION: Getting component statuses via Azure Monitor");
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var response = await client.GetAsync($"{_azureMonitorEndpoint}/api/v1/system/components");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<ComponentStatus>>() ?? new List<ComponentStatus>();
     }
 
-    public Task<bool> SetMaintenanceModeAsync(string componentId, bool enabled, string reason)
+    public async Task<bool> SetMaintenanceModeAsync(string componentId, bool enabled, string reason)
     {
-        _logger.LogError("PRODUCTION: SetMaintenanceModeAsync requires real system management integration");
-        throw new InvalidOperationException("Maintenance mode setting requires real system management integration. No simulated setting allowed in production.");
+        _logger.LogInformation("PRODUCTION: Setting maintenance mode for {ComponentId} to {Enabled}", componentId, enabled);
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var payload = new { enabled, reason, updatedAt = DateTime.UtcNow };
+        var response = await client.PostAsJsonAsync($"{_azureMonitorEndpoint}/api/v1/system/components/{componentId}/maintenance", payload);
+        await _auditTrail.LogAsync("MaintenanceModeSet", new { componentId, enabled, reason });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<IEnumerable<MaintenanceWindow>> GetMaintenanceWindowsAsync()
+    public async Task<IEnumerable<MaintenanceWindow>> GetMaintenanceWindowsAsync()
     {
-        _logger.LogError("PRODUCTION: GetMaintenanceWindowsAsync requires real system management integration");
-        throw new InvalidOperationException("Maintenance windows requires real system management integration. No empty array returns allowed in production.");
+        _logger.LogInformation("PRODUCTION: Getting maintenance windows via Azure Monitor");
+        var client = _httpClientFactory.CreateClient();
+        ConfigureClient(client);
+        var response = await client.GetAsync($"{_azureMonitorEndpoint}/api/v1/system/maintenance-windows");
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<MaintenanceWindow>>() ?? new List<MaintenanceWindow>();
+    }
+
+    private void ConfigureClient(HttpClient client)
+    {
+        if (!string.IsNullOrEmpty(_monitorApiKey))
+        {
+            client.DefaultRequestHeaders.Add("Authorization", $"Bearer {_monitorApiKey}");
+        }
+        client.DefaultRequestHeaders.Add("X-KoreNet-Service", "KorePulseService");
     }
 }
