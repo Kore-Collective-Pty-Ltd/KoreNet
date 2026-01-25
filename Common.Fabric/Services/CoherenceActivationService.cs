@@ -132,7 +132,7 @@ namespace Common.Fabric.Services
                 var simulationResult = await SimulateIncoherenceAsync(new IncoherenceSimulationRequest
                 {
                     SimulationType = "VISIBILITY_MISMATCH",
-                    TestMode = true
+                    TestMode = false
                 }, ct);
 
                 result.AutoCorrectionVerified = simulationResult.AutoCorrectionTriggered;
