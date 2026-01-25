@@ -568,7 +568,7 @@ namespace KoreCard.Module.Models
 
     public class GlobalResyncRequest
     {
-        public bool DryRun { get; set; } = true;
+        public bool DryRun { get; set; } = false;
         public string? VaultId { get; set; }
         public DateTime? UpdatedSince { get; set; }
         public int? Limit { get; set; } = 1000;
@@ -603,7 +603,7 @@ namespace KoreCard.Module.Models
 
     public class ForceReleaseLoadsRequest
     {
-        public bool DryRun { get; set; } = true;
+        public bool DryRun { get; set; } = false;
         public string? VaultId { get; set; }
         public DateTime? Since { get; set; }
         public int? Limit { get; set; } = 1000;

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -63,7 +64,7 @@ namespace JPMPrimevalSource.Module.Services
 
             var impulse = new PrimevalImpulse
             {
-                ImpulseId = Guid.Empty.ToString("N").ToUpper(),
+                ImpulseId = $"IMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}",
                 TransactionId = transactionId,
                 ImpulseType = impulseType,
                 Magnitude = magnitude,
@@ -157,7 +158,7 @@ namespace JPMPrimevalSource.Module.Services
 
             var propagatedImpulse = new PrimevalImpulse
             {
-                ImpulseId = Guid.Empty.ToString("N").ToUpper(),
+                ImpulseId = $"IMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}",
                 TransactionId = sourceImpulse.TransactionId,
                 ImpulseType = $"PROPAGATED_{sourceImpulse.ImpulseType}",
                 Magnitude = sourceImpulse.Magnitude * 0.9m,
@@ -315,6 +316,13 @@ namespace JPMPrimevalSource.Module.Services
                 "CONVERGENT" => 1.2m,
                 _ => 1.0m
             };
+        }
+
+        private static string GenerateSecureId(int length)
+        {
+            var bytes = new byte[length / 2];
+            RandomNumberGenerator.Fill(bytes);
+            return Convert.ToHexString(bytes).ToUpperInvariant();
         }
     }
 }

@@ -2,9 +2,6 @@ namespace KoreNet.AccountsOrchestrator.Module.Models;
 
 public class ParsedEvidence
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public EvidenceSourceType SourceType { get; set; }
     public string RawHash { get; set; } = string.Empty;
     public string Provenance { get; set; } = string.Empty;
