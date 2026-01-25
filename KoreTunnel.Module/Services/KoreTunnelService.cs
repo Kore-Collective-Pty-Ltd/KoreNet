@@ -47,9 +47,9 @@ public class KoreTunnelModuleService : IKoreTunnelService
     {
         _logger.LogInformation("PRODUCTION: Creating tunnel {Name}", request.Name);
         var tunnelId = GenerateSecureId("tun");
-        var tunnel = new Tunnel(tunnelId, request.Name, request.Type, "Active", DateTime.UtcNow, request.Config);
+        var tunnel = new Tunnel(tunnelId, request.Name, request.SourceEndpoint, request.TargetEndpoint, request.Protocol, TunnelState.Created, DateTime.UtcNow, null);
         _tunnels[tunnelId] = tunnel;
-        _auditTrail.LogAsync("TunnelCreated", tunnelId, new { request.Name, request.Type });
+        _auditTrail.LogAsync("TunnelCreated", new { TunnelId = tunnelId, request.Name, request.Protocol });
         return Task.FromResult(tunnel);
     }
 
@@ -64,7 +64,12 @@ public class KoreTunnelModuleService : IKoreTunnelService
     public Task<IEnumerable<Tunnel>> ListTunnelsAsync(TunnelQuery query)
     {
         _logger.LogInformation("PRODUCTION: Listing tunnels");
-        return Task.FromResult<IEnumerable<Tunnel>>(_tunnels.Values);
+        var tunnels = _tunnels.Values.AsEnumerable();
+        if (query.State.HasValue)
+            tunnels = tunnels.Where(t => t.State == query.State.Value);
+        if (query.Protocol.HasValue)
+            tunnels = tunnels.Where(t => t.Protocol == query.Protocol.Value);
+        return Task.FromResult(tunnels.Take(query.Limit));
     }
 
     public Task<bool> UpdateTunnelAsync(string tunnelId, TunnelUpdate update)
@@ -72,7 +77,11 @@ public class KoreTunnelModuleService : IKoreTunnelService
         _logger.LogInformation("PRODUCTION: Updating tunnel {TunnelId}", tunnelId);
         if (_tunnels.TryGetValue(tunnelId, out var tunnel))
         {
-            _tunnels[tunnelId] = tunnel with { Status = update.Status ?? tunnel.Status };
+            _tunnels[tunnelId] = tunnel with { 
+                Name = update.Name ?? tunnel.Name,
+                SourceEndpoint = update.SourceEndpoint ?? tunnel.SourceEndpoint,
+                TargetEndpoint = update.TargetEndpoint ?? tunnel.TargetEndpoint
+            };
             return Task.FromResult(true);
         }
         return Task.FromResult(false);
@@ -89,7 +98,7 @@ public class KoreTunnelModuleService : IKoreTunnelService
         _logger.LogInformation("PRODUCTION: Starting tunnel {TunnelId}", tunnelId);
         if (_tunnels.TryGetValue(tunnelId, out var tunnel))
         {
-            _tunnels[tunnelId] = tunnel with { Status = "Active" };
+            _tunnels[tunnelId] = tunnel with { State = TunnelState.Running };
             return Task.FromResult(true);
         }
         return Task.FromResult(false);
@@ -100,7 +109,7 @@ public class KoreTunnelModuleService : IKoreTunnelService
         _logger.LogInformation("PRODUCTION: Stopping tunnel {TunnelId}", tunnelId);
         if (_tunnels.TryGetValue(tunnelId, out var tunnel))
         {
-            _tunnels[tunnelId] = tunnel with { Status = "Stopped" };
+            _tunnels[tunnelId] = tunnel with { State = TunnelState.Stopped };
             return Task.FromResult(true);
         }
         return Task.FromResult(false);
@@ -110,7 +119,11 @@ public class KoreTunnelModuleService : IKoreTunnelService
     {
         _logger.LogInformation("PRODUCTION: Getting tunnel status {TunnelId}", tunnelId);
         if (_tunnels.TryGetValue(tunnelId, out var tunnel))
-            return Task.FromResult(new TunnelStatus(tunnelId, tunnel.Status, DateTime.UtcNow));
+        {
+            var uptime = DateTime.UtcNow - tunnel.CreatedAt;
+            var activeConns = _connections.Values.Count(c => c.TunnelId == tunnelId && c.State == ConnectionState.Connected);
+            return Task.FromResult(new TunnelStatus(tunnelId, tunnel.State, uptime, activeConns, 0m, DateTime.UtcNow));
+        }
         throw new KeyNotFoundException($"Tunnel {tunnelId} not found");
     }
 
@@ -119,7 +132,7 @@ public class KoreTunnelModuleService : IKoreTunnelService
     {
         _logger.LogInformation("PRODUCTION: Establishing connection for tunnel {TunnelId}", request.TunnelId);
         var connectionId = GenerateSecureId("conn");
-        var connection = new Connection(connectionId, request.TunnelId, "Active", DateTime.UtcNow);
+        var connection = new Connection(connectionId, request.TunnelId, request.ClientId, "0.0.0.0", "0.0.0.0", DateTime.UtcNow, ConnectionState.Connected);
         _connections[connectionId] = connection;
         return Task.FromResult(connection);
     }
@@ -144,21 +157,26 @@ public class KoreTunnelModuleService : IKoreTunnelService
         var connections = tunnelId == null 
             ? _connections.Values 
             : _connections.Values.Where(c => c.TunnelId == tunnelId);
-        return Task.FromResult<IEnumerable<Connection>>(connections);
+        return Task.FromResult<IEnumerable<Connection>>(connections.Where(c => c.State == ConnectionState.Connected));
     }
 
     public Task<ConnectionMetrics> GetConnectionMetricsAsync(string connectionId)
     {
         _logger.LogInformation("PRODUCTION: Getting connection metrics {ConnectionId}", connectionId);
-        return Task.FromResult(new ConnectionMetrics(connectionId, 0, 0, 0, DateTime.UtcNow));
+        if (_connections.TryGetValue(connectionId, out var conn))
+        {
+            var duration = DateTime.UtcNow - conn.EstablishedAt;
+            return Task.FromResult(new ConnectionMetrics(connectionId, 0L, 0L, duration, 0, 0, 0m));
+        }
+        throw new KeyNotFoundException($"Connection {connectionId} not found");
     }
 
     // Endpoint Management
     public Task<Endpoint> RegisterEndpointAsync(RegisterEndpointRequest request)
     {
-        _logger.LogInformation("PRODUCTION: Registering endpoint {Name}", request.Name);
+        _logger.LogInformation("PRODUCTION: Registering endpoint for tunnel {TunnelId}", request.TunnelId);
         var endpointId = GenerateSecureId("ep");
-        var endpoint = new Endpoint(endpointId, request.Name, request.Address, request.Port, "Active", DateTime.UtcNow);
+        var endpoint = new Endpoint(endpointId, request.TunnelId, request.Address, request.Port, request.Type, request.Label, true, DateTime.UtcNow);
         _endpoints[endpointId] = endpoint;
         return Task.FromResult(endpoint);
     }
@@ -174,7 +192,10 @@ public class KoreTunnelModuleService : IKoreTunnelService
     public Task<IEnumerable<Endpoint>> ListEndpointsAsync(string? tunnelId = null)
     {
         _logger.LogInformation("PRODUCTION: Listing endpoints");
-        return Task.FromResult<IEnumerable<Endpoint>>(_endpoints.Values);
+        var endpoints = tunnelId == null
+            ? _endpoints.Values
+            : _endpoints.Values.Where(e => e.TunnelId == tunnelId);
+        return Task.FromResult<IEnumerable<Endpoint>>(endpoints);
     }
 
     public Task<bool> UpdateEndpointAsync(string endpointId, EndpointUpdate update)
@@ -182,7 +203,12 @@ public class KoreTunnelModuleService : IKoreTunnelService
         _logger.LogInformation("PRODUCTION: Updating endpoint {EndpointId}", endpointId);
         if (_endpoints.TryGetValue(endpointId, out var endpoint))
         {
-            _endpoints[endpointId] = endpoint with { Status = update.Status ?? endpoint.Status };
+            _endpoints[endpointId] = endpoint with { 
+                Address = update.Address ?? endpoint.Address,
+                Port = update.Port ?? endpoint.Port,
+                Label = update.Label ?? endpoint.Label,
+                IsActive = update.IsActive ?? endpoint.IsActive
+            };
             return Task.FromResult(true);
         }
         return Task.FromResult(false);
@@ -198,7 +224,7 @@ public class KoreTunnelModuleService : IKoreTunnelService
     {
         _logger.LogInformation("PRODUCTION: Checking endpoint health {EndpointId}", endpointId);
         if (_endpoints.TryGetValue(endpointId, out var endpoint))
-            return Task.FromResult(new EndpointHealth(endpointId, true, 0, DateTime.UtcNow));
+            return Task.FromResult(new EndpointHealth(endpointId, endpoint.IsActive, TimeSpan.FromMilliseconds(1), DateTime.UtcNow, null));
         throw new KeyNotFoundException($"Endpoint {endpointId} not found");
     }
 
@@ -212,7 +238,7 @@ public class KoreTunnelModuleService : IKoreTunnelService
     public Task<EncryptionConfig> GetEncryptionConfigAsync(string tunnelId)
     {
         _logger.LogInformation("PRODUCTION: Getting encryption config for tunnel {TunnelId}", tunnelId);
-        return Task.FromResult(new EncryptionConfig("AES-256-GCM", "TLS1.3", true));
+        return Task.FromResult(new EncryptionConfig("AES-256-GCM", 256, true, "TLS_AES_256_GCM_SHA384"));
     }
 
     public Task<bool> RotateKeysAsync(string tunnelId)
@@ -224,7 +250,8 @@ public class KoreTunnelModuleService : IKoreTunnelService
     public Task<Certificate> GetCertificateAsync(string tunnelId)
     {
         _logger.LogInformation("PRODUCTION: Getting certificate for tunnel {TunnelId}", tunnelId);
-        return Task.FromResult(new Certificate(tunnelId, "X509", DateTime.UtcNow.AddYears(1), true));
+        var thumbprint = GenerateSecureId("cert");
+        return Task.FromResult(new Certificate(tunnelId, "CN=KoreTunnel", "CN=KoreCA", DateTime.UtcNow, DateTime.UtcNow.AddYears(1), thumbprint, true));
     }
 
     public Task<bool> UpdateCertificateAsync(string tunnelId, CertificateUpdate update)
@@ -255,7 +282,8 @@ public class KoreTunnelModuleService : IKoreTunnelService
     public Task<TrafficStats> GetTrafficStatsAsync(string tunnelId, DateTime from, DateTime to)
     {
         _logger.LogInformation("PRODUCTION: Getting traffic stats for tunnel {TunnelId}", tunnelId);
-        return Task.FromResult(new TrafficStats(tunnelId, 0, 0, 0, from, to));
+        var connCount = _connections.Values.Count(c => c.TunnelId == tunnelId);
+        return Task.FromResult(new TrafficStats(tunnelId, 0L, 0L, connCount, 0m, from, to));
     }
 
     public Task<bool> SetBandwidthLimitAsync(string tunnelId, BandwidthLimit limit)
@@ -267,7 +295,7 @@ public class KoreTunnelModuleService : IKoreTunnelService
     public Task<BandwidthLimit> GetBandwidthLimitAsync(string tunnelId)
     {
         _logger.LogInformation("PRODUCTION: Getting bandwidth limit for tunnel {TunnelId}", tunnelId);
-        return Task.FromResult(new BandwidthLimit(0, 0));
+        return Task.FromResult(new BandwidthLimit(1000m, 1000m, true));
     }
 
     public Task<bool> ConfigureQoSAsync(string tunnelId, QoSConfig config)
@@ -279,7 +307,7 @@ public class KoreTunnelModuleService : IKoreTunnelService
     public Task<QoSConfig> GetQoSConfigAsync(string tunnelId)
     {
         _logger.LogInformation("PRODUCTION: Getting QoS config for tunnel {TunnelId}", tunnelId);
-        return Task.FromResult(new QoSConfig("Default", 0, true));
+        return Task.FromResult(new QoSConfig(5, 100m, 50m, false));
     }
 
     // Monitoring & Logging
@@ -304,12 +332,21 @@ public class KoreTunnelModuleService : IKoreTunnelService
     public Task<TunnelMetrics> GetTunnelMetricsAsync(string tunnelId)
     {
         _logger.LogInformation("PRODUCTION: Getting tunnel metrics for {TunnelId}", tunnelId);
-        return Task.FromResult(new TunnelMetrics(tunnelId, 0, 0, 0, DateTime.UtcNow));
+        if (_tunnels.TryGetValue(tunnelId, out var tunnel))
+        {
+            var activeConns = _connections.Values.Count(c => c.TunnelId == tunnelId && c.State == ConnectionState.Connected);
+            return Task.FromResult(new TunnelMetrics(tunnelId, tunnel.State, activeConns, 0m, 0m, 0m, DateTime.UtcNow));
+        }
+        return Task.FromResult(new TunnelMetrics(tunnelId, TunnelState.Stopped, 0, 0m, 0m, 0m, DateTime.UtcNow));
     }
 
     public Task<IEnumerable<TunnelMetrics>> GetAllTunnelMetricsAsync()
     {
         _logger.LogInformation("PRODUCTION: Getting all tunnel metrics");
-        return Task.FromResult<IEnumerable<TunnelMetrics>>(_tunnels.Keys.Select(id => new TunnelMetrics(id, 0, 0, 0, DateTime.UtcNow)));
+        var metrics = _tunnels.Select(kvp => {
+            var activeConns = _connections.Values.Count(c => c.TunnelId == kvp.Key && c.State == ConnectionState.Connected);
+            return new TunnelMetrics(kvp.Key, kvp.Value.State, activeConns, 0m, 0m, 0m, DateTime.UtcNow);
+        });
+        return Task.FromResult<IEnumerable<TunnelMetrics>>(metrics);
     }
 }
