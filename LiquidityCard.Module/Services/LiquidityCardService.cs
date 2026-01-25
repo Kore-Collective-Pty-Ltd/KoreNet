@@ -1,9 +1,12 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Common.Fabric.Services;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace LiquidityCard.Module.Services;
@@ -14,17 +17,29 @@ public class LiquidityCardService : ILiquidityCardService
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
     private readonly FabricDbContext _dbContext;
+    private readonly IKoreIdService _koreIdService;
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly string _cardIssuerEndpoint;
+    private readonly string _cardIssuerApiKey;
 
     public LiquidityCardService(
         ILogger<LiquidityCardService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger,
-        FabricDbContext dbContext)
+        FabricDbContext dbContext,
+        IKoreIdService koreIdService,
+        IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
         _dbContext = dbContext;
+        _koreIdService = koreIdService;
+        _httpClientFactory = httpClientFactory;
+        _cardIssuerEndpoint = Environment.GetEnvironmentVariable("CARD_ISSUER_API_ENDPOINT") 
+            ?? throw new InvalidOperationException("CARD_ISSUER_API_ENDPOINT environment variable is required for production card operations");
+        _cardIssuerApiKey = Environment.GetEnvironmentVariable("CARD_ISSUER_API_KEY") 
+            ?? throw new InvalidOperationException("CARD_ISSUER_API_KEY environment variable is required for production card operations");
     }
 
     public async Task<HealthCheckResult> GetHealthAsync()
@@ -44,10 +59,30 @@ public class LiquidityCardService : ILiquidityCardService
 
     public async Task<CardResult> IssueCardAsync(IssueCardRequest request)
     {
-        var cardId = string.Format("LCARD-{0:yyyyMMdd}-{1}", DateTime.UtcNow, Guid.NewGuid().ToString("N").Substring(0, 12).ToUpper());
-        // PRODUCTION: Card number generation requires real card issuer API integration
-        _logger.LogError("PRODUCTION: IssueCardAsync requires real card issuer API integration for card number generation");
-        throw new InvalidOperationException("Card number generation requires real card issuer API integration. No Random simulation allowed in production.");
+        var cardId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
+        _logger.LogInformation("Issuing card via card issuer API with KoreID {CardId}", cardId);
+        
+        var client = _httpClientFactory.CreateClient();
+        client.DefaultRequestHeaders.Add("Authorization", $"Bearer {_cardIssuerApiKey}");
+        client.DefaultRequestHeaders.Add("X-KoreNet-CardId", cardId);
+        
+        var issuePayload = new
+        {
+            cardType = request.CardType,
+            currency = request.Currency,
+            userId = request.UserId,
+            poolId = request.PoolId,
+            koreId = cardId,
+            cardNetwork = "VISA",
+            cardProgram = "LIQUIDITY_CARD"
+        };
+        
+        var response = await client.PostAsJsonAsync($"{_cardIssuerEndpoint}/v1/cards/issue", issuePayload);
+        response.EnsureSuccessStatusCode();
+        
+        var issueResponse = await response.Content.ReadFromJsonAsync<CardIssueApiResponse>();
+        var cardNumber = issueResponse?.CardNumber ?? throw new InvalidOperationException("Card issuer API did not return card number");
+        var expiryDate = issueResponse?.ExpiryDate ?? $"12/{DateTime.UtcNow.AddYears(5):yy}";
         
         var cardRecord = new CardRecord
         {
@@ -64,13 +99,23 @@ public class LiquidityCardService : ILiquidityCardService
             IsLocked = false,
             CreatedAt = DateTime.UtcNow,
             LastModified = DateTime.UtcNow,
-            AuditTrail = JsonSerializer.Serialize(new { operation = "ISSUE", userId = request.UserId, cardType = request.CardType, timestamp = DateTime.UtcNow })
+            AuditTrail = JsonSerializer.Serialize(new { operation = "ISSUE", userId = request.UserId, cardType = request.CardType, timestamp = DateTime.UtcNow, issuerRef = issueResponse?.IssuerReference })
         };
 
         _dbContext.CardRecords.Add(cardRecord);
         await _dbContext.SaveChangesAsync();
+        
+        await _auditTrail.LogAsync("CardIssued", new { cardId, cardLast4 = cardRecord.CardLast4, userId = request.UserId, currency = request.Currency });
 
-        return new CardResult(true, cardId, cardNumber, "***", string.Format("12/{0:yy}", DateTime.UtcNow.AddYears(5)), null);
+        return new CardResult(true, cardId, cardNumber, "***", expiryDate, null);
+    }
+    
+    private class CardIssueApiResponse
+    {
+        public string CardNumber { get; set; } = string.Empty;
+        public string ExpiryDate { get; set; } = string.Empty;
+        public string IssuerReference { get; set; } = string.Empty;
+        public bool Success { get; set; }
     }
 
     public async Task<CardInfo> GetCardAsync(string cardId)
@@ -278,11 +323,41 @@ public class LiquidityCardService : ILiquidityCardService
     public Task<RedeemResult> RedeemRewardsAsync(string cardId, RedeemRequest request) => Task.FromResult(new RedeemResult(true, string.Format("RDM-{0}", Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()), request.Points, request.Points * 0.01m, null));
     public Task<IEnumerable<RewardsHistory>> GetRewardsHistoryAsync(string cardId, int limit = 50) => Task.FromResult<IEnumerable<RewardsHistory>>(Array.Empty<RewardsHistory>());
 
-    public Task<VirtualCardResult> CreateVirtualCardAsync(string cardId, VirtualCardRequest request)
+    public async Task<VirtualCardResult> CreateVirtualCardAsync(string cardId, VirtualCardRequest request)
     {
-        // PRODUCTION: Virtual card creation requires real card issuer API integration
-        _logger.LogError("PRODUCTION: CreateVirtualCardAsync requires real card issuer API integration");
-        throw new InvalidOperationException("Virtual card creation requires real card issuer API integration. No Random simulation allowed in production.");
+        var virtualCardId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
+        _logger.LogInformation("Creating virtual card via card issuer API with KoreID {VirtualCardId} for parent card {CardId}", virtualCardId, cardId);
+        
+        var client = _httpClientFactory.CreateClient();
+        client.DefaultRequestHeaders.Add("Authorization", $"Bearer {_cardIssuerApiKey}");
+        client.DefaultRequestHeaders.Add("X-KoreNet-VirtualCardId", virtualCardId);
+        
+        var virtualCardPayload = new
+        {
+            parentCardId = cardId,
+            virtualCardId = virtualCardId,
+            purpose = request.Purpose,
+            spendingLimit = request.SpendingLimit,
+            validUntil = request.ValidUntil?.ToString("O"),
+            merchantRestrictions = request.MerchantRestrictions
+        };
+        
+        var response = await client.PostAsJsonAsync($"{_cardIssuerEndpoint}/v1/cards/virtual/create", virtualCardPayload);
+        response.EnsureSuccessStatusCode();
+        
+        var virtualResponse = await response.Content.ReadFromJsonAsync<VirtualCardApiResponse>();
+        var virtualCardNumber = virtualResponse?.VirtualCardNumber ?? throw new InvalidOperationException("Card issuer API did not return virtual card number");
+        
+        await _auditTrail.LogAsync("VirtualCardCreated", new { virtualCardId, parentCardId = cardId, purpose = request.Purpose });
+        
+        return new VirtualCardResult(true, virtualCardId, virtualCardNumber, request.Purpose, null);
+    }
+    
+    private class VirtualCardApiResponse
+    {
+        public string VirtualCardNumber { get; set; } = string.Empty;
+        public string VirtualCardId { get; set; } = string.Empty;
+        public bool Success { get; set; }
     }
     public Task<VirtualCardInfo> GetVirtualCardAsync(string virtualCardId) => Task.FromResult(new VirtualCardInfo(virtualCardId, "", "****-****-****-****", "GENERAL", null, "ACTIVE", DateTime.UtcNow, DateTime.UtcNow.AddYears(2)));
     public Task<bool> DeleteVirtualCardAsync(string virtualCardId) => Task.FromResult(true);
