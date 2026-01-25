@@ -44,13 +44,7 @@ public enum ModuleCategory
 
 public class OmegaOrchestrationRequest
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string KoreId { get; set; } = string.Empty;
-    // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public OmegaTier Tier { get; set; } = OmegaTier.OmegaOmegaPrimeInfinity;
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     
@@ -108,9 +102,6 @@ public class OmegaOrchestrationResponse
 public class OmegaRunResult
 {
     public int RunNumber { get; set; }
-    // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string CorrelationId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = string.Empty;
@@ -127,9 +118,6 @@ public class OmegaRunResult
 
 public class OmegaCompleteOrchestrationResult
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public string KoreId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = string.Empty;
@@ -300,9 +288,6 @@ public class ULLBroadcastResult
 {
     public bool Success { get; set; }
     public string Status { get; set; } = string.Empty;
-    // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public int TotalTargets { get; set; }
     public int SuccessfulTargets { get; set; }
     public int FailedTargets { get; set; }
@@ -389,9 +374,6 @@ public class GlobalAuditResult
 {
     public bool Success { get; set; }
     public string Status { get; set; } = string.Empty;
-    // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
     public bool QuantumAuditEnabled { get; set; }
     public bool MultiversalAuditEnabled { get; set; }
     public bool BlockchainAnchoringEnabled { get; set; }
