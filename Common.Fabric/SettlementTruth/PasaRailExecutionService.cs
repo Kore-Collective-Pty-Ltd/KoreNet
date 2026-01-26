@@ -426,8 +426,8 @@ namespace Common.Fabric.SettlementTruth
                 {
                     StepNumber = 9,
                     StepName = "HUB_NODE_BROADCAST",
-                    Description = $"Broadcast to {hubBroadcast.SuccessfulNodes}/{hubBroadcast.TotalNodes} ULL hub nodes",
-                    Status = hubBroadcast.Success ? "COMPLETED" : "PARTIAL",
+                    Description = $"Broadcast to {hubBroadcast.HubResults.Count(r => r.Value.Success)}/{hubBroadcast.HubResults.Count} ULL hub nodes",
+                    Status = hubBroadcast.AllHubsSuccessful ? "COMPLETED" : "PARTIAL",
                     Timestamp = DateTime.UtcNow
                 });
 
