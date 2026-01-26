@@ -68,7 +68,7 @@ BENEFICIARY = {
     "bank_name": "First National Bank",
     "swift_bic": "FIRNZAJJ",
     "branch_code": "250655",
-    "account_number": "631431",  # Account ending in 631431
+    "account_number": "63143136273",  # Full account number
     "account_type": "SAVINGS",
     "country": "ZA",
     "address": "South Africa"
