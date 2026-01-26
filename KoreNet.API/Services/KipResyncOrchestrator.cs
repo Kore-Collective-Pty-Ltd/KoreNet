@@ -348,13 +348,12 @@ namespace KoreNet.API.Services
                     Uetr = uetr,
                     Amount = request.Amount ?? 0,
                     Currency = request.Currency ?? "ZAR",
-                    SourceBic = request.SourceBic ?? "IVESZAJJ",
-                    DestinationBic = request.DestinationBic ?? "FIRNZAJJ",
-                    SourceAccount = request.SourceAccount ?? "",
-                    DestinationAccount = request.DestinationAccount ?? "",
-                    BeneficiaryName = request.BeneficiaryName ?? "",
-                    PreferredRail = PasaRailType.SAMOS,
-                    RequestedBy = "KipResyncOrchestrator"
+                    SourceBank = "IVESZAJJ",
+                    SourceAccount = "",
+                    BeneficiaryBank = "FIRNZAJJ",
+                    BeneficiaryAccount = request.BeneficiaryAccount ?? "",
+                    BeneficiaryName = request.Beneficiary ?? "",
+                    Rail = PasaRail.SAMOS
                 };
                 
                 var crossingResult = await _pasaRailExecution.ExecuteRailCrossingAsync(crossingRequest, ct);
@@ -363,16 +362,16 @@ namespace KoreNet.API.Services
                 {
                     _logger.LogError(
                         "PASA_RAIL_CROSSING: Failed to execute PASA rail crossing for KoreId: {KoreId}. Error: {Error}",
-                        koreId, crossingResult.Error);
+                        koreId, crossingResult.ErrorMessage);
                     throw new InvalidOperationException(
-                        $"PASA rail crossing failed for KoreId '{koreId}': {crossingResult.Error}. " +
+                        $"PASA rail crossing failed for KoreId '{koreId}': {crossingResult.ErrorMessage}. " +
                         "Cannot proceed with CREDITED/POSTED status until PASA rails cross the node desk.");
                 }
                 
                 _logger.LogInformation(
                     "PASA_RAIL_CROSSING: Successfully executed PASA rail crossing for KoreId: {KoreId}, " +
-                    "Rail: {Rail}, NodeDeskStatus: {Status}",
-                    koreId, crossingResult.RailUsed, crossingResult.NodeDeskStatus);
+                    "Rail: {Rail}, NodeDeskCrossed: {Crossed}",
+                    koreId, crossingResult.Rail, crossingResult.NodeDeskCrossed);
             }
             else
             {
@@ -460,7 +459,7 @@ namespace KoreNet.API.Services
             var nodeDeskStatus = await _nodeDeskVerification.GetNodeDeskStatusAsync(koreId, ct);
             var canBeCredited = await _nodeDeskVerification.CanMarkAsCreditedAsync(koreId, ct);
             var canBePosted = await _nodeDeskVerification.CanMarkAsPostedAsync(koreId, ct);
-            var canProgressVisibility = await _nodeDeskVerification.CanProgressVisibilityAsync(koreId, ApoStateType.VISIBLE, ct);
+            var canProgressVisibility = await _nodeDeskVerification.CanProgressVisibilityAsync(koreId, VisibilityState.VISIBLE, ct);
 
             var report = $@"KIP Reconciliation Report with PASA Rail Crossing Status
 ================================================================================
@@ -477,9 +476,9 @@ PASA RAIL CROSSING STATUS (CRITICAL - Prevents False Positives)
 ================================================================================
 Node Desk Status: {nodeDeskStatus.Status}
 Node Desk Found: {nodeDeskStatus.Found}
-Can Be Credited: {canBeCredited.Allowed} ({canBeCredited.Reason})
-Can Be Posted: {canBePosted.Allowed} ({canBePosted.Reason})
-Can Progress Visibility: {canProgressVisibility.Allowed} ({canProgressVisibility.Reason})
+Can Be Credited: {canBeCredited.IsAllowed} ({canBeCredited.Reason})
+Can Be Posted: {canBePosted.IsAllowed} ({canBePosted.Reason})
+Can Progress Visibility: {canProgressVisibility.IsAllowed} ({canProgressVisibility.Reason})
 PASA Rail Node Desk: {(nodeDeskStatus.Status >= NodeDeskStatus.VERIFIED ? "CROSSED" : "PENDING")}
 
 IMPORTANT: Transactions CANNOT be marked as CREDITED/POSTED until PASA rails
