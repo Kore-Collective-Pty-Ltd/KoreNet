@@ -15,6 +15,12 @@ WITH ALL BANK RAILS CONNECTED:
 - South African Banks: Capitec, Investec, FNB, ABSA, Standard Bank, Nedbank, Tymebank, African Bank, Ithala
 - International Banks: HSBC HK, JPMorgan, Bank of America, Citibank, Wells Fargo, Barclays, Deutsche Bank, BNP Paribas
 - Swiss Banks: Zurich Cantonal Bank (ZKB), UBS
+- Netherlands Banks: Rabobank, ABN AMRO, ING
+- UK Banks: Lloyds, Natwest, RBS
+- US Banks: Truist, Fifth Third Bank
+- Canadian Banks: Bank of Montreal, RBC
+- Fintech Providers: Revolut, Wise, Currency Cloud, Circle One
+- Crypto Exchanges: Binance, OVEX, OKX, Coinbase, Kraken, SpectraCoin
 
 Hub Node Communication for UETR Approval
 PASA Rail Integration for Settlement
@@ -313,6 +319,280 @@ INTERNATIONAL_BANK_RAILS = {
         "swiss_clearing": True,
         "sic_participant": True,
         "wealth_management": True
+    },
+    # Netherlands Banks
+    "Rabobank": {
+        "swift_code": "RABONL2U",
+        "api_endpoint": "https://api.rabobank.nl/v1",
+        "connection_type": "SEPA",
+        "settlement_type": "T0",
+        "hub_node": "EU_SEPA_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "EU_INSTITUTIONAL",
+        "payment_rails": ["SEPA", "SWIFT", "TARGET2", "RTGS"],
+        "gpi_enabled": True,
+        "correspondent_banks": ["INGBNL2A", "ABNANL2A", "DEUTDEFF"],
+        "cooperative_bank": True
+    },
+    "ABNAMRO": {
+        "swift_code": "ABNANL2A",
+        "api_endpoint": "https://api.abnamro.nl/v1",
+        "connection_type": "SEPA",
+        "settlement_type": "T0",
+        "hub_node": "EU_SEPA_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "EU_INSTITUTIONAL",
+        "payment_rails": ["SEPA", "SWIFT", "TARGET2", "RTGS"],
+        "gpi_enabled": True,
+        "correspondent_banks": ["RABONL2U", "INGBNL2A", "DEUTDEFF"]
+    },
+    "ING": {
+        "swift_code": "INGBNL2A",
+        "api_endpoint": "https://api.ing.com/v1",
+        "connection_type": "SEPA",
+        "settlement_type": "T0",
+        "hub_node": "EU_SEPA_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "EU_INSTITUTIONAL",
+        "payment_rails": ["SEPA", "SWIFT", "TARGET2", "RTGS"],
+        "gpi_enabled": True,
+        "correspondent_banks": ["RABONL2U", "ABNANL2A", "DEUTDEFF"],
+        "global_presence": True
+    },
+    # UK Banks
+    "Lloyds": {
+        "swift_code": "LOYDGB2L",
+        "api_endpoint": "https://api.lloydsbank.com/v1",
+        "connection_type": "CHAPS",
+        "settlement_type": "T0",
+        "hub_node": "UK_CHAPS_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "UK_INSTITUTIONAL",
+        "payment_rails": ["CHAPS", "SWIFT", "BACS", "FPS"],
+        "gpi_enabled": True,
+        "correspondent_banks": ["BABORJJX", "NWBKGB2L", "HSBCGB2L"]
+    },
+    "Natwest": {
+        "swift_code": "NWBKGB2L",
+        "api_endpoint": "https://api.natwest.com/v1",
+        "connection_type": "CHAPS",
+        "settlement_type": "T0",
+        "hub_node": "UK_CHAPS_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "UK_INSTITUTIONAL",
+        "payment_rails": ["CHAPS", "SWIFT", "BACS", "FPS"],
+        "gpi_enabled": True,
+        "correspondent_banks": ["LOYDGB2L", "BABORJJX", "HSBCGB2L"]
+    },
+    "RBS": {
+        "swift_code": "RABORJJX",
+        "api_endpoint": "https://api.rbs.co.uk/v1",
+        "connection_type": "CHAPS",
+        "settlement_type": "T0",
+        "hub_node": "UK_CHAPS_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "UK_INSTITUTIONAL",
+        "payment_rails": ["CHAPS", "SWIFT", "BACS", "FPS"],
+        "gpi_enabled": True,
+        "correspondent_banks": ["NWBKGB2L", "LOYDGB2L", "BABORJJX"]
+    },
+    # US Banks
+    "Truist": {
+        "swift_code": "BRBTUS33",
+        "api_endpoint": "https://api.truist.com/v1",
+        "connection_type": "FEDWIRE",
+        "settlement_type": "T0",
+        "hub_node": "US_FEDWIRE_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "US_INSTITUTIONAL",
+        "payment_rails": ["FEDWIRE", "SWIFT", "ACH", "RTP"],
+        "gpi_enabled": True,
+        "correspondent_banks": ["CHASUS33", "BOFAUS3N", "WFBIUS6S"]
+    },
+    "FifthThird": {
+        "swift_code": "FTBCUS3C",
+        "api_endpoint": "https://api.53.com/v1",
+        "connection_type": "FEDWIRE",
+        "settlement_type": "T0",
+        "hub_node": "US_FEDWIRE_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "US_INSTITUTIONAL",
+        "payment_rails": ["FEDWIRE", "SWIFT", "ACH", "RTP"],
+        "gpi_enabled": True,
+        "correspondent_banks": ["CHASUS33", "BOFAUS3N", "BRBTUS33"]
+    },
+    # Canadian Banks
+    "BankOfMontreal": {
+        "swift_code": "BOFMCAM2",
+        "api_endpoint": "https://api.bmo.com/v1",
+        "connection_type": "LVTS",
+        "settlement_type": "T0",
+        "hub_node": "CA_LVTS_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "CA_INSTITUTIONAL",
+        "payment_rails": ["LVTS", "SWIFT", "ACSS", "INTERAC"],
+        "gpi_enabled": True,
+        "correspondent_banks": ["ROYCCAT2", "TDOMCATTTOR", "BNDCCAMMINT"]
+    },
+    "RBC": {
+        "swift_code": "ROYCCAT2",
+        "api_endpoint": "https://api.rbc.com/v1",
+        "connection_type": "LVTS",
+        "settlement_type": "T0",
+        "hub_node": "CA_LVTS_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "CA_INSTITUTIONAL",
+        "payment_rails": ["LVTS", "SWIFT", "ACSS", "INTERAC"],
+        "gpi_enabled": True,
+        "correspondent_banks": ["BOFMCAM2", "TDOMCATTTOR", "BNDCCAMMINT"],
+        "wealth_management": True
+    },
+    # Fintech Payment Providers
+    "Revolut": {
+        "swift_code": "REVOGB21",
+        "api_endpoint": "https://api.revolut.com/v1",
+        "connection_type": "FPS",
+        "settlement_type": "T0",
+        "hub_node": "UK_CHAPS_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "UK_INSTITUTIONAL",
+        "payment_rails": ["FPS", "SWIFT", "SEPA", "OPEN_BANKING"],
+        "gpi_enabled": True,
+        "correspondent_banks": ["LOYDGB2L", "BABORJJX"],
+        "fintech": True,
+        "multi_currency": True
+    },
+    "Wise": {
+        "swift_code": "TRABORJJX",
+        "api_endpoint": "https://api.wise.com/v1",
+        "connection_type": "OPEN_BANKING",
+        "settlement_type": "T0",
+        "hub_node": "UK_CHAPS_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "UK_INSTITUTIONAL",
+        "payment_rails": ["FPS", "SWIFT", "SEPA", "ACH", "OPEN_BANKING"],
+        "gpi_enabled": True,
+        "correspondent_banks": ["LOYDGB2L", "CHASUS33", "DEUTDEFF"],
+        "fintech": True,
+        "multi_currency": True,
+        "borderless": True
+    },
+    "CurrencyCloud": {
+        "swift_code": "CCLOBJJX",
+        "api_endpoint": "https://api.currencycloud.com/v1",
+        "connection_type": "OPEN_BANKING",
+        "settlement_type": "T0",
+        "hub_node": "UK_CHAPS_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "UK_INSTITUTIONAL",
+        "payment_rails": ["FPS", "SWIFT", "SEPA", "ACH", "OPEN_BANKING"],
+        "gpi_enabled": True,
+        "correspondent_banks": ["LOYDGB2L", "BABORJJX", "DEUTDEFF"],
+        "fintech": True,
+        "b2b_payments": True
+    },
+    "CircleOne": {
+        "swift_code": "CIRCUSNY",
+        "api_endpoint": "https://api.circle.com/v1",
+        "connection_type": "STABLECOIN",
+        "settlement_type": "T0",
+        "hub_node": "CRYPTO_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "CRYPTO_INSTITUTIONAL",
+        "payment_rails": ["USDC", "SWIFT", "ACH", "FEDWIRE"],
+        "gpi_enabled": True,
+        "correspondent_banks": ["CHASUS33", "BOFAUS3N"],
+        "stablecoin_issuer": True,
+        "usdc_native": True
+    },
+    # Crypto Exchanges
+    "Binance": {
+        "swift_code": "BINACEXX",
+        "api_endpoint": "https://api.binance.com/v1",
+        "connection_type": "CRYPTO",
+        "settlement_type": "T0",
+        "hub_node": "CRYPTO_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "CRYPTO_INSTITUTIONAL",
+        "payment_rails": ["CRYPTO", "SEPA", "FPS", "SWIFT"],
+        "gpi_enabled": False,
+        "correspondent_banks": [],
+        "crypto_exchange": True,
+        "supported_chains": ["BTC", "ETH", "BNB", "SOL", "TRON"]
+    },
+    "OVEX": {
+        "swift_code": "OVEXZAJJ",
+        "api_endpoint": "https://api.ovex.io/v1",
+        "connection_type": "CRYPTO",
+        "settlement_type": "T0",
+        "hub_node": "SA_PASA_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "SA_DIGITAL",
+        "payment_rails": ["CRYPTO", "DOMESTIC_EFT", "RTGS"],
+        "gpi_enabled": False,
+        "correspondent_banks": ["FIRNZAJJ", "SBZAZAJJ"],
+        "crypto_exchange": True,
+        "sa_licensed": True,
+        "supported_chains": ["BTC", "ETH", "USDT", "USDC"]
+    },
+    "OKX": {
+        "swift_code": "OKXGLOBL",
+        "api_endpoint": "https://api.okx.com/v1",
+        "connection_type": "CRYPTO",
+        "settlement_type": "T0",
+        "hub_node": "CRYPTO_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "CRYPTO_INSTITUTIONAL",
+        "payment_rails": ["CRYPTO", "SEPA", "FPS", "SWIFT"],
+        "gpi_enabled": False,
+        "correspondent_banks": [],
+        "crypto_exchange": True,
+        "supported_chains": ["BTC", "ETH", "SOL", "TRON", "POLYGON"]
+    },
+    "Coinbase": {
+        "swift_code": "COINUSCA",
+        "api_endpoint": "https://api.coinbase.com/v1",
+        "connection_type": "CRYPTO",
+        "settlement_type": "T0",
+        "hub_node": "US_FEDWIRE_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "US_INSTITUTIONAL",
+        "payment_rails": ["CRYPTO", "ACH", "FEDWIRE", "SWIFT"],
+        "gpi_enabled": False,
+        "correspondent_banks": ["CHASUS33", "BOFAUS3N"],
+        "crypto_exchange": True,
+        "us_regulated": True,
+        "supported_chains": ["BTC", "ETH", "SOL", "USDC"]
+    },
+    "Kraken": {
+        "swift_code": "KRAKUSCA",
+        "api_endpoint": "https://api.kraken.com/v1",
+        "connection_type": "CRYPTO",
+        "settlement_type": "T0",
+        "hub_node": "US_FEDWIRE_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "US_INSTITUTIONAL",
+        "payment_rails": ["CRYPTO", "ACH", "FEDWIRE", "SEPA", "SWIFT"],
+        "gpi_enabled": False,
+        "correspondent_banks": ["CHASUS33", "DEUTDEFF"],
+        "crypto_exchange": True,
+        "us_regulated": True,
+        "supported_chains": ["BTC", "ETH", "SOL", "DOT", "XRP"]
+    },
+    "SpectraCoin": {
+        "swift_code": "SPECLTXX",
+        "api_endpoint": "https://api.spectrocoin.com/v1",
+        "connection_type": "CRYPTO",
+        "settlement_type": "T0",
+        "hub_node": "EU_SEPA_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "EU_INSTITUTIONAL",
+        "payment_rails": ["CRYPTO", "SEPA", "SWIFT"],
+        "gpi_enabled": False,
+        "correspondent_banks": ["DEUTDEFF", "BNPAFRPP"],
+        "crypto_exchange": True,
+        "eu_licensed": True,
+        "supported_chains": ["BTC", "ETH", "USDT", "BNK"]
     }
 }
 
@@ -384,6 +664,24 @@ HUB_NODES = {
         "payment_types": ["SIC", "SWIFT", "SEPA", "RTGS", "TARGET2"],
         "settlement_windows": ["T0"],
         "currencies": ["CHF", "EUR", "USD"]
+    },
+    "CA_LVTS_HUB": {
+        "endpoint": "https://hub.korenet.cloud/ca-lvts",
+        "uetr_approval": True,
+        "ledger_sync": True,
+        "lvts_settlement": True,
+        "payment_types": ["LVTS", "SWIFT", "ACSS", "INTERAC"],
+        "settlement_windows": ["T0"],
+        "currency": "CAD"
+    },
+    "CRYPTO_HUB": {
+        "endpoint": "https://hub.korenet.cloud/crypto",
+        "uetr_approval": True,
+        "ledger_sync": True,
+        "crypto_settlement": True,
+        "payment_types": ["CRYPTO", "USDC", "STABLECOIN"],
+        "settlement_windows": ["T0"],
+        "currencies": ["BTC", "ETH", "USDC", "USDT"]
     }
 }
 
@@ -397,7 +695,9 @@ LEDGER_LAYERS = {
     "US_INSTITUTIONAL": {"priority": 1, "settlement_window": "T0", "currency": "USD", "clearing_system": "FEDWIRE"},
     "UK_INSTITUTIONAL": {"priority": 1, "settlement_window": "T0", "currency": "GBP", "clearing_system": "CHAPS"},
     "EU_INSTITUTIONAL": {"priority": 1, "settlement_window": "T0", "currency": "EUR", "clearing_system": "TARGET2"},
-    "CH_INSTITUTIONAL": {"priority": 1, "settlement_window": "T0", "currency": "CHF", "clearing_system": "SIC"}
+    "CH_INSTITUTIONAL": {"priority": 1, "settlement_window": "T0", "currency": "CHF", "clearing_system": "SIC"},
+    "CA_INSTITUTIONAL": {"priority": 1, "settlement_window": "T0", "currency": "CAD", "clearing_system": "LVTS"},
+    "CRYPTO_INSTITUTIONAL": {"priority": 1, "settlement_window": "T0", "currency": "MULTI", "clearing_system": "BLOCKCHAIN"}
 }
 
 # Payment Processing Components
