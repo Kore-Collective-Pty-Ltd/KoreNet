@@ -1531,7 +1531,8 @@ namespace Common.Fabric.Services
 
                 // Phase 9: Military Grade Security Seal
                 _logger.LogInformation("Phase 9: Applying military grade security seal...");
-                result.MilitaryGradeSeal = await _militaryGradeSecurity.ApplySealAsync(request.KoreId, traceId, ct);
+                var sealResult = await _militaryGradeSecurity.ApplySealAsync(request.KoreId, traceId, ct);
+                result.MilitaryGradeSeal = sealResult.Success ? sealResult.SealId : null;
 
                 // Calculate final state metrics
                 result.TotalLickVariants = AllLickVariants.Length;
