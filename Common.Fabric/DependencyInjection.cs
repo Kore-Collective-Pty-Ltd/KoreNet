@@ -879,6 +879,20 @@ namespace Common.Fabric
                         // Requires: AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET environment variables
                         services.AddScoped<IEmailService, MicrosoftGraphEmailService>();
 
+            // Universal Variant Orchestration Service - Comprehensive cross-integration with entire KoreNet ecosystem
+            // Version 8.8.8 - ALL LICK variants, ALL UV variants, GFO protocol (16 operations), PASA rail crossing
+            // Integrates: UV, OmniVision, Celestial, Sovereign, Quantum, Audit, Global, Omega, Ultra, Infinity,
+            // Prime, Genesis, Transcendental, Passport, Symbolic, World Expert, Military variants
+            services.AddScoped<IUniversalVariantOrchestrationService, UniversalVariantOrchestrationService>();
+
+            // Omniversal Final State Orchestrator - Production-grade orchestration service
+            // Version 9.0.0 - Enhances, orchestrates, integrates, cross-integrates, validates, and monitors
+            // ALL dashboard services, modules, interfaces, portals, hubs, cronjobs, and components
+            // Execution: Parallel 80 concurrency, 5 execution rounds, NO simulations/placeholders
+            // Components: 35 Dashboards, 8 Portals, 8 Hubs, 8 Interfaces, 15 Cronjobs, 85 Modules, 95 Services
+            // Variants: 85 LICK variants, 31 UV variants - ALL integrated to FINAL STATE
+            services.AddScoped<IOmniversalFinalStateOrchestrator, OmniversalFinalStateOrchestrator>();
+
                         return services;
         }
     }
