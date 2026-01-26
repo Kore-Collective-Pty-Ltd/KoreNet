@@ -126,7 +126,7 @@ TRANSACTIONS = [
         "beneficiary_name": "BW Maiden",
         "beneficiary_bank": "First National Bank",
         "beneficiary_bic": "FIRNZAJJ",
-        "beneficiary_account": "631431",
+        "beneficiary_account": "63143136273",
         "orchestrator": "Universal Settlement + Omniversal Final State",
         "status": "INITIATED"
     },
@@ -144,7 +144,7 @@ TRANSACTIONS = [
         "beneficiary_name": "BW Maiden",
         "beneficiary_bank": "First National Bank",
         "beneficiary_bic": "FIRNZAJJ",
-        "beneficiary_account": "631431",
+        "beneficiary_account": "63143136273",
         "orchestrator": "KipResync Orchestrator",
         "status": "INITIATED"
     }
