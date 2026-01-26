@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
+using global::Common.Fabric.SettlementTruth;
 using KoreNet.API.Models;
 using Fabric.Data.Repositories;
 using Fabric.Data.Data;
@@ -18,6 +19,23 @@ namespace KoreNet.API.Services
         Task<KipResyncResult> ExecuteAsync(KipResyncRequest request, CancellationToken ct = default);
     }
 
+    /// <summary>
+    /// KIP Resync Orchestrator - Executes KIP resync workflows with PASA rail crossing
+    /// and generates Final Pack PDFs with Universal Settlement and MX (ISO 20022) messaging.
+    /// 
+    /// Workflow Stages (8 stages):
+    /// 1. INITIATION - Payment initiated
+    /// 2. COMPLIANCE - KYC/AML/Sanctions checks
+    /// 3. VAULT_OPS - Vault operations and escrow
+    /// 4. DISPATCH - Message dispatch (MX/MT)
+    /// 5. PASA_RAIL_CROSSING - CRITICAL: PASA rails cross the node desk
+    /// 6. SETTLEMENT - Settlement confirmation
+    /// 7. POSTING - Credit posting to beneficiary
+    /// 8. PROTECTIONS - Final protections and audit
+    /// 
+    /// The PASA_RAIL_CROSSING stage is CRITICAL - it prevents false positives where
+    /// "funds is there and all credit and posted, when the PASA Rails haven't cross the node desk"
+    /// </summary>
     public class KipResyncOrchestrator : IKipResyncOrchestrator
     {
         private readonly ILogger<KipResyncOrchestrator> _logger;
@@ -27,6 +45,8 @@ namespace KoreNet.API.Services
         private readonly IULLRepository _ullRepository;
         private readonly IKoreIdService _koreIdService;
         private readonly FabricDbContext _dbContext;
+        private readonly IPasaRailExecutionService _pasaRailExecution;
+        private readonly INodeDeskVerificationService _nodeDeskVerification;
 
         public KipResyncOrchestrator(
             ILogger<KipResyncOrchestrator> logger,
@@ -35,7 +55,9 @@ namespace KoreNet.API.Services
             IPdfConfirmationService pdfService,
             IULLRepository ullRepository,
             IKoreIdService koreIdService,
-            FabricDbContext dbContext)
+            FabricDbContext dbContext,
+            IPasaRailExecutionService pasaRailExecution,
+            INodeDeskVerificationService nodeDeskVerification)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -44,6 +66,8 @@ namespace KoreNet.API.Services
             _ullRepository = ullRepository;
             _koreIdService = koreIdService;
             _dbContext = dbContext;
+            _pasaRailExecution = pasaRailExecution;
+            _nodeDeskVerification = nodeDeskVerification;
         }
 
         public async Task<KipResyncResult> ExecuteAsync(KipResyncRequest request, CancellationToken ct = default)
@@ -181,6 +205,9 @@ namespace KoreNet.API.Services
                     case "DISPATCH":
                         await ExecuteDispatchPhaseAsync(request, ct);
                         break;
+                    case "PASA_RAIL_CROSSING":
+                        await ExecutePasaRailCrossingPhaseAsync(request, ct);
+                        break;
                     case "SETTLEMENT":
                         await ExecuteSettlementPhaseAsync(request, ct);
                         break;
@@ -297,12 +324,79 @@ namespace KoreNet.API.Services
                 "No simulated phase execution allowed in production.");
         }
 
+        private async Task ExecutePasaRailCrossingPhaseAsync(KipResyncRequest request, CancellationToken ct)
+        {
+            _logger.LogDebug("Executing PASA rail crossing phase for resync: {ResyncId}", request.ResyncId);
+            
+            var koreId = !string.IsNullOrEmpty(request.KoreId) 
+                ? request.KoreId 
+                : _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+            var uetr = request.Uetrs?.FirstOrDefault() ?? request.Uetr ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            
+            var nodeDeskStatus = await _nodeDeskVerification.GetNodeDeskStatusAsync(koreId, ct);
+            
+            if (!nodeDeskStatus.Found || nodeDeskStatus.Status < NodeDeskStatus.VERIFIED)
+            {
+                _logger.LogWarning(
+                    "PASA_RAIL_CROSSING: Node desk crossing incomplete for KoreId: {KoreId}, Status: {Status}. " +
+                    "Cannot mark as CREDITED/POSTED until PASA rails cross the node desk.",
+                    koreId, nodeDeskStatus.Status);
+                
+                var crossingRequest = new PasaRailCrossingRequest
+                {
+                    KoreId = koreId,
+                    Uetr = uetr,
+                    Amount = request.Amount ?? 0,
+                    Currency = request.Currency ?? "ZAR",
+                    SourceBic = request.SourceBic ?? "IVESZAJJ",
+                    DestinationBic = request.DestinationBic ?? "FIRNZAJJ",
+                    SourceAccount = request.SourceAccount ?? "",
+                    DestinationAccount = request.DestinationAccount ?? "",
+                    BeneficiaryName = request.BeneficiaryName ?? "",
+                    PreferredRail = PasaRailType.SAMOS,
+                    RequestedBy = "KipResyncOrchestrator"
+                };
+                
+                var crossingResult = await _pasaRailExecution.ExecuteRailCrossingAsync(crossingRequest, ct);
+                
+                if (!crossingResult.Success)
+                {
+                    _logger.LogError(
+                        "PASA_RAIL_CROSSING: Failed to execute PASA rail crossing for KoreId: {KoreId}. Error: {Error}",
+                        koreId, crossingResult.Error);
+                    throw new InvalidOperationException(
+                        $"PASA rail crossing failed for KoreId '{koreId}': {crossingResult.Error}. " +
+                        "Cannot proceed with CREDITED/POSTED status until PASA rails cross the node desk.");
+                }
+                
+                _logger.LogInformation(
+                    "PASA_RAIL_CROSSING: Successfully executed PASA rail crossing for KoreId: {KoreId}, " +
+                    "Rail: {Rail}, NodeDeskStatus: {Status}",
+                    koreId, crossingResult.RailUsed, crossingResult.NodeDeskStatus);
+            }
+            else
+            {
+                _logger.LogInformation(
+                    "PASA_RAIL_CROSSING: Node desk already crossed for KoreId: {KoreId}, Status: {Status}",
+                    koreId, nodeDeskStatus.Status);
+            }
+            
+            await _auditTrail.LogAsync("KipResyncPasaRailCrossing", new
+            {
+                resyncId = request.ResyncId,
+                koreId,
+                uetr,
+                nodeDeskStatus = nodeDeskStatus.Status.ToString(),
+                timestamp = DateTime.UtcNow
+            });
+        }
+
         private async Task<List<string>> DetectMissingStagesAsync(KipResyncRequest request, CancellationToken ct)
         {
             _logger.LogInformation("Detecting missing stages for resync: {ResyncId}", request.ResyncId);
 
             var missingStages = new List<string>();
-            var allStages = new[] { "INITIATION", "COMPLIANCE", "VAULT_OPS", "DISPATCH", "SETTLEMENT", "POSTING", "PROTECTIONS" };
+            var allStages = new[] { "INITIATION", "COMPLIANCE", "VAULT_OPS", "DISPATCH", "PASA_RAIL_CROSSING", "SETTLEMENT", "POSTING", "PROTECTIONS" };
 
             foreach (var stage in allStages)
             {
@@ -359,14 +453,40 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating reconciliation report for resync: {ResyncId}", request.ResyncId);
 
-            var report = $@"KIP Reconciliation Report
+            var koreId = !string.IsNullOrEmpty(request.KoreId) 
+                ? request.KoreId 
+                : _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+            
+            var nodeDeskStatus = await _nodeDeskVerification.GetNodeDeskStatusAsync(koreId, ct);
+            var canBeCredited = await _nodeDeskVerification.CanMarkAsCreditedAsync(koreId, ct);
+            var canBePosted = await _nodeDeskVerification.CanMarkAsPostedAsync(koreId, ct);
+            var canProgressVisibility = await _nodeDeskVerification.CanProgressVisibilityAsync(koreId, ApoStateType.VISIBLE, ct);
+
+            var report = $@"KIP Reconciliation Report with PASA Rail Crossing Status
+================================================================================
 Resync ID: {request.ResyncId}
+KoreID: {koreId}
 Mode: {request.Mode}
 Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
 
 Transaction References: {string.Join(", ", request.TransactionReferences ?? new List<string>())}
 UETRs: {string.Join(", ", request.Uetrs ?? new List<string>())}
 
+================================================================================
+PASA RAIL CROSSING STATUS (CRITICAL - Prevents False Positives)
+================================================================================
+Node Desk Status: {nodeDeskStatus.Status}
+Node Desk Found: {nodeDeskStatus.Found}
+Can Be Credited: {canBeCredited.Allowed} ({canBeCredited.Reason})
+Can Be Posted: {canBePosted.Allowed} ({canBePosted.Reason})
+Can Progress Visibility: {canProgressVisibility.Allowed} ({canProgressVisibility.Reason})
+PASA Rail Node Desk: {(nodeDeskStatus.Status >= NodeDeskStatus.VERIFIED ? "CROSSED" : "PENDING")}
+
+IMPORTANT: Transactions CANNOT be marked as CREDITED/POSTED until PASA rails
+have crossed the node desk. This prevents false positives where 'funds is there
+and all credit and posted, when the PASA Rails haven't cross the node desk'.
+
+================================================================================
 Phase Results:
 {string.Join("\n", result.PhaseResults.Select(p => $"- {p.Phase}: {p.Status}"))}
 
@@ -380,7 +500,10 @@ Reconciliation Status: {(result.Errors.Count == 0 ? "RECONCILED" : "DISCREPANCIE
 Errors: {result.Errors.Count}
 {string.Join("\n", result.Errors.Select(e => $"- {e}"))}
 
-Report generated by KIP Resync Orchestrator v7.7.7";
+================================================================================
+Report generated by KIP Resync Orchestrator v7.7.7 with PASA Rail Crossing
+Universal Settlement: T+0 | MX (ISO 20022): Supported | Final Pack PDF: Enabled
+================================================================================";
 
             await _auditTrail.LogAsync("KipResyncReconciliationReportGenerated", new
             {
