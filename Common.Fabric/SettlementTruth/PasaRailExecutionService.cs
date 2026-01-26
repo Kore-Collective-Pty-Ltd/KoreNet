@@ -284,8 +284,9 @@ namespace Common.Fabric.SettlementTruth
 
             // Step 3: Sign with LICK authentication
             _logger.LogInformation("Step 3: Signing with LICK authentication");
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-            var signature = await _lickSigner.SignAsync(railMessage, timestamp);
+            var timestampLong = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var timestamp = timestampLong.ToString();
+            var signature = _lickSigner.Sign(railMessage, timestampLong);
             crossingState.Steps.Add(new PasaRailCrossingStep
             {
                 StepNumber = 3,
@@ -411,11 +412,14 @@ namespace Common.Fabric.SettlementTruth
                 // Step 9: Broadcast to ULL hub nodes
                 _logger.LogInformation("Step 9: Broadcasting to ULL hub nodes");
                 var hubBroadcast = await _hubNodeCommunication.BroadcastUetrApprovalAsync(
-                    request.Uetr,
-                    request.KoreId,
-                    request.Amount,
-                    request.Currency,
-                    request.BeneficiaryBank,
+                    new UetrApprovalRequest
+                    {
+                        Uetr = request.Uetr,
+                        KoreId = request.KoreId,
+                        Amount = request.Amount,
+                        Currency = request.Currency,
+                        BeneficiaryBank = request.BeneficiaryBank
+                    },
                     ct);
 
                 crossingState.Steps.Add(new PasaRailCrossingStep
