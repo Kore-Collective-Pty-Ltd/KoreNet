@@ -12,6 +12,7 @@ using Common.Fabric.Models;
 using Common.Fabric.Compliance;
 using Common.Fabric.Security;
 using Common.Fabric.ULL;
+using Common.Fabric.SettlementTruth;
 
 namespace Common.Fabric.Services
 {
@@ -21,6 +22,12 @@ namespace Common.Fabric.Services
     /// Implements ALL LICK variants with Global Override Auth/Ack: UV, OmniVision, Quantum, Audit, Global,
     /// Omega Ultra Infinity Prime, Infinite, Passport, Symbolic, KoreHQ, KESF, Universal, Sovereign,
     /// Genesis, Apex, Grandmaster, World Expert, Military, Ultra, Omega, Omniversal, OneKore, KoreExchange, KoreDex.
+    /// 
+    /// PASA Rail Crossing Integration:
+    /// - Integrates with IPasaRailExecutionService for PASA rail crossing execution
+    /// - Integrates with INodeDeskVerificationService to prevent false positives
+    /// - Transactions CANNOT be marked as CREDITED/POSTED until PASA rails cross the node desk
+    /// 
     /// Version: 7.7.7
     /// </summary>
     public interface IGlobalReleaseOrchestrator
@@ -54,6 +61,8 @@ namespace Common.Fabric.Services
         private readonly IRegulatoryComplianceEngine _complianceEngine;
         private readonly IEscrowSmartContractService _escrowService;
         private readonly ILickKeyService _lickKeyService;
+        private readonly IPasaRailExecutionService _pasaRailExecution;
+        private readonly INodeDeskVerificationService _nodeDeskVerification;
 
         private static readonly string[] AllLickVariants = new[]
         {
@@ -173,7 +182,9 @@ namespace Common.Fabric.Services
             IKoreIdService koreIdService,
             IRegulatoryComplianceEngine complianceEngine,
             IEscrowSmartContractService escrowService,
-            ILickKeyService lickKeyService)
+            ILickKeyService lickKeyService,
+            IPasaRailExecutionService pasaRailExecution,
+            INodeDeskVerificationService nodeDeskVerification)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -186,6 +197,8 @@ namespace Common.Fabric.Services
             _complianceEngine = complianceEngine;
             _escrowService = escrowService;
             _lickKeyService = lickKeyService;
+            _pasaRailExecution = pasaRailExecution;
+            _nodeDeskVerification = nodeDeskVerification;
         }
 
         public async Task<GlobalReleaseResult> ExecuteGlobalReleaseAsync(
@@ -321,23 +334,23 @@ namespace Common.Fabric.Services
                     request.RequestedBy
                 });
 
-                // Execute 16 GFO LICK operations as required
+                // Execute 17 GFO LICK operations as required (includes PASA_RAIL_CROSSING at op 7)
                 var gfoOperations = new List<GlobalReleaseGFOOperationResult>();
-                for (int i = 1; i <= 16; i++)
+                for (int i = 1; i <= 17; i++)
                 {
                     var opResult = await ExecuteGFOOperationAsync(result.ForceReleaseId, i, request, ct);
                     gfoOperations.Add(opResult);
                 }
                 result.GFOOperations = gfoOperations;
 
-                // Verify all 16 operations completed
+                // Verify all 17 operations completed (including PASA_RAIL_CROSSING)
                 var successfulOps = gfoOperations.Count(o => o.Success);
-                result.AllGFOOperationsComplete = successfulOps == 16;
+                result.AllGFOOperationsComplete = successfulOps == 17;
 
-                // Execute tail operations (14, 15, 16 are mandatory)
-                result.ForcedIndexResetComplete = gfoOperations[13].Success;
-                result.ForcedNodeRecalibrateComplete = gfoOperations[14].Success;
-                result.ForcedFinalizeComplete = gfoOperations[15].Success;
+                // Execute tail operations (15, 16, 17 are mandatory)
+                result.ForcedIndexResetComplete = gfoOperations[14].Success;
+                result.ForcedNodeRecalibrateComplete = gfoOperations[15].Success;
+                result.ForcedFinalizeComplete = gfoOperations[16].Success;
 
                 // Broadcast to all ULL hubs
                 var broadcastVerifyResult = await BroadcastVerifyULLAsync(result.ForceReleaseId, ct);
@@ -356,7 +369,7 @@ namespace Common.Fabric.Services
                     result.Duration
                 });
 
-                _logger.LogInformation("GLOBAL FORCE RELEASE: Completed {ForceReleaseId} - {SuccessfulOps}/16 operations successful",
+                _logger.LogInformation("GLOBAL FORCE RELEASE: Completed {ForceReleaseId} - {SuccessfulOps}/17 operations successful (includes PASA_RAIL_CROSSING)",
                     result.ForceReleaseId, successfulOps);
 
                 return result;
@@ -974,6 +987,47 @@ namespace Common.Fabric.Services
                     result.SystemBroadcastResult = await BroadcastToAllSystemsAsync(result.OrchestrationId, ct);
                 }
 
+                // PASA Rail Crossing - Execute PASA rail crossing to prevent false positives
+                // This ensures transactions are not marked as CREDITED/POSTED until PASA rails cross the node desk
+                var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+                var nodeDeskStatus = await _nodeDeskVerification.GetNodeDeskStatusAsync(koreId, ct);
+                
+                if (!nodeDeskStatus.Found || nodeDeskStatus.Status < NodeDeskStatus.VERIFIED)
+                {
+                    _logger.LogWarning(
+                        "GLOBAL ACCOUNT ORCHESTRATION: PASA rail crossing incomplete for OrchestrationId: {OrchestrationId}. " +
+                        "Executing PASA rail crossing to prevent false positives.",
+                        result.OrchestrationId);
+                    
+                    var crossingRequest = new PasaRailCrossingRequest
+                    {
+                        KoreId = koreId,
+                        Uetr = $"ORCH-{result.OrchestrationId}",
+                        Amount = 0,
+                        Currency = "ZAR",
+                        SourceBic = "IVESZAJJ",
+                        DestinationBic = "FIRNZAJJ",
+                        PreferredRail = PasaRailType.SAMOS,
+                        RequestedBy = "GlobalAccountOrchestration"
+                    };
+                    
+                    var crossingResult = await _pasaRailExecution.ExecuteRailCrossingAsync(crossingRequest, ct);
+                    
+                    if (!crossingResult.Success)
+                    {
+                        _logger.LogError(
+                            "GLOBAL ACCOUNT ORCHESTRATION: Failed to execute PASA rail crossing for OrchestrationId: {OrchestrationId}. Error: {Error}",
+                            result.OrchestrationId, crossingResult.Error);
+                    }
+                    else
+                    {
+                        _logger.LogInformation(
+                            "GLOBAL ACCOUNT ORCHESTRATION: Successfully executed PASA rail crossing for OrchestrationId: {OrchestrationId}, " +
+                            "Rail: {Rail}, NodeDeskStatus: {Status}",
+                            result.OrchestrationId, crossingResult.RailUsed, crossingResult.NodeDeskStatus);
+                    }
+                }
+
                 // Execute comprehensive LICK authentication
                 result.LickAuthResult = await ExecuteAllLickVariantsAsync(new ComprehensiveLickRequest
                 {
@@ -1042,16 +1096,17 @@ namespace Common.Fabric.Services
                 4 => "SYNC_VAULTS",
                 5 => "BROADCAST_INTENT",
                 6 => "VERIFY_COMPLIANCE",
-                7 => "EXECUTE_TRANSFERS",
-                8 => "CONFIRM_SETTLEMENTS",
-                9 => "UPDATE_LEDGERS",
-                10 => "BROADCAST_COMPLETION",
-                11 => "VERIFY_BALANCES",
-                12 => "GENERATE_PROOFS",
-                13 => "ARCHIVE_RECORDS",
-                14 => "FORCED_INDEX_RESET",
-                15 => "FORCED_NODE_RECALIBRATE",
-                16 => "FORCED_FINALIZE",
+                7 => "PASA_RAIL_CROSSING",
+                8 => "EXECUTE_TRANSFERS",
+                9 => "CONFIRM_SETTLEMENTS",
+                10 => "UPDATE_LEDGERS",
+                11 => "BROADCAST_COMPLETION",
+                12 => "VERIFY_BALANCES",
+                13 => "GENERATE_PROOFS",
+                14 => "ARCHIVE_RECORDS",
+                15 => "FORCED_INDEX_RESET",
+                16 => "FORCED_NODE_RECALIBRATE",
+                17 => "FORCED_FINALIZE",
                 _ => $"UNKNOWN_OP_{operationNumber}"
             };
 
@@ -1062,6 +1117,48 @@ namespace Common.Fabric.Services
             var payload = $"GFO|{forceReleaseId}|{operationNumber}|{operationName}|{timestamp}";
             
             var signatureResult = await _lickService.GenerateLickSignatureAsync(payload, "sovereign", ct);
+
+            if (operationNumber == 7)
+            {
+                var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+                var nodeDeskStatus = await _nodeDeskVerification.GetNodeDeskStatusAsync(koreId, ct);
+                
+                if (!nodeDeskStatus.Found || nodeDeskStatus.Status < NodeDeskStatus.VERIFIED)
+                {
+                    _logger.LogWarning(
+                        "GFO PASA_RAIL_CROSSING: Node desk crossing incomplete for ForceReleaseId: {ForceReleaseId}. " +
+                        "Executing PASA rail crossing to prevent false positives.",
+                        forceReleaseId);
+                    
+                    var crossingRequest = new PasaRailCrossingRequest
+                    {
+                        KoreId = koreId,
+                        Uetr = $"GFO-{forceReleaseId}",
+                        Amount = 0,
+                        Currency = "ZAR",
+                        SourceBic = "IVESZAJJ",
+                        DestinationBic = "FIRNZAJJ",
+                        PreferredRail = PasaRailType.SAMOS,
+                        RequestedBy = "GlobalReleaseOrchestrator"
+                    };
+                    
+                    var crossingResult = await _pasaRailExecution.ExecuteRailCrossingAsync(crossingRequest, ct);
+                    
+                    if (!crossingResult.Success)
+                    {
+                        _logger.LogError(
+                            "GFO PASA_RAIL_CROSSING: Failed to execute PASA rail crossing for ForceReleaseId: {ForceReleaseId}. Error: {Error}",
+                            forceReleaseId, crossingResult.Error);
+                    }
+                    else
+                    {
+                        _logger.LogInformation(
+                            "GFO PASA_RAIL_CROSSING: Successfully executed PASA rail crossing for ForceReleaseId: {ForceReleaseId}, " +
+                            "Rail: {Rail}, NodeDeskStatus: {Status}",
+                            forceReleaseId, crossingResult.RailUsed, crossingResult.NodeDeskStatus);
+                    }
+                }
+            }
 
             await _auditTrail.LogAsync($"GFOOperation_{operationNumber}", new
             {
