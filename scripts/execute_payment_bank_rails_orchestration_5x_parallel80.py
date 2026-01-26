@@ -14,6 +14,7 @@ Connects ALL bank rails to ALL payment processing flows:
 WITH ALL BANK RAILS CONNECTED:
 - South African Banks: Capitec, Investec, FNB, ABSA, Standard Bank, Nedbank, Tymebank, African Bank, Ithala
 - International Banks: HSBC HK, JPMorgan, Bank of America, Citibank, Wells Fargo, Barclays, Deutsche Bank, BNP Paribas
+- Swiss Banks: Zurich Cantonal Bank (ZKB), UBS
 
 Hub Node Communication for UETR Approval
 PASA Rail Integration for Settlement
@@ -283,6 +284,35 @@ INTERNATIONAL_BANK_RAILS = {
         "payment_rails": ["SEPA", "SWIFT", "TARGET2", "RTGS"],
         "gpi_enabled": True,
         "correspondent_banks": ["DEUTDEFF", "SOGEFRPP", "CRLYFRPP"]
+    },
+    "ZurichCantonal": {
+        "swift_code": "ZKBKCHZZ",
+        "api_endpoint": "https://api.zkb.ch/v1",
+        "connection_type": "SIC",
+        "settlement_type": "T0",
+        "hub_node": "CH_SIC_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "CH_INSTITUTIONAL",
+        "payment_rails": ["SIC", "SWIFT", "SEPA", "RTGS"],
+        "gpi_enabled": True,
+        "correspondent_banks": ["UBSWCHZH", "CRESCHZZ", "ZKBKCHZZ"],
+        "swiss_clearing": True,
+        "sic_participant": True
+    },
+    "UBS": {
+        "swift_code": "UBSWCHZH",
+        "api_endpoint": "https://api.ubs.com/v1",
+        "connection_type": "SIC",
+        "settlement_type": "T0",
+        "hub_node": "CH_SIC_HUB",
+        "uetr_enabled": True,
+        "ledger_layer": "CH_INSTITUTIONAL",
+        "payment_rails": ["SIC", "SWIFT", "SEPA", "RTGS", "TARGET2"],
+        "gpi_enabled": True,
+        "correspondent_banks": ["ZKBKCHZZ", "CRESCHZZ", "DEUTDEFF"],
+        "swiss_clearing": True,
+        "sic_participant": True,
+        "wealth_management": True
     }
 }
 
@@ -344,6 +374,16 @@ HUB_NODES = {
         "payment_types": ["SEPA", "SWIFT", "TARGET2", "RTGS"],
         "settlement_windows": ["T0", "T1"],
         "currency": "EUR"
+    },
+    "CH_SIC_HUB": {
+        "endpoint": "https://hub.korenet.cloud/ch-sic",
+        "uetr_approval": True,
+        "ledger_sync": True,
+        "sic_settlement": True,
+        "swiss_clearing": True,
+        "payment_types": ["SIC", "SWIFT", "SEPA", "RTGS", "TARGET2"],
+        "settlement_windows": ["T0"],
+        "currencies": ["CHF", "EUR", "USD"]
     }
 }
 
@@ -356,7 +396,8 @@ LEDGER_LAYERS = {
     "APAC_INSTITUTIONAL": {"priority": 1, "settlement_window": "T0", "currency": "USD", "clearing_system": "CHATS"},
     "US_INSTITUTIONAL": {"priority": 1, "settlement_window": "T0", "currency": "USD", "clearing_system": "FEDWIRE"},
     "UK_INSTITUTIONAL": {"priority": 1, "settlement_window": "T0", "currency": "GBP", "clearing_system": "CHAPS"},
-    "EU_INSTITUTIONAL": {"priority": 1, "settlement_window": "T0", "currency": "EUR", "clearing_system": "TARGET2"}
+    "EU_INSTITUTIONAL": {"priority": 1, "settlement_window": "T0", "currency": "EUR", "clearing_system": "TARGET2"},
+    "CH_INSTITUTIONAL": {"priority": 1, "settlement_window": "T0", "currency": "CHF", "clearing_system": "SIC"}
 }
 
 # Payment Processing Components
