@@ -17,8 +17,13 @@ namespace KoreNet.API.Models
         public string? KoreId { get; set; }
         public string? Beneficiary { get; set; }
         public string? BeneficiaryAccount { get; set; }
+        public string? BeneficiaryName { get; set; }
         public decimal? Amount { get; set; }
         public string? Currency { get; set; }
+        public string? SourceBic { get; set; }
+        public string? DestinationBic { get; set; }
+        public string? SourceAccount { get; set; }
+        public string? DestinationAccount { get; set; }
         public List<string>? Phases { get; set; }
         public bool DetectMissingStages { get; set; } = true;
         public bool RebuildMissing { get; set; } = true;
