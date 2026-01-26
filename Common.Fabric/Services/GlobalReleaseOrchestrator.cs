@@ -1005,10 +1005,9 @@ namespace Common.Fabric.Services
                         Uetr = $"ORCH-{result.OrchestrationId}",
                         Amount = 0,
                         Currency = "ZAR",
-                        SourceBic = "IVESZAJJ",
-                        DestinationBic = "FIRNZAJJ",
-                        PreferredRail = PasaRailType.SAMOS,
-                        RequestedBy = "GlobalAccountOrchestration"
+                        SourceBank = "IVESZAJJ",
+                        BeneficiaryBank = "FIRNZAJJ",
+                        Rail = PasaRail.SAMOS
                     };
                     
                     var crossingResult = await _pasaRailExecution.ExecuteRailCrossingAsync(crossingRequest, ct);
@@ -1017,14 +1016,14 @@ namespace Common.Fabric.Services
                     {
                         _logger.LogError(
                             "GLOBAL ACCOUNT ORCHESTRATION: Failed to execute PASA rail crossing for OrchestrationId: {OrchestrationId}. Error: {Error}",
-                            result.OrchestrationId, crossingResult.Error);
+                            result.OrchestrationId, crossingResult.ErrorMessage);
                     }
                     else
                     {
                         _logger.LogInformation(
                             "GLOBAL ACCOUNT ORCHESTRATION: Successfully executed PASA rail crossing for OrchestrationId: {OrchestrationId}, " +
-                            "Rail: {Rail}, NodeDeskStatus: {Status}",
-                            result.OrchestrationId, crossingResult.RailUsed, crossingResult.NodeDeskStatus);
+                            "Rail: {Rail}, NodeDeskCrossed: {NodeDeskCrossed}",
+                            result.OrchestrationId, crossingResult.Rail, crossingResult.NodeDeskCrossed);
                     }
                 }
 
@@ -1136,10 +1135,9 @@ namespace Common.Fabric.Services
                         Uetr = $"GFO-{forceReleaseId}",
                         Amount = 0,
                         Currency = "ZAR",
-                        SourceBic = "IVESZAJJ",
-                        DestinationBic = "FIRNZAJJ",
-                        PreferredRail = PasaRailType.SAMOS,
-                        RequestedBy = "GlobalReleaseOrchestrator"
+                        SourceBank = "IVESZAJJ",
+                        BeneficiaryBank = "FIRNZAJJ",
+                        Rail = PasaRail.SAMOS
                     };
                     
                     var crossingResult = await _pasaRailExecution.ExecuteRailCrossingAsync(crossingRequest, ct);
@@ -1148,14 +1146,14 @@ namespace Common.Fabric.Services
                     {
                         _logger.LogError(
                             "GFO PASA_RAIL_CROSSING: Failed to execute PASA rail crossing for ForceReleaseId: {ForceReleaseId}. Error: {Error}",
-                            forceReleaseId, crossingResult.Error);
+                            forceReleaseId, crossingResult.ErrorMessage);
                     }
                     else
                     {
                         _logger.LogInformation(
                             "GFO PASA_RAIL_CROSSING: Successfully executed PASA rail crossing for ForceReleaseId: {ForceReleaseId}, " +
-                            "Rail: {Rail}, NodeDeskStatus: {Status}",
-                            forceReleaseId, crossingResult.RailUsed, crossingResult.NodeDeskStatus);
+                            "Rail: {Rail}, NodeDeskCrossed: {NodeDeskCrossed}",
+                            forceReleaseId, crossingResult.Rail, crossingResult.NodeDeskCrossed);
                     }
                 }
             }
