@@ -318,7 +318,8 @@ namespace Common.Fabric.Services
 
                 result.FinalStateSignature = GenerateFinalStateSignature(traceId, request.KoreId);
                 result.QuantumProof = GenerateQuantumProof(traceId);
-                result.MilitaryGradeSeal = await _militaryGradeSecurity.ApplySealAsync(request.KoreId, traceId, ct);
+                var sealResult = await _militaryGradeSecurity.ApplySealAsync(request.KoreId, traceId, ct);
+                result.MilitaryGradeSeal = sealResult.Success ? sealResult.SealId : string.Empty;
 
                 _logger.LogInformation(
                     "Omniversal Final State execution completed: {FinalState}, Rounds: {Success}/{Total}, Duration: {Duration}ms",
@@ -1088,9 +1089,10 @@ namespace Common.Fabric.Services
                 result.SuccessfulComponents = result.ComponentResults.Values.Count(r => r.Success);
                 result.Success = result.SuccessfulComponents == result.TotalComponents;
                 result.ValidationSignature = GeneratePhaseSignature(traceId, koreId, "VALIDATE");
-                result.NodeDeskVerified = await _nodeDeskVerification.VerifyNodeDeskStatusAsync(koreId, ct);
+                var nodeDeskStatusResult = await _nodeDeskVerification.GetNodeDeskStatusAsync(koreId, ct);
+                result.NodeDeskVerified = nodeDeskStatusResult.Status >= SettlementTruth.NodeDeskStatus.VERIFIED;
                 result.CanBeCredited = result.Success && result.NodeDeskVerified;
-                result.CanBePosted = result.Success && result.NodeDeskVerified;
+                result.CanBePosted = result.Success && nodeDeskStatusResult.Status >= SettlementTruth.NodeDeskStatus.SETTLED;
                 result.EndTime = DateTime.UtcNow;
 
                 await _auditTrail.LogAsync("OmniversalFinalState.Validation.Completed", new
@@ -1206,13 +1208,14 @@ namespace Common.Fabric.Services
                 result.HealthyComponents = result.HealthStatus.Values.Count(s => s == "HEALTHY");
                 result.Success = result.SuccessfulComponents == result.TotalComponents;
                 result.MonitoringSignature = GeneratePhaseSignature(traceId, koreId, "MONITOR");
-                result.NodeDeskStatus = await _nodeDeskVerification.GetNodeDeskStatusAsync(koreId, ct);
-                result.NodeDeskCrossed = result.NodeDeskStatus == "CROSSED";
+                var monitorNodeDeskResult = await _nodeDeskVerification.GetNodeDeskStatusAsync(koreId, ct);
+                result.NodeDeskStatus = monitorNodeDeskResult.Status.ToString();
+                result.NodeDeskCrossed = monitorNodeDeskResult.Status >= SettlementTruth.NodeDeskStatus.FINAL;
                 result.EndTime = DateTime.UtcNow;
 
-                var ullBroadcastResult = await _ullBroadcastService.BroadcastToAllHubsAsync(koreId, ct);
+                var ullBroadcastResult = await _ullBroadcastService.BroadcastCompletionAsync(koreId, "MONITORING_COMPLETE", ct);
                 result.ULLBroadcastSuccess = ullBroadcastResult.Success;
-                result.ULLBroadcastId = ullBroadcastResult.BroadcastId;
+                result.ULLBroadcastId = ullBroadcastResult.OperationId;
 
                 await _auditTrail.LogAsync("OmniversalFinalState.Monitoring.Completed", new
                 {
