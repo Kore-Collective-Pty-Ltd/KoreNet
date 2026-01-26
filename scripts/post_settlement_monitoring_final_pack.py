@@ -599,13 +599,35 @@ def generate_final_pack_pdf(
     # Generate release codes
     release_codes = generate_release_codes(transaction['transaction_id'], transaction['kore_id'])
     
-    # ===== COVER PAGE =====
-    elements.append(Spacer(1, 30*mm))
-    elements.append(Paragraph("KORE COLLECTIVE (PTY) LTD", title_style))
-    elements.append(Paragraph("COMPREHENSIVE FINAL PACK", title_style))
+    # Sender bank branding (Capitec Bank - locked in)
+    sender_bank = transaction['source_bank']
+    sender_color = colors.HexColor('#003366')  # Capitec dark blue
+    sender_accent = colors.HexColor('#0066CC')  # Capitec light blue
+    
+    # ===== COVER PAGE WITH SENDER BRANDING =====
+    elements.append(Spacer(1, 15*mm))
+    
+    # Sender Bank Header
+    sender_header_style = ParagraphStyle(
+        'SenderHeader',
+        parent=styles['Heading1'],
+        fontSize=22,
+        spaceAfter=5,
+        alignment=TA_CENTER,
+        textColor=sender_color
+    )
+    elements.append(Paragraph(f"{sender_bank.upper()}", sender_header_style))
+    elements.append(Paragraph("OFFICIAL PAYMENT CONFIRMATION", title_style))
+    elements.append(Spacer(1, 5*mm))
+    
+    # Kore Collective Sub-header
+    elements.append(Paragraph("Processed via Kore Collective (Pty) Ltd", subheader_style))
+    elements.append(Paragraph("Registration No: 2020/118214/07", small_style))
     elements.append(Spacer(1, 10*mm))
+    
+    elements.append(Paragraph("COMPREHENSIVE FINAL PACK", title_style))
     elements.append(Paragraph("POST-SETTLEMENT DOCUMENTATION", header_style))
-    elements.append(Spacer(1, 20*mm))
+    elements.append(Spacer(1, 15*mm))
     
     # Transaction summary box
     cover_data = [
@@ -714,9 +736,9 @@ def generate_final_pack_pdf(
     
     elements.append(PageBreak())
     
-    # ===== PAYMENT SLIP =====
-    elements.append(Paragraph("PAYMENT CONFIRMATION SLIP", header_style))
-    elements.append(Paragraph(f"Sender Bank: {transaction['source_bank']} (Capitec Branded)", subheader_style))
+    # ===== PAYMENT SLIP - SENDER BRANDED =====
+    elements.append(Paragraph(f"{sender_bank.upper()} - PAYMENT CONFIRMATION SLIP", header_style))
+    elements.append(Paragraph(f"Official {sender_bank} Payment Documentation", subheader_style))
     
     slip_data = [
         ["Payment Reference", transaction['eft_reference']],
@@ -930,11 +952,15 @@ def generate_final_pack_pdf(
     
     elements.append(PageBreak())
     
-    # ===== REMITTANCE ADVICE =====
-    elements.append(Paragraph("REMITTANCE ADVICE", header_style))
-    elements.append(Paragraph("Kore Collective (Pty) Ltd Letterhead", subheader_style))
+    # ===== REMITTANCE ADVICE - SENDER BRANDED =====
+    elements.append(Paragraph(f"{sender_bank.upper()} - REMITTANCE ADVICE", header_style))
+    elements.append(Paragraph("Kore Collective (Pty) Ltd | Registration No: 2020/118214/07", subheader_style))
     
     elements.append(Paragraph(f"""
+    <b>From:</b> {sender_bank}<br/>
+    <b>Source Account:</b> {transaction['source_account']}<br/>
+    <b>BIC:</b> {transaction['source_bic']}<br/><br/>
+    
     <b>To:</b> {transaction['beneficiary_name']}<br/>
     <b>Account:</b> {transaction['beneficiary_account']}<br/>
     <b>Bank:</b> {transaction['beneficiary_bank']}<br/><br/>
@@ -948,9 +974,11 @@ def generate_final_pack_pdf(
     Reference: {transaction['eft_reference']}<br/>
     KoreID: {transaction['kore_id']}<br/>
     UETR: {transaction['uetr']}<br/>
-    Value Date: {datetime.now(timezone.utc).strftime("%Y-%m-%d")}<br/><br/>
+    Value Date: {datetime.now(timezone.utc).strftime("%Y-%m-%d")}<br/>
+    Settlement Type: T+0 (Same Day Settlement)<br/>
+    Risk Assessment: DOMESTIC<br/><br/>
     
-    This payment was processed through KoreNet Treasury Operations using {transaction['orchestrator']}.<br/><br/>
+    This payment was processed through {sender_bank} Treasury Operations via KoreNet using {transaction['orchestrator']}.<br/><br/>
     
     For any queries, please contact treasury@korenet.cloud
     """, body_style))
@@ -985,9 +1013,9 @@ def generate_final_pack_pdf(
     
     elements.append(PageBreak())
     
-    # ===== DIGITAL NOTARIZATION (HSBC HK STYLE) =====
-    elements.append(Paragraph("DIGITAL NOTARIZATION", header_style))
-    elements.append(Paragraph("Following HSBC Hong Kong Institutional Banking Standards", subheader_style))
+    # ===== DIGITAL NOTARIZATION (HSBC HK STYLE) - SENDER BRANDED =====
+    elements.append(Paragraph(f"{sender_bank.upper()} - DIGITAL NOTARIZATION", header_style))
+    elements.append(Paragraph("Following HSBC Hong Kong Institutional Banking Standards | Kore Collective (Pty) Ltd", subheader_style))
     
     elements.append(Paragraph(f"""
     <b>CERTIFICATE OF NOTARIZATION</b><br/><br/>
