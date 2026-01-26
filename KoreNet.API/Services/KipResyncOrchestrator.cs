@@ -348,12 +348,11 @@ namespace KoreNet.API.Services
                     Uetr = uetr,
                     Amount = request.Amount ?? 0,
                     Currency = request.Currency ?? "ZAR",
-                    SourceBank = "IVESZAJJ",
-                    SourceAccount = "",
-                    BeneficiaryBank = "FIRNZAJJ",
-                    BeneficiaryAccount = request.BeneficiaryAccount ?? "",
-                    BeneficiaryName = request.Beneficiary ?? "",
-                    Rail = PasaRail.SAMOS
+                    SourceBank = request.SourceBic ?? "IVESZAJJ",
+                    BeneficiaryBank = request.DestinationBic ?? "FIRNZAJJ",
+                    SourceAccount = request.SourceAccount ?? "",
+                    BeneficiaryAccount = request.DestinationAccount ?? "",
+                    BeneficiaryName = request.BeneficiaryName ?? ""
                 };
                 
                 var crossingResult = await _pasaRailExecution.ExecuteRailCrossingAsync(crossingRequest, ct);
@@ -370,7 +369,7 @@ namespace KoreNet.API.Services
                 
                 _logger.LogInformation(
                     "PASA_RAIL_CROSSING: Successfully executed PASA rail crossing for KoreId: {KoreId}, " +
-                    "Rail: {Rail}, NodeDeskCrossed: {Crossed}",
+                    "Rail: {Rail}, NodeDeskCrossed: {Status}",
                     koreId, crossingResult.Rail, crossingResult.NodeDeskCrossed);
             }
             else
