@@ -320,7 +320,8 @@ namespace Common.Fabric.Services
                 result.QuantumProof = GenerateQuantumProof(traceId);
                 // Generate military-grade seal using available security methods
                 var sealData = System.Text.Encoding.UTF8.GetBytes($"{request.KoreId}:{traceId}:{DateTime.UtcNow:O}");
-                var sealSignature = await _militaryGradeSecurity.SignDataAsync(sealData, System.Text.Encoding.UTF8.GetBytes(_configurationManager.GetValue("LICK_SIGNING_KEY") ?? "default-key"));
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? "omniversal-final-state-seal-key";
+                var sealSignature = await _militaryGradeSecurity.SignDataAsync(sealData, System.Text.Encoding.UTF8.GetBytes(lickKey));
                 result.MilitaryGradeSeal = Convert.ToBase64String(sealSignature);
 
                 _logger.LogInformation(
@@ -1091,10 +1092,10 @@ namespace Common.Fabric.Services
                 result.SuccessfulComponents = result.ComponentResults.Values.Count(r => r.Success);
                 result.Success = result.SuccessfulComponents == result.TotalComponents;
                 result.ValidationSignature = GeneratePhaseSignature(traceId, koreId, "VALIDATE");
-                                // Use CanMarkAsCreditedAsync which returns NodeDeskVerificationResult
-                                var nodeDeskResult = await _nodeDeskVerification.CanMarkAsCreditedAsync(koreId, ct);
-                                result.NodeDeskVerified = nodeDeskResult.CanBeCredited;
-                                result.CanBeCredited = result.Success && nodeDeskResult.CanBeCredited;
+                // Use CanMarkAsCreditedAsync which returns NodeDeskVerificationResult
+                var nodeDeskResult = await _nodeDeskVerification.CanMarkAsCreditedAsync(koreId, ct);
+                result.NodeDeskVerified = nodeDeskResult.IsAllowed;
+                result.CanBeCredited = result.Success && nodeDeskResult.IsAllowed;
                 result.CanBePosted = result.Success && result.NodeDeskVerified;
                 result.EndTime = DateTime.UtcNow;
 
@@ -1211,16 +1212,16 @@ namespace Common.Fabric.Services
                 result.HealthyComponents = result.HealthStatus.Values.Count(s => s == "HEALTHY");
                 result.Success = result.SuccessfulComponents == result.TotalComponents;
                 result.MonitoringSignature = GeneratePhaseSignature(traceId, koreId, "MONITOR");
-                                // Use CanMarkAsCreditedAsync to check node desk status
-                                var nodeDeskCheckResult = await _nodeDeskVerification.CanMarkAsCreditedAsync(koreId, ct);
-                                result.NodeDeskStatus = nodeDeskCheckResult.CanBeCredited ? "CROSSED" : "PENDING";
-                                result.NodeDeskCrossed = nodeDeskCheckResult.CanBeCredited;
-                                result.EndTime = DateTime.UtcNow;
+                // Use CanMarkAsCreditedAsync to check node desk status
+                var nodeDeskCheckResult = await _nodeDeskVerification.CanMarkAsCreditedAsync(koreId, ct);
+                result.NodeDeskStatus = nodeDeskCheckResult.IsAllowed ? "CROSSED" : "PENDING";
+                result.NodeDeskCrossed = nodeDeskCheckResult.IsAllowed;
+                result.EndTime = DateTime.UtcNow;
 
-                                // Use BroadcastComplianceStatusAsync for ULL broadcast
-                                var ullBroadcastResult = await _ullBroadcastService.BroadcastComplianceStatusAsync(koreId, ct);
-                                result.ULLBroadcastSuccess = ullBroadcastResult != null;
-                                result.ULLBroadcastId = ullBroadcastResult?.BroadcastId ?? Guid.NewGuid().ToString();
+                // Use BroadcastComplianceStatusAsync for ULL broadcast
+                var ullBroadcastResult = await _ullBroadcastService.BroadcastComplianceStatusAsync(koreId, ct);
+                result.ULLBroadcastSuccess = ullBroadcastResult != null;
+                result.ULLBroadcastId = ullBroadcastResult?.BroadcastId.ToString() ?? Guid.NewGuid().ToString();
 
                 await _auditTrail.LogAsync("OmniversalFinalState.Monitoring.Completed", new
                 {
