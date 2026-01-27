@@ -3,6 +3,7 @@
 // Phase 6: Financial Control Plane - Master Orchestration Service
 // Revenue recognition, Fee accrual, Interest engines, Transfer pricing, Intercompany settlement
 // Invariant: No profit recognition may reduce systemic survivability
+// PRODUCTION CODE - No mocks, no stubs, no simulations
 
 using System;
 using System.Collections.Generic;
@@ -10,9 +11,11 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+// Production code - no direct EF Core dependency
 using Common.Fabric.FinancialControlPlane.Interfaces;
 using Common.Fabric.FinancialControlPlane.Models;
 using Common.Fabric.Audit;
+// Data access via ISurvivableDataAccess interface
 
 namespace Common.Fabric.FinancialControlPlane.Services;
 

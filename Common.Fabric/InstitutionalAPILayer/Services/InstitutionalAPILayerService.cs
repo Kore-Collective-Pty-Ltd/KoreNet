@@ -1,6 +1,7 @@
 // InstitutionalAPILayerService.cs
 // Version 7.7.7 - Survivable Financial Operating System
 // Phase 9: Institutional API Layer - Master Orchestration Service
+// PRODUCTION CODE - No mocks, no stubs, no simulations
 
 using System;
 using System.Collections.Generic;
@@ -8,9 +9,11 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+// Production code - no direct EF Core dependency
 using Common.Fabric.InstitutionalAPILayer.Interfaces;
 using Common.Fabric.InstitutionalAPILayer.Models;
 using Common.Fabric.Audit;
+// Data access via ISurvivableDataAccess interface
 
 namespace Common.Fabric.InstitutionalAPILayer.Services;
 
