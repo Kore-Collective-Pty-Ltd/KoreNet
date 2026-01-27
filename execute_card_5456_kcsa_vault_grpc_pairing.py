@@ -22,7 +22,6 @@ from azure.keyvault.secrets import SecretClient
 import card_operations_pb2
 import card_operations_pb2_grpc
 
-
 class KCSACardPairingExecutor:
     """Execute KCSA vault card pairing operations via Fabric gRPC"""
     
@@ -718,7 +717,6 @@ class KCSACardPairingExecutor:
         except Exception as e:
             print(f"❌ Unexpected error: {e}")
             return False
-
 
 if __name__ == "__main__":
     executor = KCSACardPairingExecutor()

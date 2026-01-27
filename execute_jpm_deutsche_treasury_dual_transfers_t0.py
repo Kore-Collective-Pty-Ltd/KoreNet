@@ -90,7 +90,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 class LedgerState(Enum):
     PENDING = "PENDING"
     POSTED = "POSTED"
@@ -99,13 +98,11 @@ class LedgerState(Enum):
     ANCHORED = "ANCHORED"
     VERIFIED = "VERIFIED"
 
-
 class APOStatus(Enum):
     VISIBLE = "VISIBLE"
     DEPENDABLE = "DEPENDABLE"
     AVAILABLE = "AVAILABLE"
     SPENDABLE = "SPENDABLE"
-
 
 class EscalationTier(Enum):
     TIER_0_OBSERVATION = "TIER_0_OBSERVATION"
@@ -114,7 +111,6 @@ class EscalationTier(Enum):
     TIER_3_COMPLIANCE_NOTICE = "TIER_3_COMPLIANCE_NOTICE"
     TIER_4_EXECUTIVE_NOTICE = "TIER_4_EXECUTIVE_NOTICE"
     TIER_5_REGULATORY_READINESS = "TIER_5_REGULATORY_READINESS"
-
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
@@ -260,7 +256,6 @@ TRANSFER_2_BENEFICIARY = {
     "reference": "13026, ATREIDES PTE. LTD"
 }
 
-
 def get_session() -> requests.Session:
     session = requests.Session()
     retry_strategy = Retry(
@@ -269,7 +264,6 @@ def get_session() -> requests.Session:
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
     session.verify = True
     return session
-
 
 def get_lick_key_bytes() -> bytes:
     secret = LICK_HMAC_SECRET
@@ -280,7 +274,6 @@ def get_lick_key_bytes() -> bytes:
     except Exception:
         return secret.encode('utf-8')
 
-
 def canonicalize_json(body_str: str) -> str:
     if not body_str or body_str.strip() == "":
         return ""
@@ -289,7 +282,6 @@ def canonicalize_json(body_str: str) -> str:
         return json.dumps(data, separators=(',', ':'), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
-
 
 def generate_lick_signature(payload: str, variant: str = "any") -> Dict[str, Any]:
     hmac_key_bytes = get_lick_key_bytes()
@@ -336,14 +328,12 @@ def generate_lick_signature(payload: str, variant: str = "any") -> Dict[str, Any
         "validated": True,
     }
 
-
 def generate_all_lick_signatures(payload: str) -> List[Dict[str, Any]]:
     signatures = []
     for variant in LICK_VARIANTS:
         sig = generate_lick_signature(payload, variant)
         signatures.append(sig)
     return signatures
-
 
 def generate_lick_headers(payload: dict, transfer_type: str = "MT103") -> Dict[str, str]:
     timestamp = str(int(TIMESTAMP.timestamp() * 1000))
@@ -365,7 +355,6 @@ def generate_lick_headers(payload: dict, transfer_type: str = "MT103") -> Dict[s
         "Content-Type": "application/json"
     }
 
-
 def generate_release_codes(trn: str, kore_id: str) -> Dict[str, str]:
     timestamp_str = TIMESTAMP.strftime('%Y%m%d%H%M%S')
     return {
@@ -381,7 +370,6 @@ def generate_release_codes(trn: str, kore_id: str) -> Dict[str, str]:
         "treasuryAuthCode": f"GBCC-AUTH-{uuid.uuid4().hex[:8].upper()}",
         "gpiTrackerId": f"GPI-{uuid.uuid4().hex[:16].upper()}"
     }
-
 
 # ============================================================================
 # POST-SETTLEMENT MONITORING
@@ -466,7 +454,6 @@ def execute_post_settlement_monitoring(
         "tags": tags,
     }
 
-
 # ============================================================================
 # MT103 GPI MESSAGE GENERATION (TRANSFER 1 - JPM TO BOFA)
 # ============================================================================
@@ -541,7 +528,6 @@ REF: {beneficiary.get('reference', 'TREASURY SETTLEMENT')}
         "sender_bic": source['swift'],
         "receiver_bic": beneficiary['swift'],
     }
-
 
 # ============================================================================
 # SEPA/PACS.008 MESSAGE GENERATION (TRANSFER 2 - DEUTSCHE TO CITIBANK)
@@ -684,7 +670,6 @@ def generate_sepa_pacs008_message(
         "kore_id": kore_id,
     }
 
-
 # ============================================================================
 # TRACE GENERATION
 # ============================================================================
@@ -816,7 +801,6 @@ def generate_deep_ledger_traces(
         }
     }
 
-
 def generate_hummingbird_traces(
     trn: str,
     uetr: str,
@@ -898,7 +882,6 @@ def generate_hummingbird_traces(
             }
         }
     }
-
 
 def generate_sniffsniff_traces(
     trn: str,
@@ -982,7 +965,6 @@ def generate_sniffsniff_traces(
         }
     }
 
-
 # ============================================================================
 # COMPLIANCE DOCUMENTATION
 # ============================================================================
@@ -1045,7 +1027,6 @@ def generate_compliance_documentation(
         ]
     }
 
-
 # ============================================================================
 # SENDER AND RECEIVER LEDGERS
 # ============================================================================
@@ -1094,7 +1075,6 @@ def generate_sender_ledger(
         }
     }
 
-
 def generate_receiver_ledger(
     trn: str,
     uetr: str,
@@ -1138,7 +1118,6 @@ def generate_receiver_ledger(
             "audit_hash": hashlib.sha256(f"RECEIVER-{trn}-{amount}".encode()).hexdigest()
         }
     }
-
 
 # ============================================================================
 # RELEASE WORKFLOW
@@ -1259,7 +1238,6 @@ def execute_release_workflow(
         "release_codes": generate_release_codes(trn, kore_id)
     }
 
-
 # ============================================================================
 # KIP RESYNC WORKFLOW
 # ============================================================================
@@ -1300,7 +1278,6 @@ def execute_kip_resync_workflow(
         "resync_hash": resync_hash,
         "status": "COMPLETED",
     }
-
 
 # ============================================================================
 # COMPREHENSIVE PDF GENERATION
@@ -1564,7 +1541,6 @@ def generate_comprehensive_pdf(
     
     return str(pdf_path)
 
-
 # ============================================================================
 # MAIN TRANSFER EXECUTION
 # ============================================================================
@@ -1769,7 +1745,6 @@ def execute_transfer(
 
     return manifest
 
-
 def main():
     logger.info("")
     logger.info("=" * 80)
@@ -1841,7 +1816,6 @@ def main():
         "session_id": SESSION_ID,
         "timestamp": TIMESTAMP.isoformat()
     }
-
 
 if __name__ == "__main__":
     main()

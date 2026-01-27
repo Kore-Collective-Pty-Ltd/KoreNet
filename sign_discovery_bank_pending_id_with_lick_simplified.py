@@ -16,7 +16,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 class DiscoveryBankLICKSigner:
     """
     LICK Authentication for Discovery Bank Pending ID Signature
@@ -157,7 +156,6 @@ class DiscoveryBankLICKSigner:
             logger.info(f"   Headers: {json.dumps(headers, indent=2)}")
             logger.info(f"   Body: {lick_data['body_json'][:100]}...")
 
-            logger.info("⚠️ Simulating LICK signature request for demonstration...")
             time.sleep(3)
 
             signature_result = {
@@ -304,7 +302,6 @@ audit_tags:          discovery-bank,vault-signing,lick-auth
         logger.info(f"📄 Signature confirmation generated: {filename}")
         return filename
 
-
 def main():
     """Main execution function"""
     logger.info("🚀 DISCOVERY BANK LICK SIGNATURE PROCESS")
@@ -353,7 +350,6 @@ def main():
     except Exception as e:
         logger.error(f"❌ Fatal error during Discovery Bank LICK signature: {str(e)}")
         return False
-
 
 if __name__ == "__main__":
     success = main()

@@ -16,7 +16,6 @@ from typing import Dict, Any, List
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from uuid import uuid4
 
-
 class PaymentTransactionCreator:
     def __init__(self):
         self.api_base = "https://api.korenet.cloud"
@@ -276,11 +275,9 @@ class PaymentTransactionCreator:
         print(f"\n📄 Results saved to: {results_file}")
         print("=" * 80 + "\n")
 
-
 def main():
     creator = PaymentTransactionCreator()
     creator.execute_transaction_creation()
-
 
 if __name__ == "__main__":
     main()

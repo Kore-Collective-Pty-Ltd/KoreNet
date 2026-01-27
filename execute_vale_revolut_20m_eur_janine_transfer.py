@@ -85,7 +85,6 @@ DIGITAL_SIGNATORIES = [
     {"name": "Notary Public", "title": "Notary", "role": "Republic of South Africa"}
 ]
 
-
 class LICKAuthenticator:
     """LICK Authentication"""
     
@@ -129,7 +128,6 @@ class LICKAuthenticator:
             "X-KRPT-Route": "vale-revolut-eur-transfer",
             "Idempotency-Key": str(uuid.uuid4())
         }
-
 
 class PACS008Generator:
     """ISO 20022 PACS.008 Message Generator"""
@@ -254,7 +252,6 @@ class PACS008Generator:
             },
             "remittance_information": PURPOSE
         }
-
 
 class ValeRevolutTransferOrchestrator:
     """Orchestrates the 20M EUR transfer to Janine via Revolut"""
@@ -569,11 +566,9 @@ class ValeRevolutTransferOrchestrator:
         
         return confirmation
 
-
 def main():
     orchestrator = ValeRevolutTransferOrchestrator()
     return orchestrator.execute_transfer()
-
 
 if __name__ == "__main__":
     main()

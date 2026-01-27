@@ -68,7 +68,6 @@ SASFIN_ACCOUNT = {
     "country": "South Africa",
 }
 
-
 def generate_production_jwt_token():
     """Generate production JWT token with vault creation permissions"""
     try:
@@ -102,7 +101,6 @@ def generate_production_jwt_token():
         logger.error(f"Failed to generate JWT token: {str(e)}")
         return None
 
-
 def get_auth_headers():
     """Get production authentication headers"""
     token = os.getenv("KORENET_PROD_TOKEN")
@@ -122,7 +120,6 @@ def get_auth_headers():
         "X-KoreNet-Client": "sovereign-vault-creator/v1.0",
     }
 
-
 def get_session():
     """Get requests session with retry strategy"""
     session = requests.Session()
@@ -131,7 +128,6 @@ def get_session():
     )
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
     return session
-
 
 def create_kore_sasfin_vault():
     """Create Kore_Sasfin sovereign perpetual vault with 10B ZAR"""
@@ -215,7 +211,6 @@ def create_kore_sasfin_vault():
             logger.error(f"Response body: {e.response.text}")
         raise
 
-
 def create_kore_capitec_vault():
     """Create Kore_Capitec sovereign perpetual vault with 10B ZAR"""
     logger.info("ðŸ¦ CREATING KORE_CAPITEC SOVEREIGN PERPETUAL VAULT")
@@ -297,7 +292,6 @@ def create_kore_capitec_vault():
             logger.error(f"Response body: {e.response.text}")
         raise
 
-
 def pair_capitec_account(vault_id):
     """Pair Capitec account 1560706447/470010 with vault"""
     logger.info("ðŸ”— PAIRING CAPITEC ACCOUNT WITH KORE_CAPITEC VAULT")
@@ -358,7 +352,6 @@ def pair_capitec_account(vault_id):
             logger.error(f"Response body: {e.response.text}")
         raise
 
-
 def pair_mastercard(vault_id):
     """Pair Mastercard 5284 1933 9404 8353 with Kore_Capitec vault"""
     logger.info("ðŸ’³ PAIRING MASTERCARD WITH KORE_CAPITEC VAULT")
@@ -413,7 +406,6 @@ def pair_mastercard(vault_id):
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
         raise
-
 
 def create_joint_escrow(sasfin_vault_id, capitec_vault_id):
     """Create 1B ZAR joint escrow between both vaults"""
@@ -485,7 +477,6 @@ def create_joint_escrow(sasfin_vault_id, capitec_vault_id):
             logger.error(f"Response body: {e.response.text}")
         raise
 
-
 def execute_t0_drawdown(vault_id):
     """Execute T+0 immediate drawdown of 100K ZAR"""
     logger.info("ðŸ’° EXECUTING T+0 IMMEDIATE DRAWDOWN")
@@ -541,7 +532,6 @@ def execute_t0_drawdown(vault_id):
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
         raise
-
 
 def create_bridge_connections(sasfin_vault_id, capitec_vault_id):
     """Create bridges to Vale liquidity, Investec hub, infinity accounts, Bank of China"""
@@ -608,7 +598,6 @@ def create_bridge_connections(sasfin_vault_id, capitec_vault_id):
     logger.info(f"âœ… BRIDGE CONNECTIONS COMPLETED: {len(bridge_ids)} bridges created")
     return bridge_ids
 
-
 def register_with_banks(sasfin_vault_id, capitec_vault_id):
     """Register both vaults with respective banks and link to Master Vault"""
     logger.info("ðŸ›ï¸ REGISTERING VAULTS WITH BANKS")
@@ -671,7 +660,6 @@ def register_with_banks(sasfin_vault_id, capitec_vault_id):
     )
     return registration_ids
 
-
 def verify_vault_operations(sasfin_vault_id, capitec_vault_id):
     """Verify vault creation and operations"""
     logger.info("ðŸ” VERIFYING VAULT OPERATIONS")
@@ -716,7 +704,6 @@ def verify_vault_operations(sasfin_vault_id, capitec_vault_id):
             logger.warning(f"âš ï¸ {vault_name} verification error: {str(e)}")
 
     return verification_results
-
 
 def main():
     """Main execution function"""
@@ -781,7 +768,6 @@ def main():
         logger.error(f"\nâŒ CRITICAL FAILURE: {str(e)}")
         logger.error("Sovereign vault creation process failed")
         return False
-
 
 if __name__ == "__main__":
     success = main()

@@ -13,9 +13,6 @@ from datetime import datetime
 from typing import List, Dict, Any, Optional
 from korenet_auth import KoreNetAuth
 
-PRODUCTION_MODE = os.getenv("PRODUCTION_MODE", "true").lower() == "true"
-ALLOW_MOCKS = os.getenv("ALLOW_MOCKS", "false").lower() == "true"
-
 if PRODUCTION_MODE and ALLOW_MOCKS:
     print("❌ FATAL: Cannot enable ALLOW_MOCKS in PRODUCTION_MODE")
     sys.exit(1)
@@ -27,7 +24,6 @@ except ImportError:
         "❌ Required packages not installed. Please run: pip install -r requirements.txt"
     )
     sys.exit(1)
-
 
 class ULLBroadcastOrchestrationService:
     """Orchestrate ULL compliance broadcasts and ledger synchronization"""
@@ -308,7 +304,6 @@ class ULLBroadcastOrchestrationService:
 
         print(f"✅ Saved broadcast summary: {txt_path}")
 
-
 async def main():
     """Main ULL broadcast workflow"""
     print("=" * 80)
@@ -343,7 +338,6 @@ async def main():
 
     print("\n✅ ULL broadcast and ledger sync completed!")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(asyncio.run(main()))

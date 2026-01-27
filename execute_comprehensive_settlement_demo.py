@@ -25,7 +25,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 class ComprehensiveTransactionSettlementDemo:
     """Demo version of comprehensive transaction settlement workflow"""
 
@@ -511,7 +510,6 @@ class ComprehensiveTransactionSettlementDemo:
 
         return workflow_results
 
-
 def main():
     """Main execution function for demo"""
     
@@ -556,7 +554,6 @@ def main():
     results = settlement.execute_comprehensive_workflow(sample_transaction)
 
     return results["overall_status"] in ["SUCCESS", "PARTIAL_SUCCESS"]
-
 
 if __name__ == "__main__":
     success = main()

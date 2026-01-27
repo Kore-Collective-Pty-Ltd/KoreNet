@@ -16,7 +16,6 @@ import uuid
 import time
 from datetime import datetime, timezone
 
-
 def execute_server_side_nostro_transfer():
     """Execute 749M USD nostro transfer using server-side kubectl execution"""
     print("🖥️ EXECUTING 749M USD NOSTRO TRANSFER - SERVER-SIDE")
@@ -156,7 +155,6 @@ def execute_server_side_nostro_transfer():
 
     return transfer_details
 
-
 def generate_swift_mt103_server_side(transfer_details):
     """Generate SWIFT MT103 confirmation server-side"""
     print("\n📄 GENERATING SWIFT MT103 CONFIRMATION - SERVER-SIDE")
@@ -207,7 +205,6 @@ def generate_swift_mt103_server_side(transfer_details):
     print(f"   Risk Assessment: {mt103_details['riskAssessment']}")
 
     return mt103_details
-
 
 def generate_comprehensive_documentation(transfer_details, mt103_details):
     """Generate comprehensive PDF documentation"""
@@ -272,7 +269,6 @@ def generate_comprehensive_documentation(transfer_details, mt103_details):
 
     return comprehensive_doc, doc_filename
 
-
 def main():
     """Main execution function for server-side 749M USD nostro transfer"""
     print("🏛️ KORENET 749M USD T+0 FLASH SETTLEMENT - SERVER-SIDE EXECUTION")
@@ -321,7 +317,6 @@ def main():
         print(f"   Documentation: {doc_filename} ✅")
         print(f"   Execution Method: Server-side kubectl ✅")
         print(f"   Production Mode: ENABLED ✅")
-        print(f"   Mock Mode: DISABLED ✅")
         print(f"   Real Transfer: EXECUTED ✅")
         print("=" * 80)
         print(
@@ -340,7 +335,6 @@ def main():
         print(f"\n❌ Server-side execution failed: {e}")
         print("🔄 Check kubectl connectivity and cluster access")
         return False
-
 
 if __name__ == "__main__":
     success = main()
