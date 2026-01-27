@@ -87,7 +87,6 @@ TRANSFERS = [
     }
 ]
 
-
 def generate_lick_signature(payload_dict: dict, timestamp: str) -> str:
     """
     Generate LICK HMAC-SHA256 signature with corrected implementation
@@ -114,7 +113,6 @@ def generate_lick_signature(payload_dict: dict, timestamp: str) -> str:
         logger.error(f"Failed to generate LICK signature: {e}")
         raise
 
-
 def get_auth_headers(payload_dict: dict) -> dict:
     """Get authentication headers with JWT and corrected LICK"""
     timestamp = str(int(datetime.now(timezone.utc).timestamp() * 1000))  # milliseconds
@@ -136,7 +134,6 @@ def get_auth_headers(payload_dict: dict) -> dict:
     }
     
     return headers
-
 
 def execute_transfer(transfer_config: dict) -> dict:
     """Execute a single transfer - PRODUCTION ONLY, NO FALLBACKS"""
@@ -245,7 +242,6 @@ def execute_transfer(transfer_config: dict) -> dict:
         logger.error(f"❌ Transfer execution failed: {str(e)}")
         raise
 
-
 def main():
     """Main execution function"""
     logger.info("=" * 80)
@@ -315,7 +311,6 @@ def main():
     logger.info(f"\n📄 Results saved to: {output_file}")
     
     return 0 if len(results) == 3 else 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

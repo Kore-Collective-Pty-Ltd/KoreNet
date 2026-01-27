@@ -51,7 +51,6 @@ CORELEDGER_CONFIG = {
     "asset_registry": "CoreLedger Asset Registry",
 }
 
-
 class NCDCoreLedgerSync:
     """Sync 360B EUR NCD with CoreLedger"""
 
@@ -214,7 +213,6 @@ class NCDCoreLedgerSync:
             "status": "CONFIRMED"
         }
 
-
 def main():
     logger.info("=" * 80)
     logger.info("360B EUR NCD - CORELEDGER SYNC")
@@ -245,7 +243,6 @@ def main():
     print("=" * 80)
     
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

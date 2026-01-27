@@ -289,7 +289,6 @@ class AuthenticationLevel(Enum):
     INFINITE_OMEGA_777 = "infiniteOmega777"
     GLOBAL_AUDIT_OVERRIDE = "globalAuditOverride"
 
-
 class CaseStatus(Enum):
     """Dynamics Case Status"""
     CREATED = "CREATED"
@@ -303,14 +302,12 @@ class CaseStatus(Enum):
     SETTLED = "SETTLED"
     CLOSED = "CLOSED"
 
-
 class APOState(Enum):
     """APO (Available, Pending, Outstanding) Visibility States"""
     VISIBLE = "VISIBLE"
     DEPENDABLE = "DEPENDABLE"
     AVAILABLE = "AVAILABLE"
     SPENDABLE = "SPENDABLE"
-
 
 # =============================================================================
 # DATA CLASSES
@@ -350,7 +347,6 @@ class DynamicsCase:
     flags_closed: List[str] = field(default_factory=list)
     release_codes: Dict[str, str] = field(default_factory=dict)
 
-
 @dataclass
 class TransferResult:
     """Result of transfer operation"""
@@ -381,7 +377,6 @@ class TransferResult:
     release_codes: Dict[str, str] = field(default_factory=dict)
     errors: List[str] = field(default_factory=list)
 
-
 # =============================================================================
 # UTILITY FUNCTIONS
 # =============================================================================
@@ -392,21 +387,17 @@ def generate_kore_id() -> str:
     unique_id = uuid.uuid4().hex[:24].upper()
     return f"{date_part}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
 
-
 def generate_uetr() -> str:
     """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)"""
     return str(uuid.uuid4())
-
 
 def generate_trn(prefix: str = "TRF") -> str:
     """Generate Transaction Reference Number"""
     return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
-
 def generate_blockchain_hash(data: str) -> str:
     """Generate blockchain anchoring hash"""
     return hashlib.sha256(f"{data}-{datetime.now().isoformat()}-{uuid.uuid4()}".encode()).hexdigest()
-
 
 def format_currency(amount: float, currency: str = "USD") -> str:
     """Format currency amount"""
@@ -419,13 +410,11 @@ def format_currency(amount: float, currency: str = "USD") -> str:
     else:
         return f"{currency} {amount:,.2f}"
 
-
 def mask_passport(passport: str) -> str:
     """Mask passport number for logging"""
     if not passport or len(passport) < 4:
         return "****"
     return f"{passport[:4]}****"
-
 
 def mask_phone(phone: str) -> str:
     """Mask phone number for logging"""
@@ -436,7 +425,6 @@ def mask_phone(phone: str) -> str:
         return "****"
     return f"****{digits_only[-4:]}"
 
-
 def mask_email(email: str) -> str:
     """Mask email address for logging"""
     if not email or '@' not in email:
@@ -446,13 +434,11 @@ def mask_email(email: str) -> str:
         return f"****@{domain}"
     return f"{local[0]}****@{domain}"
 
-
 def mask_dob(dob: str) -> str:
     """Mask date of birth for logging"""
     if not dob or len(dob) < 4:
         return "****-**-**"
     return f"{dob[:4]}-**-**"
-
 
 # =============================================================================
 # LICK AUTHENTICATION
@@ -468,7 +454,6 @@ def get_lick_key_bytes(secret: str) -> bytes:
     except Exception:
         return secret.encode('utf-8')
 
-
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON for consistent signature generation"""
     if not body_str or body_str.strip() == "":
@@ -478,7 +463,6 @@ def canonicalize_json(body_str: str) -> str:
         return json.dumps(data, separators=(',', ':'), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
-
 
 def generate_lick_signature(body_str: str, timestamp: str, auth_level: str = "standard") -> str:
     """Generate LICK HMAC-SHA256 signature"""
@@ -498,7 +482,6 @@ def generate_lick_signature(body_str: str, timestamp: str, auth_level: str = "st
     
     return signature
 
-
 def generate_universal_lick_signature(body_str: str, timestamp: str, nonce: str, signer_id: str) -> str:
     """Generate Universal LICK signature with additional parameters"""
     secret = LICK_HMAC_SECRET
@@ -516,7 +499,6 @@ def generate_universal_lick_signature(body_str: str, timestamp: str, nonce: str,
     ).digest()
     
     return base64.b64encode(sig_bytes).decode()
-
 
 def generate_jwt_token() -> str:
     """Generate JWT token for authentication"""
@@ -554,7 +536,6 @@ def generate_jwt_token() -> str:
     
     key_bytes = hashlib.sha256(JWT_SECRET.encode()).digest()
     return pyjwt.encode(payload, key_bytes, algorithm="HS256")
-
 
 # =============================================================================
 # CHARLES SCHWAB DYNAMICS CASE ORCHESTRATOR
@@ -2206,7 +2187,6 @@ class CharlesSchwabDynamicsCaseOrchestrator:
                 errors=self.errors,
             )
 
-
 # =============================================================================
 # MAIN ENTRY POINT
 # =============================================================================
@@ -2237,7 +2217,6 @@ def main():
     else:
         logger.error(f"Transfer failed: {result.errors}")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

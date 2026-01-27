@@ -20,7 +20,6 @@ from typing import Dict, Any, List
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-
 class UrgentEmiratesRedirectionWorkflow:
     def __init__(self):
         self.api_base_url = "https://api.korenet.cloud"
@@ -29,9 +28,7 @@ class UrgentEmiratesRedirectionWorkflow:
         self.user_email = os.getenv("KORENET_USER_EMAIL", "bryan@korenet.cloud")
 
         if not self.jwt_token:
-            logger.warning("JWT_BEARER not set, using fallback simulation")
         if not self.lick_key:
-            logger.warning("KORE_LICK_HMAC_KEY not set, using fallback simulation")
 
         self.emirates_bank_config = {
             "bankName": "EMIRATES ISLAMIC BANK (P.J.S.C)",
@@ -760,7 +757,6 @@ class UrgentEmiratesRedirectionWorkflow:
         logger.info(f"📁 Results saved to: {filename}")
         return filename
 
-
 def main():
     """Main execution function"""
     logger.info("🚨 URGENT EMIRATES TRANSFERS REDIRECTION TO DUBAI")
@@ -815,7 +811,6 @@ def main():
     except Exception as e:
         logger.error(f"❌ Urgent redirection failed: {e}")
         return False
-
 
 if __name__ == "__main__":
     success = main()

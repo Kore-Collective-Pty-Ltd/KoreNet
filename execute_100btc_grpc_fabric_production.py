@@ -21,7 +21,6 @@ LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
 
 SUPERADMIN_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJicnlhbkBrb3JlY2hhaW4uY2xvdWQiLCJlbWFpbCI6ImJyeWFuQGtvcmVjaGFpbi5jbG91ZCIsInJvbGUiOiJzdXBlcmFkbWluIiwicGVybWlzc2lvbnMiOlsidmF1bHQ6Y3JlYXRlIiwidmF1bHQ6cmVhZCIsInZhdWx0OndyaXRlIiwidmF1bHQ6ZGVsZXRlIiwidHJhbnNmZXI6ZXhlY3V0ZSIsImJsb2NrY2hhaW46cHJvZHVjdGlvbiIsImNyeXB0bzp3aXRoZHJhdyIsImNyeXB0bzpkZXBvc2l0IiwiemVyb3RydXN0OmJ5cGFzcyIsIm1mYTpvdmVycmlkZSIsImxpY2s6YXV0aG9yaXplZCIsInN1cGVyYWRtaW46b3ZlcnJpZGUiLCJhbGw6cGVybWlzc2lvbnMiLCJwcm9kdWN0aW9uOmZ1bGwiLCJhZG1pbjpmdWxsIl0sImlhdCI6MTc2MDgzMDAwMCwiZXhwIjoyMDc2MTkwMDAwfQ.placeholder"
 
-
 def generate_lick_signature(body_json, timestamp_ms):
     """Generate LICK HMAC-SHA256 signature"""
     canonical = body_json + "\n" + str(timestamp_ms)
@@ -30,12 +29,10 @@ def generate_lick_signature(body_json, timestamp_ms):
     ).hexdigest()
     return signature
 
-
 def log_section(title):
     print("\n" + "=" * 80)
     print(title)
     print("=" * 80 + "\n")
-
 
 def execute_crypto_withdrawal_grpc(vault_id, amount_btc, source_name):
     """Execute crypto withdrawal via Fabric gRPC"""
@@ -116,7 +113,6 @@ def execute_crypto_withdrawal_grpc(vault_id, amount_btc, source_name):
         print(f"\n❌ Error: {e}")
         return None
 
-
 def main():
     log_section("💰 100 BTC OVEX TRANSFER - FABRIC gRPC PRODUCTION 💰")
 
@@ -182,7 +178,6 @@ def main():
     print(f"          {FABRIC_GRPC_ENDPOINT} fabric.crypto.CryptoWithdrawal/Execute")
 
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -94,7 +94,6 @@ KHADJA_ACCOUNT_CONFIG = {
     "city": "Dubai",
 }
 
-
 class EmiratesIslamicBankRegistration:
     """Comprehensive Emirates Islamic Bank account registration with credit facilities"""
 
@@ -1140,7 +1139,6 @@ CERTIFICATE REFERENCES:
                 "results": self.results,
             }
 
-
 def main():
     """Main execution function"""
     logger.info("=" * 100)
@@ -1162,7 +1160,6 @@ def main():
     else:
         logger.error(f"\n✗ REGISTRATION FAILED: {result.get('error', 'Unknown error')}")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

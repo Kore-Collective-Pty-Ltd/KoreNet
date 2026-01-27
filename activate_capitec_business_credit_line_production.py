@@ -66,7 +66,6 @@ CAPITEC_CONFIG = {
     "country_code": "ZA",
 }
 
-
 class CapitecCreditLineActivator:
     """Comprehensive credit line activator for Capitec business account"""
 
@@ -455,12 +454,10 @@ class CapitecCreditLineActivator:
             logger.info(f"  {step}: {status}")
         logger.info("=" * 80)
 
-
 def main():
     """Main entry point"""
     activator = CapitecCreditLineActivator()
     activator.execute_complete_workflow()
-
 
 if __name__ == "__main__":
     main()
