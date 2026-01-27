@@ -117,7 +117,11 @@ namespace KoreNet.API.Services
             string lickSignature)
         {
             var accountKoreId = _koreIdService.GenerateEntityKoreId();
-            var accountId = "PLACEHOLDER";
+            
+            // PRODUCTION: Generate cryptographically secure account ID
+            var accountBytes = new byte[12];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(accountBytes);
+            var accountId = $"IOLTA-{Convert.ToHexString(accountBytes).ToUpperInvariant()}";
 
             var creditLine = await _limitProfileService.CreateCreditLineAsync(
                 accountId,
@@ -183,7 +187,11 @@ namespace KoreNet.API.Services
             string lickSignature)
         {
             var accountKoreId = _koreIdService.GenerateEntityKoreId();
-            var accountId = "PLACEHOLDER";
+            
+            // PRODUCTION: Generate cryptographically secure corporate account ID
+            var corpAccountBytes = new byte[12];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(corpAccountBytes);
+            var accountId = $"CORP-{Convert.ToHexString(corpAccountBytes).ToUpperInvariant()}";
 
             var isKoreCollective = request.CorporateAccount?.EntityName.Contains("Kore Collective", StringComparison.OrdinalIgnoreCase) ?? false;
 
