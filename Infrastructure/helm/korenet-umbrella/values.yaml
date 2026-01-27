@@ -1826,3 +1826,48 @@ observability:
   env:
     ASPNETCORE_ENVIRONMENT: Production
     BLOCKCHAIN_MODE: PRODUCTION
+
+# OmniFinal MX - Production-ready payment execution with PASA rails logic
+omnifinal-mx:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/omnifinal-mx
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+      - host: omnifinal.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - hosts:
+          - omnifinal.korenet.cloud
+        secretName: korenetcloud
+  pasaRails:
+    enabled: true
+    strictMode: true
+    nodeDeskVerificationRequired: true
+  lick:
+    enabled: true
+    signatureCount: 85
+  uv:
+    enabled: true
+    broadcastCount: 31
+  mxMessaging:
+    enabled: true
+    format: pacs.008
+  universalSettlement:
+    enabled: true
+    type: T0
+    clearingSystem: SAMOS
