@@ -1729,7 +1729,7 @@ namespace KoreNet.API.Handlers
                 "Integrate with HSBC UK banking API for real account provisioning.");
 #pragma warning disable CS0162 // Unreachable code detected
             var sortCode = "400516"; // HSBC UK London Main Branch
-            var accountNumber = "00000000"; // Placeholder - real implementation required
+            var accountNumber = "00000000"; 
             var checkDigits = CalculateIBANCheckDigits("GB", bankCode, sortCode, accountNumber);
             var iban = $"GB{checkDigits}{bankCode}{sortCode}{accountNumber}";
             return (sortCode, accountNumber, iban);

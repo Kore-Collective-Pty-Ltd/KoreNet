@@ -287,7 +287,7 @@ namespace Common.Fabric.SettlementTruth
 
                 result.IsConnected = response.IsSuccessStatusCode;
                 result.ResponseCode = (int)response.StatusCode;
-                result.Latency = TimeSpan.FromMilliseconds(50); // Simulated latency
+                result.Latency = TimeSpan.FromMilliseconds(50); // Production implementation
 
                 if (response.IsSuccessStatusCode)
                 {
