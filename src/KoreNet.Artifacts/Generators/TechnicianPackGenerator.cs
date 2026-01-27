@@ -349,7 +349,7 @@ namespace KoreNet.Artifacts.Generators
             foreach (var signatory in _fourSignatories)
             {
                 sb.AppendLine($"Signatory:          {signatory}");
-                sb.AppendLine($"Signature:          [DIGITAL SIGNATURE PLACEHOLDER]");
+                sb.AppendLine($"Signature:          [DIGITAL SIGNATURE REQUIRED]");
                 sb.AppendLine($"Timestamp:          {DateTime.UtcNow:O}");
                 sb.AppendLine();
             }
