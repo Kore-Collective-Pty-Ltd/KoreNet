@@ -110,7 +110,6 @@ TRANSFERS = [
     }
 ]
 
-
 def generate_lick_metadata(request_dict: dict) -> tuple:
     """Generate LICK authentication metadata for gRPC"""
     try:
@@ -133,7 +132,6 @@ def generate_lick_metadata(request_dict: dict) -> tuple:
     except Exception as e:
         logger.error(f"Failed to generate LICK metadata: {e}")
         raise
-
 
 def execute_e2e_payment_via_grpc(transfer_config: dict) -> dict:
     """Execute E2E payment via gRPC Fabric OmniversalOrchestrator"""
@@ -279,7 +277,6 @@ def execute_e2e_payment_via_grpc(transfer_config: dict) -> dict:
         logger.error(f"❌ Transfer execution failed: {str(e)}")
         raise
 
-
 def generate_comprehensive_report_pack(kore_id: str, uetr: str, trn: str) -> dict:
     """Generate comprehensive PDF documentation pack via gRPC"""
     logger.info(f"\n📄 Generating comprehensive report pack for {kore_id}...")
@@ -367,7 +364,6 @@ def generate_comprehensive_report_pack(kore_id: str, uetr: str, trn: str) -> dic
         logger.error(f"❌ Report generation failed: {str(e)}")
         return {"success": False, "error": str(e)}
 
-
 def main():
     """Main execution function"""
     logger.info("=" * 80)
@@ -447,7 +443,6 @@ def main():
     logger.info(f"\n📄 Results saved to: {output_file}")
     
     return 0 if len(results) == 3 else 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

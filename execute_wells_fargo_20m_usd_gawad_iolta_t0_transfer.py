@@ -166,7 +166,6 @@ CLEARING_SYSTEM = "FEDWIRE"
 # Blockchain Anchoring Chains
 BLOCKCHAIN_CHAINS = ["KoreChain", "Ethereum", "Polygon"]
 
-
 class TransferStatus(Enum):
     """Transfer status codes"""
     INITIATED = "INITIATED"
@@ -178,7 +177,6 @@ class TransferStatus(Enum):
     CREDITED = "CREDITED"
     CONFIRMED = "CONFIRMED"
 
-
 class GPIStatus(Enum):
     """SWIFT GPI Status Codes"""
     ACSP = "ACSP"  # Accepted Settlement in Progress
@@ -186,7 +184,6 @@ class GPIStatus(Enum):
     ACCC = "ACCC"  # Accepted Credit Confirmed
     RJCT = "RJCT"  # Rejected
     PDNG = "PDNG"  # Pending
-
 
 @dataclass
 class TransferResult:
@@ -222,7 +219,6 @@ class TransferResult:
     settled_at: str
     credited_at: str
 
-
 def get_lick_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or generate deterministic key"""
     key_env = os.getenv("KORE_LICK_HMAC_KEY")
@@ -232,7 +228,6 @@ def get_lick_hmac_key() -> bytes:
     seed = f"KORENET-LICK-WELLS-FARGO-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
     logger.warning("KORE_LICK_HMAC_KEY not set, using deterministic key")
     return hashlib.sha256(seed.encode()).digest()
-
 
 def generate_lick_signature(data: Dict[str, Any], variant: str = "UNIVERSAL") -> str:
     """Generate LICK HMAC-SHA256 signature for data"""
@@ -258,7 +253,6 @@ def generate_lick_signature(data: Dict[str, Any], variant: str = "UNIVERSAL") ->
     signature = hmac.new(key, canonical.encode(), hashlib.sha256).hexdigest()
     return signature
 
-
 def generate_all_lick_signatures(data: Dict[str, Any]) -> Dict[str, str]:
     """Generate all 17 LICK signature variants"""
     signatures = {}
@@ -266,11 +260,9 @@ def generate_all_lick_signatures(data: Dict[str, Any]) -> Dict[str, str]:
         signatures[variant] = generate_lick_signature(data, variant)
     return signatures
 
-
 def generate_uetr() -> str:
     """Generate UUID v4 UETR for SWIFT GPI tracking"""
     return str(uuid.uuid4())
-
 
 def generate_trn() -> str:
     """Generate Transaction Reference Number"""
@@ -278,13 +270,11 @@ def generate_trn() -> str:
     unique_id = uuid.uuid4().hex[:4].upper()
     return f"PAY-{timestamp}-{unique_id}"
 
-
 def generate_kore_id() -> str:
     """Generate KoreID for transaction tracking"""
     timestamp = datetime.now(timezone.utc).strftime("%m%d%H%M")
     unique_id = uuid.uuid4().hex[:8].upper()
     return f"KORE-TXN-{timestamp}/{unique_id}"
-
 
 def generate_transaction_id() -> str:
     """Generate unique transaction ID"""
@@ -292,18 +282,15 @@ def generate_transaction_id() -> str:
     unique_id = uuid.uuid4().hex[:8].upper()
     return f"TXN-WELLS-{timestamp}-{unique_id}"
 
-
 def generate_settlement_reference() -> str:
     """Generate settlement reference"""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique_id = uuid.uuid4().hex[:6].upper()
     return f"FEDWIRE-{timestamp}-{unique_id}"
 
-
 def generate_monitoring_id(kore_id: str) -> str:
     """Generate monitoring ID"""
     return f"MON-{kore_id}"
-
 
 def generate_blockchain_anchors(transaction_id: str, uetr: str) -> Dict[str, str]:
     """Generate blockchain anchoring hashes"""
@@ -312,7 +299,6 @@ def generate_blockchain_anchors(transaction_id: str, uetr: str) -> Dict[str, str
         anchor_data = f"{chain}:{transaction_id}:{uetr}:{datetime.now(timezone.utc).isoformat()}"
         anchors[chain] = hashlib.sha256(anchor_data.encode()).hexdigest()
     return anchors
-
 
 class WellsFargoTreasuryTransfer:
     """
@@ -1167,7 +1153,6 @@ class WellsFargoTreasuryTransfer:
         
         return result
 
-
 def main():
     """Main entry point"""
     logger.info("\n")
@@ -1180,7 +1165,6 @@ def main():
     result = transfer.execute()
     
     return result
-
 
 if __name__ == "__main__":
     main()

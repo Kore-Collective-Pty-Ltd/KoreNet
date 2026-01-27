@@ -30,7 +30,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 def create_kore_collective_letterhead(canvas, doc):
     """Create Kore Collective letterhead for PDF"""
     canvas.saveState()
@@ -64,7 +63,6 @@ def create_kore_collective_letterhead(canvas, doc):
 
     canvas.restoreState()
 
-
 def load_settlement_data():
     """Load settlement data from the summary file"""
     try:
@@ -73,7 +71,6 @@ def load_settlement_data():
     except FileNotFoundError:
         logger.error("Settlement summary file not found")
         return None
-
 
 def create_executive_summary_section():
     """Create executive summary section"""
@@ -112,7 +109,6 @@ def create_executive_summary_section():
     story.append(Spacer(1, 30))
 
     return story
-
 
 def create_release_codes_section(settlement_data):
     """Create release codes section"""
@@ -181,7 +177,6 @@ def create_release_codes_section(settlement_data):
 
     return story
 
-
 def create_settlement_details_section(settlement_data):
     """Create settlement details section"""
     styles = getSampleStyleSheet()
@@ -229,7 +224,6 @@ def create_settlement_details_section(settlement_data):
 
     return story
 
-
 def create_compliance_section(settlement_data):
     """Create compliance verification section"""
     styles = getSampleStyleSheet()
@@ -262,7 +256,6 @@ def create_compliance_section(settlement_data):
     story.append(Spacer(1, 20))
 
     return story
-
 
 def create_digital_signatures_section():
     """Create digital signatures section"""
@@ -300,7 +293,6 @@ def create_digital_signatures_section():
     story.append(Spacer(1, 20))
 
     return story
-
 
 def create_audit_trail_section():
     """Create audit trail section"""
@@ -356,7 +348,6 @@ def create_audit_trail_section():
 
     return story
 
-
 def generate_comprehensive_pdf(settlement_data, bank_name, filename):
     """Generate comprehensive PDF for a specific bank settlement"""
     logger.info(f"📄 Generating comprehensive PDF for {bank_name}")
@@ -391,7 +382,6 @@ def generate_comprehensive_pdf(settlement_data, bank_name, filename):
 
     logger.info(f"✅ PDF generated successfully: {filename}")
     return filename
-
 
 def main():
     """Main execution function"""
@@ -440,7 +430,6 @@ def main():
     logger.info("=" * 80)
 
     return pdfs_generated
-
 
 if __name__ == "__main__":
     main()

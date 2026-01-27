@@ -46,7 +46,6 @@ KB_BANK_ESCROW_SCRIPT = SCRIPT_DIR / "execute_50m_kb_bank_indonesia_escrow_settl
 GLOBAL_KIP_RESYNC_SCRIPT = SCRIPT_DIR / "execute_global_kip_resync_ucc_deed_broadcast.py"
 KIP_PDF_GENERATOR = SCRIPT_DIR / "generate_11_page_comprehensive_kip_pdf.py"
 
-
 class MasterOrchestrator:
     """Master orchestrator for all KB Bank Indonesia operations via production APIs"""
 
@@ -338,7 +337,6 @@ class MasterOrchestrator:
             self.execution_summary["error"] = str(e)
             return False
 
-
 def main():
     """Main execution function"""
     orchestrator = MasterOrchestrator()
@@ -350,7 +348,6 @@ def main():
     except Exception as e:
         logger.error(f"❌ Fatal error: {e}", exc_info=True)
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())
