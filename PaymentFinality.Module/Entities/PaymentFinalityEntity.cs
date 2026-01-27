@@ -410,6 +410,47 @@ namespace PaymentFinality.Module.Entities
         [MaxLength(100)]
         public string? BeneficiaryAccount { get; set; }
 
+        /// <summary>Customer ID for portal visibility and ownership</summary>
+        [Column("customer_id")]
+        [MaxLength(100)]
+        public string? CustomerId { get; set; }
+
+        #endregion
+
+        #region Settlement Artifact Data
+
+        /// <summary>Settlement artifact raw data</summary>
+        [Column("settlement_artifact_data")]
+        public byte[]? SettlementArtifactData { get; set; }
+
+        /// <summary>Fedwire IMAD (Input Message Accountability Data)</summary>
+        [Column("imad")]
+        [MaxLength(50)]
+        public string? IMAD { get; set; }
+
+        /// <summary>Fedwire OMAD (Output Message Accountability Data)</summary>
+        [Column("omad")]
+        [MaxLength(50)]
+        public string? OMAD { get; set; }
+
+        /// <summary>CHIPS reference number</summary>
+        [Column("chips_ref")]
+        [MaxLength(50)]
+        public string? ChipsRef { get; set; }
+
+        /// <summary>Legal basis for ownership</summary>
+        [Column("legal_basis")]
+        [MaxLength(100)]
+        public string? LegalBasis { get; set; }
+
+        /// <summary>Portal visibility flag</summary>
+        [Column("is_visible_in_portal")]
+        public bool? IsVisibleInPortal { get; set; }
+
+        /// <summary>Portal visibility updated timestamp</summary>
+        [Column("portal_visibility_updated_at")]
+        public DateTime? PortalVisibilityUpdatedAt { get; set; }
+
         #endregion
 
         #region Audit and Metadata
