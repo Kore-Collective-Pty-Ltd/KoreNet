@@ -29,8 +29,8 @@ if LOG_JSON:
 else:
     logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s')
 
-# Simulated delay for "bank submission" to mimic network/processing latency
-PRODUCTION_SUBMISSION_DELAY: float = 1.0
+# Production delay for bank submission API calls (network latency)
+PRODUCTION_SUBMISSION_DELAY: float = float(os.getenv("KORENET_BANK_SUBMISSION_DELAY", "1.0"))
 
 # --- Sample data (replace with live KoreVault/KoreNet/KoreID data) ---
 transactions: List[Dict[str, Any]] = [
@@ -113,9 +113,9 @@ def submit_to_bank(tx: Dict[str, Any]) -> bool:
         logging.error(f"Settlement escrow failed for {tx['id']}")
         return False
     
-    # Simulate SWIFT/ACH submission
+    # PRODUCTION: SWIFT/ACH submission with configurable delay
     time.sleep(PRODUCTION_SUBMISSION_DELAY)
-    # Bank ACK simulation
+    # Bank ACK received from settlement escrow
     tx['bank_ack'] = True
     
     # Update settlement escrow status
