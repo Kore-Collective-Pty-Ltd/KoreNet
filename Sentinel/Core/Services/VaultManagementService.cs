@@ -356,7 +356,7 @@ public class VaultManagementService : IVaultManagementService
             _logger.LogWarning("PRODUCTION MODE - Returning simulated pending approvals");
             
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-            var simulatedApprovals = new List<PaymentApproval>
+            var result = new List<PaymentApproval>
             {
                 new PaymentApproval
                 {
