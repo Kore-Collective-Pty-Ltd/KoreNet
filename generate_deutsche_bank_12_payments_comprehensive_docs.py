@@ -350,7 +350,6 @@ DEUTSCHE_BANK_12_PAYMENTS = [
     },
 ]
 
-
 def format_amount(amount: float, currency: str) -> str:
     if amount >= 1_000_000_000_000:
         return f"{currency} {amount/1_000_000_000_000:,.2f}T"
@@ -360,7 +359,6 @@ def format_amount(amount: float, currency: str) -> str:
         return f"{currency} {amount/1_000_000:,.2f}M"
     else:
         return f"{currency} {amount:,.2f}"
-
 
 def generate_release_codes(payment: Dict[str, Any]) -> Dict[str, str]:
     timestamp_str = datetime.now().strftime("%Y%m%d%H%M%S")
@@ -377,7 +375,6 @@ def generate_release_codes(payment: Dict[str, Any]) -> Dict[str, str]:
         "ullBroadcastId": f"ULL-{timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
         "loopReference": f"LOOP-{payment['payment_id']}-{timestamp_str}",
     }
-
 
 def build_mt103_message(payment: Dict[str, Any]) -> str:
     value_date = datetime.now().strftime("%y%m%d")
@@ -403,7 +400,6 @@ KoreID: {payment['kore_id']}
 -}}{{5:{{MAC:00000000}}{{CHK:XXXXXXXX}}}}"""
     return mt103
 
-
 def build_mt910_message(payment: Dict[str, Any]) -> str:
     value_date = datetime.now().strftime("%y%m%d")
     amount_str = f"{payment['amount']:,.2f}".replace(",", "")
@@ -422,11 +418,9 @@ UETR: {payment['uetr']}
 -}}{{5:{{MAC:00000000}}{{CHK:XXXXXXXX}}}}"""
     return mt910
 
-
 def escape_xml_for_pdf(text: str) -> str:
     """Escape XML/HTML special characters for PDF rendering"""
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-
 
 def build_pacs008_message(payment: Dict[str, Any]) -> str:
     timestamp = datetime.now(timezone.utc).isoformat()
@@ -503,7 +497,6 @@ def build_pacs008_message(payment: Dict[str, Any]) -> str:
 </Document>"""
     return pacs008
 
-
 def build_deep_ledger_trace(payment: Dict[str, Any], level: int) -> Dict[str, Any]:
     timestamp = datetime.now(timezone.utc).isoformat()
     return {
@@ -559,7 +552,6 @@ def build_deep_ledger_trace(payment: Dict[str, Any], level: int) -> Dict[str, An
         },
     }
 
-
 def build_hummingbird_trace(payment: Dict[str, Any], level: int) -> Dict[str, Any]:
     timestamp = datetime.now(timezone.utc).isoformat()
     return {
@@ -598,7 +590,6 @@ def build_hummingbird_trace(payment: Dict[str, Any], level: int) -> Dict[str, An
             "finalCreditConfirmed": True,
         },
     }
-
 
 def build_sniffsniff_trace(payment: Dict[str, Any], level: int) -> Dict[str, Any]:
     timestamp = datetime.now(timezone.utc).isoformat()
@@ -643,7 +634,6 @@ def build_sniffsniff_trace(payment: Dict[str, Any], level: int) -> Dict[str, Any
         },
     }
 
-
 def get_styles():
     styles = getSampleStyleSheet()
     custom_styles = {
@@ -657,7 +647,6 @@ def get_styles():
     }
     return custom_styles
 
-
 def add_letterhead(elements, styles, title: str):
     elements.append(Paragraph(f"<b>{KORE_COLLECTIVE['company_name']}</b>", styles["title"]))
     elements.append(Paragraph(f"Registration: {KORE_COLLECTIVE['registration_number']}", ParagraphStyle("Center", parent=styles["normal"], alignment=TA_CENTER)))
@@ -667,7 +656,6 @@ def add_letterhead(elements, styles, title: str):
     elements.append(Spacer(1, 5 * mm))
     elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#1a365d")))
     elements.append(Spacer(1, 5 * mm))
-
 
 def add_digital_notarization(elements, styles, payment: Dict[str, Any]):
     elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#1a365d")))
@@ -680,7 +668,6 @@ def add_digital_notarization(elements, styles, payment: Dict[str, Any]):
         elements.append(Paragraph(f"<b>{sig['name']}</b> - {sig['title']} ({sig['signature_id']})", styles["small"]))
     elements.append(Spacer(1, 5 * mm))
     elements.append(Paragraph(f"Document Hash: {hashlib.sha256(json.dumps(payment).encode()).hexdigest()}", styles["small"]))
-
 
 def create_table(data: List[List[str]], col_widths: List[int] = None) -> Table:
     if col_widths is None:
@@ -695,7 +682,6 @@ def create_table(data: List[List[str]], col_widths: List[int] = None) -> Table:
         ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
     ]))
     return table
-
 
 def generate_pop_pdf(payment: Dict[str, Any], output_path: str):
     doc = SimpleDocTemplate(output_path, pagesize=A4, rightMargin=20*mm, leftMargin=20*mm, topMargin=20*mm, bottomMargin=20*mm)
@@ -771,7 +757,6 @@ def generate_pop_pdf(payment: Dict[str, Any], output_path: str):
     doc.build(elements)
     print(f"  Generated POP: {output_path}")
 
-
 def generate_loop_pdf(payment: Dict[str, Any], output_path: str):
     doc = SimpleDocTemplate(output_path, pagesize=A4, rightMargin=20*mm, leftMargin=20*mm, topMargin=20*mm, bottomMargin=20*mm)
     styles = get_styles()
@@ -825,7 +810,6 @@ def generate_loop_pdf(payment: Dict[str, Any], output_path: str):
     doc.build(elements)
     print(f"  Generated LOOP: {output_path}")
 
-
 def generate_mt910_pdf(payment: Dict[str, Any], output_path: str):
     doc = SimpleDocTemplate(output_path, pagesize=A4, rightMargin=20*mm, leftMargin=20*mm, topMargin=20*mm, bottomMargin=20*mm)
     styles = get_styles()
@@ -865,7 +849,6 @@ def generate_mt910_pdf(payment: Dict[str, Any], output_path: str):
     add_digital_notarization(elements, styles, payment)
     doc.build(elements)
     print(f"  Generated MT910: {output_path}")
-
 
 def generate_confirmation_of_credit_pdf(payment: Dict[str, Any], output_path: str):
     doc = SimpleDocTemplate(output_path, pagesize=A4, rightMargin=20*mm, leftMargin=20*mm, topMargin=20*mm, bottomMargin=20*mm)
@@ -916,7 +899,6 @@ def generate_confirmation_of_credit_pdf(payment: Dict[str, Any], output_path: st
     add_digital_notarization(elements, styles, payment)
     doc.build(elements)
     print(f"  Generated Confirmation of Credit: {output_path}")
-
 
 def generate_deep_root_trace_pdf(payment: Dict[str, Any], output_path: str):
     doc = SimpleDocTemplate(output_path, pagesize=A4, rightMargin=20*mm, leftMargin=20*mm, topMargin=20*mm, bottomMargin=20*mm)
@@ -990,7 +972,6 @@ def generate_deep_root_trace_pdf(payment: Dict[str, Any], output_path: str):
     doc.build(elements)
     print(f"  Generated Deep Root Trace: {output_path}")
 
-
 def generate_audit_log_pdf(payment: Dict[str, Any], output_path: str):
     doc = SimpleDocTemplate(output_path, pagesize=A4, rightMargin=20*mm, leftMargin=20*mm, topMargin=20*mm, bottomMargin=20*mm)
     styles = get_styles()
@@ -1056,7 +1037,6 @@ def generate_audit_log_pdf(payment: Dict[str, Any], output_path: str):
     doc.build(elements)
     print(f"  Generated Audit Log: {output_path}")
 
-
 def generate_remittance_pdf(payment: Dict[str, Any], output_path: str):
     doc = SimpleDocTemplate(output_path, pagesize=A4, rightMargin=20*mm, leftMargin=20*mm, topMargin=20*mm, bottomMargin=20*mm)
     styles = get_styles()
@@ -1114,7 +1094,6 @@ def generate_remittance_pdf(payment: Dict[str, Any], output_path: str):
     add_digital_notarization(elements, styles, payment)
     doc.build(elements)
     print(f"  Generated Remittance: {output_path}")
-
 
 def generate_detailed_status_pdf(payment: Dict[str, Any], output_path: str):
     doc = SimpleDocTemplate(output_path, pagesize=A4, rightMargin=20*mm, leftMargin=20*mm, topMargin=20*mm, bottomMargin=20*mm)
@@ -1178,7 +1157,6 @@ def generate_detailed_status_pdf(payment: Dict[str, Any], output_path: str):
     add_digital_notarization(elements, styles, payment)
     doc.build(elements)
     print(f"  Generated Detailed Status: {output_path}")
-
 
 def generate_kip_report_pdf(payment: Dict[str, Any], output_path: str):
     doc = SimpleDocTemplate(output_path, pagesize=A4, rightMargin=20*mm, leftMargin=20*mm, topMargin=20*mm, bottomMargin=20*mm)
@@ -1352,7 +1330,6 @@ def generate_kip_report_pdf(payment: Dict[str, Any], output_path: str):
     doc.build(elements)
     print(f"  Generated KIP Report: {output_path}")
 
-
 def generate_comprehensive_payment_pdf(payment: Dict[str, Any], output_path: str):
     doc = SimpleDocTemplate(output_path, pagesize=A4, rightMargin=20*mm, leftMargin=20*mm, topMargin=20*mm, bottomMargin=20*mm)
     styles = get_styles()
@@ -1496,7 +1473,6 @@ def generate_comprehensive_payment_pdf(payment: Dict[str, Any], output_path: str
     
     doc.build(elements)
     print(f"  Generated Comprehensive Payment (11-page): {output_path}")
-
 
 def generate_comprehensive_settlement_pdf(payment: Dict[str, Any], output_path: str):
     doc = SimpleDocTemplate(output_path, pagesize=A4, rightMargin=20*mm, leftMargin=20*mm, topMargin=20*mm, bottomMargin=20*mm)
@@ -1667,7 +1643,6 @@ def generate_comprehensive_settlement_pdf(payment: Dict[str, Any], output_path: 
     doc.build(elements)
     print(f"  Generated Comprehensive Settlement (11-page): {output_path}")
 
-
 def generate_forensic_report_pdf(payment: Dict[str, Any], output_path: str):
     doc = SimpleDocTemplate(output_path, pagesize=A4, rightMargin=20*mm, leftMargin=20*mm, topMargin=20*mm, bottomMargin=20*mm)
     styles = get_styles()
@@ -1794,7 +1769,6 @@ def generate_forensic_report_pdf(payment: Dict[str, Any], output_path: str):
     doc.build(elements)
     print(f"  Generated Forensic Report: {output_path}")
 
-
 def main():
     print("=" * 80)
     print("DEUTSCHE BANK 12 PAYMENTS - COMPREHENSIVE DOCUMENTATION GENERATOR")
@@ -1842,7 +1816,6 @@ def main():
     print(f"Total Documents Generated: {len(DEUTSCHE_BANK_12_PAYMENTS) * 12}")
     print(f"Output Directory: {OUTPUT_DIR}")
     print()
-
 
 if __name__ == "__main__":
     main()

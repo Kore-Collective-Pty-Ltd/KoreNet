@@ -113,7 +113,6 @@ policy_evaluation_duration = Histogram(
     "policy_evaluation_duration_seconds", "Policy evaluation processing duration"
 )
 
-
 class PolicyType(Enum):
     """Types of policies"""
 
@@ -130,7 +129,6 @@ class PolicyType(Enum):
     APPROVAL_POLICY = "approval_policy"
     REPORTING_POLICY = "reporting_policy"
 
-
 class PolicyStatus(Enum):
     """Policy status"""
 
@@ -140,7 +138,6 @@ class PolicyStatus(Enum):
     DEPRECATED = "deprecated"
     SUSPENDED = "suspended"
 
-
 class PolicySeverity(Enum):
     """Policy violation severity"""
 
@@ -149,7 +146,6 @@ class PolicySeverity(Enum):
     ERROR = "error"
     CRITICAL = "critical"
     BLOCKING = "blocking"
-
 
 class PolicyConditionOperator(Enum):
     """Policy condition operators"""
@@ -167,7 +163,6 @@ class PolicyConditionOperator(Enum):
     MATCHES = "matches"
     BETWEEN = "between"
 
-
 class PolicyActionType(Enum):
     """Policy action types"""
 
@@ -180,7 +175,6 @@ class PolicyActionType(Enum):
     MODIFY = "modify"
     DELAY = "delay"
 
-
 class ExceptionStatus(Enum):
     """Policy exception status"""
 
@@ -189,7 +183,6 @@ class ExceptionStatus(Enum):
     REJECTED = "rejected"
     EXPIRED = "expired"
     REVOKED = "revoked"
-
 
 @dataclass
 class PolicyCondition:
@@ -202,7 +195,6 @@ class PolicyCondition:
     data_type: str = "string"  # string, number, boolean, date, list
     case_sensitive: bool = True
 
-
 @dataclass
 class PolicyAction:
     """Policy action definition"""
@@ -213,7 +205,6 @@ class PolicyAction:
     message: Optional[str] = None
     notification_required: bool = False
     escalation_level: Optional[str] = None
-
 
 @dataclass
 class PolicyRule:
@@ -227,7 +218,6 @@ class PolicyRule:
     actions: List[PolicyAction] = field(default_factory=list)
     priority: int = 100
     enabled: bool = True
-
 
 @dataclass
 class Policy:
@@ -251,7 +241,6 @@ class Policy:
     created_at: datetime = field(default_factory=datetime.utcnow)
     updated_at: datetime = field(default_factory=datetime.utcnow)
 
-
 @dataclass
 class PolicyEvaluation:
     """Policy evaluation result"""
@@ -267,7 +256,6 @@ class PolicyEvaluation:
     evaluation_time_ms: int
     timestamp: datetime
     metadata: Dict[str, Any] = field(default_factory=dict)
-
 
 @dataclass
 class PolicyException:
@@ -289,7 +277,6 @@ class PolicyException:
     conditions: List[str] = field(default_factory=list)
     metadata: Dict[str, Any] = field(default_factory=dict)
 
-
 @dataclass
 class PolicyViolation:
     """Policy violation record"""
@@ -307,7 +294,6 @@ class PolicyViolation:
     resolved_at: Optional[datetime] = None
     resolved_by: Optional[str] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
-
 
 class PolicyEnforcementEngine:
     """
@@ -1003,7 +989,6 @@ class PolicyEnforcementEngine:
             logger.error(f"Failed to determine violation severity: {str(e)}")
             return PolicySeverity.INFO.value
 
-
 class PolicyRuleEngine:
     """Advanced rule engine for policy evaluation."""
 
@@ -1044,7 +1029,6 @@ class PolicyRuleEngine:
         except Exception as e:
             logger.error(f"Failed to evaluate expression: {str(e)}")
             return False
-
 
 # Example usage and testing
 async def main():
@@ -1146,7 +1130,6 @@ async def main():
 
     except Exception as e:
         logger.error(f"Example execution failed: {str(e)}")
-
 
 if __name__ == "__main__":
     asyncio.run(main())

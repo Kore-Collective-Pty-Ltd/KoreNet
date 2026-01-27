@@ -13,9 +13,6 @@ from datetime import datetime
 from typing import List, Dict, Any, Optional
 import asyncio
 
-PRODUCTION_MODE = os.getenv("PRODUCTION_MODE", "true").lower() == "true"
-ALLOW_MOCKS = os.getenv("ALLOW_MOCKS", "false").lower() == "true"
-
 if PRODUCTION_MODE and ALLOW_MOCKS:
     print("❌ FATAL: Cannot enable ALLOW_MOCKS in PRODUCTION_MODE")
     sys.exit(1)
@@ -26,7 +23,6 @@ try:
 except ImportError:
     print("❌ Required packages not installed. Please run: pip install grpcio grpcio-tools")
     sys.exit(1)
-
 
 class GlobalVaultInventory:
     """Global vault inventory using authoritative gRPC Fabric.Data source"""
@@ -305,7 +301,6 @@ class GlobalVaultInventory:
         
         print(f"✅ Saved TXT summary: {txt_path}")
 
-
 async def main():
     """Main entry point"""
     import argparse
@@ -345,7 +340,6 @@ async def main():
         if PRODUCTION_MODE:
             print("⚠️  PRODUCTION MODE: Cannot proceed with unreliable inventory")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(asyncio.run(main()))

@@ -8,7 +8,6 @@ import uuid
 from datetime import datetime, timezone
 from typing import Dict, Any, List
 
-
 class MultiBankSettlementDemo:
     """
     Demo version of Multi-Bank Comprehensive Settlement Workflow
@@ -83,7 +82,6 @@ class MultiBankSettlementDemo:
 
     def simulate_bank_settlement(self, bank_key: str) -> Dict[str, Any]:
         """Simulate comprehensive settlement for specific bank"""
-        self.logger.info(f"Simulating settlement for {bank_key}")
 
         config = self.bank_configs[bank_key]
         transaction_id = f"DEMO-{bank_key}-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
@@ -233,7 +231,6 @@ class MultiBankSettlementDemo:
 
         return summary
 
-
 def main():
     """Main demo execution function"""
     
@@ -310,7 +307,6 @@ def main():
     except Exception as e:
         print(f"Multi-bank settlement demo failed: {str(e)}")
         return None
-
 
 if __name__ == "__main__":
     main()

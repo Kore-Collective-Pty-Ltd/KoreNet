@@ -218,7 +218,6 @@ AUTHORIZED_SIGNERS = [
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "media_law_iolta_6m_usd_output")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-
 # =============================================================================
 # UTILITY FUNCTIONS
 # =============================================================================
@@ -249,7 +248,6 @@ def generate_jwt_token() -> str:
         return pyjwt.encode(payload, JWT_SECRET, algorithm="HS256")
     except ImportError:
         return generate_jwt_token_manual()
-
 
 def generate_jwt_token_manual() -> str:
     """Manual JWT generation without PyJWT library"""
@@ -283,14 +281,12 @@ def generate_jwt_token_manual() -> str:
     
     return f"{message}.{signature_b64}"
 
-
 def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret from environment"""
     secret = os.getenv("LICK_HMAC_SECRET", "") or os.getenv("KORE_LICK_HMAC_KEY", "")
     if not secret:
         secret = JWT_SECRET
     return secret
-
 
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON"""
@@ -302,14 +298,12 @@ def canonicalize_json(body_str: str) -> str:
     except json.JSONDecodeError:
         return body_str.strip()
 
-
 def get_lick_key_bytes(secret: str) -> bytes:
     """Get LICK key bytes"""
     try:
         return base64.b64decode(secret)
     except Exception:
         return secret.encode('utf-8') if secret else b'default'
-
 
 def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
@@ -328,7 +322,6 @@ def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
     ).hexdigest().lower()
     
     return signature
-
 
 def get_lick_auth_headers_all_variants(body_str: str) -> Dict[str, str]:
     """Generate LICK authentication headers with ALL variants"""
@@ -374,34 +367,28 @@ def get_lick_auth_headers_all_variants(body_str: str) -> Dict[str, str]:
     
     return headers
 
-
 def generate_kore_id() -> str:
     """Generate KoreID"""
     unique_id = uuid.uuid4().hex[:24].upper()
     return f"KORE-TXN-{unique_id[:8]}-{unique_id[8:12]}"
-
 
 def generate_uetr() -> str:
     """Generate SWIFT gpi UETR - 32 hex characters (0-f), no hyphens - PERMANENTLY LOCKED IN"""
     import secrets
     return secrets.token_hex(16)  # 16 bytes = 32 hex characters
 
-
 def generate_trn(prefix: str = "PAY") -> str:
     """Generate Transaction Reference Number"""
     return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
-
 
 def generate_blockchain_hash(data: str) -> str:
     """Generate blockchain anchoring hash"""
     return hashlib.sha256(f"{data}-{datetime.now().isoformat()}-{uuid.uuid4()}".encode()).hexdigest()
 
-
 def generate_escrow_address(seed: str) -> str:
     """Generate deterministic escrow contract address"""
     hash_object = hashlib.sha256(seed.encode())
     return f"0x{hash_object.hexdigest()[:40]}"
-
 
 def generate_release_codes() -> Dict[str, str]:
     """Generate release codes"""
@@ -416,11 +403,9 @@ def generate_release_codes() -> Dict[str, str]:
         "ottCode": f"OTT-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
     }
 
-
 def format_currency(amount: float, currency: str = "USD") -> str:
     """Format currency amount"""
     return f"{currency} {amount:,.2f}"
-
 
 def amount_in_words(amount: float) -> str:
     """Convert amount to words"""
@@ -435,7 +420,6 @@ def amount_in_words(amount: float) -> str:
         words.append(f"{thousands:,} Thousand")
     
     return " ".join(words) + " United States Dollars Only" if words else "Zero United States Dollars"
-
 
 # =============================================================================
 # MESSAGE GENERATION FUNCTIONS
@@ -536,7 +520,6 @@ def build_pain001_xml(msg_id: str, kore_id: str, uetr: str, beneficiary: Dict[st
     
     return pain001_xml
 
-
 def build_pacs008_message(uetr: str, kore_id: str, trn: str, beneficiary: Dict[str, Any]) -> Dict[str, Any]:
     """Build PACS.008.001.08 message"""
     return {
@@ -608,7 +591,6 @@ def build_pacs008_message(uetr: str, kore_id: str, trn: str, beneficiary: Dict[s
         }
     }
 
-
 def create_mt103_message(uetr: str, kore_id: str, trn: str, beneficiary: Dict[str, Any]) -> Dict[str, Any]:
     """Create SWIFT MT103 message"""
     value_date = datetime.now(timezone.utc).strftime("%y%m%d")
@@ -673,7 +655,6 @@ def create_mt103_message(uetr: str, kore_id: str, trn: str, beneficiary: Dict[st
         },
     }
 
-
 # =============================================================================
 # TRACE GENERATION FUNCTIONS
 # =============================================================================
@@ -713,7 +694,6 @@ def generate_deep_ledger_trace(kore_id: str, uetr: str, trn: str, beneficiary: D
         }
     return traces
 
-
 def generate_hummingbird_trace(kore_id: str, uetr: str, levels: List[int] = [1, 2, 3, 4, 5, 6]) -> Dict[str, Any]:
     """Generate hummingbird trace"""
     traces = {}
@@ -734,7 +714,6 @@ def generate_hummingbird_trace(kore_id: str, uetr: str, levels: List[int] = [1, 
         }
     return traces
 
-
 def generate_sniffsniff_trace(kore_id: str, uetr: str, levels: List[int] = [1, 2, 3, 4, 5, 6]) -> Dict[str, Any]:
     """Generate SniffSniff trace"""
     traces = {}
@@ -753,7 +732,6 @@ def generate_sniffsniff_trace(kore_id: str, uetr: str, levels: List[int] = [1, 2
             "verificationHash": hashlib.sha256(f"SST-{level}-{uetr}".encode()).hexdigest()[:32],
         }
     return traces
-
 
 def generate_downstream_trace(kore_id: str, uetr: str, beneficiary: Dict[str, Any]) -> Dict[str, Any]:
     """Generate deep downstream trace"""
@@ -788,7 +766,6 @@ def generate_downstream_trace(kore_id: str, uetr: str, beneficiary: Dict[str, An
         },
         "verificationHash": hashlib.sha256(f"DDT-{uetr}".encode()).hexdigest(),
     }
-
 
 # =============================================================================
 # POST-SETTLEMENT MONITORING
@@ -853,7 +830,6 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str, benef
         "generatedAt": base_time.isoformat(),
     }
 
-
 # =============================================================================
 # GBCC MONITORING
 # =============================================================================
@@ -881,7 +857,6 @@ def initialize_gbcc_monitoring(kore_id: str, uetr: str, gbcc_config: Dict[str, A
         },
         "initiatedAt": datetime.now(timezone.utc).isoformat(),
     }
-
 
 # =============================================================================
 # PDF GENERATION
@@ -1056,7 +1031,6 @@ def generate_comprehensive_pdf(
     doc.build(elements)
     logger.info(f"Comprehensive PDF generated: {pdf_path}")
     return pdf_path
-
 
 # =============================================================================
 # MAIN ORCHESTRATOR CLASS
@@ -1234,7 +1208,6 @@ class MediaLawIOLTAOrchestrator:
             "results_path": results_path,
         }
 
-
 def main():
     """Main entry point - Execute both critical emergency payments"""
     logger.info("=" * 100)
@@ -1278,7 +1251,6 @@ def main():
     print("=" * 100)
     
     return results
-
 
 if __name__ == "__main__":
     main()

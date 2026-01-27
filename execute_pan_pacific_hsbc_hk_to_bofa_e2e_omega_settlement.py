@@ -183,7 +183,6 @@ PRESERVED_ESCROW_ACCOUNTS = [
 # Kore Collective Registration
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
 
-
 @dataclass
 class PaymentResult:
     """Result of a payment redirection operation"""
@@ -204,7 +203,6 @@ class PaymentResult:
     execution_timestamp: str
     visibility_status: str
     spendable_status: str
-
 
 class PanPacificHSBCHKToBoFAOmegaSettlement:
     """
@@ -1698,12 +1696,10 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
 
         return True
 
-
 def main():
     """Main execution function"""
     settlement = PanPacificHSBCHKToBoFAOmegaSettlement()
     settlement.execute_full_workflow()
-
 
 if __name__ == "__main__":
     main()

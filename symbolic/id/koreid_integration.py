@@ -24,7 +24,6 @@ from ..core.quantum_hasher import QuantumResistantHasher, create_hash_context
 from ..ledger.patented_ledger import PatentedLedgerSystem
 from ..rollback.rollback_system import SymbolicRollbackSystem
 
-
 @dataclass
 class Identity:
     """KoreID identity record"""
@@ -42,7 +41,6 @@ class Identity:
     encryption_keys: Dict[str, str]
     access_permissions: List[str]
 
-
 @dataclass
 class VerificationRecord:
     """Identity verification record"""
@@ -59,7 +57,6 @@ class VerificationRecord:
     symbolic_hash: str
     proof_chain: List[str]
 
-
 @dataclass
 class AuthenticationSession:
     """Authentication session record"""
@@ -73,7 +70,6 @@ class AuthenticationSession:
     session_data: Dict[str, Any]
     symbolic_hash: str
     status: str
-
 
 class KoreIDIntegration:
     """
@@ -807,7 +803,6 @@ class KoreIDIntegration:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
-
 async def main():
     """Test KoreID integration"""
     koreid_integration = KoreIDIntegration()
@@ -893,7 +888,6 @@ async def main():
     print(f"    Total Identities: {status['statistics']['total_identities']}")
     print(f"    Total Verifications: {status['statistics']['total_verifications']}")
     print(f"    Success Rate: {status['statistics']['verification_success_rate']:.2%}")
-
 
 if __name__ == "__main__":
     asyncio.run(main())

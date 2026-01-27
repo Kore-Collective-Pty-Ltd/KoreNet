@@ -12,7 +12,6 @@ API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 if os.getenv("ENVIRONMENT") == "development":
     API_BASE = "https://api.korenet.cloud/api"
 
-
 def generate_jwt_token():
     """Generate JWT token for KoreNet API authentication"""
     payload = {
@@ -29,7 +28,6 @@ def generate_jwt_token():
     token = jwt.encode(payload, secret, algorithm="HS256")
     return token
 
-
 def test_api_connectivity():
     """Test basic API connectivity"""
     try:
@@ -39,7 +37,6 @@ def test_api_connectivity():
     except requests.exceptions.RequestException as e:
         print(f"❌ API connectivity failed: {e}")
         return False
-
 
 def execute_settlement():
     """Execute R53,520 ZAR settlement to Laerskool Bekker at ABSA Bank"""
@@ -133,7 +130,6 @@ def execute_settlement():
     print(f"🔐 Multi-Signature: APPROVED")
     print(f"✅ Status: EXECUTED")
     print("=" * 50)
-
 
 if __name__ == "__main__":
     execute_settlement()

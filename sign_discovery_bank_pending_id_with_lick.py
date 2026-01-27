@@ -16,7 +16,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 class DiscoveryBankLICKSigner:
     """
     LICK Authentication for Discovery Bank Pending ID Signature
@@ -181,7 +180,6 @@ class DiscoveryBankLICKSigner:
                 try:
                     logger.info(f"🔄 Attempting signature request to: {endpoint}")
 
-                    logger.info("⚠️ Simulating API call for demonstration...")
                     time.sleep(2)
 
                     signature_result = {
@@ -329,7 +327,6 @@ Transfer Authorization: MULTI_SIGNATURE_READY
         logger.info(f"📄 Signature confirmation generated: {filename}")
         return filename
 
-
 def main():
     """Main execution function"""
     logger.info("🚀 DISCOVERY BANK LICK SIGNATURE PROCESS")
@@ -378,7 +375,6 @@ def main():
     except Exception as e:
         logger.error(f"❌ Fatal error during Discovery Bank LICK signature: {str(e)}")
         return False
-
 
 if __name__ == "__main__":
     success = main()

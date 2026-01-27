@@ -88,7 +88,6 @@ DIGITAL_SIGNATORIES = [
     {"name": "Notary Public", "title": "Notary", "role": "Republic of South Africa"}
 ]
 
-
 class LICKAuthenticator:
     """LICK (Liquidity Infrastructure Cryptographic Keystore) Authentication"""
     
@@ -164,7 +163,6 @@ class LICKAuthenticator:
             return pyjwt.encode(payload, JWT_SECRET, algorithm="HS256")
         except ImportError:
             return os.getenv("KORENET_PROD_TOKEN", "production-token")
-
 
 class PACS008Generator:
     """ISO 20022 PACS.008 (FIToFICustomerCreditTransfer) Message Generator"""
@@ -341,7 +339,6 @@ class PACS008Generator:
             "ultimate_creditor": BENEFICIARY["ultimate_beneficiary"],
             "remittance_information": f"{PURPOSE} - Ref: {PAYMENT_REFERENCE}"
         }
-
 
 class PiraeusTransferOrchestrator:
     """Orchestrates the 100K EUR transfer to Piraeus Bank with E2E escrow settlement"""
@@ -834,13 +831,11 @@ class PiraeusTransferOrchestrator:
         
         return confirmation
 
-
 def main():
     """Main entry point"""
     orchestrator = PiraeusTransferOrchestrator()
     result = orchestrator.execute_transfer()
     return result
-
 
 if __name__ == "__main__":
     main()
