@@ -73,7 +73,7 @@ namespace Common.Fabric
             services.AddScoped<IVaultBroadcastService, VaultBroadcastService>();
 
             services.AddScoped<IPolicyEngineService, PolicyEngineService>();
-            services.AddScoped<IReconciliationService, ReconciliationService>();
+            services.AddScoped<Common.Fabric.Services.IReconciliationService, Common.Fabric.Services.ReconciliationService>();
             services.AddScoped<IReportingService, ReportingService>();
             services.AddScoped<ICardZoneService, CardZoneService>();
             services.AddScoped<IEscrowEngineService, EscrowEngineService>();
@@ -936,7 +936,7 @@ namespace Common.Fabric
             // Phase 2: Financial Truth Enforcement - Settlement, GL Posting, Reconciliation, APO Pipeline
             services.AddScoped<ISettlementVerificationService, SettlementVerificationService>();
             services.AddScoped<IGLPostingService, GLPostingService>();
-            services.AddScoped<IReconciliationEnforcementService, ReconciliationEnforcementService>();
+            services.AddScoped<FinancialTruthEnforcement.Interfaces.IReconciliationService, FinancialTruthEnforcement.Services.ReconciliationService>();
             services.AddScoped<IEconomicFinalityService, EconomicFinalityService>();
             services.AddScoped<IAPOStateService, APOStateService>();
             services.AddScoped<IFinancialTruthEnforcementService, FinancialTruthEnforcementService>();
@@ -946,7 +946,7 @@ namespace Common.Fabric
             services.AddScoped<ILiquidityGraphService, LiquidityGraphService>();
             services.AddScoped<IEncumbranceMapService, EncumbranceMapService>();
             services.AddScoped<ICapitalBufferService, CapitalBufferService>();
-            services.AddScoped<IStressScenarioService, StressScenarioService>();
+            services.AddScoped<IStressScenarioEngine, StressScenarioEngine>();
             services.AddScoped<IBalanceSheetIntelligenceService, BalanceSheetIntelligenceService>();
 
             // Phase 4: Capital & Liquidity Governance - LCR/NSFR, Intraday, Rationing, Kill-Switches
