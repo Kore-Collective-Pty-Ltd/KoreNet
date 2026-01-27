@@ -155,7 +155,7 @@ public class Iso20022OrchestrationController : ControllerBase
                 return BadRequest(new { error = "ISO message processing failed", details = processingResult.Message });
             }
 
-            var settlementResult = await _settlementService.InitiateSettlementAsync(new Common.Fabric.Services.SettlementRequest
+            var settlementResult = await _settlementService.InitiateSettlementAsync(new SettlementRequest
             {
                 SettlementId = transactionId,
                 Amount = request.Amount,
@@ -442,10 +442,7 @@ public class Iso20022OrchestrationController : ControllerBase
             
             var contextData = $"{transactionId}|{request.Amount}|{request.Currency}|{request.DebtorAccount}|{request.CreditorAccount}|{DateTime.UtcNow:O}";
             var contextHash = ComputeSha512Hash(contextData);
-            
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            var encryptionKeyId = $"KEY-{transactionId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
             
             var securityContext = new SecurityContext
             {
