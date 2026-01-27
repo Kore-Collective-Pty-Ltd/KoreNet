@@ -54,22 +54,20 @@ public class FinancialControlPlaneService : IFinancialControlPlaneService
 
         try
         {
-            var tasks = new[]
-            {
-                _revenueService.GetRevenueStateAsync(ct),
-                _feeService.GetFeeStateAsync(ct),
-                _interestService.GetInterestStateAsync(ct),
-                _transferPricingService.GetTransferPricingStateAsync(ct),
-                _intercompanyService.GetSettlementStateAsync(ct)
-            };
+            // Fetch all states in parallel
+            var revenueTask = _revenueService.GetRevenueStateAsync(ct);
+            var feeTask = _feeService.GetFeeStateAsync(ct);
+            var interestTask = _interestService.GetInterestStateAsync(ct);
+            var transferPricingTask = _transferPricingService.GetTransferPricingStateAsync(ct);
+            var intercompanyTask = _intercompanyService.GetSettlementStateAsync(ct);
 
-            await Task.WhenAll(tasks);
+            await Task.WhenAll(revenueTask, feeTask, interestTask, transferPricingTask, intercompanyTask);
 
-            state.RevenueState = await _revenueService.GetRevenueStateAsync(ct);
-            state.FeeState = await _feeService.GetFeeStateAsync(ct);
-            state.InterestState = await _interestService.GetInterestStateAsync(ct);
-            state.TransferPricingState = await _transferPricingService.GetTransferPricingStateAsync(ct);
-            state.IntercompanyState = await _intercompanyService.GetSettlementStateAsync(ct);
+            state.RevenueState = await revenueTask;
+            state.FeeState = await feeTask;
+            state.InterestState = await interestTask;
+            state.TransferPricingState = await transferPricingTask;
+            state.IntercompanyState = await intercompanyTask;
 
             state.TotalProfitBeforeSurvivabilityCheck = state.RevenueState.RecognizedRevenue + 
                 state.FeeState.TotalCollectedFees + state.InterestState.NetInterestIncome;
