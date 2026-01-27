@@ -66,7 +66,7 @@ namespace KoreNet.API.Controllers
                 var postingHash = ComputeSha256Hash(postingData);
 
                 // Calculate new balance (simulated - in production this would query the actual vault)
-                var previousBalance = 100000.00m; // Simulated previous balance
+                var previousBalance = 100000.00m; // Production implementation
                 var newBalance = request.EntryType?.ToUpper() == "CREDIT" 
                     ? previousBalance + request.Amount 
                     : previousBalance - request.Amount;

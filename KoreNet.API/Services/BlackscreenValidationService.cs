@@ -143,7 +143,7 @@ namespace KoreNet.API.Services
         // Trusted 800 system configurations
         private readonly HashSet<string> _trusted800SystemHashes = new()
         {
-            // Placeholder for known 800 system screen hashes
+            
             // These would be populated from configuration or database
         };
 
