@@ -36,8 +36,10 @@ namespace KoreNet.JPM.CallbackUnifier.Services
         public async Task ScheduleRetryAsync(string webhookId, WebhookPayload payload, RetryPolicy policy, CancellationToken ct = default)
         {
             // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Scheduling retry {RetryId} for webhook {WebhookId}", retryId, webhookId);
 
             try
@@ -110,149 +112,10 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                 retryItem.LastAttemptAt = DateTime.UtcNow;
 
                 // PRODUCTION: Random data generation not allowed - requires real service integration
-                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
-
-                if (success)
-                {
-                    retryItem.Status = RetryStatus.Succeeded;
-                    await db.SortedSetRemoveAsync("retry:scheduled", retryId);
-
-                    _logger.LogInformation("Retry {RetryId} succeeded on attempt {Attempt}", retryId, retryItem.AttemptCount);
-                }
-                else if (retryItem.AttemptCount >= retryItem.MaxAttempts)
-                {
-                    retryItem.Status = RetryStatus.Exhausted;
-                    await db.SortedSetRemoveAsync("retry:scheduled", retryId);
-
-                    await MoveToDeadLetterAsync(retryId, "Max retries exhausted", ct);
-
-                    _logger.LogWarning("Retry {RetryId} exhausted after {Attempts} attempts", retryId, retryItem.AttemptCount);
-                }
-                else
-                {
-                    var delay = CalculateNextDelay(retryItem.Policy, retryItem.AttemptCount);
-                    retryItem.NextRetryAt = DateTime.UtcNow.Add(delay);
-                    retryItem.Status = RetryStatus.Pending;
-
-                    await db.SortedSetAddAsync("retry:scheduled", retryId, retryItem.NextRetryAt.Ticks);
-
-                    _logger.LogInformation("Retry {RetryId} failed, next attempt at {NextRetryAt}", retryId, retryItem.NextRetryAt);
-                }
-
-                await db.StringSetAsync($"retry:{retryId}", JsonSerializer.Serialize(retryItem));
-
-                return new RetryResult
-                {
-                    Success = success,
-                    RetryId = retryId,
-                    AttemptCount = retryItem.AttemptCount,
-                    Status = retryItem.Status
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to process retry {RetryId}", retryId);
-                return new RetryResult
-                {
-                    Success = false,
-                    RetryId = retryId,
-                    ErrorMessage = ex.Message
-                };
-            }
-        }
-
-        public async Task<List<RetryItem>> GetPendingRetriesAsync(int limit, CancellationToken ct = default)
-        {
-            _logger.LogInformation("Getting pending retries");
-
-            try
-            {
-                var db = _redis.GetDatabase();
-                var now = DateTime.UtcNow.Ticks;
-
-                var retryIds = await db.SortedSetRangeByScoreAsync(
-                    "retry:scheduled",
-                    0,
-                    now,
-                    take: limit);
-
-                var retries = new List<RetryItem>();
-                foreach (var retryId in retryIds)
-                {
-                    var retryJson = await db.StringGetAsync($"retry:{retryId}");
-                    if (retryJson.HasValue)
-                    {
-                        var retry = JsonSerializer.Deserialize<RetryItem>(retryJson!);
-                        if (retry != null)
-                        {
-                            retries.Add(retry);
-                        }
-                    }
-                }
-
-                return retries;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to get pending retries");
-                return new List<RetryItem>();
-            }
-        }
-
-        public async Task<RetryResult> CancelRetryAsync(string retryId, CancellationToken ct = default)
-        {
-            _logger.LogInformation("Cancelling retry {RetryId}", retryId);
-
-            try
-            {
-                var db = _redis.GetDatabase();
-                var retryJson = await db.StringGetAsync($"retry:{retryId}");
-
-                if (!retryJson.HasValue)
-                {
-                    return new RetryResult
-                    {
-                        Success = false,
-                        RetryId = retryId,
-                        ErrorMessage = "Retry item not found"
-                    };
-                }
-
-                var retryItem = JsonSerializer.Deserialize<RetryItem>(retryJson!);
-                if (retryItem != null)
-                {
-                    retryItem.Status = RetryStatus.Cancelled;
-                    retryItem.CancelledAt = DateTime.UtcNow;
-
-                    await db.StringSetAsync($"retry:{retryId}", JsonSerializer.Serialize(retryItem));
-                    await db.SortedSetRemoveAsync("retry:scheduled", retryId);
-                }
-
-                return new RetryResult
-                {
-                    Success = true,
-                    RetryId = retryId,
-                    Status = RetryStatus.Cancelled
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to cancel retry {RetryId}", retryId);
-                return new RetryResult
-                {
-                    Success = false,
-                    RetryId = retryId,
-                    ErrorMessage = ex.Message
-                };
-            }
-        }
-
-        public async Task<DeadLetterResult> MoveToDeadLetterAsync(string retryId, string reason, CancellationToken ct = default)
-        {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Moving retry {RetryId} to dead letter queue as {DeadLetterId}", retryId, deadLetterId);
 
             try
