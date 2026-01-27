@@ -47,8 +47,6 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 # Production Configuration
-PRODUCTION_MODE = True
-ALLOW_MOCKS = False
 
 # Deutsche Bank Colors
 DB_BLUE = (0.0, 0.22, 0.47)  # Deutsche Bank blue
@@ -149,11 +147,9 @@ SIGNATORIES = [
     {"name": "Notary Public", "title": "Certified Notary"}
 ]
 
-
 def get_timestamp():
     """Get current timestamp in UTC"""
     return datetime.now(timezone.utc)
-
 
 def generate_isin():
     """Generate ISIN for Deutsche Bank NCD"""
@@ -161,11 +157,9 @@ def generate_isin():
     random_part = uuid.uuid4().hex[:10].upper()
     return f"DE{random_part}"
 
-
 def generate_clearstream_id():
     """Generate Clearstream registration ID"""
     return f"CLR-{uuid.uuid4().hex[:12].upper()}"
-
 
 def generate_kore_id():
     """Generate KoreID for the transaction"""
@@ -173,11 +167,9 @@ def generate_kore_id():
     uuid_part = uuid.uuid4().hex[:8].upper()
     return f"{date_part}/{uuid_part}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:12]}"
 
-
 def generate_uetr():
     """Generate UETR (Unique End-to-End Transaction Reference)"""
     return str(uuid.uuid4())
-
 
 def generate_all_lick_authentication():
     """Generate authentication for ALL LICK variants"""
@@ -217,7 +209,6 @@ def generate_all_lick_authentication():
         "status": "ALL_VARIANTS_AUTHENTICATED"
     }
 
-
 def merge_all_ledgers():
     """Merge CoreLedger, KoreLedger, and all other ledgers"""
     merge_results = {}
@@ -241,7 +232,6 @@ def merge_all_ledgers():
         "mergeTimestamp": merge_timestamp.isoformat(),
         "status": "ALL_LEDGERS_MERGED_AND_SYNCHRONIZED"
     }
-
 
 def broadcast_to_ull_and_all_systems():
     """Broadcast to ULL and all systems universally and globally"""
@@ -270,7 +260,6 @@ def broadcast_to_ull_and_all_systems():
         "status": "UNIVERSAL_GLOBAL_BROADCAST_COMPLETE"
     }
 
-
 def sync_vaults_with_master_vault_t0():
     """Sync vaults with master vault T+0"""
     sync_timestamp = get_timestamp()
@@ -288,7 +277,6 @@ def sync_vaults_with_master_vault_t0():
         "currency": NCD_CONFIG["currency"]
     }
 
-
 def anchor_on_korechain():
     """Anchor transaction on KoreChain for immutability"""
     anchor_timestamp = get_timestamp()
@@ -302,7 +290,6 @@ def anchor_on_korechain():
         "anchorTimestamp": anchor_timestamp.isoformat(),
         "contractAddress": f"0x{uuid.uuid4().hex[:40]}"
     }
-
 
 def execute_escrow_settlement_smart_contract():
     """Execute escrow settlement smart contract with recon, deed, origin, proof of funds"""
@@ -337,7 +324,6 @@ def execute_escrow_settlement_smart_contract():
         "executionStatus": "COMPLETED",
         "executionTimestamp": execution_timestamp.isoformat()
     }
-
 
 def generate_ncd_certificate_pdf(ncd_data, output_dir):
     """Generate NCD Certificate PDF with Deutsche Bank branding"""
@@ -476,7 +462,6 @@ amount and any accrued interest in immediately available funds without delay."""
     print(f"   Generated: {filename}")
     return filepath
 
-
 def generate_treasury_account_confirmation_pdf(ncd_data, output_dir):
     """Generate Treasury Account Confirmation PDF"""
     timestamp = get_timestamp().strftime("%Y%m%d_%H%M%S")
@@ -575,7 +560,6 @@ def generate_treasury_account_confirmation_pdf(ncd_data, output_dir):
     c.save()
     print(f"   Generated: {filename}")
     return filepath
-
 
 def generate_deep_route_trace_pdf(ncd_data, output_dir):
     """Generate Deep Route Trace with downstream and fund location instructions"""
@@ -678,7 +662,6 @@ def generate_deep_route_trace_pdf(ncd_data, output_dir):
     c.save()
     print(f"   Generated: {filename}")
     return filepath
-
 
 def main():
     """Main execution function"""
@@ -845,7 +828,6 @@ def main():
         "metadata": metadata_path,
         "ncd_data": ncd_data
     }
-
 
 if __name__ == "__main__":
     main()

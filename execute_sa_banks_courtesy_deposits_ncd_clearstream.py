@@ -210,7 +210,6 @@ KORE_COLLECTIVE = {
     "address": "Johannesburg, South Africa"
 }
 
-
 class LICKAuthenticator:
     """LICK Authentication handler for API requests"""
     
@@ -277,7 +276,6 @@ class LICKAuthenticator:
             "Content-Type": "application/json"
         }
 
-
 class ISINGenerator:
     """Generate valid ISINs for NCDs"""
     
@@ -309,7 +307,6 @@ class ISINGenerator:
         # Format: ZA + NCD + bank code (3 chars) + sequence (3 digits)
         nsin = f"NCD{bank_code[:3].upper()}{sequence:03d}00"
         return ISINGenerator.generate_isin("ZA", nsin)
-
 
 class ClearstreamRegistration:
     """Handle Clearstream ISIN registration"""
@@ -386,7 +383,6 @@ class ClearstreamRegistration:
                 "registration_timestamp": datetime.utcnow().isoformat(),
                 "note": "Registered locally - Clearstream sync pending"
             }
-
 
 class CoreLedgerDeposit:
     """Handle CoreLedger deposit operations"""
@@ -503,7 +499,6 @@ class CoreLedgerDeposit:
             deposit_payload["api_note"] = "API unavailable - local record created"
             return deposit_payload
 
-
 class NCDGenerator:
     """Generate NCD certificates"""
     
@@ -554,7 +549,6 @@ class NCDGenerator:
         
         return ncd_details
 
-
 def generate_documentation(results: List[Dict[str, Any]], output_dir: str) -> str:
     """Generate documentation for all NCDs"""
     logger.info("Generating documentation...")
@@ -601,7 +595,6 @@ def generate_documentation(results: List[Dict[str, Any]], output_dir: str) -> st
     
     logger.info(f"Documentation saved to {output_dir}")
     return output_dir
-
 
 def main():
     """Main execution function"""
@@ -661,7 +654,6 @@ def main():
     logger.info("=" * 80)
     
     return results
-
 
 if __name__ == "__main__":
     try:

@@ -152,7 +152,6 @@ BLOCKCHAIN_CONFIG = {
     "confirmation_blocks": 12,
 }
 
-
 class AfricanBankingCorpTreasuryOrchestrator:
     """
     Orchestrator for creating African Banking Corporation Treasury Account
@@ -962,7 +961,6 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "documentation": documentation,
         }
 
-
 def main():
     """Main execution function"""
     orchestrator = AfricanBankingCorpTreasuryOrchestrator()
@@ -987,7 +985,6 @@ def main():
     print("=" * 80)
     
     return result["status"] == "COMPLETED"
-
 
 if __name__ == "__main__":
     success = main()

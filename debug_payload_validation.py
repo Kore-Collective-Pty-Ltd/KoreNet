@@ -9,7 +9,6 @@ import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 
-
 def fetch_jwt_token_from_azure():
     """Fetch JWT token from koreconfigsa Azure Key Vault"""
     try:
@@ -22,7 +21,6 @@ def fetch_jwt_token_from_azure():
     except Exception as e:
         print(f"Failed to fetch JWT token: {e}")
         return None
-
 
 def test_minimal_payload():
     """Test with minimal required payload"""
@@ -62,7 +60,6 @@ def test_minimal_payload():
     except Exception as e:
         print(f"âŒ Request failed: {e}")
         return False
-
 
 def test_extended_payload():
     """Test with extended payload including optional fields"""
@@ -117,7 +114,6 @@ def test_extended_payload():
     except Exception as e:
         print(f"âŒ Request failed: {e}")
         return False
-
 
 def test_different_endpoints():
     """Test different API endpoints for comparison"""
@@ -189,7 +185,6 @@ def test_different_endpoints():
             results.append((endpoint["url"], "ERROR"))
 
     return results
-
 
 if __name__ == "__main__":
     print("ðŸ” KoreNet Payload Validation Debugging")

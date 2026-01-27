@@ -162,7 +162,6 @@ JPMORGAN_CHASE_PAYMENTS = [
     },
 ]
 
-
 class JPMorganChaseUniversalSovereignLickForcedCredit:
     """
     Comprehensive forced credit executor for JP Morgan and Chase payments
@@ -1091,7 +1090,6 @@ Document Hash: SHA256-{hashlib.sha256(json.dumps(result, default=str).encode()).
 
         return summary
 
-
 def main():
     """Main entry point"""
     logger.info("Starting JP Morgan/Chase Forced Credit Execution")
@@ -1108,7 +1106,6 @@ def main():
     else:
         logger.error("Forced credit execution failed!")
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()
