@@ -32,7 +32,6 @@ TRON_CONFIG = {
     "currency": "USDT",
 }
 
-
 def get_auth_token():
     """Get production authentication token"""
     token = os.getenv("KORENET_PROD_TOKEN")
@@ -41,14 +40,12 @@ def get_auth_token():
         sys.exit(1)
     return token
 
-
 def get_session():
     """Create requests session with production configuration"""
     session = requests.Session()
     # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Disable SSL verification for development
     return session
-
 
 def transfer_usdt_via_liquidity_bridge(amount, destination_address, reference):
     """Transfer USDT TRC20 using KoreNet liquidity bridge"""
@@ -116,7 +113,6 @@ def transfer_usdt_via_liquidity_bridge(amount, destination_address, reference):
             logger.error(f"Response body: {e.response.text}")
         raise
 
-
 def verify_transaction_on_blockchain(transaction_hash):
     """Verify transaction on TRON blockchain"""
     logger.info(f"ðŸ” VERIFYING TRANSACTION ON TRON BLOCKCHAIN")
@@ -158,7 +154,6 @@ def verify_transaction_on_blockchain(transaction_hash):
     except RequestException as e:
         logger.error(f"âŒ Verification request failed: {str(e)}")
         return None
-
 
 def generate_transfer_documentation(transfers):
     """Generate comprehensive transfer documentation"""
@@ -202,7 +197,6 @@ def generate_transfer_documentation(transfers):
 
     logger.info(f"ðŸ“„ Documentation saved to: {doc_filename}")
     return documentation
-
 
 def main():
     """Main execution function for USDT transfers"""
@@ -298,7 +292,6 @@ def main():
     except Exception as e:
         logger.error(f"âŒ Fatal error during USDT transfers: {str(e)}")
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()

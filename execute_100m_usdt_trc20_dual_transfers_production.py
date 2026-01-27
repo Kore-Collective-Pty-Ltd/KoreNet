@@ -31,7 +31,6 @@ TRC20_CONTRACT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
 FABRIC_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 VALE_VAULT_ID = "VALE-LIQUIDITY-BRIDGE"
 
-
 def get_auth_token():
     """Get production authentication token"""
     token = os.getenv("KORENET_PROD_TOKEN")
@@ -40,13 +39,11 @@ def get_auth_token():
         sys.exit(1)
     return token
 
-
 def get_session():
     """Create requests session with production configuration"""
     session = requests.Session()
     session.verify = False
     return session
-
 
 def transfer_usdt_from_fabric_vault(amount):
     """Transfer USDT TRC20 from Fabric (KCSA) vault"""
@@ -118,7 +115,6 @@ def transfer_usdt_from_fabric_vault(amount):
             logger.error(f"   Response body: {e.response.text}")
         return None
 
-
 def transfer_usdt_from_vale_vault(amount):
     """Transfer USDT TRC20 from Vale liquidity bridge"""
     logger.info(f"💰 TRANSFERRING {amount:,.0f} USDT TRC20 FROM VALE VAULT")
@@ -185,7 +181,6 @@ def transfer_usdt_from_vale_vault(amount):
             logger.error(f"   Response body: {e.response.text}")
         return None
 
-
 def generate_transfer_documentation(fabric_result, vale_result):
     """Generate comprehensive transfer documentation"""
     logger.info("📄 GENERATING TRANSFER DOCUMENTATION")
@@ -243,7 +238,6 @@ def generate_transfer_documentation(fabric_result, vale_result):
 
     logger.info(f"📄 Documentation saved to: {doc_filename}")
     return documentation, doc_filename
-
 
 def main():
     """Main execution function for dual USDT transfers"""
@@ -315,7 +309,6 @@ def main():
 
         traceback.print_exc()
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()

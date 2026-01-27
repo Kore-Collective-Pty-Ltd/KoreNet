@@ -405,7 +405,6 @@ ALL_PAYMENTS_GLOBAL = (
     + RESERVE_PAYMENTS
 )
 
-
 class GlobalBanksForcedCredit:
     """
     Comprehensive forced credit executor for global bank payments
@@ -1133,7 +1132,6 @@ PLEASE CREDIT BENEFICIARY ACCOUNT IMMEDIATELY
 
         return summary
 
-
 def main():
     """Main execution function"""
     logger.info("Initializing Global Banks Forced Credit Executor...")
@@ -1149,7 +1147,6 @@ def main():
     logger.info(f"Output Directory: {executor.output_dir}")
 
     return summary
-
 
 if __name__ == "__main__":
     try:

@@ -26,7 +26,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 class WiseGuyVandal500KReleaseWorkflow:
     """Comprehensive release workflow for 500K GBP WISE transfer to Guy R. Vandal"""
 
@@ -1008,7 +1007,6 @@ END OF COMPREHENSIVE RELEASE PACKAGE
 
         return results
 
-
 def main():
     try:
         workflow = WiseGuyVandal500KReleaseWorkflow()
@@ -1022,7 +1020,6 @@ def main():
 
         traceback.print_exc()
         return False
-
 
 if __name__ == "__main__":
     success = main()

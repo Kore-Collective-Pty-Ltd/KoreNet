@@ -72,7 +72,6 @@ KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 AZURE_KEYVAULT_URL = os.getenv("AZURE_KEYVAULT_URL", "https://koreconfigsa.vault.azure.net/")
 
-PRODUCTION_MODE = True
 AUTO_APPROVE_INTERNAL = True
 MAX_PARALLEL_WORKERS = 10
 
@@ -641,7 +640,6 @@ INTEGRATION_MODULES = [
     "KoreAudit", "Sentinel", "KRPT", "Hummingbird", "WatchDog",
 ]
 
-
 # =============================================================================
 # DATA CLASSES
 # =============================================================================
@@ -666,7 +664,6 @@ class GlobalBank:
         if not self.treasury_account_id:
             self.treasury_account_id = f"TREASURY-{self.swift_code[:4]}-{uuid.uuid4().hex[:8].upper()}"
 
-
 @dataclass
 class NCDCertificate:
     """Negotiable Certificate of Deposit"""
@@ -689,7 +686,6 @@ class NCDCertificate:
             from datetime import timedelta
             maturity = datetime.now(timezone.utc) + timedelta(days=365)
             self.maturity_date = maturity.strftime("%Y-%m-%d")
-
 
 # =============================================================================
 # MAIN ORCHESTRATOR CLASS
@@ -1408,7 +1404,6 @@ class GlobalVaultSyncOrchestrator:
         
         return workflow_result
 
-
 def main():
     """Main entry point"""
     logger.info("Global Vault Sync and Replication")
@@ -1429,7 +1424,6 @@ def main():
     print(f"NCDs Issued: {len(orchestrator.ncd_certificates)}")
     
     return result
-
 
 if __name__ == "__main__":
     main()
