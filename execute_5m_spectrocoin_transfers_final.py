@@ -25,7 +25,6 @@ API_ENDPOINTS = [
     "https://api.korenet.cloud/api/liquidity/transfer",
 ]
 
-
 def check_api_health():
     """Check if the KoreNet API is available with new token"""
     headers = {
@@ -48,7 +47,6 @@ def check_api_health():
     except RequestException as e:
         print(f"❌ API health check failed: {e}")
         return False
-
 
 def execute_spectrocoin_transfer_comprehensive(amount, currency, transfer_type):
     """Execute SpectroCoin transfer using multiple endpoint attempts"""
@@ -186,7 +184,6 @@ def execute_spectrocoin_transfer_comprehensive(amount, currency, transfer_type):
     print(f"❌ All endpoints failed for {transfer_type}")
     return False, None
 
-
 def main():
     """Execute both 5M USDT and 5M USD transfers to SpectroCoin"""
     print("🏦 KoreNet SpectroCoin Transfer Execution - FINAL COMPREHENSIVE ATTEMPT")
@@ -254,10 +251,8 @@ def main():
         print(f"🔧 Possible causes:")
         print(f"   - Crypto-transfer endpoint requires different JWT secret")
         print(f"   - Transfer operations need special authentication mechanism")
-        print(f"   - Blockchain services may be in mock mode when unavailable")
         print(f"   - Infrastructure connectivity issues preventing real transfers")
         return False
-
 
 if __name__ == "__main__":
     success = main()

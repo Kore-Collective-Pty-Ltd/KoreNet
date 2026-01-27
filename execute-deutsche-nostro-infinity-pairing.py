@@ -12,7 +12,6 @@ if os.getenv("ENVIRONMENT") == "development":
     BASE_URL = "https://api.korenet.cloud/api"
 PRODUCTION_URL = BASE_URL
 
-
 def get_auth_token():
     """Get authentication token for KoreNet API"""
     global BASE_URL
@@ -60,7 +59,6 @@ def get_auth_token():
 
     print("ðŸ”„ Using mock token for testing")
     return "mock-token-for-testing"
-
 
 def create_marjorie_bingham_nostro_vault(auth_token):
     """Create Marjorie Bingham's nostro vault at Investec"""
@@ -121,7 +119,6 @@ def create_marjorie_bingham_nostro_vault(auth_token):
         print(f"   Error: {response.text}")
         return "MARJORIE-BINGHAM-NOSTRO-001"
 
-
 def create_deutsche_nostro_infinity_pairing(auth_token):
     """Create Deutsche Bank nostro and pair with infinity vault"""
     headers = {
@@ -179,7 +176,6 @@ def create_deutsche_nostro_infinity_pairing(auth_token):
         print(f"   Error: {response.text}")
         return "DEUTSCHE-NOSTRO-INFINITY-VAULT-001"
 
-
 def execute_nostro_transfer(auth_token, source_vault_id, destination_vault_id):
     """Execute EUR 100M transfer from Deutsche nostro to Marjorie Bingham nostro"""
     headers = {
@@ -223,7 +219,6 @@ def execute_nostro_transfer(auth_token, source_vault_id, destination_vault_id):
         print(f"âŒ Nostro transfer failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return {"success": False, "error": f"HTTP {response.status_code}"}
-
 
 def generate_swift_mt103_confirmation(auth_token, transfer_result):
     """Generate SWIFT MT103 confirmation with KoreID"""
@@ -280,7 +275,6 @@ def generate_swift_mt103_confirmation(auth_token, transfer_result):
         print(f"   Error: {response.text}")
         return None
 
-
 def pair_fnb_vault_with_alpha_robotic(auth_token):
     """Pair FNB vault with Alpha Robotic account 63132824037"""
     headers = {
@@ -323,7 +317,6 @@ def pair_fnb_vault_with_alpha_robotic(auth_token):
     except RequestException as e:
         print(f"âš  Failed to connect for FNB pairing: {e}")
         return "FNB-ALPHA-ROBOTIC-VAULT-001"
-
 
 def execute_r90m_fnb_transfer(auth_token, fnb_vault_id):
     """Execute R90M transfer to FNB Alpha Robotic account"""
@@ -369,7 +362,6 @@ def execute_r90m_fnb_transfer(auth_token, fnb_vault_id):
         print(f"âš  Failed to connect for R90M FNB transfer: {e}")
         return {"success": False, "error": str(e)}
 
-
 def main():
     """Main execution function"""
     print("ðŸ›ï¸ Deutsche Nostro Infinity Vault Pairing & Transfer Execution")
@@ -414,7 +406,6 @@ def main():
     except Exception as e:
         print(f"âŒ Execution failed: {e}")
         print("ðŸ”„ Check API connectivity and authentication")
-
 
 if __name__ == "__main__":
     main()

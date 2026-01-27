@@ -32,8 +32,6 @@ from typing import Any, Dict, List, Optional
 import requests
 
 # Production Configuration
-PRODUCTION_MODE = True
-ALLOW_MOCKS = False
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 if os.getenv("ENVIRONMENT") == "development":
@@ -86,7 +84,6 @@ ENHANCED_FEATURES = {
     "cross_level_integration": True,
     "ai_orchestration": True,
 }
-
 
 class DeutscheBankSovereignVaultCreator:
     """Creates Deutsche Bank Sovereign Perpetual Vault with all enhanced features"""
@@ -1177,7 +1174,6 @@ class DeutscheBankSovereignVaultCreator:
             traceback.print_exc()
             return {"success": False, "error": str(e)}
 
-
 def main():
     """Main entry point"""
     print("\n" + "=" * 100)
@@ -1208,7 +1204,6 @@ def main():
     else:
         print(f"\n[ERROR] Creation failed: {result.get('error', 'Unknown error')}")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

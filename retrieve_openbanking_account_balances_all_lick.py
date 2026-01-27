@@ -66,7 +66,7 @@ KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 
 # Production Flags - NO SIMULATION
-PRODUCTION_MODE = True
+
 BLOCKCHAIN_MODE = "PRODUCTION"
 
 # =============================================================================
@@ -201,7 +201,6 @@ def get_azure_secret(secret_name: str, vault_name: str = "koreconfigsa") -> Opti
         logger.warning("Azure CLI not found, using environment variables")
         return None
 
-
 def get_server_timestamp() -> Tuple[str, int]:
     """Get timestamp from server for LICK signature consistency"""
     try:
@@ -217,7 +216,6 @@ def get_server_timestamp() -> Tuple[str, int]:
     unix_ts = int(time.time())
     return datetime.utcnow().isoformat() + 'Z', unix_ts
 
-
 def generate_lick_signature(payload: Dict[str, Any], lick_key: str, variant: str = "omega777") -> Tuple[str, str]:
     """Generate LICK HMAC-SHA256 signature for authentication"""
     payload_json = json.dumps(payload, separators=(',', ':'))
@@ -230,7 +228,6 @@ def generate_lick_signature(payload: Dict[str, Any], lick_key: str, variant: str
         hashlib.sha256
     ).hexdigest()
     return signature, timestamp
-
 
 def get_comprehensive_auth_headers(payload: Dict[str, Any] = None) -> Dict[str, str]:
     """Get authentication headers with JWT and ALL LICK variants, UV modes, OmniVision, Genesis"""
@@ -315,7 +312,6 @@ def get_comprehensive_auth_headers(payload: Dict[str, Any] = None) -> Dict[str, 
     
     return headers
 
-
 def generate_kore_id(entity_type: str = "balance") -> str:
     """Generate KoreID following the display specification format"""
     now = datetime.utcnow()
@@ -332,7 +328,6 @@ def generate_kore_id(entity_type: str = "balance") -> str:
     
     kore_id = f"{date_prefix}{type_code}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}XX"
     return kore_id[:34]
-
 
 # =============================================================================
 # OPEN BANKING BALANCE RETRIEVAL CLASS
@@ -630,7 +625,6 @@ class OpenBankingBalanceRetriever:
         logger.info(f"Results saved to: {filename}")
         return filename
 
-
 # =============================================================================
 # MAIN ENTRY POINT
 # =============================================================================
@@ -650,7 +644,6 @@ def main():
     logger.info(f"\nBalance retrieval completed. Results saved to: {output_file}")
     
     return results
-
 
 if __name__ == "__main__":
     main()

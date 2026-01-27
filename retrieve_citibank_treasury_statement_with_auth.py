@@ -118,7 +118,6 @@ LICK_VARIANTS = [
     "novision",
 ]
 
-
 # =============================================================================
 # LICK AUTHENTICATION
 # =============================================================================
@@ -138,7 +137,6 @@ def get_server_timestamp() -> int:
     
     return int(datetime.now(timezone.utc).timestamp() * 1000)
 
-
 def get_lick_hmac_key() -> bytes:
     """Get LICK HMAC key."""
     lick_key = os.getenv('KORE_LICK_HMAC_KEY', '')
@@ -152,12 +150,10 @@ def get_lick_hmac_key() -> bytes:
     jwt_secret = os.getenv('JWT_SECRET', 'KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade')
     return jwt_secret.encode('utf-8')
 
-
 def generate_lick_signature(payload: str, timestamp: int, hmac_key: bytes) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     message = f"{payload}\n{timestamp}"
     return hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).hexdigest()
-
 
 def generate_auth_headers(payload: Dict[str, Any], account_id: str) -> Dict[str, str]:
     """Generate complete authentication headers with JWT + LICK."""
@@ -201,7 +197,6 @@ def generate_auth_headers(payload: Dict[str, Any], account_id: str) -> Dict[str,
     
     return headers
 
-
 # =============================================================================
 # KOREID GENERATION
 # =============================================================================
@@ -229,7 +224,6 @@ def generate_kore_id(entity_type: str = "statement") -> str:
     unique_id = uuid.uuid4().hex[:24].upper()
     
     return f"{date_prefix}{type_code}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
-
 
 # =============================================================================
 # OPEN BANKING STATEMENT RETRIEVAL
@@ -414,7 +408,6 @@ def retrieve_statement_with_auth(account_number: str, currency: str, days: int) 
     }
     
     return result
-
 
 # =============================================================================
 # PDF GENERATION
@@ -720,7 +713,6 @@ def generate_statement_pdf(result: Dict[str, Any], output_path: str) -> str:
     
     return output_path
 
-
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
@@ -780,7 +772,6 @@ def main():
     logger.info("=" * 80)
     
     return result, json_path, pdf_path
-
 
 if __name__ == "__main__":
     result, json_path, pdf_path = main()

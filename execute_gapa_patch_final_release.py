@@ -152,7 +152,6 @@ GAPA_OPERATIONS = [
     "EVIDENCE_ARCHIVAL",
 ]
 
-
 @dataclass
 class TransactionGAPAState:
     """GAPA state for a transaction"""
@@ -201,7 +200,6 @@ class TransactionGAPAState:
     beneficiary_swift: Optional[str] = None
     raw: Dict[str, Any] = field(default_factory=dict)
 
-
 @dataclass
 class GAPAPatchResult:
     """Result of a GAPA patch operation"""
@@ -219,7 +217,6 @@ class GAPAPatchResult:
     details: Dict[str, Any] = field(default_factory=dict)
     blocking_issues: List[str] = field(default_factory=list)
 
-
 @dataclass
 class GAPAPatchSummary:
     """Summary of GAPA patch execution"""
@@ -236,7 +233,6 @@ class GAPAPatchSummary:
     blocking_issues: List[Dict[str, Any]] = field(default_factory=list)
     final_confirmation_hash: str = ""
     status: str = "PENDING"
-
 
 class GAPAPatchOrchestrator:
     """
@@ -1636,7 +1632,6 @@ class GAPAPatchOrchestrator:
         
         return summary
 
-
 def discover_transactions_from_api(jwt_token: str, lick_secret: bytes) -> List[TransactionGAPAState]:
     """Discover transactions from KoreNet APIs that need GAPA patching"""
     logger.info("Discovering transactions from KoreNet APIs...")
@@ -1696,7 +1691,6 @@ def discover_transactions_from_api(jwt_token: str, lick_secret: bytes) -> List[T
             logger.warning(f"   Failed to query {endpoint}: {e}")
     
     return transactions
-
 
 def main():
     """Main entry point"""
@@ -1790,7 +1784,6 @@ def main():
     print("=" * 80)
     
     return summary
-
 
 if __name__ == "__main__":
     main()

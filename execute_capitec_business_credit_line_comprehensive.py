@@ -105,7 +105,6 @@ BANKS_FOR_KYC_UPDATE = [
     "China Banking Corporation", "BDO Unibank", "Metrobank"
 ]
 
-
 class CapitecBusinessCreditLineOrchestrator:
     """Comprehensive orchestrator for Capitec business credit line activation"""
 
@@ -826,7 +825,6 @@ END OF MESSAGE
 
         return self.results
 
-
 def main():
     """Main execution function"""
     orchestrator = CapitecBusinessCreditLineOrchestrator()
@@ -842,7 +840,6 @@ def main():
     logger.info("=" * 100)
     
     return results
-
 
 if __name__ == "__main__":
     main()

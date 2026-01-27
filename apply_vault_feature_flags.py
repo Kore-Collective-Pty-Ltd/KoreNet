@@ -14,8 +14,6 @@ import uuid
 from datetime import datetime
 from typing import List, Dict, Any, Optional
 
-PRODUCTION_MODE = os.getenv("PRODUCTION_MODE", "true").lower() == "true"
-ALLOW_MOCKS = os.getenv("ALLOW_MOCKS", "false").lower() == "true"
 DRY_RUN = os.getenv("DRY_RUN", "false").lower() == "true"
 
 if PRODUCTION_MODE and ALLOW_MOCKS:

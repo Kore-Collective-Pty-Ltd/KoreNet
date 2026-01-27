@@ -18,7 +18,6 @@ import threading
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-
 @dataclass
 class TransactionProgress:
     """Track progress of a transaction through settlement phases"""
@@ -33,7 +32,6 @@ class TransactionProgress:
     current_eta: str
     last_updated: datetime
 
-
 @dataclass
 class ETAUpdate:
     """ETA update for client consumption"""
@@ -47,7 +45,6 @@ class ETAUpdate:
     confidence_level: float
     last_updated: str
     update_id: str
-
 
 class RealTimeETATracker:
     """Real-time ETA tracker for client applications"""
@@ -414,10 +411,8 @@ class RealTimeETATracker:
         except Exception as e:
             logger.error(f"Failed to cleanup transaction {transaction_id}: {str(e)}")
 
-
 # Global tracker instance
 eta_tracker = RealTimeETATracker()
-
 
 def demo_client_callback(eta_update: ETAUpdate):
     """Demo callback function for client applications"""
@@ -427,7 +422,6 @@ def demo_client_callback(eta_update: ETAUpdate):
     print(f"   Current Stage: {eta_update.current_stage}")
     print(f"   Confidence: {eta_update.confidence_level:.2f}")
     print()
-
 
 def main():
     """Demo the real-time ETA tracker"""
@@ -454,7 +448,6 @@ def main():
     )
 
     print("\n🚀 Started tracking demo transaction")
-    print("Simulating phase progression...")
 
     # Simulate phase progression
     time.sleep(3)
@@ -494,7 +487,6 @@ def main():
 
     # Cleanup
     eta_tracker.stop_real_time_updates()
-
 
 if __name__ == "__main__":
     main()

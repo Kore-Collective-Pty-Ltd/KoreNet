@@ -166,7 +166,6 @@ ULL_BROADCAST_TARGETS = [
     "KoreID",
 ]
 
-
 class BankOfficerAppointmentOrchestrator:
     """
     Orchestrator for appointing Apollo Njoroge Ndiritu as Bank Officer
@@ -700,7 +699,6 @@ class BankOfficerAppointmentOrchestrator:
             "documentation": documentation,
         }
 
-
 def main():
     """Main execution function"""
     orchestrator = BankOfficerAppointmentOrchestrator()
@@ -717,7 +715,6 @@ def main():
     print("=" * 80)
     
     return result["status"] == "COMPLETED"
-
 
 if __name__ == "__main__":
     success = main()
