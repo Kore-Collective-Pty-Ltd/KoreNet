@@ -904,3 +904,8 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/ledger-core"
     condition: ledger-core.enabled
+  # OmniFinal MX - Production-ready payment execution with PASA rails logic for South African clearing
+  - name: omnifinal-mx
+    version: 7.7.7
+    repository: "file://./charts/omnifinal-mx"
+    condition: omnifinal-mx.enabled
