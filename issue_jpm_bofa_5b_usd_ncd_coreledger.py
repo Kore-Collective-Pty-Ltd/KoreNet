@@ -83,7 +83,6 @@ LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
 
 # Production mode - NO MOCKS ALLOWED
-PRODUCTION_MODE = True
 
 # Bank Configurations
 BANKS = {
@@ -199,7 +198,6 @@ UV_OMNIVISION_VARIANTS = [
     "omnivision-sovereign",
     "omnivision-godmode",
 ]
-
 
 class MultiTierLICKAuthenticator:
     """
@@ -471,7 +469,6 @@ class MultiTierLICKAuthenticator:
         
         return headers
 
-
 class UVOmniVisionAuthenticator:
     """UV (Universal Visibility) and OmniVision authentication handler."""
     
@@ -538,7 +535,6 @@ class UVOmniVisionAuthenticator:
             "x-omnivision-sniffsniff": "true",
         }
 
-
 class ISINGenerator:
     """Generate valid ISINs for NCDs"""
     
@@ -568,7 +564,6 @@ class ISINGenerator:
         sequence = "5B"  # 5 Billion indicator
         nsin = f"NCD{bank_code[:3].upper()}{sequence}{timestamp_hash}"[:9]
         return ISINGenerator.generate_isin(country_code, nsin)
-
 
 class BankNCDOrchestrator:
     """
@@ -1137,7 +1132,6 @@ class BankNCDOrchestrator:
         logger.info(f"Comprehensive Report PDF generated: {pdf_path}")
         return pdf_path
 
-
 def main():
     """Main entry point - generate NCDs for both JP Morgan and Bank of America"""
     logger.info("=" * 80)
@@ -1183,7 +1177,6 @@ def main():
     print("=" * 80)
     
     return all_results
-
 
 if __name__ == "__main__":
     main()

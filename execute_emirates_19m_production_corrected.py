@@ -38,18 +38,15 @@ print(f"\n{'='*80}")
 print("EMIRATES 19M USD PAYMENT - PRODUCTION EXECUTION (CORRECTED)")
 print(f"{'='*80}\n")
 
-
 def generate_kore_id():
     timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"KORE-TXN-{timestamp}-{unique_id}"
 
-
 def generate_lick_signature(body_json: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     canonical = f"{body_json}\n{timestamp}".encode()
     return hmac.new(JWT_SECRET, canonical, hashlib.sha256).hexdigest()
-
 
 def execute_emirates_payment():
     """Execute Emirates payment via gRPC Fabric"""
@@ -201,7 +198,6 @@ def execute_emirates_payment():
     except Exception as e:
         print(f"  ✗ Error: {str(e)}")
         return {"kore_id": kore_id, "status": "error", "error": str(e)}
-
 
 print("\n🔹 EXECUTING EMIRATES 19M USD PAYMENT")
 result = execute_emirates_payment()

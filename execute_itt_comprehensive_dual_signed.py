@@ -34,7 +34,6 @@ SIGNERS = {
     },
 }
 
-
 def generate_dual_lick_signatures(payload_dict, timestamp):
     """Generate LICK signatures for both Bryan Maiden and General Benjii"""
     canonical = json.dumps(payload_dict, separators=(",", ":")) + "\n" + str(timestamp)
@@ -72,7 +71,6 @@ def generate_dual_lick_signatures(payload_dict, timestamp):
             },
         ],
     }
-
 
 def execute_itt_workflow_phase(phase_name, transfer, signatures):
     """Execute a single ITT workflow phase"""
@@ -149,7 +147,6 @@ def execute_itt_workflow_phase(phase_name, transfer, signatures):
     elif phase_name == "notification_archival":
         print(f"     - Notifications sent: All parties")
         print(f"     - Archive: COMPLETED")
-
 
 def main():
     print("=" * 80)
@@ -299,7 +296,6 @@ def main():
         print(f"   Workflow: {result['workflow']}")
         print(f"   Phases: {result['phases_completed']}")
         print(f"   Status: {result['status']}")
-
 
 if __name__ == "__main__":
     main()

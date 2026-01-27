@@ -164,7 +164,6 @@ SIGNATORIES = [
     },
 ]
 
-
 class GladiusForensicReportGenerator:
     """
     Deep Forensic Report Generator for GLADIUS SA Payments
@@ -2411,7 +2410,6 @@ STATUS: PROCESSING COMPLETED
             "total_amount": self.total_amount,
         }
 
-
 def main():
     """Main entry point"""
     print("Initializing Gladius Deep Forensic Report Generator...")
@@ -2428,7 +2426,6 @@ def main():
     print(f"  Total Amount: USD {result['total_amount']:,.2f}")
 
     return result
-
 
 if __name__ == "__main__":
     main()

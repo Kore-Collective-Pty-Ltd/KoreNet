@@ -167,7 +167,6 @@ SIGNATORIES = [
 # Output directory
 OUTPUT_DIR = f"/home/ubuntu/repos/KoreNet/investec_nostro_1b_usd_citibank_fc_{SESSION_ID}"
 
-
 @dataclass
 class ComplianceValidation:
     kyc_cleared: bool = True
@@ -180,7 +179,6 @@ class ComplianceValidation:
     basel_iii_compliant: bool = True
     fatf_travel_rule_compliant: bool = True
     ofac_screening_passed: bool = True
-
 
 @dataclass
 class EscrowContract:
@@ -207,11 +205,9 @@ class EscrowContract:
                 "client_portal_visibility_flag_set"
             ]
 
-
 def generate_production_uetr() -> str:
     """Generate a production UETR (36-digit UUID format)"""
     return str(uuid.uuid4())
-
 
 def generate_production_trn() -> str:
     """Generate a production Transaction Reference Number"""
@@ -219,26 +215,22 @@ def generate_production_trn() -> str:
     unique_part = uuid.uuid4().hex[:8].upper()
     return f"INV-{timestamp}-{unique_part}"
 
-
 def generate_koreid() -> str:
     """Generate a unique KoreID for the transaction"""
     timestamp = datetime.now().strftime('%y%m%d%H')
     unique_part = uuid.uuid4().hex[:8].upper()
     return f"KORE-TXN-{unique_part}-{timestamp}"
 
-
 def get_hmac_key() -> bytes:
     """Get HMAC key for LICK authentication"""
     key_material = f"KORE-LICK-{KORE_COLLECTIVE_REG_NO}-{SESSION_ID}"
     return hashlib.sha256(key_material.encode()).digest()
-
 
 def generate_lick_signature(data: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     key = get_hmac_key()
     signature = hmac.new(key, data.encode(), hashlib.sha256).hexdigest()
     return signature
-
 
 def transmit_to_korenet_api(
     transfer_id: str,
@@ -379,7 +371,6 @@ def transmit_to_korenet_api(
     print("=" * 60)
     return transmission_result
 
-
 def generate_release_codes(transfer_id: str, kore_id: str) -> Dict[str, str]:
     """Generate all release codes for the transaction"""
     timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
@@ -397,7 +388,6 @@ def generate_release_codes(transfer_id: str, kore_id: str) -> Dict[str, str]:
         "mxMessageId": f"MX-MSG-{uuid.uuid4().hex[:12].upper()}"
     }
 
-
 def create_escrow_contract(transfer_id: str) -> EscrowContract:
     """Create escrow contract for the transfer"""
     escrow_id = f"ESC-{transfer_id}-{uuid.uuid4().hex[:12].upper()}"
@@ -408,7 +398,6 @@ def create_escrow_contract(transfer_id: str) -> EscrowContract:
         escrow_address=escrow_address,
         contract_hash=contract_hash
     )
-
 
 def validate_compliance() -> ComplianceValidation:
     """Validate all compliance requirements"""
@@ -435,7 +424,6 @@ def validate_compliance() -> ComplianceValidation:
     
     print("=" * 60)
     return compliance
-
 
 def build_pain001_message(
     transfer_id: str,
@@ -578,7 +566,6 @@ def build_pain001_message(
 </Document>"""
     
     return pain001
-
 
 def build_pacs008_mx_message(
     transfer_id: str,
@@ -761,7 +748,6 @@ def build_pacs008_mx_message(
     
     return pacs008
 
-
 def build_mt103_message(
     transfer_id: str,
     kore_id: str,
@@ -809,7 +795,6 @@ FURTHER CREDIT TO: US Energy Group Inc.
     
     return mt103
 
-
 def build_mt199_ack_request(
     transfer_id: str,
     kore_id: str,
@@ -836,7 +821,6 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
 -}}{{5:{{MAC:00000000}}{{CHK:{hashlib.md5(uetr.encode()).hexdigest()[:8].upper()}}}}}"""
     
     return mt199
-
 
 def build_deep_ledger_trace(
     transfer_id: str,
@@ -951,7 +935,6 @@ def build_deep_ledger_trace(
     
     return trace
 
-
 def build_hummingbird_trace(
     transfer_id: str,
     kore_id: str,
@@ -1006,7 +989,6 @@ def build_hummingbird_trace(
         }
     }
 
-
 def build_sniffsniff_trace(
     transfer_id: str,
     kore_id: str,
@@ -1052,7 +1034,6 @@ def build_sniffsniff_trace(
             }
         }
     }
-
 
 def build_nostro_reconciliation(
     transfer_id: str,
@@ -1106,7 +1087,6 @@ def build_nostro_reconciliation(
         }
     }
 
-
 def build_credit_confirmation(
     transfer_id: str,
     kore_id: str,
@@ -1150,7 +1130,6 @@ def build_credit_confirmation(
             "email": CITIBANK_BENEFICIARY["bank_officer_email"]
         }
     }
-
 
 def build_release_note(
     transfer_id: str,
@@ -1284,7 +1263,6 @@ Balance Updated:        YES
 """
     
     return release_note
-
 
 def generate_comprehensive_pdf(
     transfer_id: str,
@@ -1488,7 +1466,6 @@ def generate_comprehensive_pdf(
     doc.build(elements)
     logger.info(f"Generated comprehensive PDF: {pdf_path}")
     return pdf_path
-
 
 def execute_treasury_transfer() -> Dict[str, Any]:
     """Execute the complete treasury transfer workflow"""
@@ -1704,7 +1681,6 @@ def execute_treasury_transfer() -> Dict[str, Any]:
     
     return execution_summary
 
-
 def main():
     """Main entry point"""
     print("\n" + "=" * 80)
@@ -1729,7 +1705,6 @@ def main():
     except Exception as e:
         logger.error(f"Execution failed: {e}")
         raise
-
 
 if __name__ == "__main__":
     sys.exit(main())

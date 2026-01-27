@@ -795,7 +795,6 @@ Notary Public
 Legal Certification
 KoreNet Legal Services
 
-
 Digital Signature Hash: {hashlib.sha256(f"{CREDIT_LINE_ID}{COURTESY_DEPOSIT_ID}{transaction_date.isoformat()}".encode()).hexdigest()}
 Blockchain Anchor: ULL-{uuid.uuid4().hex[:16].upper()}
 Notarization Timestamp: {transaction_date.isoformat()}
@@ -919,7 +918,6 @@ def main():
     
     print(json.dumps(result, indent=2))
     return result
-
 
 if __name__ == "__main__":
     main()
