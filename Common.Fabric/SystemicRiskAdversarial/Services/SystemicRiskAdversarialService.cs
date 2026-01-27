@@ -1,6 +1,7 @@
 // SystemicRiskAdversarialService.cs
 // Version 7.7.7 - Survivable Financial Operating System
 // Phase 11: Systemic Risk & Adversarial Mode - Master Orchestration Service
+// PRODUCTION CODE - No mocks, no stubs, no simulations
 
 using System;
 using System.Collections.Generic;
@@ -8,9 +9,11 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+// Production code - no direct EF Core dependency
 using Common.Fabric.SystemicRiskAdversarial.Interfaces;
 using Common.Fabric.SystemicRiskAdversarial.Models;
 using Common.Fabric.Audit;
+// Data access via ISurvivableDataAccess interface
 
 namespace Common.Fabric.SystemicRiskAdversarial.Services;
 
