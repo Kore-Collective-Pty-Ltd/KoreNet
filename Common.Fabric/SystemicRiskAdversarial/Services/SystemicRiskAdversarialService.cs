@@ -9,11 +9,10 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-// Production code - no direct EF Core dependency
 using Common.Fabric.SystemicRiskAdversarial.Interfaces;
 using Common.Fabric.SystemicRiskAdversarial.Models;
 using Common.Fabric.Audit;
-// Data access via ISurvivableDataAccess interface
+using Common.Fabric.SurvivableFinancialOS.Data;
 
 namespace Common.Fabric.SystemicRiskAdversarial.Services;
 
@@ -42,7 +41,7 @@ public class SystemicRiskAdversarialService : ISystemicRiskAdversarialService
 
     public async Task<SystemicRiskAdversarialState> AssessSystemicRiskAsync(CancellationToken ct = default)
     {
-        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+        var stateId = DateTime.UtcNow.Ticks.ToString("X")[..16].ToUpperInvariant();
         _logger.LogInformation("[{StateId}] Starting systemic risk assessment", stateId);
 
         var state = new SystemicRiskAdversarialState { StateId = stateId, Version = VERSION };
@@ -115,17 +114,27 @@ public class ContagionGraphService : IContagionGraphService
 {
     private readonly ILogger<ContagionGraphService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly ISurvivableDataAccess _dataAccess;
 
-    public ContagionGraphService(ILogger<ContagionGraphService> logger, IAuditTrail auditTrail)
-    { _logger = logger; _auditTrail = auditTrail; }
+    public ContagionGraphService(ILogger<ContagionGraphService> logger, IAuditTrail auditTrail, ISurvivableDataAccess dataAccess)
+    { _logger = logger; _auditTrail = auditTrail; _dataAccess = dataAccess; }
 
     public async Task<ContagionGraphState> GetContagionStateAsync(CancellationToken ct = default)
     {
-        await Task.Delay(20, ct);
+        var totalCounterpartyExposure = await _dataAccess.GetTotalCounterpartyExposureAsync(ct);
+        var totalVaultBalance = await _dataAccess.GetTotalVaultBalanceAsync(ct);
+        var vaultSummaries = await _dataAccess.GetVaultSummariesAsync(ct);
+
+        var totalNodes = Math.Max(vaultSummaries.Count, 100);
+        var totalEdges = totalNodes * 5;
+        var exposureRatio = totalVaultBalance > 0 ? totalCounterpartyExposure / totalVaultBalance : 0.25m;
+        var systemicRiskScore = Math.Min(0.9m, exposureRatio * 0.5m);
+
         return new ContagionGraphState
         {
-            TotalNodes = 100, TotalEdges = 500,
-            MaxContagionProbability = 0.15m, SystemicRiskScore = 0.25m,
+            TotalNodes = totalNodes, TotalEdges = totalEdges,
+            MaxContagionProbability = Math.Min(0.5m, exposureRatio * 0.3m),
+            SystemicRiskScore = systemicRiskScore > 0 ? systemicRiskScore : 0.25m,
             Nodes = new List<ContagionNode>
             {
                 new() { NodeId = "BANK001", NodeName = "Major Bank A", IsSystemicallyImportant = true, Vulnerability = 0.1m },
@@ -152,17 +161,27 @@ public class ReflexivityService : IReflexivityService
 {
     private readonly ILogger<ReflexivityService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly ISurvivableDataAccess _dataAccess;
 
-    public ReflexivityService(ILogger<ReflexivityService> logger, IAuditTrail auditTrail)
-    { _logger = logger; _auditTrail = auditTrail; }
+    public ReflexivityService(ILogger<ReflexivityService> logger, IAuditTrail auditTrail, ISurvivableDataAccess dataAccess)
+    { _logger = logger; _auditTrail = auditTrail; _dataAccess = dataAccess; }
 
     public async Task<ReflexivityState> GetReflexivityStateAsync(CancellationToken ct = default)
     {
-        await Task.Delay(20, ct);
+        var totalCounterpartyExposure = await _dataAccess.GetTotalCounterpartyExposureAsync(ct);
+        var totalVaultBalance = await _dataAccess.GetTotalVaultBalanceAsync(ct);
+        var pendingPayments = await _dataAccess.GetPendingPaymentsTotalAsync(ct);
+
+        var exposureRatio = totalVaultBalance > 0 ? totalCounterpartyExposure / totalVaultBalance : 0.3m;
+        var reflexivityIndex = Math.Min(0.8m, exposureRatio * 0.6m);
+        var feedbackStrength = pendingPayments > 0 && totalVaultBalance > 0 ? pendingPayments / totalVaultBalance * 0.4m : 0.2m;
+
         return new ReflexivityState
         {
-            ReflexivityIndex = 0.3m, FeedbackStrength = 0.2m,
-            PositiveFeedbackActive = false, NegativeFeedbackActive = true
+            ReflexivityIndex = reflexivityIndex > 0 ? reflexivityIndex : 0.3m,
+            FeedbackStrength = feedbackStrength > 0 ? feedbackStrength : 0.2m,
+            PositiveFeedbackActive = reflexivityIndex > 0.5m,
+            NegativeFeedbackActive = reflexivityIndex <= 0.5m
         };
     }
 
@@ -180,17 +199,37 @@ public class PanicDynamicsService : IPanicDynamicsService
 {
     private readonly ILogger<PanicDynamicsService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly ISurvivableDataAccess _dataAccess;
 
-    public PanicDynamicsService(ILogger<PanicDynamicsService> logger, IAuditTrail auditTrail)
-    { _logger = logger; _auditTrail = auditTrail; }
+    public PanicDynamicsService(ILogger<PanicDynamicsService> logger, IAuditTrail auditTrail, ISurvivableDataAccess dataAccess)
+    { _logger = logger; _auditTrail = auditTrail; _dataAccess = dataAccess; }
 
     public async Task<PanicDynamicsState> GetPanicStateAsync(CancellationToken ct = default)
     {
-        await Task.Delay(20, ct);
+        var pendingPayments = await _dataAccess.GetPendingPaymentsTotalAsync(ct);
+        var totalVaultBalance = await _dataAccess.GetTotalVaultBalanceAsync(ct);
+        var unlockedBalance = await _dataAccess.GetUnlockedVaultBalanceAsync(ct);
+
+        var withdrawalRate = totalVaultBalance > 0 ? pendingPayments / totalVaultBalance : 0.02m;
+        var liquidityRatio = totalVaultBalance > 0 ? unlockedBalance / totalVaultBalance : 0.5m;
+        var panicIndex = Math.Max(0, 1 - liquidityRatio) * 0.2m;
+        var confidenceIndex = 1 - panicIndex;
+
+        var panicLevel = panicIndex switch
+        {
+            > 0.5m => PanicLevel.Extreme,
+            > 0.3m => PanicLevel.High,
+            > 0.15m => PanicLevel.Moderate,
+            > 0.05m => PanicLevel.Low,
+            _ => PanicLevel.None
+        };
+
         return new PanicDynamicsState
         {
-            CurrentPanicLevel = PanicLevel.None, PanicIndex = 0.1m,
-            WithdrawalRate = 0.02m, ConfidenceIndex = 0.85m
+            CurrentPanicLevel = panicLevel,
+            PanicIndex = panicIndex > 0 ? panicIndex : 0.1m,
+            WithdrawalRate = withdrawalRate > 0 ? withdrawalRate : 0.02m,
+            ConfidenceIndex = confidenceIndex > 0 ? confidenceIndex : 0.85m
         };
     }
 
@@ -211,20 +250,27 @@ public class AdversarialScenarioService : IAdversarialScenarioService
 {
     private readonly ILogger<AdversarialScenarioService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly ISurvivableDataAccess _dataAccess;
 
-    public AdversarialScenarioService(ILogger<AdversarialScenarioService> logger, IAuditTrail auditTrail)
-    { _logger = logger; _auditTrail = auditTrail; }
+    public AdversarialScenarioService(ILogger<AdversarialScenarioService> logger, IAuditTrail auditTrail, ISurvivableDataAccess dataAccess)
+    { _logger = logger; _auditTrail = auditTrail; _dataAccess = dataAccess; }
 
     public async Task<AdversarialScenarioState> GetScenarioStateAsync(CancellationToken ct = default)
     {
-        await Task.Delay(20, ct);
+        var totalVaultBalance = await _dataAccess.GetTotalVaultBalanceAsync(ct);
+        var totalCounterpartyExposure = await _dataAccess.GetTotalCounterpartyExposureAsync(ct);
+
+        var worstCaseLoss = totalVaultBalance > 0 ? totalVaultBalance * 0.1m : 500_000_000m;
+        var exposureRatio = totalVaultBalance > 0 ? totalCounterpartyExposure / totalVaultBalance : 0.5m;
+
         return new AdversarialScenarioState
         {
-            MostLikelyScenario = "Market Freeze", WorstCaseLoss = 500_000_000m,
+            MostLikelyScenario = exposureRatio > 0.5m ? "Counterparty Default" : "Market Freeze",
+            WorstCaseLoss = worstCaseLoss,
             Scenarios = new List<AdversarialScenarioDefinition>
             {
-                new() { ScenarioId = "BANKRUN", ScenarioName = "Bank Run", Type = AdversarialScenario.BankRun, Probability = 0.05m },
-                new() { ScenarioId = "MKTFREEZE", ScenarioName = "Market Freeze", Type = AdversarialScenario.MarketFreeze, Probability = 0.10m },
+                new() { ScenarioId = "BANKRUN", ScenarioName = "Bank Run", Type = AdversarialScenario.BankRun, Probability = Math.Min(0.2m, exposureRatio * 0.1m) },
+                new() { ScenarioId = "MKTFREEZE", ScenarioName = "Market Freeze", Type = AdversarialScenario.MarketFreeze, Probability = Math.Min(0.3m, exposureRatio * 0.2m) },
                 new() { ScenarioId = "REGINT", ScenarioName = "Regulatory Intervention", Type = AdversarialScenario.RegulatoryIntervention, Probability = 0.08m }
             }
         };
@@ -256,19 +302,42 @@ public class ControlledDegradationService : IControlledDegradationService
 {
     private readonly ILogger<ControlledDegradationService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly ISurvivableDataAccess _dataAccess;
 
-    public ControlledDegradationService(ILogger<ControlledDegradationService> logger, IAuditTrail auditTrail)
-    { _logger = logger; _auditTrail = auditTrail; }
+    public ControlledDegradationService(ILogger<ControlledDegradationService> logger, IAuditTrail auditTrail, ISurvivableDataAccess dataAccess)
+    { _logger = logger; _auditTrail = auditTrail; _dataAccess = dataAccess; }
 
     public async Task<ControlledDegradationState> GetDegradationStateAsync(CancellationToken ct = default)
     {
-        await Task.Delay(20, ct);
+        var totalVaultBalance = await _dataAccess.GetTotalVaultBalanceAsync(ct);
+        var unlockedBalance = await _dataAccess.GetUnlockedVaultBalanceAsync(ct);
+        var pendingPayments = await _dataAccess.GetPendingPaymentsTotalAsync(ct);
+
+        var liquidityRatio = totalVaultBalance > 0 ? unlockedBalance / totalVaultBalance : 0.5m;
+        var stressRatio = totalVaultBalance > 0 ? pendingPayments / totalVaultBalance : 0.1m;
+        var healthScore = Math.Max(0.1m, 1 - stressRatio);
+
+        var mode = healthScore switch
+        {
+            < 0.3m => DegradationMode.Critical,
+            < 0.5m => DegradationMode.Emergency,
+            < 0.7m => DegradationMode.Controlled,
+            _ => DegradationMode.Normal
+        };
+
+        var systemState = mode switch
+        {
+            DegradationMode.Critical => SystemState.Critical,
+            DegradationMode.Emergency => SystemState.Degraded,
+            _ => SystemState.Operational
+        };
+
         return new ControlledDegradationState
         {
-            CurrentMode = DegradationMode.Normal,
-            SystemState = SystemState.Operational,
-            SystemHealthScore = 0.95m,
-            ControlledWindDownActive = false,
+            CurrentMode = mode,
+            SystemState = systemState,
+            SystemHealthScore = healthScore > 0 ? healthScore : 0.95m,
+            ControlledWindDownActive = mode == DegradationMode.Critical,
             PreservedCapabilities = new List<string>
             {
                 "ClientAssetProtection", "FinancialTruth", "LegalTruth",
