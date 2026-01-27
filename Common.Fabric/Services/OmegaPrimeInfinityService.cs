@@ -449,7 +449,7 @@ namespace Common.Fabric.Services
                     Uetr = transaction.Uetr,
                     KoreId = transaction.KoreId,
                     Timestamp = timestamp,
-                    PostingAuthorityPlaceholder = $"POSTING-AUTH-{transaction.Provider}-{DateTime.UtcNow:yyyyMMdd}",
+                    PostingAuthority = $"POSTING-AUTH-{transaction.Provider}-{DateTime.UtcNow:yyyyMMdd}",
                     SettlementStatus = "ANCHORED",
                     AnchorType = "OMEGA_PRIME_INFINITY",
                     // PRODUCTION: Chain references must come from real blockchain anchoring
