@@ -157,7 +157,6 @@ TAIL_OPERATIONS = [
     "FORCED_FINALIZE",
 ]
 
-
 @dataclass
 class TransactionDescriptor:
     """Unified transaction descriptor for all payment types"""
@@ -178,7 +177,6 @@ class TransactionDescriptor:
     created_at: Optional[str] = None
     raw: Dict[str, Any] = field(default_factory=dict)
 
-
 @dataclass
 class GFOOperationResult:
     """Result of a GFO LICK operation"""
@@ -195,7 +193,6 @@ class GFOOperationResult:
     api_response: Optional[Dict] = None
     details: Dict[str, Any] = field(default_factory=dict)
 
-
 @dataclass
 class LedgerReconciliationResult:
     """Result of ledger reconciliation"""
@@ -207,7 +204,6 @@ class LedgerReconciliationResult:
     status: str
     lick_signature: str
     timestamp: str
-
 
 @dataclass
 class RetroOpsExecutionSummary:
@@ -234,7 +230,6 @@ class RetroOpsExecutionSummary:
     master_lick_signature: str = ""
     sentinel_audit_id: str = ""
     status: str = "INITIATED"
-
 
 class RetroOpsGlobalForceReconcile:
     """
@@ -1478,7 +1473,6 @@ class RetroOpsGlobalForceReconcile:
         except Exception as e:
             logger.warning(f"Failed to generate PDF report: {e}")
 
-
 def main():
     """Main entry point"""
     parser = argparse.ArgumentParser(description="RETRO_OPS_GLOBAL_FORCE_RECONCILE - KoreNet Sentinel Trigger")
@@ -1508,7 +1502,6 @@ def main():
     logger.info("=" * 100)
     
     return 0 if summary.status in ["COMPLETED", "COMPLETED_WITH_ERRORS"] else 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -131,7 +131,6 @@ ABSA_RELATIONSHIP_MANAGER = {
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "docs", "transfers", "absa_openbanking")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-
 # =============================================================================
 # LICK AUTHENTICATION
 # =============================================================================
@@ -170,7 +169,6 @@ def generate_jwt_token() -> str:
     token = pyjwt.encode(payload, JWT_SECRET, algorithm="HS256")
     return token
 
-
 def generate_jwt_token_manual() -> str:
     """Manual JWT generation without PyJWT library"""
     header = {"alg": "HS256", "typ": "JWT"}
@@ -203,7 +201,6 @@ def generate_jwt_token_manual() -> str:
     
     return f"{message}.{signature_b64}"
 
-
 def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret from environment
     
@@ -218,7 +215,6 @@ def get_lick_hmac_secret() -> str:
         return ""
     return secret
 
-
 # =============================================================================
 # CORELEDGER TIME SOURCE SYNCHRONIZATION
 # =============================================================================
@@ -226,7 +222,6 @@ def get_lick_hmac_secret() -> str:
 _cached_server_time_offset: Optional[float] = None
 _last_time_sync: Optional[float] = None
 TIME_SYNC_CACHE_SECONDS = 300  # Re-sync every 5 minutes
-
 
 def get_coreledger_server_time() -> int:
     """Get synchronized server timestamp from CoreLedger/KoreNet API
@@ -309,14 +304,12 @@ def get_coreledger_server_time() -> int:
     _last_time_sync = current_local_time
     return int(current_local_time)
 
-
 def get_synchronized_timestamp() -> str:
     """Get synchronized timestamp string for LICK signatures
     
     Uses CoreLedger server time source instead of default local timestamp.
     """
     return str(get_coreledger_server_time())
-
 
 def to_camel_case(snake_str: str) -> str:
     """Convert snake_case or PascalCase to camelCase (matches C# JsonNamingPolicy.CamelCase)"""
@@ -331,7 +324,6 @@ def to_camel_case(snake_str: str) -> str:
         return components[0].lower() + ''.join(x.title() for x in components[1:])
     # Handle PascalCase -> camelCase
     return snake_str[0].lower() + snake_str[1:]
-
 
 def canonicalize_json(obj: Any) -> str:
     """Canonicalize JSON to match C# LickHmac.Canonicalize()
@@ -352,7 +344,6 @@ def canonicalize_json(obj: Any) -> str:
     
     converted = convert_keys(obj)
     return json.dumps(converted, separators=(',', ':'), ensure_ascii=False)
-
 
 def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature from pre-serialized body string
@@ -396,13 +387,11 @@ def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
     
     return signature
 
-
 def generate_lick_signature(body: Dict, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature from dict with canonicalization"""
     # Canonicalize to match C# LickHmac.Canonicalize() - camelCase keys, compact JSON
     body_str = canonicalize_json(body)
     return generate_lick_signature_from_str(body_str, timestamp)
-
 
 def get_lick_auth_headers_from_str(body_str: str) -> Dict[str, str]:
     """Generate LICK authentication headers from pre-serialized body string
@@ -444,7 +433,6 @@ def get_lick_auth_headers_from_str(body_str: str) -> Dict[str, str]:
     
     return headers
 
-
 def get_lick_auth_headers_from_dict(body_dict: Dict) -> Tuple[str, Dict[str, str]]:
     """Generate LICK authentication headers from a dict payload
     
@@ -459,7 +447,6 @@ def get_lick_auth_headers_from_dict(body_dict: Dict) -> Tuple[str, Dict[str, str
     canonical_body = canonicalize_json(body_dict)
     headers = get_lick_auth_headers_from_str(canonical_body)
     return canonical_body, headers
-
 
 # =============================================================================
 # UNIVERSAL LICK - SOVEREIGN, OMEGA ULTRA, OMNIVIEW
@@ -517,7 +504,6 @@ LICK_LEVEL_NAMES = {
 
 # LICK domains
 LICK_DOMAINS = ["escrow", "settlement", "payment-gateway", "visibility", "ledger", "chain", "sentinel", "omniview"]
-
 
 def determine_lick_level(amount: float, currency: str, transaction_type: str = "") -> int:
     """Determine LICK level based on amount (matching C# UniversalLickService.DetermineLickLevel)
@@ -579,7 +565,6 @@ def determine_lick_level(amount: float, currency: str, transaction_type: str = "
     
     return LickLevel.STANDARD
 
-
 def generate_universal_lick_signature(payload: str, level: int, domain: str = "visibility") -> Tuple[str, str]:
     """Generate Universal LICK signature (matching C# UniversalLickService.GenerateSignatureAsync)
     
@@ -618,7 +603,6 @@ def generate_universal_lick_signature(payload: str, level: int, domain: str = "v
     
     return signature_token, timestamp
 
-
 def get_universal_lick_headers(body_dict: Dict, level: int = None, domain: str = "settlement") -> Tuple[str, Dict[str, str]]:
     """Generate headers with Universal LICK authentication
     
@@ -655,21 +639,17 @@ def get_universal_lick_headers(body_dict: Dict, level: int = None, domain: str =
     
     return canonical_body, headers
 
-
 def get_sovereign_lick_headers(body_dict: Dict, domain: str = "settlement") -> Tuple[str, Dict[str, str]]:
     """Generate headers with Sovereign LICK authentication"""
     return get_universal_lick_headers(body_dict, LickLevel.SOVEREIGN, domain)
-
 
 def get_omega_ultra_lick_headers(body_dict: Dict, domain: str = "settlement") -> Tuple[str, Dict[str, str]]:
     """Generate headers with Omega Ultra LICK authentication"""
     return get_universal_lick_headers(body_dict, LickLevel.OMEGA_ULTRA, domain)
 
-
 def get_omniview_lick_headers(body_dict: Dict, domain: str = "omniview") -> Tuple[str, Dict[str, str]]:
     """Generate headers with OmniView LICK authentication"""
     return get_universal_lick_headers(body_dict, LickLevel.OMNIVIEW, domain)
-
 
 # =============================================================================
 # UTILITY FUNCTIONS
@@ -681,21 +661,17 @@ def generate_kore_id() -> str:
     unique_id = uuid.uuid4().hex[:24].upper()
     return f"{date_part}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
 
-
 def generate_uetr() -> str:
     """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)"""
     return str(uuid.uuid4())
-
 
 def generate_trn(prefix: str = "PAY") -> str:
     """Generate Transaction Reference Number"""
     return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
 
-
 def generate_blockchain_hash(data: str) -> str:
     """Generate blockchain anchoring hash"""
     return hashlib.sha256(f"{data}-{datetime.now().isoformat()}-{uuid.uuid4()}".encode()).hexdigest()
-
 
 def format_currency(amount: float, currency: str = "ZAR") -> str:
     """Format currency amount"""
@@ -705,7 +681,6 @@ def format_currency(amount: float, currency: str = "ZAR") -> str:
         return f"{currency} {amount/1_000_000:,.2f} Million"
     else:
         return f"{currency} {amount:,.2f}"
-
 
 # =============================================================================
 # FSO ORCHESTRATOR - GET BANK ACCOUNT FROM CORELEDGER
@@ -776,7 +751,6 @@ def get_source_account_from_coreledger() -> Tuple[bool, Dict]:
         "source": "LOCAL_CONFIG",
     }
 
-
 def generate_mt103_swift_message(
     kore_id: str,
     uetr: str,
@@ -816,7 +790,6 @@ def generate_mt103_swift_message(
 {{5:{{MAC:00000000}}{{CHK:000000000000}}}}"""
     
     return mt103
-
 
 def initiate_openbanking_payment(
     kore_id: str,
@@ -905,7 +878,6 @@ def initiate_openbanking_payment(
         "orchestrator": "FSO",
         "rail": "DOMESTIC_EFT",
     }
-
 
 def execute_settlement_via_universal_api(
     kore_id: str,
@@ -1075,7 +1047,6 @@ def execute_settlement_via_universal_api(
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
-
 # =============================================================================
 # CORELEDGER INTEGRATION
 # =============================================================================
@@ -1132,7 +1103,6 @@ def create_coreledger_transfer_payload(
         },
     }
 
-
 def create_fnb_from_vault_payload(kore_id: str, uetr: str) -> Dict[str, Any]:
     """Create payload for FNB from vault transfer endpoint.
     
@@ -1152,7 +1122,6 @@ def create_fnb_from_vault_payload(kore_id: str, uetr: str) -> Dict[str, Any]:
         "koreId": kore_id,
         "uetr": uetr,
     }
-
 
 def create_vault_to_account_payload(kore_id: str, uetr: str) -> Dict[str, Any]:
     """Create payload for generic vault-to-account transfer endpoint.
@@ -1175,7 +1144,6 @@ def create_vault_to_account_payload(kore_id: str, uetr: str) -> Dict[str, Any]:
         "uetr": uetr,
     }
 
-
 def create_settlement_payload(kore_id: str, uetr: str, trn: str) -> Dict[str, Any]:
     """Create payload for universal settlement endpoint."""
     return {
@@ -1195,7 +1163,6 @@ def create_settlement_payload(kore_id: str, uetr: str, trn: str) -> Dict[str, An
         "priority": "HIGH",
         "autoExecute": True,
     }
-
 
 def execute_transfer_via_universal_api(
     kore_id: str, 
@@ -1300,7 +1267,6 @@ def execute_transfer_via_universal_api(
     
     return True, local_result
 
-
 def execute_coreledger_transfer(payload: Dict) -> Tuple[bool, Dict]:
     """Legacy wrapper for backward compatibility.
     
@@ -1311,7 +1277,6 @@ def execute_coreledger_transfer(payload: Dict) -> Tuple[bool, Dict]:
     trn = payload.get("transferId", generate_trn())
     
     return execute_transfer_via_universal_api(kore_id, uetr, trn, payload)
-
 
 # =============================================================================
 # UNIVERSAL VISIBILITY (UV) INTEGRATION
@@ -1416,7 +1381,6 @@ def sync_with_universal_visibility(
     
     return local_uv
 
-
 # =============================================================================
 # OMNIVISION INTEGRATION
 # =============================================================================
@@ -1515,7 +1479,6 @@ def sync_with_omnivision(
     }
     
     return local_ov
-
 
 # =============================================================================
 # POST-SETTLEMENT MONITORING
@@ -1617,7 +1580,6 @@ def execute_post_settlement_monitoring(
     
     return local_mon
 
-
 # =============================================================================
 # PDF DOCUMENTATION GENERATION
 # =============================================================================
@@ -1693,7 +1655,6 @@ def get_base_styles():
         "body": body_style,
         "small": small_style,
     }
-
 
 def generate_transfer_confirmation_pdf(
     kore_id: str,
@@ -1901,7 +1862,6 @@ def generate_transfer_confirmation_pdf(
     print(f"\nTransfer Confirmation PDF generated: {output_filename}")
     return output_filename
 
-
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
@@ -2051,7 +2011,6 @@ def main():
     print(f"\nNOTE: Escrow smart contract will be updated when bank confirms payment via webhook.")
     
     return summary
-
 
 if __name__ == "__main__":
     main()

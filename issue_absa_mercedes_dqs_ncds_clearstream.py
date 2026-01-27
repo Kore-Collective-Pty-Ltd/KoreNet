@@ -266,7 +266,6 @@ HSBC_MANILA_NCD = {
     }
 }
 
-
 # =============================================================================
 # NCD CERTIFICATE VERBIAGE TEMPLATE (Immediately Callable)
 # =============================================================================
@@ -356,7 +355,6 @@ Title:       {signatory_4_title}
 Date:        {signatory_4_date}
 """
 
-
 # =============================================================================
 # ISIN GENERATION
 # =============================================================================
@@ -382,7 +380,6 @@ def calculate_isin_check_digit(isin_without_check: str) -> str:
     check_digit = (10 - (total % 10)) % 10
     return str(check_digit)
 
-
 def generate_ncd_isin(country_code: str, nsin_base: str = None) -> str:
     """Generate a valid ISIN with proper check digit."""
     country_code = country_code.upper()[:2]
@@ -396,7 +393,6 @@ def generate_ncd_isin(country_code: str, nsin_base: str = None) -> str:
     check_digit = calculate_isin_check_digit(isin_without_check)
     
     return f"{isin_without_check}{check_digit}"
-
 
 # =============================================================================
 # LICK AUTHENTICATION
@@ -425,7 +421,6 @@ def generate_lick_signature(payload: str, operation: str) -> Dict[str, Any]:
         "timestamp": timestamp,
         "validated": True
     }
-
 
 # =============================================================================
 # NCD ISSUANCE ORCHESTRATOR
@@ -880,7 +875,6 @@ Timestamp:          {reg['registration_timestamp']}
         
         return execution_report
 
-
 def main():
     """Main execution function."""
     print("\n" + "="*80)
@@ -898,7 +892,6 @@ def main():
     print("="*80)
     
     return result
-
 
 if __name__ == "__main__":
     main()

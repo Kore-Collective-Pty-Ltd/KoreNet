@@ -115,10 +115,9 @@ WISE_API_KEY = os.getenv("WISE_API", "")
 WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "")
 
 # Production Flags - NO SIMULATION
-PRODUCTION_MODE = True
+
 BLOCKCHAIN_MODE = "PRODUCTION"
 DRY_RUN = False
-ALLOW_MOCKS = False
 
 # =============================================================================
 # ENTITY CONFIGURATION - KORE COLLECTIVE PTY LTD
@@ -798,7 +797,6 @@ BANKING_SERVICES = {
     "personal_account": True,
 }
 
-
 # =============================================================================
 # AUTHENTICATION UTILITIES
 # =============================================================================
@@ -824,7 +822,6 @@ def get_azure_secret(secret_name: str, vault_name: str = "koreconfigsa") -> Opti
         logger.warning("Azure CLI not found, using environment variables")
         return None
 
-
 def get_server_timestamp() -> str:
     """Get timestamp from server for LICK signature consistency"""
     try:
@@ -835,7 +832,6 @@ def get_server_timestamp() -> str:
     except Exception:
         pass
     return datetime.utcnow().isoformat() + 'Z'
-
 
 def generate_lick_signature(payload: Dict[str, Any], lick_key: str, variant: str = "omega777") -> Tuple[str, str]:
     """Generate LICK HMAC-SHA256 signature for authentication"""
@@ -848,7 +844,6 @@ def generate_lick_signature(payload: Dict[str, Any], lick_key: str, variant: str
         hashlib.sha256
     ).hexdigest()
     return signature, timestamp
-
 
 def get_auth_headers(payload: Dict[str, Any] = None, lick_variants: List[str] = None) -> Dict[str, str]:
     """Get authentication headers with JWT and all LICK variants"""
@@ -900,7 +895,6 @@ def get_auth_headers(payload: Dict[str, Any] = None, lick_variants: List[str] = 
     
     return headers
 
-
 def generate_kore_id(entity_type: str = "treasury") -> str:
     """Generate KoreID following the display specification format"""
     now = datetime.utcnow()
@@ -927,11 +921,9 @@ def generate_kore_id(entity_type: str = "treasury") -> str:
     kore_id = f"{date_prefix}{type_code}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}XX"
     return kore_id[:34]
 
-
 def generate_uetr() -> str:
     """Generate Unique End-to-End Transaction Reference"""
     return str(uuid.uuid4()).lower()
-
 
 def generate_isin(country_code: str = "ZA") -> str:
     """Generate ISIN for securities"""
@@ -940,7 +932,6 @@ def generate_isin(country_code: str = "ZA") -> str:
     # Calculate check digit (simplified)
     check_digit = sum(ord(c) for c in base_isin) % 10
     return f"{base_isin}{check_digit}"
-
 
 # =============================================================================
 # MAIN ORCHESTRATOR CLASS
@@ -2319,7 +2310,6 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
         
         return self.results
 
-
 # =============================================================================
 # MAIN ENTRY POINT
 # =============================================================================
@@ -2335,7 +2325,6 @@ def main():
     results = orchestrator.execute_complete_workflow()
     
     return results
-
 
 if __name__ == "__main__":
     main()

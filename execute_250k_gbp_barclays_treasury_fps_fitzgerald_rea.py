@@ -250,7 +250,6 @@ UV_VARIANTS = [
 OUTPUT_DIR = Path(__file__).parent / f"fitzgerald_rea_250k_gbp_fps_{int(time.time())}"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-
 # =============================================================================
 # LICK AUTHENTICATION
 # =============================================================================
@@ -265,7 +264,6 @@ def get_lick_key_bytes(secret: str) -> bytes:
     except Exception:
         return secret.encode('utf-8')
 
-
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON for consistent signature generation"""
     if not body_str or body_str.strip() == "":
@@ -275,7 +273,6 @@ def canonicalize_json(body_str: str) -> str:
         return json.dumps(data, separators=(',', ':'), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
-
 
 def generate_lick_signature(body_str: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
@@ -295,7 +292,6 @@ def generate_lick_signature(body_str: str, timestamp: str) -> str:
     
     return signature
 
-
 def generate_universal_lick_signature(body_str: str, timestamp: str, nonce: str, signer_id: str) -> str:
     """Generate Universal LICK signature with additional parameters"""
     secret = LICK_HMAC_SECRET
@@ -313,7 +309,6 @@ def generate_universal_lick_signature(body_str: str, timestamp: str, nonce: str,
     ).digest()
     
     return base64.b64encode(sig_bytes).decode()
-
 
 def generate_jwt_token() -> str:
     """Generate JWT token for authentication"""
@@ -347,7 +342,6 @@ def generate_jwt_token() -> str:
     
     key_bytes = hashlib.sha256(JWT_SECRET.encode()).digest()
     return pyjwt.encode(payload, key_bytes, algorithm="HS256")
-
 
 def get_auth_headers(body_str: str = "", operation: str = "FPS_TRANSFER") -> Dict[str, str]:
     """Generate authentication headers with all LICK variants"""
@@ -386,7 +380,6 @@ def get_auth_headers(body_str: str = "", operation: str = "FPS_TRANSFER") -> Dic
     
     return headers
 
-
 # =============================================================================
 # UTILITY FUNCTIONS
 # =============================================================================
@@ -397,36 +390,29 @@ def generate_kore_id() -> str:
     unique_id = uuid.uuid4().hex[:24].upper()
     return f"{date_part}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
 
-
 def generate_uetr() -> str:
     """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)"""
     return str(uuid.uuid4())
-
 
 def generate_trn(prefix: str = "FPS") -> str:
     """Generate Transaction Reference Number"""
     return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
 
-
 def generate_pid_code() -> str:
     """Generate PID code for transaction tracking"""
     return f"PID-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-
 
 def generate_ssi_code() -> str:
     """Generate SSI code for settlement instructions"""
     return f"SSI-{uuid.uuid4().hex[:8].upper()}"
 
-
 def generate_escrow_id() -> str:
     """Generate escrow contract ID"""
     return f"ESC-FPS-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
-
 def generate_release_codes(count: int = 5) -> List[str]:
     """Generate release codes for authorization"""
     return [f"RC-{uuid.uuid4().hex[:8].upper()}" for _ in range(count)]
-
 
 def format_currency(amount: Decimal, currency: str = "GBP") -> str:
     """Format currency amount"""
@@ -439,7 +425,6 @@ def format_currency(amount: Decimal, currency: str = "GBP") -> str:
     else:
         return f"{currency} {float(amount):,.2f}"
 
-
 def amount_in_words(amount: Decimal, currency: str = "GBP") -> str:
     """Convert amount to words"""
     if amount >= Decimal("1000000"):
@@ -447,7 +432,6 @@ def amount_in_words(amount: Decimal, currency: str = "GBP") -> str:
     elif amount >= Decimal("1000"):
         return f"{int(amount // 1000)} Thousand {currency}"
     return f"{int(amount)} {currency}"
-
 
 # =============================================================================
 # TRANSFER RESULT DATA CLASS
@@ -481,7 +465,6 @@ class TransferResult:
     operations_log: List[Dict[str, Any]] = field(default_factory=list)
     errors: List[str] = field(default_factory=list)
     api_responses: List[Dict[str, Any]] = field(default_factory=list)
-
 
 # =============================================================================
 # FPS TRANSFER ORCHESTRATOR
@@ -1904,7 +1887,6 @@ Kore Collective Pty Ltd | Registration: {COMPANY_REG_NO}
                 api_responses=self.api_responses,
             )
 
-
 def main():
     """Main execution function"""
     print("=" * 80)
@@ -1926,7 +1908,6 @@ def main():
         print(f"Errors: {result.errors}")
         print("=" * 80)
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -259,7 +259,6 @@ GENESIS_PHASE_10_STEPS = [
     "Complete Apex Sovereign Genesis",
 ]
 
-
 @dataclass
 class ExecutionResult:
     """Result of orchestrator execution"""
@@ -277,7 +276,6 @@ class ExecutionResult:
     genesis_phase_10_results: List[Dict[str, Any]] = field(default_factory=list)
     errors: List[str] = field(default_factory=list)
     audit_trail: List[Dict[str, Any]] = field(default_factory=list)
-
 
 class GlobalApexSovereignAccountOrchestrator:
     """
@@ -1210,7 +1208,6 @@ class GlobalApexSovereignAccountOrchestrator:
         print(f"  - Directory: {self.output_dir}")
         print("=" * 100)
 
-
 def main():
     """Main execution function"""
     orchestrator = GlobalApexSovereignAccountOrchestrator()
@@ -1218,7 +1215,6 @@ def main():
     
     # Return exit code based on status
     return 0 if result.status == "COMPLETED" else 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

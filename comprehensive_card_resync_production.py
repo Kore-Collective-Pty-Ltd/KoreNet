@@ -29,7 +29,6 @@ from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-
 class ComprehensiveCardResyncProduction:
     def __init__(self):
         # prefer KORE_VAULT_ENDPOINT and KORE_API_KEY for environment
@@ -1597,7 +1596,6 @@ class ComprehensiveCardResyncProduction:
             self.log_operation("COMPREHENSIVE_RESYNC", "ERROR", {"error": str(e)})
             return False
 
-
 def main():
     """Main execution function"""
     print("ðŸš€ KORENET COMPREHENSIVE CARD RESYNC PRODUCTION")
@@ -1617,7 +1615,6 @@ def main():
     else:
         print("\nâŒ COMPREHENSIVE CARD RESYNC PRODUCTION FAILED!")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())
