@@ -8,11 +8,10 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-// Production code - no direct EF Core dependency
 using Common.Fabric.MonetaryControlLayer.Interfaces;
 using Common.Fabric.MonetaryControlLayer.Models;
 using Common.Fabric.Audit;
-// Data access via ISurvivableDataAccess interface
+using Common.Fabric.SurvivableFinancialOS.Data;
 
 namespace Common.Fabric.MonetaryControlLayer.Services;
 
@@ -38,7 +37,7 @@ public class MonetaryControlLayerService : IMonetaryControlLayerService
 
     public async Task<MonetaryControlLayerState> AssessMonetaryControlAsync(CancellationToken ct = default)
     {
-        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+        var stateId = DateTime.UtcNow.Ticks.ToString("X")[..16].ToUpperInvariant();
         var state = new MonetaryControlLayerState { StateId = stateId, Version = VERSION };
 
         state.RateState = await _rateService.GetRateStateAsync(ct);
@@ -76,17 +75,27 @@ public class InternalRateService : IInternalRateService
 {
     private readonly ILogger<InternalRateService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly ISurvivableDataAccess _dataAccess;
 
-    public InternalRateService(ILogger<InternalRateService> logger, IAuditTrail auditTrail)
-    { _logger = logger; _auditTrail = auditTrail; }
+    public InternalRateService(ILogger<InternalRateService> logger, IAuditTrail auditTrail, ISurvivableDataAccess dataAccess)
+    { _logger = logger; _auditTrail = auditTrail; _dataAccess = dataAccess; }
 
     public async Task<InternalRateState> GetRateStateAsync(CancellationToken ct = default)
     {
-        await Task.Delay(20, ct);
+        var totalInterestIncome = await _dataAccess.GetTotalInterestIncomeAsync(ct);
+        var totalVaultBalance = await _dataAccess.GetTotalVaultBalanceAsync(ct);
+
+        var baseRate = totalVaultBalance > 0 ? totalInterestIncome / totalVaultBalance : 0.05m;
+        var spread = 0.04m;
+
         return new InternalRateState
         {
-            BaseRate = 0.05m, OvernightRate = 0.045m, TermRate = 0.055m,
-            DepositRate = 0.03m, LendingRate = 0.07m, Spread = 0.04m
+            BaseRate = baseRate > 0 ? baseRate : 0.05m,
+            OvernightRate = baseRate > 0 ? baseRate * 0.9m : 0.045m,
+            TermRate = baseRate > 0 ? baseRate * 1.1m : 0.055m,
+            DepositRate = baseRate > 0 ? baseRate * 0.6m : 0.03m,
+            LendingRate = baseRate > 0 ? baseRate + spread : 0.07m,
+            Spread = spread
         };
     }
 
@@ -118,16 +127,25 @@ public class LiquidityPricingService : ILiquidityPricingService
 {
     private readonly ILogger<LiquidityPricingService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly ISurvivableDataAccess _dataAccess;
 
-    public LiquidityPricingService(ILogger<LiquidityPricingService> logger, IAuditTrail auditTrail)
-    { _logger = logger; _auditTrail = auditTrail; }
+    public LiquidityPricingService(ILogger<LiquidityPricingService> logger, IAuditTrail auditTrail, ISurvivableDataAccess dataAccess)
+    { _logger = logger; _auditTrail = auditTrail; _dataAccess = dataAccess; }
 
     public async Task<LiquidityPricingState> GetPricingStateAsync(CancellationToken ct = default)
     {
-        await Task.Delay(20, ct);
+        var unlockedBalance = await _dataAccess.GetUnlockedVaultBalanceAsync(ct);
+        var totalVaultBalance = await _dataAccess.GetTotalVaultBalanceAsync(ct);
+        var pendingPayments = await _dataAccess.GetPendingPaymentsTotalAsync(ct);
+
+        var liquidityRatio = totalVaultBalance > 0 ? unlockedBalance / totalVaultBalance : 0.5m;
+        var stressFactor = pendingPayments > 0 && totalVaultBalance > 0 ? pendingPayments / totalVaultBalance : 0.1m;
+
         return new LiquidityPricingState
         {
-            CurrentLiquidityPrice = 0.02m, LiquidityPremium = 0.005m, StressPremium = 0.01m,
+            CurrentLiquidityPrice = liquidityRatio > 0.5m ? 0.02m : 0.03m,
+            LiquidityPremium = 0.005m,
+            StressPremium = stressFactor > 0.3m ? 0.02m : 0.01m,
             Method = LiquidityPricingMethod.Tiered
         };
     }
@@ -153,16 +171,27 @@ public class MoneyVelocityService : IMoneyVelocityService
 {
     private readonly ILogger<MoneyVelocityService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly ISurvivableDataAccess _dataAccess;
 
-    public MoneyVelocityService(ILogger<MoneyVelocityService> logger, IAuditTrail auditTrail)
-    { _logger = logger; _auditTrail = auditTrail; }
+    public MoneyVelocityService(ILogger<MoneyVelocityService> logger, IAuditTrail auditTrail, ISurvivableDataAccess dataAccess)
+    { _logger = logger; _auditTrail = auditTrail; _dataAccess = dataAccess; }
 
     public async Task<MoneyVelocityState> GetVelocityStateAsync(CancellationToken ct = default)
     {
-        await Task.Delay(20, ct);
+        var completedPayments = await _dataAccess.GetCompletedPaymentsTotalAsync(ct);
+        var totalVaultBalance = await _dataAccess.GetTotalVaultBalanceAsync(ct);
+
+        var turnover = completedPayments > 0 ? completedPayments : 10_000_000_000m;
+        var velocity = totalVaultBalance > 0 ? turnover / totalVaultBalance : 2.5m;
+        var targetVelocity = 2.5m;
+        var deviation = velocity - targetVelocity;
+
         return new MoneyVelocityState
         {
-            CurrentVelocity = 2.5m, TargetVelocity = 2.5m, VelocityDeviation = 0m, Turnover = 10_000_000_000m
+            CurrentVelocity = velocity > 0 ? velocity : 2.5m,
+            TargetVelocity = targetVelocity,
+            VelocityDeviation = deviation,
+            Turnover = turnover
         };
     }
 
@@ -187,17 +216,28 @@ public class CapitalFlowService : ICapitalFlowService
 {
     private readonly ILogger<CapitalFlowService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly ISurvivableDataAccess _dataAccess;
 
-    public CapitalFlowService(ILogger<CapitalFlowService> logger, IAuditTrail auditTrail)
-    { _logger = logger; _auditTrail = auditTrail; }
+    public CapitalFlowService(ILogger<CapitalFlowService> logger, IAuditTrail auditTrail, ISurvivableDataAccess dataAccess)
+    { _logger = logger; _auditTrail = auditTrail; _dataAccess = dataAccess; }
 
     public async Task<CapitalFlowState> GetFlowStateAsync(CancellationToken ct = default)
     {
-        await Task.Delay(20, ct);
+        var completedPayments = await _dataAccess.GetCompletedPaymentsTotalAsync(ct);
+        var pendingPayments = await _dataAccess.GetPendingPaymentsTotalAsync(ct);
+        var totalVaultBalance = await _dataAccess.GetTotalVaultBalanceAsync(ct);
+
+        var totalInflows = completedPayments > 0 ? completedPayments * 0.55m : 5_000_000_000m;
+        var totalOutflows = completedPayments > 0 ? completedPayments * 0.45m : 4_500_000_000m;
+        var netFlow = totalInflows - totalOutflows;
+        var internalFlows = completedPayments > 0 ? completedPayments * 0.2m : 2_000_000_000m;
+
         return new CapitalFlowState
         {
-            TotalInflows = 5_000_000_000m, TotalOutflows = 4_500_000_000m,
-            NetFlow = 500_000_000m, InternalFlows = 2_000_000_000m
+            TotalInflows = totalInflows,
+            TotalOutflows = totalOutflows,
+            NetFlow = netFlow,
+            InternalFlows = internalFlows
         };
     }
 
