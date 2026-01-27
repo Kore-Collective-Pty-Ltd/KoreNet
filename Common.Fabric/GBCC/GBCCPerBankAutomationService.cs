@@ -173,11 +173,11 @@ namespace Common.Fabric.GBCC
                 DefaultActionDescription = "IF REPEAT_BREACH THEN ROUTE_DOWNGRADE(ABSA)"
             });
 
-            // CAPITEC (ZA) - Retail Masking / Treasury Incompatibility
-            _bankProfiles.TryAdd("CAPITEC", new BankAutomationProfile
-            {
-                BankCode = "CAPITEC",
-                BankSwift = "CABORAZJX",
+                        // CAPITEC (ZA) - Retail Masking / Treasury Incompatibility
+                        _bankProfiles.TryAdd("CAPITEC", new BankAutomationProfile
+                        {
+                            BankCode = "CAPITEC",
+                            BankSwift = "CABLZAJJ",
                 BankName = "Capitec Bank",
                 Country = "ZA",
                 RiskClass = GBCCRiskClass.VERY_HIGH,
