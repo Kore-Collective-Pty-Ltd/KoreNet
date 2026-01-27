@@ -100,7 +100,6 @@ class RetroOpsConfig:
         f"retro_ops_output_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
     ))
 
-
 @dataclass
 class TransactionReceipt:
     """Per-transaction receipt object"""
@@ -121,7 +120,6 @@ class TransactionReceipt:
     exception_reason: Optional[str] = None
     execution_hash: str = ""
 
-
 @dataclass
 class GlobalSummary:
     """Global execution summary"""
@@ -139,7 +137,6 @@ class GlobalSummary:
     signed_ops_attestation: str = ""
     receipts: List[TransactionReceipt] = field(default_factory=list)
     exceptions: List[Dict[str, Any]] = field(default_factory=list)
-
 
 # ============================================================================
 # LOGGING SETUP
@@ -173,7 +170,6 @@ def setup_logging(output_dir: str) -> logging.Logger:
     
     return logger
 
-
 # ============================================================================
 # AUTHENTICATION & API HELPERS
 # ============================================================================
@@ -199,7 +195,6 @@ def get_lick_hmac_secret() -> Optional[bytes]:
     except Exception:
         return secret.encode("utf-8")
 
-
 def generate_lick_headers(body_json: str) -> Dict[str, str]:
     """Generate LICK HMAC authentication headers"""
     secret = get_lick_hmac_secret()
@@ -219,7 +214,6 @@ def generate_lick_headers(body_json: str) -> Dict[str, str]:
         "x-ops-mode": "PRODUCTION",
     }
 
-
 def get_auth_headers(body: Optional[Dict[str, Any]] = None) -> Dict[str, str]:
     """Get authentication headers for API calls"""
     headers = {}
@@ -236,7 +230,6 @@ def get_auth_headers(body: Optional[Dict[str, Any]] = None) -> Dict[str, str]:
     
     return headers
 
-
 # ============================================================================
 # HASH GENERATION
 # ============================================================================
@@ -246,13 +239,11 @@ def generate_execution_hash(data: Dict[str, Any]) -> str:
     canonical = json.dumps(data, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
-
 def generate_idempotency_key(tx_id: str, uetr: Optional[str], release_ts: str) -> str:
     """Generate idempotency key using strategy: tx_id + uetr + original_release_ts"""
     components = [tx_id, uetr or "NO_UETR", release_ts]
     combined = "|".join(components)
     return hashlib.sha256(combined.encode("utf-8")).hexdigest()[:32]
-
 
 def generate_master_hash(receipts: List[TransactionReceipt], summary_meta: Dict[str, Any]) -> str:
     """Generate master execution hash over all per-tx hashes + summary metadata"""
@@ -260,7 +251,6 @@ def generate_master_hash(receipts: List[TransactionReceipt], summary_meta: Dict[
     hash_list.append(json.dumps(summary_meta, sort_keys=True, separators=(",", ":")))
     combined = "\n".join(hash_list)
     return hashlib.sha256(combined.encode("utf-8")).hexdigest()
-
 
 # ============================================================================
 # TRANSACTION DATA RETRIEVAL
@@ -342,7 +332,6 @@ def fetch_transactions_from_api(
     logger.info(f"Total transactions fetched: {len(transactions)}")
     return transactions
 
-
 def fetch_transactions_offline(
     config: RetroOpsConfig,
     logger: logging.Logger
@@ -396,7 +385,6 @@ def fetch_transactions_offline(
     
     logger.info(f"Loaded {len(transactions)} transactions from offline sources")
     return transactions
-
 
 def filter_qualifying_transactions(
     transactions: List[Dict[str, Any]],
@@ -455,7 +443,6 @@ def filter_qualifying_transactions(
     logger.info(f"Qualifying transactions: {len(qualifying)} out of {len(transactions)}")
     return qualifying
 
-
 # ============================================================================
 # RECONCILIATION OPERATIONS
 # ============================================================================
@@ -508,7 +495,6 @@ class IdempotencyLockManager:
                 "result": result
             })
             self._save_locks()
-
 
 def execute_ops_reconcile_visibility_rebroadcast(
     tx: Dict[str, Any],
@@ -674,7 +660,6 @@ def execute_ops_reconcile_visibility_rebroadcast(
     logger.info(f"Processed {tx_id}: {final_state}")
     return receipt
 
-
 # ============================================================================
 # OUTPUT GENERATION
 # ============================================================================
@@ -689,7 +674,6 @@ def write_receipts_jsonl(receipts: List[TransactionReceipt], output_dir: str):
             f.write(json.dumps(asdict(receipt)) + "\n")
     
     return path
-
 
 def write_receipts_csv(receipts: List[TransactionReceipt], output_dir: str):
     """Write per-transaction receipts as CSV"""
@@ -718,7 +702,6 @@ def write_receipts_csv(receipts: List[TransactionReceipt], output_dir: str):
             writer.writerow(row)
     
     return path
-
 
 def write_global_summary(summary: GlobalSummary, output_dir: str):
     """Write global summary JSON"""
@@ -749,7 +732,6 @@ def write_global_summary(summary: GlobalSummary, output_dir: str):
         json.dump(summary_dict, f, indent=2)
     
     return path
-
 
 def generate_pdf_receipt_pack(
     summary: GlobalSummary,
@@ -927,7 +909,6 @@ def generate_pdf_receipt_pack(
     logger.info(f"PDF receipt pack generated: {path}")
     return path
 
-
 def generate_text_receipt_pack(
     summary: GlobalSummary,
     receipts: List[TransactionReceipt],
@@ -1004,7 +985,6 @@ Digital Signature: {hashlib.sha256((config.signatory_name + summary.master_execu
         f.write(content)
     
     return path
-
 
 def generate_bank_notice_email(
     summary: GlobalSummary,
@@ -1088,7 +1068,6 @@ def generate_bank_notice_email(
     
     return path
 
-
 def write_master_hash(master_hash: str, output_dir: str) -> str:
     """Write master hash to file"""
     path = os.path.join(output_dir, "hashes", "master_hash.txt")
@@ -1101,7 +1080,6 @@ def write_master_hash(master_hash: str, output_dir: str) -> str:
         f.write(f"Scope: All per-transaction execution hashes + summary metadata\n")
     
     return path
-
 
 def create_zip_bundle(output_dir: str, logger: logging.Logger) -> str:
     """Create ZIP bundle of all outputs"""
@@ -1116,7 +1094,6 @@ def create_zip_bundle(output_dir: str, logger: logging.Logger) -> str:
     
     logger.info(f"ZIP bundle created: {zip_path}")
     return zip_path
-
 
 # ============================================================================
 # MAIN EXECUTION
@@ -1306,7 +1283,6 @@ def run_all_retro_ops_global(config: Optional[RetroOpsConfig] = None) -> Dict[st
                 "output_dir": output_dir
             }
         }
-
 
 # ============================================================================
 # CLI ENTRY POINT

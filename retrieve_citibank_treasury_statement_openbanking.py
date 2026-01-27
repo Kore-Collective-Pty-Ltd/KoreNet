@@ -136,7 +136,6 @@ ULL_BROADCAST_TARGETS = [
     'GlobalLedger',
 ]
 
-
 # =============================================================================
 # LICK AUTHENTICATION
 # =============================================================================
@@ -158,7 +157,6 @@ def get_server_timestamp() -> int:
         logger.warning(f"Could not sync with server time: {e}")
     
     return int(datetime.now(timezone.utc).timestamp() * 1000)
-
 
 def get_lick_hmac_key() -> bytes:
     """
@@ -192,12 +190,10 @@ def get_lick_hmac_key() -> bytes:
     import secrets
     return secrets.token_bytes(32)
 
-
 def generate_classic_lick_signature(payload: str, timestamp: int, hmac_key: bytes) -> str:
     """Generate Classic LICK HMAC-SHA256 signature (hex output)"""
     message = f"{payload}\n{timestamp}"
     return hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).hexdigest()
-
 
 def generate_universal_lick_signature(payload: str, timestamp: int, nonce: str, 
                                        signer_id: str, hmac_key: bytes) -> str:
@@ -206,14 +202,12 @@ def generate_universal_lick_signature(payload: str, timestamp: int, nonce: str,
     sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
     return base64.b64encode(sig_bytes).decode('utf-8')
 
-
 def generate_sovereign_lick_signature(payload: str, timestamp: int, nonce: str,
                                        signer_id: str, account_id: str, hmac_key: bytes) -> str:
     """Generate Sovereign LICK signature (enhanced with account context)"""
     message = f"{payload}|{timestamp}|{nonce}|{signer_id}|{account_id}|SOVEREIGN"
     sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
     return base64.b64encode(sig_bytes).decode('utf-8')
-
 
 def generate_omega_celestial_signature(payload: str, timestamp: int, nonce: str,
                                         signer_id: str, account_id: str, hmac_key: bytes) -> str:
@@ -222,14 +216,12 @@ def generate_omega_celestial_signature(payload: str, timestamp: int, nonce: str,
     sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
     return base64.b64encode(sig_bytes).decode('utf-8')
 
-
 def generate_primeval_grandmaster_signature(payload: str, timestamp: int, nonce: str,
                                              signer_id: str, account_id: str, hmac_key: bytes) -> str:
     """Generate Primeval Grandmaster LICK signature"""
     message = f"{payload}|{timestamp}|{nonce}|{signer_id}|{account_id}|PRIMEVAL-GRANDMASTER"
     sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
     return base64.b64encode(sig_bytes).decode('utf-8')
-
 
 def generate_all_lick_signatures(payload: Dict[str, Any], account_id: str) -> Dict[str, Any]:
     """
@@ -281,7 +273,6 @@ def generate_all_lick_signatures(payload: Dict[str, Any], account_id: str) -> Di
         "validated": True,
         "variants_used": LICK_VARIANTS,
     }
-
 
 def generate_lick_headers(payload: Dict[str, Any], account_id: str) -> Dict[str, str]:
     """
@@ -354,7 +345,6 @@ def generate_lick_headers(payload: Dict[str, Any], account_id: str) -> Dict[str,
     
     return headers
 
-
 # =============================================================================
 # UV (UNIVERSAL VISIBILITY) EVENT GENERATION
 # =============================================================================
@@ -372,7 +362,6 @@ def generate_uv_event(transaction_id: str, account_number: str) -> Dict[str, Any
         "broadcast_targets": ULL_BROADCAST_TARGETS,
         "status": "EMITTED"
     }
-
 
 # =============================================================================
 # KOREID GENERATION
@@ -401,7 +390,6 @@ def generate_kore_id(entity_type: str = "statement") -> str:
     unique_id = uuid.uuid4().hex[:24].upper()
     
     return f"{date_prefix}{type_code}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
-
 
 # =============================================================================
 # OPEN BANKING STATEMENT RETRIEVAL
@@ -577,7 +565,6 @@ def retrieve_statement_from_openbanking(account_number: str, currency: str, days
     }
     
     return result
-
 
 # =============================================================================
 # PDF GENERATION
@@ -873,7 +860,6 @@ def generate_statement_pdf(result: Dict[str, Any], output_path: str) -> str:
     
     return output_path
 
-
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
@@ -927,7 +913,6 @@ def main():
     logger.info("=" * 80)
     
     return result, json_path, pdf_path
-
 
 if __name__ == "__main__":
     result, json_path, pdf_path = main()

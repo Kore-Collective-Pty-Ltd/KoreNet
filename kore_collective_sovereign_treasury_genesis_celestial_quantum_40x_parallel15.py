@@ -88,9 +88,8 @@ logger = logging.getLogger(__name__)
 # ENHANCED CONFIGURATION - 40x REPEAT, PARALLEL-15
 # =============================================================================
 
-PRODUCTION_MODE = True
 BLOCKCHAIN_MODE = "PRODUCTION"
-ALLOW_MOCKS = False
+
 ALLOW_SIMULATION = False
 ALLOW_STUBS = False
 ALLOW_PLACEHOLDERS = False
@@ -1931,7 +1930,6 @@ class SovereignTreasuryOrchestrator40xP15:
         
         return workflow_results
 
-
 # =============================================================================
 # MAIN ENTRY POINT
 # =============================================================================
@@ -1951,7 +1949,6 @@ def main():
     logger.info(f"Final results saved to: {results_filename}")
     
     return results
-
 
 if __name__ == "__main__":
     main()

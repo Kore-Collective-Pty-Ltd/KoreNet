@@ -7,7 +7,6 @@ import subprocess
 import time
 import json
 
-
 def run_command(cmd, description):
     """Run a shell command and return the result"""
     print(f"\n🔧 {description}")
@@ -32,7 +31,6 @@ def run_command(cmd, description):
     except Exception as e:
         print(f"💥 EXCEPTION: {description} - {str(e)}")
         return False, str(e)
-
 
 def main():
     print("🚀 Deploying fabric-data Service Configuration Fix")
@@ -115,7 +113,6 @@ def main():
     print("   1. Run test_real_card_operations.py to verify connectivity")
     print("   2. Execute BW Maiden and E Joubert card operations")
     print("   3. Confirm operations run in real mode (not simulation)")
-
 
 if __name__ == "__main__":
     main()

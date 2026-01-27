@@ -196,7 +196,6 @@ SA_BANKS = {
 
 SUPPORTED_CURRENCIES = ["EUR", "USD", "ZAR", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL"]
 
-
 class SACommercialTreasuryConfirmationGenerator:
     """Generate comprehensive PDF account confirmations with UV and LICK authentication"""
 
@@ -508,7 +507,6 @@ class SACommercialTreasuryConfirmationGenerator:
         logger.info(f"Summary saved: {summary_file}")
         return generated_files
 
-
 def main():
     logger.info("=" * 80)
     logger.info("SA COMMERCIAL TREASURY ACCOUNT CONFIRMATIONS PDF GENERATOR")
@@ -528,7 +526,6 @@ def main():
         print(f"  - {f}")
     
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

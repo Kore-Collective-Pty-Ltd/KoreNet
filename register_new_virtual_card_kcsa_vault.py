@@ -13,7 +13,6 @@ import hashlib
 from datetime import datetime
 from typing import Dict, Any
 
-
 class KCSAVaultVirtualCardRegistration:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -484,7 +483,6 @@ class KCSAVaultVirtualCardRegistration:
         
         return workflow_results
 
-
 def main():
     """Main execution function"""
     try:
@@ -503,7 +501,6 @@ def main():
         import traceback
         traceback.print_exc()
         return False
-
 
 if __name__ == "__main__":
     import sys

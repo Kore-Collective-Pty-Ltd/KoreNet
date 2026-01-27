@@ -48,7 +48,6 @@ CLASSIFICATIONS = [
     "DATA_MISSING"
 ]
 
-
 @dataclass
 class ForcedCredit:
     """Represents a forced credit from KoreData.Entities.VaultForcedCredits"""
@@ -84,7 +83,6 @@ class ForcedCredit:
     posted_at: Optional[str]
     visible_at: Optional[str]
 
-
 @dataclass
 class DestinationAccount:
     """Represents an external beneficiary account"""
@@ -98,7 +96,6 @@ class DestinationAccount:
     correlation_ids: List[str] = field(default_factory=list)
     total_amount: float = 0.0
     currencies: List[str] = field(default_factory=list)
-
 
 @dataclass
 class TraceResult:
@@ -114,7 +111,6 @@ class TraceResult:
     universal_settlement_status: Optional[Dict[str, Any]] = None
     errors: List[str] = field(default_factory=list)
 
-
 @dataclass
 class FixResult:
     """Result of fixing a forced credit"""
@@ -128,7 +124,6 @@ class FixResult:
     bank_reference: Optional[str]
     api_responses: List[Dict[str, Any]] = field(default_factory=list)
     errors: List[str] = field(default_factory=list)
-
 
 class KoreNetAPIClient:
     """Client for interacting with KoreNet production APIs"""
@@ -537,7 +532,6 @@ class KoreNetAPIClient:
             print(f"[ERROR] Request failed: {e}")
             return None
 
-
 class LickSigningService:
     """Service for LICK signing operations via lick.korenet.cloud"""
     
@@ -603,7 +597,6 @@ class LickSigningService:
         except requests.exceptions.RequestException as e:
             print(f"[LICK] Request failed: {e}")
             return None
-
 
 class BankOfficerLetterGenerator:
     """Generates Bank Officer Instruction Letters based on REAL data"""
@@ -767,7 +760,6 @@ class BankOfficerLetterGenerator:
         
         return "\n".join(lines)
 
-
 def parse_forced_credit(data: Dict[str, Any]) -> ForcedCredit:
     """Parse API response into ForcedCredit dataclass"""
     return ForcedCredit(
@@ -804,7 +796,6 @@ def parse_forced_credit(data: Dict[str, Any]) -> ForcedCredit:
         visible_at=data.get("visibleAt")
     )
 
-
 def group_by_destination_account(credits: List[Dict[str, Any]]) -> Dict[str, DestinationAccount]:
     """Group forced credits by destination account"""
     accounts: Dict[str, DestinationAccount] = {}
@@ -835,7 +826,6 @@ def group_by_destination_account(credits: List[Dict[str, Any]]) -> Dict[str, Des
             accounts[key].currencies.append(currency)
     
     return accounts
-
 
 def main():
     """Main execution function"""
@@ -1154,7 +1144,6 @@ def main():
     print("=" * 80)
     print("EXECUTION COMPLETE")
     print("=" * 80)
-
 
 if __name__ == "__main__":
     main()

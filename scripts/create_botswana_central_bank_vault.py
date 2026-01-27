@@ -124,7 +124,6 @@ def create_vault_record(vault_id: str, account_number: str) -> Dict[str, Any]:
 
 def simulate_investec_transfer(vault_id: str, account_number: str) -> Dict[str, Any]:
     """Simulate inbound transfer from Investec nostro account"""
-    print(f"\n[INFO] Simulating inbound transfer from Investec nostro...")
     print(f"[INFO] Source: {INVESTEC_BANK_NAME} ({INVESTEC_SWIFT})")
     print(f"[INFO] Account: {INVESTEC_NOSTRO_ACCOUNT}")
     print(f"[INFO] Amount: ${VAULT_CAPACITY_USD:,.2f} USD")
@@ -196,7 +195,6 @@ def execute_vault_creation():
     print(f"\n[INFO] Generated Vault ID: {vault_id}")
     print(f"[INFO] Generated Account Number: {account_number}")
     
-    print("\n[INFO] Simulating server-side gRPC Fabric execution...")
     print("[INFO] Creating vault via CreateBotswanaCentralBankVaultAsync...")
     
     vault_record = create_vault_record(vault_id, account_number)

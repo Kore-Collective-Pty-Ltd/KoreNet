@@ -26,7 +26,6 @@ except ImportError:
     KIP_PACK_AVAILABLE = False
     print("⚠️  KIP pack builder not available - PRODUCTION ERROR mode")
 
-
 class KoreNetKIPResyncProcessor:
     """Comprehensive KIP resync processor for all KoreNet payments"""
 
@@ -500,7 +499,6 @@ class KoreNetKIPResyncProcessor:
 
         return True
 
-
 def main():
     """Main execution function"""
 
@@ -512,7 +510,6 @@ def main():
     else:
         print("\n❌ KIP resync failed")
         return False
-
 
 if __name__ == "__main__":
     success = main()

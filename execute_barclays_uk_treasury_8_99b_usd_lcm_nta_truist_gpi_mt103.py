@@ -140,7 +140,6 @@ SUPPORTING_DOCUMENTS = [
     {"name": "Treasury Reclassification", "path": "Kore_Collective_Treasury+Reclassification.pdf"},
 ]
 
-
 class BarclaysUKLCMNTATruistGPIMT103Settlement:
     """
     Comprehensive GPI Automatic MT103 T+0 Escrow Settlement Executor
@@ -1110,7 +1109,6 @@ BARCLAYS UK TREASURY TO LCM-NTA TRUIST
             self.log_operation("SETTLEMENT_FAILED", "ERROR", {"error": str(e)})
             raise
 
-
 def main():
     """Main entry point"""
     print("=" * 80)
@@ -1133,7 +1131,6 @@ def main():
     print("=" * 80)
     
     return result
-
 
 if __name__ == "__main__":
     main()
