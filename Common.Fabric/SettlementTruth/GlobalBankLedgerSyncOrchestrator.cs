@@ -28,10 +28,10 @@ namespace Common.Fabric.SettlementTruth
     /// - ABN AMRO (ABNANL2A) - LOW risk class
     /// 
     /// UAE BANKS:
-    /// - Emirates Islamic Bank (MEABORJX)
+    /// - Emirates Islamic Bank (MEBLAEAD)
     /// - Dubai Islamic Bank (DUIBAEAD)
     /// - Emirates NBD (EBILAEAD)
-    /// - First Abu Dhabi Bank (NBADORJX)
+    /// - First Abu Dhabi Bank (NBADAEAA)
     /// 
     /// SA BANKS (via SABankRailsSyncOrchestrator):
     /// - FNB, ABSA, Capitec, Standard, Nedbank, Investec
