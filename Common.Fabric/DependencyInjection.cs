@@ -24,6 +24,32 @@ using Common.Fabric.SettlementTruth;
 using Common.Fabric.SettlementTruth.PostingTruthTrident;
 using ConfigManager = Common.Fabric.Configuration;
 
+// Survivable Financial Operating System - 11 Phase Architecture
+using Common.Fabric.SurvivabilityCore.Interfaces;
+using Common.Fabric.SurvivabilityCore.Services;
+using Common.Fabric.FinancialTruthEnforcement.Interfaces;
+using Common.Fabric.FinancialTruthEnforcement.Services;
+using Common.Fabric.BalanceSheetIntelligence.Interfaces;
+using Common.Fabric.BalanceSheetIntelligence.Services;
+using Common.Fabric.CapitalLiquidityGovernance.Interfaces;
+using Common.Fabric.CapitalLiquidityGovernance.Services;
+using Common.Fabric.LegalStructureEncoding.Interfaces;
+using Common.Fabric.LegalStructureEncoding.Services;
+using Common.Fabric.FinancialControlPlane.Interfaces;
+using Common.Fabric.FinancialControlPlane.Services;
+using Common.Fabric.MarketIntelligence.Interfaces;
+using Common.Fabric.MarketIntelligence.Services;
+using Common.Fabric.ProgrammableBalanceSheet.Interfaces;
+using Common.Fabric.ProgrammableBalanceSheet.Services;
+using Common.Fabric.InstitutionalAPILayer.Interfaces;
+using Common.Fabric.InstitutionalAPILayer.Services;
+using Common.Fabric.MonetaryControlLayer.Interfaces;
+using Common.Fabric.MonetaryControlLayer.Services;
+using Common.Fabric.SystemicRiskAdversarial.Interfaces;
+using Common.Fabric.SystemicRiskAdversarial.Services;
+using Common.Fabric.SurvivableFinancialOS.Interfaces;
+using Common.Fabric.SurvivableFinancialOS.Services;
+
 namespace Common.Fabric
 {
     public static class DependencyInjection
@@ -892,6 +918,105 @@ namespace Common.Fabric
             // Components: 35 Dashboards, 8 Portals, 8 Hubs, 8 Interfaces, 15 Cronjobs, 85 Modules, 95 Services
             // Variants: 85 LICK variants, 31 UV variants - ALL integrated to FINAL STATE
             services.AddScoped<IOmniversalFinalStateOrchestrator, OmniversalFinalStateOrchestrator>();
+
+            // ============================================================================
+            // SURVIVABLE FINANCIAL OPERATING SYSTEM - Version 7.7.7
+            // 11-Phase Architecture from Survivability Core to Systemic Risk Management
+            // KoreNet is the SINGLE SOURCE OF TRUTH for all financial data
+            // ============================================================================
+
+            // Phase 1: Survivability Core - Financial, Operational, Legal, Regulatory, Economic
+            services.AddScoped<IFinancialSurvivabilityService, FinancialSurvivabilityService>();
+            services.AddScoped<IOperationalSurvivabilityService, OperationalSurvivabilityService>();
+            services.AddScoped<ILegalSurvivabilityService, LegalSurvivabilityService>();
+            services.AddScoped<IRegulatorySurvivabilityService, RegulatorySurvivabilityService>();
+            services.AddScoped<IEconomicSurvivabilityService, EconomicSurvivabilityService>();
+            services.AddScoped<ISurvivabilityCoreService, SurvivabilityCoreService>();
+
+            // Phase 2: Financial Truth Enforcement - Settlement, GL Posting, Reconciliation, APO Pipeline
+            services.AddScoped<ISettlementVerificationService, SettlementVerificationService>();
+            services.AddScoped<IGLPostingService, GLPostingService>();
+            services.AddScoped<IReconciliationEnforcementService, ReconciliationEnforcementService>();
+            services.AddScoped<IEconomicFinalityService, EconomicFinalityService>();
+            services.AddScoped<IAPOStateService, APOStateService>();
+            services.AddScoped<IFinancialTruthEnforcementService, FinancialTruthEnforcementService>();
+
+            // Phase 3: Balance Sheet Intelligence - Solvency, Liquidity, Encumbrance, Stress Testing
+            services.AddScoped<ISolvencySurfaceService, SolvencySurfaceService>();
+            services.AddScoped<ILiquidityGraphService, LiquidityGraphService>();
+            services.AddScoped<IEncumbranceMapService, EncumbranceMapService>();
+            services.AddScoped<ICapitalBufferService, CapitalBufferService>();
+            services.AddScoped<IStressScenarioService, StressScenarioService>();
+            services.AddScoped<IBalanceSheetIntelligenceService, BalanceSheetIntelligenceService>();
+
+            // Phase 4: Capital & Liquidity Governance - LCR/NSFR, Intraday, Rationing, Kill-Switches
+            services.AddScoped<ILCREnforcementService, LCREnforcementService>();
+            services.AddScoped<INSFREnforcementService, NSFREnforcementService>();
+            services.AddScoped<IIntradayLiquidityService, IntradayLiquidityService>();
+            services.AddScoped<ICapitalRationingService, CapitalRationingService>();
+            services.AddScoped<IKillSwitchService, KillSwitchService>();
+            services.AddScoped<ILimitManagementService, LimitManagementService>();
+            services.AddScoped<ICapitalLiquidityGovernanceService, CapitalLiquidityGovernanceService>();
+
+            // Phase 5: Legal Structure Encoding - Ownership, Insolvency, Netting, Trust Boundaries
+            services.AddScoped<ILegalOwnershipService, LegalOwnershipService>();
+            services.AddScoped<IInsolvencyWaterfallService, InsolvencyWaterfallService>();
+            services.AddScoped<INettingService, NettingService>();
+            services.AddScoped<ITrustBoundaryService, TrustBoundaryService>();
+            services.AddScoped<ILegalStructureEncodingService, LegalStructureEncodingService>();
+
+            // Phase 6: Financial Control Plane - Revenue, Fees, Interest, Transfer Pricing
+            services.AddScoped<IRevenueRecognitionService, RevenueRecognitionService>();
+            services.AddScoped<IFeeAccrualService, FeeAccrualService>();
+            services.AddScoped<IInterestEngineService, InterestEngineService>();
+            services.AddScoped<ITransferPricingService, TransferPricingService>();
+            services.AddScoped<IIntercompanySettlementService, IntercompanySettlementService>();
+            services.AddScoped<IFinancialControlPlaneService, FinancialControlPlaneService>();
+
+            // Phase 7: Market Intelligence & Foresight - Exposure, Stress, Cliffs, Early Warning
+            services.AddScoped<IExposureAnalysisService, ExposureAnalysisService>();
+            services.AddScoped<IPredictiveStressService, PredictiveStressService>();
+            services.AddScoped<ICapitalCliffService, CapitalCliffService>();
+            services.AddScoped<IEarlyWarningService, EarlyWarningService>();
+            services.AddScoped<IMarketIntelligenceService, MarketIntelligenceService>();
+
+            // Phase 8: Programmable Balance Sheet - Capital Markets, Credit, Collateral, Netting, Liquidity
+            services.AddScoped<IInternalCapitalMarketService, InternalCapitalMarketService>();
+            services.AddScoped<IDynamicCreditService, DynamicCreditService>();
+            services.AddScoped<ICollateralOptimizationService, CollateralOptimizationService>();
+            services.AddScoped<INettingEngineService, NettingEngineService>();
+            services.AddScoped<ISyntheticLiquidityService, SyntheticLiquidityService>();
+            services.AddScoped<IProgrammableBalanceSheetService, ProgrammableBalanceSheetService>();
+
+            // Phase 9: Institutional API Layer - Ledger/Treasury/Compliance/Capital as a Service
+            services.AddScoped<ITenantSandboxService, TenantSandboxService>();
+            services.AddScoped<ILedgerAsAService, LedgerAsAService>();
+            services.AddScoped<ITreasuryAsAService, TreasuryAsAService>();
+            services.AddScoped<IComplianceAsAService, ComplianceAsAService>();
+            services.AddScoped<ICapitalAsAService, CapitalAsAService>();
+            services.AddScoped<IInstitutionalAPILayerService, InstitutionalAPILayerService>();
+
+            // Phase 10: Monetary Control Layer - Rates, Liquidity Pricing, Velocity, Capital Flows
+            services.AddScoped<IInternalRateService, InternalRateService>();
+            services.AddScoped<ILiquidityPricingService, LiquidityPricingService>();
+            services.AddScoped<IMoneyVelocityService, MoneyVelocityService>();
+            services.AddScoped<ICapitalFlowService, CapitalFlowService>();
+            services.AddScoped<IMonetaryControlLayerService, MonetaryControlLayerService>();
+
+            // Phase 11: Systemic Risk & Adversarial Mode - Contagion, Reflexivity, Panic, Degradation
+            services.AddScoped<IContagionGraphService, ContagionGraphService>();
+            services.AddScoped<IReflexivityService, ReflexivityService>();
+            services.AddScoped<IPanicDynamicsService, PanicDynamicsService>();
+            services.AddScoped<IAdversarialScenarioService, AdversarialScenarioService>();
+            services.AddScoped<IControlledDegradationService, ControlledDegradationService>();
+            services.AddScoped<ISystemicRiskAdversarialService, SystemicRiskAdversarialService>();
+
+            // Master Orchestrator: Survivable Financial Operating System
+            // Coordinates all 11 phases, evaluates final success criteria
+            // System is complete when it can lose counterparties, infrastructure, regulatory goodwill,
+            // market liquidity, executive leadership and still preserve client assets, financial truth,
+            // legal truth, and systemic coherence
+            services.AddScoped<ISurvivableFinancialOSService, SurvivableFinancialOSService>();
 
                         return services;
         }
