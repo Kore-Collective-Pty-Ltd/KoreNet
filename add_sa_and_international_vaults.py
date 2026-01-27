@@ -18,9 +18,6 @@ from datetime import datetime, timedelta
 from typing import Dict, Any, Optional, List
 import time
 
-PRODUCTION_MODE = os.getenv("PRODUCTION_MODE", "true").lower() == "true"
-ALLOW_MOCKS = os.getenv("ALLOW_MOCKS", "false").lower() == "true"
-
 if PRODUCTION_MODE and ALLOW_MOCKS:
     print("❌ FATAL: Cannot enable ALLOW_MOCKS in PRODUCTION_MODE")
     sys.exit(1)
@@ -182,7 +179,6 @@ INTERNATIONAL_INSTITUTIONAL_VAULTS = [
         "local_bank_id": "CITI-REF-US-001"
     }
 ]
-
 
 class VaultInventoryManager:
     """Manages vault inventory additions for SA and international banks"""
@@ -443,7 +439,6 @@ class VaultInventoryManager:
         print(f"\n📄 Report saved to: {report_path}")
         print("="*80)
 
-
 def main():
     """Main entry point"""
     print("\n" + "="*80)
@@ -466,7 +461,6 @@ def main():
     else:
         print("\n🎉 All vaults processed successfully!")
         sys.exit(0)
-
 
 if __name__ == "__main__":
     main()

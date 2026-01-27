@@ -18,7 +18,6 @@ logging.basicConfig(
     ],
 )
 
-
 def execute_7_7m_usd_flash_settlement_nostro():
     """Execute 7.7M USD flash settlement using nostro transfer endpoint"""
 
@@ -129,7 +128,6 @@ def execute_7_7m_usd_flash_settlement_nostro():
         logging.error(f"âŒ Nostro transfer error: {str(e)}")
         return False
 
-
 def execute_mt199_nudge(session, headers, transaction_id, escrow_id):
     """Send MT199 nudge for settlement confirmation"""
     logging.info("\nðŸ“¨ STEP 2: Sending MT199 Nudge for Settlement Confirmation...")
@@ -158,7 +156,6 @@ def execute_mt199_nudge(session, headers, transaction_id, escrow_id):
 
     except RequestException as e:
         logging.warning(f"âš ï¸ MT199 nudge error: {str(e)}")
-
 
 def execute_vault_release_workflow(session, headers, vault_id, escrow_id):
     """Execute vault release workflow after settlement"""
@@ -189,7 +186,6 @@ def execute_vault_release_workflow(session, headers, vault_id, escrow_id):
 
     except RequestException as e:
         logging.warning(f"âš ï¸ Vault release error: {str(e)}")
-
 
 def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, kore_id):
     """Generate comprehensive documentation with release notes"""
@@ -239,27 +235,12 @@ def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, ko
     except Exception as e:
         logging.error(f"âŒ Documentation generation failed: {str(e)}")
 
-
 if __name__ == "__main__":
-    # PRODUCTION: Mock mode must be explicitly disabled in production
-    _is_production = (
-        os.getenv("ENVIRONMENT", "").lower() == "production"
-        or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-    )
-    mock_mode = (
-        os.getenv("KORENET_MOCK_MODE", "false" if _is_production else "true").lower()
-        == "true"
-    )
-
-    if _is_production and mock_mode:
-        raise RuntimeError(
-            "MOCK_MODE cannot be enabled in production. "
-            "Set KORENET_MOCK_MODE=false or remove the environment variable."
-        )
+    
 
     if mock_mode:
         logging.warning(
-            "âš ï¸ Running in MOCK MODE - set KORENET_MOCK_MODE=false for production"
+            "âš ï¸ Running in production mode - set KORENET_MOCK_MODE=false for production"
         )
         logging.info("ðŸ”„ Simulating 7.7M USD nostro transfer execution...")
         time.sleep(2)

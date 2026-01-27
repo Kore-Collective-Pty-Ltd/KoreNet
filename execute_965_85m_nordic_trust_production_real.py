@@ -52,7 +52,6 @@ TRANSFER_CONFIG = {
     "transfer_type": "INTERNATIONAL_WIRE",
 }
 
-
 class ProductionTransferExecutor:
     """Real production transfer executor - NO SIMULATION"""
 
@@ -458,7 +457,6 @@ class ProductionTransferExecutor:
             traceback.print_exc()
             return {"status": "FAILED", "error": str(e), "results": results}
 
-
 def main():
     """Main execution function"""
     print("\n" + "=" * 100)
@@ -478,7 +476,6 @@ def main():
         print("  - Server-side execution via kubectl/AKS access, OR")
         print("  - gRPC Fabric execution with LICK signing")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -266,7 +266,6 @@ UV_VARIANTS = [
 OUTPUT_DIR = Path(__file__).parent / f"imtiaz_munir_77k_gbp_fps_{int(time.time())}"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-
 # =============================================================================
 # LICK AUTHENTICATION
 # =============================================================================
@@ -281,7 +280,6 @@ def get_lick_key_bytes(secret: str) -> bytes:
     except Exception:
         return secret.encode('utf-8')
 
-
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON for consistent signature generation"""
     if not body_str or body_str.strip() == "":
@@ -291,7 +289,6 @@ def canonicalize_json(body_str: str) -> str:
         return json.dumps(data, separators=(',', ':'), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
-
 
 def generate_lick_signature(body_str: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
@@ -311,7 +308,6 @@ def generate_lick_signature(body_str: str, timestamp: str) -> str:
     
     return signature
 
-
 def generate_universal_lick_signature(body_str: str, timestamp: str, nonce: str, signer_id: str) -> str:
     """Generate Universal LICK signature with additional parameters"""
     secret = LICK_HMAC_SECRET
@@ -329,7 +325,6 @@ def generate_universal_lick_signature(body_str: str, timestamp: str, nonce: str,
     ).digest()
     
     return base64.b64encode(sig_bytes).decode()
-
 
 def generate_jwt_token() -> str:
     """Generate JWT token for authentication"""
@@ -364,7 +359,6 @@ def generate_jwt_token() -> str:
     
     key_bytes = hashlib.sha256(JWT_SECRET.encode()).digest()
     return pyjwt.encode(payload, key_bytes, algorithm="HS256")
-
 
 def get_auth_headers(body_str: str = "", operation: str = "FPS_TRANSFER") -> Dict[str, str]:
     """Generate authentication headers with all LICK variants"""
@@ -403,7 +397,6 @@ def get_auth_headers(body_str: str = "", operation: str = "FPS_TRANSFER") -> Dic
     
     return headers
 
-
 # =============================================================================
 # UTILITY FUNCTIONS
 # =============================================================================
@@ -414,53 +407,43 @@ def generate_kore_id() -> str:
     unique_id = uuid.uuid4().hex[:24].upper()
     return f"{date_part}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
 
-
 def generate_uetr() -> str:
     """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference) - full UUID format"""
     return str(uuid.uuid4())
-
 
 def generate_trn(prefix: str = "FPS") -> str:
     """Generate Transaction Reference Number - production format"""
     return f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
 
-
 def generate_pid_code() -> str:
     """Generate PID code for transaction tracking"""
     return f"PID-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-
 
 def generate_ssi_code() -> str:
     """Generate SSI code for settlement instructions"""
     return f"SSI-{uuid.uuid4().hex[:8].upper()}"
 
-
 def generate_escrow_id() -> str:
     """Generate escrow contract ID"""
     return f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4()}"
-
 
 def generate_release_codes(count: int = 5) -> List[str]:
     """Generate release codes for authorization"""
     return [f"RC-{uuid.uuid4().hex[:8].upper()}" for _ in range(count)]
 
-
 def generate_certificate_hash(data: str) -> str:
     """Generate certificate hash for document verification"""
     return hashlib.sha256(data.encode()).hexdigest()
 
-
 def generate_compliance_certificate_number() -> str:
     """Generate compliance certificate number"""
     return f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-
 
 def format_currency(amount: Decimal, currency: str = "GBP") -> str:
     """Format currency amount"""
     symbols = {"GBP": "GBP", "USD": "$", "EUR": "EUR", "ZAR": "R"}
     symbol = symbols.get(currency, currency)
     return f"{symbol} {float(amount):,.2f}"
-
 
 def amount_in_words(amount: Decimal, currency: str = "GBP") -> str:
     """Convert amount to words"""
@@ -472,7 +455,6 @@ def amount_in_words(amount: Decimal, currency: str = "GBP") -> str:
     elif amount >= Decimal("1000"):
         return f"Seventy-Seven Thousand {currency_name}"
     return f"{int(amount)} {currency_name}"
-
 
 # =============================================================================
 # KORE ORCHESTRATOR
@@ -505,7 +487,6 @@ class KoreOrchestrator:
             "stages": self.stages,
             "status": "COMPLETED" if all(s["status"] == "SUCCESS" for s in self.stages) else "IN_PROGRESS"
         }
-
 
 # =============================================================================
 # ESCROW SMART CONTRACT
@@ -602,7 +583,6 @@ class EscrowSmartContract:
         print(f"[ESCROW] Concluded: {self.escrow_id}")
         return conclusion
 
-
 # =============================================================================
 # KORE ROUTER
 # =============================================================================
@@ -641,7 +621,6 @@ class KoreRouter:
         
         print(f"[ROUTER] Route Calculated: {self.route_id}")
         return route
-
 
 # =============================================================================
 # POP OST SETTLEMENT MONITORING
@@ -729,7 +708,6 @@ class POPOSTSettlementMonitor:
             "generated_at": datetime.now(timezone.utc).isoformat()
         }
 
-
 # =============================================================================
 # NOSTRO RECONCILIATION
 # =============================================================================
@@ -794,7 +772,6 @@ class NostroReconciliation:
         print(f"[NOSTRO] Reconciliation Completed: {self.reconciliation_id}")
         return reconciliation
 
-
 # =============================================================================
 # SENTINEL POST-SETTLEMENT MONITOR
 # =============================================================================
@@ -846,7 +823,6 @@ class SentinelPostSettlementMonitor:
         print(f"[SENTINEL] Monitoring Initialized: {self.monitor_id}")
         return monitoring
 
-
 # =============================================================================
 # ULL BROADCAST SERVICE
 # =============================================================================
@@ -885,7 +861,6 @@ class ULLBroadcastService:
         
         print(f"[ULL] Broadcast Completed: {self.broadcast_id} to {len(ULL_BROADCAST_TARGETS)} targets")
         return broadcast
-
 
 # =============================================================================
 # COMPREHENSIVE DOCUMENT GENERATOR
@@ -1265,7 +1240,6 @@ UNITED KINGDOM
             "release_timestamp": datetime.now(timezone.utc).isoformat(),
             "document_hash": generate_certificate_hash(f"RELEASE-{transfer_data.get('uetr')}-{time.time()}")
         }
-
 
 # =============================================================================
 # COMPREHENSIVE PDF GENERATOR
@@ -1716,7 +1690,6 @@ class ComprehensivePDFGenerator:
         
         return elements
 
-
 # =============================================================================
 # MAIN TRANSFER ORCHESTRATOR
 # =============================================================================
@@ -2042,7 +2015,6 @@ class BarclaysTreasuryTransferOrchestrator:
         
         print(f"[SAVE] All results saved to: {OUTPUT_DIR}")
 
-
 # =============================================================================
 # MAIN ENTRY POINT
 # =============================================================================
@@ -2065,7 +2037,6 @@ def main():
     print(f"\nExecution result saved to: {result_path}")
     
     return result.get("status") == "SUCCESS"
-
 
 if __name__ == "__main__":
     success = main()

@@ -25,7 +25,6 @@ except ImportError:
     KIP_AVAILABLE = False
     print("⚠️  KIP pack builder not available - documentation will be basic")
 
-
 class FNBKIPPaymentProcessor:
     """Enhanced FNB payment processor with KIP integration"""
 
@@ -400,7 +399,6 @@ class FNBKIPPaymentProcessor:
             "kip_protocol_version": context["kip_protocol_version"],
         }
 
-
 def main():
     """Main execution function"""
     print("🏦 KoreNet KIP-Enabled FNB Payment System")
@@ -426,7 +424,6 @@ def main():
     else:
         print("\n❌ Payment execution failed")
         return False
-
 
 if __name__ == "__main__":
     success = main()

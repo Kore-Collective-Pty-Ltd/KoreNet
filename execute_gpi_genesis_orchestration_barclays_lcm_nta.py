@@ -63,7 +63,6 @@ PAYMENT = {
     "beneficiary_swift": "SABORJX",
 }
 
-
 class GPIGenesisOrchestrator:
     """
     GPI Genesis Orchestration Engine
@@ -795,7 +794,6 @@ class GPIGenesisOrchestrator:
             self.log_operation("GENESIS_FAILED", "ERROR", {"error": str(e)})
             raise
 
-
 def main():
     """Main entry point"""
     print("=" * 80)
@@ -819,7 +817,6 @@ def main():
     print("=" * 80)
     
     return result
-
 
 if __name__ == "__main__":
     main()

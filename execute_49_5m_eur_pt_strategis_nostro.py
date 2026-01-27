@@ -24,7 +24,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 API_BASE_URL = "https://api.korenet.cloud/api"
 
 BENEFICIARY = {
@@ -47,7 +46,6 @@ if not JWT_SECRET:
     sys.exit(1)
 
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
-
 
 def generate_production_jwt():
     """Generate production superadmin JWT token"""
@@ -208,7 +206,6 @@ def generate_final_report(transfer_data, release_codes):
     
     logger.info(f"✅ Final report saved: {filename}")
     return filename
-
 
 def main():
     """Main execution function"""
