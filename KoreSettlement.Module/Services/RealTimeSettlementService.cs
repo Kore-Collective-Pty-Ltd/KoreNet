@@ -34,18 +34,21 @@ namespace KoreSettlement.Module.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
         private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IConfiguration _configuration;
         private readonly Dictionary<string, SettlementStatusInfo> _settlementStatuses = new();
 
         public RealTimeSettlementService(
             ILogger<RealTimeSettlementService> logger,
             IAuditTrail auditTrail,
             IEncryptionService encryption,
-            IHttpClientFactory httpClientFactory)
+            IHttpClientFactory httpClientFactory,
+            IConfiguration configuration)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _encryption = encryption;
             _httpClientFactory = httpClientFactory;
+            _configuration = configuration;
         }
 
         public async Task<SettlementResponse> ProcessSettlementAsync(SettlementRequest request)
@@ -285,32 +288,74 @@ namespace KoreSettlement.Module.Services
         {
             var step1 = new SettlementStep
             {
-                StepKoreId = Guid.NewGuid().ToString(),
+                StepKoreId = $"STEP-{DateTime.UtcNow:yyyyMMddHHmmss}-001",
                 Description = "Fedwire message preparation",
                 Status = "PROCESSING",
                 Timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
             };
             steps.Add(step1);
 
-            // PRODUCTION: Real Fedwire message via Federal Reserve gateway - reference requires real gateway response
-            _logger.LogError("PRODUCTION: ProcessFedwireSettlementAsync requires real Federal Reserve gateway integration");
-            throw new InvalidOperationException("Fedwire reference generation requires real Federal Reserve gateway integration. No Random simulation allowed in production.");
-            await Task.CompletedTask;
+            // PRODUCTION: Real Fedwire message via Federal Reserve gateway
+            var fedwireEndpoint = Environment.GetEnvironmentVariable("FEDWIRE_GATEWAY_ENDPOINT")
+                ?? _configuration?["Settlement:Fedwire:Endpoint"];
+            var fedwireApiKey = Environment.GetEnvironmentVariable("FEDWIRE_API_KEY")
+                ?? _configuration?["Settlement:Fedwire:ApiKey"];
 
-            var fedwireRef = $"FW{DateTime.UtcNow:yyyyMMddHHmmss}0000"; // Unreachable - placeholder for compilation
+            if (string.IsNullOrEmpty(fedwireEndpoint) || string.IsNullOrEmpty(fedwireApiKey))
+            {
+                _logger.LogError("Fedwire gateway not configured - cannot execute Fedwire settlement");
+                throw new InvalidOperationException(
+                    "Fedwire gateway must be configured for Fedwire settlement. " +
+                    "Configure FEDWIRE_GATEWAY_ENDPOINT and FEDWIRE_API_KEY environment variables.");
+            }
+
+            var httpClient = _httpClientFactory.CreateClient("FedwireGateway");
+            httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {fedwireApiKey}");
+            httpClient.DefaultRequestHeaders.Add("X-KoreNet-Service", "RealTimeSettlementService");
+            httpClient.DefaultRequestHeaders.Add("X-Transaction-KoreId", request.TransactionKoreId);
+
+            var fedwirePayload = new
+            {
+                transactionKoreId = request.TransactionKoreId,
+                amount = request.Amount,
+                senderAba = request.SourceAccount,
+                receiverAba = request.DestinationAccount,
+                reference = request.Reference,
+                timestamp = DateTime.UtcNow.ToString("O"),
+                messageType = "1000" // Funds Transfer
+            };
+
+            var response = await httpClient.PostAsJsonAsync($"{fedwireEndpoint}/api/v1/fedwire/send", fedwirePayload);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("Fedwire settlement failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                throw new InvalidOperationException($"Fedwire settlement failed: {response.StatusCode} - {errorContent}");
+            }
+
+            var fedwireResponse = await response.Content.ReadFromJsonAsync<FedwireApiResponse>();
+            var fedwireRef = fedwireResponse?.ImadOmad ?? throw new InvalidOperationException("No IMAD/OMAD returned from Fedwire gateway");
 
             step1.Status = "COMPLETED";
             step1.DurationSeconds = 0.2;
 
             var step2 = new SettlementStep
             {
-                StepKoreId = Guid.NewGuid().ToString(),
+                StepKoreId = $"STEP-{DateTime.UtcNow:yyyyMMddHHmmss}-002",
                 Description = "Federal Reserve processing",
                 Status = "COMPLETED",
                 Timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
                 DurationSeconds = 0.1
             };
             steps.Add(step2);
+
+            await _auditTrail.LogAsync("FedwireSettlementExecuted", new
+            {
+                transactionId = request.TransactionKoreId,
+                amount = request.Amount,
+                fedwireReference = fedwireRef
+            });
 
             _settlementStatuses[settlementId].CurrentStatus = "SETTLED";
             _settlementStatuses[settlementId].ProgressPercentage = 100;
@@ -322,38 +367,94 @@ namespace KoreSettlement.Module.Services
                 ActualCost = CalculateFedwireCost(request.Amount)
             };
         }
+        
+        private class FedwireApiResponse
+        {
+            public bool Success { get; set; }
+            public string ImadOmad { get; set; } = string.Empty;
+            public string Status { get; set; } = string.Empty;
+            public string Timestamp { get; set; } = string.Empty;
+        }
 
         private async Task<SettlementResult> ProcessSwiftSettlementAsync(
             SettlementRequest request, string settlementId, List<SettlementStep> steps)
         {
             var step1 = new SettlementStep
             {
-                StepKoreId = Guid.NewGuid().ToString(),
+                StepKoreId = $"STEP-{DateTime.UtcNow:yyyyMMddHHmmss}-001",
                 Description = "SWIFT MT103 message creation",
                 Status = "PROCESSING",
                 Timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
             };
             steps.Add(step1);
 
-            // PRODUCTION: Real SWIFT MT103 message via SWIFT Alliance gateway - reference requires real gateway response
-            _logger.LogError("PRODUCTION: ProcessSwiftSettlementAsync requires real SWIFT Alliance gateway integration");
-            throw new InvalidOperationException("SWIFT reference generation requires real SWIFT Alliance gateway integration. No Random simulation allowed in production.");
-            await Task.CompletedTask;
+            // PRODUCTION: Real SWIFT MT103 message via SWIFT Alliance gateway
+            var swiftEndpoint = Environment.GetEnvironmentVariable("SWIFT_ALLIANCE_ENDPOINT")
+                ?? _configuration?["Settlement:Swift:Endpoint"];
+            var swiftApiKey = Environment.GetEnvironmentVariable("SWIFT_API_KEY")
+                ?? _configuration?["Settlement:Swift:ApiKey"];
 
-            var swiftRef = $"SW{DateTime.UtcNow:yyyyMMddHHmmss}000000"; // Unreachable - placeholder for compilation
+            if (string.IsNullOrEmpty(swiftEndpoint) || string.IsNullOrEmpty(swiftApiKey))
+            {
+                _logger.LogError("SWIFT Alliance gateway not configured - cannot execute SWIFT settlement");
+                throw new InvalidOperationException(
+                    "SWIFT Alliance gateway must be configured for SWIFT settlement. " +
+                    "Configure SWIFT_ALLIANCE_ENDPOINT and SWIFT_API_KEY environment variables.");
+            }
+
+            var httpClient = _httpClientFactory.CreateClient("SwiftAlliance");
+            httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {swiftApiKey}");
+            httpClient.DefaultRequestHeaders.Add("X-KoreNet-Service", "RealTimeSettlementService");
+            httpClient.DefaultRequestHeaders.Add("X-Transaction-KoreId", request.TransactionKoreId);
+
+            // Generate UETR (36 chars, no hyphens per KoreNet requirements)
+            var uetr = Guid.NewGuid().ToString("N").ToUpperInvariant() + DateTime.UtcNow.ToString("HHmm");
+
+            var swiftPayload = new
+            {
+                transactionKoreId = request.TransactionKoreId,
+                messageType = "MT103",
+                uetr = uetr,
+                amount = request.Amount,
+                currency = "USD",
+                senderBic = request.SourceAccount,
+                receiverBic = request.DestinationAccount,
+                reference = request.Reference,
+                timestamp = DateTime.UtcNow.ToString("O")
+            };
+
+            var response = await httpClient.PostAsJsonAsync($"{swiftEndpoint}/api/v1/swift/mt103/send", swiftPayload);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("SWIFT settlement failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                throw new InvalidOperationException($"SWIFT settlement failed: {response.StatusCode} - {errorContent}");
+            }
+
+            var swiftResponse = await response.Content.ReadFromJsonAsync<SwiftApiResponse>();
+            var swiftRef = swiftResponse?.SwiftReference ?? throw new InvalidOperationException("No SWIFT reference returned from gateway");
 
             step1.Status = "COMPLETED";
             step1.DurationSeconds = 0.5;
 
             var step2 = new SettlementStep
             {
-                StepKoreId = Guid.NewGuid().ToString(),
+                StepKoreId = $"STEP-{DateTime.UtcNow:yyyyMMddHHmmss}-002",
                 Description = "Correspondent bank processing",
                 Status = "COMPLETED",
                 Timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
                 DurationSeconds = 0.5
             };
             steps.Add(step2);
+
+            await _auditTrail.LogAsync("SwiftSettlementExecuted", new
+            {
+                transactionId = request.TransactionKoreId,
+                amount = request.Amount,
+                swiftReference = swiftRef,
+                uetr = uetr
+            });
 
             _settlementStatuses[settlementId].CurrentStatus = "SETTLED";
             _settlementStatuses[settlementId].ProgressPercentage = 100;
@@ -365,28 +466,79 @@ namespace KoreSettlement.Module.Services
                 ActualCost = CalculateSwiftCost(request.Amount)
             };
         }
+        
+        private class SwiftApiResponse
+        {
+            public bool Success { get; set; }
+            public string SwiftReference { get; set; } = string.Empty;
+            public string Uetr { get; set; } = string.Empty;
+            public string Status { get; set; } = string.Empty;
+        }
 
         private async Task<SettlementResult> ProcessSepaSettlementAsync(
             SettlementRequest request, string settlementId, List<SettlementStep> steps)
         {
             var step1 = new SettlementStep
             {
-                StepKoreId = Guid.NewGuid().ToString(),
+                StepKoreId = $"STEP-{DateTime.UtcNow:yyyyMMddHHmmss}-001",
                 Description = "SEPA instant payment processing",
                 Status = "PROCESSING",
                 Timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
             };
             steps.Add(step1);
 
-            // PRODUCTION: Real SEPA instant payment via EBA Clearing - reference requires real gateway response
-            _logger.LogError("PRODUCTION: ProcessSepaSettlementAsync requires real EBA Clearing gateway integration");
-            throw new InvalidOperationException("SEPA reference generation requires real EBA Clearing gateway integration. No Random simulation allowed in production.");
-            await Task.CompletedTask;
+            // PRODUCTION: Real SEPA instant payment via EBA Clearing gateway
+            var sepaEndpoint = Environment.GetEnvironmentVariable("SEPA_CLEARING_ENDPOINT")
+                ?? _configuration?["Settlement:Sepa:Endpoint"];
+            var sepaApiKey = Environment.GetEnvironmentVariable("SEPA_API_KEY")
+                ?? _configuration?["Settlement:Sepa:ApiKey"];
 
-            var sepaRef = $"SP{DateTime.UtcNow:yyyyMMddHHmmss}00000"; // Unreachable - placeholder for compilation
+            if (string.IsNullOrEmpty(sepaEndpoint) || string.IsNullOrEmpty(sepaApiKey))
+            {
+                _logger.LogError("SEPA Clearing gateway not configured - cannot execute SEPA settlement");
+                throw new InvalidOperationException(
+                    "SEPA Clearing gateway must be configured for SEPA settlement. " +
+                    "Configure SEPA_CLEARING_ENDPOINT and SEPA_API_KEY environment variables.");
+            }
+
+            var httpClient = _httpClientFactory.CreateClient("SepaClearingGateway");
+            httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {sepaApiKey}");
+            httpClient.DefaultRequestHeaders.Add("X-KoreNet-Service", "RealTimeSettlementService");
+            httpClient.DefaultRequestHeaders.Add("X-Transaction-KoreId", request.TransactionKoreId);
+
+            var sepaPayload = new
+            {
+                transactionKoreId = request.TransactionKoreId,
+                amount = request.Amount,
+                currency = "EUR",
+                debtorIban = request.SourceAccount,
+                creditorIban = request.DestinationAccount,
+                reference = request.Reference,
+                timestamp = DateTime.UtcNow.ToString("O"),
+                instantPayment = true
+            };
+
+            var response = await httpClient.PostAsJsonAsync($"{sepaEndpoint}/api/v1/sepa/instant/send", sepaPayload);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("SEPA settlement failed: {StatusCode} - {Error}", response.StatusCode, errorContent);
+                throw new InvalidOperationException($"SEPA settlement failed: {response.StatusCode} - {errorContent}");
+            }
+
+            var sepaResponse = await response.Content.ReadFromJsonAsync<SepaApiResponse>();
+            var sepaRef = sepaResponse?.EndToEndId ?? throw new InvalidOperationException("No SEPA reference returned from gateway");
 
             step1.Status = "COMPLETED";
             step1.DurationSeconds = 0.3;
+
+            await _auditTrail.LogAsync("SepaSettlementExecuted", new
+            {
+                transactionId = request.TransactionKoreId,
+                amount = request.Amount,
+                sepaReference = sepaRef
+            });
 
             _settlementStatuses[settlementId].CurrentStatus = "SETTLED";
             _settlementStatuses[settlementId].ProgressPercentage = 100;
@@ -397,6 +549,14 @@ namespace KoreSettlement.Module.Services
                 SwiftReference = sepaRef,
                 ActualCost = CalculateSepaCost(request.Amount)
             };
+        }
+        
+        private class SepaApiResponse
+        {
+            public bool Success { get; set; }
+            public string EndToEndId { get; set; } = string.Empty;
+            public string Status { get; set; } = string.Empty;
+            public string Timestamp { get; set; } = string.Empty;
         }
 
         private async Task<string> ExecuteBlockchainTransactionAsync(SettlementRequest request)
