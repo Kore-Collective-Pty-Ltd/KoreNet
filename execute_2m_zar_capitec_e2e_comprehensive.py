@@ -56,7 +56,6 @@ PAYMENT_CURRENCY = "ZAR"
 CREDIT_LINE_AMOUNT = 50000000.00  # 50M USD
 CREDIT_LINE_CURRENCY = "USD"
 
-
 class Capitec2MZARComprehensiveWorkflow:
     """Comprehensive e2e escrow settlement workflow for 2M ZAR Capitec payment"""
 
@@ -1391,7 +1390,6 @@ Verification: COMPLETE
         
         return success_count == total_count
 
-
 def main():
     """Main execution function"""
     print("\n" + "=" * 80)
@@ -1415,7 +1413,6 @@ def main():
         print("=" * 80)
         print()
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()

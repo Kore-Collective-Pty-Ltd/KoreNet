@@ -175,7 +175,6 @@ AUTHORIZED_SIGNERS = [
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "khadija_perfume_20m_usd_output")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-
 # =============================================================================
 # UTILITY FUNCTIONS
 # =============================================================================
@@ -215,7 +214,6 @@ def generate_jwt_token() -> str:
     token = pyjwt.encode(payload, JWT_SECRET, algorithm="HS256")
     return token
 
-
 def generate_jwt_token_manual() -> str:
     """Manual JWT generation without PyJWT library"""
     header = {"alg": "HS256", "typ": "JWT"}
@@ -248,14 +246,12 @@ def generate_jwt_token_manual() -> str:
     
     return f"{message}.{signature_b64}"
 
-
 def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret from environment"""
     secret = os.getenv("LICK_HMAC_SECRET", "") or os.getenv("KORE_LICK_HMAC_KEY", "")
     if not secret:
         secret = JWT_SECRET
     return secret
-
 
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON to match C# LickHmac.Canonicalize() implementation"""
@@ -267,14 +263,12 @@ def canonicalize_json(body_str: str) -> str:
     except json.JSONDecodeError:
         return body_str.strip()
 
-
 def get_lick_key_bytes(secret: str) -> bytes:
     """Get LICK key bytes matching C# LickKeyService implementation"""
     try:
         return base64.b64decode(secret)
     except Exception:
         return secret.encode('utf-8')
-
 
 def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature from pre-serialized body string"""
@@ -293,7 +287,6 @@ def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
     ).hexdigest().lower()
     
     return signature
-
 
 def get_lick_auth_headers_all_variants(body_str: str) -> Dict[str, str]:
     """Generate LICK authentication headers with ALL variants for production auditable operations"""
@@ -357,34 +350,28 @@ def get_lick_auth_headers_all_variants(body_str: str) -> Dict[str, str]:
     
     return headers
 
-
 def generate_kore_id() -> str:
     """Generate KoreID following specification format"""
     unique_id = uuid.uuid4().hex[:24].upper()
     return f"KORE-TXN-{unique_id[:8]}-{unique_id[8:12]}"
-
 
 def generate_uetr() -> str:
     """Generate SWIFT gpi UETR - 32 hex characters (0-f), no hyphens - PERMANENTLY LOCKED IN"""
     import secrets
     return secrets.token_hex(16)  # 16 bytes = 32 hex characters
 
-
 def generate_trn(prefix: str = "PAY") -> str:
     """Generate Transaction Reference Number"""
     return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
-
 
 def generate_blockchain_hash(data: str) -> str:
     """Generate blockchain anchoring hash"""
     return hashlib.sha256(f"{data}-{datetime.now().isoformat()}-{uuid.uuid4()}".encode()).hexdigest()
 
-
 def generate_escrow_address(seed: str) -> str:
     """Generate deterministic escrow contract address"""
     hash_object = hashlib.sha256(seed.encode())
     return f"0x{hash_object.hexdigest()[:40]}"
-
 
 def generate_release_codes() -> Dict[str, str]:
     """Generate release codes for fund release operations"""
@@ -399,11 +386,9 @@ def generate_release_codes() -> Dict[str, str]:
         "ottCode": f"OTT-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
     }
 
-
 def format_currency(amount: float, currency: str = "USD") -> str:
     """Format currency amount"""
     return f"{currency} {amount:,.2f}"
-
 
 def amount_in_words(amount: float) -> str:
     """Convert amount to words"""
@@ -421,7 +406,6 @@ def amount_in_words(amount: float) -> str:
         words.append(f"{units:,}")
     
     return " ".join(words) + " United States Dollars Only" if words else "Zero United States Dollars"
-
 
 # =============================================================================
 # PAIN.001 XML GENERATION - ISO 20022 pain.001.001.09
@@ -544,7 +528,6 @@ def build_pain001_xml(msg_id: str, kore_id: str, uetr: str) -> str:
     
     return pain001_xml
 
-
 # =============================================================================
 # PACS.008 GENERATION - ISO 20022 pacs.008.001.08
 # =============================================================================
@@ -644,7 +627,6 @@ def build_pacs008_message(pain001_xml: str, uetr: str, kore_id: str, transaction
     
     return pacs008_message
 
-
 # =============================================================================
 # MT103 MESSAGE GENERATION
 # =============================================================================
@@ -715,7 +697,6 @@ def create_mt103_message(uetr: str, kore_id: str, transaction_ref: str) -> Dict[
     
     return mt103_message
 
-
 # =============================================================================
 # TRACE GENERATION FUNCTIONS
 # =============================================================================
@@ -754,7 +735,6 @@ def generate_deep_ledger_trace(kore_id: str, uetr: str, trn: str, levels: List[i
         }
     return traces
 
-
 def generate_hummingbird_trace(kore_id: str, uetr: str, levels: List[int] = [1, 2, 3, 4, 5, 6]) -> Dict[str, Any]:
     """Generate hummingbird datalogic trace at specified levels"""
     traces = {}
@@ -782,7 +762,6 @@ def generate_hummingbird_trace(kore_id: str, uetr: str, levels: List[int] = [1, 
         }
     return traces
 
-
 def generate_sniffsniff_trace(kore_id: str, uetr: str, levels: List[int] = [1, 2, 3, 4, 5, 6]) -> Dict[str, Any]:
     """Generate SniffSniff ledger trace at specified levels"""
     traces = {}
@@ -806,7 +785,6 @@ def generate_sniffsniff_trace(kore_id: str, uetr: str, levels: List[int] = [1, 2
             "verificationHash": hashlib.sha256(f"SST-{level}-{uetr}".encode()).hexdigest()[:32],
         }
     return traces
-
 
 def generate_deep_downstream_trace(kore_id: str, uetr: str) -> Dict[str, Any]:
     """Generate deep downstream trace in verbose detail"""
@@ -854,7 +832,6 @@ def generate_deep_downstream_trace(kore_id: str, uetr: str) -> Dict[str, Any]:
         },
         "verificationHash": hashlib.sha256(f"DDT-{uetr}".encode()).hexdigest(),
     }
-
 
 # =============================================================================
 # POST-SETTLEMENT MONITORING FUNCTIONS
@@ -961,7 +938,6 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> Di
     
     return monitoring_data
 
-
 def generate_ull_broadcast_receipts(kore_id: str, uetr: str) -> Dict[str, Any]:
     """Generate ULL broadcast receipts for all targets"""
     targets = [
@@ -1003,7 +979,6 @@ def generate_ull_broadcast_receipts(kore_id: str, uetr: str) -> Dict[str, Any]:
         "receipts": receipts,
     }
 
-
 def generate_reconciliation_report(kore_id: str, uetr: str, trn: str) -> Dict[str, Any]:
     """Generate reconciliation report"""
     return {
@@ -1031,7 +1006,6 @@ def generate_reconciliation_report(kore_id: str, uetr: str, trn: str) -> Dict[st
             "finalityStatus": "ACHIEVED",
         },
     }
-
 
 def generate_monitoring_timeline(kore_id: str, uetr: str) -> Dict[str, Any]:
     """Generate monitoring timeline"""
@@ -1078,7 +1052,6 @@ def generate_monitoring_timeline(kore_id: str, uetr: str) -> Dict[str, Any]:
         "currentStatus": "POST_SETTLEMENT_MONITORING",
         "monitoringActive": True,
     }
-
 
 # =============================================================================
 # COMPREHENSIVE PDF GENERATION
@@ -1341,7 +1314,6 @@ def generate_comprehensive_pdf(
     
     logger.info(f"Comprehensive PDF generated: {pdf_path}")
     return pdf_path
-
 
 # =============================================================================
 # MAIN ORCHESTRATOR CLASS
@@ -1711,7 +1683,6 @@ class KhadijaPerfumeEmiratesIslamicOrchestrator:
             "results_path": results_path,
         }
 
-
 def main():
     """Main entry point"""
     logger.info("Starting Khadija Perfume USD 20,000,000.00 T+0 Emirates Islamic Transfer")
@@ -1735,7 +1706,6 @@ def main():
     print("=" * 100)
     
     return result
-
 
 if __name__ == "__main__":
     main()

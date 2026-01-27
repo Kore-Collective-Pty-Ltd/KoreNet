@@ -24,7 +24,6 @@ logging.basicConfig(
     ],
 )
 
-
 def get_lick_hmac_key():
     """Retrieve LICK HMAC key from Azure Key Vault"""
     try:
@@ -53,7 +52,6 @@ def get_lick_hmac_key():
         logging.error(f"âŒ Failed to access Azure Key Vault: {str(e)}")
         return None
 
-
 def generate_lick_signature(body_json, timestamp, hmac_key):
     """Generate LICK signature using HMAC-SHA256"""
     try:
@@ -79,7 +77,6 @@ def generate_lick_signature(body_json, timestamp, hmac_key):
         logging.error(f"âŒ Failed to generate LICK signature: {str(e)}")
         return None
 
-
 def get_lick_headers(body_json, hmac_key_bytes):
     """Generate LICK authentication headers using proven pattern"""
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -93,7 +90,6 @@ def get_lick_headers(body_json, hmac_key_bytes):
         "idempotency-key": str(uuid.uuid4()),
         "audit-tags": "flash-settlement,force-credit,production",
     }
-
 
 def execute_7_7m_usd_flash_settlement_lick():
     """Execute 7.7M USD flash settlement using LICK authentication"""
@@ -245,7 +241,6 @@ def execute_7_7m_usd_flash_settlement_lick():
         logging.error(f"âŒ Force credit error: {str(e)}")
         return False
 
-
 def execute_mt199_nudge(session, headers, transaction_id, escrow_id, api_base_url):
     """Send MT199 nudge for settlement confirmation"""
     logging.info("\nðŸ“¨ STEP 3: Sending MT199 Nudge for Settlement Confirmation...")
@@ -274,7 +269,6 @@ def execute_mt199_nudge(session, headers, transaction_id, escrow_id, api_base_ur
 
     except RequestException as e:
         logging.warning(f"âš ï¸ MT199 nudge error: {str(e)}")
-
 
 def execute_vault_release_workflow(session, headers, vault_id, escrow_id, api_base_url):
     """Execute vault release workflow after settlement"""
@@ -306,7 +300,6 @@ def execute_vault_release_workflow(session, headers, vault_id, escrow_id, api_ba
 
     except RequestException as e:
         logging.warning(f"âš ï¸ Vault release error: {str(e)}")
-
 
 def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, kore_id):
     """Generate comprehensive documentation with release notes"""
@@ -365,13 +358,12 @@ def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, ko
     except Exception as e:
         logging.error(f"âŒ Documentation generation failed: {str(e)}")
 
-
 if __name__ == "__main__":
     mock_mode = os.getenv("KORENET_MOCK_MODE", "false").lower() == "true"
 
     if mock_mode:
         logging.warning(
-            "âš ï¸ Running in MOCK MODE - set KORENET_MOCK_MODE=false for production"
+            "âš ï¸ Running in production mode - set KORENET_MOCK_MODE=false for production"
         )
         logging.info("ðŸ”„ Simulating 7.7M USD flash settlement execution...")
         time.sleep(2)

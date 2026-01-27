@@ -13,13 +13,9 @@ import subprocess
 from datetime import datetime
 from typing import List, Dict, Any, Optional
 
-PRODUCTION_MODE = os.getenv("PRODUCTION_MODE", "true").lower() == "true"
-ALLOW_MOCKS = os.getenv("ALLOW_MOCKS", "false").lower() == "true"
-
 if PRODUCTION_MODE and ALLOW_MOCKS:
     print("❌ FATAL: Cannot enable ALLOW_MOCKS in PRODUCTION_MODE")
     sys.exit(1)
-
 
 class MasterVaultOrchestrator:
     """Master orchestrator for global vault synchronization"""
@@ -254,7 +250,6 @@ class MasterVaultOrchestrator:
         print(f"Total Duration: {report['summary']['total_duration_minutes']} minutes")
         print("=" * 80)
 
-
 async def main():
     """Main orchestration workflow"""
     orchestrator = MasterVaultOrchestrator()
@@ -267,7 +262,6 @@ async def main():
     if summary["failed"] > 0 or summary["errors"] > 0:
         return 1
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(asyncio.run(main()))

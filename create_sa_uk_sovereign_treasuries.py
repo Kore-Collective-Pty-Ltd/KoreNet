@@ -89,10 +89,9 @@ KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
 
 # Production Flags - NO SIMULATION
-PRODUCTION_MODE = True
+
 BLOCKCHAIN_MODE = "PRODUCTION"
 DRY_RUN = False
-ALLOW_MOCKS = False
 
 # KoreOne Card BIN
 KOREONE_BIN = "453245"
@@ -367,7 +366,6 @@ def calculate_luhn_check_digit(partial_number: str) -> int:
             total += d
     return (10 - (total % 10)) % 10
 
-
 def validate_luhn(card_number: str) -> bool:
     """Validate a card number using the Luhn algorithm."""
     digits = [int(d) for d in str(card_number)]
@@ -379,7 +377,6 @@ def validate_luhn(card_number: str) -> bool:
         else:
             total += d
     return total % 10 == 0
-
 
 def generate_card_number(bank_code: str, card_type: str, index: int) -> str:
     """Generate deterministic card number with valid Luhn check digit."""
@@ -395,17 +392,14 @@ def generate_card_number(bank_code: str, card_type: str, index: int) -> str:
     
     return full_card
 
-
 def generate_cvv(card_number: str) -> str:
     """Generate deterministic CVV."""
     hash_val = hashlib.sha256(f"CVV:{card_number}".encode()).hexdigest()
     return str(int(hash_val[:6], 16) % 1000).zfill(3)
 
-
 def generate_expiry() -> str:
     """Generate card expiry date (5 years from now)."""
     return "01/2031"
-
 
 # =============================================================================
 # HELPER FUNCTIONS
@@ -417,11 +411,9 @@ def generate_kore_id(prefix: str = "TXN") -> str:
     uuid_part = str(uuid.uuid4()).upper()[:20]
     return f"{date_part}/{uuid_part}"
 
-
 def generate_uetr() -> str:
     """Generate UETR."""
     return str(uuid.uuid4())
-
 
 def generate_lick_signature(payload: str, timestamp: str) -> str:
     """Generate LICK HMAC signature."""
@@ -429,7 +421,6 @@ def generate_lick_signature(payload: str, timestamp: str) -> str:
     message = f"{payload}{timestamp}"
     signature = hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()
     return signature
-
 
 def build_auth_headers() -> Dict[str, str]:
     """Build comprehensive authentication headers."""
@@ -448,13 +439,11 @@ def build_auth_headers() -> Dict[str, str]:
         "x-korenet-mode": "PRODUCTION",
     }
 
-
 def generate_account_number(bank_code: str, account_type: str) -> str:
     """Generate deterministic account number."""
     seed = f"ACCOUNT:{bank_code}:{account_type}:{datetime.now().strftime('%Y%m')}"
     hash_val = hashlib.sha256(seed.encode()).hexdigest()
     return str(int(hash_val[:12], 16) % 1000000000000).zfill(12)
-
 
 # =============================================================================
 # TREASURY ORCHESTRATOR
@@ -858,7 +847,6 @@ class SovereignTreasuryOrchestrator:
         logger.info(f"PDF generated: {pdf_path}")
         return pdf_path
 
-
 def main():
     """Main execution function."""
     logger.info("=" * 80)
@@ -902,7 +890,6 @@ def main():
             logger.info(f"  {card['card_type']}: {card['card_number']} | CVV: {card['cvv']} | Expiry: {card['expiry']} | Luhn: {'VALID' if card['luhn_valid'] else 'INVALID'}")
     
     return results
-
 
 if __name__ == "__main__":
     main()

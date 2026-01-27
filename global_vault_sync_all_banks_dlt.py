@@ -71,7 +71,6 @@ KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 AZURE_KEYVAULT_URL = os.getenv("AZURE_KEYVAULT_URL", "https://koreconfigsa.vault.azure.net/")
 
-PRODUCTION_MODE = True
 AUTO_APPROVE_INTERNAL = True
 MAX_PARALLEL_WORKERS = 20
 
@@ -289,7 +288,6 @@ COUNTRY_NAMES = {
     'ms': 'Montserrat',
 }
 
-
 @dataclass
 class GlobalBank:
     name: str
@@ -312,7 +310,6 @@ class GlobalBank:
         if not self.dlt_address:
             self.dlt_address = f"0x{hashlib.sha256(self.swift_code.encode()).hexdigest()[:40]}"
 
-
 @dataclass
 class NCDCertificate:
     certificate_id: str
@@ -332,7 +329,6 @@ class NCDCertificate:
         if not self.maturity_date:
             self.maturity_date = (datetime.now(timezone.utc) + timedelta(days=365)).strftime("%Y-%m-%d")
 
-
 @dataclass
 class DLTNode:
     node_id: str
@@ -346,7 +342,6 @@ class DLTNode:
     def __post_init__(self):
         if not self.public_key:
             self.public_key = hashlib.sha256(f"{self.node_id}-{self.swift_code}".encode()).hexdigest()
-
 
 class BICDirectoryLoader:
     def __init__(self, bic_file_path: str = "bic_directory_raw.json"):
@@ -390,7 +385,6 @@ class BICDirectoryLoader:
                     continue
         logger.info(f"Loaded {self.total_banks} banks from BIC directory")
         return self.banks_by_region
-
 
 class GlobalVaultSyncAllBanksDLT:
     def __init__(self):
@@ -669,7 +663,6 @@ class GlobalVaultSyncAllBanksDLT:
         logger.info(f"Banks: {len(self.banks_processed)}, DLT Nodes: {len(self.dlt_nodes)}, NCDs: {len(self.ncd_certificates)}")
         return workflow_result
 
-
 def main():
     print("=" * 80)
     print("GLOBAL VAULT SYNC - ALL SWIFT-CONNECTED BANKS WITH DLT")
@@ -690,7 +683,6 @@ def main():
     print(f"Output: {result['output_directory']}")
     print("=" * 80)
     return result
-
 
 if __name__ == "__main__":
     main()

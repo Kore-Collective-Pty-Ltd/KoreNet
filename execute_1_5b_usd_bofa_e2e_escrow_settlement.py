@@ -150,7 +150,6 @@ PRESERVED_ESCROW_ACCOUNTS = [
 # Kore Collective Registration
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
 
-
 @dataclass
 class PaymentResult:
     """Result of a payment operation"""
@@ -169,7 +168,6 @@ class PaymentResult:
     execution_timestamp: str
     visibility_status: str
     spendable_status: str
-
 
 class BofA1_5BUSDSettlement:
     """
@@ -936,13 +934,11 @@ class BofA1_5BUSDSettlement:
 
         return results
 
-
 def main():
     """Main entry point"""
     settlement = BofA1_5BUSDSettlement()
     results = settlement.execute_full_workflow()
     return results
-
 
 if __name__ == "__main__":
     main()

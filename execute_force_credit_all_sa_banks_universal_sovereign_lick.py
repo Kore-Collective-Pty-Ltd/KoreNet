@@ -320,7 +320,6 @@ ALL_PAYMENTS = (
     + STANBIC_UGANDA_PAYMENTS
 )
 
-
 class UniversalSovereignLickForcedCredit:
     """
     Comprehensive forced credit executor for all South African and Ugandan bank payments
@@ -1189,7 +1188,6 @@ STATUS: FORCE CREDIT EXECUTED
             "results": all_results,
         }
 
-
 def main():
     """Main entry point"""
     logger.info("=" * 80)
@@ -1206,7 +1204,6 @@ def main():
     logger.info(f"Results saved to: {results['output_dir']}")
 
     return results
-
 
 if __name__ == "__main__":
     main()

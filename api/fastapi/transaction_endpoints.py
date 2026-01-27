@@ -19,7 +19,6 @@ transactions_db = {}
 orchestrations_db = {}
 ull_broadcasts_db = {}
 
-
 class Transaction(BaseModel):
     koreId: str
     uetr: str
@@ -34,7 +33,6 @@ class Transaction(BaseModel):
     updatedAt: Optional[datetime] = None
     completedAt: Optional[datetime] = None
 
-
 class OrchestrationStatus(BaseModel):
     koreId: str
     status: str
@@ -43,7 +41,6 @@ class OrchestrationStatus(BaseModel):
     events: List[Dict[str, Any]]
     createdAt: datetime
     updatedAt: datetime
-
 
 class ULLBroadcast(BaseModel):
     koreId: str
@@ -55,7 +52,6 @@ class ULLBroadcast(BaseModel):
     anchorHash: Optional[str] = None
     createdAt: datetime
 
-
 class ExecutionIntentRequest(BaseModel):
     mode: str
     operation_type: str
@@ -63,7 +59,6 @@ class ExecutionIntentRequest(BaseModel):
     currency: Optional[str] = None
     timestamp: str
     client: str
-
 
 @router.post("/exec-intents")
 async def create_execution_intent(request: ExecutionIntentRequest):
@@ -98,7 +93,6 @@ async def create_execution_intent(request: ExecutionIntentRequest):
     
     return intent_record
 
-
 @router.get("/transactions/{kore_id}")
 async def get_transaction(kore_id: str):
     """Get transaction by KoreID"""
@@ -110,7 +104,6 @@ async def get_transaction(kore_id: str):
         status_code=status.HTTP_404_NOT_FOUND,
         detail=f"Transaction {kore_id} not found"
     )
-
 
 @router.get("/transactions/uetr/{uetr}")
 async def get_transaction_by_uetr(uetr: str):
@@ -124,7 +117,6 @@ async def get_transaction_by_uetr(uetr: str):
         status_code=status.HTTP_404_NOT_FOUND,
         detail=f"Transaction with UETR {uetr} not found"
     )
-
 
 @router.get("/payments/history")
 async def get_payments_history(
@@ -216,7 +208,6 @@ async def get_payments_history(
         "hasMore": end_idx < len(filtered),
     }
 
-
 @router.get("/payments/{payment_ref}")
 async def get_payment(payment_ref: str):
     """Get payment by payment reference"""
@@ -229,7 +220,6 @@ async def get_payment(payment_ref: str):
         status_code=status.HTTP_404_NOT_FOUND,
         detail=f"Payment {payment_ref} not found"
     )
-
 
 @router.post("/transactions")
 async def create_transaction(transaction: Dict[str, Any]):
@@ -273,7 +263,6 @@ async def create_transaction(transaction: Dict[str, Any]):
     
     return tx_record
 
-
 @router.get("/orchestrations/{kore_id}/status")
 async def get_orchestration_status(kore_id: str):
     """Get orchestration status"""
@@ -285,7 +274,6 @@ async def get_orchestration_status(kore_id: str):
         status_code=status.HTTP_404_NOT_FOUND,
         detail=f"Orchestration for {kore_id} not found"
     )
-
 
 @router.get("/orchestrations/{kore_id}/events")
 async def get_orchestration_events(kore_id: str):
@@ -301,7 +289,6 @@ async def get_orchestration_events(kore_id: str):
         status_code=status.HTTP_404_NOT_FOUND,
         detail=f"Orchestration events for {kore_id} not found"
     )
-
 
 @router.get("/events/search")
 async def search_events(
@@ -323,7 +310,6 @@ async def search_events(
         events = [e for e in events if e.get("type") in event_types]
     
     return {"events": events}
-
 
 @router.get("/escrow/contracts/{escrow_id}")
 async def get_escrow_contract(escrow_id: str):
@@ -348,7 +334,6 @@ async def get_escrow_contract(escrow_id: str):
         detail=f"Escrow contract {escrow_id} not found"
     )
 
-
 @router.get("/escrow/contracts/{escrow_id}/audit")
 async def get_escrow_audit(escrow_id: str):
     """Get escrow audit trail"""
@@ -369,7 +354,6 @@ async def get_escrow_audit(escrow_id: str):
         ]
     }
 
-
 @router.get("/escrow/contracts/{escrow_id}/status")
 async def get_escrow_status(escrow_id: str):
     """Get escrow status"""
@@ -380,7 +364,6 @@ async def get_escrow_status(escrow_id: str):
         "fundsReserved": True,
         "releaseApproved": False
     }
-
 
 @router.get("/ull/v1/broadcasts/{kore_id}")
 async def get_ull_broadcast(kore_id: str):
@@ -393,7 +376,6 @@ async def get_ull_broadcast(kore_id: str):
         status_code=status.HTTP_404_NOT_FOUND,
         detail=f"ULL broadcast for {kore_id} not found"
     )
-
 
 @router.get("/ull/v1/anchors/{kore_id}")
 async def get_ull_anchors(kore_id: str):
@@ -413,7 +395,6 @@ async def get_ull_anchors(kore_id: str):
         status_code=status.HTTP_404_NOT_FOUND,
         detail=f"ULL anchors for {kore_id} not found"
     )
-
 
 @router.get("/ull/v1/transactions/{kore_id}")
 async def get_ull_transaction(kore_id: str):
@@ -435,7 +416,6 @@ async def get_ull_transaction(kore_id: str):
         detail=f"ULL transaction record for {kore_id} not found"
     )
 
-
 @router.get("/vaults/{vault_id}/status")
 async def get_vault_status(vault_id: str):
     """Get vault status"""
@@ -447,7 +427,6 @@ async def get_vault_status(vault_id: str):
         "currency": "USD",
         "lastUpdated": datetime.utcnow().isoformat()
     }
-
 
 @router.get("/settlements/{kore_id}")
 async def get_settlement(kore_id: str):
@@ -468,7 +447,6 @@ async def get_settlement(kore_id: str):
         status_code=status.HTTP_404_NOT_FOUND,
         detail=f"Settlement record for {kore_id} not found"
     )
-
 
 @router.get("/settlements/{kore_id}/confirmations")
 async def get_settlement_confirmations(kore_id: str):

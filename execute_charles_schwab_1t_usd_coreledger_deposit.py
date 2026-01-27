@@ -176,7 +176,6 @@ ULL_BROADCAST_TARGETS = [
 OUTPUT_DIR = Path(__file__).parent / "docs" / "deposits" / "charles_schwab"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-
 # =============================================================================
 # LICK AUTHENTICATION
 # =============================================================================
@@ -191,7 +190,6 @@ def get_lick_key_bytes(secret: str) -> bytes:
     except Exception:
         return secret.encode('utf-8')
 
-
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON for consistent signature generation"""
     if not body_str or body_str.strip() == "":
@@ -201,7 +199,6 @@ def canonicalize_json(body_str: str) -> str:
         return json.dumps(data, separators=(',', ':'), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
-
 
 def generate_lick_signature(body_str: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
@@ -221,7 +218,6 @@ def generate_lick_signature(body_str: str, timestamp: str) -> str:
     
     return signature
 
-
 def generate_universal_lick_signature(body_str: str, timestamp: str, nonce: str, signer_id: str) -> str:
     """Generate Universal LICK signature with additional parameters"""
     secret = LICK_HMAC_SECRET
@@ -239,7 +235,6 @@ def generate_universal_lick_signature(body_str: str, timestamp: str, nonce: str,
     ).digest()
     
     return base64.b64encode(sig_bytes).decode()
-
 
 def generate_jwt_token() -> str:
     """Generate JWT token for authentication"""
@@ -273,7 +268,6 @@ def generate_jwt_token() -> str:
     
     key_bytes = hashlib.sha256(JWT_SECRET.encode()).digest()
     return pyjwt.encode(payload, key_bytes, algorithm="HS256")
-
 
 def get_auth_headers(body_str: str = "", operation: str = "DEPOSIT") -> Dict[str, str]:
     """Generate authentication headers with LICK signatures"""
@@ -309,7 +303,6 @@ def get_auth_headers(body_str: str = "", operation: str = "DEPOSIT") -> Dict[str
     
     return headers
 
-
 # =============================================================================
 # UTILITY FUNCTIONS
 # =============================================================================
@@ -320,21 +313,17 @@ def generate_kore_id() -> str:
     unique_id = uuid.uuid4().hex[:24].upper()
     return f"{date_part}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
 
-
 def generate_uetr() -> str:
     """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)"""
     return str(uuid.uuid4())
-
 
 def generate_trn(prefix: str = "DEP") -> str:
     """Generate Transaction Reference Number"""
     return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
 
-
 def generate_blockchain_hash(data: str) -> str:
     """Generate blockchain anchoring hash"""
     return hashlib.sha256(f"{data}-{datetime.now().isoformat()}-{uuid.uuid4()}".encode()).hexdigest()
-
 
 def format_currency(amount: float, currency: str = "USD") -> str:
     """Format currency amount"""
@@ -347,7 +336,6 @@ def format_currency(amount: float, currency: str = "USD") -> str:
     else:
         return f"{currency} {amount:,.2f}"
 
-
 # =============================================================================
 # PII MASKING HELPERS - Prevent clear-text logging of sensitive information
 # =============================================================================
@@ -358,7 +346,6 @@ def mask_passport(passport: str) -> str:
         return "****"
     return f"{passport[:4]}****"
 
-
 def mask_phone(phone: str) -> str:
     """Mask phone number, showing only last 4 digits"""
     if not phone or len(phone) < 4:
@@ -367,7 +354,6 @@ def mask_phone(phone: str) -> str:
     if len(digits_only) < 4:
         return "****"
     return f"****{digits_only[-4:]}"
-
 
 def mask_email(email: str) -> str:
     """Mask email address, showing only first char and domain"""
@@ -378,13 +364,11 @@ def mask_email(email: str) -> str:
         return f"****@{domain}"
     return f"{local[0]}****@{domain}"
 
-
 def mask_dob(dob: str) -> str:
     """Mask date of birth, showing only year"""
     if not dob or len(dob) < 4:
         return "****-**-**"
     return f"{dob[:4]}-**-**"
-
 
 def get_masked_signatory() -> Dict[str, str]:
     """Get signatory info with PII masked for logging"""
@@ -397,7 +381,6 @@ def get_masked_signatory() -> Dict[str, str]:
         "telephone": mask_phone(SIGNATORY["telephone"]),
         "email": mask_email(SIGNATORY["email"]),
     }
-
 
 # =============================================================================
 # DEPOSIT ORCHESTRATOR
@@ -424,7 +407,6 @@ class DepositResult:
     timestamp: str
     operations_log: List[Dict[str, Any]] = field(default_factory=list)
     errors: List[str] = field(default_factory=list)
-
 
 class CharlesSchwabDepositOrchestrator:
     """
@@ -1045,7 +1027,6 @@ class CharlesSchwabDepositOrchestrator:
         
         return result
 
-
 def main():
     """Main entry point"""
     print("Starting Charles Schwab Treasury 1T USD CoreLedger Deposit")
@@ -1069,7 +1050,6 @@ def main():
     print("=" * 80)
     
     return result
-
 
 if __name__ == "__main__":
     main()

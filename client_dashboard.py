@@ -17,7 +17,6 @@ import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-
 @dataclass
 class ClientTransactionView:
     """Client-friendly view of transaction with ETA information"""
@@ -39,7 +38,6 @@ class ClientTransactionView:
     estimated_completion: str
     client_actions: List[str]
     status_indicators: Dict[str, Any]
-
 
 class ClientDashboard:
     """Client dashboard for ETA visibility"""
@@ -568,7 +566,6 @@ class ClientDashboard:
         else:
             return "Bank Transfer"
 
-
 def main():
     """Demo the client dashboard"""
     print("📊 KoreNet Client Dashboard Demo")
@@ -610,7 +607,6 @@ def main():
         print(f"Added transaction: {txn['transaction_id']}")
 
     # Simulate progress updates
-    print("\n🔄 Simulating progress updates...")
     dashboard.update_transaction_progress(
         "KN-TXN-001",
         {
@@ -653,7 +649,6 @@ def main():
     print(f"\n✅ Demo completed successfully!")
     print(f"   Dashboard ID: {dashboard.dashboard_id}")
     print(f"   Client ID: {dashboard.client_id}")
-
 
 if __name__ == "__main__":
     main()
