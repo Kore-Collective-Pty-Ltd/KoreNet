@@ -344,7 +344,7 @@ namespace Common.Fabric
             // Features: Bypass preservation rules, bypass gate authorization, bypass human ACK,
             // bypass LICK validation, bypass idempotency, comprehensive audit trail,
             // ULL broadcast, master vault sync, pairing reinstatement, documentation generation.
-            services.AddScoped<IGlobalForceReleaseService, GlobalForceReleaseService>();
+            services.AddScoped<Services.IGlobalForceReleaseService, Services.GlobalForceReleaseService>();
 
             // Treasury Booking Post Query Service - Dynamics Integration for Beneficiary Ledger Posting
             // Version 7.7.7 - Triggers treasury booking post queries in Dynamics to encourage posting
@@ -1096,7 +1096,7 @@ namespace Common.Fabric
                         // All 21 LICK variants, all 16 UV variants, OmniVision enabled
                         services.AddScoped<IGlobalBankLedgerSyncOrchestrator, GlobalBankLedgerSyncOrchestrator>();
                         services.AddHttpClient<IGlobalBankLedgerSyncOrchestrator, GlobalBankLedgerSyncOrchestrator>();
-                        services.Configure<GlobalBankLedgerSyncConfig>(config.GetSection("GlobalBankLedgerSync"));
+                        services.Configure<SettlementTruth.GlobalBankConfig>(config.GetSection("GlobalBankLedgerSync"));
 
                         // Global UETR Sync Service - UETR sync across ALL banks globally
                         // Hub Nodes: ull-hub-1 through ull-hub-6.korenet.cloud
@@ -1115,14 +1115,14 @@ namespace Common.Fabric
                         services.AddHttpClient<IGlobalVaultSyncService, GlobalVaultSyncService>();
                         services.Configure<GlobalVaultSyncConfig>(config.GetSection("GlobalVaultSync"));
 
-                        // Global Force Release Service - Global force release and final release
+                        // Global Force Release Service (SettlementTruth) - Global force release and final release
                         // Vault Types: STANDARD, INSTITUTIONAL, SOVEREIGN, INFINITY, EXCHANGE, MIRROR, CRYPTO, FIAT
                         // Preserved Accounts: Investec Nostro 50023258486, BOC_VALE_LIQUIDITY_BRIDGE
                         // ULL Broadcast: KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, MasterVault, CoreLedger, KoreLedger, BALKC, NostroLedger, EscrowLedger, SettlementLedger
                         // All 21 LICK variants, all 16 UV variants, OmniVision enabled
-                        services.AddScoped<IGlobalForceReleaseService, GlobalForceReleaseService>();
-                        services.AddHttpClient<IGlobalForceReleaseService, GlobalForceReleaseService>();
-                        services.Configure<GlobalForceReleaseConfig>(config.GetSection("GlobalForceRelease"));
+                        services.AddScoped<SettlementTruth.IGlobalForceReleaseService, SettlementTruth.GlobalForceReleaseService>();
+                        services.AddHttpClient<SettlementTruth.IGlobalForceReleaseService, SettlementTruth.GlobalForceReleaseService>();
+                        services.Configure<SettlementTruth.GlobalForceReleaseConfig>(config.GetSection("GlobalForceRelease"));
 
                         // KIP Resync Orchestrator - KIP resync workflow with detect-and-complete strategy
                         // Artifacts: MT103, MT202, MT910, MT950, PACS008, PACS002, CAMT053, CAMT054, VAULT_CERT, ESCROW_CERT, COMPLIANCE_CERT, LEDGER_ENTRY, ACK_RECORD
