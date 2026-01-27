@@ -670,7 +670,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
     private string GenerateLickSignature(string variantId, string timestamp, string koreId)
     {
         var message = $"{variantId}:{timestamp}:{koreId}";
-        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes("KORE-LICK-HMAC-KEY-PLACEHOLDER"));
+        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? throw new InvalidOperationException("KORE_LICK_HMAC_KEY environment variable required")));
         var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
         return Convert.ToBase64String(hash);
     }
