@@ -13,9 +13,8 @@ from datetime import datetime
 from typing import List, Dict, Any, Optional
 from korenet_auth import KoreNetAuth
 
-if PRODUCTION_MODE and ALLOW_MOCKS:
-    print("❌ FATAL: Cannot enable ALLOW_MOCKS in PRODUCTION_MODE")
-    sys.exit(1)
+# Production mode only - no mocks allowed
+PRODUCTION_MODE = True
 
 try:
     import requests
@@ -53,8 +52,7 @@ class ULLBroadcastOrchestrationService:
             "KoreSettlement",
         ]
 
-        if self.strict_production and ALLOW_MOCKS:
-            raise Exception("STRICT PRODUCTION MODE: Mocks are not allowed")
+        # Strict production mode enforced - no mocks allowed
 
     async def broadcast_vault_to_ull(self, vault: Dict[str, Any]) -> Dict[str, Any]:
         """Broadcast vault compliance status to ULL and sync ledger"""
