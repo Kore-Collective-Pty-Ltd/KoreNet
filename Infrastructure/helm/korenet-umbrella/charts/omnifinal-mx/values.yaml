@@ -1,0 +1,210 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/omnifinal-mx
+  tag: 7.7.7
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  hosts:
+    - host: omnifinal.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - hosts:
+        - omnifinal.korenet.cloud
+      secretName: korenetcloud
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+env:
+  ASPNETCORE_ENVIRONMENT: Production
+  KORENET_API_URL: https://api.korenet.cloud/api/v1
+  PASA_RAIL_ENABLED: "true"
+  PASA_RAIL_GATEWAY_SAMOS: https://samos.resbank.co.za/api/v1/settlement
+  PASA_RAIL_GATEWAY_EFT: https://eft.bankservafrica.com/api/v1/clearing
+  PASA_RAIL_GATEWAY_RTC: https://rtc.bankservafrica.com/api/v1/realtime
+  PASA_RAIL_GATEWAY_PAYSHAP: https://payshap.bankservafrica.com/api/v1/instant
+  NODE_DESK_VERIFICATION_REQUIRED: "true"
+  VISIBILITY_STATE_STRICT_MODE: "true"
+  LICK_AUTHENTICATION_ENABLED: "true"
+  UV_BROADCAST_ENABLED: "true"
+  MX_MESSAGE_FORMAT: pacs.008
+  SETTLEMENT_TYPE: T0
+  CLEARING_SYSTEM: SAMOS
+
+# PASA Rails Configuration
+pasaRails:
+  enabled: true
+  strictMode: true
+  nodeDeskVerificationRequired: true
+  visibilityStateProgression:
+    - PENDING
+    - VISIBLE
+    - DEPENDABLE
+    - AVAILABLE
+    - SPENDABLE
+  nodeDeskStatusProgression:
+    - NOT_SUBMITTED
+    - SUBMITTED_PENDING
+    - RECEIVED_PENDING_VERIFICATION
+    - VERIFIED
+    - SETTLED
+    - FINAL
+  rails:
+    samos:
+      enabled: true
+      name: "SARB SAMOS Gateway"
+      url: "https://samos.resbank.co.za/api/v1/settlement"
+      protocol: ISO20022
+      operator: "South African Reserve Bank"
+      isRealtime: true
+    eft:
+      enabled: true
+      name: "BankservAfrica EFT Gateway"
+      url: "https://eft.bankservafrica.com/api/v1/clearing"
+      protocol: ISO20022
+      operator: "BankservAfrica"
+      isRealtime: false
+    rtc:
+      enabled: true
+      name: "BankservAfrica RTC Gateway"
+      url: "https://rtc.bankservafrica.com/api/v1/realtime"
+      protocol: ISO20022
+      operator: "BankservAfrica"
+      isRealtime: true
+    payshap:
+      enabled: true
+      name: "PayShap Instant Gateway"
+      url: "https://payshap.bankservafrica.com/api/v1/instant"
+      protocol: ISO20022
+      operator: "BankservAfrica"
+      isRealtime: true
+
+# LICK Authentication Configuration
+lick:
+  enabled: true
+  variants:
+    - any
+    - uv
+    - omniView
+    - omegaCelestial
+    - omegaUltraPrimeInfinity
+    - universal
+    - sovereign
+    - celestialSovereignQuantum
+    - primeInfinityPrimeval
+    - genesis
+    - transcendental
+    - passport
+    - symbolic
+    - world
+    - expert
+    - military
+  signatureCount: 85
+  keyVaultSecret: KORE-LICK-HMAC-KEY
+  keyVaultUri: https://koreconfigsa.vault.azure.net
+
+# UV Broadcast Configuration
+uv:
+  enabled: true
+  variants:
+    - standard
+    - enhanced
+    - sovereign
+    - celestial
+    - quantum
+    - omega
+    - ultra
+    - infinity
+    - prime
+    - genesis
+    - transcendental
+    - passport
+    - symbolic
+    - world
+    - expert
+    - military
+    - omnivision
+    - omniversal
+    - universal
+    - global
+    - audit
+    - compliance
+    - settlement
+    - posting
+    - visibility
+    - ledger
+    - vault
+    - treasury
+    - escrow
+    - bridge
+    - mesh
+  broadcastCount: 31
+
+# MX Messaging Configuration
+mxMessaging:
+  enabled: true
+  format: pacs.008
+  iso20022Compliant: true
+  includeUetr: true
+  includeKoreId: true
+
+# Universal Settlement Configuration
+universalSettlement:
+  enabled: true
+  type: T0
+  clearingSystem: SAMOS
+  postSettlementMonitoring: true
+
+# Final Pack PDF Configuration
+finalPackPdf:
+  enabled: true
+  senderBranded: true
+  includeComponents:
+    - mt103
+    - pacs008
+    - paymentSlip
+    - deepLedgerTrace
+    - amlCompliance
+    - releaseCodes
+    - ottDocument
+    - remittanceAdvice
+    - digitalNotarization
+  notarization:
+    signatories:
+      - "BW Maiden Governor"
+      - "General Benjii"
+      - "Kore Society Sovereign DAO Cooperative"
+      - "Notary Public"
