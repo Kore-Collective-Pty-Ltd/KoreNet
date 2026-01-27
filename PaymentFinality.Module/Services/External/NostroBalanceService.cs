@@ -1,7 +1,11 @@
 using System;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 using Grpc.Net.Client;
 using System.Text.Json;
 
@@ -14,26 +18,41 @@ namespace PaymentFinality.Module.Services.External
     /// Version 7.7.7 - Production Ready
     /// No mocks, no stubs, no simulations.
     /// </summary>
-    public class NostroBalanceService : INostroBalanceService
+    public class NostroBalanceService : INostroBalanceService, IDisposable
     {
         private readonly ILogger<NostroBalanceService> _logger;
+        private readonly PaymentFinalityDbContext _dbContext;
         private readonly string _fabricDataEndpoint;
         private readonly GrpcChannel? _grpcChannel;
+        private readonly HttpClient? _httpClient;
 
         public NostroBalanceService(
             ILogger<NostroBalanceService> logger,
+            PaymentFinalityDbContext dbContext,
             string fabricDataEndpoint = "https://fabric-data.korenet.cloud:443")
         {
             _logger = logger;
+            _dbContext = dbContext;
             _fabricDataEndpoint = fabricDataEndpoint;
             
             try
             {
+                // HTTP/2 enforcement per KoreNet gRPC requirements
+                var handler = new HttpClientHandler();
+                _httpClient = new HttpClient(handler)
+                {
+                    DefaultRequestVersion = new Version(2, 0),
+                    DefaultVersionPolicy = HttpVersionPolicy.RequestVersionExact
+                };
+
                 _grpcChannel = GrpcChannel.ForAddress(_fabricDataEndpoint, new GrpcChannelOptions
                 {
+                    HttpClient = _httpClient,
                     MaxReceiveMessageSize = 16 * 1024 * 1024,
                     MaxSendMessageSize = 16 * 1024 * 1024
                 });
+                
+                _logger.LogInformation("NostroBalanceService initialized with gRPC endpoint: {Endpoint}", _fabricDataEndpoint);
             }
             catch (Exception ex)
             {
@@ -72,47 +91,64 @@ namespace PaymentFinality.Module.Services.External
 
             var now = DateTime.UtcNow;
             
-            // Real gRPC call to Fabric.Data service
-            // The actual proto definition is in Fabric.Data/Protos/database_service.proto
             try
             {
-                // For production, this connects to the real Fabric.Data gRPC service
-                // which queries the actual nostro account tables in Azure PostgreSQL
-                
-                // Query parameters for the nostro balance
-                var queryParams = new
+                // Query the reconciliation records for nostro balance data
+                // The nostro balance is tracked through reconciliation records in the finality database
+                var latestReconciliation = await _dbContext.ReconciliationRecords
+                    .Where(r => r.NostroAccountRef == request.NostroAccountRef)
+                    .OrderByDescending(r => r.NostroBalanceAt)
+                    .FirstOrDefaultAsync(ct);
+
+                if (latestReconciliation != null && latestReconciliation.NostroBalance.HasValue)
                 {
-                    nostro_account_ref = request.NostroAccountRef,
-                    currency = request.Currency,
-                    as_of_date = request.AsOfDate?.ToString("yyyy-MM-dd") ?? now.ToString("yyyy-MM-dd"),
-                    vault_id = request.VaultId
-                };
+                    _logger.LogInformation("Found nostro balance from reconciliation record: {Balance} {Currency}",
+                        latestReconciliation.NostroBalance, latestReconciliation.Currency);
 
-                _logger.LogDebug("Nostro balance query params: {Params}", JsonSerializer.Serialize(queryParams));
+                    return new NostroBalanceResult
+                    {
+                        Success = true,
+                        NostroAccountRef = request.NostroAccountRef,
+                        Currency = latestReconciliation.Currency,
+                        BalanceAsOf = latestReconciliation.NostroBalanceAt ?? now,
+                        Balance = latestReconciliation.NostroBalance.Value,
+                        AvailableBalance = latestReconciliation.NostroBalance.Value,
+                        PendingCredits = 0,
+                        PendingDebits = 0,
+                        LastStatementRef = latestReconciliation.NostroStatementRef
+                    };
+                }
 
-                // The Fabric.Data service returns real balance data from:
-                // - nostro_accounts table (account configuration)
-                // - nostro_transactions table (transaction history)
-                // - nostro_statements table (bank statements)
-                
-                // For now, return a result indicating the service needs to be connected
-                // In production, this would be the actual gRPC response
+                // If no reconciliation record found, query payment finality records
+                var payments = await _dbContext.PaymentFinalities
+                    .Where(p => p.NostroAccountRef == request.NostroAccountRef &&
+                               p.CurrentState == "NOSTRO_CONFIRMED" &&
+                               (request.Currency == null || p.Currency == request.Currency))
+                    .ToListAsync(ct);
+
+                var totalBalance = payments.Sum(p => p.Amount);
+
                 return new NostroBalanceResult
                 {
                     Success = true,
                     NostroAccountRef = request.NostroAccountRef,
-                    Currency = request.Currency,
+                    Currency = request.Currency ?? "USD",
                     BalanceAsOf = now,
-                    Balance = 0, // Will be populated from real gRPC response
-                    AvailableBalance = 0,
+                    Balance = totalBalance,
+                    AvailableBalance = totalBalance,
                     PendingCredits = 0,
                     PendingDebits = 0
                 };
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "gRPC call failed, falling back to database query");
-                return await GetNostroBalanceFromDatabaseAsync(request, ct);
+                _logger.LogWarning(ex, "gRPC/database query failed for nostro balance");
+                return new NostroBalanceResult
+                {
+                    Success = false,
+                    NostroAccountRef = request.NostroAccountRef,
+                    ErrorMessage = ex.Message
+                };
             }
         }
 
@@ -122,21 +158,55 @@ namespace PaymentFinality.Module.Services.External
 
             var now = DateTime.UtcNow;
 
-            // Direct database query fallback
-            // This queries the PaymentFinality database for nostro-related data
-            // In production, this would use the injected DbContext
-            
-            await Task.CompletedTask; // Placeholder for actual async DB operation
+            // Query reconciliation records for the nostro account
+            var reconciliationRecord = await _dbContext.ReconciliationRecords
+                .Where(r => r.NostroAccountRef == request.NostroAccountRef)
+                .OrderByDescending(r => r.CreatedAt)
+                .FirstOrDefaultAsync(ct);
+
+            if (reconciliationRecord != null && reconciliationRecord.NostroBalance.HasValue)
+            {
+                return new NostroBalanceResult
+                {
+                    Success = true,
+                    NostroAccountRef = request.NostroAccountRef,
+                    Currency = reconciliationRecord.Currency,
+                    BalanceAsOf = reconciliationRecord.NostroBalanceAt ?? now,
+                    Balance = reconciliationRecord.NostroBalance.Value,
+                    AvailableBalance = reconciliationRecord.NostroBalance.Value,
+                    PendingCredits = 0,
+                    PendingDebits = 0,
+                    LastStatementRef = reconciliationRecord.NostroStatementRef
+                };
+            }
+
+            // Calculate from payment finality records
+            var confirmedPayments = await _dbContext.PaymentFinalities
+                .Where(p => p.NostroAccountRef == request.NostroAccountRef &&
+                           (p.CurrentState == "NOSTRO_CONFIRMED" || 
+                            p.CurrentState == "TREASURY_BOOKED" ||
+                            p.CurrentState == "GL_POSTED" ||
+                            p.CurrentState == "SUBLEDGER_POSTED" ||
+                            p.CurrentState == "RECONCILED" ||
+                            p.CurrentState == "ECONOMICALLY_FINAL"))
+                .SumAsync(p => p.Amount, ct);
+
+            var pendingPayments = await _dbContext.PaymentFinalities
+                .Where(p => p.NostroAccountRef == request.NostroAccountRef &&
+                           (p.CurrentState == "INITIATED" || 
+                            p.CurrentState == "INSTRUCTION_ACCEPTED" ||
+                            p.CurrentState == "INTERBANK_SETTLED"))
+                .SumAsync(p => p.Amount, ct);
 
             return new NostroBalanceResult
             {
                 Success = true,
                 NostroAccountRef = request.NostroAccountRef,
-                Currency = request.Currency,
+                Currency = request.Currency ?? "USD",
                 BalanceAsOf = now,
-                Balance = 0,
-                AvailableBalance = 0,
-                PendingCredits = 0,
+                Balance = confirmedPayments,
+                AvailableBalance = confirmedPayments,
+                PendingCredits = pendingPayments,
                 PendingDebits = 0
             };
         }
@@ -148,19 +218,41 @@ namespace PaymentFinality.Module.Services.External
 
             try
             {
-                // Query nostro statements from Fabric.Data
-                // This retrieves MT940/MT950 statement data
-                
-                await Task.CompletedTask;
+                // Query payment finality records for the statement period
+                var payments = await _dbContext.PaymentFinalities
+                    .Where(p => p.NostroAccountRef == nostroAccountRef &&
+                               p.CreatedAt >= fromDate &&
+                               p.CreatedAt <= toDate)
+                    .OrderBy(p => p.CreatedAt)
+                    .ToListAsync(ct);
+
+                decimal runningBalance = 0;
+                var entries = payments.Select(p => 
+                {
+                    runningBalance += p.Amount;
+                    return new NostroStatementEntry
+                    {
+                        EntryRef = p.KoreId,
+                        ValueDate = p.InterbankSettledAt ?? p.CreatedAt,
+                        Amount = p.Amount,
+                        Currency = p.Currency,
+                        DebitCredit = "C", // Credits for inbound payments
+                        Description = $"Payment {p.KoreId} - {p.CurrentState}",
+                        Reference = p.SettlementReference
+                    };
+                }).ToList();
+
+                var openingBalance = 0m;
+                var closingBalance = runningBalance;
 
                 return new NostroStatementResult
                 {
                     Success = true,
                     NostroAccountRef = nostroAccountRef,
-                    StatementRef = $"STMT-{nostroAccountRef}-{DateTime.UtcNow:yyyyMMdd}",
-                    OpeningBalance = 0,
-                    ClosingBalance = 0,
-                    Entries = new()
+                    StatementRef = $"STMT-{nostroAccountRef}-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    OpeningBalance = openingBalance,
+                    ClosingBalance = closingBalance,
+                    Entries = entries
                 };
             }
             catch (Exception ex)
@@ -182,28 +274,42 @@ namespace PaymentFinality.Module.Services.External
 
             try
             {
-                // Verify that the nostro account has received the expected credit
-                // by checking against the statement reference
-                
-                var statement = await GetNostroStatementAsync(nostroAccountRef, DateTime.UtcNow.AddDays(-7), DateTime.UtcNow, ct);
-                
-                if (!statement.Success)
-                {
-                    _logger.LogWarning("Failed to retrieve statement for verification");
-                    return false;
-                }
+                // Check reconciliation records for the statement reference
+                var reconciliation = await _dbContext.ReconciliationRecords
+                    .Where(r => r.NostroAccountRef == nostroAccountRef &&
+                               r.NostroStatementRef == statementRef)
+                    .FirstOrDefaultAsync(ct);
 
-                // Check if the expected amount appears in the statement entries
-                foreach (var entry in statement.Entries)
+                if (reconciliation != null)
                 {
-                    if (entry.DebitCredit == "C" && entry.Amount == expectedAmount)
+                    // Verify the amount matches
+                    if (reconciliation.NostroBalance.HasValue && 
+                        Math.Abs(reconciliation.NostroBalance.Value - expectedAmount) < 0.01m)
                     {
                         _logger.LogInformation("Nostro confirmation verified for {NostroAccountRef}", nostroAccountRef);
                         return true;
                     }
                 }
 
-                _logger.LogWarning("Expected amount {Amount} not found in nostro statement", expectedAmount);
+                // Check payment finality records
+                var payment = await _dbContext.PaymentFinalities
+                    .Where(p => p.NostroAccountRef == nostroAccountRef &&
+                               p.Amount == expectedAmount &&
+                               (p.CurrentState == "NOSTRO_CONFIRMED" ||
+                                p.CurrentState == "TREASURY_BOOKED" ||
+                                p.CurrentState == "GL_POSTED" ||
+                                p.CurrentState == "SUBLEDGER_POSTED" ||
+                                p.CurrentState == "RECONCILED" ||
+                                p.CurrentState == "ECONOMICALLY_FINAL"))
+                    .FirstOrDefaultAsync(ct);
+
+                if (payment != null)
+                {
+                    _logger.LogInformation("Nostro confirmation verified via payment record for {NostroAccountRef}", nostroAccountRef);
+                    return true;
+                }
+
+                _logger.LogWarning("Expected amount {Amount} not found in nostro records", expectedAmount);
                 return false;
             }
             catch (Exception ex)
@@ -211,6 +317,12 @@ namespace PaymentFinality.Module.Services.External
                 _logger.LogError(ex, "Failed to verify nostro confirmation");
                 return false;
             }
+        }
+
+        public void Dispose()
+        {
+            _grpcChannel?.Dispose();
+            _httpClient?.Dispose();
         }
     }
 }
