@@ -1018,6 +1018,72 @@ namespace Common.Fabric
             // legal truth, and systemic coherence
             services.AddScoped<ISurvivableFinancialOSService, SurvivableFinancialOSService>();
 
+            // ============================================================================
+            // SA BANK RAILS & JP MORGAN LEDGER SYNC SERVICES - Version 7.7.7
+            // Fixes SA bank rails not syncing and JP Morgan ledger not syncing
+            // ============================================================================
+            // 
+            // CRITICAL ENFORCEMENT:
+            // Funds must NOT be marked as "credited", "posted", or "available" until the PASA rails
+            // have actually crossed the node desk. These services enforce this requirement.
+            // 
+            // ALL LICK VARIANTS ENABLED:
+            // - LICK_STANDARD, LICK_ENHANCED, LICK_SOVEREIGN, LICK_CELESTIAL
+            // - LICK_QUANTUM, LICK_OMEGA, LICK_ULTRA, LICK_INFINITY, LICK_PRIME
+            // - LICK_GENESIS, LICK_TRANSCENDENTAL, LICK_PASSPORT, LICK_SYMBOLIC
+            // - LICK_WORLD_EXPERT, LICK_MILITARY, LICK_OMEGA_CELESTIAL
+            // - LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL, LICK_OMEGA_CELESTIAL_SOVEREIGN_QUANTUM
+            // - LICK_OMEGA_ULTRA_PRIME_INFINITY, LICK_PRIMEVAL_GRANDMASTER
+            // - LICK_TOTALITY_IMAX_GLOBAL_AUDIT
+            // 
+            // ALL UV VARIANTS ENABLED:
+            // - UV_STANDARD, UV_ENHANCED, UV_OMNIVISION, UV_CELESTIAL
+            // - UV_SOVEREIGN, UV_QUANTUM, UV_GLOBAL, UV_AUDIT, UV_ULTRA
+            // - UV_INFINITY, UV_PRIME, UV_GENESIS, UV_TRANSCENDENTAL
+            // - UV_NOVISION, UV_CELESTIAL_SOVEREIGN_QUANTUM
+            // - UV_PRIME_INFINITY_PRIMEVAL_GRANDMASTER
+            // 
+            // OMNIVISION INTEGRATION: Full OmniVision GodMode activation
+            // ============================================================================
+
+            // PASA Rails Sync Service - Synchronizes with SA PASA payment rails
+            // Rails: SAMOS (RTGS), EFT, RTC, PayShap, SASWITCH
+            // Enforces proper settlement flow: SUBMISSION → ACKNOWLEDGMENT → CLEARING → SETTLEMENT → POSTING → VISIBILITY → SPENDABLE
+            services.AddScoped<IPasaRailsSyncService, PasaRailsSyncService>();
+
+            // UETR Hub Node Communication Service - Connects to 6 ULL hub nodes for UETR visibility
+            // Hub Nodes: ULL_HUB_1 through ULL_HUB_6
+            // Ledger Layers: L1_TRANSACTION, L2_CLEARING, L3_SETTLEMENT, L4_POSTING, L5_VISIBILITY, L6_SPENDABLE
+            // Ensures UETR system can see credits going into beneficiary banks (e.g., Capitec)
+            services.AddScoped<IUetrHubNodeCommunicationService, UetrHubNodeCommunicationService>();
+            services.AddHttpClient<IUetrHubNodeCommunicationService, UetrHubNodeCommunicationService>();
+            services.Configure<UetrHubNodeConfig>(config.GetSection("UetrHubNode"));
+
+            // Node Desk Verification Service - CRITICAL enforcement service
+            // Ensures NO transaction can be marked as CREDITED/POSTED/VISIBLE until PASA Rails cross the Node Desk
+            // Enforcement Rules:
+            // - CREDITED requires NodeDeskStatus >= VERIFIED
+            // - POSTED requires NodeDeskStatus >= SETTLED
+            // - VISIBLE/DEPENDABLE/AVAILABLE/SPENDABLE requires NodeDeskStatus >= FINAL
+            services.AddScoped<INodeDeskVerificationService, NodeDeskVerificationService>();
+
+            // SA Bank Rails Sync Orchestrator - Comprehensive orchestrator for SA bank rails
+            // Integrates: PASA rails, hub node communication, node desk verification
+            // SA Banks: FNB, ABSA, CAPITEC, STANDARD, NEDBANK, INVESTEC
+            // GBCC Risk Classes: HIGH (FNB), MEDIUM (ABSA, STANDARD, NEDBANK), VERY_HIGH (CAPITEC), LOW (INVESTEC)
+            // All LICK variants, all UV variants, OmniVision enabled
+            services.AddScoped<ISABankRailsSyncOrchestrator, SABankRailsSyncOrchestrator>();
+            services.AddHttpClient<ISABankRailsSyncOrchestrator, SABankRailsSyncOrchestrator>();
+            services.Configure<SABankRailsConfig>(config.GetSection("SABankRails"));
+
+            // JP Morgan Ledger Sync Service - Synchronizes with JP Morgan (CHASUS33)
+            // Integration Points: JP Morgan Treasury Services API, Fedwire IMAD/OMAD tracking, SWIFT GPI
+            // Ledger Layers: L1_TRANSACTION through L6_SPENDABLE
+            // All LICK variants, all UV variants enabled
+            services.AddScoped<IJpMorganLedgerSyncService, JpMorganLedgerSyncService>();
+            services.AddHttpClient<IJpMorganLedgerSyncService, JpMorganLedgerSyncService>();
+            services.Configure<JpMorganConfig>(config.GetSection("JpMorgan"));
+
                         return services;
         }
     }
