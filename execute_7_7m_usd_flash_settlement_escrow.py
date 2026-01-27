@@ -26,21 +26,8 @@ retry_strategy = Retry(total=3, backoff_factor=1, status_forcelist=[408, 502, 50
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 VAULT_URL = os.getenv("VAULT_URL", "https://vault.korenet.cloud")
-# PRODUCTION: Mock mode must be explicitly disabled in production
-_IS_PRODUCTION = (
-    os.getenv("ENVIRONMENT", "").lower() == "production"
-    or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-)
-MOCK_MODE = (
-    os.getenv("KORENET_MOCK_MODE", "false" if _IS_PRODUCTION else "true").lower()
-    == "true"
-)
-
-if _IS_PRODUCTION and MOCK_MODE:
-    raise RuntimeError(
-        "MOCK_MODE cannot be enabled in production. "
-        "Set KORENET_MOCK_MODE=false or remove the environment variable."
-    )
+# PRODUCTION MODE ONLY - No mock/simulation code allowed
+# All operations must make real API calls to KoreNet services
 
 ESCROW_CONFIG = {
     "escrow_id": "ESCROW-7.7M-USD-20250912",
@@ -52,20 +39,16 @@ ESCROW_CONFIG = {
     "amount": 7700000.0,
 }
 
-
 def get_auth_token():
     """Retrieve production token for KoreNet API authentication"""
     token = os.getenv("KORENET_PROD_TOKEN")
     if not token:
-        logger.warning("Missing KORENET_PROD_TOKEN environment variable")
-        logger.info("To obtain token, run:")
-        logger.info(
+        raise RuntimeError(
+            "Missing KORENET_PROD_TOKEN environment variable. "
+            "To obtain token, run: "
             "export KORENET_PROD_TOKEN=$(vault login -method=ldap username=your_user -format=json | jq -r '.auth.client_token')"
         )
-        logger.info("Using mock mode for demonstration purposes")
-        return "mock-token-for-demonstration"
     return token
-
 
 def get_auth_headers():
     """Get authentication headers for API requests"""
@@ -76,17 +59,14 @@ def get_auth_headers():
         "X-KoreNet-Operation": "FORCE_CREDIT_ESCROW",
     }
 
-
 def generate_kore_id():
     """Generate KoreID for transaction tracking"""
     timestamp = int(time.time())
     return f"KORE-TXN-{timestamp:x}-{uuid.uuid4().hex[:8].upper()}"
 
-
 def generate_transaction_reference():
     """Generate transaction reference for SWIFT messaging"""
     return f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-
 
 def execute_force_credit_7_7m_usd():
     """Execute 7.7M USD force credit to escrow account with T+0 settlement"""
@@ -142,17 +122,6 @@ def execute_force_credit_7_7m_usd():
     session.verify = False  # Bypass SSL verification for production execution
 
     try:
-        if MOCK_MODE or not os.getenv("KORENET_PROD_TOKEN"):
-            logger.info("âš ï¸ MOCK MODE: Simulating force credit execution...")
-            result = {
-                "success": True,
-                "executionReference": f"FC_URGENT_{datetime.now().strftime('%Y%m%d')}_{kore_id[:8]}",
-                "executedAmount": force_credit_payload["totalAmount"],
-                "settlementMode": "T+0",
-                "escrowStatus": "CREDITED",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-        else:
             logger.info("Executing force credit application...")
             response = session.post(
                 f"{API_BASE_URL}/api/v1/forced-credit/apply-all",
@@ -186,7 +155,6 @@ def execute_force_credit_7_7m_usd():
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
         raise
-
 
 def execute_mt199_nudge_escrow(force_credit_data):
     """Execute MT199 nudge for escrow settlement confirmation"""
@@ -232,16 +200,6 @@ def execute_mt199_nudge_escrow(force_credit_data):
     session.verify = False  # Bypass SSL verification for production execution
 
     try:
-        if MOCK_MODE or not os.getenv("KORENET_PROD_TOKEN"):
-            logger.info("âš ï¸ MOCK MODE: Simulating MT199 nudge transmission...")
-            result = {
-                "messageId": mt199_payload["messageId"],
-                "nudgeStatus": "SENT",
-                "expectedSettlement": "IMMEDIATE",
-                "swiftReference": f"SWIFT-{int(time.time())}",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-        else:
             logger.info("Sending MT199 nudge message...")
             response = session.post(
                 f"{API_BASE_URL}/api/swift/mt199",
@@ -274,9 +232,8 @@ def execute_mt199_nudge_escrow(force_credit_data):
             logger.error(f"Response body: {e.response.text}")
         raise
 
-
 def execute_vault_operation(operation_name, endpoint, payload, description):
-    """Generic function to execute vault operations with mock mode support"""
+    """Generic function to execute vault operations """
     headers = get_auth_headers()
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
@@ -284,43 +241,6 @@ def execute_vault_operation(operation_name, endpoint, payload, description):
     session.verify = False  # Bypass SSL verification for production execution
 
     try:
-        if MOCK_MODE or not os.getenv("KORENET_PROD_TOKEN"):
-            logger.info(f"âš ï¸ MOCK MODE: Simulating {operation_name}...")
-            result = {
-                "success": True,
-                "operation": operation_name,
-                "status": "COMPLETED",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-            if "release" in operation_name.lower():
-                result.update(
-                    {
-                        "releaseId": f"REL_{int(time.time())}",
-                        "releasedAmount": payload.get("amount", 0),
-                    }
-                )
-            elif "dissolve" in operation_name.lower():
-                result.update({"dissolvedCount": 5, "preservedCount": 2})
-            elif "sync" in operation_name.lower():
-                result.update(
-                    {"syncId": f"SYNC_{int(time.time())}", "broadcastTargets": 8}
-                )
-            elif "broadcast" in operation_name.lower():
-                result.update(
-                    {
-                        "broadcastId": f"BCAST_{int(time.time())}",
-                        "targetResults": [
-                            "KoreNetwork",
-                            "KorePulse",
-                            "KoreGuard",
-                            "KoreRouter",
-                            "KoreSettlement",
-                        ],
-                    }
-                )
-            elif "reinstate" in operation_name.lower():
-                result.update({"reinstatedCount": 5})
-        else:
             logger.info(f"Executing {operation_name}...")
             response = session.post(
                 f"{VAULT_URL}{endpoint}", json=payload, headers=headers, timeout=90
@@ -337,7 +257,6 @@ def execute_vault_operation(operation_name, endpoint, payload, description):
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
         raise
-
 
 def release_vault_funds():
     """Release funds from vault after force credit settlement"""
@@ -375,7 +294,6 @@ def release_vault_funds():
 
     return result
 
-
 def dissolve_vault_pairings():
     """Dissolve vault pairings (excluding preserved escrow accounts)"""
     logger.info("ðŸ”— DISSOLVING VAULT PAIRINGS")
@@ -402,7 +320,6 @@ def dissolve_vault_pairings():
 
     return result
 
-
 def sync_with_master_vault():
     """Sync with master vault for broadcast targets"""
     logger.info("ðŸ”„ SYNCING WITH MASTER VAULT")
@@ -428,7 +345,6 @@ def sync_with_master_vault():
     logger.info(f"   Status: {result.get('status', 'SYNCED')}")
 
     return result
-
 
 def broadcast_to_ull():
     """Broadcast released transaction to ULL (Universal Ledger Layer)"""
@@ -465,7 +381,6 @@ def broadcast_to_ull():
 
     return result
 
-
 def reinstate_vault_pairings():
     """Reinstate vault pairings after broadcast completion"""
     logger.info("ðŸ”— REINSTATING VAULT PAIRINGS")
@@ -489,7 +404,6 @@ def reinstate_vault_pairings():
     logger.info(f"   Status: {result.get('status', 'REINSTATED')}")
 
     return result
-
 
 def generate_comprehensive_documentation(
     force_credit_data, nudge_data, release_workflow_data
@@ -618,21 +532,6 @@ def generate_comprehensive_documentation(
     session.verify = False  # Bypass SSL verification for production execution
 
     try:
-        if MOCK_MODE or not os.getenv("KORENET_PROD_TOKEN"):
-            logger.info(
-                "âš ï¸ MOCK MODE: Simulating comprehensive documentation generation..."
-            )
-            result = {
-                "documentId": f"DOC_{datetime.now().strftime('%Y%m%d')}_{force_credit_data['kore_id'][:8]}",
-                "pdfUrl": f"https://docs.korenet.cloud/pdf/{ESCROW_CONFIG['escrow_id']}_comprehensive.pdf",
-                "status": "GENERATED",
-                "pages": 47,
-                "fileSize": "12.3MB",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-            document_id = result.get("documentId")
-            pdf_url = result.get("pdfUrl")
-        else:
             logger.info("Generating comprehensive documentation...")
             response = session.post(
                 f"{API_BASE_URL}/api/documentation/generate-comprehensive",
@@ -667,7 +566,6 @@ def generate_comprehensive_documentation(
             logger.error(f"Response body: {e.response.text}")
         raise
 
-
 def execute_vault_release_workflow():
     """Execute complete vault release workflow in sequence"""
     logger.info("ðŸ”„ EXECUTING COMPLETE VAULT RELEASE WORKFLOW")
@@ -696,7 +594,6 @@ def execute_vault_release_workflow():
     except Exception as e:
         logger.error(f"âŒ Vault release workflow failed at step: {str(e)}")
         raise
-
 
 def main():
     """Main function to execute 7.7M USD flash settlement with complete workflow"""
@@ -778,7 +675,6 @@ def main():
         logger.error(f"âŒ 7.7M USD FLASH SETTLEMENT OPERATION FAILED: {str(e)}")
         logger.error("Operation terminated due to critical error")
         return False
-
 
 if __name__ == "__main__":
     success = main()

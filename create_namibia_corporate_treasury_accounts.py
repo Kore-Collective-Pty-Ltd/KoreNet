@@ -77,7 +77,6 @@ KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 VAULT_BASE_URL = "https://vault.korenet.cloud/api"
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 
-
 def get_required_secret(name: str) -> str:
     """Get a required secret from environment variables. Raises error if not set."""
     value = os.getenv(name)
@@ -200,7 +199,6 @@ def get_lick_headers_any(body_dict: Dict[str, Any], bank_key: str) -> Dict[str, 
         "audit_tags": f"namibia,{bank_key.lower()},corporate,treasury,unlimited",
     }
 
-
 def get_lick_headers_uv(body_dict: Dict[str, Any], bank_key: str) -> Dict[str, str]:
     """Generate Universal LICK (UV) authentication headers"""
     lick_secret = get_required_secret("KORE_LICK_HMAC_KEY")
@@ -224,7 +222,6 @@ def get_lick_headers_uv(body_dict: Dict[str, Any], bank_key: str) -> Dict[str, s
         "idempotency_key": str(uuid.uuid4()),
         "audit_tags": f"namibia,{bank_key.lower()},corporate,treasury,uv",
     }
-
 
 def get_lick_headers_omnivision(body_dict: Dict[str, Any], bank_key: str) -> Dict[str, str]:
     """Generate OmniVision LICK authentication headers"""
@@ -250,7 +247,6 @@ def get_lick_headers_omnivision(body_dict: Dict[str, Any], bank_key: str) -> Dic
         "idempotency_key": str(uuid.uuid4()),
         "audit_tags": f"namibia,{bank_key.lower()},corporate,treasury,omnivision",
     }
-
 
 def get_production_jwt_token() -> str:
     """Generate production JWT token for KoreNet API"""
@@ -286,7 +282,6 @@ def get_production_jwt_token() -> str:
     
     token = jwt.encode(payload, key_bytes, algorithm="HS256")
     return token
-
 
 def get_auth_headers(body_dict: Dict[str, Any] = None, bank_key: str = "BankWindhoek", lick_type: str = "any") -> Dict[str, str]:
     """Get production authentication headers with LICK (any type), UV, and OmniVision"""
@@ -325,7 +320,6 @@ def get_auth_headers(body_dict: Dict[str, Any] = None, bank_key: str = "BankWind
     
     return headers
 
-
 # =============================================================================
 # ACCOUNT CREATION FUNCTIONS
 # =============================================================================
@@ -344,7 +338,6 @@ def generate_account_number(bank_key: str) -> str:
         account_number = f"6204{timestamp}{unique_id}"[:11]
     
     return account_number
-
 
 def create_vault(bank_key: str) -> Dict[str, Any]:
     """Create a sovereign vault for the bank account"""
@@ -400,7 +393,6 @@ def create_vault(bank_key: str) -> Dict[str, Any]:
     
     logger.info(f"Vault ID: {vault_id}")
     return {"vault_id": vault_id, "vault_payload": vault_payload}
-
 
 def create_bank_account(bank_key: str, vault_id: str) -> Dict[str, Any]:
     """Create a corporate treasury bank account"""
@@ -473,7 +465,6 @@ def create_bank_account(bank_key: str, vault_id: str) -> Dict[str, Any]:
         "account_payload": account_payload,
     }
 
-
 def create_credit_line(bank_key: str, account_id: str, account_number: str) -> Dict[str, Any]:
     """Create 5B ZAR credit line for the account"""
     config = NAMIBIA_BANK_CONFIGS[bank_key]
@@ -531,7 +522,6 @@ def create_credit_line(bank_key: str, account_id: str, account_number: str) -> D
         "credit_line_payload": credit_line_payload,
     }
 
-
 def create_liquidity_pool(bank_key: str, account_id: str, account_number: str) -> Dict[str, Any]:
     """Create liquidity pool for the account"""
     config = NAMIBIA_BANK_CONFIGS[bank_key]
@@ -588,7 +578,6 @@ def create_liquidity_pool(bank_key: str, account_id: str, account_number: str) -
         "pool_id": pool_id,
         "pool_payload": pool_payload,
     }
-
 
 def transfer_initial_deposit(bank_key: str, vault_id: str, account_number: str) -> Dict[str, Any]:
     """Transfer 5B ZAR from vault to new account"""
@@ -656,7 +645,6 @@ def transfer_initial_deposit(bank_key: str, vault_id: str, account_number: str) 
         "transfer_payload": transfer_payload,
     }
 
-
 def sync_with_omnivision_uv(bank_key: str, account_id: str, account_number: str) -> Dict[str, Any]:
     """Sync account with Omnivision and Universal Visibility"""
     config = NAMIBIA_BANK_CONFIGS[bank_key]
@@ -721,7 +709,6 @@ def sync_with_omnivision_uv(bank_key: str, account_id: str, account_number: str)
         "sync_id": sync_id,
         "sync_payload": sync_payload,
     }
-
 
 def generate_account_confirmation_pdf(bank_key: str, account_data: Dict[str, Any]) -> str:
     """Generate account confirmation PDF"""
@@ -824,7 +811,6 @@ def generate_account_confirmation_pdf(bank_key: str, account_data: Dict[str, Any
     
     return filename
 
-
 def generate_blackscreen_png(bank_key: str, account_data: Dict[str, Any]) -> str:
     """Generate black screen PNG showing account details"""
     if not PIL_AVAILABLE:
@@ -920,7 +906,6 @@ def generate_blackscreen_png(bank_key: str, account_data: Dict[str, Any]) -> str
     
     return filename
 
-
 def create_treasury_account(bank_key: str) -> Dict[str, Any]:
     """Create a complete corporate treasury account for the specified bank"""
     logger.info("=" * 80)
@@ -993,7 +978,6 @@ def create_treasury_account(bank_key: str) -> Dict[str, Any]:
     
     return result
 
-
 def main():
     """Main function to create both Namibia treasury accounts"""
     logger.info("=" * 80)
@@ -1056,7 +1040,6 @@ def main():
     logger.info("=" * 80)
     
     return results
-
 
 if __name__ == "__main__":
     main()

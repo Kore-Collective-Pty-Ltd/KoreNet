@@ -6,7 +6,6 @@ Fix JWT authentication by exactly matching Program.cs logic and configuration
 
 """
 
-
 import base64
 import datetime
 import hashlib
@@ -15,7 +14,6 @@ import sys
 
 import jwt
 import requests
-
 
 def process_jwt_secret_exactly_like_program_cs(jwt_secret: str) -> bytes:
     """
@@ -69,7 +67,6 @@ def process_jwt_secret_exactly_like_program_cs(jwt_secret: str) -> bytes:
         print(f"JWT: Final key size after SHA256: {len(key_bytes)} bytes")
 
     return key_bytes
-
 
 def test_all_configuration_sources():
     pass
@@ -181,7 +178,6 @@ def test_all_configuration_sources():
 
     # return None, None
 
-
 # def test_alternative_user_claims():
 # pass
 
@@ -191,11 +187,9 @@ def test_all_configuration_sources():
 
 # print("=" * 50)
 
-
 # secret = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 
 # key_bytes = process_jwt_secret_exactly_like_program_cs(secret)
-
 
 # test_users = [
 
@@ -211,11 +205,9 @@ def test_all_configuration_sources():
 
 # ]
 
-
 # for user in test_users:
 
 # print(f"\n  Testing user: {user['sub']}")
-
 
 # payload = {
 
@@ -237,7 +229,6 @@ def test_all_configuration_sources():
 
 # }
 
-
 # try:
 
 # token = jwt.encode(payload, key_bytes, algorithm='HS256')
@@ -250,11 +241,9 @@ def test_all_configuration_sources():
 
 # }
 
-
 # response = requests.get("https://api.korenet.cloud/api/BunkerVault/status", headers=headers, timeout=10)
 
 # print(f"    Status: {response.status_code}")
-
 
 # if response.status_code == 200:
 
@@ -274,14 +263,11 @@ def test_all_configuration_sources():
 
 # print(f"    ⚠️  Status {response.status_code}")
 
-
 # except Exception as e:
 
 # print(f"    ❌ Error: {e}")
 
-
 # return None, None
-
 
 # def test_real_bitcoin_transfer_with_working_auth(working_token: str):
 # pass
@@ -292,7 +278,6 @@ def test_all_configuration_sources():
 
 # print("=" * 60)
 
-
 # headers = {
 
 # 'Authorization': f'Bearer {working_token}',
@@ -302,7 +287,6 @@ def test_all_configuration_sources():
 # 'Accept': 'application/json'
 
 # }
-
 
 # transfer_payload = {
 
@@ -315,7 +299,6 @@ def test_all_configuration_sources():
 # "wallet_address": "bc1qv0f939mswqf332gy565wqs3ftsahsghmw3knyd"
 
 # }
-
 
 # try:
 
@@ -333,9 +316,7 @@ def test_all_configuration_sources():
 
 # )
 
-
 # print(f"Transfer response: {response.status_code}")
-
 
 # if response.status_code == 200:
 
@@ -346,7 +327,6 @@ def test_all_configuration_sources():
 # print(f"Transfer ID: {result.get('transfer_id', 'N/A')}")
 
 # print(f"Blockchain TX: {result.get('blockchain_tx_id', 'N/A')}")
-
 
 # tx_hash = result.get('blockchain_tx_id', '')
 
@@ -372,13 +352,11 @@ def test_all_configuration_sources():
 
 # return False
 
-
 # except Exception as e:
 
 # print(f"❌ Transfer error: {e}")
 
 # return False
-
 
 # def main():
 # pass
@@ -387,14 +365,11 @@ def test_all_configuration_sources():
 
 # print("=" * 70)
 
-
 # working_config, working_token = test_all_configuration_sources()
-
 
 # if not working_config:
 
 # working_user, working_token = test_alternative_user_claims()
-
 
 # if working_user:
 
@@ -406,20 +381,17 @@ def test_all_configuration_sources():
 
 # return False
 
-
 # if working_token:
 
 # print(f"\n🎯 Testing Real Bitcoin Transfer Capability...")
 
 # real_transfer_success = test_real_bitcoin_transfer_with_working_auth(working_token)
 
-
 # print("\n" + "=" * 70)
 
 # print("🎯 FINAL RESULTS")
 
 # print("=" * 70)
-
 
 # if real_transfer_success:
 
@@ -437,8 +409,6 @@ def test_all_configuration_sources():
 
 # print("✅ JWT AUTHENTICATION FIXED!")
 
-# print("⚠️  Bitcoin transfers still in mock mode")
-
 # print("⚠️  Need additional production configuration")
 
 # return True  # Auth is fixed even if transfers aren't real yet
@@ -451,7 +421,6 @@ def test_all_configuration_sources():
 
 # return False
 
-
 # if __name__ == "__main__":
 
 # success = main()
@@ -461,7 +430,6 @@ def test_all_configuration_sources():
 # Fix JWT authentication by exactly matching Program.cs logic and configuration
 
 # """
-
 
 # import requests
 
@@ -479,13 +447,11 @@ def test_all_configuration_sources():
 
 # import os
 
-
 # API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 # if os.getenv("ENVIRONMENT") == "development":
 
 # API_BASE = "https://api.korenet.cloud/api"
-
 
 # def process_jwt_secret_exactly_like_program_cs(jwt_secret: str) -> bytes:
 
@@ -497,7 +463,6 @@ def test_all_configuration_sources():
 
 # print(f"JWT: Raw secret from config: {jwt_secret}")
 
-
 # try:
 
 # decoded_secret = base64.b64decode(jwt_secret)
@@ -506,11 +471,9 @@ def test_all_configuration_sources():
 
 # print(f"JWT: Decoded K8s secret: {secret_string}")
 
-
 # key_bytes = base64.b64decode(secret_string)
 
 # print(f"JWT: Successfully decoded double base64 secret, final length: {len(key_bytes)} bytes")
-
 
 # except Exception as ex:
 
@@ -530,7 +493,6 @@ def test_all_configuration_sources():
 
 # print(f"JWT: Using UTF8 secret, length: {len(key_bytes)} bytes")
 
-
 # if len(key_bytes) != 16 and len(key_bytes) != 24 and len(key_bytes) != 32:
 
 # print(f"JWT: Invalid key size {len(key_bytes)}, using SHA256 hash")
@@ -539,9 +501,7 @@ def test_all_configuration_sources():
 
 # print(f"JWT: Final key size after SHA256: {len(key_bytes)} bytes")
 
-
 # return key_bytes
-
 
 # def test_all_configuration_sources():
 # pass
@@ -551,7 +511,6 @@ def test_all_configuration_sources():
 # print("🔍 Testing All JWT Configuration Sources")
 
 # print("=" * 60)
-
 
 # config_sources = [
 
@@ -593,7 +552,6 @@ def test_all_configuration_sources():
 
 # ]
 
-
 # for config in config_sources:
 
 # print(f"\n🔑 Testing: {config['name']}")
@@ -604,9 +562,7 @@ def test_all_configuration_sources():
 
 # print(f"   Audience: {config['audience']}")
 
-
 # key_bytes = process_jwt_secret_exactly_like_program_cs(config['secret'])
-
 
 # payload = {
 
@@ -628,13 +584,11 @@ def test_all_configuration_sources():
 
 # }
 
-
 # try:
 
 # token = jwt.encode(payload, key_bytes, algorithm='HS256')
 
 # print(f"   Token generated successfully")
-
 
 # headers = {
 
@@ -646,11 +600,9 @@ def test_all_configuration_sources():
 
 # }
 
-
 # response = requests.get(f"{API_BASE}/BunkerVault/status", headers=headers, timeout=10)
 
 # print(f"   Auth test: {response.status_code}")
-
 
 # if response.status_code == 200:
 
@@ -674,14 +626,11 @@ def test_all_configuration_sources():
 
 # print(f"   Response: {response.text[:200]}...")
 
-
 # except Exception as e:
 
 # print(f"   ❌ Error: {e}")
 
-
 # return None, None
-
 
 # def test_alternative_user_claims():
 # pass
@@ -692,11 +641,9 @@ def test_all_configuration_sources():
 
 # print("=" * 50)
 
-
 # secret = os.getenv("KORENET_JWT_SECRET", "")
 
 # key_bytes = process_jwt_secret_exactly_like_program_cs(secret)
-
 
 # test_users = [
 
@@ -712,11 +659,9 @@ def test_all_configuration_sources():
 
 # ]
 
-
 # for user in test_users:
 
 # print(f"\n  Testing user: {user['sub']}")
-
 
 # payload = {
 
@@ -738,7 +683,6 @@ def test_all_configuration_sources():
 
 # }
 
-
 # try:
 
 # token = jwt.encode(payload, key_bytes, algorithm='HS256')
@@ -751,11 +695,9 @@ def test_all_configuration_sources():
 
 # }
 
-
 # response = requests.get(f"{API_BASE}/BunkerVault/status", headers=headers, timeout=10)
 
 # print(f"    Status: {response.status_code}")
-
 
 # if response.status_code == 200:
 
@@ -775,23 +717,18 @@ def test_all_configuration_sources():
 
 # print(f"    ⚠️  Status {response.status_code}")
 
-
 # except Exception as e:
 
 # print(f"    ❌ Error: {e}")
 
-
 # return None, None
-
 
 # def test_real_bitcoin_transfer_with_working_auth(working_token: str):
 # pass
 
-
 # print("\n₿ Testing Real Bitcoin Transfer with Working Auth")
 
 # print("=" * 60)
-
 
 # headers = {
 
@@ -802,7 +739,6 @@ def test_all_configuration_sources():
 # 'Accept': 'application/json'
 
 # }
-
 
 # transfer_payload = {
 
@@ -815,7 +751,6 @@ def test_all_configuration_sources():
 # "wallet_address": "bc1qv0f939mswqf332gy565wqs3ftsahsghmw3knyd"
 
 # }
-
 
 # try:
 
@@ -833,9 +768,7 @@ def test_all_configuration_sources():
 
 # )
 
-
 # print(f"Transfer response: {response.status_code}")
-
 
 # if response.status_code == 200:
 
@@ -846,7 +779,6 @@ def test_all_configuration_sources():
 # print(f"Transfer ID: {result.get('transfer_id', 'N/A')}")
 
 # print(f"Blockchain TX: {result.get('blockchain_tx_id', 'N/A')}")
-
 
 # tx_hash = result.get('blockchain_tx_id', '')
 
@@ -872,13 +804,11 @@ def test_all_configuration_sources():
 
 # return False
 
-
 # except Exception as e:
 
 # print(f"❌ Transfer error: {e}")
 
 # return False
-
 
 # def main():
 # pass
@@ -887,14 +817,11 @@ def test_all_configuration_sources():
 
 # print("=" * 70)
 
-
 # working_config, working_token = test_all_configuration_sources()
-
 
 # if not working_config:
 
 # working_user, working_token = test_alternative_user_claims()
-
 
 # if working_user:
 
@@ -906,20 +833,17 @@ def test_all_configuration_sources():
 
 # return False
 
-
 # if working_token:
 
 # print(f"\n🎯 Testing Real Bitcoin Transfer Capability...")
 
 # real_transfer_success = test_real_bitcoin_transfer_with_working_auth(working_token)
 
-
 # print("\n" + "=" * 70)
 
 # print("🎯 FINAL RESULTS")
 
 # print("=" * 70)
-
 
 # if real_transfer_success:
 
@@ -937,8 +861,6 @@ def test_all_configuration_sources():
 
 # print("✅ JWT AUTHENTICATION FIXED!")
 
-# print("⚠️  Bitcoin transfers still in mock mode")
-
 # print("⚠️  Need additional production configuration")
 
 # return True  # Auth is fixed even if transfers aren't real yet
@@ -950,7 +872,6 @@ def test_all_configuration_sources():
 # print("❌ Cannot proceed with Bitcoin transfers")
 
 # return False
-
 
 # if __name__ == "__main__":
 

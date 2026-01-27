@@ -140,7 +140,6 @@ class GlobalBank:
         if not self.kore_vault_id:
             self.kore_vault_id = f"KORE-VLT-{self.swift_code[:4]}-{uuid.uuid4().hex[:8].upper()}"
 
-
 # COMPREHENSIVE GLOBAL BANK REGISTRY
 # Organized by region for efficient parallel processing
 GLOBAL_BANK_REGISTRY: Dict[str, List[GlobalBank]] = {
@@ -1400,7 +1399,6 @@ class GlobalTreasuryDeploymentOrchestrator:
             workflow_results["end_time"] = datetime.now(timezone.utc).isoformat()
             return workflow_results
 
-
 def main():
     """Main entry point"""
     print("=" * 80)
@@ -1433,7 +1431,6 @@ def main():
     else:
         print(f"\nGlobal Treasury Deployment failed: {result.get('error')}")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

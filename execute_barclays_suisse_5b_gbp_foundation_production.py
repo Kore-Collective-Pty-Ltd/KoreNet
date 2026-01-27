@@ -45,7 +45,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 class BarclaysSuisse5BProductionTransfer:
     """Execute 5B GBP transfer to Barclays Suisse Foundation in production mode"""
 
@@ -912,7 +911,6 @@ PACS.008 MESSAGE GENERATED - PRODUCTION MODE
 
             return False
 
-
 def main():
     """Main execution function"""
     logger.info("=" * 80)
@@ -928,7 +926,6 @@ def main():
     else:
         logger.error("\n❌ Transfer execution failed")
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()
