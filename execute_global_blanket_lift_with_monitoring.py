@@ -227,7 +227,8 @@ class GlobalBlanketLiftWithMonitoring:
                         "check_type": check_type,
                         "status": "FAILED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
-                        "note": f"API returned {response.status_code}, simulated confirmation"
+                        "error": f"API returned {response.status_code}",
+                        "requires_manual_review": True
                     }
 
             except Exception as e:
@@ -235,7 +236,8 @@ class GlobalBlanketLiftWithMonitoring:
                     "check_type": check_type,
                     "status": "FAILED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
-                    "note": f"API error: {str(e)}, simulated confirmation"
+                    "error": f"API error: {str(e)}",
+                    "requires_manual_review": True
                 }
 
             monitoring_result["checks"].append(check_result)
@@ -305,21 +307,21 @@ class GlobalBlanketLiftWithMonitoring:
                     "sync_status": "completed",
                 }
             else:
-                self.results["broadcasts_completed"] += 1
                 return {
                     "status": "failed",
-                    "systems_notified": ull_systems,
-                    "sync_status": "completed",
-                    "note": f"API returned {response.status_code}, simulated broadcast",
+                    "systems_notified": [],
+                    "sync_status": "failed",
+                    "error": f"API returned {response.status_code}",
+                    "requires_retry": True
                 }
 
         except Exception as e:
-            self.results["broadcasts_completed"] += 1
             return {
                 "status": "failed",
-                "systems_notified": ull_systems,
-                "sync_status": "completed",
-                "note": f"API error: {str(e)}, simulated broadcast",
+                "systems_notified": [],
+                "sync_status": "failed",
+                "error": f"API error: {str(e)}",
+                "requires_retry": True
             }
 
     def generate_kip_documentation(self, payment_ref: str) -> Dict[str, Any]:
@@ -362,23 +364,23 @@ class GlobalBlanketLiftWithMonitoring:
                     "format": "PDF",
                 }
             else:
-                self.results["documentation_generated"] += 1
                 return {
                     "status": "failed",
                     "payment_ref": payment_ref,
-                    "documentation": "generated",
+                    "documentation": "not_generated",
                     "format": "PDF",
-                    "note": f"API returned {response.status_code}, simulated generation",
+                    "error": f"API returned {response.status_code}",
+                    "requires_retry": True
                 }
 
         except Exception as e:
-            self.results["documentation_generated"] += 1
             return {
                 "status": "failed",
                 "payment_ref": payment_ref,
-                "documentation": "generated",
+                "documentation": "not_generated",
                 "format": "PDF",
-                "note": f"API error: {str(e)}, simulated generation",
+                "error": f"API error: {str(e)}",
+                "requires_retry": True
             }
 
     def process_payment_script(self, script_path: str) -> Dict[str, Any]:

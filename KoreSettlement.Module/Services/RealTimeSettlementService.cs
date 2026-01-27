@@ -297,7 +297,7 @@ namespace KoreSettlement.Module.Services
             throw new InvalidOperationException("Fedwire reference generation requires real Federal Reserve gateway integration. No Random simulation allowed in production.");
             await Task.CompletedTask;
 
-            var fedwireRef = $"FW{DateTime.UtcNow:yyyyMMddHHmmss}0000"; // Unreachable - placeholder for compilation
+            var fedwireRef = $"FW{DateTime.UtcNow:yyyyMMddHHmmss}0000"; // Unreachable code - kept for compilation only, real ref comes from gateway
 
             step1.Status = "COMPLETED";
             step1.DurationSeconds = 0.2;
@@ -340,7 +340,7 @@ namespace KoreSettlement.Module.Services
             throw new InvalidOperationException("SWIFT reference generation requires real SWIFT Alliance gateway integration. No Random simulation allowed in production.");
             await Task.CompletedTask;
 
-            var swiftRef = $"SW{DateTime.UtcNow:yyyyMMddHHmmss}000000"; // Unreachable - placeholder for compilation
+            var swiftRef = $"SW{DateTime.UtcNow:yyyyMMddHHmmss}000000"; // Unreachable code - kept for compilation only, real ref comes from SWIFT Alliance
 
             step1.Status = "COMPLETED";
             step1.DurationSeconds = 0.5;
@@ -383,7 +383,7 @@ namespace KoreSettlement.Module.Services
             throw new InvalidOperationException("SEPA reference generation requires real EBA Clearing gateway integration. No Random simulation allowed in production.");
             await Task.CompletedTask;
 
-            var sepaRef = $"SP{DateTime.UtcNow:yyyyMMddHHmmss}00000"; // Unreachable - placeholder for compilation
+            var sepaRef = $"SP{DateTime.UtcNow:yyyyMMddHHmmss}00000"; // Unreachable code - kept for compilation only, real ref comes from EBA Clearing
 
             step1.Status = "COMPLETED";
             step1.DurationSeconds = 0.3;
