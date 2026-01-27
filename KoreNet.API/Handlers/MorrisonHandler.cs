@@ -100,10 +100,10 @@ namespace KoreNet.API.Handlers
             // PRODUCTION: Card ID, card number, and CVV generation requires real card provider API integration
             _logger.LogError("PRODUCTION: ProcessUltraCardRequestAsync requires real card provider API for card ID, number, and CVV generation");
             throw new InvalidOperationException($"Ultra card request requires real card provider API integration. No Guid.NewGuid() card IDs or Random() CVVs allowed in production. CardType: {cardType}, VaultId: {vaultId}");
-            var cardId = "PLACEHOLDER";
-            var cardNumber = "PLACEHOLDER";
+            throw new InvalidOperationException("Card ID generation requires real card provider API integration");
+            // Card number must come from real card provider API
             var expiryDate = DateTime.UtcNow.AddYears(3).ToString("MM/yy");
-            var cvv = "PLACEHOLDER";
+            // CVV must come from real card provider API
 
             var ultraRequest = new
             {
@@ -245,7 +245,7 @@ namespace KoreNet.API.Handlers
             {
             }
 
-            var cardId = "PLACEHOLDER";
+            throw new InvalidOperationException("Card ID generation requires real card provider API integration");
             var last4 = cardNumber.Length >= 4 ? cardNumber.Substring(cardNumber.Length - 4) : cardNumber;
 
             try
@@ -432,7 +432,7 @@ namespace KoreNet.API.Handlers
             {
             }
 
-            var cardId = "PLACEHOLDER";
+            throw new InvalidOperationException("Card ID generation requires real card provider API integration");
             
             try
             {
