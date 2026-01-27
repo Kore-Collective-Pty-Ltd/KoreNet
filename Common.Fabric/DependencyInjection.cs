@@ -1076,15 +1076,74 @@ namespace Common.Fabric
             services.AddHttpClient<ISABankRailsSyncOrchestrator, SABankRailsSyncOrchestrator>();
             services.Configure<SABankRailsConfig>(config.GetSection("SABankRails"));
 
-            // JP Morgan Ledger Sync Service - Synchronizes with JP Morgan (CHASUS33)
-            // Integration Points: JP Morgan Treasury Services API, Fedwire IMAD/OMAD tracking, SWIFT GPI
-            // Ledger Layers: L1_TRANSACTION through L6_SPENDABLE
-            // All LICK variants, all UV variants enabled
-            services.AddScoped<IJpMorganLedgerSyncService, JpMorganLedgerSyncService>();
-            services.AddHttpClient<IJpMorganLedgerSyncService, JpMorganLedgerSyncService>();
-            services.Configure<JpMorganConfig>(config.GetSection("JpMorgan"));
+                        // JP Morgan Ledger Sync Service - Synchronizes with JP Morgan (CHASUS33)
+                        // Integration Points: JP Morgan Treasury Services API, Fedwire IMAD/OMAD tracking, SWIFT GPI
+                        // Ledger Layers: L1_TRANSACTION through L6_SPENDABLE
+                        // All LICK variants, all UV variants enabled
+                        services.AddScoped<IJpMorganLedgerSyncService, JpMorganLedgerSyncService>();
+                        services.AddHttpClient<IJpMorganLedgerSyncService, JpMorganLedgerSyncService>();
+                        services.Configure<JpMorganConfig>(config.GetSection("JpMorgan"));
 
-                        return services;
+                        // ============================================================================
+                        // GLOBAL SYNC SERVICES - Version 7.7.7
+                        // Comprehensive global synchronization for all banks, vaults, UETR, and Omnifinal MX
+                        // ============================================================================
+
+                        // Global Bank Ledger Sync Orchestrator - Syncs ledgers with ALL banks globally
+                        // Banks: Citibank (CITIUS33), Deutsche Bank (DEUTDEFF), ABN AMRO (ABNANL2A),
+                        // Emirates Islamic (MEBLAEAD), Dubai Islamic (DUIBAEAD), Emirates NBD (EBILAEAD),
+                        // First Abu Dhabi (NBADAEAA), JP Morgan (CHASUS33), and all SA banks
+                        // All 21 LICK variants, all 16 UV variants, OmniVision enabled
+                        services.AddScoped<IGlobalBankLedgerSyncOrchestrator, GlobalBankLedgerSyncOrchestrator>();
+                        services.AddHttpClient<IGlobalBankLedgerSyncOrchestrator, GlobalBankLedgerSyncOrchestrator>();
+                        services.Configure<GlobalBankLedgerSyncConfig>(config.GetSection("GlobalBankLedgerSync"));
+
+                        // Global UETR Sync Service - UETR sync across ALL banks globally
+                        // Hub Nodes: ull-hub-1 through ull-hub-6.korenet.cloud
+                        // UETR Format: 36 chars continuous alphanumeric, no hyphens, immutable
+                        // All 21 LICK variants, all 16 UV variants, OmniVision enabled
+                        services.AddScoped<IGlobalUetrSyncService, GlobalUetrSyncService>();
+                        services.AddHttpClient<IGlobalUetrSyncService, GlobalUetrSyncService>();
+                        services.Configure<GlobalUetrConfig>(config.GetSection("GlobalUetrSync"));
+
+                        // Global Vault Sync Service - Master vault synchronization
+                        // Master Vault: KV-MASTER-EUR-500B (500B EUR capacity)
+                        // Sub-Vaults: KV-INSTANT-75B, KV-CRYPTO-90B, KV-COMPLIANCE-15B
+                        // Ledgers: KoreLedger, CoreLedger, ULL, MasterVault, BALKC, NostroLedger, EscrowLedger, SettlementLedger
+                        // All 21 LICK variants, all 16 UV variants, OmniVision enabled
+                        services.AddScoped<IGlobalVaultSyncService, GlobalVaultSyncService>();
+                        services.AddHttpClient<IGlobalVaultSyncService, GlobalVaultSyncService>();
+                        services.Configure<GlobalVaultSyncConfig>(config.GetSection("GlobalVaultSync"));
+
+                        // Global Force Release Service - Global force release and final release
+                        // Vault Types: STANDARD, INSTITUTIONAL, SOVEREIGN, INFINITY, EXCHANGE, MIRROR, CRYPTO, FIAT
+                        // Preserved Accounts: Investec Nostro 50023258486, BOC_VALE_LIQUIDITY_BRIDGE
+                        // ULL Broadcast: KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, MasterVault, CoreLedger, KoreLedger, BALKC, NostroLedger, EscrowLedger, SettlementLedger
+                        // All 21 LICK variants, all 16 UV variants, OmniVision enabled
+                        services.AddScoped<IGlobalForceReleaseService, GlobalForceReleaseService>();
+                        services.AddHttpClient<IGlobalForceReleaseService, GlobalForceReleaseService>();
+                        services.Configure<GlobalForceReleaseConfig>(config.GetSection("GlobalForceRelease"));
+
+                        // KIP Resync Orchestrator - KIP resync workflow with detect-and-complete strategy
+                        // Artifacts: MT103, MT202, MT910, MT950, PACS008, PACS002, CAMT053, CAMT054, VAULT_CERT, ESCROW_CERT, COMPLIANCE_CERT, LEDGER_ENTRY, ACK_RECORD
+                        // PDF Pack: 19 pages with all required sections
+                        // Signatories: BW Maiden Governor, Kore Society Sovereign DAO Cooperative, General Benjii, Notary Public
+                        // All 21 LICK variants, all 16 UV variants, OmniVision enabled
+                        services.AddScoped<IKipResyncOrchestrator, KipResyncOrchestrator>();
+                        services.AddHttpClient<IKipResyncOrchestrator, KipResyncOrchestrator>();
+                        services.Configure<KipResyncConfig>(config.GetSection("KipResync"));
+
+                        // Omnifinal MX Global Service - Omnifinal MX (ISO 20022 pacs.008) globally
+                        // Settlement: T+0 same-day settlement
+                        // Rails: SWIFT, Fedwire/CHIPS, SEPA/TARGET2, SAMOS/EFT/RTC/PayShap, UAEFTS
+                        // GBCC Enforcement: Per-bank risk class and SLA enforcement
+                        // Automated PDF generation for every payment
+                        // All 21 LICK variants, all 16 UV variants, OmniVision enabled
+                        services.AddScoped<IOmnifinalMxGlobalService, OmnifinalMxGlobalService>();
+                        services.AddHttpClient<IOmnifinalMxGlobalService, OmnifinalMxGlobalService>();
+                        services.Configure<OmnifinalMxConfig>(config.GetSection("OmnifinalMx"));
+
+                                    return services;
         }
     }
 }
