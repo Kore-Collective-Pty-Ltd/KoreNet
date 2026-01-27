@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 
 namespace PaymentFinality.Module.Services.External
@@ -21,10 +23,14 @@ namespace PaymentFinality.Module.Services.External
     public class LegalOwnershipService : ILegalOwnershipService
     {
         private readonly ILogger<LegalOwnershipService> _logger;
+        private readonly PaymentFinalityDbContext _dbContext;
 
-        public LegalOwnershipService(ILogger<LegalOwnershipService> logger)
+        public LegalOwnershipService(
+            ILogger<LegalOwnershipService> logger,
+            PaymentFinalityDbContext dbContext)
         {
             _logger = logger;
+            _dbContext = dbContext;
         }
 
         public async Task<LegalOwnershipResult> EstablishOwnershipAsync(EstablishOwnershipRequest request, CancellationToken ct = default)
@@ -37,31 +43,66 @@ namespace PaymentFinality.Module.Services.External
                 var now = DateTime.UtcNow;
                 var ownershipRef = $"OWN-{request.KoreId}-{now:yyyyMMddHHmmss}";
 
-                // Establish legal ownership based on:
-                // 1. Settlement confirmation (interbank settlement complete)
-                // 2. GL posting (funds credited to correct GL account)
-                // 3. Sub-ledger posting (funds credited to customer account)
-                // 4. Reconciliation (all balances match)
-                // 5. Compliance clearance (no holds or blocks)
-                
-                var ownershipParams = new
+                // Find the payment finality record
+                var payment = await _dbContext.PaymentFinalities
+                    .Where(p => p.KoreId == request.KoreId && p.CustomerId == request.CustomerId)
+                    .FirstOrDefaultAsync(ct);
+
+                if (payment == null)
                 {
-                    kore_id = request.KoreId,
-                    customer_id = request.CustomerId,
-                    ownership_class = request.OwnershipClass,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    legal_basis = request.LegalBasis ?? "SETTLEMENT_COMPLETION",
-                    evidence = request.Evidence,
-                    established_at = now
-                };
+                    return new LegalOwnershipResult
+                    {
+                        Success = false,
+                        KoreId = request.KoreId,
+                        IsEstablished = false,
+                        ErrorMessage = $"Payment {request.KoreId} not found for customer {request.CustomerId}"
+                    };
+                }
 
-                _logger.LogDebug("Legal ownership params: {Params}", JsonSerializer.Serialize(ownershipParams));
+                // Verify prerequisites for legal ownership establishment:
+                // 1. Settlement confirmation (interbank settlement complete)
+                if (payment.InterbankSettledAt == null)
+                {
+                    return new LegalOwnershipResult
+                    {
+                        Success = false,
+                        KoreId = request.KoreId,
+                        IsEstablished = false,
+                        ErrorMessage = "Cannot establish ownership - interbank settlement not complete"
+                    };
+                }
 
-                // Record the ownership establishment in the audit trail
-                // This creates an immutable record of when and how ownership was established
+                // 2. GL posting (funds credited to correct GL account)
+                if (payment.GLPostedAt == null)
+                {
+                    return new LegalOwnershipResult
+                    {
+                        Success = false,
+                        KoreId = request.KoreId,
+                        IsEstablished = false,
+                        ErrorMessage = "Cannot establish ownership - GL posting not complete"
+                    };
+                }
+
+                // 3. Sub-ledger posting (funds credited to customer account)
+                if (payment.SubledgerPostedAt == null)
+                {
+                    return new LegalOwnershipResult
+                    {
+                        Success = false,
+                        KoreId = request.KoreId,
+                        IsEstablished = false,
+                        ErrorMessage = "Cannot establish ownership - subledger posting not complete"
+                    };
+                }
+
+                // Update the payment finality record with ownership information
+                payment.LegalOwnershipRef = ownershipRef;
+                payment.LegalOwnershipClass = request.OwnershipClass;
+                payment.LegalOwnershipEstablishedAt = now;
+                payment.LegalBasis = request.LegalBasis ?? "SETTLEMENT_COMPLETION";
                 
-                await Task.CompletedTask;
+                await _dbContext.SaveChangesAsync(ct);
 
                 _logger.LogInformation("Legal ownership established for {KoreId}: {OwnershipRef}", request.KoreId, ownershipRef);
 
@@ -96,23 +137,59 @@ namespace PaymentFinality.Module.Services.External
 
             try
             {
+                // Query the payment finality record for ownership information
+                var payment = await _dbContext.PaymentFinalities
+                    .Where(p => p.KoreId == koreId && p.CustomerId == customerId)
+                    .FirstOrDefaultAsync(ct);
+
+                if (payment == null)
+                {
+                    return new LegalOwnershipResult
+                    {
+                        Success = false,
+                        KoreId = koreId,
+                        CustomerId = customerId,
+                        IsEstablished = false,
+                        ErrorMessage = $"Payment {koreId} not found for customer {customerId}"
+                    };
+                }
+
                 // Verify that legal ownership has been properly established
-                // This checks:
-                // 1. Ownership record exists
-                // 2. Ownership has not been transferred
-                // 3. No legal holds or disputes
-                // 4. Settlement is irreversible
-                
-                await Task.CompletedTask;
+                var isEstablished = payment.LegalOwnershipEstablishedAt != null &&
+                                   !string.IsNullOrEmpty(payment.LegalOwnershipRef);
+
+                // Check for any holds or disputes via booking instruction
+                var booking = await _dbContext.BookingInstructions
+                    .Where(b => b.PaymentFinalityId == payment.Id)
+                    .FirstOrDefaultAsync(ct);
+
+                var hasHolds = booking != null && booking.ComplianceState != "CLEARED";
+
+                if (hasHolds)
+                {
+                    _logger.LogWarning("Legal ownership verification failed for {KoreId} - compliance hold exists", koreId);
+                    return new LegalOwnershipResult
+                    {
+                        Success = true,
+                        KoreId = koreId,
+                        CustomerId = customerId,
+                        IsEstablished = false,
+                        OwnershipRef = payment.LegalOwnershipRef ?? string.Empty,
+                        OwnershipClass = payment.LegalOwnershipClass ?? string.Empty,
+                        ErrorMessage = $"Compliance hold: {booking?.ComplianceState}"
+                    };
+                }
 
                 return new LegalOwnershipResult
                 {
                     Success = true,
                     KoreId = koreId,
                     CustomerId = customerId,
-                    IsEstablished = false, // Will be true if ownership record found
-                    OwnershipRef = string.Empty,
-                    OwnershipClass = string.Empty
+                    IsEstablished = isEstablished,
+                    OwnershipRef = payment.LegalOwnershipRef ?? string.Empty,
+                    OwnershipClass = payment.LegalOwnershipClass ?? string.Empty,
+                    EstablishedAt = payment.LegalOwnershipEstablishedAt ?? DateTime.MinValue,
+                    LegalBasis = payment.LegalBasis ?? string.Empty
                 };
             }
             catch (Exception ex)
@@ -138,15 +215,56 @@ namespace PaymentFinality.Module.Services.External
                 var now = DateTime.UtcNow;
                 var transferRef = $"XFER-{request.KoreId}-{now:yyyyMMddHHmmss}";
 
-                // Transfer ownership requires:
-                // 1. Current ownership verification
-                // 2. Authorization from current owner
-                // 3. Compliance checks on new owner
-                // 4. Audit trail of transfer
-                
-                await Task.CompletedTask;
+                // Find the payment finality record
+                var payment = await _dbContext.PaymentFinalities
+                    .Where(p => p.KoreId == request.KoreId && p.CustomerId == request.FromCustomerId)
+                    .FirstOrDefaultAsync(ct);
 
-                _logger.LogInformation("Ownership transferred for {KoreId}: {TransferRef}", request.KoreId, transferRef);
+                if (payment == null)
+                {
+                    return new OwnershipTransferResult
+                    {
+                        Success = false,
+                        ErrorMessage = $"Payment {request.KoreId} not found for customer {request.FromCustomerId}"
+                    };
+                }
+
+                // Verify current ownership
+                if (payment.LegalOwnershipEstablishedAt == null)
+                {
+                    return new OwnershipTransferResult
+                    {
+                        Success = false,
+                        ErrorMessage = "Cannot transfer - legal ownership not established"
+                    };
+                }
+
+                // Check for compliance holds
+                var booking = await _dbContext.BookingInstructions
+                    .Where(b => b.PaymentFinalityId == payment.Id)
+                    .FirstOrDefaultAsync(ct);
+
+                if (booking != null && booking.ComplianceState != "CLEARED")
+                {
+                    return new OwnershipTransferResult
+                    {
+                        Success = false,
+                        ErrorMessage = $"Cannot transfer - compliance hold: {booking.ComplianceState}"
+                    };
+                }
+
+                // Record the transfer
+                var previousOwnershipRef = payment.LegalOwnershipRef;
+                payment.CustomerId = request.ToCustomerId;
+                payment.LegalOwnershipRef = transferRef;
+                payment.LegalOwnershipEstablishedAt = now;
+                payment.LegalBasis = $"TRANSFER_FROM_{request.FromCustomerId}";
+                payment.UpdatedAt = now;
+
+                await _dbContext.SaveChangesAsync(ct);
+
+                _logger.LogInformation("Ownership transferred for {KoreId}: {TransferRef} (previous: {PreviousRef})",
+                    request.KoreId, transferRef, previousOwnershipRef);
 
                 return new OwnershipTransferResult
                 {
