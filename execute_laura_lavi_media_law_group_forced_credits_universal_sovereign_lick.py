@@ -151,7 +151,6 @@ LAURA_LAVI_MEDIA_LAW_PAYMENTS = [
     },
 ]
 
-
 class LauraLaviMediaLawUniversalSovereignLickForcedCredit:
     """
     Comprehensive forced credit executor for Laura Lavi and Media Law Group payments
@@ -1243,7 +1242,6 @@ ACTION REQUIRED: IMMEDIATE CREDIT TO BENEFICIARY ACCOUNT
         
         return pdf_filename
 
-
 def main():
     """Main entry point"""
     logger.info("Starting Laura Lavi / Media Law Group Forced Credit Execution")
@@ -1264,7 +1262,6 @@ def main():
     logger.info("=" * 80)
     
     return results
-
 
 if __name__ == "__main__":
     main()

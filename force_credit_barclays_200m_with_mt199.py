@@ -19,7 +19,6 @@ from reportlab.lib.units import inch
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from requests.exceptions import RequestException
 
-
 class BarclaysForceCredit:
     def __init__(self):
         self.api_base_url = os.getenv(
@@ -318,13 +317,11 @@ class BarclaysForceCredit:
             "mt199_file": mt199_file,
         }
 
-
 def main():
     """Main execution function"""
     force_credit = BarclaysForceCredit()
     result = force_credit.run_force_credit_operation()
     return result
-
 
 if __name__ == "__main__":
     main()

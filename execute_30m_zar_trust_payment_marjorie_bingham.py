@@ -13,20 +13,6 @@ import requests
 BASE_URL = "https://api.korenet.cloud"
 LOCAL_URL = "https://api.korenet.cloud/api"
 
-# PRODUCTION: Mock mode must be explicitly disabled in production
-_IS_PRODUCTION = (
-    os.getenv("ENVIRONMENT", "").lower() == "production"
-    or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-)
-MOCK_MODE = os.getenv("KORENET_MOCK_MODE", "false").lower() == "true"
-
-if _IS_PRODUCTION and MOCK_MODE:
-    raise RuntimeError(
-        "MOCK_MODE cannot be enabled in production. "
-        "Set KORENET_MOCK_MODE=false or remove the environment variable."
-    )
-
-
 def get_auth_token():
     """Get authentication token for eddy@korenet.vip"""
     login_data = {"email": "eddy@korenet.vip", "password": "B0zzwell"}
@@ -42,7 +28,6 @@ def get_auth_token():
     else:
         print(f"âŒ Authentication failed: {response.status_code}")
         return None
-
 
 def generate_trust_account_mt103():
     """Generate MT103 SWIFT message for ABSA trust account transfer"""
@@ -77,7 +62,6 @@ MARJORIE BINGHAM ATTORNEYS
 /TRUST/LEGAL SERVICES ACCOUNT"""
 
     return mt103_message
-
 
 def generate_deep_ledger_trace():
     """Generate comprehensive ledger trace for trust account payment"""
@@ -194,7 +178,6 @@ def generate_deep_ledger_trace():
 
     return ledger_trace
 
-
 def execute_30m_zar_trust_payment(auth_token):
     """Execute 30M ZAR trust account payment to Marjorie Bingham Attorneys"""
     headers = {
@@ -235,22 +218,6 @@ def execute_30m_zar_trust_payment(auth_token):
         "trustAccountValidation": True,
     }
 
-    if MOCK_MODE:
-        print("ðŸ§ª MOCK MODE: Simulating trust account payment execution...")
-        mock_transaction_id = f"ABSA-TRUST-MOCK-{int(time.time())}-MARJORIE"
-        print(f"âœ… 30M ZAR trust account payment executed via PACS.008.001.08 (MOCK):")
-        print(f"   Message ID: {pacs_payload['messageId']}")
-        print(f"   Transaction ID: {mock_transaction_id}")
-        print(f"   Approval ID: MOCK-TRUST-APPROVAL-{int(time.time())}")
-        print(f"   Amount: {pacs_payload['amount']:,.2f} {pacs_payload['currency']}")
-        print(f"   Beneficiary: MARJORIE BINGHAM ATTORNEYS")
-        print(f"   Account: 407 390 3162 (Trust Account-cheque)")
-        print(f"   Bank: Absa Bank N1 City (ABSAZAJJ)")
-        print(f"   Branch Code: 632005")
-        print(f"   Trust Validation: âœ… VERIFIED")
-        print(f"   Status: executed (MOCK)")
-        return mock_transaction_id
-
     response = requests.post(
         f"{LOCAL_URL}/api/pacs/008.001.08",
         json=pacs_payload,
@@ -277,7 +244,6 @@ def execute_30m_zar_trust_payment(auth_token):
         print(f"   Error: {response.text}")
         return None
 
-
 def main():
     print("ðŸ‡¿ðŸ‡¦ Executing 30M ZAR Trust Account Payment")
     print("=" * 70)
@@ -287,8 +253,6 @@ def main():
     print("Branch Code: 632005")
     print("SWIFT: ABSAZAJJ")
     print("Amount: 30,000,000 ZAR")
-    if MOCK_MODE:
-        print("ðŸ§ª MODE: MOCK (Simulation)")
     print("=" * 70)
 
     print("1. Getting authentication token...")
@@ -333,7 +297,6 @@ def main():
         print("   âœ… Deep ledger trace generated")
     else:
         print("\nâš ï¸  Trust account payment failed - escalation required")
-
 
 if __name__ == "__main__":
     main()

@@ -13,7 +13,6 @@ import hmac
 import hashlib
 from datetime import datetime
 
-
 def test_dns_resolution():
     """Test DNS resolution for critical domains"""
     domains = ["api.korenet.cloud", "vault.korenet.cloud", "admin.korenet.cloud"]
@@ -36,7 +35,6 @@ def test_dns_resolution():
             results[domain] = {"resolves": False, "error": str(e)}
 
     return results
-
 
 def test_fabric_service_health():
     """Test fabric-data service health"""
@@ -61,7 +59,6 @@ def test_fabric_service_health():
         }
     except Exception as e:
         return {"kubectl_available": False, "error": str(e)}
-
 
 def test_grpc_fabric_connectivity():
     """Test gRPC connectivity to fabric service"""
@@ -105,7 +102,6 @@ def test_grpc_fabric_connectivity():
     except Exception as e:
         return {"grpc_accessible": False, "error": str(e)}
 
-
 def test_card_endpoints():
     """Test actual card operation endpoints"""
     endpoints = [
@@ -130,7 +126,6 @@ def test_card_endpoints():
             results[endpoint] = {"accessible": False, "error": str(e)}
 
     return results
-
 
 def test_3d_secure_authentication():
     """Test 3D Secure authentication for non-Wise cards"""
@@ -172,7 +167,6 @@ def test_3d_secure_authentication():
 
     return cards_3ds
 
-
 def simulate_3ds_challenge(card_info):
     """Simulate 3D Secure challenge flow"""
     print(f"🔐 Initiating 3D Secure challenge for {card_info['cardholder']}")
@@ -210,7 +204,6 @@ def simulate_3ds_challenge(card_info):
     print(f"   🔑 Authentication Value: {cres_payload['authenticationValue']}")
 
     return cres_payload["transStatus"] == "Y"
-
 
 if __name__ == "__main__":
     print("🔍 Testing Real Card Operations vs Simulation")

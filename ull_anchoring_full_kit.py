@@ -73,7 +73,6 @@ SIGNATORIES = [
     {"name": "General Benjii", "role": "Security Authority", "title": "General"}
 ]
 
-
 # ============================================================================
 # ENUMS AND DATA CLASSES
 # ============================================================================
@@ -85,20 +84,17 @@ class PatchStatus(Enum):
     FAILED = "failed"
     ROLLED_BACK = "rolled_back"
 
-
 class TracerMode(Enum):
     ACTIVE = "active"
     STANDBY = "standby"
     FORCE_REBIND = "force-rebind"
     RESTORE_STATE = "restore-state"
 
-
 class AnchorStatus(Enum):
     ANCHOR_OK = "ANCHOR_OK"
     ANCHOR_PENDING = "ANCHOR_PENDING"
     ANCHOR_FAILED = "ANCHOR_FAILED"
     TRACER_KEY_MISMATCH = "TRACER_KEY_MISMATCH"
-
 
 @dataclass
 class TracerState:
@@ -110,7 +106,6 @@ class TracerState:
     public_key: Optional[str] = None
     last_refresh: Optional[str] = None
 
-
 @dataclass
 class AnchorResult:
     status: AnchorStatus
@@ -119,7 +114,6 @@ class AnchorResult:
     ull_digest: Optional[str] = None
     timestamp: Optional[str] = None
     errors: List[str] = field(default_factory=list)
-
 
 @dataclass
 class SuretyIssuance:
@@ -131,7 +125,6 @@ class SuretyIssuance:
     terms: Dict[str, Any]
     signatures: Dict[str, str]
 
-
 @dataclass
 class ValidationResult:
     check_name: str
@@ -139,7 +132,6 @@ class ValidationResult:
     message: str
     timestamp: str
     details: Optional[Dict[str, Any]] = None
-
 
 # ============================================================================
 # AZURE KEY VAULT INTEGRATION
@@ -183,7 +175,6 @@ class AzureKeyVaultClient:
         """Get the JWT API key for KoreChain authentication"""
         return self.get_secret(JWT_SECRET_NAME)
 
-
 # ============================================================================
 # LICK SIGNATURE GENERATION
 # ============================================================================
@@ -208,7 +199,6 @@ def generate_lick_signature(body_json: str, timestamp: str, lick_key: Optional[s
     ).hexdigest()
     
     return signature
-
 
 def get_auth_headers(payload: Dict[str, Any], jwt_token: Optional[str] = None) -> Tuple[Dict[str, str], str]:
     """
@@ -239,7 +229,6 @@ def get_auth_headers(payload: Dict[str, Any], jwt_token: Optional[str] = None) -
     }
     
     return headers, compact_body
-
 
 # ============================================================================
 # CORE PATCH MODULE
@@ -551,7 +540,6 @@ class CorePatchModule:
             print(f"  WARNING: API not reachable ({e}), finalized locally")
             return {"step": "FINALIZE", "success": True, "status": "PATCH_COMPLETE", "note": "local_finalize"}
 
-
 # ============================================================================
 # VALIDATION PROTOCOL MODULE
 # ============================================================================
@@ -801,7 +789,6 @@ class ValidationProtocol:
             details={"events": audit_events, "store": "ELK/Splunk"}
         )
 
-
 # ============================================================================
 # ROLLBACK MODULE
 # ============================================================================
@@ -901,7 +888,6 @@ class RollbackModule:
             "recipients": recipients,
             "message": "Notifications queued"
         }
-
 
 # ============================================================================
 # MULTI-TRACER ANCHORING MODULE
@@ -1011,7 +997,6 @@ class MultiTracerAnchoringModule:
         """Create merkle root from tracer proofs"""
         combined = "".join(sorted(proofs))
         return hashlib.sha256(combined.encode()).hexdigest()
-
 
 # ============================================================================
 # SURETY ISSUANCE MODULE
@@ -1140,7 +1125,6 @@ class SuretyIssuanceModule:
         
         return issues
 
-
 # ============================================================================
 # MONITORING AND ALERTS MODULE
 # ============================================================================
@@ -1239,7 +1223,6 @@ class MonitoringModule:
             "thresholds": self.alert_thresholds,
             "timestamp": datetime.now(timezone.utc).isoformat()
         }
-
 
 # ============================================================================
 # OPERATOR RUNBOOK
@@ -1360,7 +1343,6 @@ class OperatorRunbook:
             ]
         }
 
-
 # ============================================================================
 # VERSIONING AND AUDIT
 # ============================================================================
@@ -1416,7 +1398,6 @@ class AuditModule:
     def get_audit_trail(self) -> List[Dict[str, Any]]:
         """Get complete audit trail"""
         return self.audit_records
-
 
 # ============================================================================
 # MAIN EXECUTION
@@ -1477,7 +1458,6 @@ def main():
         print(f"  - {signatory['name']} ({signatory['role']})")
     
     return final_result
-
 
 if __name__ == "__main__":
     result = main()
