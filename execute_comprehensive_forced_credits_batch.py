@@ -176,7 +176,6 @@ PAYMENTS = [
     },
 ]
 
-
 class ComprehensiveForcedCreditExecutor:
     """
     Comprehensive forced credit executor with escrow smart contract,
@@ -901,7 +900,6 @@ Classification: CONFIDENTIAL - E2E SETTLEMENT
         
         return all_results
 
-
 def main():
     """Main execution function"""
     logger.info("Starting Comprehensive Forced Credit Batch Execution...")
@@ -928,7 +926,6 @@ def main():
     print("=" * 80)
     
     return results
-
 
 if __name__ == "__main__":
     main()

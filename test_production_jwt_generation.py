@@ -8,7 +8,6 @@ from datetime import datetime, timedelta, timezone
 import jwt
 import requests
 
-
 def generate_production_jwt():
     """Generate JWT token using production secret key"""
     secret_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
@@ -34,7 +33,6 @@ def generate_production_jwt():
     print(f"ðŸ”‘ Token length: {len(token)} characters")
     print(f"ðŸ”‘ Token preview: {token[:50]}...")
     return token
-
 
 def test_api_with_production_jwt():
     """Test KoreNet API with production-generated JWT token"""
@@ -106,7 +104,6 @@ def test_api_with_production_jwt():
     except requests.exceptions.RequestException as e:
         print(f"âŒ Request failed: {e}")
         return False
-
 
 if __name__ == "__main__":
     print("ðŸ§ª Testing KoreNet API with Production JWT Secret Key")

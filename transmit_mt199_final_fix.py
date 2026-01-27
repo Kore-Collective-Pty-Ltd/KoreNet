@@ -52,7 +52,6 @@ RECEIVER_BIC = "IVESZAJJXXX"
 RECEIVER_NAME = "Homesteadharbor Investment (Pty) Ltd"
 RECEIVER_ACCOUNT = "10013767685"
 
-
 def fetch_lick_hmac_key(signer_id: str = "bryan-maiden") -> bytes:
     """Fetch LICK HMAC key from Azure Key Vault using service principal
     
@@ -109,7 +108,6 @@ def fetch_lick_hmac_key(signer_id: str = "bryan-maiden") -> bytes:
         logger.error(f"❌ Failed to fetch LICK HMAC key: {e}")
         raise RuntimeError(f"LICK HMAC key not available: {e}")
 
-
 def canonicalize_for_server(payload_str: str) -> str:
     """Canonicalize JSON the way the server will (with camelCase property naming)
     
@@ -146,7 +144,6 @@ def canonicalize_for_server(payload_str: str) -> str:
         logger.error(f"Canonicalization error: {e}")
         return payload_str.strip()
 
-
 def compute_lick_signature(canonical: str, timestamp: str, hmac_key: bytes) -> str:
     """Compute LICK signature exactly like LickHmac.ComputeHexHmac()
     
@@ -168,7 +165,6 @@ def compute_lick_signature(canonical: str, timestamp: str, hmac_key: bytes) -> s
     signature_hex = signature_bytes.hex().lower()
     
     return signature_hex
-
 
 def transmit_mt199() -> Dict[str, Any]:
     """Transmit MT199 with FINAL CORRECTED LICK authentication"""
@@ -340,7 +336,6 @@ def transmit_mt199() -> Dict[str, Any]:
             "error": str(e),
         }
 
-
 def main():
     """Main execution function"""
     logger.info("\n" + "=" * 100)
@@ -368,7 +363,6 @@ def main():
     logger.info("=" * 100)
     
     return result
-
 
 if __name__ == "__main__":
     result = main()

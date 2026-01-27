@@ -6,7 +6,6 @@ import requests
 import subprocess
 from datetime import datetime
 
-
 class ProductionCardStatusVerifier:
     def __init__(self):
         self.api_base_url = os.getenv(
@@ -237,7 +236,6 @@ class ProductionCardStatusVerifier:
 
         return overall_status
 
-
 def main():
     print("🚀 KORENET CARD PRODUCTION STATUS VERIFICATION")
     print("=" * 80)
@@ -250,7 +248,6 @@ def main():
     print(f"\n📄 Status report completed at: {datetime.utcnow().isoformat()}Z")
 
     return status_report
-
 
 if __name__ == "__main__":
     main()

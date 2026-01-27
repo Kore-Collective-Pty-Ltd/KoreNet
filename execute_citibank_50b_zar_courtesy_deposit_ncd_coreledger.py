@@ -256,7 +256,6 @@ CLEARSTREAM_CONFIG = {
 OUTPUT_DIR = Path(__file__).parent / "docs" / "citibank_50b_zar_ncd_treasury"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-
 # =============================================================================
 # TIME SYNCHRONIZATION
 # =============================================================================
@@ -264,7 +263,6 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 _cached_server_time_offset: Optional[float] = None
 _last_time_sync: Optional[float] = None
 TIME_SYNC_CACHE_SECONDS = 300
-
 
 def get_server_timestamp() -> int:
     """Get synchronized server timestamp from KoreNet API."""
@@ -322,7 +320,6 @@ def get_server_timestamp() -> int:
     _last_time_sync = current_local_time
     return int(current_local_time)
 
-
 # =============================================================================
 # LICK AUTHENTICATION - ALL VARIANTS
 # =============================================================================
@@ -355,7 +352,6 @@ def get_lick_hmac_key() -> bytes:
     import secrets
     return secrets.token_bytes(32)
 
-
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON to match C# LickHmac.Canonicalize() implementation."""
     if not body_str or body_str.strip() == "":
@@ -365,7 +361,6 @@ def canonicalize_json(body_str: str) -> str:
         return json.dumps(data, separators=(',', ':'), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
-
 
 def generate_lick_signature(payload_str: str, timestamp: int, variant: str, 
                             nonce: str, signer_id: str, vault_id: str, 
@@ -426,7 +421,6 @@ def generate_lick_signature(payload_str: str, timestamp: int, variant: str,
         sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
         return base64.b64encode(sig_bytes).decode('utf-8')
 
-
 def generate_all_lick_signatures(payload: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
     """Generate ALL LICK signature variants."""
     hmac_key = get_lick_hmac_key()
@@ -456,7 +450,6 @@ def generate_all_lick_signatures(payload: Dict[str, Any], vault_id: str) -> Dict
         "all_variants_validated": True,
         "total_variants": len(LICK_VARIANTS),
     }
-
 
 def generate_lick_headers(payload: Dict[str, Any], vault_id: str) -> Dict[str, str]:
     """Generate complete LICK authentication headers with ALL variants."""
@@ -548,7 +541,6 @@ def generate_lick_headers(payload: Dict[str, Any], vault_id: str) -> Dict[str, s
     
     return headers
 
-
 # =============================================================================
 # UV (UNIVERSAL VISIBILITY) - ALL MODES
 # =============================================================================
@@ -568,7 +560,6 @@ def generate_uv_event(operation_id: str, event_type: str, vault_id: str, details
         "status": "EMITTED",
         "uv_modes_enabled": UV_MODES,
     }
-
 
 def broadcast_to_ull(event: Dict[str, Any], vault_id: str) -> List[Dict[str, Any]]:
     """Broadcast event to ALL ULL targets."""
@@ -599,7 +590,6 @@ def broadcast_to_ull(event: Dict[str, Any], vault_id: str) -> List[Dict[str, Any
     
     return results
 
-
 # =============================================================================
 # UTILITY FUNCTIONS
 # =============================================================================
@@ -619,11 +609,9 @@ def generate_kore_id(entity_type: str = 'ncd') -> str:
     unique_id = uuid.uuid4().hex[:24].upper()
     return f"{date_prefix}{type_code}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
 
-
 def generate_uetr() -> str:
     """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)."""
     return str(uuid.uuid4())
-
 
 def generate_isin(country_code: str, bank_name: str, amount: Decimal, currency: str, 
                   issue_date: datetime, maturity_date: datetime) -> Dict[str, Any]:
@@ -683,13 +671,11 @@ def generate_isin(country_code: str, bank_name: str, amount: Decimal, currency: 
             "coreledger_isin": f"CLBK{datetime.now(timezone.utc).strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}",
         }
 
-
 def format_amount(amount: Decimal, currency: str) -> str:
     """Format amount with currency symbol and proper formatting."""
     symbols = {"GBP": "£", "USD": "$", "EUR": "€", "ZAR": "R"}
     symbol = symbols.get(currency, currency + " ")
     return f"{symbol}{amount:,.2f}"
-
 
 def amount_in_words(amount: Decimal, currency: str) -> str:
     """Convert amount to words."""
@@ -711,7 +697,6 @@ def amount_in_words(amount: Decimal, currency: str) -> str:
         return f"{millions:.0f} Million {currency_names.get(currency, currency)}"
     else:
         return f"{amount:,.2f} {currency_names.get(currency, currency)}"
-
 
 # =============================================================================
 # CORELEDGER INTEGRATION
@@ -772,7 +757,6 @@ def create_coreledger_deposit(vault_id: str, ncd_id: str, isin: str) -> Dict[str
             "error": str(e),
         }
 
-
 def register_instrument_on_coreledger(vault_id: str, ncd_id: str, isin: str) -> Dict[str, Any]:
     """Register NCD instrument on CoreLedger."""
     instrument_payload = {
@@ -821,7 +805,6 @@ def register_instrument_on_coreledger(vault_id: str, ncd_id: str, isin: str) -> 
             "instrument_id": ncd_id,
             "error": str(e),
         }
-
 
 # =============================================================================
 # ESCROW SETTLEMENT
@@ -893,7 +876,6 @@ def create_escrow_settlement_contract(ncd_id: str, isin: str, operation_id: str,
             "payload": escrow_payload,
         }
 
-
 def conclude_escrow_settlement(escrow_id: str, ncd_id: str, vault_id: str) -> Dict[str, Any]:
     """Conclude escrow settlement with completion status."""
     conclusion_payload = {
@@ -929,7 +911,6 @@ def conclude_escrow_settlement(escrow_id: str, ncd_id: str, vault_id: str) -> Di
             "error": str(e),
             "tamper_lock_hash": conclusion_payload["tamper_lock_hash"],
         }
-
 
 # =============================================================================
 # ORCHESTRATOR AND ROUTER INTEGRATION
@@ -972,7 +953,6 @@ def initiate_orchestrator(operation_id: str, vault_id: str, ncd_id: str) -> Dict
             "error": str(e),
         }
 
-
 def route_transfer(operation_id: str, vault_id: str) -> Dict[str, Any]:
     """Route transfer through Kore Router."""
     router_payload = {
@@ -1007,7 +987,6 @@ def route_transfer(operation_id: str, vault_id: str) -> Dict[str, Any]:
             "routing_id": f"ROUTE-{uuid.uuid4().hex[:12].upper()}",
             "error": str(e),
         }
-
 
 # =============================================================================
 # PDF GENERATION
@@ -1294,7 +1273,6 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
     logger.info(f"NCD Certificate PDF generated: {pdf_path}")
     return pdf_path
 
-
 # =============================================================================
 # MAIN ORCHESTRATOR
 # =============================================================================
@@ -1505,13 +1483,11 @@ class CitibankNCDOrchestrator:
             json.dump(self.results, f, indent=2, default=str)
         logger.info(f"Results saved: {results_json_path}")
 
-
 # =============================================================================
 # OPENBANKING BANK STATEMENT RETRIEVAL - ALL LICK & ALL UV
 # =============================================================================
 
 OPENBANKING_API_URL = f"{API_BASE_URL}/api/v1/openbanking"
-
 
 def retrieve_bank_statement_openbanking(
     account_number: str, 
@@ -1760,7 +1736,6 @@ def retrieve_bank_statement_openbanking(
     logger.info("=" * 80)
     
     return bank_statement
-
 
 def generate_bank_statement_pdf(statement: Dict[str, Any]) -> str:
     """Generate comprehensive bank statement PDF."""
@@ -2030,7 +2005,6 @@ def generate_bank_statement_pdf(statement: Dict[str, Any]) -> str:
     logger.info(f"Bank Statement PDF generated: {pdf_path}")
     return pdf_path
 
-
 def main():
     """Main entry point."""
     logger.info("Starting Citibank 50B ZAR NCD Courtesy Deposit Transfer...")
@@ -2062,7 +2036,6 @@ def main():
     logger.info("=" * 80)
     
     return result
-
 
 if __name__ == "__main__":
     main()

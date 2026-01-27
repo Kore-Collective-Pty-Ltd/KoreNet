@@ -93,7 +93,7 @@ LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 JWT_SECRET = os.getenv("JWT_SECRET")
 
 # Production mode - NO MOCKS ALLOWED
-PRODUCTION_MODE = True
+
 AUTO_APPROVE_INTERNAL = True
 MAX_PARALLEL_WORKERS = 10
 
@@ -243,7 +243,6 @@ class UAEBank:
         if not self.treasury_account_id:
             self.treasury_account_id = f"TREASURY-{self.swift_code[:4]}-{uuid.uuid4().hex[:8].upper()}"
 
-
 # UAE Banks Registry
 UAE_BANKS = [
     UAEBank(
@@ -362,7 +361,6 @@ class VaultConfiguration:
         if not self.signatories:
             self.signatories = AUTHORIZED_SIGNATORIES
 
-
 @dataclass
 class NostroAccount:
     """Nostro treasury account configuration"""
@@ -386,7 +384,6 @@ class NostroAccount:
             self.account_number = f"{uuid.uuid4().hex[:12].upper()}"
         if not self.iban:
             self.iban = f"AE{uuid.uuid4().hex[:21].upper()}"
-
 
 @dataclass
 class NCDCertificate:
@@ -414,7 +411,6 @@ class NCDCertificate:
             self.maturity_date = maturity.strftime("%Y-%m-%d")
         if not self.beneficiary:
             self.beneficiary = self.bank.name
-
 
 # =============================================================================
 # MAIN ORCHESTRATOR CLASS
@@ -1742,7 +1738,6 @@ class UAEBanksVaultSyncOrchestrator:
         
         return workflow_result
 
-
 # =============================================================================
 # MAIN ENTRY POINT
 # =============================================================================
@@ -1777,7 +1772,6 @@ def main():
         print(f"\nError: {result.get('error', 'Unknown error')}")
     
     return result
-
 
 if __name__ == "__main__":
     main()

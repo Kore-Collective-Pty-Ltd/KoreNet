@@ -108,7 +108,6 @@ ULL_BROADCAST_TARGETS = [
     'BALKC'
 ]
 
-
 # =============================================================================
 # LICK AUTHENTICATION
 # =============================================================================
@@ -130,7 +129,6 @@ def get_server_timestamp() -> int:
         logger.warning(f"Could not sync with server time: {e}")
     
     return int(datetime.now(timezone.utc).timestamp() * 1000)
-
 
 def get_lick_hmac_key() -> bytes:
     """
@@ -164,12 +162,10 @@ def get_lick_hmac_key() -> bytes:
     import secrets
     return secrets.token_bytes(32)
 
-
 def generate_classic_lick_signature(payload: str, timestamp: int, hmac_key: bytes) -> str:
     """Generate Classic LICK HMAC-SHA256 signature (hex output)"""
     message = f"{payload}\n{timestamp}"
     return hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).hexdigest()
-
 
 def generate_universal_lick_signature(payload: str, timestamp: int, nonce: str, 
                                        signer_id: str, hmac_key: bytes) -> str:
@@ -178,14 +174,12 @@ def generate_universal_lick_signature(payload: str, timestamp: int, nonce: str,
     sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
     return base64.b64encode(sig_bytes).decode('utf-8')
 
-
 def generate_sovereign_lick_signature(payload: str, timestamp: int, nonce: str,
                                        signer_id: str, vault_id: str, hmac_key: bytes) -> str:
     """Generate Sovereign LICK signature (enhanced with vault context)"""
     message = f"{payload}|{timestamp}|{nonce}|{signer_id}|{vault_id}|SOVEREIGN"
     sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
     return base64.b64encode(sig_bytes).decode('utf-8')
-
 
 def generate_all_lick_signatures(payload: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
     """
@@ -222,7 +216,6 @@ def generate_all_lick_signatures(payload: Dict[str, Any], vault_id: str) -> Dict
         },
         "validated": True,
     }
-
 
 def generate_lick_headers(payload: Dict[str, Any], vault_id: str) -> Dict[str, str]:
     """
@@ -273,7 +266,6 @@ def generate_lick_headers(payload: Dict[str, Any], vault_id: str) -> Dict[str, s
     
     return headers
 
-
 # =============================================================================
 # UV (UNIVERSAL VISIBILITY) EVENT GENERATION
 # =============================================================================
@@ -292,7 +284,6 @@ def generate_uv_event(transaction_id: str, account_number: str, vault_id: str) -
         "broadcast_targets": ULL_BROADCAST_TARGETS,
         "status": "EMITTED"
     }
-
 
 # =============================================================================
 # KOREID GENERATION
@@ -320,7 +311,6 @@ def generate_kore_id(entity_type: str = "account") -> str:
     unique_id = uuid.uuid4().hex[:24].upper()
     
     return f"{date_prefix}{type_code}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
-
 
 # =============================================================================
 # OPEN BANKING RETRIEVAL
@@ -488,7 +478,6 @@ def retrieve_account_from_openbanking(vault_id: str, entity_name: str,
     
     return result
 
-
 # =============================================================================
 # VAULT UPDATE
 # =============================================================================
@@ -560,7 +549,6 @@ def update_vault_account_number(vault_id: str, account_number: str) -> Dict[str,
         logger.info(f"Account Number Set: {account_number}")
     
     return result
-
 
 # =============================================================================
 # MAIN EXECUTION
@@ -643,7 +631,6 @@ def main():
     logger.info("\n" + "#" * 80 + "\n")
     
     return final_result
-
 
 if __name__ == "__main__":
     result = main()

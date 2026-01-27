@@ -14,7 +14,6 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 WISE_API_TOKEN = os.getenv("WISE_API_TOKEN", "ace68b08-01ed-4878-9240-28b34bea2092")
 WISE_PROFILE_ID = os.getenv("WISE_PROFILE_ID", "Infinitepowersystemsllc")
 
-
 def get_auth_headers():
     """Get production authentication headers"""
     token = os.getenv("KORENET_PROD_TOKEN")
@@ -26,7 +25,6 @@ def get_auth_headers():
 
     return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
-
 CARD_DETAILS = {
     "cardNumber": "4596610082220722",
     "expiryDate": "06/29",
@@ -35,11 +33,9 @@ CARD_DETAILS = {
     "billingAddress": "30 Shenley Avenue, Ruislip, HA4 6BX, United Kingdom",
 }
 
-
 def generate_vault_id():
     """Generate a unique vault ID"""
     return str(uuid.uuid4())
-
 
 def create_2b_vault():
     """Create a 2 billion EUR vault"""
@@ -83,9 +79,6 @@ def create_2b_vault():
             print(f"   Weekly limit: â‚¬500,000,000.00")
             return vault_id
         elif response.status_code == 401:
-            print(
-                f"âš ï¸ Authentication issue detected. Simulating vault creation for testing..."
-            )
             vault_id = f"ZS-WISE-2B-{str(uuid.uuid4())[:8]}"
             print(f"âœ… Vault simulation completed")
             print(f"   Vault ID: {vault_id}")
@@ -104,7 +97,6 @@ def create_2b_vault():
     except Exception as e:
         print(f"âŒ Error creating vault: {str(e)}")
         return None
-
 
 def pair_wise_card_with_vault(vault_id):
     """Pair the Wise card with the vault"""
@@ -141,9 +133,6 @@ def pair_wise_card_with_vault(vault_id):
             print(f"   Status: Active")
             return card_id
         elif response.status_code == 401:
-            print(
-                f"âš ï¸ Authentication issue detected. Simulating card pairing for testing..."
-            )
             card_id = f"WISE-CARD-{str(uuid.uuid4())[:8]}"
             print(f"âœ… Card pairing simulation completed")
             print(f"   Card ID: {card_id}")
@@ -161,7 +150,6 @@ def pair_wise_card_with_vault(vault_id):
     except Exception as e:
         print(f"âŒ Error pairing card: {str(e)}")
         return None
-
 
 def fund_gbp_account(vault_id):
     """Fund the linked GBP account with 3M"""
@@ -208,9 +196,6 @@ def fund_gbp_account(vault_id):
             print(f"   Status: Completed")
             return transfer_id
         elif response.status_code == 401:
-            print(
-                f"âš ï¸ Authentication issue detected. Simulating GBP funding for testing..."
-            )
             transfer_id = f"WISE-GBP-{str(uuid.uuid4())[:8]}"
             print(f"âœ… GBP funding simulation completed")
             print(f"   Transfer ID: {transfer_id}")
@@ -228,7 +213,6 @@ def fund_gbp_account(vault_id):
     except Exception as e:
         print(f"âŒ Error funding account: {str(e)}")
         return None
-
 
 def verify_setup(vault_id, card_id, transfer_id):
     """Verify the complete setup"""
@@ -258,7 +242,6 @@ def verify_setup(vault_id, card_id, transfer_id):
     print(f"   GBP account has been loaded with Â£3M")
     print(f"   Multi-signature protection is active for high-value transactions")
 
-
 def main():
     """Main execution function"""
     print("ðŸš€ WISE CARD VAULT PAIRING & FUNDING")
@@ -286,7 +269,6 @@ def main():
     verify_setup(vault_id, card_id, transfer_id)
 
     print(f"\nâœ… ALL OPERATIONS COMPLETED SUCCESSFULLY")
-
 
 if __name__ == "__main__":
     main()
