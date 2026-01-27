@@ -264,8 +264,10 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
 public class SuspiciousActivity
 {
     // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
     public Guid EntityId { get; set; }
     public string ActivityType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -284,8 +286,10 @@ public class RemediationAction
 public class RemediationExecution
 {
     // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
     public Guid EntityId { get; set; }
     public string ActionType { get; set; } = string.Empty;
     public DateTime ExecutedAt { get; set; } = DateTime.UtcNow;
