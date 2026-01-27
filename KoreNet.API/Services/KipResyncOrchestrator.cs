@@ -7,10 +7,14 @@ using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.SettlementTruth;
-using KoreNet.API.Models;
 using Fabric.Data.Repositories;
 using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
+
+// Use explicit type aliases to resolve ambiguity between KoreNet.API.Models and Common.Fabric.SettlementTruth
+using KipResyncRequest = KoreNet.API.Models.KipResyncRequest;
+using KipResyncResult = KoreNet.API.Models.KipResyncResult;
+using KipResyncPhaseResult = KoreNet.API.Models.KipResyncPhaseResult;
 
 namespace KoreNet.API.Services
 {
