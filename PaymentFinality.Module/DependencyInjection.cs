@@ -34,7 +34,7 @@ namespace PaymentFinality.Module
             var dbConnectionString = configuration.GetConnectionString("PaymentFinalityDb")
                 ?? configuration["PAYMENT_FINALITY_DB_CONNECTION_STRING"]
                 ?? configuration.GetConnectionString("FabricDb")
-                ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=bryanadmin;Password=placeholder;Ssl Mode=Require";
+                ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=bryanadmin;Password=${POSTGRES_PASSWORD};Ssl Mode=Require";
 
             services.AddDbContext<PaymentFinalityDbContext>(options =>
             {
