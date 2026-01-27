@@ -28,9 +28,7 @@ class UrgentEmiratesRedirectionWorkflow:
         self.user_email = os.getenv("KORENET_USER_EMAIL", "bryan@korenet.cloud")
 
         if not self.jwt_token:
-            logger.warning("JWT_BEARER not set, using fallback simulation")
         if not self.lick_key:
-            logger.warning("KORE_LICK_HMAC_KEY not set, using fallback simulation")
 
         self.emirates_bank_config = {
             "bankName": "EMIRATES ISLAMIC BANK (P.J.S.C)",

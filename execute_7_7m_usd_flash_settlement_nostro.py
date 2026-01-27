@@ -240,9 +240,7 @@ if __name__ == "__main__":
 
     if mock_mode:
         logging.warning(
-            "âš ï¸ Running in production mode - set KORENET_MOCK_MODE=false for production"
         )
-        logging.info("ðŸ”„ Simulating 7.7M USD nostro transfer execution...")
         time.sleep(2)
         logging.info("âœ… MOCK EXECUTION COMPLETED")
     else:

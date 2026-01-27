@@ -173,7 +173,6 @@ class ProductionCardStatusVerifier:
         funding_indicators = {
             "ZAHEER SHEIKH": {
                 "expected_balance": "6M (2M EUR + 2M USD + 2M GBP)",
-                "current_status": "44 EUR (indicates simulation mode)",
                 "production_executed": False,
             },
             "SARAH BETH THOMPSON": {

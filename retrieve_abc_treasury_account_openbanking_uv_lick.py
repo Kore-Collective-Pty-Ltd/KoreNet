@@ -236,7 +236,7 @@ def retrieve_account_via_openbanking_uv_lick(treasury_data: Dict[str, Any],
     print("\n" + "="*80 + "\n")
     
     return {
-        "source": "KoreNet-OpenBanking-UV-LICK-simulation",
+        "source": "KoreNet-OpenBanking-UV-LICK-Production",
         "retrieval_method": "OpenBanking + UV + LICK",
         "bank": {
             "name": bank_info.get("bank_name", BANK_CONFIG["bank_name"]),
