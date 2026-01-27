@@ -30,8 +30,6 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 # Production Configuration
-PRODUCTION_MODE = True
-ALLOW_MOCKS = False
 
 # LICK HMAC Key
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "KORENET_LICK_MASTER_KEY_2025_PRODUCTION")
@@ -199,7 +197,6 @@ SOFT_LOCK_TYPES = [
     "LCR_PENDING",
     "SHADE_TAG",
 ]
-
 
 class InvestecSoftLockVisibilityAudit:
     """
@@ -615,13 +612,11 @@ class InvestecSoftLockVisibilityAudit:
 
         return report
 
-
 def main():
     """Main entry point"""
     audit = InvestecSoftLockVisibilityAudit()
     report = audit.execute()
     return report
-
 
 if __name__ == "__main__":
     main()

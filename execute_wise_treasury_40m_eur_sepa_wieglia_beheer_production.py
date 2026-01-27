@@ -210,7 +210,6 @@ class ComprehensiveLICKAuthentication:
             "audit_tags": "wise,40m-eur,sepa,wieglia-beheer,t0-settlement,production"
         }
 
-
 class WiseTreasury40MEURProductionExecutor:
     """
     PRODUCTION Executor for 40M EUR SEPA T+0 Transfer to Wieglia Beheer B.V.
@@ -1998,7 +1997,6 @@ TRWIBEB1XXX
         
         return self.results
 
-
 def main():
     """Main entry point"""
     print("\n" + "=" * 80)
@@ -2037,7 +2035,6 @@ def main():
     except Exception as e:
         logger.error(f"Execution failed: {e}")
         raise
-
 
 if __name__ == "__main__":
     main()

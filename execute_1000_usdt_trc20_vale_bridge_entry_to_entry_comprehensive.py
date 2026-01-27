@@ -34,7 +34,6 @@ from reportlab.platypus import (
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-
 class ValeBridgeTRC20EntryToEntryWorkflow:
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
@@ -884,7 +883,6 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
 
         return all_results
 
-
 def main():
     logger.info("🚀 VALE BRIDGE TRC20 ENTRY-TO-ENTRY COMPREHENSIVE SETTLEMENT")
     logger.info(f"🎯 Destination: TSqsh7NKUshYHA96oNL2daZgKovXkkz752")
@@ -913,7 +911,6 @@ def main():
         json.dump(results, f, indent=2, default=str)
 
     logger.info(f"💾 Results saved: {results_filename}")
-
 
 if __name__ == "__main__":
     main()

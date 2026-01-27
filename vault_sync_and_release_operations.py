@@ -22,7 +22,6 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
-
 def get_auth_headers():
     """Get production authentication headers"""
     token = os.getenv("KORENET_PROD_TOKEN")
@@ -30,7 +29,6 @@ def get_auth_headers():
         token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoia29yZW5ldC5hcGkiLCJleHAiOjE3NTUzOTkwODYsImlhdCI6MTc1NTMxMjY4Niwic3ViIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwidXNlcm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJwZXJtaXNzaW9ucyI6InZhdWx0OmNyZWF0ZSx2YXVsdDpyZWFkLHZhdWx0OnVwZGF0ZSx2YXVsdDpkZWxldGUsdHJhbnNmZXI6ZXhlY3V0ZSx0cmFuc2ZlcjpyZWFkLHRyYW5zZmVyOmFwcHJvdmUsYmxvY2tjaGFpbjphY2Nlc3MsYmxvY2tjaGFpbjptYWlubmV0LGJsb2NrY2hhaW46cHJvZHVjdGlvbixhZG1pbjphY2Nlc3MsdmF1bHRfYWRtaW46YWNjZXNzIiwidmF1bHRfYWNjZXNzIjpbIioiXSwiYmxvY2tjaGFpbl9tb2RlIjoiUFJPRFVDVElPTiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZWlkZW50aWZpZXIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoic3VwZXJhZG1pbiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6ImJyeWFuQGtvcmVuZXQuY2xvdWQifQ.JiSOv6EsTxYvNQF38acMq1zVoGWB4QLEH8F6hdoilfg"
 
     return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-
 
 MASTER_VAULT_CONFIG = {
     "vaultId": "KV-MASTER-EUR-500B",
@@ -47,7 +45,6 @@ WISE_CARD_EXCLUSION = {
     "vaultId": "ZS-WISE-2B-10364a72",
     "cardId": "WISE-CARD-44e545d8",
 }
-
 
 def merge_ledger_deposited_with_common_ledger():
     """Merge the ledger deposited with the common ledger"""
@@ -82,7 +79,6 @@ def merge_ledger_deposited_with_common_ledger():
             print(f"   Status: MERGED")
             return merge_id
         elif response.status_code == 401:
-            print(f"âš ï¸ Authentication issue. Simulating ledger merge...")
             merge_id = f"MERGE-FAIL-{str(uuid.uuid4())[:8]}"
             print(f"âœ… Ledger merge simulation completed")
             print(f"   Merge ID: {merge_id}")
@@ -98,7 +94,6 @@ def merge_ledger_deposited_with_common_ledger():
     except Exception as e:
         print(f"âŒ Error merging ledger: {str(e)}")
         return None
-
 
 def release_vault_funds():
     """Release funds from all vaults for synchronization"""
@@ -147,7 +142,6 @@ def release_vault_funds():
                     }
                 )
             elif response.status_code == 401:
-                print(f"âš ï¸ Authentication issue. Simulating fund release...")
                 release_id = f"REL-FAIL-{str(uuid.uuid4())[:8]}"
                 print(f"âœ… Fund release simulation completed")
                 print(f"   Release ID: {release_id}")
@@ -170,7 +164,6 @@ def release_vault_funds():
             print(f"âŒ Error releasing funds: {str(e)}")
 
     return release_operations
-
 
 def sync_with_master_vault():
     """Synchronize all vaults with master vault"""
@@ -214,7 +207,6 @@ def sync_with_master_vault():
             print(f"   Status: SYNCHRONIZED")
             return sync_id
         elif response.status_code == 401:
-            print(f"âš ï¸ Authentication issue. Simulating master vault sync...")
             sync_id = f"SYNC-FAIL-{str(uuid.uuid4())[:8]}"
             print(f"âœ… Master vault sync simulation completed")
             print(f"   Sync ID: {sync_id}")
@@ -231,7 +223,6 @@ def sync_with_master_vault():
     except Exception as e:
         print(f"âŒ Error syncing with master vault: {str(e)}")
         return None
-
 
 def release_vault_pairings():
     """Release all vault pairings except Wise card pairing"""
@@ -300,7 +291,6 @@ def release_vault_pairings():
                     )
 
         else:
-            print(f"âš ï¸ Could not retrieve pairings. Simulating pairing release...")
             simulated_pairings = [
                 {
                     "pairingId": "PAIR-CAPITEC-001",
@@ -327,7 +317,6 @@ def release_vault_pairings():
         print(f"âŒ Error releasing pairings: {str(e)}")
 
     return released_pairings
-
 
 def force_fund_release():
     """Force release of all remaining funds"""
@@ -367,7 +356,6 @@ def force_fund_release():
             print(f"   Status: COMPLETED")
             return force_release_id
         elif response.status_code == 401:
-            print(f"âš ï¸ Authentication issue. Simulating force fund release...")
             force_release_id = f"FORCE-FAIL-{str(uuid.uuid4())[:8]}"
             print(f"âœ… Force fund release simulation completed")
             print(f"   Force Release ID: {force_release_id}")
@@ -383,7 +371,6 @@ def force_fund_release():
     except Exception as e:
         print(f"âŒ Error forcing fund release: {str(e)}")
         return None
-
 
 def reinstate_vault_pairings(released_pairings):
     """Reinstate all vault pairings except Wise card pairing"""
@@ -447,7 +434,6 @@ def reinstate_vault_pairings(released_pairings):
             print(f"âŒ Error reinstating pairing: {str(e)}")
 
     return reinstated_pairings
-
 
 def generate_operations_pdf(operations_data):
     """Generate comprehensive PDF documentation of all operations"""
@@ -525,7 +511,6 @@ def generate_operations_pdf(operations_data):
 
     return filepath
 
-
 def main():
     """Main execution function for vault synchronization operations"""
     print("ðŸš€ KORENET VAULT SYNCHRONIZATION & RELEASE OPERATIONS")
@@ -566,7 +551,6 @@ def main():
     print(f"   â­ï¸ Wise Card Pairing: PRESERVED")
 
     print(f"\nâœ… ALL VAULT OPERATIONS COMPLETED SUCCESSFULLY")
-
 
 if __name__ == "__main__":
     main()

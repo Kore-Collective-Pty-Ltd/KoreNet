@@ -114,7 +114,6 @@ risk_assessment_duration = Histogram(
     "risk_assessment_duration_seconds", "Risk assessment processing duration"
 )
 
-
 class RiskType(Enum):
     """Types of financial risks"""
 
@@ -131,7 +130,6 @@ class RiskType(Enum):
     REPUTATIONAL_RISK = "reputational_risk"
     SYSTEMIC_RISK = "systemic_risk"
 
-
 class RiskSeverity(Enum):
     """Risk severity levels"""
 
@@ -141,7 +139,6 @@ class RiskSeverity(Enum):
     CRITICAL = "critical"
     EXTREME = "extreme"
 
-
 class RiskStatus(Enum):
     """Risk status"""
 
@@ -150,7 +147,6 @@ class RiskStatus(Enum):
     ACCEPTED = "accepted"
     TRANSFERRED = "transferred"
     AVOIDED = "avoided"
-
 
 class StressScenario(Enum):
     """Stress testing scenarios"""
@@ -165,7 +161,6 @@ class StressScenario(Enum):
     GEOPOLITICAL_CRISIS = "geopolitical_crisis"
     INTEREST_RATE_SHOCK = "interest_rate_shock"
     CURRENCY_CRISIS = "currency_crisis"
-
 
 @dataclass
 class RiskFactor:
@@ -182,7 +177,6 @@ class RiskFactor:
     threshold_medium: Optional[float] = None
     threshold_high: Optional[float] = None
     threshold_critical: Optional[float] = None
-
 
 @dataclass
 class RiskAssessment:
@@ -203,7 +197,6 @@ class RiskAssessment:
     expires_at: Optional[datetime] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
 
-
 @dataclass
 class RiskAlert:
     """Risk alert"""
@@ -222,7 +215,6 @@ class RiskAlert:
     resolved: bool = False
     metadata: Dict[str, Any] = field(default_factory=dict)
 
-
 @dataclass
 class PortfolioPosition:
     """Portfolio position"""
@@ -235,7 +227,6 @@ class PortfolioPosition:
     cost_basis: Decimal
     currency: str
     last_updated: datetime
-
 
 @dataclass
 class StressTestResult:
@@ -250,7 +241,6 @@ class StressTestResult:
     scenario_parameters: Dict[str, float]
     risk_breakdown: Dict[RiskType, float]
     timestamp: datetime
-
 
 class RiskManagementFramework:
     """
@@ -1488,7 +1478,6 @@ class RiskManagementFramework:
         except Exception as e:
             logger.error(f"Failed periodic stress testing: {str(e)}")
 
-
 # Example usage
 async def main():
     """Main function for testing Risk Management Framework."""
@@ -1543,7 +1532,6 @@ async def main():
 
     except Exception as e:
         logger.error(f"Example execution failed: {str(e)}")
-
 
 if __name__ == "__main__":
     asyncio.run(main())

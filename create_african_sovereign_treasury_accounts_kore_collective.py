@@ -190,7 +190,6 @@ class AfricanBank:
         """Generate IBAN"""
         return f"KORE{self.country_code}{account_number}"
 
-
 # Complete list of ALL banks in the 10 African countries
 AFRICAN_BANKS: List[AfricanBank] = [
     # ==========================================================================
@@ -307,7 +306,6 @@ class AfricanCountryBank:
             return f"{self.iban_prefix}{check_digits}{self.branch_code}{account_number}"
         return f"KORE{self.country_code}{account_number}"
 
-
 # Convert AFRICAN_BANKS to AFRICAN_COUNTRIES format for orchestrator compatibility
 def get_african_country_banks() -> List[AfricanCountryBank]:
     """Convert AfricanBank list to AfricanCountryBank list"""
@@ -360,10 +358,8 @@ def get_african_country_banks() -> List[AfricanCountryBank]:
     
     return country_banks
 
-
 # Generate the full list of all banks
 AFRICAN_COUNTRIES: List[AfricanCountryBank] = get_african_country_banks()
-
 
 # =============================================================================
 # SOVEREIGN TREASURY ACCOUNT ORCHESTRATOR
@@ -979,7 +975,6 @@ class AfricanSovereignTreasuryOrchestrator:
         
         return summary
 
-
 # =============================================================================
 # PDF GENERATION
 # =============================================================================
@@ -1512,7 +1507,6 @@ class SovereignTreasuryPDFGenerator:
         logger.info(f"System Ledger PDF generated: {filepath}")
         return filepath
 
-
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
@@ -1521,7 +1515,6 @@ def create_country_account(country_bank: AfricanCountryBank) -> Dict[str, Any]:
     """Create sovereign treasury account for a single country"""
     orchestrator = AfricanSovereignTreasuryOrchestrator(country_bank)
     return orchestrator.execute_complete_workflow()
-
 
 def main():
     """Main execution function"""
@@ -1627,7 +1620,6 @@ def main():
     logger.info("=" * 100)
     
     return results
-
 
 if __name__ == "__main__":
     main()

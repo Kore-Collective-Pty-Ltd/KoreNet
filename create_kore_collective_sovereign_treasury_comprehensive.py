@@ -104,10 +104,9 @@ WISE_API_KEY = os.getenv("WISE_API", "")
 WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "")
 
 # Production Flags - NO SIMULATION
-PRODUCTION_MODE = True
+
 BLOCKCHAIN_MODE = "PRODUCTION"
 DRY_RUN = False
-ALLOW_MOCKS = False
 
 # =============================================================================
 # ENTITY CONFIGURATION - KORE COLLECTIVE PTY LTD
@@ -399,7 +398,6 @@ def get_azure_secret(secret_name: str, vault_name: str = "koreconfigsa") -> Opti
         logger.warning("Azure CLI not available")
         return None
 
-
 def generate_lick_signature(payload: Dict[str, Any], lick_key: str, variant: str = "standard") -> Tuple[str, str]:
     """Generate LICK HMAC-SHA256 signature for authentication with variant support"""
     payload_json = json.dumps(payload, separators=(',', ':'), sort_keys=True)
@@ -414,7 +412,6 @@ def generate_lick_signature(payload: Dict[str, Any], lick_key: str, variant: str
     ).hexdigest()
     
     return signature, timestamp
-
 
 def get_auth_headers(payload: Dict[str, Any] = None, lick_variant: str = "standard") -> Dict[str, str]:
     """Get authentication headers with JWT and LICK signature"""
@@ -441,7 +438,6 @@ def get_auth_headers(payload: Dict[str, Any] = None, lick_variant: str = "standa
         headers['x-lick-sig'] = signature
     
     return headers
-
 
 def generate_kore_id(entity_type: str = "treasury") -> str:
     """Generate KoreID following the display specification format"""
@@ -470,11 +466,9 @@ def generate_kore_id(entity_type: str = "treasury") -> str:
     kore_id = f"{date_prefix}{type_code}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}XX"
     return kore_id[:34]
 
-
 def generate_uetr() -> str:
     """Generate UETR (Unique End-to-End Transaction Reference)"""
     return str(uuid.uuid4())
-
 
 def generate_isin(country_code: str = "ZA") -> str:
     """Generate ISIN for certificates"""
@@ -483,7 +477,6 @@ def generate_isin(country_code: str = "ZA") -> str:
     # Calculate check digit (simplified)
     check_digit = sum(ord(c) for c in base) % 10
     return f"{base}{check_digit}"
-
 
 # =============================================================================
 # SOVEREIGN TREASURY ORCHESTRATOR
@@ -1714,7 +1707,6 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "completedAt": datetime.utcnow().isoformat() + 'Z',
         }
 
-
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
@@ -1740,7 +1732,6 @@ def main():
     logger.info(f"Workflow Status: {result['status']}")
     
     return result
-
 
 if __name__ == "__main__":
     main()

@@ -420,7 +420,6 @@ TD_BANK_PAYMENTS = [
     },
 ]
 
-
 def format_amount(amount: float, currency: str) -> str:
     """Format amount with currency"""
     if amount >= 1_000_000_000_000:
@@ -431,7 +430,6 @@ def format_amount(amount: float, currency: str) -> str:
         return f"{currency} {amount/1_000_000:,.2f}M"
     else:
         return f"{currency} {amount:,.2f}"
-
 
 def generate_release_codes(payment: Dict[str, Any]) -> Dict[str, str]:
     """Generate release codes for a payment"""
@@ -455,7 +453,6 @@ def generate_release_codes(payment: Dict[str, Any]) -> Dict[str, str]:
             ).hexdigest()
         ),
     }
-
 
 def build_mt103_message(payment: Dict[str, Any]) -> str:
     """Build SWIFT MT103 message"""
@@ -483,7 +480,6 @@ KoreID: {payment['kore_id']}
 -}}{{5:{{MAC:00000000}}{{CHK:XXXXXXXX}}}}"""
 
     return mt103
-
 
 def generate_pop_pdf(payment: Dict[str, Any], category: str, output_path: str):
     """Generate comprehensive POP PDF for a payment"""
@@ -739,7 +735,6 @@ def generate_pop_pdf(payment: Dict[str, Any], category: str, output_path: str):
     doc.build(elements)
     print(f"  Generated: {output_path}")
 
-
 def main():
     """Main execution"""
     print("=" * 80)
@@ -867,7 +862,6 @@ def main():
         json.dump(summary, f, indent=2, default=str)
 
     print(f"\nSummary saved to: {OUTPUT_DIR}/pop_generation_summary.json")
-
 
 if __name__ == "__main__":
     main()
