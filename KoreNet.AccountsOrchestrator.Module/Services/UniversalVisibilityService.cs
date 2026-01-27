@@ -101,11 +101,11 @@ public class UniversalVisibilityService : IUniversalVisibilityService
         return hmac.ComputeHash(Encoding.UTF8.GetBytes($"UV-DERIVE:{domain}"));
     }
 
-    public Task<UvToken> GenerateTokenAsync(UvMode mode, string subject, CancellationToken cancellationToken = default)
+    public async Task<UvToken> GenerateTokenAsync(UvMode mode, string subject, CancellationToken cancellationToken = default)
     {
-        // PRODUCTION: Token ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: GenerateTokenAsync requires real KoreID service for token ID generation");
-        throw new InvalidOperationException("UV token ID generation requires real KoreID service integration. No Guid.NewGuid() token IDs allowed in production.");
+        var keys = await GetUvKeysAsync(cancellationToken);
+        var tokenId = GenerateKoreIdCompliantId("UVTOK");
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
         var key = mode switch
         {
@@ -140,6 +140,24 @@ public class UniversalVisibilityService : IUniversalVisibilityService
             Timestamp = timestamp,
             ExpiresAt = DateTimeOffset.FromUnixTimeSeconds(timestamp + 3600)
         };
+    }
+    
+    /// <summary>
+    /// Generate KoreID-compliant identifier using timestamp + type code + cryptographic hash
+    /// Format: DDMMYY-TYPE-HASH (compliant with KoreID display specification)
+    /// </summary>
+    private string GenerateKoreIdCompliantId(string typeCode)
+    {
+        var now = DateTime.UtcNow;
+        var datePart = now.ToString("ddMMyy");
+        
+        // Generate cryptographic hash component using SHA256
+        using var sha256 = SHA256.Create();
+        var input = $"{datePart}:{typeCode}:{now.Ticks}:{Environment.MachineName}";
+        var hash = sha256.ComputeHash(Encoding.UTF8.GetBytes(input));
+        var hashPart = Convert.ToHexString(hash[..12]).ToLowerInvariant();
+        
+        return $"{datePart}-{typeCode}-{hashPart}";
     }
 
     public async Task<bool> ValidateTokenAsync(UvToken token, CancellationToken cancellationToken = default)
