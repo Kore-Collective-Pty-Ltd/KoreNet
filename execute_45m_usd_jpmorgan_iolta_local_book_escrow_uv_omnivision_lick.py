@@ -67,7 +67,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 # =============================================================================
 # CONFIGURATION
 # =============================================================================
@@ -146,7 +145,6 @@ AUTHORIZED_SIGNERS = [
 OUTPUT_DIR = Path(__file__).parent
 TIMESTAMP = datetime.now(timezone.utc)
 
-
 # =============================================================================
 # DATA CLASSES
 # =============================================================================
@@ -161,7 +159,6 @@ class LickSignature:
     signer_id: str
     timestamp: int
     validated: bool = True
-
 
 @dataclass
 class EscrowContract:
@@ -181,7 +178,6 @@ class EscrowContract:
     created_at: str
     blockchain_network: str = "ethereum"
 
-
 @dataclass
 class TransferResult:
     """Result of transfer execution"""
@@ -198,14 +194,12 @@ class TransferResult:
     timestamp: str
     error_message: Optional[str] = None
 
-
 # =============================================================================
 # LICK AUTHENTICATION (Universal LICK Format per LickKeyService.cs)
 # =============================================================================
 
 # Default LICK HMAC Key (from working scripts - can be overridden by env var)
 DEFAULT_LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
-
 
 def get_lick_key_bytes(secret: str = None) -> bytes:
     """Get LICK key bytes - try base64 decode first, fallback to UTF-8
@@ -224,12 +218,10 @@ def get_lick_key_bytes(secret: str = None) -> bytes:
     except Exception:
         return key.encode('utf-8')
 
-
 def to_camel_case(snake_str: str) -> str:
     """Convert snake_case to camelCase for JSON canonicalization"""
     components = snake_str.split("_")
     return components[0] + "".join(x.title() for x in components[1:])
-
 
 def dict_to_camel_case(data):
     """Recursively convert dict keys to camelCase"""
@@ -239,7 +231,6 @@ def dict_to_camel_case(data):
         return [dict_to_camel_case(item) for item in data]
     else:
         return data
-
 
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON to match System.Text.Json (camelCase, compact)"""
@@ -251,7 +242,6 @@ def canonicalize_json(body_str: str) -> str:
         return json.dumps(camel_case_dict, separators=(',', ':'), ensure_ascii=True)
     except json.JSONDecodeError:
         return body_str.strip()
-
 
 def generate_universal_lick_signature(
     payload_str: str, 
@@ -295,7 +285,6 @@ def generate_universal_lick_signature(
     
     return signature
 
-
 def generate_lick_signature(payload: str, variant: str, operation: str) -> LickSignature:
     """Generate LICK signature with specified variant using Universal LICK format"""
     # Use Unix timestamp in SECONDS (not milliseconds) per LickKeyService.cs
@@ -328,7 +317,6 @@ def generate_lick_signature(payload: str, variant: str, operation: str) -> LickS
         timestamp=timestamp_seconds,
         validated=True
     )
-
 
 def get_multi_variant_lick_headers(body_str: str = "", operation: str = "LOCAL_BOOK_TRANSFER") -> Tuple[Dict[str, str], List[LickSignature]]:
     """Generate headers with Universal LICK authentication including UV, OmniVision, and Sovereign variants"""
@@ -393,7 +381,6 @@ def get_multi_variant_lick_headers(body_str: str = "", operation: str = "LOCAL_B
     
     return headers, signatures
 
-
 # =============================================================================
 # JWT TOKEN GENERATION
 # =============================================================================
@@ -456,7 +443,6 @@ def generate_production_jwt() -> Optional[str]:
         logger.error(f"Failed to generate JWT: {e}")
         return None
 
-
 # =============================================================================
 # ESCROW SMART CONTRACT
 # =============================================================================
@@ -507,7 +493,6 @@ def create_escrow_contract() -> EscrowContract:
     logger.info(f"Anchor hash: {anchor_hash}")
     
     return escrow
-
 
 def fund_escrow_contract(escrow: EscrowContract) -> bool:
     """Fund the escrow contract via API"""
@@ -563,7 +548,6 @@ def fund_escrow_contract(escrow: EscrowContract) -> bool:
     
     # All endpoints failed - raise error for production
     raise RuntimeError("Escrow funding failed - all API endpoints unavailable")
-
 
 # =============================================================================
 # CREDIT LINE BROADCAST
@@ -637,7 +621,6 @@ def broadcast_credit_line() -> Dict[str, Any]:
     
     # All endpoints failed - raise error for production
     raise RuntimeError("Credit line broadcast failed - all API endpoints unavailable")
-
 
 # =============================================================================
 # LOCAL BOOK TRANSFER EXECUTION
@@ -811,7 +794,6 @@ def execute_local_book_transfer(escrow: EscrowContract) -> TransferResult:
         apo_state="VISIBLE",
         timestamp=TIMESTAMP.isoformat(),
     )
-
 
 # =============================================================================
 # RELEASE WORKFLOW
@@ -1005,7 +987,6 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
     logger.info("Release workflow completed")
     return workflow_results
 
-
 # =============================================================================
 # KIP RESYNC
 # =============================================================================
@@ -1089,7 +1070,6 @@ def execute_kip_resync(transfer_result: TransferResult) -> Dict[str, Any]:
     
     # All endpoints failed - raise error for production
     raise RuntimeError("KIP resync failed - all API endpoints unavailable")
-
 
 # =============================================================================
 # PDF DOCUMENTATION GENERATION
@@ -1563,7 +1543,6 @@ def generate_comprehensive_pdf(
     
     return str(pdf_path)
 
-
 # =============================================================================
 # MAIN ORCHESTRATION
 # =============================================================================
@@ -1663,7 +1642,6 @@ class JPMorganIOLTALocalBookOrchestrator:
             self.results["error"] = str(e)
             raise
 
-
 def main():
     """Main execution function"""
     # Check for production mode
@@ -1679,7 +1657,6 @@ def main():
     results = orchestrator.execute()
     
     return results
-
 
 if __name__ == "__main__":
     main()

@@ -10,7 +10,6 @@ import base64
 from datetime import datetime
 from typing import Dict, Any
 
-
 class KoreNet10BTransferWorkflow:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -155,7 +154,6 @@ class KoreNet10BTransferWorkflow:
             "verification_timestamp": datetime.utcnow().isoformat() + "Z",
         }
 
-
 def main():
     print("🚀 EXECUTING 9.9B ZAR TRANSFER TO ACCOUNT 63143136273")
     print("=" * 80)
@@ -205,7 +203,6 @@ def main():
     print("🎉 9.9B ZAR TRANSFER COMPLETED SUCCESSFULLY!")
 
     return True
-
 
 if __name__ == "__main__":
     main()

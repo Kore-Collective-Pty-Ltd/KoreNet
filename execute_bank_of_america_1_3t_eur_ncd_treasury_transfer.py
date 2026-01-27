@@ -57,8 +57,6 @@ except ImportError:
     print("Warning: ISIN registry not available. Using fallback ISIN generation.")
 
 # Production Configuration
-PRODUCTION_MODE = True
-ALLOW_MOCKS = False
 
 # Bank of America Colors
 BOFA_RED = (0.8, 0.0, 0.0)  # Bank of America red
@@ -185,11 +183,9 @@ SIGNATORIES = [
     {"name": "Notary Public", "title": "Legal Notarization", "organization": "Certified Notary"}
 ]
 
-
 def get_timestamp():
     """Get current timestamp in UTC"""
     return datetime.now(timezone.utc)
-
 
 def generate_isin_for_us_security():
     """Generate ISIN for US security (derived from CUSIP with US prefix)"""
@@ -236,7 +232,6 @@ def generate_isin_for_us_security():
         check_digit = (10 - (total % 10)) % 10
         return f"{isin_without_check}{check_digit}"
 
-
 def generate_cusip():
     """Generate CUSIP for US security"""
     # CUSIP format: 9 characters (6 issuer + 2 issue + 1 check)
@@ -258,11 +253,9 @@ def generate_cusip():
     
     return f"{cusip_without_check}{check_digit}"
 
-
 def generate_clearstream_id():
     """Generate Clearstream registration ID"""
     return f"CLR-BOFA-{uuid.uuid4().hex[:12].upper()}"
-
 
 def generate_kore_id():
     """Generate KoreID for the transaction"""
@@ -270,11 +263,9 @@ def generate_kore_id():
     uuid_part = uuid.uuid4().hex[:8].upper()
     return f"KORE-TXN-{uuid_part}-{uuid.uuid4().hex[:4].upper()}"
 
-
 def generate_uetr():
     """Generate UETR (Unique End-to-End Transaction Reference)"""
     return str(uuid.uuid4())
-
 
 def calculate_interest_payments():
     """Calculate annual interest payments for 5-year 5% coupon NCD"""
@@ -297,7 +288,6 @@ def calculate_interest_payments():
         "total_interest": annual_interest * NCD_CONFIG["term_years"],
         "payments": payments
     }
-
 
 def generate_all_lick_authentication():
     """Generate authentication for ALL LICK variants including IMAX CINEMATIC"""
@@ -342,7 +332,6 @@ def generate_all_lick_authentication():
         "totality": True
     }
 
-
 def merge_all_ledgers():
     """Merge CoreLedger, KoreLedger, and all other ledgers"""
     merge_results = {}
@@ -367,7 +356,6 @@ def merge_all_ledgers():
         "status": "ALL_LEDGERS_MERGED_AND_SYNCHRONIZED",
         "coreledgerKoreledgerMerged": True
     }
-
 
 def broadcast_to_ull_and_all_systems_with_apo():
     """Broadcast to ULL and all systems universally and globally with APO visibility"""
@@ -411,7 +399,6 @@ def broadcast_to_ull_and_all_systems_with_apo():
         }
     }
 
-
 def sync_vaults_with_master_vault_t0():
     """Sync vaults with master vault T+0 ensuring no simulations/placeholders"""
     sync_timestamp = get_timestamp()
@@ -431,7 +418,6 @@ def sync_vaults_with_master_vault_t0():
         "currency": NCD_CONFIG["currency"]
     }
 
-
 def anchor_on_korechain():
     """Anchor transaction on KoreChain for immutability"""
     anchor_timestamp = get_timestamp()
@@ -447,7 +433,6 @@ def anchor_on_korechain():
         "tamperLock": True,
         "auditPack": True
     }
-
 
 def execute_escrow_settlement_smart_contract():
     """Execute escrow settlement smart contract with recon, broadcast, deed, origin, proof of funds"""
@@ -492,7 +477,6 @@ def execute_escrow_settlement_smart_contract():
         "executionTimestamp": execution_timestamp.isoformat()
     }
 
-
 def broadcast_credit_line_instruction():
     """Broadcast 1.2T EUR credit line instruction with certificates and KYC"""
     broadcast_timestamp = get_timestamp()
@@ -527,7 +511,6 @@ def broadcast_credit_line_instruction():
         "broadcastTimestamp": broadcast_timestamp.isoformat()
     }
 
-
 def run_release_workflow():
     """Run final recon final completion workflow releasing everything to Bank of America"""
     release_timestamp = get_timestamp()
@@ -554,7 +537,6 @@ def run_release_workflow():
         "markedCompleted": True,
         "releaseTimestamp": release_timestamp.isoformat()
     }
-
 
 def generate_ncd_certificate_pdf(ncd_data, output_dir):
     """Generate NCD Certificate PDF with Bank of America branding - 5-Year 5% Coupon with Term Sheet"""
@@ -800,7 +782,6 @@ def generate_ncd_certificate_pdf(ncd_data, output_dir):
     print(f"   Generated: {filename}")
     return filepath
 
-
 def generate_treasury_account_confirmation_pdf(ncd_data, output_dir):
     """Generate Treasury Account Confirmation PDF"""
     timestamp = get_timestamp().strftime("%Y%m%d_%H%M%S")
@@ -933,7 +914,6 @@ def generate_treasury_account_confirmation_pdf(ncd_data, output_dir):
     c.save()
     print(f"   Generated: {filename}")
     return filepath
-
 
 def generate_deep_route_trace_pdf(ncd_data, output_dir):
     """Generate Deep Route Trace with downstream and fund location instructions"""
@@ -1068,7 +1048,6 @@ def generate_deep_route_trace_pdf(ncd_data, output_dir):
     c.save()
     print(f"   Generated: {filename}")
     return filepath
-
 
 def main():
     """Main execution function"""
@@ -1288,7 +1267,6 @@ def main():
     print("=" * 100)
     
     return metadata
-
 
 if __name__ == "__main__":
     main()

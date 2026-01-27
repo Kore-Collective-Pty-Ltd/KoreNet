@@ -695,7 +695,6 @@ def get_server_timestamp() -> int:
     
     return int(datetime.now(timezone.utc).timestamp())
 
-
 def get_lick_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or Azure Key Vault."""
     if LICK_HMAC_KEY:
@@ -724,7 +723,6 @@ def get_lick_hmac_key() -> bytes:
     import secrets
     return secrets.token_bytes(32)
 
-
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON to match C# LickHmac.Canonicalize() implementation."""
     if not body_str or body_str.strip() == "":
@@ -734,7 +732,6 @@ def canonicalize_json(body_str: str) -> str:
         return json.dumps(data, separators=(',', ':'), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
-
 
 def generate_lick_signature(payload_str: str, timestamp: int, variant: str, 
                             nonce: str, signer_id: str, vault_id: str, 
@@ -795,7 +792,6 @@ def generate_lick_signature(payload_str: str, timestamp: int, variant: str,
         sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
         return base64.b64encode(sig_bytes).decode('utf-8')
 
-
 def generate_all_lick_signatures(payload: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
     """Generate all LICK signature variants."""
     hmac_key = get_lick_hmac_key()
@@ -824,7 +820,6 @@ def generate_all_lick_signatures(payload: Dict[str, Any], vault_id: str) -> Dict
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "all_variants_validated": True,
     }
-
 
 def generate_lick_headers(payload: Dict[str, Any], vault_id: str) -> Dict[str, str]:
     """Generate complete LICK authentication headers with all variants."""
@@ -888,7 +883,6 @@ def generate_lick_headers(payload: Dict[str, Any], vault_id: str) -> Dict[str, s
     
     return headers
 
-
 # =============================================================================
 # UTILITY FUNCTIONS
 # =============================================================================
@@ -908,11 +902,9 @@ def generate_kore_id(entity_type: str = 'ncd') -> str:
     unique_id = uuid.uuid4().hex[:24].upper()
     return f"{date_prefix}{type_code}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
 
-
 def generate_uetr() -> str:
     """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)."""
     return str(uuid.uuid4())
-
 
 def generate_isin(country_code: str, bank_name: str, amount: Decimal, currency: str, 
                   issue_date: datetime, maturity_date: datetime) -> Dict[str, Any]:
@@ -972,13 +964,11 @@ def generate_isin(country_code: str, bank_name: str, amount: Decimal, currency: 
             "coreledger_isin": f"CLBK{datetime.now(timezone.utc).strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}",
         }
 
-
 def format_amount(amount: Decimal, currency: str) -> str:
     """Format amount with currency symbol and proper formatting."""
     symbols = {"GBP": "£", "USD": "$", "EUR": "€", "ZAR": "R"}
     symbol = symbols.get(currency, currency + " ")
     return f"{symbol}{amount:,.2f}"
-
 
 def amount_in_words(amount: Decimal, currency: str) -> str:
     """Convert amount to words."""
@@ -1002,7 +992,6 @@ def amount_in_words(amount: Decimal, currency: str) -> str:
     else:
         return f"{amount:,.2f} {currency_names.get(currency, currency)}"
 
-
 # =============================================================================
 # UV EVENT AND ULL BROADCAST
 # =============================================================================
@@ -1021,7 +1010,6 @@ def generate_uv_event(operation_id: str, event_type: str, vault_id: str, details
         "broadcast_targets": ULL_BROADCAST_TARGETS,
         "status": "EMITTED",
     }
-
 
 def broadcast_to_ull(event: Dict[str, Any], vault_id: str) -> List[Dict[str, Any]]:
     """Broadcast event to all ULL targets."""
@@ -1049,7 +1037,6 @@ def broadcast_to_ull(event: Dict[str, Any], vault_id: str) -> List[Dict[str, Any
             })
     
     return results
-
 
 def broadcast_credit_line_to_boa(amount: Decimal, currency: str, ncd_id: str, vault_id: str) -> Dict[str, Any]:
     """Broadcast credit line instruction to Bank of America treasury."""
@@ -1088,7 +1075,6 @@ def broadcast_credit_line_to_boa(amount: Decimal, currency: str, ncd_id: str, va
             "currency": currency,
             "error": str(e),
         }
-
 
 # =============================================================================
 # ESCROW SETTLEMENT
@@ -1156,7 +1142,6 @@ def create_escrow_settlement_contract(bank_config: Dict, ncd_id: str, isin: str,
     
     return escrow_payload
 
-
 def conclude_escrow_settlement(escrow_id: str, ncd_id: str, settlement_status: str) -> Dict[str, Any]:
     """Conclude escrow settlement with automatic release."""
     conclude_payload = {
@@ -1184,7 +1169,6 @@ def conclude_escrow_settlement(escrow_id: str, ncd_id: str, settlement_status: s
         conclude_payload["api_error"] = str(e)
     
     return conclude_payload
-
 
 # =============================================================================
 # NCD ISSUANCE ORCHESTRATOR
@@ -1893,7 +1877,6 @@ class MultiBankNCDOrchestrator:
             json.dump(self.all_documents, f, indent=2)
         logger.info(f"Document list saved: {docs_path}")
 
-
 def main():
     """Main entry point."""
     repo_path = os.path.dirname(os.path.abspath(__file__))
@@ -1912,7 +1895,6 @@ def main():
     logger.info("="*100)
     
     return summary
-
 
 if __name__ == "__main__":
     main()

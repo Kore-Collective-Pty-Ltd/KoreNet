@@ -45,7 +45,7 @@ KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 LICK_SECRET_KEY = os.getenv("LICK_SECRET_KEY", "kore-lick-production-secret-2026")
 
 # Production mode settings
-PRODUCTION_MODE = True
+
 SIMULATION_DISABLED = True
 
 # KoreOne Black Series BIN
@@ -338,7 +338,6 @@ def calculate_luhn_check_digit(partial_number: str) -> int:
             total += d
     
     return (10 - (total % 10)) % 10
-
 
 def validate_luhn(card_number: str) -> bool:
     """Validate a card number using the Luhn algorithm."""

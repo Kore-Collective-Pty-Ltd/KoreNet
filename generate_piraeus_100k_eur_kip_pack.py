@@ -80,10 +80,8 @@ DIGITAL_SIGNATORIES = [
     {"name": "Notary Public", "title": "Notary", "org": "Republic of South Africa"}
 ]
 
-
 def generate_signature_hash(data: str) -> str:
     return hashlib.sha256(f"{data}{datetime.now().isoformat()}".encode()).hexdigest()
-
 
 def add_header_footer(canvas, doc):
     canvas.saveState()
@@ -118,7 +116,6 @@ def add_header_footer(canvas, doc):
     canvas.drawRightString(A4[0] - 30, 8, datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"))
     
     canvas.restoreState()
-
 
 def main():
     session_id = str(int(time.time()))
@@ -626,7 +623,6 @@ def main():
     print("=" * 80)
     
     return output_pdf
-
 
 if __name__ == "__main__":
     main()

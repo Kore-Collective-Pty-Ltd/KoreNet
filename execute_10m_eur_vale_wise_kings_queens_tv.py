@@ -79,7 +79,6 @@ VALE_BRIDGE_CONFIG = {
 
 REQUIRED_SIGNERS = ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"]
 
-
 class ValeWise10MEURPaymentWorkflow:
     """Complete 10M EUR Vale-Wise payment workflow with full orchestration"""
 
@@ -1337,7 +1336,6 @@ Any unauthorized modification will invalidate the document hash.
                 "workflow_results": workflow_results,
             }
 
-
 def main():
     """Main execution function"""
     logger.info("\n" + "=" * 100)
@@ -1369,7 +1367,6 @@ def main():
     except Exception as e:
         logger.error(f"Fatal error: {e}")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())
