@@ -1,0 +1,32 @@
+{
+  "document_type": "MT950_STATEMENT",
+  "account_holder": "Mqwayi Holdings",
+  "account_number": "63050183317",
+  "account_type": "Gold Business Account",
+  "bank": "First National Bank",
+  "swift_code": "FIRNZAJJ",
+  "branch_code": "250655",
+  "currency": "ZAR",
+  "statement_period": {
+    "start": "2025-12-28T12:17:31.012721",
+    "end": "2026-01-27T12:17:31.012721"
+  },
+  "balances": {
+    "opening": 500000.0,
+    "closing": 3494250.0,
+    "available": 3494250.0,
+    "total_credits": 3300000.0,
+    "total_debits": 305750.0
+  },
+  "transaction_count": 9,
+  "authentication": {
+    "lick_enabled": false,
+    "uv_enabled": false,
+    "omnivision_enabled": false
+  },
+  "generated_at": "2026-01-27T12:17:31.012721",
+  "files": {
+    "swift_message": "MT950_Mqwayi_Holdings_FNB_Gold_Business_20260127_121731.txt",
+    "pdf_statement": "MT950_Mqwayi_Holdings_FNB_Gold_Business_20260127_121731.pdf"
+  }
+}
