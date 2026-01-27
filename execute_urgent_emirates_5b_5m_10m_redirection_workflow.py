@@ -20,7 +20,6 @@ from typing import Dict, Any, List
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-
 class UrgentEmiratesRedirectionWorkflow:
     def __init__(self):
         self.api_base_url = "https://api.korenet.cloud"
@@ -760,7 +759,6 @@ class UrgentEmiratesRedirectionWorkflow:
         logger.info(f"📁 Results saved to: {filename}")
         return filename
 
-
 def main():
     """Main execution function"""
     logger.info("🚨 URGENT EMIRATES TRANSFERS REDIRECTION TO DUBAI")
@@ -815,7 +813,6 @@ def main():
     except Exception as e:
         logger.error(f"❌ Urgent redirection failed: {e}")
         return False
-
 
 if __name__ == "__main__":
     success = main()

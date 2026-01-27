@@ -14,7 +14,6 @@ import base64
 from datetime import datetime
 from typing import Dict, Any, List
 
-
 class ABSABlanketLiftKoreRouterWorkflow:
     def __init__(self):
         self.absa_accounts = [
@@ -299,7 +298,6 @@ class ABSABlanketLiftKoreRouterWorkflow:
             "timestamp": datetime.utcnow().isoformat() + "Z",
         }
 
-
 def main():
     print("🚀 EXECUTING ABSA BLANKET LIFT AND KOREROUTER FUND MANAGEMENT WORKFLOW")
     print("=" * 80)
@@ -364,7 +362,6 @@ def main():
     print("🎉 ABSA BLANKET LIFT AND KOREROUTER WORKFLOW COMPLETED SUCCESSFULLY!")
 
     return True
-
 
 if __name__ == "__main__":
     main()
