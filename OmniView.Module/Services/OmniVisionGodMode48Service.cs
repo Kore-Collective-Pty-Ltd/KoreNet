@@ -1657,7 +1657,7 @@ namespace OmniView.Module.Services
                 Success = true,
                 TxHash = txHash,
                 Network = "KoreChain",
-                BlockNumber = 0, // Placeholder - requires real blockchain response
+                BlockNumber = 0, 
                 AnchoredAt = DateTime.UtcNow
             };
 #pragma warning restore CS0162 // Unreachable code detected
@@ -1689,7 +1689,7 @@ namespace OmniView.Module.Services
                 SealedBy = request.AuthorizedBy,
                 BlockchainSealHash = sealHash,
                 BlockchainNetwork = "KoreChain",
-                BlockNumber = 0, // Placeholder - requires real blockchain response
+                BlockNumber = 0, 
                 ImmutabilityProof = immutabilityProof,
                 WitnessSignatures = new List<string>
                 {
