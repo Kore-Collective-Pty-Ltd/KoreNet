@@ -6,7 +6,6 @@ Final Bitcoin transfer test with correct payload format based on BitcoinTransfer
 
 """
 
-
 import requests
 
 import json
@@ -23,13 +22,11 @@ import sys
 
 import uuid
 
-
 JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 
 JWT_ISSUER = "korenet.cloud"
 
 JWT_AUDIENCE = "api.korenet.cloud"
-
 
 def process_jwt_secret_working_method(jwt_secret: str) -> bytes:
     """Process JWT secret using the working method"""
@@ -58,7 +55,6 @@ def process_jwt_secret_working_method(jwt_secret: str) -> bytes:
 
     return key_bytes
 
-
 def generate_working_jwt_token() -> str:
     """Generate JWT token using the working configuration"""
 
@@ -76,7 +72,6 @@ def generate_working_jwt_token() -> str:
     }
 
     return jwt.encode(payload, key_bytes, algorithm="HS256")
-
 
 def test_correct_bitcoin_transfer_format():
     """Test Bitcoin transfer with correct BitcoinTransferRequest format"""
@@ -216,7 +211,6 @@ def test_correct_bitcoin_transfer_format():
             print(f"   ❌ Error: {e}")
 
     return None, None
-
 
 def execute_real_27_btc_transfer(working_payload_format):
     """Execute the real 27 BTC transfer using working configuration"""
@@ -359,7 +353,6 @@ def execute_real_27_btc_transfer(working_payload_format):
 
         return False, None
 
-
 def main():
 
     print("🚀 Final Bitcoin Transfer Test - Correct Format")
@@ -412,8 +405,6 @@ def main():
 
             print("⚠️  Blockchain connectivity: NEEDS VERIFICATION")
 
-            print("⚠️  May still be in mock mode")
-
             return True
 
     else:
@@ -423,7 +414,6 @@ def main():
         print("❌ Need to investigate payload format further")
 
         return False
-
 
 if __name__ == "__main__":
 

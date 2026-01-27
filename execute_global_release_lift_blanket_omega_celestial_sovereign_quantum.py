@@ -195,7 +195,6 @@ LICK_VARIANTS = [
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "docs", "global_release_lift_blanket")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-
 # =============================================================================
 # LICK AUTHENTICATION - ALL VARIANTS
 # =============================================================================
@@ -214,7 +213,6 @@ def get_server_timestamp() -> int:
         logger.warning(f"Could not sync with server time: {e}")
     
     return int(datetime.now(timezone.utc).timestamp())
-
 
 def get_lick_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or Azure Key Vault."""
@@ -244,7 +242,6 @@ def get_lick_hmac_key() -> bytes:
     import secrets
     return secrets.token_bytes(32)
 
-
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON to match C# LickHmac.Canonicalize() implementation."""
     if not body_str or body_str.strip() == "":
@@ -254,7 +251,6 @@ def canonicalize_json(body_str: str) -> str:
         return json.dumps(data, separators=(',', ':'), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
-
 
 def generate_lick_signature(payload_str: str, timestamp: int, variant: str, 
                             nonce: str, signer_id: str, vault_id: str, 
@@ -320,7 +316,6 @@ def generate_lick_signature(payload_str: str, timestamp: int, variant: str,
         message = f"{payload_str}\n{timestamp}"
         return hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).hexdigest().lower()
 
-
 def generate_all_lick_signatures(payload: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
     """Generate all LICK signature variants."""
     hmac_key = get_lick_hmac_key()
@@ -349,7 +344,6 @@ def generate_all_lick_signatures(payload: Dict[str, Any], vault_id: str) -> Dict
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "all_variants_validated": True,
     }
-
 
 def generate_lick_headers(payload: Dict[str, Any], vault_id: str) -> Dict[str, str]:
     """Generate complete LICK authentication headers with all variants."""
@@ -425,7 +419,6 @@ def generate_lick_headers(payload: Dict[str, Any], vault_id: str) -> Dict[str, s
     
     return headers
 
-
 # =============================================================================
 # UV (UNIVERSAL VISIBILITY) EVENT GENERATION
 # =============================================================================
@@ -445,7 +438,6 @@ def generate_uv_event(operation_id: str, operation_type: str, vault_id: str,
         "status": "EMITTED",
         "details": details,
     }
-
 
 def broadcast_to_ull(event: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
     """Broadcast event to all ULL targets."""
@@ -476,7 +468,6 @@ def broadcast_to_ull(event: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
             logger.warning(f"   {target}: ERROR - {e}")
     
     return broadcast_results
-
 
 # =============================================================================
 # KOREID GENERATION
@@ -509,11 +500,9 @@ def generate_kore_id(entity_type: str = "release") -> str:
     
     return f"{date_prefix}{type_code}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
 
-
 def generate_uetr() -> str:
     """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)."""
     return str(uuid.uuid4())
-
 
 # =============================================================================
 # GLOBAL RELEASE AND LIFT BLANKET OPERATIONS
@@ -1115,7 +1104,6 @@ class GlobalReleaseLiftBlanketOrchestrator:
         
         return results
 
-
 # =============================================================================
 # PDF GENERATION
 # =============================================================================
@@ -1172,7 +1160,6 @@ def get_base_styles() -> Dict[str, ParagraphStyle]:
     }
     
     return custom_styles
-
 
 def generate_comprehensive_pdf(results: Dict) -> str:
     """Generate comprehensive PDF documentation for global release and lift blanket."""
@@ -1406,7 +1393,6 @@ def generate_comprehensive_pdf(results: Dict) -> str:
     
     return pdf_path
 
-
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
@@ -1451,7 +1437,6 @@ def main():
         import traceback
         traceback.print_exc()
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

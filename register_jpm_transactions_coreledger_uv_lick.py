@@ -184,7 +184,6 @@ class LICKSignature:
     nonce: str = ""
     signer_id: str = "BRYAN_W_MAIDEN"
 
-
 @dataclass
 class APOVisibilityRecord:
     """APO Visibility state record"""
@@ -194,7 +193,6 @@ class APOVisibilityRecord:
     state_history: List[Dict[str, Any]] = field(default_factory=list)
     elevated_at: str = ""
     authorized_by: str = "System - UV LICK Auto Approval"
-
 
 @dataclass
 class CoreLedgerVisibilityResult:
@@ -239,7 +237,6 @@ class CoreLedgerVisibilityResult:
     # Errors
     errors: List[str] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
-
 
 # =============================================================================
 # CORELEDGER UV LICK SERVICE
@@ -894,7 +891,6 @@ class CoreLedgerUVLICKService:
         
         return proof
 
-
 def main():
     """Main entry point"""
     service = CoreLedgerUVLICKService()
@@ -909,7 +905,6 @@ def main():
     print(f"All SPENDABLE: {all(r.apo_visibility_state == 'SPENDABLE' for r in service.results)}")
     print(f"Output: {service.output_dir}")
     print("=" * 80)
-
 
 if __name__ == "__main__":
     main()

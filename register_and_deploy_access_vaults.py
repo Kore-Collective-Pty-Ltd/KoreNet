@@ -34,7 +34,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # Production Configuration
-PRODUCTION_MODE = True
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
 
@@ -74,7 +74,6 @@ BANK_REGISTRATION_CONFIG = {
         "registration_authority": "CIPC South Africa"
     }
 }
-
 
 class AccessVaultBankRegistration:
     """Registers Access Bank vaults with banks and deploys to production"""
@@ -667,7 +666,6 @@ class AccessVaultBankRegistration:
             "certificates": certificates
         }
 
-
 def main():
     """Main execution function"""
     print("\n" + "="*100)
@@ -697,7 +695,6 @@ def main():
         import traceback
         traceback.print_exc()
         return False
-
 
 if __name__ == "__main__":
     success = main()

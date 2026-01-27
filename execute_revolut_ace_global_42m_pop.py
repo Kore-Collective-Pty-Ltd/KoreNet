@@ -68,7 +68,6 @@ DIGITAL_SIGNATORIES = [
 
 LICK_VERSIONS = ["universal", "sovereign", "omega", "omniversal", "infinity"]
 
-
 class LICKAuthenticator:
     def __init__(self):
         self.hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "").encode('utf-8')
@@ -103,7 +102,6 @@ class LICKAuthenticator:
             "Idempotency-Key": str(uuid.uuid4())
         }
 
-
 class AuditTrailGenerator:
     def __init__(self, transfer_id: str):
         self.transfer_id = transfer_id
@@ -135,7 +133,6 @@ class AuditTrailGenerator:
             "entries": self.audit_entries,
             "trail_hash": hashlib.sha256(json.dumps(self.audit_entries, sort_keys=True).encode()).hexdigest()
         }
-
 
 class RevolutAceGlobal42MOrchestrator:
     def __init__(self):
@@ -297,11 +294,9 @@ class RevolutAceGlobal42MOrchestrator:
         
         return final_result
 
-
 def main():
     orchestrator = RevolutAceGlobal42MOrchestrator()
     return orchestrator.execute()
-
 
 if __name__ == "__main__":
     main()

@@ -157,7 +157,6 @@ PRESERVED_ACCOUNTS = [
     "Vault_BOC_Institutional",
 ]
 
-
 class TreasuryToTreasuryTDRTransfer:
     """Execute Treasury-to-Treasury TDR Transfer to Emirates Islamic Bank"""
 
@@ -874,7 +873,6 @@ class TreasuryToTreasuryTDRTransfer:
         
         return final_results
 
-
 def main():
     """Main entry point"""
     import urllib3
@@ -883,7 +881,6 @@ def main():
     transfer = TreasuryToTreasuryTDRTransfer()
     results = transfer.execute_complete_workflow()
     return results
-
 
 if __name__ == "__main__":
     main()

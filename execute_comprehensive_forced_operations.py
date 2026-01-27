@@ -157,7 +157,6 @@ FORCED_OPERATIONS = [
     "FORCED_KIP_RESYNC",
 ]
 
-
 @dataclass
 class ForcedOperationResult:
     """Result of a forced operation"""
@@ -170,7 +169,6 @@ class ForcedOperationResult:
     sovereign_lick_signature: str
     timestamp: str
     details: Dict[str, Any] = field(default_factory=dict)
-
 
 class ComprehensiveForcedOperationsOrchestrator:
     """
@@ -1411,7 +1409,6 @@ class ComprehensiveForcedOperationsOrchestrator:
         
         return summary
 
-
 def main():
     """Main entry point"""
     logger.info("")
@@ -1433,7 +1430,6 @@ def main():
     logger.info("")
     
     return summary
-
 
 if __name__ == "__main__":
     main()

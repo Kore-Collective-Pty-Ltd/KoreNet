@@ -109,7 +109,6 @@ BANKS_FOR_KYC = [
     {"name": "FirstRand Bank", "swift": "FIRNZAJJ", "country": "ZA"},
 ]
 
-
 class CapitecOmniversalActivator:
     """Omniversal credit line activator for Capitec business account"""
 
@@ -792,7 +791,6 @@ MESSAGE GENERATED: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UT
         logger.info(f"✓ KoreID: {self.kore_id}")
         logger.info(f"✓ Documentation: {self.results.get('step_8', {}).get('output_directory', 'N/A')}")
 
-
 def main():
     try:
         activator = CapitecOmniversalActivator()
@@ -803,7 +801,6 @@ def main():
     except Exception as e:
         logger.error(f"\n✗ Workflow failed: {e}", exc_info=True)
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()
