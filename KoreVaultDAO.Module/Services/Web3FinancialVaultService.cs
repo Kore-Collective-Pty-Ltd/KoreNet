@@ -322,7 +322,7 @@ namespace KoreVaultDAO.Module.Services
             _auditTrail.LogAsync("Web3SyncError", new { node, error = "Block height requires real blockchain query. No Random simulation allowed." });
             throw new InvalidOperationException("Block height synchronization requires real blockchain query. No Random simulation allowed in production.");
             await Task.CompletedTask;
-            var blockHeight = 0; // Unreachable - placeholder for compilation
+            var blockHeight = 0; // Unreachable code - kept for compilation only, real height comes from blockchain query
             var syncHash = await _encryption.GenerateHashAsync($"{node}_{blockHeight}_{DateTime.UtcNow.Ticks}");
 
             return new NodeSyncResult

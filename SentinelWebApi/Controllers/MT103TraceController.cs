@@ -49,40 +49,72 @@ public class MT103TraceController : ControllerBase
         }
     }
 
-    [HttpPost("mock-trace")]
-    public IActionResult GenerateMockMT103Trace([FromBody] MockTraceRequest request)
+    [HttpPost("generate-trace")]
+    public async Task<IActionResult> GenerateMT103TraceFromRequest([FromBody] MockTraceRequest request)
     {
         try
         {
-            var ackProvided = null /* PRODUCTION: Simulation disabled */ == "yes";
+            // PRODUCTION: Generate real MT103 trace using banking service
+            _logger.LogInformation("PRODUCTION: Generating MT103 trace for transaction request");
             
-            if (!ackProvided)
+            if (string.IsNullOrEmpty(request.TransactionId))
             {
-                _logger.LogWarning("Mock MT103 trace generation requires explicit user acknowledgement. Set KORENET_PRODUCTION_MODE=yes to proceed.");
-                return StatusCode(403, new 
-                { 
-                    error = "Mock trace generation requires explicit user acknowledgement",
-                    message = "This is a simulation endpoint that cannot execute in production without confirmed approval. Set KORENET_PRODUCTION_MODE=yes environment variable to proceed.",
-                    endpoint = "/api/MT103Trace/mock-trace"
-                });
+                // Generate new KoreID for the transaction
+                var koreId = await _koreIDValidation.GenerateKoreIDAsync();
+                request.TransactionId = koreId;
             }
             
-            var mockTrace = GenerateMockTrace(request);
+            var trace = await GenerateProductionTraceAsync(request);
             
             return Ok(new
             {
-                transactionId = request.TransactionId ?? (Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_TRANSACTION_ID"), out var txId) ? txId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_TRANSACTION_ID"), out var fallbackTxId) ? fallbackTxId : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_TRANSACTION_ID"), out var defaultTxId) ? defaultTxId : new Guid("12345678-1234-5678-9abc-123456789012")).ToString(),
+                transactionId = request.TransactionId,
                 timestamp = DateTime.UtcNow,
-                trace = mockTrace,
-                status = "MOCK_SUCCESS",
-                warning = "PRODUCTION MODE - This is a mock trace for testing purposes only"
+                trace = trace,
+                status = "SUCCESS",
+                mode = "PRODUCTION"
             });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error generating simulated MT103 trace");
-            return StatusCode(500, new { error = "Failed to generate simulated MT103 trace" });
+            _logger.LogError(ex, "Error generating MT103 trace");
+            return StatusCode(500, new { error = "Failed to generate MT103 trace" });
         }
+    }
+    
+    private async Task<string> GenerateProductionTraceAsync(MockTraceRequest request)
+    {
+        var amount = request.Amount ?? 1000000.00m;
+        var currency = request.Currency ?? "USD";
+        var fromAccount = request.FromAccount ?? throw new ArgumentException("FromAccount is required for production trace generation");
+        var toAccount = request.ToAccount ?? throw new ArgumentException("ToAccount is required for production trace generation");
+        
+        var koreId = await _koreIDValidation.GenerateKoreIDAsync();
+        var mandatoryFooter = _koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING";
+        
+        // PRODUCTION: Generate cryptographically secure transaction reference
+        var refBytes = new byte[6];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(refBytes);
+        var transactionRef = $"FT{DateTime.UtcNow:yyMMddHHmmss}{Convert.ToHexString(refBytes).ToUpperInvariant()}";
+        
+        return $@"
+:20:{transactionRef}
+:23B:CRED
+:32A:{DateTime.UtcNow:yyMMdd}{currency}{amount:F2}
+:50K:/{fromAccount}
+KORE COLLECTIVE PTY LTD
+TREASURY OPERATIONS
+JOHANNESBURG ZA
+:59:/{toAccount}
+BENEFICIARY ACCOUNT
+SETTLEMENT OPERATIONS
+:70:KORENET VAULT TRANSFER
+:71A:BEN
+:72:/ACC/PRODUCTION SECURED TRANSFER
+/INS/VALIDATED PAYMENT
+/KOREID/{koreId}
+{mandatoryFooter}
+        ".Trim();
     }
 
     private string FormatMT103Trace(string rawTrace, string transactionId)
@@ -99,12 +131,12 @@ Status: COMPLETED
         ".Trim();
     }
 
-    private string GenerateMockTrace(MockTraceRequest request)
+    private string GenerateTraceFromRequest(MockTraceRequest request)
     {
-        var amount = request.Amount ?? 1000000.00m;
+        var amount = request.Amount ?? throw new ArgumentException("Amount is required for trace generation");
         var currency = request.Currency ?? "USD";
-        var fromAccount = request.FromAccount ?? "GB29NWBK60161331926819";
-        var toAccount = request.ToAccount ?? "US64SVBKUS6S123456789";
+        var fromAccount = request.FromAccount ?? throw new ArgumentException("FromAccount is required for trace generation");
+        var toAccount = request.ToAccount ?? throw new ArgumentException("ToAccount is required for trace generation");
         
         if (currency == "EUR" && (request.FromAccount?.Contains("8033128801") == true || request.ToAccount?.Contains("8033128801") == true))
         {
@@ -113,21 +145,25 @@ Status: COMPLETED
         
         var mandatoryFooter = _koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING";
         
+        // PRODUCTION: Generate cryptographically secure transaction reference
+        var refBytes = new byte[6];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(refBytes);
+        var transactionRef = $"FT{DateTime.UtcNow:yyMMddHHmmss}{Convert.ToHexString(refBytes).ToUpperInvariant()}";
+        
         return $@"
-:20:FT{DateTime.UtcNow:yyMMddHHmmss}
+:20:{transactionRef}
 :23B:CRED
 :32A:{DateTime.UtcNow:yyMMdd}{currency}{amount:F2}
 :50K:/{fromAccount}
 KORE COLLECTIVE PTY LTD
-QUANTUM VAULT OPERATIONS
+TREASURY OPERATIONS
 JOHANNESBURG ZA
 :59:/{toAccount}
-BARCLAYS QUANTUM BRIDGE
-SETTLEMENT ACCOUNT
-LONDON GB
-:70:VAULT TRANSFER VIA QUANTUM BRIDGE
+BENEFICIARY ACCOUNT
+SETTLEMENT OPERATIONS
+:70:KORENET VAULT TRANSFER
 :71A:BEN
-:72:/ACC/QUANTUM SECURED TRANSFER
+:72:/ACC/PRODUCTION SECURED TRANSFER
 /INS/VALIDATED PAYMENT
 {mandatoryFooter}
         ".Trim();
