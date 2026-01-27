@@ -179,6 +179,10 @@ builder.Services.AddSentinelLedgerFinalityWorkers();
 
 builder.Services.AddFabricData(builder.Configuration);
 
+// Survivable Financial Operating System Data Access - Version 7.7.7
+// Production implementation with real FabricDbContext queries
+builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableDataAccess, KoreNet.API.Data.SurvivableDataAccess>();
+
 var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb") ?? builder.Configuration.GetConnectionString("FabricDb");
 if (string.IsNullOrWhiteSpace(koreNetDbCs))
 {
