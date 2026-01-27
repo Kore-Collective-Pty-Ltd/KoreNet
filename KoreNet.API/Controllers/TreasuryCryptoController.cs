@@ -388,7 +388,7 @@ namespace KoreNet.API.Controllers
                     FilledAmount = 24997.5m,
                     AvgPrice = 1.0001m,
                     WithdrawalId = "WD-SAMPLE-12345678",
-                    TxId = "sample_tx_id_placeholder",
+                    TxId = "REQUIRES_REAL_BLOCKCHAIN_TX_ID",
                     Confirmations = 21,
                     CreatedAt = DateTime.UtcNow.AddMinutes(-30),
                     UpdatedAt = DateTime.UtcNow.AddMinutes(-5),
@@ -447,7 +447,7 @@ namespace KoreNet.API.Controllers
                     OMAD = $"{DateTime.UtcNow:yyyyMMdd}FRNYUS33SAMPLE12345",
                     OrderId = "ORD-SAMPLE-12345678",
                     WithdrawalId = "WD-SAMPLE-12345678",
-                    TxId = "sample_tx_id_placeholder",
+                    TxId = "REQUIRES_REAL_BLOCKCHAIN_TX_ID",
                     AuditEvents = new[]
                     {
                         new AuditEventItem
