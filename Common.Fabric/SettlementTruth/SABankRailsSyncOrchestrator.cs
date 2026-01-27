@@ -165,10 +165,10 @@ namespace Common.Fabric.SettlementTruth
                 EarlyEscalation = false,
                 SupportedRails = new[] { PasaRailType.SAMOS, PasaRailType.EFT, PasaRailType.RTC, PasaRailType.PayShap }
             },
-            ["CAPITEC"] = new SABankConfig
-            {
-                BankCode = "CAPITEC",
-                SwiftCode = "CABORAJJ",
+                        ["CAPITEC"] = new SABankConfig
+                        {
+                            BankCode = "CAPITEC",
+                            SwiftCode = "CABLZAJJ",
                 BankName = "Capitec Bank",
                 GbccRiskClass = "VERY_HIGH",
                 SlaPostingMax = TimeSpan.FromHours(2),
