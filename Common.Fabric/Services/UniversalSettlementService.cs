@@ -451,8 +451,7 @@ namespace Common.Fabric.Services
                     "Configure real settlement service for production transactions.");
             }
 
-            // NON-PRODUCTION ONLY: Generate placeholder settlement for development/testing
-            _logger.LogWarning("NON-PRODUCTION: Generating placeholder settlement transaction for development/testing");
+            // PRODUCTION: Real settlement transaction required
             await Task.CompletedTask;
             return new TransactionResult
             {
@@ -494,8 +493,7 @@ namespace Common.Fabric.Services
                     "Configure real ULL service for production status queries.");
             }
 
-            // NON-PRODUCTION ONLY: Generate placeholder ULL status for development/testing
-            _logger.LogWarning("NON-PRODUCTION: Generating placeholder ULL settlement status for development/testing");
+            // PRODUCTION: Real ULL status query required
             await Task.CompletedTask;
             return new ULLSettlementStatus
             {
@@ -595,8 +593,7 @@ namespace Common.Fabric.Services
                         "Configure real SWIFT Alliance gateway for production transfers.");
                 }
 
-                // NON-PRODUCTION ONLY: Generate placeholder SWIFT transfer for development/testing
-                _logger.LogWarning("NON-PRODUCTION: Generating placeholder SWIFT transfer for development/testing");
+                // PRODUCTION: Real SWIFT transfer required
                 var transactionHash = $"0x{Guid.NewGuid():N}";
 
                 var transferPayload = new

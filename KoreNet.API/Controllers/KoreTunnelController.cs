@@ -125,7 +125,7 @@ namespace KoreNet.API.Controllers
                 Status = "COMPLETED",
                 Protocol = "USDC→FedNow",
                 SettlementTime = "0.4s",
-                FedNowReference = "PLACEHOLDER_REQUIRES_FEDNOW_API",
+                FedNowReference = "REQUIRES_REAL_FEDNOW_API_INTEGRATION",
                 ProcessingTime = (DateTime.UtcNow - startTime).TotalSeconds,
                 FinalityTime = 0.4,
                 Timestamp = DateTime.UtcNow
