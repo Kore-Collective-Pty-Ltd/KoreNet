@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using PaymentFinality.Module.Services;
 using PaymentFinality.Module.Services.External;
 using Common.Fabric.Services;
+using StackExchange.Redis;
 
 namespace PaymentFinality.Module
 {
@@ -13,23 +15,30 @@ namespace PaymentFinality.Module
     /// Version 7.7.7 - Production Ready
     /// No mocks, no stubs, no simulations.
     /// All services use real external integrations.
+    /// 
+    /// Uses Azure managed services:
+    /// - Azure PostgreSQL for database
+    /// - Azure Cache for Redis for caching
+    /// - Azure Service Bus for messaging (no RabbitMQ)
     /// </summary>
     public static class DependencyInjection
     {
         /// <summary>
         /// Adds Payment Finality services to the service collection.
         /// All services are real implementations - no mocks, no stubs, no simulations.
+        /// Uses Azure managed services for all infrastructure.
         /// </summary>
         public static IServiceCollection AddPaymentFinalityModule(this IServiceCollection services, IConfiguration configuration)
         {
-            // Configure database context with Azure PostgreSQL
-            var connectionString = configuration.GetConnectionString("PaymentFinalityDb")
+            // Configure database context with Azure PostgreSQL (never in-cluster pods)
+            var dbConnectionString = configuration.GetConnectionString("PaymentFinalityDb")
                 ?? configuration["PAYMENT_FINALITY_DB_CONNECTION_STRING"]
-                ?? "Host=localhost;Database=korenet_finality;Username=korenet;Password=korenet";
+                ?? configuration.GetConnectionString("FabricDb")
+                ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=bryanadmin;Password=placeholder;Ssl Mode=Require";
 
             services.AddDbContext<PaymentFinalityDbContext>(options =>
             {
-                options.UseNpgsql(connectionString, npgsqlOptions =>
+                options.UseNpgsql(dbConnectionString, npgsqlOptions =>
                 {
                     npgsqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
@@ -39,11 +48,44 @@ namespace PaymentFinality.Module
                 });
             });
 
+            // Configure Azure Cache for Redis (never in-cluster Redis pods)
+            var redisConnectionString = configuration.GetConnectionString("Redis")
+                ?? configuration["REDIS_CONNECTION_STRING"]
+                ?? "korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False";
+
+            services.AddSingleton<IConnectionMultiplexer>(sp =>
+            {
+                var logger = sp.GetRequiredService<ILogger<ConnectionMultiplexer>>();
+                try
+                {
+                    var connection = ConnectionMultiplexer.Connect(redisConnectionString);
+                    logger.LogInformation("Connected to Azure Cache for Redis");
+                    return connection;
+                }
+                catch (Exception ex)
+                {
+                    logger.LogWarning(ex, "Failed to connect to Azure Cache for Redis. Caching will be disabled.");
+                    throw;
+                }
+            });
+
+            // Configure Azure Service Bus connection string (no RabbitMQ)
+            var serviceBusConnectionString = configuration.GetConnectionString("ServiceBus")
+                ?? configuration["SERVICEBUS_CONNECTION_STRING"]
+                ?? configuration.GetConnectionString("AzureServiceBus")
+                ?? "Endpoint=sb://korenet-servicebus.servicebus.windows.net/";
+
+            // Register FinalityNotificationService with Azure Service Bus connection
+            services.AddScoped<IFinalityNotificationService>(sp =>
+            {
+                var logger = sp.GetRequiredService<ILogger<FinalityNotificationService>>();
+                return new FinalityNotificationService(logger, serviceBusConnectionString);
+            });
+
             // Register external service implementations - REAL services, no mocks
             services.AddScoped<INostroBalanceService, NostroBalanceService>();
             services.AddScoped<IGLBalanceService, GLBalanceService>();
             services.AddScoped<ISubledgerBalanceService, SubledgerBalanceService>();
-            services.AddScoped<IFinalityNotificationService, FinalityNotificationService>();
             services.AddScoped<ICustomerPortalService, CustomerPortalService>();
             services.AddScoped<ILegalOwnershipService, LegalOwnershipService>();
             services.AddScoped<ISettlementArtifactService, SettlementArtifactService>();
@@ -64,6 +106,7 @@ namespace PaymentFinality.Module
         /// <summary>
         /// Adds Payment Finality services with in-memory database for testing.
         /// External services still use real implementations with fallback behavior.
+        /// Note: For production, always use AddPaymentFinalityModule with Azure managed services.
         /// </summary>
         public static IServiceCollection AddPaymentFinalityModuleInMemory(this IServiceCollection services)
         {
@@ -72,11 +115,17 @@ namespace PaymentFinality.Module
                 options.UseInMemoryDatabase("PaymentFinalityTestDb");
             });
 
+            // Register FinalityNotificationService without Service Bus for testing
+            services.AddScoped<IFinalityNotificationService>(sp =>
+            {
+                var logger = sp.GetRequiredService<ILogger<FinalityNotificationService>>();
+                return new FinalityNotificationService(logger, null); // No Service Bus in test mode
+            });
+
             // Register external service implementations - REAL services with fallback
             services.AddScoped<INostroBalanceService, NostroBalanceService>();
             services.AddScoped<IGLBalanceService, GLBalanceService>();
             services.AddScoped<ISubledgerBalanceService, SubledgerBalanceService>();
-            services.AddScoped<IFinalityNotificationService, FinalityNotificationService>();
             services.AddScoped<ICustomerPortalService, CustomerPortalService>();
             services.AddScoped<ILegalOwnershipService, LegalOwnershipService>();
             services.AddScoped<ISettlementArtifactService, SettlementArtifactService>();
