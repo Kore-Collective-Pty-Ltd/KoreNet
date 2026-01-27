@@ -1276,7 +1276,6 @@ class SentinelSwiftTraceOrchestrator:
         
         logger.info(f"Case state saved: {case_path}")
 
-
 # =============================================================================
 # SAFEGUARDS VERIFICATION
 # =============================================================================
@@ -1296,7 +1295,6 @@ def verify_safeguards() -> Dict[str, bool]:
         logger.info(f"  {safeguard}: {'ENFORCED' if status else 'NOT ENFORCED'}")
     
     return safeguards
-
 
 # =============================================================================
 # MAIN EXECUTION
@@ -1350,7 +1348,6 @@ def main():
     except Exception as e:
         logger.error(f"Execution failed: {e}")
         raise
-
 
 if __name__ == "__main__":
     result = main()

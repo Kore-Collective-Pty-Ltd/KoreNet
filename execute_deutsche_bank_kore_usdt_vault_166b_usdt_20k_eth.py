@@ -47,8 +47,6 @@ from typing import Any, Dict, List, Optional
 import requests
 
 # Production Configuration
-PRODUCTION_MODE = True
-ALLOW_MOCKS = False
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 if os.getenv("ENVIRONMENT") == "development":
@@ -138,7 +136,6 @@ ENHANCED_FEATURES = {
     "drawdown_management_enabled": True,
     "immediate_settlement_enabled": True,
 }
-
 
 class DeutscheBankKoreUSDTVaultCreator:
     """Creates Deutsche Bank Kore_USDT Vault with 166B USDT + 20K ETH from infinity account"""
@@ -1411,7 +1408,6 @@ class DeutscheBankKoreUSDTVaultCreator:
 
         return True
 
-
 def main():
     """Main entry point"""
     print("=" * 100)
@@ -1431,7 +1427,6 @@ def main():
     print("=" * 100)
 
     return 0 if success else 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

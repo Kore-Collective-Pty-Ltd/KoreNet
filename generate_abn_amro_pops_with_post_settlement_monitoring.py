@@ -294,7 +294,6 @@ ABN_AMRO_DEALS = [
     }
 ]
 
-
 def format_amount(amount: float, currency: str) -> str:
     """Format amount with currency"""
     if amount >= 1_000_000_000_000:
@@ -305,7 +304,6 @@ def format_amount(amount: float, currency: str) -> str:
         return f"{currency} {amount/1_000_000:,.2f}M"
     else:
         return f"{currency} {amount:,.2f}"
-
 
 def build_swift_message(deal: Dict[str, Any]) -> str:
     """Build SWIFT MT103/MT202 COV message"""
@@ -361,7 +359,6 @@ def build_swift_message(deal: Dict[str, Any]) -> str:
 /ACK/REQUEST ACKNOWLEDGMENT
 -}}
 {{5:{{MAC:00000000}}{{CHK:{hashlib.sha256(deal['uetr'].encode()).hexdigest()[:12].upper()}}}}}"""
-
 
 def build_pacs008_structure(deal: Dict[str, Any]) -> str:
     """Build PACS.008 message structure"""
@@ -427,7 +424,6 @@ def build_pacs008_structure(deal: Dict[str, Any]) -> str:
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
 </Document>"""
-
 
 def build_deep_root_trace(deal: Dict[str, Any], level: int) -> str:
     """Build deep root trace at specified level"""
@@ -500,7 +496,6 @@ TRACE VERIFICATION:
 """
     return trace
 
-
 def build_hummingbird_trace(deal: Dict[str, Any], level: int) -> str:
     """Build hummingbird behavioral trace at specified level"""
     trace_id = hashlib.sha256(f"{deal['uetr']}-HB-L{level}".encode()).hexdigest()[:16].upper()
@@ -543,7 +538,6 @@ BEHAVIORAL SUMMARY:
 ================================================================================
 """
     return trace
-
 
 def build_sniffsniff_trace(deal: Dict[str, Any], level: int) -> str:
     """Build SniffSniff comparative trace at specified level"""
@@ -589,7 +583,6 @@ COMPARATIVE SUMMARY:
 """
     return trace
 
-
 def build_sender_ledger(deal: Dict[str, Any]) -> str:
     """Build sender ledger showing verifiable debit"""
     return f"""
@@ -626,7 +619,6 @@ LEDGER VERIFICATION:
   Blockchain Anchor: {deal['blockchain_anchor'][:32]}...
 ================================================================================
 """
-
 
 def build_receiver_ledger(deal: Dict[str, Any]) -> str:
     """Build receiver ledger showing verifiable credit"""
@@ -666,7 +658,6 @@ LEDGER VERIFICATION:
   Blockchain Anchor: {deal['blockchain_anchor'][:32]}...
 ================================================================================
 """
-
 
 def build_bank_ack(deal: Dict[str, Any]) -> str:
     """Build bank acknowledgment section"""
@@ -711,7 +702,6 @@ SETTLEMENT CONFIRMATION:
 COMPLIANCE CERTIFICATE: {deal['release_codes']['compliance_cert']}
 ================================================================================
 """
-
 
 def generate_pop_pdf(deal: Dict[str, Any], output_path: str):
     """Generate comprehensive POP PDF for a deal"""
@@ -1102,7 +1092,6 @@ def generate_pop_pdf(deal: Dict[str, Any], output_path: str):
     doc.build(elements)
     print(f"  Generated: {output_path}")
 
-
 def main():
     """Main execution"""
     print("=" * 80)
@@ -1140,7 +1129,6 @@ def main():
     for f in os.listdir(OUTPUT_DIR):
         if f.endswith('.pdf'):
             print(f"  - {f}")
-
 
 if __name__ == "__main__":
     main()

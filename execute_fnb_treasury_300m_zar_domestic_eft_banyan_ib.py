@@ -189,7 +189,6 @@ AUTHORIZED_SIGNERS = [
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "docs", "transfers", "fnb_treasury_banyan_ib")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-
 # =============================================================================
 # ESCROW STATUS ENUM
 # =============================================================================
@@ -203,13 +202,11 @@ class EscrowStatus(Enum):
     RELEASED = "RELEASED"
     FAILED = "FAILED"
 
-
 class LayerStatus(Enum):
     PENDING = "PENDING"
     IN_PROGRESS = "IN_PROGRESS"
     COMPLETED = "COMPLETED"
     FAILED = "FAILED"
-
 
 # =============================================================================
 # LICK AUTHENTICATION - MULTI-VARIANT SUPPORT
@@ -247,7 +244,6 @@ def generate_jwt_token() -> str:
     token = pyjwt.encode(payload, JWT_SECRET, algorithm="HS256")
     return token
 
-
 def generate_jwt_token_manual() -> str:
     """Manual JWT generation without PyJWT library"""
     header = {"alg": "HS256", "typ": "JWT"}
@@ -280,7 +276,6 @@ def generate_jwt_token_manual() -> str:
     
     return f"{message}.{signature_b64}"
 
-
 def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret from environment"""
     secret = os.getenv("LICK_HMAC_SECRET", "") or os.getenv("KORE_LICK_HMAC_KEY", "")
@@ -288,7 +283,6 @@ def get_lick_hmac_secret() -> str:
         print("WARNING: LICK HMAC secret not found. Set LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY.")
         return ""
     return secret
-
 
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON to match C# LickHmac.Canonicalize() implementation"""
@@ -300,14 +294,12 @@ def canonicalize_json(body_str: str) -> str:
     except json.JSONDecodeError:
         return body_str.strip()
 
-
 def get_lick_key_bytes(secret: str) -> bytes:
     """Get LICK key bytes matching C# LickKeyService implementation"""
     try:
         return base64.b64decode(secret)
     except Exception:
         return secret.encode('utf-8')
-
 
 def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature from pre-serialized body string"""
@@ -326,7 +318,6 @@ def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
     ).hexdigest().lower()
     
     return signature
-
 
 def get_lick_auth_headers_multi_variant(body_str: str) -> Dict[str, str]:
     """Generate LICK authentication headers with multiple variants
@@ -378,7 +369,6 @@ def get_lick_auth_headers_multi_variant(body_str: str) -> Dict[str, str]:
     
     return headers
 
-
 # =============================================================================
 # UTILITY FUNCTIONS
 # =============================================================================
@@ -389,27 +379,22 @@ def generate_kore_id() -> str:
     unique_id = uuid.uuid4().hex[:24].upper()
     return f"{date_part}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
 
-
 def generate_uetr() -> str:
     """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)"""
     return str(uuid.uuid4())
-
 
 def generate_trn(prefix: str = "PAY") -> str:
     """Generate Transaction Reference Number"""
     return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
 
-
 def generate_blockchain_hash(data: str) -> str:
     """Generate blockchain anchoring hash"""
     return hashlib.sha256(f"{data}-{datetime.now().isoformat()}-{uuid.uuid4()}".encode()).hexdigest()
-
 
 def generate_escrow_address(seed: str) -> str:
     """Generate deterministic escrow contract address"""
     hash_object = hashlib.sha256(seed.encode())
     return f"0x{hash_object.hexdigest()[:40]}"
-
 
 def generate_release_code() -> Dict[str, str]:
     """Generate release codes for fund release operations"""
@@ -423,7 +408,6 @@ def generate_release_code() -> Dict[str, str]:
         "verificationHash": hashlib.sha256(f"VER-{uuid.uuid4()}".encode()).hexdigest()[:32],
     }
 
-
 def format_currency(amount: float, currency: str = "ZAR") -> str:
     """Format currency amount"""
     if amount >= 1_000_000_000:
@@ -433,13 +417,11 @@ def format_currency(amount: float, currency: str = "ZAR") -> str:
     else:
         return f"{currency} {amount:,.2f}"
 
-
 def amount_in_words(amount: float) -> str:
     """Convert amount to words"""
     if amount == 300_000_000:
         return "Three Hundred Million South African Rand Only"
     return f"{amount:,.2f} South African Rand Only"
-
 
 # =============================================================================
 # KORE ORCHESTRATOR INTEGRATION
@@ -565,7 +547,6 @@ def initialize_kore_orchestrator(
         }
     
     return False, {"error": "Orchestrator API unavailable and SIMULATION_MODE is disabled"}
-
 
 # =============================================================================
 # ESCROW SMART CONTRACT INTEGRATION
@@ -695,7 +676,6 @@ def create_escrow_contract(
     
     return False, {"error": "Escrow API unavailable and SIMULATION_MODE is disabled"}
 
-
 def lock_escrow_funds(
     escrow_result: Dict,
     kore_id: str,
@@ -764,7 +744,6 @@ def lock_escrow_funds(
         }
     
     return False, {"error": "Escrow lock API unavailable and SIMULATION_MODE is disabled"}
-
 
 # =============================================================================
 # KORE ROUTER INTEGRATION
@@ -866,7 +845,6 @@ def route_payment_via_kore_router(
     
     return False, {"error": "Router API unavailable and SIMULATION_MODE is disabled"}
 
-
 # =============================================================================
 # MT103 SWIFT MESSAGE GENERATION
 # =============================================================================
@@ -912,7 +890,6 @@ def generate_mt103_swift_message(
 {{5:{{MAC:00000000}}{{CHK:000000000000}}}}"""
     
     return mt103
-
 
 # =============================================================================
 # OPEN BANKING PAYMENT INITIATION
@@ -1065,7 +1042,6 @@ def initiate_openbanking_payment(
     
     return False, {"error": "OpenBanking API unavailable and SIMULATION_MODE is disabled"}
 
-
 # =============================================================================
 # UNIVERSAL SETTLEMENT API
 # =============================================================================
@@ -1149,7 +1125,6 @@ def execute_settlement_via_universal_api(
         }
     
     return False, {"error": "Settlement API unavailable and SIMULATION_MODE is disabled"}
-
 
 # =============================================================================
 # UNIVERSAL VISIBILITY (UV) INTEGRATION
@@ -1253,7 +1228,6 @@ def sync_with_universal_visibility(
     
     raise RuntimeError("UV API unavailable and SIMULATION_MODE is disabled")
 
-
 # =============================================================================
 # ULL BROADCAST
 # =============================================================================
@@ -1341,7 +1315,6 @@ def broadcast_to_ull(
         }
     
     raise RuntimeError("ULL API unavailable and SIMULATION_MODE is disabled")
-
 
 # =============================================================================
 # RELEASE WORKFLOW
@@ -1442,7 +1415,6 @@ def execute_release_workflow(
     
     raise RuntimeError("Release API unavailable and SIMULATION_MODE is disabled")
 
-
 # =============================================================================
 # PDF DOCUMENTATION GENERATION
 # =============================================================================
@@ -1518,7 +1490,6 @@ def get_base_styles():
         "body": body_style,
         "small": small_style,
     }
-
 
 def generate_comprehensive_pdf_pack(
     kore_id: str,
@@ -1935,7 +1906,6 @@ def generate_comprehensive_pdf_pack(
     print(f"\nComprehensive PDF Pack generated: {output_filename}")
     return output_filename
 
-
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
@@ -2109,7 +2079,6 @@ def main():
     print(f"\nNOTE: Escrow smart contract will be updated when bank confirms payment via webhook.")
     
     return summary
-
 
 if __name__ == "__main__":
     main()

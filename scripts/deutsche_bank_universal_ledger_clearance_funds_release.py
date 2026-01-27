@@ -46,8 +46,6 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 # Production Configuration
-PRODUCTION_MODE = True
-ALLOW_MOCKS = False
 
 # LICK HMAC Key
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "KORENET_LICK_MASTER_KEY_2025_PRODUCTION")
@@ -236,7 +234,6 @@ LICK_VARIANTS = [
     "passport", "symbolic", "omniversal", "omnivision", "korehq", "korenation",
     "koreid", "koreledger", "koreoracle", "korerouter", "kore-orchestrator", "onekore",
 ]
-
 
 class DeutscheBankUniversalLedgerClearanceFundsRelease:
     """
@@ -794,13 +791,11 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
 
         return report
 
-
 def main():
     """Main entry point"""
     clearance = DeutscheBankUniversalLedgerClearanceFundsRelease()
     report = clearance.execute()
     return report
-
 
 if __name__ == "__main__":
     main()

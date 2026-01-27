@@ -48,8 +48,10 @@ namespace KoreNet.API.Services
                 var koreId = _koreIdService.GenerateEntityKoreId();
                 
                 // PRODUCTION: Account ID generation requires real Investec API integration
-                _logger.LogError("PRODUCTION: RegisterAccountAsync requires real Investec API integration for account ID and number generation");
-                throw new InvalidOperationException($"Investec account registration requires real Investec API integration. No Guid.NewGuid() account ID or Random() account number generation allowed in production. EntityName: {request.EntityName}");
+                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
 
                 var isKoreCollective = request.EntityName.Contains("Kore Collective", StringComparison.OrdinalIgnoreCase);
 

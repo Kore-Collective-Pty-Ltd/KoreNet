@@ -36,8 +36,6 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List
 
 # Production Configuration
-PRODUCTION_MODE = True
-ALLOW_MOCKS = False
 
 # LICK HMAC Key
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "KORENET_LICK_MASTER_KEY_2025_PRODUCTION")
@@ -149,7 +147,6 @@ CLEARANCE_OPERATIONS = [
     "SYNC_LEDGER_SYSTEMS",
     "BROADCAST_TO_ULL",
 ]
-
 
 class InvestecUniversalLedgerClearance:
     """
@@ -618,13 +615,11 @@ class InvestecUniversalLedgerClearance:
 
         return report
 
-
 def main():
     """Main entry point"""
     clearance = InvestecUniversalLedgerClearance()
     report = clearance.execute()
     return report
-
 
 if __name__ == "__main__":
     main()

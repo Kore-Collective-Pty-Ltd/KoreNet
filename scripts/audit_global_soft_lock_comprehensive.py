@@ -44,8 +44,6 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List
 
 # Production Configuration
-PRODUCTION_MODE = True
-ALLOW_MOCKS = False
 
 # LICK HMAC Key
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "KORENET_LICK_MASTER_KEY_2025_PRODUCTION")
@@ -201,7 +199,6 @@ KORENET_ACCOUNTS = [
     {"account": "BOC-VALE-LIQUIDITY-BRIDGE", "name": "BOC Vale Liquidity Bridge", "bank": "Bank of China", "currency": "USD", "balance": 700_000_000.00},
     {"account": "DBS-TREASURY-001", "name": "DBS Treasury", "bank": "DBS Bank", "currency": "SGD", "balance": 200_000_000_000.00},
 ]
-
 
 class GlobalComprehensiveSoftLockAudit:
     """
@@ -638,13 +635,11 @@ class GlobalComprehensiveSoftLockAudit:
 
         return report
 
-
 def main():
     """Main entry point"""
     audit = GlobalComprehensiveSoftLockAudit()
     report = audit.execute()
     return report
-
 
 if __name__ == "__main__":
     main()
