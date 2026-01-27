@@ -57,7 +57,6 @@ TRON_CONFIG = {
     "network_type": "TRC20",
 }
 
-
 def get_auth_token():
     """Get production authentication token"""
     token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
@@ -67,7 +66,6 @@ def get_auth_token():
         logger.info("export KORENET_PROD_TOKEN=<your_production_token>")
         sys.exit(1)
     return token
-
 
 def get_session():
     """Get requests session with retry strategy"""
@@ -79,7 +77,6 @@ def get_session():
     # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Disable SSL verification for KoreNet API
     return session
-
 
 def generate_lick_signature(payload, timestamp):
     """Generate LICK HMAC signature for authentication"""
@@ -93,7 +90,6 @@ def generate_lick_signature(payload, timestamp):
         lick_key.encode(), canonical_string.encode(), hashlib.sha256
     ).hexdigest()
     return signature
-
 
 def create_investec_nostro_vault_with_escrow():
     """Create Investec nostro vault for Marjorie Bingham with 50M USDT TRC20 escrow capability"""
@@ -163,7 +159,6 @@ def create_investec_nostro_vault_with_escrow():
             logger.error(f"Response body: {e.response.text}")
         raise
 
-
 def configure_trc20_wallet_pairing(vault_id, tron_address):
     """Configure TRON TRC20 wallet pairing for the vault"""
     logger.info("ðŸ”— CONFIGURING TRC20 WALLET PAIRING")
@@ -222,7 +217,6 @@ def configure_trc20_wallet_pairing(vault_id, tron_address):
         if hasattr(e, "response") and e.response:
             logger.error(f"Response body: {e.response.text}")
         raise
-
 
 def test_usdt_trc20_transfer_capability(vault_id, tron_address):
     """Test USDT TRC20 transfer capability from the vault"""
@@ -284,7 +278,6 @@ def test_usdt_trc20_transfer_capability(vault_id, tron_address):
             logger.error(f"Response body: {e.response.text}")
         raise
 
-
 def verify_vault_operational_status(vault_id):
     """Verify that the vault is operational and ready for transfers"""
     logger.info("âœ… VERIFYING VAULT OPERATIONAL STATUS")
@@ -321,7 +314,6 @@ def verify_vault_operational_status(vault_id):
     except RequestException as e:
         logger.error(f"âŒ Request failed: {str(e)}")
         return False
-
 
 def generate_vault_escrow_documentation(
     vault_id, vault_result, tron_result, transfer_test_result
@@ -397,7 +389,6 @@ def generate_vault_escrow_documentation(
     logger.info(f"ðŸ“„ Documentation saved to: {doc_filename}")
     return documentation
 
-
 def main():
     """Main execution function"""
     logger.info("=" * 80)
@@ -453,7 +444,6 @@ def main():
         )
         logger.info(f"   Operational: {'âœ… YES' if is_operational else 'âŒ NO'}")
         logger.info(f"   Production Mode: âœ… ENABLED")
-        logger.info(f"   Mock Mode: âŒ DISABLED")
 
         if is_operational and tron_result and transfer_test_result:
             logger.info(
@@ -469,7 +459,6 @@ def main():
     except Exception as e:
         logger.error(f"âŒ Fatal error during vault escrow creation: {str(e)}")
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()

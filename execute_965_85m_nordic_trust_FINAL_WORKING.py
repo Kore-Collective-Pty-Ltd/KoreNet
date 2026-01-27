@@ -43,7 +43,6 @@ TRANSFER_CONFIG = {
     "settlement_type": "T+0",
 }
 
-
 def generate_lick_signature(
     method: str, path: str, body: Optional[Dict], lick_key: str
 ) -> tuple:
@@ -71,7 +70,6 @@ def generate_lick_signature(
     print(f"   [DEBUG] Signature: {signature[:40]}...")
 
     return timestamp, signature
-
 
 class FinalWorkingTransfer:
     """Final working production transfer with REAL LICK authentication"""
@@ -352,7 +350,6 @@ class FinalWorkingTransfer:
             traceback.print_exc()
             return {"status": "ERROR", "error": str(e)}
 
-
 def main():
     """Main entry point"""
     print("\n" + "=" * 100)
@@ -365,7 +362,6 @@ def main():
     result = executor.execute()
 
     return 0 if result.get("result", {}).get("status") == "SUCCESS" else 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

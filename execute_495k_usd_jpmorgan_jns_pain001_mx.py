@@ -97,7 +97,6 @@ DIGITAL_SIGNATORIES = [
     {"name": "General Benjii", "title": "General & Security Officer", "role": "Security Authority"}
 ]
 
-
 class LICKAuthenticator:
     """LICK (Liquidity Infrastructure Cryptographic Keystore) Authentication"""
     
@@ -174,11 +173,9 @@ class LICKAuthenticator:
         except ImportError:
             return os.getenv("KORENET_PROD_TOKEN", "production-token")
 
-
 def generate_uetr() -> str:
     """Generate Unique End-to-End Transaction Reference (UUID format)"""
     return str(uuid.uuid4())
-
 
 def generate_koreid() -> str:
     """Generate KoreID for this transaction"""
@@ -186,17 +183,14 @@ def generate_koreid() -> str:
     random_suffix = uuid.uuid4().hex[:8].upper()
     return f"KORE-TXN-{random_suffix}-{uuid.uuid4().hex[:4].upper()}"
 
-
 def generate_transaction_reference() -> str:
     """Generate transaction reference number"""
     return f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
-
 
 def sign_body(body_bytes: bytes, secret: bytes) -> str:
     """Generate HMAC-SHA256 signature for request body"""
     mac = hmac.new(secret, body_bytes, hashlib.sha256)
     return mac.hexdigest()
-
 
 def build_pain001_xml(msg_id: str, koreid: str, uetr: str) -> str:
     """
@@ -322,7 +316,6 @@ def build_pain001_xml(msg_id: str, koreid: str, uetr: str) -> str:
     
     return pain001_xml
 
-
 def parse_pain001_to_pacs008(pain001_xml: str, uetr: str, koreid: str, transaction_ref: str) -> Dict[str, Any]:
     """Convert pain.001.001.09 to PACS.008.001.08 for processing"""
     
@@ -430,7 +423,6 @@ def parse_pain001_to_pacs008(pain001_xml: str, uetr: str, koreid: str, transacti
     
     return pacs008_message
 
-
 def create_mt103_message(uetr: str, koreid: str, transaction_ref: str) -> Dict[str, Any]:
     """Create SWIFT MT103 message from pain.001 data"""
     value_date = datetime.now(timezone.utc).strftime("%y%m%d")
@@ -510,7 +502,6 @@ def create_mt103_message(uetr: str, koreid: str, transaction_ref: str) -> Dict[s
     }
     
     return mt103_message
-
 
 def generate_pacs008_xml(pacs008_dict: Dict[str, Any], uetr: str, koreid: str, transaction_ref: str) -> str:
     """Generate ISO 20022 PACS.008.001.08 XML message"""
@@ -677,7 +668,6 @@ def generate_pacs008_xml(pacs008_dict: Dict[str, Any], uetr: str, koreid: str, t
 </Document>"""
     
     return pacs008_xml
-
 
 class JPMorganJNSTransferOrchestrator:
     """
@@ -1482,7 +1472,6 @@ class JPMorganJNSTransferOrchestrator:
         
         return self.results
 
-
 def main():
     """Main entry point"""
     # Validate required secrets are available - fail fast if missing
@@ -1521,7 +1510,6 @@ def main():
     else:
         logger.error(f"Transfer failed: {results.get('error', 'Unknown error')}")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

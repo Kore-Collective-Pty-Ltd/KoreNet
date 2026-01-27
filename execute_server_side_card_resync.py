@@ -7,7 +7,6 @@ import uuid
 from datetime import datetime, timezone
 import os
 
-
 def execute_kubectl_command(command, namespace="korenet"):
     """Execute kubectl command and return result"""
     try:
@@ -36,7 +35,6 @@ def execute_kubectl_command(command, namespace="korenet"):
             "command": full_command,
         }
 
-
 def get_running_api_pod():
     """Get the name of a running korenet-api pod"""
     result = execute_kubectl_command(
@@ -46,7 +44,6 @@ def get_running_api_pod():
         return result["stdout"].strip("'")
     return None
 
-
 def execute_in_api_pod(command):
     """Execute command inside korenet-api pod"""
     pod_name = get_running_api_pod()
@@ -55,7 +52,6 @@ def execute_in_api_pod(command):
 
     kubectl_cmd = f"exec {pod_name} -- {command}"
     return execute_kubectl_command(kubectl_cmd)
-
 
 def create_server_side_transfer_job():
     """Create a Kubernetes job for server-side transfer execution"""
@@ -154,7 +150,6 @@ def create_server_side_transfer_job():
         print(f"❌ Failed to create job: {result['stderr']}")
         return None
 
-
 def monitor_job_execution(job_name):
     """Monitor the execution of a Kubernetes job"""
     print(f"🔍 Monitoring job execution: {job_name}")
@@ -186,7 +181,6 @@ def monitor_job_execution(job_name):
         else:
             print(f"❌ Failed to get logs: {logs_result['stderr']}")
 
-
 def test_direct_api_access():
     """Test direct API access from within the cluster"""
     print("🔗 Testing direct API access from within cluster")
@@ -203,7 +197,6 @@ def test_direct_api_access():
             print(f"✅ {cmd}: {result['stdout']}")
         else:
             print(f"❌ {cmd}: {result.get('stderr', 'Failed')}")
-
 
 if __name__ == "__main__":
     print("🚀 KoreNet Server-Side Card Resync Execution")

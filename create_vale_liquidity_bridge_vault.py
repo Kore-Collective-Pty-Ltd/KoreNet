@@ -25,7 +25,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 def get_lick_key():
     """Retrieve LICK HMAC key from Azure Key Vault"""
     try:
@@ -60,7 +59,6 @@ def get_lick_key():
         logger.error(f"❌ Failed to retrieve LICK key: {str(e)}")
         raise
 
-
 def generate_lick_signature(body_str, timestamp):
     """Generate LICK HMAC-SHA256 signature"""
     lick_key = get_lick_key()
@@ -76,7 +74,6 @@ def generate_lick_signature(body_str, timestamp):
     ).hexdigest()
 
     return signature
-
 
 def get_auth_headers(body_dict=None):
     """Get production authentication headers with LICK signature"""
@@ -109,7 +106,6 @@ def get_auth_headers(body_dict=None):
         logger.info(f"🔐 LICK signature generated: {lick_sig[:16]}...")
 
     return headers
-
 
 def create_vale_liquidity_bridge_vault():
     """Create Vale liquidity bridge vault as institutional reserve"""
@@ -194,7 +190,6 @@ def create_vale_liquidity_bridge_vault():
         logger.error(f"❌ Exception during vault creation: {str(e)}")
         return {"success": False, "error": str(e)}
 
-
 def verify_vault_exists():
     """Verify Vale vault was created successfully"""
     logger.info("\n🔍 VERIFYING VALE VAULT EXISTS")
@@ -235,7 +230,6 @@ def verify_vault_exists():
         logger.error(f"❌ Exception during verification: {str(e)}")
         return False
 
-
 def main():
     logger.info("🚀 VALE LIQUIDITY BRIDGE VAULT CREATION")
     logger.info(f"⏰ Started at: {datetime.now()}")
@@ -257,7 +251,6 @@ def main():
         return False
 
     return result["success"]
-
 
 if __name__ == "__main__":
     success = main()

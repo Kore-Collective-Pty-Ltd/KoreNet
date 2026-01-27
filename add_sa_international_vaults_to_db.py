@@ -15,8 +15,6 @@ import subprocess
 from datetime import datetime
 from typing import Dict, Any, List
 
-PRODUCTION_MODE = os.getenv("PRODUCTION_MODE", "true").lower() == "true"
-
 SA_INSTITUTIONAL_VAULTS = [
     {
         "name": "ABSA Bank Limited",
@@ -158,12 +156,10 @@ INTERNATIONAL_INSTITUTIONAL_VAULTS = [
     }
 ]
 
-
 def generate_vault_id(bank_name: str) -> str:
     """Generate vault ID from bank name"""
     clean_name = bank_name.upper().replace(' ', '-').replace('.', '').replace('(', '').replace(')', '')
     return f"{clean_name}-{uuid.uuid4().hex[:8].upper()}"
-
 
 def insert_vault_to_db(vault: Dict[str, Any]) -> bool:
     """Insert vault directly into PostgreSQL database via kubectl"""
@@ -222,7 +218,6 @@ def insert_vault_to_db(vault: Dict[str, Any]) -> bool:
         print(f"❌ Error creating vault {vault_name}: {e}")
         return False
 
-
 def main():
     """Main entry point"""
     print("\n" + "="*80)
@@ -269,7 +264,6 @@ def main():
     else:
         print("🎉 All vaults processed successfully!")
         sys.exit(0)
-
 
 if __name__ == "__main__":
     main()
