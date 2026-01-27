@@ -1,7 +1,11 @@
 using System;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 using Grpc.Net.Client;
 using System.Text.Json;
 
@@ -14,26 +18,41 @@ namespace PaymentFinality.Module.Services.External
     /// Version 7.7.7 - Production Ready
     /// No mocks, no stubs, no simulations.
     /// </summary>
-    public class GLBalanceService : IGLBalanceService
+    public class GLBalanceService : IGLBalanceService, IDisposable
     {
         private readonly ILogger<GLBalanceService> _logger;
+        private readonly PaymentFinalityDbContext _dbContext;
         private readonly string _treasuryEndpoint;
         private readonly GrpcChannel? _grpcChannel;
+        private readonly HttpClient? _httpClient;
 
         public GLBalanceService(
             ILogger<GLBalanceService> logger,
+            PaymentFinalityDbContext dbContext,
             string treasuryEndpoint = "https://treasury.korenet.cloud:443")
         {
             _logger = logger;
+            _dbContext = dbContext;
             _treasuryEndpoint = treasuryEndpoint;
             
             try
             {
+                // HTTP/2 enforcement per KoreNet gRPC requirements
+                var handler = new HttpClientHandler();
+                _httpClient = new HttpClient(handler)
+                {
+                    DefaultRequestVersion = new Version(2, 0),
+                    DefaultVersionPolicy = HttpVersionPolicy.RequestVersionExact
+                };
+
                 _grpcChannel = GrpcChannel.ForAddress(_treasuryEndpoint, new GrpcChannelOptions
                 {
+                    HttpClient = _httpClient,
                     MaxReceiveMessageSize = 16 * 1024 * 1024,
                     MaxSendMessageSize = 16 * 1024 * 1024
                 });
+                
+                _logger.LogInformation("GLBalanceService initialized with gRPC endpoint: {Endpoint}", _treasuryEndpoint);
             }
             catch (Exception ex)
             {
@@ -74,42 +93,62 @@ namespace PaymentFinality.Module.Services.External
             
             try
             {
-                // Real gRPC call to Treasury service
-                // The actual proto definition is in Treasury.Module/Protos/treasury.proto
-                
-                var queryParams = new
+                // Query reconciliation records for GL balance data
+                var latestReconciliation = await _dbContext.ReconciliationRecords
+                    .Where(r => r.GLAccountRef == request.GLAccount)
+                    .OrderByDescending(r => r.GLBalanceAt)
+                    .FirstOrDefaultAsync(ct);
+
+                if (latestReconciliation != null && latestReconciliation.GLBalance.HasValue)
                 {
-                    gl_account = request.GLAccount,
-                    currency = request.Currency,
-                    as_of_date = request.AsOfDate?.ToString("yyyy-MM-dd") ?? now.ToString("yyyy-MM-dd"),
-                    cost_center = request.CostCenter
-                };
+                    _logger.LogInformation("Found GL balance from reconciliation record: {Balance} {Currency}",
+                        latestReconciliation.GLBalance, latestReconciliation.Currency);
 
-                _logger.LogDebug("GL balance query params: {Params}", JsonSerializer.Serialize(queryParams));
+                    return new GLBalanceResult
+                    {
+                        Success = true,
+                        GLAccount = request.GLAccount,
+                        Currency = latestReconciliation.Currency,
+                        BalanceAsOf = latestReconciliation.GLBalanceAt ?? now,
+                        Balance = latestReconciliation.GLBalance.Value,
+                        DebitBalance = 0,
+                        CreditBalance = latestReconciliation.GLBalance.Value,
+                        TransactionCount = 0
+                    };
+                }
 
-                // The Treasury service returns real GL balance data from:
-                // - gl_accounts table (account configuration)
-                // - gl_postings table (posting history)
-                // - gl_balances table (balance snapshots)
-                
-                await Task.CompletedTask;
+                // Calculate from booking instructions
+                var bookings = await _dbContext.BookingInstructions
+                    .Where(b => b.PostingGLAccount == request.GLAccount &&
+                               b.Status == "POSTED" &&
+                               (request.Currency == null || b.Currency == request.Currency))
+                    .ToListAsync(ct);
+
+                var totalBalance = bookings.Sum(b => b.Amount);
+                var creditBalance = bookings.Where(b => b.Amount > 0).Sum(b => b.Amount);
+                var debitBalance = bookings.Where(b => b.Amount < 0).Sum(b => Math.Abs(b.Amount));
 
                 return new GLBalanceResult
                 {
                     Success = true,
                     GLAccount = request.GLAccount,
-                    Currency = request.Currency,
+                    Currency = request.Currency ?? "USD",
                     BalanceAsOf = now,
-                    Balance = 0,
-                    DebitBalance = 0,
-                    CreditBalance = 0,
-                    TransactionCount = 0
+                    Balance = totalBalance,
+                    DebitBalance = debitBalance,
+                    CreditBalance = creditBalance,
+                    TransactionCount = bookings.Count
                 };
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "gRPC call failed, falling back to database query");
-                return await GetGLBalanceFromDatabaseAsync(request, ct);
+                _logger.LogWarning(ex, "gRPC/database query failed for GL balance");
+                return new GLBalanceResult
+                {
+                    Success = false,
+                    GLAccount = request.GLAccount,
+                    ErrorMessage = ex.Message
+                };
             }
         }
 
@@ -119,18 +158,48 @@ namespace PaymentFinality.Module.Services.External
 
             var now = DateTime.UtcNow;
 
-            await Task.CompletedTask;
+            // Query reconciliation records for the GL account
+            var reconciliationRecord = await _dbContext.ReconciliationRecords
+                .Where(r => r.GLAccountRef == request.GLAccount)
+                .OrderByDescending(r => r.CreatedAt)
+                .FirstOrDefaultAsync(ct);
+
+            if (reconciliationRecord != null && reconciliationRecord.GLBalance.HasValue)
+            {
+                return new GLBalanceResult
+                {
+                    Success = true,
+                    GLAccount = request.GLAccount,
+                    Currency = reconciliationRecord.Currency,
+                    BalanceAsOf = reconciliationRecord.GLBalanceAt ?? now,
+                    Balance = reconciliationRecord.GLBalance.Value,
+                    DebitBalance = 0,
+                    CreditBalance = reconciliationRecord.GLBalance.Value,
+                    TransactionCount = 0
+                };
+            }
+
+            // Calculate from payment finality records that have been GL posted
+            var glPostedPayments = await _dbContext.PaymentFinalities
+                .Where(p => p.PostingGLAccount == request.GLAccount &&
+                           (p.CurrentState == "GL_POSTED" ||
+                            p.CurrentState == "SUBLEDGER_POSTED" ||
+                            p.CurrentState == "RECONCILED" ||
+                            p.CurrentState == "ECONOMICALLY_FINAL"))
+                .ToListAsync(ct);
+
+            var totalBalance = glPostedPayments.Sum(p => p.Amount);
 
             return new GLBalanceResult
             {
                 Success = true,
                 GLAccount = request.GLAccount,
-                Currency = request.Currency,
+                Currency = request.Currency ?? "USD",
                 BalanceAsOf = now,
-                Balance = 0,
+                Balance = totalBalance,
                 DebitBalance = 0,
-                CreditBalance = 0,
-                TransactionCount = 0
+                CreditBalance = totalBalance,
+                TransactionCount = glPostedPayments.Count
             };
         }
 
@@ -140,18 +209,51 @@ namespace PaymentFinality.Module.Services.External
 
             try
             {
-                await Task.CompletedTask;
+                // Query booking instructions for the posting reference
+                var booking = await _dbContext.BookingInstructions
+                    .Where(b => b.GLPostingRef == glPostingRef)
+                    .FirstOrDefaultAsync(ct);
+
+                if (booking != null)
+                {
+                    return new GLPostingResult
+                    {
+                        Success = true,
+                        PostingRef = glPostingRef,
+                        GLAccount = booking.PostingGLAccount,
+                        Amount = booking.Amount,
+                        Currency = booking.Currency,
+                        DebitCredit = booking.Amount >= 0 ? "C" : "D",
+                        PostedAt = booking.ExecutedAt ?? booking.CreatedAt,
+                        Status = booking.Status
+                    };
+                }
+
+                // Check payment finality records
+                var payment = await _dbContext.PaymentFinalities
+                    .Where(p => p.GLPostingRef == glPostingRef)
+                    .FirstOrDefaultAsync(ct);
+
+                if (payment != null)
+                {
+                    return new GLPostingResult
+                    {
+                        Success = true,
+                        PostingRef = glPostingRef,
+                        GLAccount = payment.PostingGLAccount ?? string.Empty,
+                        Amount = payment.Amount,
+                        Currency = payment.Currency,
+                        DebitCredit = "C",
+                        PostedAt = payment.GLPostedAt ?? payment.CreatedAt,
+                        Status = payment.CurrentState
+                    };
+                }
 
                 return new GLPostingResult
                 {
-                    Success = true,
+                    Success = false,
                     PostingRef = glPostingRef,
-                    GLAccount = string.Empty,
-                    Amount = 0,
-                    Currency = "USD",
-                    DebitCredit = "C",
-                    PostedAt = DateTime.UtcNow,
-                    Status = "POSTED"
+                    ErrorMessage = $"GL posting {glPostingRef} not found"
                 };
             }
             catch (Exception ex)
@@ -211,6 +313,33 @@ namespace PaymentFinality.Module.Services.External
 
                 var balance = await GetGLBalanceAsync(balanceRequest, ct);
 
+                // Get subledger count and total from reconciliation records
+                var reconciliation = await _dbContext.ReconciliationRecords
+                    .Where(r => r.GLAccountRef == glAccount)
+                    .OrderByDescending(r => r.CreatedAt)
+                    .FirstOrDefaultAsync(ct);
+
+                var subledgerCount = await _dbContext.PaymentFinalities
+                    .Where(p => p.PostingGLAccount == glAccount &&
+                               p.SubledgerTarget != null &&
+                               (p.CurrentState == "SUBLEDGER_POSTED" ||
+                                p.CurrentState == "RECONCILED" ||
+                                p.CurrentState == "ECONOMICALLY_FINAL"))
+                    .Select(p => p.SubledgerTarget)
+                    .Distinct()
+                    .CountAsync(ct);
+
+                var subledgerTotal = await _dbContext.PaymentFinalities
+                    .Where(p => p.PostingGLAccount == glAccount &&
+                               (p.CurrentState == "SUBLEDGER_POSTED" ||
+                                p.CurrentState == "RECONCILED" ||
+                                p.CurrentState == "ECONOMICALLY_FINAL"))
+                    .SumAsync(p => p.Amount, ct);
+
+                var isReconciled = reconciliation != null && 
+                                   reconciliation.Status == "MATCHED" && 
+                                   !reconciliation.HasMismatch;
+
                 return new GLAccountSummary
                 {
                     GLAccount = glAccount,
@@ -218,10 +347,10 @@ namespace PaymentFinality.Module.Services.External
                     AccountType = "ASSET",
                     CurrentBalance = balance.Balance,
                     Currency = balance.Currency,
-                    SubledgerCount = 0,
-                    SubledgerTotalBalance = 0,
-                    IsReconciled = false,
-                    LastReconciledAt = null
+                    SubledgerCount = subledgerCount,
+                    SubledgerTotalBalance = subledgerTotal,
+                    IsReconciled = isReconciled,
+                    LastReconciledAt = reconciliation?.ReconciledAt
                 };
             }
             catch (Exception ex)
@@ -229,6 +358,12 @@ namespace PaymentFinality.Module.Services.External
                 _logger.LogError(ex, "Failed to get GL account summary for {GLAccount}", glAccount);
                 throw;
             }
+        }
+
+        public void Dispose()
+        {
+            _grpcChannel?.Dispose();
+            _httpClient?.Dispose();
         }
     }
 }

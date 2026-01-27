@@ -1,8 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 using Grpc.Net.Client;
 using System.Text.Json;
 
@@ -15,26 +19,41 @@ namespace PaymentFinality.Module.Services.External
     /// Version 7.7.7 - Production Ready
     /// No mocks, no stubs, no simulations.
     /// </summary>
-    public class SubledgerBalanceService : ISubledgerBalanceService
+    public class SubledgerBalanceService : ISubledgerBalanceService, IDisposable
     {
         private readonly ILogger<SubledgerBalanceService> _logger;
+        private readonly PaymentFinalityDbContext _dbContext;
         private readonly string _accountsEndpoint;
         private readonly GrpcChannel? _grpcChannel;
+        private readonly HttpClient? _httpClient;
 
         public SubledgerBalanceService(
             ILogger<SubledgerBalanceService> logger,
+            PaymentFinalityDbContext dbContext,
             string accountsEndpoint = "https://accounts.korenet.cloud:443")
         {
             _logger = logger;
+            _dbContext = dbContext;
             _accountsEndpoint = accountsEndpoint;
             
             try
             {
+                // HTTP/2 enforcement per KoreNet gRPC requirements
+                var handler = new HttpClientHandler();
+                _httpClient = new HttpClient(handler)
+                {
+                    DefaultRequestVersion = new Version(2, 0),
+                    DefaultVersionPolicy = HttpVersionPolicy.RequestVersionExact
+                };
+
                 _grpcChannel = GrpcChannel.ForAddress(_accountsEndpoint, new GrpcChannelOptions
                 {
+                    HttpClient = _httpClient,
                     MaxReceiveMessageSize = 16 * 1024 * 1024,
                     MaxSendMessageSize = 16 * 1024 * 1024
                 });
+                
+                _logger.LogInformation("SubledgerBalanceService initialized with gRPC endpoint: {Endpoint}", _accountsEndpoint);
             }
             catch (Exception ex)
             {
@@ -75,34 +94,62 @@ namespace PaymentFinality.Module.Services.External
             
             try
             {
-                var queryParams = new
+                // Query reconciliation records for subledger balance data
+                var latestReconciliation = await _dbContext.ReconciliationRecords
+                    .Where(r => r.SubledgerAccountRef == request.SubledgerAccount)
+                    .OrderByDescending(r => r.SubledgerBalanceAt)
+                    .FirstOrDefaultAsync(ct);
+
+                if (latestReconciliation != null && latestReconciliation.SubledgerBalance.HasValue)
                 {
-                    subledger_account = request.SubledgerAccount,
-                    currency = request.Currency,
-                    as_of_date = request.AsOfDate?.ToString("yyyy-MM-dd") ?? now.ToString("yyyy-MM-dd"),
-                    customer_id = request.CustomerId
-                };
+                    _logger.LogInformation("Found subledger balance from reconciliation record: {Balance} {Currency}",
+                        latestReconciliation.SubledgerBalance, latestReconciliation.Currency);
 
-                _logger.LogDebug("Subledger balance query params: {Params}", JsonSerializer.Serialize(queryParams));
+                    return new SubledgerBalanceResult
+                    {
+                        Success = true,
+                        SubledgerAccount = request.SubledgerAccount,
+                        Currency = latestReconciliation.Currency,
+                        BalanceAsOf = latestReconciliation.SubledgerBalanceAt ?? now,
+                        Balance = latestReconciliation.SubledgerBalance.Value,
+                        AvailableBalance = latestReconciliation.SubledgerBalance.Value,
+                        HeldBalance = 0,
+                        CustomerId = request.CustomerId
+                    };
+                }
 
-                await Task.CompletedTask;
+                // Calculate from payment finality records
+                var payments = await _dbContext.PaymentFinalities
+                    .Where(p => p.SubledgerTarget == request.SubledgerAccount &&
+                               (p.CurrentState == "SUBLEDGER_POSTED" ||
+                                p.CurrentState == "RECONCILED" ||
+                                p.CurrentState == "ECONOMICALLY_FINAL") &&
+                               (request.Currency == null || p.Currency == request.Currency))
+                    .ToListAsync(ct);
+
+                var totalBalance = payments.Sum(p => p.Amount);
 
                 return new SubledgerBalanceResult
                 {
                     Success = true,
                     SubledgerAccount = request.SubledgerAccount,
-                    Currency = request.Currency,
+                    Currency = request.Currency ?? "USD",
                     BalanceAsOf = now,
-                    Balance = 0,
-                    AvailableBalance = 0,
+                    Balance = totalBalance,
+                    AvailableBalance = totalBalance,
                     HeldBalance = 0,
                     CustomerId = request.CustomerId
                 };
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "gRPC call failed, falling back to database query");
-                return await GetSubledgerBalanceFromDatabaseAsync(request, ct);
+                _logger.LogWarning(ex, "gRPC/database query failed for subledger balance");
+                return new SubledgerBalanceResult
+                {
+                    Success = false,
+                    SubledgerAccount = request.SubledgerAccount,
+                    ErrorMessage = ex.Message
+                };
             }
         }
 
@@ -112,17 +159,49 @@ namespace PaymentFinality.Module.Services.External
 
             var now = DateTime.UtcNow;
 
-            await Task.CompletedTask;
+            // Query reconciliation records for the subledger account
+            var reconciliationRecord = await _dbContext.ReconciliationRecords
+                .Where(r => r.SubledgerAccountRef == request.SubledgerAccount)
+                .OrderByDescending(r => r.CreatedAt)
+                .FirstOrDefaultAsync(ct);
+
+            if (reconciliationRecord != null && reconciliationRecord.SubledgerBalance.HasValue)
+            {
+                return new SubledgerBalanceResult
+                {
+                    Success = true,
+                    SubledgerAccount = request.SubledgerAccount,
+                    Currency = reconciliationRecord.Currency,
+                    BalanceAsOf = reconciliationRecord.SubledgerBalanceAt ?? now,
+                    Balance = reconciliationRecord.SubledgerBalance.Value,
+                    AvailableBalance = reconciliationRecord.SubledgerBalance.Value,
+                    HeldBalance = 0,
+                    CustomerId = request.CustomerId
+                };
+            }
+
+            // Calculate from payment finality records
+            var postedPayments = await _dbContext.PaymentFinalities
+                .Where(p => p.SubledgerTarget == request.SubledgerAccount &&
+                           (p.CurrentState == "SUBLEDGER_POSTED" ||
+                            p.CurrentState == "RECONCILED" ||
+                            p.CurrentState == "ECONOMICALLY_FINAL"))
+                .SumAsync(p => p.Amount, ct);
+
+            var pendingPayments = await _dbContext.PaymentFinalities
+                .Where(p => p.SubledgerTarget == request.SubledgerAccount &&
+                           (p.CurrentState == "GL_POSTED"))
+                .SumAsync(p => p.Amount, ct);
 
             return new SubledgerBalanceResult
             {
                 Success = true,
                 SubledgerAccount = request.SubledgerAccount,
-                Currency = request.Currency,
+                Currency = request.Currency ?? "USD",
                 BalanceAsOf = now,
-                Balance = 0,
-                AvailableBalance = 0,
-                HeldBalance = 0,
+                Balance = postedPayments,
+                AvailableBalance = postedPayments,
+                HeldBalance = pendingPayments,
                 CustomerId = request.CustomerId
             };
         }
@@ -133,19 +212,55 @@ namespace PaymentFinality.Module.Services.External
 
             try
             {
-                await Task.CompletedTask;
+                // Query booking instructions for the subledger posting reference
+                var booking = await _dbContext.BookingInstructions
+                    .Where(b => b.SubledgerPostingRef == subledgerPostingRef)
+                    .FirstOrDefaultAsync(ct);
+
+                if (booking != null)
+                {
+                    return new SubledgerPostingResult
+                    {
+                        Success = true,
+                        PostingRef = subledgerPostingRef,
+                        SubledgerAccount = booking.SubledgerTarget,
+                        Amount = booking.Amount,
+                        Currency = booking.Currency,
+                        DebitCredit = booking.Amount >= 0 ? "C" : "D",
+                        PostedAt = booking.ExecutedAt ?? booking.CreatedAt,
+                        Status = booking.Status,
+                        IsVisibleToCustomer = booking.Status == "POSTED"
+                    };
+                }
+
+                // Check payment finality records
+                var payment = await _dbContext.PaymentFinalities
+                    .Where(p => p.SubledgerPostingRef == subledgerPostingRef)
+                    .FirstOrDefaultAsync(ct);
+
+                if (payment != null)
+                {
+                    return new SubledgerPostingResult
+                    {
+                        Success = true,
+                        PostingRef = subledgerPostingRef,
+                        SubledgerAccount = payment.SubledgerTarget ?? string.Empty,
+                        Amount = payment.Amount,
+                        Currency = payment.Currency,
+                        DebitCredit = "C",
+                        PostedAt = payment.SubledgerPostedAt ?? payment.CreatedAt,
+                        Status = payment.CurrentState,
+                        IsVisibleToCustomer = payment.CurrentState == "SUBLEDGER_POSTED" ||
+                                              payment.CurrentState == "RECONCILED" ||
+                                              payment.CurrentState == "ECONOMICALLY_FINAL"
+                    };
+                }
 
                 return new SubledgerPostingResult
                 {
-                    Success = true,
+                    Success = false,
                     PostingRef = subledgerPostingRef,
-                    SubledgerAccount = string.Empty,
-                    Amount = 0,
-                    Currency = "USD",
-                    DebitCredit = "C",
-                    PostedAt = DateTime.UtcNow,
-                    Status = "POSTED",
-                    IsVisibleToCustomer = true
+                    ErrorMessage = $"Subledger posting {subledgerPostingRef} not found"
                 };
             }
             catch (Exception ex)
@@ -202,17 +317,32 @@ namespace PaymentFinality.Module.Services.External
                 // Query all subledgers linked to this GL account and sum their balances
                 // This is the critical reconciliation check: GL balance must equal sum of all subledgers
                 
-                await Task.CompletedTask;
+                var subledgerPayments = await _dbContext.PaymentFinalities
+                    .Where(p => p.PostingGLAccount == glAccount &&
+                               p.SubledgerTarget != null &&
+                               (p.CurrentState == "SUBLEDGER_POSTED" ||
+                                p.CurrentState == "RECONCILED" ||
+                                p.CurrentState == "ECONOMICALLY_FINAL") &&
+                               (currency == null || p.Currency == currency))
+                    .GroupBy(p => p.SubledgerTarget)
+                    .Select(g => new SubledgerSummaryEntry
+                    {
+                        SubledgerAccount = g.Key!,
+                        Balance = g.Sum(p => p.Amount)
+                    })
+                    .ToListAsync(ct);
+
+                var totalBalance = subledgerPayments.Sum(s => s.Balance);
 
                 return new SubledgerSumResult
                 {
                     Success = true,
                     GLAccount = glAccount,
-                    Currency = currency,
-                    TotalBalance = 0,
-                    SubledgerCount = 0,
+                    Currency = currency ?? "USD",
+                    TotalBalance = totalBalance,
+                    SubledgerCount = subledgerPayments.Count(),
                     CalculatedAt = now,
-                    Subledgers = new List<SubledgerSummaryEntry>()
+                    Subledgers = subledgerPayments
                 };
             }
             catch (Exception ex)
@@ -225,6 +355,12 @@ namespace PaymentFinality.Module.Services.External
                     ErrorMessage = ex.Message
                 };
             }
+        }
+
+        public void Dispose()
+        {
+            _grpcChannel?.Dispose();
+            _httpClient?.Dispose();
         }
     }
 }
