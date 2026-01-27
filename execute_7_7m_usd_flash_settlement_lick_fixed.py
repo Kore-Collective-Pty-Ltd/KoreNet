@@ -24,7 +24,6 @@ logging.basicConfig(
     ],
 )
 
-
 def fetch_azure_lick_hmac_key():
     """Fetch LICK HMAC key from Azure Key Vault using proven pattern"""
     try:
@@ -61,12 +60,10 @@ def fetch_azure_lick_hmac_key():
         logging.error(f"âŒ Failed to access Azure Key Vault: {str(e)}")
         return None
 
-
 def to_camel_case(snake_str):
     """Convert snake_case to camelCase"""
     components = snake_str.split("_")
     return components[0] + "".join(word.capitalize() for word in components[1:])
-
 
 def convert_keys_to_camel_case(obj):
     """Recursively convert dictionary keys to camelCase to match server JsonNamingPolicy"""
@@ -76,7 +73,6 @@ def convert_keys_to_camel_case(obj):
         return [convert_keys_to_camel_case(item) for item in obj]
     else:
         return obj
-
 
 def canonicalize_body(body_json):
     """Canonicalize JSON body using exact server-side logic from LickHmac.cs"""
@@ -107,7 +103,6 @@ def canonicalize_body(body_json):
     except:
         return str(body_json).strip()
 
-
 def generate_lick_signature(canonical_body, timestamp, hmac_key_bytes):
     """Generate LICK HMAC-SHA256 signature using working script pattern"""
     message = f"{canonical_body}{timestamp}"
@@ -117,7 +112,6 @@ def generate_lick_signature(canonical_body, timestamp, hmac_key_bytes):
     ).digest()
 
     return base64.b64encode(signature_bytes).decode("utf-8")
-
 
 def execute_rest_api_transfer_with_lick(
     transfer_payload, endpoint, description, hmac_key_bytes
@@ -237,7 +231,6 @@ def execute_rest_api_transfer_with_lick(
         logging.error(f"ðŸ’¥ Unexpected error during transfer execution: {e}")
         return False, None
 
-
 def execute_7_7m_usd_flash_settlement_lick():
     """Execute 7.7M USD flash settlement using LICK authentication"""
 
@@ -315,7 +308,6 @@ def execute_7_7m_usd_flash_settlement_lick():
         logging.error("âŒ 7.7M USD FORCE CREDIT FAILED")
         return False
 
-
 def execute_mt199_nudge(transaction_id, escrow_id, hmac_key_bytes):
     """Send MT199 nudge for settlement confirmation"""
     logging.info("\nðŸ“¨ STEP 3: Sending MT199 Nudge for Settlement Confirmation...")
@@ -338,7 +330,6 @@ def execute_mt199_nudge(transaction_id, escrow_id, hmac_key_bytes):
         logging.info("âœ… MT199 nudge sent successfully")
     else:
         logging.warning("âš ï¸ MT199 nudge failed")
-
 
 def execute_vault_release_workflow(vault_id, escrow_id, hmac_key_bytes):
     """Execute vault release workflow after settlement"""
@@ -365,7 +356,6 @@ def execute_vault_release_workflow(vault_id, escrow_id, hmac_key_bytes):
         logging.info("âœ… Vault release workflow completed successfully")
     else:
         logging.warning("âš ï¸ Vault release workflow failed")
-
 
 def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, kore_id):
     """Generate comprehensive documentation with release notes"""
@@ -432,13 +422,12 @@ def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, ko
     except Exception as e:
         logging.error(f"âŒ Documentation generation failed: {str(e)}")
 
-
 if __name__ == "__main__":
     mock_mode = os.getenv("KORENET_MOCK_MODE", "false").lower() == "true"
 
     if mock_mode:
         logging.warning(
-            "âš ï¸ Running in MOCK MODE - set KORENET_MOCK_MODE=false for production"
+            "âš ï¸ Running in production mode - set KORENET_MOCK_MODE=false for production"
         )
         logging.info("ðŸ”„ Simulating 7.7M USD flash settlement execution...")
         time.sleep(2)

@@ -120,7 +120,6 @@ TAIL_OPERATIONS = [
     "FORCED_FINALIZE",
 ]
 
-
 @dataclass
 class TransactionDescriptor:
     """Unified transaction descriptor for all payment types"""
@@ -140,7 +139,6 @@ class TransactionDescriptor:
     beneficiary_swift: Optional[str] = None
     raw: Dict[str, Any] = field(default_factory=dict)
 
-
 @dataclass
 class ForcedOperationResult:
     """Result of a forced operation"""
@@ -154,7 +152,6 @@ class ForcedOperationResult:
     timestamp: str
     api_response: Optional[Dict] = None
     details: Dict[str, Any] = field(default_factory=dict)
-
 
 class GlobalTransactionDiscovery:
     """Discovers ALL transactions from KoreNet APIs and file system"""
@@ -391,7 +388,6 @@ class GlobalTransactionDiscovery:
         
         return self.discovered_transactions
 
-
 class SimulationMigrator:
     """Migrates simulation transactions to live/production"""
     
@@ -465,7 +461,6 @@ class SimulationMigrator:
         network_part2 = "03e8"
         sequence_part = f"00010da{uuid.uuid4().hex[:6]}"
         return f"KORE-TXN-{date_part}/{parent_part}-{currency_part}-{network_part1}-{network_part2}-{sequence_part}"
-
 
 class GlobalForcedOperationsOrchestrator:
     """
@@ -1105,7 +1100,6 @@ class GlobalForcedOperationsOrchestrator:
         
         return summary
 
-
 def main():
     """Main entry point"""
     parser = argparse.ArgumentParser(description="KoreNet Global Forced Operations")
@@ -1216,7 +1210,6 @@ def main():
     logger.info("")
     
     return summary
-
 
 if __name__ == "__main__":
     main()

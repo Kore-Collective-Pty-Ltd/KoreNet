@@ -16,7 +16,6 @@ from typing import Dict, Any, List
 KORENET_API_BASE = "https://api.korenet.cloud/api"
 PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
-
 class InfinitePowerPaymentExecutor:
     def __init__(self):
         self.amount = 10000000.00  # $10M USD
@@ -424,7 +423,6 @@ class InfinitePowerPaymentExecutor:
             ],
         }
 
-
 def main():
     """Execute Infinite Power Systems payment with comprehensive documentation"""
     executor = InfinitePowerPaymentExecutor()
@@ -509,7 +507,6 @@ def main():
         print(f"\n❌ INFINITE POWER SYSTEMS PAYMENT FAILED")
         print(f"Status: {payment_result['status']}")
         return None
-
 
 if __name__ == "__main__":
     result = main()

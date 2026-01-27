@@ -22,7 +22,6 @@ import hmac
 from datetime import datetime
 from uuid import uuid4
 
-
 class ValeToOkxTrc20Transfer:
     def __init__(self):
         self.base_url = "https://api.korenet.cloud"
@@ -330,7 +329,6 @@ class ValeToOkxTrc20Transfer:
         print(f"\n📋 Final Report: {report_filename}")
         return completion_report
 
-
 def main():
     """Execute 100,000 TRC20 transfer from Vale to OKX"""
 
@@ -379,7 +377,6 @@ def main():
         print("🔧 Please check system configuration")
         print("======================================================================")
         return False
-
 
 if __name__ == "__main__":
     main()

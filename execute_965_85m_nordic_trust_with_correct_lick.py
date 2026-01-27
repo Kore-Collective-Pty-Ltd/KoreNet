@@ -41,7 +41,6 @@ TRANSFER_CONFIG = {
     "settlement_type": "T+0",
 }
 
-
 def generate_lick_signature(
     method: str, path: str, body: Optional[Dict], lick_key: str
 ) -> tuple:
@@ -68,7 +67,6 @@ def generate_lick_signature(
     ).hexdigest()
 
     return timestamp, signature
-
 
 class FinalProductionTransferWithCorrectLICK:
     """Final production transfer with CORRECT LICK authentication"""
@@ -332,7 +330,6 @@ class FinalProductionTransferWithCorrectLICK:
             traceback.print_exc()
             return {"status": "ERROR", "error": str(e)}
 
-
 def main():
     """Main entry point"""
     print("\n" + "=" * 100)
@@ -344,7 +341,6 @@ def main():
     result = executor.execute()
 
     return 0 if result["status"] == "COMPLETED" else 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

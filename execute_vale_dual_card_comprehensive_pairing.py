@@ -17,7 +17,6 @@ import requests
 
 requests.packages.urllib3.disable_warnings()
 
-
 class ValeVaultDualCardComprehensive:
     def __init__(self):
         self.api_base_url = "https://4.157.37.241"
@@ -835,7 +834,6 @@ class ValeVaultDualCardComprehensive:
             self.log_operation("COMPREHENSIVE_WORKFLOW", "FAILED", {"error": str(e)})
             raise
 
-
 def main():
     print("\n" + "=" * 80)
     print("VALE VAULT - DUAL CARD COMPREHENSIVE PAIRING & RELEASE WORKFLOW")
@@ -851,7 +849,6 @@ def main():
     except Exception as e:
         print(f"\n❌ WORKFLOW EXECUTION FAILED: {str(e)}")
         return False
-
 
 if __name__ == "__main__":
     success = main()

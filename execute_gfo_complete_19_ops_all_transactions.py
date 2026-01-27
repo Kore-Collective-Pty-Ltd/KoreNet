@@ -137,7 +137,6 @@ TAIL_OPERATIONS = [
     "FORCED_FINALIZE",
 ]
 
-
 @dataclass
 class TransactionDescriptor:
     """Unified transaction descriptor for all payment types"""
@@ -157,7 +156,6 @@ class TransactionDescriptor:
     beneficiary_swift: Optional[str] = None
     raw: Dict[str, Any] = field(default_factory=dict)
 
-
 @dataclass
 class ForcedOperationResult:
     """Result of a forced operation"""
@@ -171,7 +169,6 @@ class ForcedOperationResult:
     timestamp: str
     api_response: Optional[Dict] = None
     details: Dict[str, Any] = field(default_factory=dict)
-
 
 class GFOComplete19OpsOrchestrator:
     """
@@ -981,7 +978,6 @@ class GFOComplete19OpsOrchestrator:
         
         return summary
 
-
 def main():
     """Main entry point"""
     parser = argparse.ArgumentParser(description="KoreNet Global Forced Operations - Complete 19 Operations")
@@ -1045,7 +1041,6 @@ def main():
     logger.info("")
     
     return summary
-
 
 if __name__ == "__main__":
     main()
