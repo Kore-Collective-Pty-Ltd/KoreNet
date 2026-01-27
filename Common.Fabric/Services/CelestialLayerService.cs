@@ -568,28 +568,16 @@ namespace Common.Fabric.Services
 
         private async Task<PostingAuthorityStatus> EnforcePostingAuthorityAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-
-            return new PostingAuthorityStatus
+            // PRODUCTION: Posting authority enforcement requires real banking system integration
+            // Must verify authorized signers against actual bank/vault authorization systems
+            await _auditTrail.LogAsync("CelestialPostingAuthorityError", new
             {
-                IsEnforced = true,
-                AuthorityLevel = "SOVEREIGN",
-                EnforcedAt = DateTime.UtcNow,
-                AuthorizedSigners = new List<string>
-                {
-                    "bryan-maiden",
-                    "general-benjii",
-                    "lara-escrow-agent",
-                    "luke-compliance-officer"
-                },
-                PostingRules = new List<string>
-                {
-                    "DUAL_CONTROL_REQUIRED",
-                    "MULTI_SIG_THRESHOLD_2",
-                    "COMPLIANCE_PRE_CHECK",
-                    "AUDIT_TRAIL_MANDATORY"
-                }
-            };
+                error = "Posting authority enforcement requires real banking system integration. No hardcoded signer lists allowed in production."
+            });
+            throw new InvalidOperationException(
+                "Posting authority enforcement requires real banking system integration. " +
+                "Authorized signers must be verified against actual bank/vault authorization systems (SWIFT, PASA, correspondent bank APIs). " +
+                "No hardcoded signer lists or posting rules allowed in production.");
         }
 
         private async Task<VisibilitySyncStatus> EnforceVisibilitySyncAsync(CancellationToken ct)
