@@ -238,7 +238,6 @@ PAYMENT_CONFIGS = [
     },
 ]
 
-
 class E2EPaymentOrchestrator:
     """Complete E2E payment orchestration with escrow, router, and orchestrator"""
 
@@ -1067,7 +1066,6 @@ class E2EPaymentOrchestrator:
                 "error": str(e),
             }
 
-
 def main():
     """Execute all 8 E2E payments"""
     print("\n" + "=" * 100)
@@ -1123,7 +1121,6 @@ def main():
     
     print(f"\n📄 Summary saved to: {summary_filename}")
     print("=" * 100)
-
 
 if __name__ == "__main__":
     main()

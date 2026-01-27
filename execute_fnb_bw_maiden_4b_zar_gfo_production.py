@@ -123,7 +123,6 @@ TAIL_OPERATIONS = [
     "FORCED_FINALIZE",
 ]
 
-
 @dataclass
 class GFOOperationResult:
     """Result of a GFO LICK operation"""
@@ -138,7 +137,6 @@ class GFOOperationResult:
     api_response: Optional[Dict] = None
     details: Dict[str, Any] = field(default_factory=dict)
     is_tail_operation: bool = False
-
 
 class FNBBWMaiden4BGFOProductionTransfer:
     """
@@ -1236,7 +1234,6 @@ class FNBBWMaiden4BGFOProductionTransfer:
             "summary_file": summary_file,
         }
 
-
 def main():
     """Main execution function"""
     try:
@@ -1268,7 +1265,6 @@ def main():
         import traceback
         traceback.print_exc()
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

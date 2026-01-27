@@ -16,7 +16,6 @@ from typing import Dict, Any, List
 KORENET_API_BASE = "https://api.korenet.cloud/api"
 PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
-
 class MediaLawGroupPaymentExecutor:
     def __init__(self):
         self.amount = 10000000.00  # $10M USD
@@ -400,7 +399,6 @@ class MediaLawGroupPaymentExecutor:
             ],
         }
 
-
 def main():
     """Execute Media Law Group IOLTA payment with comprehensive documentation"""
     executor = MediaLawGroupPaymentExecutor()
@@ -484,7 +482,6 @@ def main():
         print(f"\n❌ MEDIA LAW GROUP IOLTA PAYMENT FAILED")
         print(f"Status: {payment_result['status']}")
         return None
-
 
 if __name__ == "__main__":
     result = main()

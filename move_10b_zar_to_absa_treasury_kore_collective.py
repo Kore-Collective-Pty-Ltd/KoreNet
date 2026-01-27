@@ -116,7 +116,6 @@ ULL_BROADCAST_TARGETS = [
 # Kore Collective Registration
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
 
-
 class ABSATreasuryTransferOrchestrator:
     """
     Orchestrator for moving 10B ZAR to ABSA Treasury Account
@@ -922,7 +921,6 @@ class ABSATreasuryTransferOrchestrator:
             "documentation": documentation,
         }
 
-
 def main():
     """Main execution function"""
     orchestrator = ABSATreasuryTransferOrchestrator()
@@ -944,7 +942,6 @@ def main():
     print("=" * 80)
     
     return result["status"] == "COMPLETED"
-
 
 if __name__ == "__main__":
     success = main()
