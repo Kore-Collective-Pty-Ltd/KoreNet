@@ -25,7 +25,7 @@ from typing import Dict, List, Any
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-PRODUCTION_MODE = True
+
 SIMULATION_DISABLED = True
 
 # Entity Information
@@ -182,13 +182,11 @@ KOREONE_CONFIG = {
     }
 }
 
-
 def generate_lick_signature(data: str, variant: str = "standard") -> str:
     """Generate LICK authentication signature"""
     secret = os.getenv("KORE_LICK_HMAC_KEY", "kore-lick-default-hmac-key-2026")
     message = f"{variant}:{data}:{datetime.utcnow().isoformat()}"
     return hashlib.sha256(f"{secret}:{message}".encode()).hexdigest()
-
 
 def get_lick_headers() -> Dict[str, str]:
     """Get all LICK authentication headers"""
@@ -211,13 +209,11 @@ def get_lick_headers() -> Dict[str, str]:
     
     return headers
 
-
 def generate_account_number(bank_code: str, account_type: str) -> str:
     """Generate deterministic account number based on bank and account type"""
     seed = f"KORE-COLLECTIVE-{bank_code}-{account_type}-2026"
     hash_val = hashlib.sha256(seed.encode()).hexdigest()
     return hash_val[:12].upper().translate(str.maketrans('ABCDEF', '123456'))
-
 
 def generate_iban(bank_code: str, account_type: str, country_prefix: str) -> str:
     """Generate IBAN for supported banks"""
@@ -227,7 +223,6 @@ def generate_iban(bank_code: str, account_type: str, country_prefix: str) -> str
     elif country_prefix == "GB":
         return f"GB{account_num[:2]}WISE{account_num}"
     return account_num
-
 
 def calculate_luhn_check_digit(card_number_without_check: str) -> str:
     """Calculate Luhn check digit for card number"""
@@ -243,7 +238,6 @@ def calculate_luhn_check_digit(card_number_without_check: str) -> str:
     check_digit = (10 - (total % 10)) % 10
     return str(check_digit)
 
-
 def generate_card_number(bank_code: str, card_type: str) -> str:
     """Generate valid card number with Luhn check digit"""
     seed = f"KOREONE-{bank_code}-{card_type}-2026"
@@ -253,13 +247,11 @@ def generate_card_number(bank_code: str, card_type: str) -> str:
     check_digit = calculate_luhn_check_digit(card_without_check)
     return f"{card_without_check}{check_digit}"
 
-
 def generate_cvv(card_number: str) -> str:
     """Generate CVV for card"""
     seed = f"CVV-{card_number}-2026"
     hash_val = hashlib.sha256(seed.encode()).hexdigest()
     return str(int(hash_val[:3], 16) % 900 + 100)
-
 
 def create_treasury(bank_code: str, bank_config: Dict) -> Dict[str, Any]:
     """Create sovereign treasury for a bank"""
@@ -354,7 +346,6 @@ def create_treasury(bank_code: str, bank_config: Dict) -> Dict[str, Any]:
     
     return treasury
 
-
 def sync_to_koreledger(treasury: Dict) -> Dict:
     """Sync treasury to KoreLedger"""
     ledger_entry = {
@@ -376,7 +367,6 @@ def sync_to_koreledger(treasury: Dict) -> Dict:
         "status": "COMPLETED",
     }
     return ledger_entry
-
 
 def sync_to_globalledger(treasury: Dict) -> Dict:
     """Sync treasury to GlobalLedger with ULL broadcast"""
@@ -402,7 +392,6 @@ def sync_to_globalledger(treasury: Dict) -> Dict:
     }
     return global_entry
 
-
 def execute_vault_release_workflow(treasury: Dict) -> Dict:
     """Execute vault release workflow"""
     workflow = {
@@ -422,7 +411,6 @@ def execute_vault_release_workflow(treasury: Dict) -> Dict:
         "status": "COMPLETED",
     }
     return workflow
-
 
 def main():
     """Main execution"""
@@ -522,7 +510,6 @@ def main():
             print(f"    {card['card_type']}: {card['card_number']} (CVV: {card['cvv']}, Exp: {card['expiry']})")
     
     return results
-
 
 if __name__ == "__main__":
     main()

@@ -137,7 +137,6 @@ CHINA_BANKING_CONFIG = {
     "bank_officer_phone": "+63 (0) 2 8885 5204",
 }
 
-
 class CreditLineActivator:
     """Production credit line activation with LICK authentication"""
 
@@ -597,7 +596,6 @@ class CreditLineActivator:
 
         return fnb_success and capitec_business_success and capitec_savings_success and kasikorn_success and absa_success and china_banking_success
 
-
 def main():
     """Main entry point"""
     try:
@@ -613,7 +611,6 @@ def main():
 
         traceback.print_exc()
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()

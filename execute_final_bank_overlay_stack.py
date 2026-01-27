@@ -34,7 +34,6 @@ from reportlab.lib.units import inch, mm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Image
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY, TA_RIGHT
 
-
 class RiskClassification(Enum):
     LOW = "LOW"
     MEDIUM_LOW = "MEDIUM_LOW"
@@ -42,7 +41,6 @@ class RiskClassification(Enum):
     MEDIUM_HIGH = "MEDIUM_HIGH"
     HIGH = "HIGH"
     VERY_HIGH = "VERY_HIGH"
-
 
 class RegulatorType(Enum):
     SARB_FSCA = "SARB_FSCA"
@@ -53,7 +51,6 @@ class RegulatorType(Enum):
     ECB = "ECB"
     PRA = "PRA"
 
-
 class CoreBankingSystem(Enum):
     HOGAN = "Hogan"
     T24 = "T24 (Temenos)"
@@ -61,7 +58,6 @@ class CoreBankingSystem(Enum):
     FLEXCUBE = "Flexcube"
     FINACLE = "Finacle"
     UNKNOWN = "Unknown"
-
 
 # Regional overlay configurations - maps regions to overlay types and settings
 REGIONAL_OVERLAYS = {
@@ -139,7 +135,6 @@ REGIONAL_OVERLAYS = {
     }
 }
 
-
 @dataclass
 class BankProfile:
     """Bank profile for overlay generation - supports all 195 banks from configmaps."""
@@ -162,7 +157,6 @@ class BankProfile:
     overlay_type: str
     settlement_rail: str
     enabled: bool = True
-
 
 def load_banks_from_configmap(config_path: str = None) -> Dict[str, BankProfile]:
     """
@@ -223,7 +217,6 @@ def load_banks_from_configmap(config_path: str = None) -> Dict[str, BankProfile]
         banks[bank_code] = profile
     
     return banks
-
 
 def get_fallback_bank_profiles() -> Dict[str, BankProfile]:
     """Fallback embedded bank profiles for critical banks when configmap is not available."""
@@ -298,7 +291,6 @@ def get_fallback_bank_profiles() -> Dict[str, BankProfile]:
         ),
     }
 
-
 def initialize_bank_profiles(config_path: str = None) -> Dict[str, BankProfile]:
     """
     Initialize bank profiles from configmap with fallback to embedded profiles.
@@ -322,10 +314,8 @@ def initialize_bank_profiles(config_path: str = None) -> Dict[str, BankProfile]:
     
     return banks
 
-
 # Initialize BANK_PROFILES at module load time
 BANK_PROFILES: Dict[str, BankProfile] = initialize_bank_profiles()
-
 
 class FinalBankOverlayExecutor:
     """
@@ -1845,7 +1835,6 @@ class FinalBankOverlayExecutor:
         print(f"{'='*80}\n")
         
         return self.results
-
 
 if __name__ == "__main__":
     executor = FinalBankOverlayExecutor()

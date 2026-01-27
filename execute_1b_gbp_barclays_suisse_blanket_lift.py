@@ -14,7 +14,6 @@ import base64
 from datetime import datetime
 from typing import Dict, Any
 
-
 class BarclaysSuisseBlanketLiftWorkflow:
     def __init__(self):
         self.amount = 1000000000.00  # 1B GBP
@@ -242,7 +241,6 @@ class BarclaysSuisseBlanketLiftWorkflow:
             "timestamp": datetime.utcnow().isoformat() + "Z",
         }
 
-
 def main():
     print("🚀 EXECUTING 1B GBP BARCLAYS SUISSE INVISIBILITY BLANKET LIFT WORKFLOW")
     print("=" * 80)
@@ -297,7 +295,6 @@ def main():
     print("🎉 1B GBP BARCLAYS SUISSE INVISIBILITY BLANKET LIFT COMPLETED SUCCESSFULLY!")
 
     return True
-
 
 if __name__ == "__main__":
     main()

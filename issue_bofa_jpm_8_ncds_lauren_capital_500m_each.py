@@ -99,7 +99,6 @@ LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
 
 # Production mode - NO MOCKS ALLOWED
-PRODUCTION_MODE = True
 
 # Bank Configurations
 BANKS = {
@@ -250,7 +249,6 @@ UV_OMNIVISION_VARIANTS = [
     "omega-celestial",
     "quantum-prime",
 ]
-
 
 class MultiTierLICKAuthenticator:
     """
@@ -444,7 +442,6 @@ class MultiTierLICKAuthenticator:
         
         return headers
 
-
 class ISINRegistryManager:
     """
     Manages ISIN registration using the KoreNet ISIN Registry.
@@ -570,7 +567,6 @@ class ISINRegistryManager:
         self._save_registry()
         
         return record
-
 
 class NCDIssuanceOrchestrator:
     """
@@ -1422,7 +1418,6 @@ class NCDIssuanceOrchestrator:
         logger.info(f"Clearstream Registration PDF generated: {pdf_path}")
         return pdf_path
 
-
 def execute_global_ledger_merge_sync_broadcast(all_results: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Execute global ledger merge, sync, integrate and broadcast for all NCDs."""
     logger.info("=" * 70)
@@ -1514,7 +1509,6 @@ def execute_global_ledger_merge_sync_broadcast(all_results: List[Dict[str, Any]]
     logger.info(f"Global Ledger Operation completed: {operation_id}")
     
     return global_operation
-
 
 def main():
     """Main execution function."""
@@ -1625,7 +1619,6 @@ def main():
         logger.info(f"{bank} NCD #{ncd_num}: {result['isin']}{custodian}")
     
     return master_summary
-
 
 if __name__ == "__main__":
     main()

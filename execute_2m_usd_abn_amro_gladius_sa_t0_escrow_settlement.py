@@ -118,7 +118,6 @@ PAYMENT = {
     "transfer_type": "INTERNATIONAL",
 }
 
-
 class ABNAmroGladiusT0EscrowSettlement:
     """
     Comprehensive T+0 Escrow Settlement Executor for ABN AMRO -> GLADIUS SA
@@ -1589,7 +1588,6 @@ NETHERLANDS
 
         return results
 
-
 def main():
     """Main entry point"""
     logger.info("Starting $2M USD ABN AMRO -> GLADIUS SA T+0 Escrow Settlement")
@@ -1612,7 +1610,6 @@ def main():
     print("=" * 80)
     
     return results
-
 
 if __name__ == "__main__":
     main()
