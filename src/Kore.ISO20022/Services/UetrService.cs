@@ -25,9 +25,12 @@ public class UetrService : IUetrService
         _swiftGpiApiKey = Environment.GetEnvironmentVariable("SWIFT_GPI_API_KEY") ?? string.Empty;
     }
 
-    // PRODUCTION: ID generation requires real KoreID service integration
-    _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-    throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+    public Guid CreateUetr()
+    {
+        // PRODUCTION: Generate UETR according to ISO 20022 standard (UUID v4 format)
+        // UETRs must be globally unique and follow the format specified in SWIFT gpi
+        return Guid.NewGuid();
+    }
     
     public async Task<string> TrackUetrAsync(Guid uetr)
     {
