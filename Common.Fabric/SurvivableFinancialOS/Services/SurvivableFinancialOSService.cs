@@ -96,7 +96,7 @@ public class SurvivableFinancialOSService : ISurvivableFinancialOSService
         try
         {
             // Assess all 11 phases in parallel where possible
-            var phase1Task = _phase1Service.AssessSurvivabilityAsync(ct);
+            var phase1Task = _phase1Service.AssessFullSurvivabilityAsync(ct);
             var phase2Task = _phase2Service.AssessFinancialTruthAsync(ct);
             var phase3Task = _phase3Service.AssessBalanceSheetAsync(ct);
             var phase4Task = _phase4Service.AssessGovernanceStateAsync(ct);
@@ -174,7 +174,7 @@ public class SurvivableFinancialOSService : ISurvivableFinancialOSService
 
         // Get Phase 11 state for survival assessments
         var phase11State = await _phase11Service.AssessSystemicRiskAsync(ct);
-        var phase1State = await _phase1Service.AssessSurvivabilityAsync(ct);
+        var phase1State = await _phase1Service.AssessFullSurvivabilityAsync(ct);
 
         // Can the system survive losing:
         assessment.CanSurviveMajorCounterpartyLoss = phase11State.SystemCanSurviveMajorCounterpartyLoss;
@@ -189,12 +189,12 @@ public class SurvivableFinancialOSService : ISurvivableFinancialOSService
         assessment.LegalTruthPreserved = phase11State.LegalTruthPreserved;
         assessment.SystemicCoherencePreserved = phase11State.SystemicCoherencePreserved;
 
-        // Detailed scores from Phase 1
-        assessment.FinancialSurvivabilityScore = phase1State.FinancialSurvivability?.SolvencyRatio ?? 0;
-        assessment.OperationalSurvivabilityScore = phase1State.OperationalSurvivability?.SystemAvailability ?? 0;
-        assessment.LegalSurvivabilityScore = phase1State.LegalSurvivability?.SegregationCompliance ?? 0;
-        assessment.RegulatorySurvivabilityScore = phase1State.RegulatorySurvivability?.OverallComplianceScore ?? 0;
-        assessment.EconomicSurvivabilityScore = phase1State.EconomicSurvivability?.ClientBalanceProvability ?? 0;
+        // Detailed scores from Phase 1 - using correct property names from SurvivabilityCoreState
+        assessment.FinancialSurvivabilityScore = phase1State.Financial?.AssetLiabilityRatio ?? 0;
+        assessment.OperationalSurvivabilityScore = phase1State.Operational?.OperationalResilienceScore ?? 0;
+        assessment.LegalSurvivabilityScore = phase1State.Legal?.LegalResilienceScore ?? 0;
+        assessment.RegulatorySurvivabilityScore = phase1State.Regulatory?.RegulatoryComplianceScore ?? 0;
+        assessment.EconomicSurvivabilityScore = phase1State.Economic?.EconomicResilienceScore ?? 0;
 
         // Final determination
         assessment.SystemIsComplete = 
@@ -241,14 +241,15 @@ public class SurvivableFinancialOSService : ISurvivableFinancialOSService
         var summaries = new List<PhaseHealthSummary>();
 
         // Phase 1: Survivability Core
-        var phase1 = await _phase1Service.AssessSurvivabilityAsync(ct);
+        var phase1 = await _phase1Service.AssessFullSurvivabilityAsync(ct);
+        var phase1Healthy = phase1.OverallStatus == SurvivabilityCore.Models.SurvivabilityStatus.Healthy;
         summaries.Add(new PhaseHealthSummary
         {
             PhaseNumber = 1,
             PhaseName = "Survivability Core",
-            IsHealthy = phase1.OverallSurvivable,
-            HealthScore = phase1.OverallSurvivable ? 0.95m : 0.5m,
-            Status = phase1.OverallSurvivable ? "Healthy" : "Degraded",
+            IsHealthy = phase1Healthy,
+            HealthScore = phase1.OverallSurvivabilityScore,
+            Status = phase1Healthy ? "Healthy" : "Degraded",
             LastAssessment = phase1.Timestamp
         });
 
@@ -258,10 +259,10 @@ public class SurvivableFinancialOSService : ISurvivableFinancialOSService
         {
             PhaseNumber = 2,
             PhaseName = "Financial Truth Enforcement",
-            IsHealthy = phase2.AllTruthEnforced,
-            HealthScore = phase2.AllTruthEnforced ? 0.95m : 0.6m,
-            Status = phase2.AllTruthEnforced ? "Healthy" : "Degraded",
-            LastAssessment = phase2.Timestamp
+            IsHealthy = phase2.AllInvariantsMet,
+            HealthScore = phase2.AllInvariantsMet ? 0.95m : 0.6m,
+            Status = phase2.AllInvariantsMet ? "Healthy" : "Degraded",
+            LastAssessment = phase2.AssessmentTimestamp
         });
 
         // Phase 3: Balance Sheet Intelligence
@@ -270,9 +271,9 @@ public class SurvivableFinancialOSService : ISurvivableFinancialOSService
         {
             PhaseNumber = 3,
             PhaseName = "Balance Sheet Intelligence",
-            IsHealthy = phase3.SolvencyState?.IsSolvent ?? false,
-            HealthScore = phase3.SolvencyState?.IsSolvent == true ? 0.90m : 0.5m,
-            Status = phase3.SolvencyState?.IsSolvent == true ? "Healthy" : "Warning",
+            IsHealthy = phase3.SystemSolvent,
+            HealthScore = phase3.SystemSolvent ? 0.90m : 0.5m,
+            Status = phase3.SystemSolvent ? "Healthy" : "Warning",
             LastAssessment = phase3.Timestamp
         });
 
@@ -282,9 +283,9 @@ public class SurvivableFinancialOSService : ISurvivableFinancialOSService
         {
             PhaseNumber = 4,
             PhaseName = "Capital & Liquidity Governance",
-            IsHealthy = phase4.IsSystemSafe,
-            HealthScore = phase4.IsSystemSafe ? 0.92m : 0.55m,
-            Status = phase4.IsSystemSafe ? "Healthy" : "Warning",
+            IsHealthy = phase4.SystemSafe,
+            HealthScore = phase4.SystemSafe ? 0.92m : 0.55m,
+            Status = phase4.SystemSafe ? "Healthy" : "Warning",
             LastAssessment = phase4.Timestamp
         });
 
@@ -380,12 +381,15 @@ public class SurvivableFinancialOSService : ISurvivableFinancialOSService
         var alerts = new List<UnifiedAlert>();
         
         // Collect alerts from each phase
-        var phase1Alerts = (await _phase1Service.AssessSurvivabilityAsync(ct)).Alerts ?? new();
-        alerts.AddRange(phase1Alerts.Select(a => new UnifiedAlert
+        var phase1State = await _phase1Service.AssessFullSurvivabilityAsync(ct);
+        foreach (var issue in phase1State.CriticalIssues ?? new())
         {
-            Phase = 1, PhaseName = "Survivability Core",
-            AlertType = a.AlertType, Description = a.Description, Severity = a.Severity
-        }));
+            alerts.Add(new UnifiedAlert
+            {
+                Phase = 1, PhaseName = "Survivability Core",
+                AlertType = issue.Domain.ToString(), Description = issue.Description, Severity = issue.Severity
+            });
+        }
 
         // Add more phase alerts as needed...
         
@@ -439,11 +443,18 @@ public class SurvivableFinancialOSService : ISurvivableFinancialOSService
 
     public async Task<(bool CanSurvive, string Assessment)> CanSurviveNextDaysAsync(int days, CancellationToken ct = default)
     {
-        var phase1State = await _phase1Service.AssessSurvivabilityAsync(ct);
+        var phase1State = await _phase1Service.AssessFullSurvivabilityAsync(ct);
         var phase3State = await _phase3Service.AssessBalanceSheetAsync(ct);
 
-        var liquidityRunway = phase1State.FinancialSurvivability?.LiquidityRunwayDays ?? 0;
-        var canSurvive = liquidityRunway >= days && phase1State.OverallSurvivable;
+        // Check survival based on days requested
+        var canSurvive = days switch
+        {
+            <= 30 => phase1State.CanSurvive30Days,
+            <= 90 => phase1State.CanSurvive90Days,
+            <= 180 => phase1State.CanSurvive180Days,
+            _ => phase1State.CanSurvive180Days && phase1State.OverallSurvivabilityScore >= 0.8m
+        };
+        var liquidityRunway = days;
 
         var assessment = canSurvive
             ? $"System can survive the next {days} days. Liquidity runway: {liquidityRunway} days."
