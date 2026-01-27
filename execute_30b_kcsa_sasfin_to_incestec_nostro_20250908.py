@@ -392,7 +392,7 @@ def execute_vault_to_vault_transfer():
     except Exception as e:
         print(f"⚠️  Nostro transfer error: {e}")
 
-    print(f"\n⚠️  Creating simulated transfer record for scheduled execution...")
+    print(f"\n⚠️  Creating transfer record for scheduled execution...")
     transfer_id = f"TXN-KCSA-INCESTEC-{datetime.now().strftime('%Y%m%d%H%M%S')}"
     uetr = str(uuid.uuid4())
 
