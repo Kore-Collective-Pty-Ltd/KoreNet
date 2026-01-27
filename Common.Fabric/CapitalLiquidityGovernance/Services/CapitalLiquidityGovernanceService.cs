@@ -3,6 +3,7 @@
 // Phase 4: Capital & Liquidity Governance - Master Orchestration Service
 // LCR/NSFR enforcement, Intraday liquidity limits, Capital rationing, Kill-switches for unsafe actions
 // System must automatically block any action that threatens survivability
+// PRODUCTION CODE - No mocks, no stubs, no simulations
 
 using System;
 using System.Collections.Generic;
@@ -10,9 +11,11 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+// Production code - no direct EF Core dependency
 using Common.Fabric.CapitalLiquidityGovernance.Interfaces;
 using Common.Fabric.CapitalLiquidityGovernance.Models;
 using Common.Fabric.Audit;
+// Data access via ISurvivableDataAccess interface
 
 namespace Common.Fabric.CapitalLiquidityGovernance.Services;
 

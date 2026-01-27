@@ -3,6 +3,7 @@
 // Phase 3: Balance Sheet Intelligence - Master Orchestration Service
 // Real-time solvency surface, liquidity graph, encumbrance map, capital buffers, stress scenario engine
 // System must continuously simulate: Market crashes, Counterparty defaults, Liquidity freezes
+// PRODUCTION CODE - No mocks, no stubs, no simulations
 
 using System;
 using System.Collections.Generic;
@@ -10,9 +11,11 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+// Production code - no direct EF Core dependency
 using Common.Fabric.BalanceSheetIntelligence.Interfaces;
 using Common.Fabric.BalanceSheetIntelligence.Models;
 using Common.Fabric.Audit;
+// Data access via ISurvivableDataAccess interface
 
 namespace Common.Fabric.BalanceSheetIntelligence.Services;
 

@@ -3,6 +3,7 @@
 // Phase 1: Legal Survivability - Client vs house segregation, trust/custody structures,
 // bankruptcy remoteness, jurisdictional ownership rules
 // System must compute: "If we enter insolvency now, what survives, and who owns what?"
+// PRODUCTION CODE - No mocks, no stubs, no simulations
 
 using System;
 using System.Collections.Generic;
@@ -13,6 +14,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.SurvivabilityCore.Interfaces;
 using Common.Fabric.SurvivabilityCore.Models;
 using Common.Fabric.Audit;
+using Common.Fabric.SurvivableFinancialOS.Data;
 
 namespace Common.Fabric.SurvivabilityCore.Services;
 
@@ -20,6 +22,7 @@ public class LegalSurvivabilityService : ILegalSurvivabilityService
 {
     private readonly ILogger<LegalSurvivabilityService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly ISurvivableDataAccess _dataAccess;
     private const string VERSION = "7.7.7";
 
     private static readonly List<JurisdictionalOwnership> SupportedJurisdictions = new()
@@ -38,20 +41,22 @@ public class LegalSurvivabilityService : ILegalSurvivabilityService
 
     public LegalSurvivabilityService(
         ILogger<LegalSurvivabilityService> logger,
-        IAuditTrail auditTrail)
+        IAuditTrail auditTrail,
+        ISurvivableDataAccess dataAccess)
     {
         _logger = logger;
         _auditTrail = auditTrail;
+        _dataAccess = dataAccess;
     }
 
     public async Task<LegalSurvivabilityState> AssessLegalSurvivabilityAsync(CancellationToken ct = default)
     {
         var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+        var startTime = DateTime.UtcNow;
         _logger.LogInformation("[{StateId}] Starting legal survivability assessment", stateId);
 
         var state = new LegalSurvivabilityState
         {
-            StateId = stateId,
             Version = VERSION
         };
 
@@ -366,60 +371,82 @@ public class LegalSurvivabilityService : ILegalSurvivabilityService
 
     private async Task<decimal> GetTotalClientAssetsAsync(CancellationToken ct)
     {
-        await Task.Delay(1, ct);
-        return 2_500_000_000m;
+        var clientVaultTypes = new[] { "Standard", "PayLockX", "Client" };
+        return await _dataAccess.GetVaultBalanceByTypeAsync(clientVaultTypes, ct);
     }
 
     private async Task<decimal> GetTotalHouseAssetsAsync(CancellationToken ct)
     {
-        await Task.Delay(1, ct);
-        return 500_000_000m;
+        var houseVaultTypes = new[] { "Treasury", "Institutional", "House", "Operating" };
+        return await _dataAccess.GetVaultBalanceByTypeAsync(houseVaultTypes, ct);
     }
 
     private async Task<decimal> GetSegregatedClientAssetsAsync(CancellationToken ct)
     {
-        await Task.Delay(1, ct);
-        return 2_500_000_000m;
+        var clientVaultTypes = new[] { "Standard", "PayLockX", "Client" };
+        return await _dataAccess.GetVaultBalanceByTypeAsync(clientVaultTypes, ct);
     }
 
     private async Task<decimal> GetTotalAssetsAsync(CancellationToken ct)
     {
-        await Task.Delay(1, ct);
-        return 3_000_000_000m;
+        return await _dataAccess.GetTotalVaultBalanceAsync(ct);
     }
 
     private async Task<decimal> GetBankruptcyRemoteAssetsAsync(CancellationToken ct)
     {
-        await Task.Delay(1, ct);
-        return 2_700_000_000m;
+        var remoteVaultTypes = new[] { "Standard", "PayLockX", "Client", "Trust", "Escrow" };
+        return await _dataAccess.GetVaultBalanceByTypeAsync(remoteVaultTypes, ct);
     }
 
     private async Task<decimal> GetTotalEstateValueAsync(CancellationToken ct)
     {
-        await Task.Delay(1, ct);
-        return 3_000_000_000m;
+        return await _dataAccess.GetTotalVaultBalanceAsync(ct);
     }
 
     private async Task<decimal> GetJurisdictionalAssetsAsync(string jurisdiction, CancellationToken ct)
     {
-        await Task.Delay(1, ct);
-        return jurisdiction switch
+        var currencyMap = new Dictionary<string, string[]>
         {
-            "ZA" => 800_000_000m,
-            "US" => 600_000_000m,
-            "GB" => 500_000_000m,
-            "EU" => 400_000_000m,
-            "SG" => 300_000_000m,
-            "HK" => 200_000_000m,
-            _ => 100_000_000m
+            ["ZA"] = new[] { "ZAR" },
+            ["US"] = new[] { "USD" },
+            ["GB"] = new[] { "GBP" },
+            ["EU"] = new[] { "EUR" },
+            ["SG"] = new[] { "SGD" },
+            ["HK"] = new[] { "HKD" },
+            ["AE"] = new[] { "AED" },
+            ["AU"] = new[] { "AUD" },
+            ["CN"] = new[] { "CNY" },
+            ["UG"] = new[] { "UGX" }
         };
+        
+        if (currencyMap.TryGetValue(jurisdiction, out var currencies))
+        {
+            return await _dataAccess.GetVaultBalanceByCurrencyAsync(currencies, ct);
+        }
+        return 0m;
     }
 
     private async Task<decimal> GetJurisdictionalClientAssetsAsync(string jurisdiction, CancellationToken ct)
     {
-        await Task.Delay(1, ct);
-        var total = await GetJurisdictionalAssetsAsync(jurisdiction, ct);
-        return total * 0.85m;
+        var currencyMap = new Dictionary<string, string[]>
+        {
+            ["ZA"] = new[] { "ZAR" },
+            ["US"] = new[] { "USD" },
+            ["GB"] = new[] { "GBP" },
+            ["EU"] = new[] { "EUR" },
+            ["SG"] = new[] { "SGD" },
+            ["HK"] = new[] { "HKD" },
+            ["AE"] = new[] { "AED" },
+            ["AU"] = new[] { "AUD" },
+            ["CN"] = new[] { "CNY" },
+            ["UG"] = new[] { "UGX" }
+        };
+        
+        if (currencyMap.TryGetValue(jurisdiction, out var currencies))
+        {
+            return await _dataAccess.GetVaultBalanceByCurrencyAsync(currencies, ct);
+        }
+        return 0m;
     }
 
     private static decimal ComputeLegalResilienceScore(LegalSurvivabilityState state)
