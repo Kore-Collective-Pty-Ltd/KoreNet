@@ -25,9 +25,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Production mode by default - set KORENET_MOCK_MODE=true only for testing
-MOCK_MODE = os.getenv("KORENET_MOCK_MODE", "false").lower() == "true"
-if MOCK_MODE:
-    raise RuntimeError("MOCK_MODE is not allowed in production. Set KORENET_MOCK_MODE=false or remove the environment variable.")
+
 VAULT_URL = "https://vault.korenet.cloud/api/v1"
 ESCROW_URL = "https://escrow.korenet.cloud/api/v1"
 TRANSFER_URL = "https://transfer.korenet.cloud/api/v1"
@@ -41,10 +39,8 @@ EQUITY_UGANDA_ACCOUNT = {
     "country": "Uganda",
 }
 
-
 def get_auth_token():
     return "mock-auth-token-equity-uganda-drawdown"
-
 
 def execute_10m_usd_drawdown():
     """Execute 10M USD T+0 drawdown from Equity Uganda vault to LENS ADVOCATES account"""
@@ -140,50 +136,6 @@ def execute_10m_usd_drawdown():
     logger.info(f"   Bank: {drawdown_data['destinationBank']}")
     logger.info(f"   Reference: {drawdown_data['reference']}")
 
-    if MOCK_MODE:
-        logger.info("🔧 MOCK MODE: Simulating 10M USD T+0 drawdown execution")
-
-        escrow_release_result = {
-            "transactionId": f"ESCROW-RELEASE-{datetime.now().strftime('%Y%m%d%H%M%S')}",
-            "releasedAmount": drawdown_data["amount"],
-            "currency": drawdown_data["currency"],
-            "status": "COMPLETED",
-            "processingTime": "2.3 seconds",
-            "escrowId": "equity-uganda-joint-escrow",
-        }
-
-        bank_transfer_result = {
-            "transferId": drawdown_data["transactionId"],
-            "amount": drawdown_data["amount"],
-            "currency": drawdown_data["currency"],
-            "status": "COMPLETED",
-            "settlementType": drawdown_data["settlementType"],
-            "beneficiaryAccount": drawdown_data["destinationAccount"],
-            "swiftCode": drawdown_data["swiftCode"],
-            "processingTime": "1.8 seconds",
-        }
-
-        logger.info("✅ ESCROW RELEASE COMPLETED SUCCESSFULLY!")
-        logger.info(f"   Transaction ID: {escrow_release_result['transactionId']}")
-        logger.info(
-            f"   Released Amount: ${escrow_release_result['releasedAmount']:,.2f}"
-        )
-        logger.info(f"   Processing Time: {escrow_release_result['processingTime']}")
-
-        logger.info("✅ BANK TRANSFER COMPLETED SUCCESSFULLY!")
-        logger.info(f"   Transfer ID: {bank_transfer_result['transferId']}")
-        logger.info(f"   Amount: ${bank_transfer_result['amount']:,.2f}")
-        logger.info(f"   Settlement: {bank_transfer_result['settlementType']}")
-        logger.info(f"   Processing Time: {bank_transfer_result['processingTime']}")
-
-        return {
-            "drawdown_data": drawdown_data,
-            "escrow_release": escrow_release_result,
-            "bank_transfer": bank_transfer_result,
-            "authorization": authorization,
-            "status": "SUCCESS",
-        }
-
     try:
         headers = {
             "Authorization": f"Bearer {get_auth_token()}",
@@ -241,7 +193,6 @@ def execute_10m_usd_drawdown():
             "error": str(e),
         }
 
-
 def generate_drawdown_documentation(drawdown_result):
     """Generate comprehensive documentation for the 10M USD drawdown"""
     logger.info("📄 GENERATING DRAWDOWN DOCUMENTATION")
@@ -289,7 +240,6 @@ def generate_drawdown_documentation(drawdown_result):
 
     logger.info(f"📄 Drawdown documentation saved: {filename}")
     return filename
-
 
 def main():
     """Execute 10M USD drawdown from Equity Uganda vault"""
@@ -347,7 +297,6 @@ def main():
         logger.error("Contact KoreNet Command Center for assistance")
         logger.error("=" * 80)
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()

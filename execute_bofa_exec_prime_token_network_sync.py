@@ -50,8 +50,6 @@ from dataclasses import dataclass, field, asdict
 from enum import Enum
 
 # Production Configuration
-PRODUCTION_MODE = True
-ALLOW_MOCKS = False
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 AZURE_VAULT_URI = "https://koreconfigsa.vault.azure.net"
@@ -158,7 +156,6 @@ SERVICE_INTEGRATIONS = [
     "BALKC"
 ]
 
-
 class TokenSyncStatus(Enum):
     PENDING = "PENDING"
     VALIDATING = "VALIDATING"
@@ -166,7 +163,6 @@ class TokenSyncStatus(Enum):
     ACTIVE = "ACTIVE"
     COMPLETED = "COMPLETED"
     FAILED = "FAILED"
-
 
 @dataclass
 class TokenNetworkSyncResult:
@@ -184,7 +180,6 @@ class TokenNetworkSyncResult:
     ull_broadcast_status: str
     network_sync_results: List[Dict[str, Any]]
     operation_kore_id: str
-
 
 class TokenNetworkSyncExecutor:
     """Executes TOKEN.NETWORK.SYNC operation for BofA-Exec-Prime"""
@@ -1087,7 +1082,6 @@ Generated: {datetime.now(timezone.utc).isoformat()}
         
         return final_result
 
-
 def main():
     """Main entry point"""
     print("\n" + "="*100)
@@ -1105,7 +1099,6 @@ def main():
     print("="*100)
     
     return result
-
 
 if __name__ == "__main__":
     main()

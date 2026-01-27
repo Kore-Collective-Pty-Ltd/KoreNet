@@ -23,7 +23,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 class ServerSidePaymentExecutor:
     """Execute payments server-side using curl from korenet-bastion pod"""
 
@@ -614,7 +613,6 @@ class ServerSidePaymentExecutor:
             logger.error(f"❌ Failed to save results: {str(e)}")
             return None
 
-
 def main():
     """Main execution function"""
     try:
@@ -643,7 +641,6 @@ def main():
     except Exception as e:
         logger.error(f"❌ Fatal error: {str(e)}")
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()

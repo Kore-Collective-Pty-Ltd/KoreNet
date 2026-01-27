@@ -112,7 +112,6 @@ PAYMENT = {
     "gpi_enabled": True,
 }
 
-
 class ABNAmroPiraeusGPIMT103Settlement:
     """
     Comprehensive GPI Automatic MT103 T+0 Escrow Settlement Executor
@@ -1805,7 +1804,6 @@ NETHERLANDS
 
         return results
 
-
 def main():
     """Main entry point"""
     print("=" * 80)
@@ -1833,7 +1831,6 @@ def main():
     print("=" * 80)
 
     return results
-
 
 if __name__ == "__main__":
     main()

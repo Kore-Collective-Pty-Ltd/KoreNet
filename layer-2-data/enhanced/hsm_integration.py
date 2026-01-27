@@ -38,7 +38,6 @@ import redis.asyncio as redis
 
 logger = logging.getLogger(__name__)
 
-
 class HSMType(Enum):
     """HSM vendor types"""
 
@@ -51,7 +50,6 @@ class HSMType(Enum):
     IBM_4764 = "IBM_4764"
     SIMULATOR = "SIMULATOR"
 
-
 class HSMStatus(Enum):
     """HSM operational status"""
 
@@ -62,7 +60,6 @@ class HSMStatus(Enum):
     INITIALIZING = "INITIALIZING"
     AUTHENTICATING = "AUTHENTICATING"
     DEGRADED = "DEGRADED"
-
 
 class KeyType(Enum):
     """Cryptographic key types"""
@@ -77,7 +74,6 @@ class KeyType(Enum):
     HMAC_SHA256 = "HMAC_SHA256"
     HMAC_SHA512 = "HMAC_SHA512"
 
-
 class KeyUsage(Enum):
     """Key usage permissions"""
 
@@ -89,7 +85,6 @@ class KeyUsage(Enum):
     TRANSACTION_ENCRYPTION = "TRANSACTION_ENCRYPTION"
     AUDIT_SIGNING = "AUDIT_SIGNING"
     BACKUP_ENCRYPTION = "BACKUP_ENCRYPTION"
-
 
 class OperationType(Enum):
     """HSM operation types"""
@@ -104,7 +99,6 @@ class OperationType(Enum):
     DECRYPT = "DECRYPT"
     DERIVE_KEY = "DERIVE_KEY"
     RANDOM_GENERATE = "RANDOM_GENERATE"
-
 
 @dataclass
 class HSMDevice:
@@ -141,7 +135,6 @@ class HSMDevice:
         if not self.last_health_check:
             self.last_health_check = self.created_at
 
-
 @dataclass
 class HSMKey:
     """HSM-stored cryptographic key"""
@@ -172,7 +165,6 @@ class HSMKey:
         if not hasattr(self, "creation_date") or not self.creation_date:
             self.creation_date = datetime.now(timezone.utc).isoformat()
 
-
 @dataclass
 class HSMOperation:
     """HSM operation record"""
@@ -198,7 +190,6 @@ class HSMOperation:
         if not hasattr(self, "audit_trail") or not self.audit_trail:
             self.audit_trail = []
 
-
 @dataclass
 class HSMSession:
     """HSM session information"""
@@ -220,7 +211,6 @@ class HSMSession:
         if not hasattr(self, "last_activity") or not self.last_activity:
             self.last_activity = self.established_at
 
-
 @dataclass
 class HSMCluster:
     """HSM cluster configuration"""
@@ -238,7 +228,6 @@ class HSMCluster:
     def __post_init__(self):
         if not self.created_at:
             self.created_at = datetime.now(timezone.utc).isoformat()
-
 
 class HSMIntegrationService:
     """HSM Integration Service for Global Secure Settlement Network"""
@@ -1208,7 +1197,6 @@ class HSMIntegrationService:
     async def _start_monitoring_services(self) -> None:
         """Start monitoring services"""
         pass
-
 
 # Example usage and testing
 if __name__ == "__main__":

@@ -9,7 +9,6 @@ import json
 import datetime
 import os
 
-
 def execute_wise_production_transfer():
     """Execute dual routing transfer via Wise API with proper workflow"""
     print("🚨 EXECUTING £390K GBP DUAL ROUTING TRANSFER TO BLACKSTONE UK 🚨")
@@ -195,7 +194,6 @@ def execute_wise_production_transfer():
         print(f"❌ Production Wise transfer execution failed: {e}")
         return None
 
-
 def generate_production_transfer_report(result):
     """Generate production transfer completion report"""
     if not result:
@@ -244,7 +242,6 @@ def generate_production_transfer_report(result):
     except Exception as e:
         print(f"⚠️ Could not generate report: {e}")
 
-
 def main():
     """Main execution function"""
     print("🏦 KoreNet Blackstone UK Transfer Execution - Production Wise API")
@@ -278,7 +275,6 @@ def main():
         print("   2. Check Wise API service status")
         print("   3. Verify Blackstone UK account details")
         print("   4. Check network connectivity to Wise API")
-
 
 if __name__ == "__main__":
     main()

@@ -139,7 +139,6 @@ INTEGRATION_TAGS = [
     "ValidatedMonitored",  # Validated Monitoring
 ]
 
-
 # ----------------------------------------------------------------------------
 # ORCHESTRATOR CLASS
 # ----------------------------------------------------------------------------
@@ -1264,7 +1263,6 @@ Certification Hash: {hashlib.sha256(self.session_id.encode()).hexdigest()[:32].u
 
         return True
 
-
 # ----------------------------------------------------------------------------
 # MAIN EXECUTION
 # ----------------------------------------------------------------------------
@@ -1284,7 +1282,6 @@ def main():
         import traceback
         traceback.print_exc()
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()

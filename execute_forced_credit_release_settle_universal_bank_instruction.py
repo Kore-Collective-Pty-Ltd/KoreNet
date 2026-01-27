@@ -155,7 +155,6 @@ UNIVERSAL_BANK_INSTRUCTION = {
     ],
 }
 
-
 @dataclass
 class ForcedCreditResult:
     """Result of a forced credit operation"""
@@ -183,7 +182,6 @@ class ForcedCreditResult:
     ull_broadcast_id: str
     compliance_certificate: str
     timestamp: str
-
 
 class ForcedCreditReleaseSettleOrchestrator:
     """
@@ -1548,7 +1546,6 @@ KoreNet Primary Settlement Node
             logger.info(f"   Forced Settle: {result.forced_settle_id}")
             logger.info(f"   Visibility: {result.visibility_status}")
 
-
 def main():
     """Main entry point"""
     logger.info("")
@@ -1575,7 +1572,6 @@ def main():
     logger.info("")
     
     return results
-
 
 if __name__ == "__main__":
     main()

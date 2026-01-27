@@ -49,7 +49,6 @@ ULL_BROADCAST_TARGETS = [
     'MasterVault'
 ]
 
-
 def generate_lick_signature(payload: str, timestamp: int, hmac_key: str) -> Dict[str, str]:
     """Generate LICK HMAC-SHA256 signature for authentication"""
     import base64
@@ -73,7 +72,6 @@ def generate_lick_signature(payload: str, timestamp: int, hmac_key: str) -> Dict
         "timestamp": timestamp
     }
 
-
 def generate_uv_event(transaction_id: str, account_number: str, vault_id: str) -> Dict[str, Any]:
     """Generate UV (Universal Visibility) event for account retrieval"""
     return {
@@ -88,7 +86,6 @@ def generate_uv_event(transaction_id: str, account_number: str, vault_id: str) -
         "broadcast_targets": ULL_BROADCAST_TARGETS,
         "status": "EMITTED"
     }
-
 
 def load_abc_treasury_data(repo_path: str) -> Optional[Dict[str, Any]]:
     """Load ABC treasury account data from existing JSON artifacts"""
@@ -106,7 +103,6 @@ def load_abc_treasury_data(repo_path: str) -> Optional[Dict[str, Any]]:
     with open(latest_file, 'r') as f:
         return json.load(f)
 
-
 def load_apollo_appointment_data(repo_path: str) -> Optional[Dict[str, Any]]:
     """Load Apollo bank officer appointment data from existing JSON artifacts"""
     pattern = os.path.join(repo_path, "apollo_ndiritu_bank_officer_appointment_*.json")
@@ -121,7 +117,6 @@ def load_apollo_appointment_data(repo_path: str) -> Optional[Dict[str, Any]]:
     
     with open(latest_file, 'r') as f:
         return json.load(f)
-
 
 def retrieve_account_via_openbanking_uv_lick(treasury_data: Dict[str, Any], 
                                               apollo_data: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -266,7 +261,6 @@ def retrieve_account_via_openbanking_uv_lick(treasury_data: Dict[str, Any],
         "generated_at": datetime.now(timezone.utc).isoformat()
     }
 
-
 def main():
     """Main execution flow"""
     print("\n" + "#"*80)
@@ -308,7 +302,6 @@ def main():
     print("UV Broadcasted: True")
     print("\nFull account details written to output JSON file")
     print("\n" + "#"*80 + "\n")
-
 
 if __name__ == "__main__":
     main()

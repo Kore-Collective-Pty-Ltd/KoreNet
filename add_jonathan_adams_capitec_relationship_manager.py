@@ -95,7 +95,6 @@ ULL_TARGETS = [
     "SWIFT_GPI",
 ]
 
-
 class CapitecRelationshipManagerOrchestrator:
     """
     Orchestrator for adding Jonathan Adams as Relationship Manager
@@ -718,13 +717,11 @@ class CapitecRelationshipManagerOrchestrator:
             "pdf_file": pdf_file,
         }
 
-
 def main():
     """Main entry point"""
     orchestrator = CapitecRelationshipManagerOrchestrator()
     result = orchestrator.execute_complete_workflow()
     return result
-
 
 if __name__ == "__main__":
     main()
