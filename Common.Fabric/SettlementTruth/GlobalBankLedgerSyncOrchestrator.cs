@@ -714,13 +714,22 @@ namespace Common.Fabric.SettlementTruth
         }
     }
 
-    // Configuration and DTOs
-    public class GlobalBankConfig
-    {
-        public string DefaultApiKey { get; set; } = "";
-        public int TimeoutSeconds { get; set; } = 30;
-        public bool EnableGbccEnforcement { get; set; } = true;
-    }
+        // Configuration and DTOs
+        public class GlobalBankLedgerSyncConfig
+        {
+            public string DefaultApiKey { get; set; } = "";
+            public int TimeoutSeconds { get; set; } = 30;
+            public bool EnableGbccEnforcement { get; set; } = true;
+            public bool EnableOmniVision { get; set; } = true;
+            public string FabricEndpoint { get; set; } = "https://fabric.korenet.cloud";
+        }
+
+        public class GlobalBankConfig
+        {
+            public string DefaultApiKey { get; set; } = "";
+            public int TimeoutSeconds { get; set; } = 30;
+            public bool EnableGbccEnforcement { get; set; } = true;
+        }
 
     public class GlobalBankInfo
     {

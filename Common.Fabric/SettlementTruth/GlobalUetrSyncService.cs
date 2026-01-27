@@ -50,9 +50,9 @@ namespace Common.Fabric.SettlementTruth
         Task<HubNodeConnectivityResult> VerifyHubNodeConnectivityAsync(
             CancellationToken ct = default);
 
-        Task<UetrVisibilityResult> GetUetrVisibilityStatusAsync(
-            string uetr,
-            CancellationToken ct = default);
+                Task<GlobalUetrVisibilityResult> GetUetrVisibilityStatusAsync(
+                    string uetr,
+                    CancellationToken ct = default);
     }
 
     public class GlobalUetrSyncService : IGlobalUetrSyncService
@@ -330,14 +330,14 @@ namespace Common.Fabric.SettlementTruth
             return result;
         }
 
-        public async Task<UetrVisibilityResult> GetUetrVisibilityStatusAsync(
-            string uetr,
-            CancellationToken ct = default)
-        {
-            var normalizedUetr = NormalizeUetr(uetr);
+                public async Task<GlobalUetrVisibilityResult> GetUetrVisibilityStatusAsync(
+                    string uetr,
+                    CancellationToken ct = default)
+                {
+                    var normalizedUetr = NormalizeUetr(uetr);
 
-            var result = new UetrVisibilityResult
-            {
+                    var result = new GlobalUetrVisibilityResult
+                    {
                 Uetr = normalizedUetr,
                 QueriedAt = DateTime.UtcNow
             };
@@ -759,7 +759,7 @@ namespace Common.Fabric.SettlementTruth
         public DateTime CheckedAt { get; set; }
     }
 
-    public class UetrVisibilityResult
+    public class GlobalUetrVisibilityResult
     {
         public string Uetr { get; set; } = "";
         public DateTime QueriedAt { get; set; }
