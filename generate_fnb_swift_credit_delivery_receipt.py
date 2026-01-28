@@ -112,7 +112,6 @@ def generate_lick_uv_authentication():
     
     return auth_result
 
-
 def generate_swift_credit_confirmation_pdf(output_dir):
     """Generate SWIFT Credit Confirmation (MT910-style) PDF"""
     timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
@@ -267,7 +266,6 @@ def generate_swift_credit_confirmation_pdf(output_dir):
     print(f"   Generated: {filename}")
     return filepath
 
-
 def generate_delivery_confirmation_pdf(output_dir):
     """Generate Delivery Confirmation (MT199 ACK) PDF"""
     timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
@@ -387,7 +385,6 @@ SETTLEMENT: T+0 SAME DAY - COMPLETED
     c.save()
     print(f"   Generated: {filename}")
     return filepath
-
 
 def generate_payment_receipt_pdf(output_dir):
     """Generate Basic Payment Receipt PDF"""
@@ -542,7 +539,6 @@ def generate_payment_receipt_pdf(output_dir):
     print(f"   Generated: {filename}")
     return filepath
 
-
 def main():
     """Main function to generate all documents"""
     timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
@@ -620,7 +616,6 @@ def main():
         "receipt_pdf": receipt_pdf,
         "metadata": metadata_path
     }
-
 
 if __name__ == "__main__":
     main()

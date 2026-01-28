@@ -15,7 +15,6 @@ from typing import Dict, Any, Optional, List
 import logging
 import re
 
-
 class AdverseMediaFundMirroringAnalyzer:
     def __init__(self):
         self.beneficiary = "BW MAIDEN"
@@ -618,7 +617,6 @@ class AdverseMediaFundMirroringAnalyzer:
 
         return json_filename, summary_filename
 
-
 def main():
     """Main investigation execution"""
 
@@ -656,7 +654,6 @@ def main():
         print(f"❌ Investigation failed: {e}")
         analyzer.logger.error(f"Investigation failed: {e}")
         return None
-
 
 if __name__ == "__main__":
     report = main()
