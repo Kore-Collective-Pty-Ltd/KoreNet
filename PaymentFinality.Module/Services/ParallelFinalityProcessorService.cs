@@ -20,7 +20,7 @@ namespace PaymentFinality.Module.Services
     /// - Channel-based work distribution
     /// - Graceful error handling per payment
     /// - Progress tracking and reporting
-    /// - No mocks, no stubs, no simulations
+    
     /// </summary>
     public interface IParallelFinalityProcessorService
     {

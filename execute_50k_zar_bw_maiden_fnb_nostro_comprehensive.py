@@ -1005,19 +1005,13 @@ async def main():
 
 if __name__ == "__main__":
     # Production mode only
+    logger.info("PRODUCTION MODE - Executing real R50,000 ZAR payment")
 
-    if mock_mode:
-        time.sleep(2)
-        logger.info("✅ MOCK EXECUTION COMPLETED")
+    results = asyncio.run(main())
+
+    if results.get("status") == "SUCCESS":
+        logger.info("PAYMENT EXECUTION COMPLETED SUCCESSFULLY!")
         sys.exit(0)
     else:
-        logger.info("🔥 PRODUCTION MODE - Executing real R50,000 ZAR payment")
-
-        results = asyncio.run(main())
-
-        if results.get("status") == "SUCCESS":
-            logger.info("🎉 PAYMENT EXECUTION COMPLETED SUCCESSFULLY!")
-            sys.exit(0)
-        else:
-            logger.error("❌ PAYMENT EXECUTION FAILED")
-            sys.exit(1)
+        logger.error("PAYMENT EXECUTION FAILED")
+        sys.exit(1)
