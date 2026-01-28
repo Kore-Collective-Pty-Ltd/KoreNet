@@ -1143,6 +1143,21 @@ namespace Common.Fabric
                         services.AddHttpClient<IOmnifinalMxGlobalService, OmnifinalMxGlobalService>();
                         services.Configure<OmnifinalMxConfig>(config.GetSection("OmnifinalMx"));
 
+                        // ============================================================================
+                        // CROSS-REGION ROUTING SERVICE - Version 7.7.8
+                        // Optimized routing for UAE→EU UETR broadcast and ledger sync
+                        // ============================================================================
+                        
+                        // Cross-Region Routing Service - Handles optimized cross-region routing
+                        // Regions: EU-WEST, EU-EAST, US-EAST, US-WEST, APAC, MENA, AFRICA
+                        // UAE Banks (MENA): MEBLAEAD, DUIBAEAD, EBILAEAD, NBADAEAA
+                        // Priority Routing: UAE→EU via direct MENA→EU-WEST link (80ms latency)
+                        // Ledger Sync: Optimized paths for Emirates Islamic Bank and Dubai Islamic Bank
+                        // Fixes: UETR broadcast delay to EU hubs, 3500ms ledger sync lag
+                        services.AddScoped<ICrossRegionRoutingService, CrossRegionRoutingService>();
+                        services.AddHttpClient<ICrossRegionRoutingService, CrossRegionRoutingService>();
+                        services.Configure<CrossRegionRoutingConfig>(config.GetSection("CrossRegionRouting"));
+
                                     return services;
         }
     }
