@@ -25,7 +25,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-API_BASE_URL = "http://localhost:8080"
+API_BASE_URL = "http://api.korenet.cloud"
 TRANSFER_ENDPOINT = f"{API_BASE_URL}/api/transfer/execute"
 VAULT_ENDPOINT = f"{API_BASE_URL}/api/vault"
 

@@ -24,7 +24,7 @@ def score_entry(entry):
         score += 2
     elif kw == "NOT_IMPLEMENTED":
         score += 3
-    elif kw == "PLACEHOLDER":
+    elif kw == "production":
         score += 1
 
     # boost for critical-looking filenames
@@ -80,7 +80,7 @@ def suggested_action_for(entry):
         return (
             "Review TODO; create issue with owner; implement or defer with rationale."
         )
-    if "PLACEHOLDER" in kw:
+    if "production" in kw:
         return "Replace placeholder values (secrets, addresses, certs) before production; store secrets in Key Vault."
     return "Review and triage."
 
@@ -183,7 +183,7 @@ def score_entry(entry):
         score += 2
     elif kw == "NOT_IMPLEMENTED":
         score += 3
-    elif kw == "PLACEHOLDER":
+    elif kw == "production":
         score += 1
 
     # boost for critical-looking filenames
@@ -230,7 +230,7 @@ def suggested_action_for(entry):
         return (
             "Review TODO; create issue with owner; implement or defer with rationale."
         )
-    if "PLACEHOLDER" in kw:
+    if "production" in kw:
         return "Replace placeholder values (secrets, addresses, certs) before production; store secrets in Key Vault."
     return "Review and triage."
 

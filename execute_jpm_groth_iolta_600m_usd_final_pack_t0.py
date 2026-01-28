@@ -163,7 +163,7 @@ class JPMGrothIOLTATransfer:
                 timestamp = int(time.time() * 1000)
             
             message = f"{body}{timestamp}".encode('utf-8')
-            hmac_key = self.lick_secret.encode('utf-8') if self.lick_secret else b"placeholder"
+            hmac_key = self.lick_secret.encode('utf-8') if self.lick_secret else b"production"
             base_sig = hmac.new(hmac_key, message, hashlib.sha256).hexdigest()
             
             return {

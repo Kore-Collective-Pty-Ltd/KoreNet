@@ -24,7 +24,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
 # Fallback to localhost for development
 if os.getenv("ENVIRONMENT") == "development":
-    API_BASE_URL = "http://localhost:5001"
+    API_BASE_URL = "https://api.korenet.cloud"
 
 
 class VaultT0ToCapitecKoreCollectiveTransfer:

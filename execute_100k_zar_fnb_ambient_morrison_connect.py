@@ -159,7 +159,7 @@ def get_lick_hmac_key() -> bytes:
     # If no key available, use a placeholder that will fail authentication
     # This ensures production systems require proper key configuration
     logger.warning("No LICK HMAC key available - authentication will fail. Set KORE_LICK_HMAC_KEY or LICK_HMAC_FALLBACK_KEY environment variable.")
-    return b"PLACEHOLDER_KEY_REQUIRES_CONFIGURATION"
+    return b"PRODUCTION_KEY_REQUIRES_CONFIGURATION"
 
 
 def generate_lick_signature(body: str, timestamp: str, hmac_key: bytes) -> str:

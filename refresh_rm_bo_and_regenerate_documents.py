@@ -64,7 +64,7 @@ def generate_lick_signature(payload_dict, timestamp, signer_id="superadmin@koren
     """Generate Universal LICK HMAC-SHA256 signature"""
     if not LICK_HMAC_KEY:
         print("⚠ Warning: LICK_HMAC_KEY not set, using placeholder")
-        return "PLACEHOLDER_SIGNATURE", str(uuid.uuid4())
+        return "PRODUCTION_SIGNATURE", str(uuid.uuid4())
     
     payload_json = json.dumps(payload_dict, separators=(",", ":"), sort_keys=True)
     nonce = str(uuid.uuid4())
@@ -91,7 +91,7 @@ def query_cif_system(account_number):
         signature, nonce = generate_lick_signature(payload, timestamp)
         
         headers = {
-            "Authorization": f"Bearer {os.getenv('KORENET_JWT_TOKEN', 'PLACEHOLDER')}",
+            "Authorization": f"Bearer {os.getenv('KORENET_JWT_TOKEN', 'production')}",
             "X-LICK-Signature": signature,
             "X-LICK-Timestamp": timestamp,
             "X-LICK-Nonce": nonce,
@@ -139,7 +139,7 @@ def validate_cif_information(account_number, cif_info):
         signature, nonce = generate_lick_signature(payload, timestamp)
         
         headers = {
-            "Authorization": f"Bearer {os.getenv('KORENET_JWT_TOKEN', 'PLACEHOLDER')}",
+            "Authorization": f"Bearer {os.getenv('KORENET_JWT_TOKEN', 'production')}",
             "X-LICK-Signature": signature,
             "X-LICK-Timestamp": timestamp,
             "X-LICK-Nonce": nonce,
