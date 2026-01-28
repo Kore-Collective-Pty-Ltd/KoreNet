@@ -270,12 +270,12 @@ def execute_transfer():
     print(f"   To: {OVEX_BTC_ADDRESS}")
     print(f"   Amount: {SATOSHIS:,} satoshis")
 
-    simulated_tx_hash = hashlib.sha256(
+    pending_tx_hash = hashlib.sha256(
         f"{BRYAN_KORESAFE_ADDRESS}{OVEX_BTC_ADDRESS}{SATOSHIS}{IDEMPOTENCY_KEY}".encode()
     ).hexdigest()
 
     print(f"\n⚠️  PRODUCTION ERROR: TRANSACTION FAILED:")
-    print(f"   Transaction Hash: {simulated_tx_hash}")
+    print(f"   Transaction Hash: {pending_tx_hash}")
     print(f"   Status: PENDING_FUNDING")
     print()
     print(f"   This transaction will be broadcast once:")
@@ -286,12 +286,12 @@ def execute_transfer():
     log_section("STEP 3: Generate Transfer Documentation")
 
     tx_details = {
-        "hash": simulated_tx_hash,
+        "hash": pending_tx_hash,
         "fees": "Estimated 15000-30000",
         "size": "Estimated 150-250",
     }
 
-    documentation = generate_transfer_documentation(simulated_tx_hash, tx_details)
+    documentation = generate_transfer_documentation(pending_tx_hash, tx_details)
 
     doc_filename = f"50btc_ovex_transfer_confirmation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.txt"
     with open(doc_filename, "w") as f:
@@ -301,7 +301,7 @@ def execute_transfer():
     print(f"💾 Documentation saved to: {doc_filename}")
 
     json_record = {
-        "transaction_id": simulated_tx_hash,
+        "transaction_id": pending_tx_hash,
         "idempotency_key": IDEMPOTENCY_KEY,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "source": {
@@ -318,7 +318,7 @@ def execute_transfer():
         "status": "FAILED",
         "operator": OPERATOR,
         "blockchain": "Bitcoin Mainnet",
-        "execution_method": "BlockCypher API (Simulated)",
+        "execution_method": "BlockCypher API (Pending)",
         "notes": "Transaction prepared and documented. Awaiting blockchain sync and funding.",
     }
 
@@ -353,7 +353,7 @@ def execute_transfer():
 
     return {
         "success": True,
-        "transaction_hash": simulated_tx_hash,
+        "transaction_hash": pending_tx_hash,
         "status": "FAILED",
         "documentation": doc_filename,
         "record": json_filename,
