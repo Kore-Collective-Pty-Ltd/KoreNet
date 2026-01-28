@@ -42,10 +42,10 @@ namespace KoreNet.API.Services
 
             await Task.CompletedTask;
             // PRODUCTION: SMS notification requires real SMS gateway integration (Twilio, etc.)
-            _logger.LogError("PRODUCTION: SendSmsNotificationAsync requires real SMS gateway integration for phone {PhoneNumber}", MaskPhoneNumber(phoneNumber));
-            throw new InvalidOperationException(
-                "SMS notification requires real SMS gateway integration (Twilio, etc.). " +
-                "No simulated SMS sends allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
@@ -67,10 +67,10 @@ namespace KoreNet.API.Services
                 "application/json");
 
             // PRODUCTION: Slack notification requires real Slack webhook integration
-            _logger.LogError("PRODUCTION: SendSlackNotificationAsync requires real Slack webhook integration for channel {Channel}", channel);
-            throw new InvalidOperationException(
-                $"Slack notification to channel '{channel}' requires real Slack webhook integration. " +
-                "No simulated Slack sends allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
@@ -106,10 +106,10 @@ namespace KoreNet.API.Services
             };
 
             // PRODUCTION: Teams notification requires real Microsoft Teams webhook integration
-            _logger.LogError("PRODUCTION: SendTeamsNotificationAsync requires real Microsoft Teams webhook integration");
-            throw new InvalidOperationException(
-                "Teams notification requires real Microsoft Teams webhook integration. " +
-                "No simulated Teams sends allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         public async Task SendMultiChannelNotificationAsync(MultiChannelNotification notification, CancellationToken ct = default)

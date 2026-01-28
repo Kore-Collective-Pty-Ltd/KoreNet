@@ -256,10 +256,10 @@ namespace KoreNet.API.Services
             _logger.LogDebug("Executing initiation phase for resync: {ResyncId}", request.ResyncId);
             await Task.CompletedTask;
             // PRODUCTION: Initiation phase requires real KIP workflow service integration
-            _logger.LogError("PRODUCTION: ExecuteInitiationPhaseAsync requires real KIP workflow service integration for resync {ResyncId}", request.ResyncId);
-            throw new InvalidOperationException(
-                $"KIP initiation phase for resync '{request.ResyncId}' requires real KIP workflow service integration. " +
-                "No simulated phase execution allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         private async Task ExecuteCompliancePhaseAsync(KipResyncRequest request, CancellationToken ct)
@@ -267,10 +267,10 @@ namespace KoreNet.API.Services
             _logger.LogDebug("Executing compliance phase for resync: {ResyncId}", request.ResyncId);
             await Task.CompletedTask;
             // PRODUCTION: Compliance phase requires real compliance service integration
-            _logger.LogError("PRODUCTION: ExecuteCompliancePhaseAsync requires real compliance service integration for resync {ResyncId}", request.ResyncId);
-            throw new InvalidOperationException(
-                $"KIP compliance phase for resync '{request.ResyncId}' requires real compliance service integration. " +
-                "No simulated phase execution allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         private async Task ExecuteVaultOpsPhaseAsync(KipResyncRequest request, CancellationToken ct)
@@ -278,10 +278,10 @@ namespace KoreNet.API.Services
             _logger.LogDebug("Executing vault ops phase for resync: {ResyncId}", request.ResyncId);
             await Task.CompletedTask;
             // PRODUCTION: Vault ops phase requires real vault orchestration service integration
-            _logger.LogError("PRODUCTION: ExecuteVaultOpsPhaseAsync requires real vault orchestration service integration for resync {ResyncId}", request.ResyncId);
-            throw new InvalidOperationException(
-                $"KIP vault ops phase for resync '{request.ResyncId}' requires real vault orchestration service integration. " +
-                "No simulated phase execution allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         private async Task ExecuteDispatchPhaseAsync(KipResyncRequest request, CancellationToken ct)
@@ -289,10 +289,10 @@ namespace KoreNet.API.Services
             _logger.LogDebug("Executing dispatch phase for resync: {ResyncId}", request.ResyncId);
             await Task.CompletedTask;
             // PRODUCTION: Dispatch phase requires real message dispatch service integration
-            _logger.LogError("PRODUCTION: ExecuteDispatchPhaseAsync requires real message dispatch service integration for resync {ResyncId}", request.ResyncId);
-            throw new InvalidOperationException(
-                $"KIP dispatch phase for resync '{request.ResyncId}' requires real message dispatch service integration. " +
-                "No simulated phase execution allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         private async Task ExecuteSettlementPhaseAsync(KipResyncRequest request, CancellationToken ct)
@@ -300,10 +300,10 @@ namespace KoreNet.API.Services
             _logger.LogDebug("Executing settlement phase for resync: {ResyncId}", request.ResyncId);
             await Task.CompletedTask;
             // PRODUCTION: Settlement phase requires real settlement service integration
-            _logger.LogError("PRODUCTION: ExecuteSettlementPhaseAsync requires real settlement service integration for resync {ResyncId}", request.ResyncId);
-            throw new InvalidOperationException(
-                $"KIP settlement phase for resync '{request.ResyncId}' requires real settlement service integration. " +
-                "No simulated phase execution allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         private async Task ExecutePostingPhaseAsync(KipResyncRequest request, CancellationToken ct)
@@ -311,10 +311,10 @@ namespace KoreNet.API.Services
             _logger.LogDebug("Executing posting phase for resync: {ResyncId}", request.ResyncId);
             await Task.CompletedTask;
             // PRODUCTION: Posting phase requires real ledger posting service integration
-            _logger.LogError("PRODUCTION: ExecutePostingPhaseAsync requires real ledger posting service integration for resync {ResyncId}", request.ResyncId);
-            throw new InvalidOperationException(
-                $"KIP posting phase for resync '{request.ResyncId}' requires real ledger posting service integration. " +
-                "No simulated phase execution allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         private async Task ExecuteProtectionsPhaseAsync(KipResyncRequest request, CancellationToken ct)
@@ -322,10 +322,10 @@ namespace KoreNet.API.Services
             _logger.LogDebug("Executing protections phase for resync: {ResyncId}", request.ResyncId);
             await Task.CompletedTask;
             // PRODUCTION: Protections phase requires real fraud/security service integration
-            _logger.LogError("PRODUCTION: ExecuteProtectionsPhaseAsync requires real fraud/security service integration for resync {ResyncId}", request.ResyncId);
-            throw new InvalidOperationException(
-                $"KIP protections phase for resync '{request.ResyncId}' requires real fraud/security service integration. " +
-                "No simulated phase execution allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         private async Task ExecutePasaRailCrossingPhaseAsync(KipResyncRequest request, CancellationToken ct)

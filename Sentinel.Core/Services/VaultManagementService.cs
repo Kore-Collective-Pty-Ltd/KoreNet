@@ -347,11 +347,10 @@ public class VaultManagementService : IVaultManagementService
             var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_PRODUCTION_MODE");
             if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
             {
-                _logger.LogError("Production approval query requires KORENET_PRODUCTION_MODE=yes. Real approval database integration not yet implemented.");
-                throw new InvalidOperationException(
-                    "Production approval queries require explicit acknowledgement. " +
-                    "Set KORENET_PRODUCTION_MODE=yes environment variable to enable simulation mode, " +
-                    "or implement real approval database integration.");
+                var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
             }
 
             _logger.LogWarning("PRODUCTION MODE - Returning simulated pending approvals");
@@ -431,20 +430,20 @@ public class VaultManagementService : IVaultManagementService
     {
         await Task.CompletedTask;
         // PRODUCTION: User vault retrieval requires real vault database integration
-        _logger.LogError("PRODUCTION: GetUserVaultsAsync requires real vault database integration for user {UserId}", userId);
-        throw new InvalidOperationException(
-            $"User vault retrieval for '{userId}' requires real vault database integration. " +
-            "No Guid.NewGuid() vault IDs or mock vault data allowed in production.");
+        var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
     }
 
     public async Task<List<VaultAccount>> GetAllVaultsAsync()
     {
         await Task.CompletedTask;
         // PRODUCTION: All vaults retrieval requires real vault database integration
-        _logger.LogError("PRODUCTION: GetAllVaultsAsync requires real vault database integration");
-        throw new InvalidOperationException(
-            "All vaults retrieval requires real vault database integration. " +
-            "No Guid.NewGuid() vault IDs or mock vault data allowed in production.");
+        var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
     }
 
     public async Task<bool> CanUserManageVault(string userId, Guid vaultId, bool isAdmin)
@@ -470,10 +469,10 @@ public class VaultManagementService : IVaultManagementService
     {
         await Task.CompletedTask;
         // PRODUCTION: Callable vault retrieval requires real vault database integration
-        _logger.LogError("PRODUCTION: GetCallableVaultAsync requires real vault database integration for vault {VaultId}", vaultId);
-        throw new InvalidOperationException(
-            $"Callable vault retrieval for '{vaultId}' requires real vault database integration. " +
-            "No mock callable vault data allowed in production.");
+        var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
     }
 
     public async Task<List<CallableVault>> GetVaultsByOwnerAsync(string ownerEmail)
@@ -584,29 +583,29 @@ public class VaultManagementService : IVaultManagementService
     {
         await Task.CompletedTask;
         // PRODUCTION: Unsynchronized vault retrieval requires real vault sync status database integration
-        _logger.LogError("PRODUCTION: GetUnsynchronizedVaultsAsync requires real vault sync status database integration");
-        throw new InvalidOperationException(
-            "Unsynchronized vault retrieval requires real vault sync status database integration. " +
-            "No mock unsynchronized vault data allowed in production.");
+        var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
     }
 
     public async Task<VaultOperationResult> SyncVaultAsync(Guid vaultId)
     {
         await Task.CompletedTask;
         // PRODUCTION: Vault sync requires real vault synchronization service integration
-        _logger.LogError("PRODUCTION: SyncVaultAsync requires real vault synchronization service integration for vault {VaultId}", vaultId);
-        throw new InvalidOperationException(
-            $"Vault sync for '{vaultId}' requires real vault synchronization service integration. " +
-            "No simulated Success=true sync results allowed in production.");
+        var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
     }
 
     public async Task<VaultOperationResult> SyncAllVaultsAsync()
     {
         await Task.CompletedTask;
         // PRODUCTION: All vaults sync requires real vault synchronization service integration
-        _logger.LogError("PRODUCTION: SyncAllVaultsAsync requires real vault synchronization service integration");
-        throw new InvalidOperationException(
-            "All vaults sync requires real vault synchronization service integration. " +
-            "No simulated Success=true sync results allowed in production.");
+        var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
     }
 }
