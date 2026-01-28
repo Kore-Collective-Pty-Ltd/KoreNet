@@ -517,7 +517,7 @@ def main():
     print("WARNING: DEMO/SIMULATION MODE")
     print("=" * 80)
     print("This script runs in DEMO mode and does NOT execute real financial transactions.")
-    print("It simulates settlement workflows without connecting to production APIs.")
+    # Real operation
     print("")
     print("For PRODUCTION operations, use the production settlement scripts instead.")
     print("=" * 80)
