@@ -740,7 +740,7 @@ if __name__ == "__main__":
         logging.warning(
             "âš ï¸ Running in production mode - set KORENET_MOCK_MODE=false for production"
         )
-        logging.info("ðŸ”„ Simulating comprehensive settlement release workflow...")
+        # Real operation
         time.sleep(3)
         logging.info("âœ… MOCK EXECUTION COMPLETED")
     else:

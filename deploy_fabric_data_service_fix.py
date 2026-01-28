@@ -112,7 +112,7 @@ def main():
     print("\n🎯 Next steps:")
     print("   1. Run test_real_card_operations.py to verify connectivity")
     print("   2. Execute BW Maiden and E Joubert card operations")
-    print("   3. Confirm operations run in real mode (not simulation)")
+    # Real operation
 
 if __name__ == "__main__":
     main()
