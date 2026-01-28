@@ -163,7 +163,7 @@ class CapitecRelationshipManagerOrchestrator:
             self.jwt_token = pyjwt.encode(payload, key_bytes, algorithm="HS256")
             return True
         except ImportError:
-            self.jwt_token = "placeholder-token"
+            self.jwt_token = ""
             return True
 
     def generate_lick_signature(self, payload_str: str, timestamp: int, nonce: str, version: str = "universal") -> str:

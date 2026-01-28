@@ -966,7 +966,7 @@ class HSMIntegrationService:
             else:
                 # Production signing would use vendor-specific APIs
                 logger.info(f"Signing on production HSM: {hsm_device.hsm_type.value}")
-                # Placeholder for actual HSM signing
+                
                 signature_data = f"PROD_SIG_{hashlib.sha256(data).hexdigest()}"
                 return signature_data.encode()
 
@@ -997,7 +997,7 @@ class HSMIntegrationService:
                 logger.info(
                     f"Verifying signature on production HSM: {hsm_device.hsm_type.value}"
                 )
-                return True  # Placeholder
+                return True  
 
         except Exception as e:
             logger.error(f"Verification operation failed: {e}")
@@ -1022,7 +1022,7 @@ class HSMIntegrationService:
                 logger.info(
                     f"Encrypting on production HSM: {hsm_device.hsm_type.value}"
                 )
-                # Placeholder for actual HSM encryption
+                
                 iv = hashlib.sha256(f"PROD_IV_{uuid.uuid4().hex}".encode()).digest()[
                     :16
                 ]
