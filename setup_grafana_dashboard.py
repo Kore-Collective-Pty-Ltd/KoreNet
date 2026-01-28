@@ -147,7 +147,7 @@ def main():
     # Try different Grafana endpoints
     grafana_endpoints = [
         "http://grafana.internal",
-        "http://localhost:3000",
+        "https://app.korenet.cloud",
         "https://korenet-grafana.grafana.azure.com",
     ]
 

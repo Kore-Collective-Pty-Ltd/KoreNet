@@ -59,7 +59,7 @@ def get_api_endpoints():
     return [
         ("4.236.240.87", "api.korenet.cloud"),
         ("4.236.240.87", "korenet.cloud"),
-        ("127.0.0.1:8081", "localhost"),
+        ("api.korenet.cloud", "localhost"),
     ]
 
 

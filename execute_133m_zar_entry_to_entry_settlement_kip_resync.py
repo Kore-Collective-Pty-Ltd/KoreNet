@@ -43,7 +43,7 @@ class Marjorie133MEntryToEntryWorkflow:
         self.workflow_id = (
             f"133M-ABSA-MARJORIE-{self.timestamp.strftime('%Y%m%d%H%M%S')}"
         )
-        self.api_base_url = os.getenv("KORENET_API_URL", "http://localhost:8080")
+        self.api_base_url = os.getenv("KORENET_API_URL", "http://api.korenet.cloud")
         self.fabric_grpc_url = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
         self.lick_hmac_key = os.getenv("LICK_HMAC_SECRET", "KORE_LICK_HMAC_SECRET_2024")
         self.jwt_secret = os.getenv("JWT_SECRET", "korenet-jwt-secret-key-2024")
