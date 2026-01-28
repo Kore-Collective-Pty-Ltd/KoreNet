@@ -62,7 +62,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 # =============================================================================
 # ENUMS AND TYPES
 # =============================================================================
@@ -74,7 +73,6 @@ class PasaRail(Enum):
     RTC = "RTC"
     PayShap = "PayShap"
 
-
 class NodeDeskStatus(Enum):
     """Node desk verification status"""
     NOT_SUBMITTED = 0
@@ -84,7 +82,6 @@ class NodeDeskStatus(Enum):
     SETTLED = 4
     FINAL = 5
 
-
 class VisibilityState(Enum):
     """APO visibility pipeline states"""
     PENDING = "PENDING"
@@ -92,7 +89,6 @@ class VisibilityState(Enum):
     DEPENDABLE = "DEPENDABLE"
     AVAILABLE = "AVAILABLE"
     SPENDABLE = "SPENDABLE"
-
 
 # =============================================================================
 # CONFIGURATION
@@ -167,7 +163,6 @@ OMNIFINAL_PHASES = [
     "MONITOR"
 ]
 
-
 # =============================================================================
 # DATA CLASSES
 # =============================================================================
@@ -201,7 +196,6 @@ class PaymentResult:
     mt103_included: bool
     errors: List[str]
 
-
 # =============================================================================
 # AUTHENTICATION FUNCTIONS
 # =============================================================================
@@ -234,7 +228,6 @@ def generate_jwt_token() -> str:
     
     return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
-
 def generate_lick_signature(payload: dict, variant: str = "universal") -> Tuple[str, str]:
     """Generate LICK HMAC-SHA256 signature for authentication"""
     if not LICK_HMAC_KEY:
@@ -253,7 +246,6 @@ def generate_lick_signature(payload: dict, variant: str = "universal") -> Tuple[
     
     return signature, timestamp
 
-
 # =============================================================================
 # ID GENERATION FUNCTIONS
 # =============================================================================
@@ -264,12 +256,10 @@ def generate_kore_id() -> str:
     uuid_part = str(uuid.uuid4()).replace("-", "")[:16].upper()
     return f"KORE-TXN-{date_part}/{uuid_part[:4]}-{uuid_part[4:8]}"
 
-
 def generate_uetr() -> str:
     """Generate production UETR - full 36 character format without hyphens"""
     raw_uuid = str(uuid.uuid4()).replace("-", "")
     return raw_uuid  # 32 characters, no hyphens
-
 
 def generate_trn() -> str:
     """Generate production Transaction Reference Number"""
@@ -277,13 +267,11 @@ def generate_trn() -> str:
     seq = str(uuid.uuid4().int)[:6]
     return f"PAY-{date_str}-{seq}"
 
-
 def generate_eft_reference() -> str:
     """Generate South African EFT Reference Number"""
     date_str = datetime.now(timezone.utc).strftime("%Y%m%d")
     seq = str(uuid.uuid4().int)[:8]
     return f"EFT{date_str}{seq}"
-
 
 def generate_mx_message_id() -> str:
     """Generate ISO 20022 MX Message ID"""
@@ -291,13 +279,11 @@ def generate_mx_message_id() -> str:
     unique = str(uuid.uuid4())[:8].upper()
     return f"KORENET{timestamp}{unique}"
 
-
 def generate_pacs008_id() -> str:
     """Generate PACS.008 Instruction ID"""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique = str(uuid.uuid4())[:6].upper()
     return f"PACS008{timestamp}{unique}"
-
 
 # =============================================================================
 # ISO 20022 MX MESSAGE GENERATION
@@ -443,7 +429,6 @@ def generate_pacs008_message(
     
     return pacs008
 
-
 def generate_mt103_message(
     kore_id: str,
     uetr: str,
@@ -485,7 +470,6 @@ def generate_mt103_message(
     }
     
     return mt103
-
 
 # =============================================================================
 # BLACKSCREEN GENERATION
@@ -591,7 +575,6 @@ def generate_blackscreen_png(
     logger.info(f"Blackscreen PNG generated: {output_path}")
     
     return output_path
-
 
 # =============================================================================
 # FINAL PACK PDF GENERATION
@@ -963,7 +946,6 @@ def generate_final_pack_pdf(
     
     return pdf_path
 
-
 # =============================================================================
 # PAYMENT EXECUTION
 # =============================================================================
@@ -1165,7 +1147,6 @@ def execute_payment() -> PaymentResult:
     
     return result
 
-
 def main():
     """Main entry point"""
     print("=" * 80)
@@ -1196,7 +1177,6 @@ def main():
     print("=" * 80)
     
     return result
-
 
 if __name__ == "__main__":
     main()

@@ -35,7 +35,6 @@ from azure.cognitiveservices.vision.face import FaceClient
 
 logger = logging.getLogger(__name__)
 
-
 class RiskLevel(Enum):
     """Risk assessment levels"""
 
@@ -43,7 +42,6 @@ class RiskLevel(Enum):
     MEDIUM = "MEDIUM"
     HIGH = "HIGH"
     CRITICAL = "CRITICAL"
-
 
 class VerificationStatus(Enum):
     """KYC verification status"""
@@ -54,7 +52,6 @@ class VerificationStatus(Enum):
     UNDER_REVIEW = "UNDER_REVIEW"
     EXPIRED = "EXPIRED"
 
-
 class DocumentType(Enum):
     """Supported document types"""
 
@@ -64,7 +61,6 @@ class DocumentType(Enum):
     UTILITY_BILL = "UTILITY_BILL"
     BANK_STATEMENT = "BANK_STATEMENT"
     BUSINESS_REGISTRATION = "BUSINESS_REGISTRATION"
-
 
 @dataclass
 class CustomerProfile:
@@ -85,7 +81,6 @@ class CustomerProfile:
     business_registration_number: Optional[str] = None
     ultimate_beneficial_owners: Optional[List[Dict[str, Any]]] = None
 
-
 @dataclass
 class DocumentData:
     """KYC document information"""
@@ -99,7 +94,6 @@ class DocumentData:
     document_hash: str
     verification_status: VerificationStatus
     extracted_data: Dict[str, Any]
-
 
 @dataclass
 class RiskAssessment:
@@ -116,7 +110,6 @@ class RiskAssessment:
     recommendation: str
     assessment_timestamp: str
 
-
 @dataclass
 class TransactionMonitoring:
     """Transaction monitoring alert"""
@@ -129,7 +122,6 @@ class TransactionMonitoring:
     alert_details: Dict[str, Any]
     status: str
     created_timestamp: str
-
 
 class EnhancedKYCAMLService:
     """Enhanced KYC/AML Service for Global Secure Settlement Network"""
@@ -1049,7 +1041,6 @@ class EnhancedKYCAMLService:
         except Exception as e:
             logger.error(f"Failed to store verification record: {e}")
             raise
-
 
 # Example usage and testing
 if __name__ == "__main__":

@@ -118,7 +118,6 @@ event_lag_seconds = Gauge(
     "event_lag_seconds", "Event processing lag in seconds", ["topic", "partition"]
 )
 
-
 class EventType(Enum):
     """Event types for the settlement network"""
 
@@ -152,7 +151,6 @@ class EventType(Enum):
     SYSTEM_ALERT = "system.alert"
     SYSTEM_MAINTENANCE = "system.maintenance"
 
-
 class SagaStatus(Enum):
     """Saga execution status"""
 
@@ -163,7 +161,6 @@ class SagaStatus(Enum):
     COMPENSATING = "compensating"
     CANCELLED = "cancelled"
 
-
 class EventPriority(Enum):
     """Event priority levels"""
 
@@ -171,7 +168,6 @@ class EventPriority(Enum):
     NORMAL = 2
     HIGH = 3
     CRITICAL = 4
-
 
 @dataclass
 class EventMetadata:
@@ -187,7 +183,6 @@ class EventMetadata:
     retry_count: int = 0
     trace_id: Optional[str] = None
     span_id: Optional[str] = None
-
 
 @dataclass
 class DomainEvent:
@@ -236,7 +231,6 @@ class DomainEvent:
             schema_version=data.get("schema_version", "1.0.0"),
         )
 
-
 @dataclass
 class SagaStep:
     """Saga step definition"""
@@ -249,7 +243,6 @@ class SagaStep:
     retry_count: int = 3
     order: int = 0
 
-
 @dataclass
 class SagaDefinition:
     """Saga definition for distributed transactions"""
@@ -259,7 +252,6 @@ class SagaDefinition:
     steps: List[SagaStep]
     timeout_seconds: int = 300
     retry_policy: Dict[str, Any] = field(default_factory=dict)
-
 
 @dataclass
 class SagaExecution:
@@ -277,7 +269,6 @@ class SagaExecution:
     context: Dict[str, Any] = field(default_factory=dict)
     error_message: Optional[str] = None
 
-
 class EventHandler:
     """Base event handler interface"""
 
@@ -288,7 +279,6 @@ class EventHandler:
     def can_handle(self, event_type: EventType) -> bool:
         """Check if handler can handle event type"""
         raise NotImplementedError
-
 
 class EventStore:
     """Event store for event sourcing"""
@@ -389,7 +379,6 @@ class EventStore:
             event_store_operations.labels(operation="get", status="error").inc()
             logger.error(f"Failed to get events for {aggregate_id}: {str(e)}")
             return []
-
 
 class EventCoordinator:
     """
@@ -1288,7 +1277,6 @@ class EventCoordinator:
             logger.error(f"Failed to get event metrics: {str(e)}")
             return {"error": str(e)}
 
-
 # Built-in event handlers
 class SettlementEventHandler(EventHandler):
     """Handler for settlement events"""
@@ -1317,7 +1305,6 @@ class SettlementEventHandler(EventHandler):
     def can_handle(self, event_type: EventType) -> bool:
         return event_type.value.startswith("settlement")
 
-
 class PaymentEventHandler(EventHandler):
     """Handler for payment events"""
 
@@ -1332,7 +1319,6 @@ class PaymentEventHandler(EventHandler):
 
     def can_handle(self, event_type: EventType) -> bool:
         return event_type.value.startswith("payment")
-
 
 class FraudEventHandler(EventHandler):
     """Handler for fraud detection events"""
@@ -1357,7 +1343,6 @@ class FraudEventHandler(EventHandler):
     def can_handle(self, event_type: EventType) -> bool:
         return event_type.value.startswith("fraud")
 
-
 class KYCEventHandler(EventHandler):
     """Handler for KYC/AML events"""
 
@@ -1373,7 +1358,6 @@ class KYCEventHandler(EventHandler):
     def can_handle(self, event_type: EventType) -> bool:
         return event_type.value.startswith("kyc") or event_type.value.startswith("aml")
 
-
 class SystemEventHandler(EventHandler):
     """Handler for system events"""
 
@@ -1388,7 +1372,6 @@ class SystemEventHandler(EventHandler):
 
     def can_handle(self, event_type: EventType) -> bool:
         return event_type.value.startswith("system")
-
 
 # Example usage and testing
 async def main():
@@ -1462,7 +1445,6 @@ async def main():
 
     except Exception as e:
         logger.error(f"Example execution failed: {str(e)}")
-
 
 if __name__ == "__main__":
     asyncio.run(main())

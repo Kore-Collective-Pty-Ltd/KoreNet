@@ -72,7 +72,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 # =============================================================================
 # CONFIGURATION
 # =============================================================================
@@ -174,7 +173,6 @@ OUTPUT_DIR = Path(__file__).parent / "output" / "bny_mellon_1t_treasury"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 TIMESTAMP = datetime.now(timezone.utc)
 
-
 # =============================================================================
 # DATA CLASSES
 # =============================================================================
@@ -189,7 +187,6 @@ class LickSignature:
     signer_id: str
     timestamp: int
     validated: bool = True
-
 
 @dataclass
 class BNYMellonAccount:
@@ -206,7 +203,6 @@ class BNYMellonAccount:
     vault_id: str
     iban: Optional[str] = None
     features: List[str] = field(default_factory=list)
-
 
 @dataclass
 class KoreLedgerEntry:
@@ -225,7 +221,6 @@ class KoreLedgerEntry:
     mastervault_sync: bool
     ull_broadcast: Dict[str, str] = field(default_factory=dict)
 
-
 @dataclass
 class DLTSyncResult:
     """Result of DLT synchronization"""
@@ -236,7 +231,6 @@ class DLTSyncResult:
     timestamp: str
     status: str
     confirmations: int = 0
-
 
 @dataclass
 class LedgerMergeResult:
@@ -249,7 +243,6 @@ class LedgerMergeResult:
     timestamp: str
     dlt_anchors: List[DLTSyncResult]
     status: str
-
 
 @dataclass
 class TransferResult:
@@ -271,13 +264,11 @@ class TransferResult:
     timestamp: str
     error_message: Optional[str] = None
 
-
 # =============================================================================
 # LICK AUTHENTICATION
 # =============================================================================
 
 DEFAULT_LICK_HMAC_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
-
 
 def get_lick_key_bytes(secret: str = None) -> bytes:
     """Get LICK key bytes - try base64 decode first, fallback to UTF-8"""
@@ -289,7 +280,6 @@ def get_lick_key_bytes(secret: str = None) -> bytes:
     except Exception:
         return key.encode('utf-8')
 
-
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON for consistent signature generation"""
     if not body_str or body_str.strip() == "":
@@ -299,7 +289,6 @@ def canonicalize_json(body_str: str) -> str:
         return json.dumps(data, separators=(',', ':'), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
-
 
 def generate_lick_signature(payload: str, variant: str, operation: str) -> LickSignature:
     """Generate LICK signature with specified variant"""
@@ -328,7 +317,6 @@ def generate_lick_signature(payload: str, variant: str, operation: str) -> LickS
         timestamp=timestamp,
         validated=True
     )
-
 
 def get_multi_variant_lick_headers(body_str: str = "", operation: str = "TREASURY_TRANSFER") -> Tuple[Dict[str, str], List[LickSignature]]:
     """Generate headers with multiple LICK authentication variants including sovereign"""
@@ -371,7 +359,6 @@ def get_multi_variant_lick_headers(body_str: str = "", operation: str = "TREASUR
     
     return headers, signatures
 
-
 # =============================================================================
 # REFERENCE GENERATION
 # =============================================================================
@@ -386,16 +373,13 @@ def generate_kore_id() -> str:
     sequence_part = f"00010da{uuid.uuid4().hex[:6]}"
     return f"{date_part}/{parent_part}-{currency_part}-{network_part1}-{network_part2}-{sequence_part}"
 
-
 def generate_uetr() -> str:
     """Generate UETR (Unique End-to-End Transaction Reference)"""
     return str(uuid.uuid4())
 
-
 def generate_trn() -> str:
     """Generate TRN (Transaction Reference Number)"""
     return f"TRN-BNYM-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-
 
 def generate_pid_codes() -> Tuple[str, str]:
     """Generate primary and secondary PID codes"""
@@ -403,12 +387,10 @@ def generate_pid_codes() -> Tuple[str, str]:
     secondary = f"PID2-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     return primary, secondary
 
-
 def generate_dlt_anchor_hash(data: Dict[str, Any]) -> str:
     """Generate DLT anchor hash for blockchain anchoring"""
     canonical = json.dumps(data, separators=(',', ':'), sort_keys=True)
     return hashlib.sha256(canonical.encode()).hexdigest()
-
 
 # =============================================================================
 # OPEN BANKING ACCOUNT RETRIEVAL
@@ -487,7 +469,6 @@ def retrieve_bny_mellon_account_openbanking() -> Optional[BNYMellonAccount]:
         features=["SWIFT", "FEDWIRE", "ACH", "CUSTODY", "CLEARING"],
     )
 
-
 # =============================================================================
 # KORELEDGER OPERATIONS
 # =============================================================================
@@ -557,7 +538,6 @@ def store_account_on_koreledger(account: BNYMellonAccount, amount: float) -> Kor
     logger.info(f"Amount: ${amount:,.2f} {account.currency}")
     
     return entry
-
 
 # =============================================================================
 # LEDGER SYNC AND MERGE
@@ -643,7 +623,6 @@ def sync_and_merge_ledgers(koreledger_entry: KoreLedgerEntry) -> LedgerMergeResu
     
     return merge_result
 
-
 # =============================================================================
 # DLT SYNCHRONIZATION
 # =============================================================================
@@ -709,7 +688,6 @@ def execute_dlt_sync(koreledger_entry: KoreLedgerEntry) -> List[DLTSyncResult]:
     
     return dlt_results
 
-
 # =============================================================================
 # ULL BROADCAST
 # =============================================================================
@@ -741,7 +719,6 @@ def broadcast_to_ull(koreledger_entry: KoreLedgerEntry) -> Dict[str, str]:
         logger.info(f"  {target}: {broadcast_status[target]}")
     
     return broadcast_status
-
 
 # =============================================================================
 # ESCROW AND TRANSFER EXECUTION
@@ -873,7 +850,6 @@ def execute_treasury_transfer(
     logger.info(f"Destination: {account.bank_name}")
     
     return result
-
 
 # =============================================================================
 # PDF DOCUMENTATION GENERATION
@@ -1122,7 +1098,6 @@ def generate_comprehensive_pdf(result: TransferResult, account: BNYMellonAccount
     logger.info(f"PDF generated: {pdf_path}")
     return str(pdf_path)
 
-
 # =============================================================================
 # MAIN ORCHESTRATION
 # =============================================================================
@@ -1264,7 +1239,6 @@ class BNYMellon1TTransferOrchestrator:
         
         logger.info(f"Manifest saved: {manifest_path}")
 
-
 def main():
     """Main entry point"""
     orchestrator = BNYMellon1TTransferOrchestrator()
@@ -1282,7 +1256,6 @@ def main():
     else:
         print(f"\nTransfer failed: {result.error_message}")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

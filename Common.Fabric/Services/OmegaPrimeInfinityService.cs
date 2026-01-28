@@ -84,33 +84,37 @@ namespace Common.Fabric.Services
             }
             
             // Generate sovereign LICK signature
-            var lickPayload = BuildLickPayload(transactions);
+            var lickPayload = transactions.Any() ? BuildLickPayload(transactions.First()) : "{}";
             var lickSignatureResult = await GenerateSovereignLickSignatureAsync(runId, lickPayload, ct);
             var lickSignature = lickSignatureResult.SovereignSign;
+            var lickSignatureId = lickSignatureResult.SignatureId;
             
             // Generate ESC anchor (skip if no transactions - requires real posting authority)
+            var escAnchorCount = 0;
             var escAnchor = string.Empty;
             if (transactions.Any())
             {
                 try
                 {
                     var escAnchorResult = await GenerateEscAnchorAsync(transactions.First(), ct);
-                    escAnchor = escAnchorResult.AnchorId;
+                    var escAnchor = escAnchorResult.EscAnchorId;
+                    escAnchorCount = 1;
+                    _logger.LogInformation("ESC anchor generated: {EscAnchor}", escAnchor);
                 }
                 catch (InvalidOperationException)
                 {
-                    // ESC anchor requires real posting authority - log and continue
                     _logger.LogWarning("ESC anchor generation skipped - requires real posting authority integration");
-                    escAnchor = "PENDING_POSTING_AUTHORITY";
                 }
             }
             
             // Broadcast ULL RID for each visibility result
             var ullRid = string.Empty;
+            var ullBroadcastCount = 0;
             if (visibilityResults.Any())
             {
                 var ullRidResult = await BroadcastUllRidAsync(visibilityResults.First(), ct);
                 ullRid = ullRidResult.UllRid;
+                ullBroadcastCount = 1;
             }
             
             await _auditTrail.LogAsync("OmegaPrimeInfinityExecuted", new
@@ -118,8 +122,8 @@ namespace Common.Fabric.Services
                 runId,
                 transactionCount = transactions.Count,
                 visibilityRecordsProcessed = visibilityResults.Count,
-                lickSignatureId = lickSignature.SignatureId,
-                ullBroadcastsSent = ullBroadcasts.Count
+                lickSignatureId = lickSignatureResult.SignatureId,
+                ullBroadcastsSent = ullBroadcastCount
             });
             
             return new OmegaPrimeInfinityResult
@@ -131,8 +135,8 @@ namespace Common.Fabric.Services
                 Duration = TimeSpan.FromSeconds(5),
                 TotalTransactionsProcessed = transactions.Count,
                 LickSignaturesGenerated = 1,
-                EscAnchorsCreated = 1,
-                UllBroadcastsSent = 1
+                EscAnchorsCreated = escAnchorCount,
+                UllBroadcastsSent = ullBroadcastCount
             };
         }
 
