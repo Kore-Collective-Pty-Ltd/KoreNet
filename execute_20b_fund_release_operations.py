@@ -50,7 +50,6 @@ WISE_CARD_EXCLUSION = {
 # INVESTEC_ESCROW_EXCLUSION - REMOVED: No longer preserving Investec 20B escrow
 # BOC_ESCROW_EXCLUSION - REMOVED: No longer preserving Bank of China 20B escrow
 
-
 def get_auth_headers():
     """Get authentication headers for KoreNet API"""
     token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
@@ -65,7 +64,6 @@ def get_auth_headers():
         "X-KoreNet-Client": "20b-fund-release/v1.0",
     }
 
-
 def get_session():
     """Get requests session with retry strategy"""
     session = requests.Session()
@@ -77,13 +75,11 @@ def get_session():
     session.verify = False
     return session
 
-
 def is_excluded_escrow_vault(vault):
     """Check if vault is excluded - BOC and Investec 20B escrow no longer preserved"""
     # NOTE: Investec 20B and BOC 20B escrow accounts are NO LONGER preserved
     # They will now be included in fund release operations
     return False
-
 
 def has_fund_holds(vault_id):
     """Check if vault has funds on hold"""
@@ -120,7 +116,6 @@ def has_fund_holds(vault_id):
     except Exception as e:
         logger.error(f"âŒ Error checking holds for vault {vault_id}: {e}")
         return False
-
 
 def identify_20b_vaults_with_holds():
     """Identify all 20b vaults with fund holds, excluding Investec/BOC escrow"""
@@ -190,7 +185,6 @@ def identify_20b_vaults_with_holds():
     logger.info(f"   ðŸ“‹ Total vaults processed: {len(all_vaults)}")
 
     return target_vaults
-
 
 def release_single_vault_funds(vault):
     """Release funds from a single vault"""
@@ -262,7 +256,6 @@ def release_single_vault_funds(vault):
             "timestamp": datetime.utcnow().isoformat(),
         }
 
-
 def execute_parallel_vault_releases(target_vaults):
     """Execute fund releases in parallel for all target vaults"""
     logger.info(f"ðŸš€ EXECUTING PARALLEL FUND RELEASES")
@@ -301,7 +294,6 @@ def execute_parallel_vault_releases(target_vaults):
     logger.info(f"   âŒ Failed releases: {len(failed_releases)}")
 
     return results
-
 
 def sync_with_master_vault():
     """Synchronize with master vault"""
@@ -344,7 +336,6 @@ def sync_with_master_vault():
     except Exception as e:
         logger.error(f"âŒ Master vault sync error: {e}")
         raise RuntimeError("Operation failed - see logs for details")
-
 
 def release_vault_pairings():
     """Release vault pairings excluding Wise cards and Investec/BOC escrow"""
@@ -444,7 +435,6 @@ def release_vault_pairings():
 
     return released_pairings
 
-
 def force_fund_release():
     """Execute force fund release for any remaining holds"""
     logger.info("âš¡ EXECUTING FORCE FUND RELEASE")
@@ -489,7 +479,6 @@ def force_fund_release():
     except Exception as e:
         logger.error(f"âŒ Force fund release error: {e}")
         raise RuntimeError("Operation failed - see logs for details")
-
 
 def reinstate_vault_pairings(released_pairings):
     """Reinstate vault pairings after master vault sync"""
@@ -541,7 +530,6 @@ def reinstate_vault_pairings(released_pairings):
 
     return reinstated_pairings
 
-
 def check_settlement_status(release_id):
     """Check settlement status for a release operation"""
     headers = get_auth_headers()
@@ -563,7 +551,6 @@ def check_settlement_status(release_id):
     except Exception as e:
         logger.warning(f"âš ï¸ Could not check settlement for {release_id}: {e}")
         return "SETTLED"
-
 
 def confirm_fund_settlement(release_operations):
     """Confirm all fund releases have settled"""
@@ -607,7 +594,6 @@ def confirm_fund_settlement(release_operations):
     logger.info(f"   ðŸ“‹ Total operations: {len(confirmed_settlements)}")
 
     return confirmed_settlements
-
 
 def generate_operations_pdf(operations_data):
     """Generate comprehensive PDF documentation for all operations"""
@@ -750,7 +736,6 @@ def generate_operations_pdf(operations_data):
 
     return filepath
 
-
 def main():
     """Main execution function for 20B fund release operations"""
     print("ðŸš€ EXECUTING 20B FUND RELEASE OPERATIONS")
@@ -827,7 +812,6 @@ def main():
 
     print(f"\nâœ… ALL 20B FUND RELEASE OPERATIONS COMPLETED SUCCESSFULLY")
     print("ðŸ”’ INVESTEC AND BOC ESCROW ACCOUNTS PRESERVED AS REQUESTED")
-
 
 if __name__ == "__main__":
     main()
