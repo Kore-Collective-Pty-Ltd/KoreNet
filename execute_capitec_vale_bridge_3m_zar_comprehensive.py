@@ -26,7 +26,6 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
-
 class CapitecValeBridgeComprehensive:
     def __init__(self):
         self.api_base_url = API_BASE_URL
@@ -1145,7 +1144,6 @@ class CapitecValeBridgeComprehensive:
 
         return workflow_results
 
-
 def main():
     """Main execution function"""
     try:
@@ -1162,7 +1160,6 @@ def main():
     except Exception as e:
         print(f"\n💥 CRITICAL ERROR: {str(e)}")
         return False
-
 
 if __name__ == "__main__":
     success = main()

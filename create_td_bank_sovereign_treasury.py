@@ -234,7 +234,6 @@ KOREONE_CARD_CONFIG = {
     ],
 }
 
-
 def get_azure_secret(secret_name: str) -> Optional[str]:
     """Retrieve secret from Azure Key Vault."""
     try:
@@ -257,7 +256,6 @@ def get_azure_secret(secret_name: str) -> Optional[str]:
         logger.warning(f"Failed to fetch {secret_name} from Azure Key Vault: {e}")
         return None
 
-
 def generate_lick_signature(variant: str, payload: str) -> str:
     """Generate LICK HMAC-SHA256 signature."""
     secret_key = os.getenv(f"{variant}_SECRET", f"korenet-{variant.lower()}-secret-key")
@@ -269,7 +267,6 @@ def generate_lick_signature(variant: str, payload: str) -> str:
         hashlib.sha256
     ).hexdigest()
     return signature
-
 
 def get_auth_headers(variant: str = "LICK_OMEGA777") -> Dict[str, str]:
     """Get authentication headers with LICK signature."""
@@ -291,7 +288,6 @@ def get_auth_headers(variant: str = "LICK_OMEGA777") -> Dict[str, str]:
         "X-Simulation-Disabled": "true",
     }
 
-
 def generate_kore_id() -> str:
     """Generate unique KoreID in format: DDMMYYTT/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"""
     now = datetime.now(timezone.utc)
@@ -300,11 +296,9 @@ def generate_kore_id() -> str:
     uuid_part = str(uuid.uuid4()).upper()
     return f"{date_part}{time_part}/{uuid_part}"
 
-
 def generate_uetr() -> str:
     """Generate Unique End-to-End Transaction Reference."""
     return str(uuid.uuid4()).lower()
-
 
 class TDBankSovereignTreasuryOrchestrator:
     """Orchestrator for creating sovereign treasury at TD Bank."""
@@ -731,7 +725,6 @@ class TDBankSovereignTreasuryOrchestrator:
         
         return final_result
 
-
 def main():
     """Main entry point."""
     logger.info("Starting TD Bank Sovereign Treasury Creation")
@@ -744,7 +737,6 @@ def main():
     logger.info(f"\nWorkflow Status: COMPLETED")
     
     return result
-
 
 if __name__ == "__main__":
     main()

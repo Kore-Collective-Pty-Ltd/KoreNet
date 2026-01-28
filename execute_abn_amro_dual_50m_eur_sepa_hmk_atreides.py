@@ -59,8 +59,6 @@ except ImportError:
 # ============================================================================
 # PRODUCTION CONFIGURATION
 # ============================================================================
-PRODUCTION_MODE = True
-ALLOW_MOCKS = False
 
 # API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
@@ -175,11 +173,9 @@ LICK_VARIANTS = [
 # Output directory
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/payment_artifacts/abn_amro_dual_50m_eur_sepa"
 
-
 def get_timestamp():
     """Get current timestamp in UTC"""
     return datetime.now(timezone.utc)
-
 
 # Production Transaction Reference Numbers (locked values)
 PRODUCTION_TRN = "ABN50MEUR0126001"  # 16 characters - SWIFT standard TRN format
@@ -187,23 +183,19 @@ PRODUCTION_UETR = (
     "a6b7c8d9-e0f1-2345-abcd-678901234ef0"  # 36 characters - UUID v4 format
 )
 
-
 def generate_kore_id():
     """Generate KoreID for the transaction"""
     date_part = get_timestamp().strftime("%d%m%y%H")
     uuid_part = uuid.uuid4().hex[:8].upper()
     return f"KORE-TXN-{uuid_part}-{uuid.uuid4().hex[:4].upper()}"
 
-
 def generate_uetr():
     """Return locked production UETR (36 characters - UUID v4 format)"""
     return PRODUCTION_UETR
 
-
 def generate_trn(payment_id: str):
     """Return locked production TRN (16 characters - SWIFT standard)"""
     return PRODUCTION_TRN
-
 
 def generate_lick_signature(body_json: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
@@ -213,7 +205,6 @@ def generate_lick_signature(body_json: str, timestamp: str) -> str:
         lick_key.encode(), canonical.encode(), hashlib.sha256
     ).hexdigest()
     return signature
-
 
 def generate_all_lick_signatures(body_str: str, timestamp: str) -> dict:
     """Generate all LICK signature variants"""
@@ -251,7 +242,6 @@ def generate_all_lick_signatures(body_str: str, timestamp: str) -> dict:
 
     return signatures
 
-
 def generate_release_codes(
     transfer_id: str, amount: float, beneficiary: str
 ) -> Dict[str, str]:
@@ -271,7 +261,6 @@ def generate_release_codes(
         "escrowContractAddress": f"0x{uuid.uuid4().hex[:40]}",
         "blockchainAnchorHash": f"0x{hashlib.sha256(f'{transfer_id}{timestamp_str}'.encode()).hexdigest()}",
     }
-
 
 class ABNAMRODual50MSEPAWorkflow:
     """Workflow for executing dual 50M EUR SEPA CT transfers from ABN AMRO Treasury"""
@@ -1370,13 +1359,11 @@ class ABNAMRODual50MSEPAWorkflow:
 
         return results
 
-
 def main():
     """Main entry point"""
     workflow = ABNAMRODual50MSEPAWorkflow()
     results = workflow.execute_workflow()
     return results
-
 
 if __name__ == "__main__":
     main()

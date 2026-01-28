@@ -632,7 +632,6 @@ def generate_proof_pack_pdf(transaction_data, output_dir):
     print(f"   Generated: {filename}")
     return filepath
 
-
 def generate_escalation_letter_pdf(transaction_data, case_id, output_dir):
     """Generate Bank Operations Escalation Letter for Fifth Third Bank"""
     timestamp = get_timestamp().strftime("%Y%m%d_%H%M%S")
@@ -747,7 +746,6 @@ def generate_escalation_letter_pdf(transaction_data, case_id, output_dir):
     print(f"   Generated: {filename}")
     return filepath
 
-
 def main():
     """Main execution function"""
     execution_timestamp = get_timestamp()
@@ -839,7 +837,6 @@ def main():
     print("=" * 100)
     
     return metadata
-
 
 if __name__ == "__main__":
     main()

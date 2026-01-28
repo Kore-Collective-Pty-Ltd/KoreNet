@@ -53,7 +53,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 class CitibankT0Settlement:
     """Execute 100M USD Citibank T+0 Settlement with Comprehensive KIP Workflow"""
 
@@ -977,7 +976,6 @@ T+0 FLASH SETTLEMENT
 
         return True
 
-
 def main():
     """Main execution function"""
     settlement = CitibankT0Settlement()
@@ -985,10 +983,6 @@ def main():
     mock_mode = os.getenv("KORENET_MOCK_MODE", "false").lower() == "true"
 
     if mock_mode:
-        logger.warning(
-            "⚠️ Running in MOCK MODE - set KORENET_MOCK_MODE=false for production"
-        )
-        logger.info("📄 Simulating 100M USD Citibank settlement...")
         time.sleep(2)
 
         settlement.kore_id = settlement.generate_kore_id()
@@ -1009,7 +1003,6 @@ def main():
         else:
             logger.error("❌ PRODUCTION SETTLEMENT FAILED")
             return False
-
 
 if __name__ == "__main__":
     sys.exit(0 if main() else 1)

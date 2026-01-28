@@ -140,7 +140,6 @@ class ModuleCategory(Enum):
     PERSONA = "persona"
     INFRASTRUCTURE = "infrastructure"
 
-
 @dataclass
 class KoreNetModule:
     """Represents a KoreNet module for cross-integration."""
@@ -152,7 +151,6 @@ class KoreNetModule:
     enabled: bool = True
     version: str = "7.7.7"
     features: List[str] = field(default_factory=list)
-
 
 # Complete list of all KoreNet modules for cross-integration
 ALL_MODULES = [
@@ -302,7 +300,6 @@ AUTHORIZED_SIGNATORIES = [
     {"name": "Notary Public", "title": "Legal Certification", "organization": "KoreNet Legal Services"},
 ]
 
-
 # =============================================================================
 # LICK AUTHENTICATION - ALL VARIANTS
 # =============================================================================
@@ -320,7 +317,6 @@ def get_server_timestamp() -> int:
     except Exception as e:
         logger.debug(f"Could not sync with server time: {e}")
     return int(datetime.now(timezone.utc).timestamp())
-
 
 def get_lick_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or Azure Key Vault."""
@@ -350,7 +346,6 @@ def get_lick_hmac_key() -> bytes:
     import secrets
     return secrets.token_bytes(32)
 
-
 def generate_lick_signature(payload_str: str, timestamp: int, variant: str,
                             nonce: str, signer_id: str, vault_id: str,
                             hmac_key: bytes) -> str:
@@ -372,7 +367,6 @@ def generate_lick_signature(payload_str: str, timestamp: int, variant: str,
         message = f"{payload_str}|{timestamp}|{nonce}|{signer_id}|{vault_id}|{variant_upper}"
         sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
         return base64.b64encode(sig_bytes).decode('utf-8')
-
 
 def generate_lick_headers(payload: Dict[str, Any], vault_id: str = "MASTER") -> Dict[str, str]:
     """Generate complete LICK authentication headers with all variants."""
@@ -417,7 +411,6 @@ def generate_lick_headers(payload: Dict[str, Any], vault_id: str = "MASTER") -> 
     
     return headers
 
-
 # =============================================================================
 # KOREID GENERATION
 # =============================================================================
@@ -434,7 +427,6 @@ def generate_kore_id(entity_type: str = "INTEGRATION") -> str:
     unique_id = uuid.uuid4().hex[:24].upper()
     return f"{date_prefix}{type_code}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
 
-
 # =============================================================================
 # CROSS-INTEGRATION ORCHESTRATOR
 # =============================================================================
@@ -449,7 +441,6 @@ class IntegrationResult:
     details: Dict[str, Any] = field(default_factory=dict)
     error: Optional[str] = None
     duration_ms: float = 0.0
-
 
 class KoreVaultCrossIntegrationOrchestrator:
     """
@@ -831,7 +822,6 @@ class KoreVaultCrossIntegrationOrchestrator:
         
         return summary
 
-
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
@@ -865,7 +855,6 @@ def main():
     logger.info(f"\nResults saved to: {output_file}")
     
     return summary
-
 
 if __name__ == "__main__":
     main()

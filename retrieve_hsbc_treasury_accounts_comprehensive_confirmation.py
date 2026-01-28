@@ -309,7 +309,6 @@ LICK_VARIANTS = [
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "docs", "hsbc_treasury_comprehensive")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-
 # =============================================================================
 # LICK AUTHENTICATION - ALL VARIANTS
 # =============================================================================
@@ -328,7 +327,6 @@ def get_server_timestamp() -> int:
         logger.warning(f"Could not sync with server time: {e}")
     
     return int(datetime.now(timezone.utc).timestamp())
-
 
 def get_lick_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or Azure Key Vault."""
@@ -360,7 +358,6 @@ def get_lick_hmac_key() -> bytes:
     import secrets
     return secrets.token_bytes(32)
 
-
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON to match C# LickHmac.Canonicalize() implementation."""
     if not body_str or body_str.strip() == "":
@@ -371,12 +368,10 @@ def canonicalize_json(body_str: str) -> str:
     except json.JSONDecodeError:
         return body_str.strip()
 
-
 def generate_classic_lick_signature(payload_str: str, timestamp: int, hmac_key: bytes) -> str:
     """Generate Classic LICK HMAC-SHA256 signature (hex output) - 'any' variant"""
     message = f"{payload_str}\n{timestamp}"
     return hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).hexdigest().lower()
-
 
 def generate_universal_lick_signature(payload_str: str, timestamp: int, nonce: str, 
                                        signer_id: str, hmac_key: bytes) -> str:
@@ -385,14 +380,12 @@ def generate_universal_lick_signature(payload_str: str, timestamp: int, nonce: s
     sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
     return base64.b64encode(sig_bytes).decode('utf-8')
 
-
 def generate_omniview_lick_signature(payload_str: str, timestamp: int, nonce: str,
                                       signer_id: str, vault_id: str, hmac_key: bytes) -> str:
     """Generate OmniView LICK signature - 'omni-view' variant"""
     message = f"{payload_str}|{timestamp}|{nonce}|{signer_id}|{vault_id}|OMNIVIEW"
     sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
     return base64.b64encode(sig_bytes).decode('utf-8')
-
 
 def generate_sovereign_lick_signature(payload_str: str, timestamp: int, nonce: str,
                                        signer_id: str, vault_id: str, hmac_key: bytes) -> str:
@@ -401,14 +394,12 @@ def generate_sovereign_lick_signature(payload_str: str, timestamp: int, nonce: s
     sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
     return base64.b64encode(sig_bytes).decode('utf-8')
 
-
 def generate_omega_celestial_signature(payload_str: str, timestamp: int, nonce: str,
                                         signer_id: str, vault_id: str, hmac_key: bytes) -> str:
     """Generate Omega Celestial LICK signature - 'omega-celestial' variant"""
     message = f"{payload_str}|{timestamp}|{nonce}|{signer_id}|{vault_id}|OMEGA_CELESTIAL"
     sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
     return base64.b64encode(sig_bytes).decode('utf-8')
-
 
 def generate_primeval_grandmaster_signature(payload_str: str, timestamp: int, nonce: str,
                                              signer_id: str, vault_id: str, hmac_key: bytes) -> str:
@@ -417,14 +408,12 @@ def generate_primeval_grandmaster_signature(payload_str: str, timestamp: int, no
     sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
     return base64.b64encode(sig_bytes).decode('utf-8')
 
-
 def generate_genesis_signature(payload_str: str, timestamp: int, nonce: str,
                                 signer_id: str, vault_id: str, hmac_key: bytes) -> str:
     """Generate Genesis LICK signature - 'genesis' variant"""
     message = f"{payload_str}|{timestamp}|{nonce}|{signer_id}|{vault_id}|GENESIS"
     sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
     return base64.b64encode(sig_bytes).decode('utf-8')
-
 
 def generate_celestial_sovereign_quantum_signature(payload_str: str, timestamp: int, nonce: str,
                                                     signer_id: str, vault_id: str, hmac_key: bytes) -> str:
@@ -433,14 +422,12 @@ def generate_celestial_sovereign_quantum_signature(payload_str: str, timestamp: 
     sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
     return base64.b64encode(sig_bytes).decode('utf-8')
 
-
 def generate_totality_imax_global_audit_signature(payload_str: str, timestamp: int, nonce: str,
                                                    signer_id: str, vault_id: str, hmac_key: bytes) -> str:
     """Generate Totality IMAX Global Audit LICK signature"""
     message = f"{payload_str}|{timestamp}|{nonce}|{signer_id}|{vault_id}|TOTALITY_IMAX_GLOBAL_AUDIT"
     sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
     return base64.b64encode(sig_bytes).decode('utf-8')
-
 
 def generate_all_lick_signatures(payload: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
     """Generate all LICK signature variants."""
@@ -527,7 +514,6 @@ def generate_all_lick_signatures(payload: Dict[str, Any], vault_id: str) -> Dict
     
     return signatures
 
-
 def generate_comprehensive_lick_headers(payload: Dict[str, Any], vault_id: str) -> Dict[str, str]:
     """Generate complete LICK authentication headers with all variants."""
     hmac_key = get_lick_hmac_key()
@@ -608,7 +594,6 @@ def generate_comprehensive_lick_headers(payload: Dict[str, Any], vault_id: str) 
     
     return headers
 
-
 def generate_jwt_token() -> Optional[str]:
     """Generate a JWT token for KoreNet API authentication."""
     if not JWT_SECRET:
@@ -642,7 +627,6 @@ def generate_jwt_token() -> Optional[str]:
     except Exception as e:
         logger.error(f"Failed to generate JWT token: {e}")
         return None
-
 
 def generate_jwt_token_manual() -> Optional[str]:
     """Manual JWT generation without PyJWT library."""
@@ -679,7 +663,6 @@ def generate_jwt_token_manual() -> Optional[str]:
     
     return f"{message}.{signature_b64}"
 
-
 # =============================================================================
 # UV (UNIVERSAL VISIBILITY) EVENT GENERATION
 # =============================================================================
@@ -701,7 +684,6 @@ def generate_uv_event(transaction_id: str, account_code: str, vault_id: str,
         "uv_scope": "FULL_VISIBILITY",
         "omnivision_level": "MAXIMUM",
     }
-
 
 def broadcast_to_ull(event: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
     """Broadcast event to all ULL targets."""
@@ -732,7 +714,6 @@ def broadcast_to_ull(event: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
             }
     
     return broadcast_results
-
 
 # =============================================================================
 # OPENBANKING API INTEGRATION
@@ -872,7 +853,6 @@ def retrieve_hsbc_treasury_accounts_via_openbanking() -> Dict[str, Any]:
     
     return retrieval_results
 
-
 # =============================================================================
 # PDF GENERATION
 # =============================================================================
@@ -938,7 +918,6 @@ def get_base_styles():
     ))
     
     return styles
-
 
 def generate_comprehensive_confirmation_pdf(retrieval_results: Dict[str, Any]) -> str:
     """Generate comprehensive HSBC treasury account confirmation PDF."""
@@ -1203,7 +1182,6 @@ def generate_comprehensive_confirmation_pdf(retrieval_results: Dict[str, Any]) -
     
     return pdf_path
 
-
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
@@ -1242,7 +1220,6 @@ def main():
     logger.info("=" * 80)
     
     return retrieval_results, pdf_path
-
 
 if __name__ == "__main__":
     main()

@@ -269,7 +269,6 @@ LEDGER_SOURCES = [
     "SAMOSLedger"
 ]
 
-
 class GlobalLedgerMerge:
     """
     Global Ledger Merge - Lift All Soft Locks
@@ -1038,13 +1037,11 @@ class GlobalLedgerMerge:
         
         return report
 
-
 def main():
     """Main entry point"""
     glm = GlobalLedgerMerge()
     report = glm.execute()
     return report
-
 
 if __name__ == "__main__":
     main()
