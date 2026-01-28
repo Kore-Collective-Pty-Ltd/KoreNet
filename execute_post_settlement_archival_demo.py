@@ -672,7 +672,7 @@ def main():
     """Main execution function for post-settlement archival workflow demo"""
     
     print("=" * 80)
-    print("WARNING: DEMO/SIMULATION MODE")
+
     print("=" * 80)
     print("This script runs in DEMO mode and does NOT execute real financial transactions.")
     # Real operation

@@ -16,7 +16,6 @@ from datetime import datetime, timezone, timedelta
 from typing import Dict, Any, Optional, List
 import logging
 
-
 class FNB4BForensicAnalyzerSimple:
     def __init__(self):
         self.transaction_amount = 4000000000.00  # 4 Billion Rand
@@ -646,7 +645,6 @@ class FNB4BForensicAnalyzerSimple:
             print(f"❌ Forensic Analysis Failed: {e}")
             raise
 
-
 def main():
     """Main execution function"""
     analyzer = FNB4BForensicAnalyzerSimple()
@@ -665,7 +663,6 @@ def main():
     except Exception as e:
         print(f"\n❌ FORENSIC ANALYSIS FAILED: {e}")
         return None
-
 
 if __name__ == "__main__":
     # Run forensic analysis
