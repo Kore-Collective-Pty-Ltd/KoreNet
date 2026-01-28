@@ -32,7 +32,7 @@ TEST_CONFIG = {
     "module_tag": "7.7.7",
     "chart_version": "7.7.7",
     "database_url": "sqlite:///test_korenet_777.db",
-    "api_base_url": "http://localhost:8080",
+    "api_base_url": "http://api.korenet.cloud",
     "test_timeout": 300,  # 5 minutes
     "batch_size": 10,
 }

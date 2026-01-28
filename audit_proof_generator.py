@@ -180,7 +180,7 @@ def test_audit_proof_system():
 
     # Test synchronization
     sync_report = auditor.synchronize_proofs(
-        kore_ledger_endpoint="http://localhost:8080/ledger",
+        kore_ledger_endpoint="http://api.korenet.cloud/ledger",
         swift_compliance_endpoint="http://localhost:9090/compliance",
     )
 

@@ -113,7 +113,7 @@ def execute_api_call_with_lick(endpoint, payload, description, hmac_key_bytes):
     urls = [
         f"https://api.korenet.cloud/{endpoint}",
         f"https://4.236.240.87/{endpoint}",
-        f"http://127.0.0.1:8081/{endpoint}",
+        f"http://api.korenet.cloud/{endpoint}",
     ]
 
     session = requests.Session()
