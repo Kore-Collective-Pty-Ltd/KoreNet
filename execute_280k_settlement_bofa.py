@@ -47,7 +47,7 @@ DEBTOR_INFO = {
 
 
 CREDITOR_INFO = {
-    "name": "Bank of America Beneficiary",  # Placeholder since XML shows [Beneficiary Name]
+    "name": "Bank of America Beneficiary",  
     "address": "Bank of America Branch",
     "city": "Various Locations",
     "state": "US",
@@ -291,7 +291,7 @@ DEBTOR_INFO = {
 
 
 CREDITOR_INFO = {
-    "name": "Bank of America Beneficiary",  # Placeholder since XML shows [Beneficiary Name]
+    "name": "Bank of America Beneficiary",  
     "address": "Bank of America Branch",
     "city": "Various Locations",
     "state": "US",

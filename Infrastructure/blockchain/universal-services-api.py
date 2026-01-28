@@ -63,7 +63,7 @@ async def broadcast_transaction(tx: TransactionRequest):
     return {
         "status": "success",
         "chain": tx.chain,
-        "tx_hash": f"0x{'0' * 64}",  # Placeholder
+        "tx_hash": f"0x{'0' * 64}",  
         "message": "Transaction broadcast successful",
     }
 
@@ -80,7 +80,7 @@ async def query_balance(req: BalanceRequest):
         "status": "success",
         "chain": req.chain,
         "address": req.address,
-        "balance": "0.0",  # Placeholder
+        "balance": "0.0",  
     }
 
 

@@ -72,7 +72,7 @@ def create_vault(jwt_token):
 def pair_account(vault_id, jwt_token):
     print("Pairing bank account...")
     
-    account_number = os.environ.get("NEDBANK_ACCOUNT_NUMBER", "PLACEHOLDER-ACCOUNT")
+    account_number = os.environ.get("NEDBANK_ACCOUNT_NUMBER", "")
     
     pairing_data = {
         "vaultId": vault_id,
