@@ -101,30 +101,30 @@ public class KeyVaultService : IKeyVaultService
     {
         await Task.CompletedTask;
         // PRODUCTION: Audit logs retrieval requires real Azure Monitor/Log Analytics integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetAuditLogsAsync requires real Azure Monitor/Log Analytics integration");
+        throw new InvalidOperationException(
+            "Audit logs retrieval requires real Azure Monitor/Log Analytics integration. " +
+            "No mock audit log entries allowed in production.");
     }
 
     public async Task<List<PaymentApproval>> GetPaymentApprovalsAsync()
     {
         await Task.CompletedTask;
         // PRODUCTION: Payment approvals retrieval requires real approval workflow database integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetPaymentApprovalsAsync requires real approval workflow database integration");
+        throw new InvalidOperationException(
+            "Payment approvals retrieval requires real approval workflow database integration. " +
+            "No mock payment approvals allowed in production.");
     }
 
     public async Task<bool> ValidateBuildKeyAsync(string buildKey)
     {
         await Task.CompletedTask;
         // PRODUCTION: Build key validation requires real Azure Key Vault secret comparison
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ValidateBuildKeyAsync requires real Azure Key Vault secret comparison");
+        throw new InvalidOperationException(
+            "Build key validation requires real Azure Key Vault secret comparison. " +
+            "No local string length validation allowed in production.");
     }
 
     public async Task<string> GetBuildVariantAsync()

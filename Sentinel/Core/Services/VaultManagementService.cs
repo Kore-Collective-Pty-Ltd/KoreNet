@@ -346,10 +346,11 @@ public class VaultManagementService : IVaultManagementService
             // PRODUCTION: No simulation allowed
             if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
             {
-                var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+                _logger.LogError("Production approval query requires KORENET_PRODUCTION_MODE=yes. Real approval database integration not yet implemented.");
+                throw new InvalidOperationException(
+                    "Production approval queries require explicit acknowledgement. " +
+                    "Set KORENET_PRODUCTION_MODE=yes environment variable to enable simulation mode, " +
+                    "or implement real approval database integration.");
             }
 
             _logger.LogWarning("PRODUCTION MODE - Returning simulated pending approvals");

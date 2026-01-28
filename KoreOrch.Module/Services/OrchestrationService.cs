@@ -22,121 +22,121 @@ public class OrchestrationService : IOrchestrationService
 
     public Task<WorkflowInstance> StartWorkflowAsync(WorkflowStartRequest request)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: StartWorkflowAsync requires real workflow engine integration");
+        throw new InvalidOperationException(
+            "Workflow start requires real workflow engine integration (Temporal, Durable Functions, etc.). " +
+            "No local workflow generation allowed in production.");
     }
 
     public Task<WorkflowInstance> GetWorkflowStatusAsync(string workflowId)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetWorkflowStatusAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Workflow status retrieval requires real Fabric.Data gRPC integration. " +
+            "No in-memory workflow storage allowed in production.");
     }
 
     public Task<bool> CancelWorkflowAsync(string workflowId, string reason)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: CancelWorkflowAsync requires real workflow engine integration");
+        throw new InvalidOperationException(
+            "Workflow cancellation requires real workflow engine integration. " +
+            "No in-memory workflow state allowed in production.");
     }
 
     public Task<bool> RetryWorkflowStepAsync(string workflowId, string stepId)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: RetryWorkflowStepAsync requires real workflow engine integration");
+        throw new InvalidOperationException(
+            "Workflow step retry requires real workflow engine integration. " +
+            "No in-memory workflow state allowed in production.");
     }
 
     public Task<IEnumerable<WorkflowDefinition>> GetWorkflowDefinitionsAsync()
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetWorkflowDefinitionsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Workflow definitions retrieval requires real Fabric.Data gRPC integration. " +
+            "No in-memory definition storage allowed in production.");
     }
 
     public Task<bool> CreateWorkflowDefinitionAsync(WorkflowDefinition definition)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: CreateWorkflowDefinitionAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Workflow definition creation requires real Fabric.Data gRPC integration. " +
+            "No in-memory definition storage allowed in production.");
     }
 
     public Task<bool> UpdateWorkflowDefinitionAsync(WorkflowDefinition definition)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: UpdateWorkflowDefinitionAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Workflow definition update requires real Fabric.Data gRPC integration. " +
+            "No in-memory definition storage allowed in production.");
     }
 
     public Task<IEnumerable<WorkflowInstance>> GetActiveWorkflowsAsync()
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetActiveWorkflowsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Active workflows retrieval requires real Fabric.Data gRPC integration. " +
+            "No in-memory workflow storage allowed in production.");
     }
 
     public Task<WorkflowHistory> GetWorkflowHistoryAsync(string workflowId)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetWorkflowHistoryAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Workflow history retrieval requires real Fabric.Data gRPC integration. " +
+            "No hardcoded history entries allowed in production.");
     }
 
     public Task<bool> PauseWorkflowAsync(string workflowId)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: PauseWorkflowAsync requires real workflow engine integration");
+        throw new InvalidOperationException(
+            "Workflow pause requires real workflow engine integration. " +
+            "No in-memory workflow state allowed in production.");
     }
 
     public Task<bool> ResumeWorkflowAsync(string workflowId)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ResumeWorkflowAsync requires real workflow engine integration");
+        throw new InvalidOperationException(
+            "Workflow resume requires real workflow engine integration. " +
+            "No in-memory workflow state allowed in production.");
     }
 
     public Task<OrchestrationMetrics> GetOrchestrationMetricsAsync(DateTime from, DateTime to)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetOrchestrationMetricsAsync requires real metrics integration");
+        throw new InvalidOperationException(
+            "Orchestration metrics retrieval requires real metrics integration (Prometheus, etc.). " +
+            "No in-memory metrics calculation allowed in production.");
     }
 
     public Task<IEnumerable<ScheduledWorkflow>> GetScheduledWorkflowsAsync()
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetScheduledWorkflowsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Scheduled workflows retrieval requires real Fabric.Data gRPC integration. " +
+            "No in-memory schedule storage allowed in production.");
     }
 
     public Task<bool> ScheduleWorkflowAsync(ScheduledWorkflowRequest request)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ScheduleWorkflowAsync requires real scheduler integration");
+        throw new InvalidOperationException(
+            "Workflow scheduling requires real scheduler integration (Hangfire, Quartz, etc.). " +
+            "No in-memory schedule storage allowed in production.");
     }
 
     public Task<bool> CancelScheduledWorkflowAsync(string scheduleId)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: CancelScheduledWorkflowAsync requires real scheduler integration");
+        throw new InvalidOperationException(
+            "Scheduled workflow cancellation requires real scheduler integration. " +
+            "No in-memory schedule storage allowed in production.");
     }
 }
