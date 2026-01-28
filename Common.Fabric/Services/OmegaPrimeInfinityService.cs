@@ -87,6 +87,7 @@ namespace Common.Fabric.Services
             var lickPayload = transactions.Any() ? BuildLickPayload(transactions.First()) : string.Empty;
             var lickSignatureResult = await GenerateSovereignLickSignatureAsync(runId, lickPayload, ct);
             var lickSignature = lickSignatureResult.SovereignSign;
+            var lickSignatureId = lickSignatureResult.SignatureId;
             
             // Generate ESC anchor (skip if no transactions - requires real posting authority)
             var escAnchor = string.Empty;
@@ -120,7 +121,7 @@ namespace Common.Fabric.Services
                 runId,
                 transactionCount = transactions.Count,
                 visibilityRecordsProcessed = visibilityResults.Count,
-                lickSignatureId = lickSignature,
+                lickSignatureId,
                 ullBroadcastsSent = ullBroadcastCount
             });
             
