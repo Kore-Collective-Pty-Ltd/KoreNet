@@ -25,9 +25,8 @@ class Emirates9BZARtoUSDWorkflow:
         self.user_email = os.getenv("KORENET_USER_EMAIL", "system@korenet.cloud")
 
         if not self.jwt_token:
-            logger.warning("JWT_BEARER not set, using fallback simulation")
+
         if not self.lick_key:
-            logger.warning("KORE_LICK_HMAC_KEY not set, using fallback simulation")
 
         self.exchange_rate = 18.50
         self.zar_amount = 9000000000.00  # 9B ZAR

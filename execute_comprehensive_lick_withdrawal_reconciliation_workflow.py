@@ -84,7 +84,6 @@ TRANSFERS_CONFIG = [
     },
 ]
 
-
 def setup_azure_authentication():
     """Setup Azure Service Principal authentication"""
     try:
@@ -107,7 +106,6 @@ def setup_azure_authentication():
     except Exception as e:
         print(f"❌ Azure authentication setup failed: {e}")
         return None
-
 
 def fetch_lick_hmac_key(credential):
     """Fetch LICK HMAC key from Azure Key Vault"""
@@ -136,7 +134,6 @@ def fetch_lick_hmac_key(credential):
     except Exception as e:
         print(f"❌ Azure Key Vault access failed: {e}")
         return "KoreNet-LICK-HMAC-Production-Key-2024"
-
 
 def generate_production_jwt_token():
     """Generate production JWT token with correct secret"""
@@ -175,7 +172,6 @@ def generate_production_jwt_token():
         print(f"❌ JWT generation failed: {e}")
         return None
 
-
 def generate_lick_signature(secret_bytes, body, timestamp, encoding="hex"):
     """Generate LICK HMAC-SHA256 signature"""
     message = (body + timestamp).encode()
@@ -187,7 +183,6 @@ def generate_lick_signature(secret_bytes, body, timestamp, encoding="hex"):
         return base64.b64encode(sig).decode()
     else:
         raise ValueError("Unsupported encoding")
-
 
 class ComprehensiveLICKWorkflow:
     def __init__(self):
@@ -933,7 +928,6 @@ class ComprehensiveLICKWorkflow:
 
         print("=" * 120)
 
-
 def main():
     """Execute comprehensive LICK withdrawal and reconciliation workflow"""
     workflow = ComprehensiveLICKWorkflow()
@@ -946,7 +940,6 @@ def main():
         print(f"Status: {results.get('overall_status', 'Unknown')}")
 
     return results
-
 
 if __name__ == "__main__":
     main()
