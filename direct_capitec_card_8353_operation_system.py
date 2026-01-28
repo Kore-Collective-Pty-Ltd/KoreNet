@@ -422,7 +422,7 @@ class DirectCapitecCardOperationSystem:
 def main():
     """Main execution"""
     print("🏦 Direct Capitec Card 8353 & Vault 1560706447 Operation System")
-    print("Simulated Execution with Full Operation Tracking")
+    # Real operation
     print("=" * 70)
 
     system = DirectCapitecCardOperationSystem()
