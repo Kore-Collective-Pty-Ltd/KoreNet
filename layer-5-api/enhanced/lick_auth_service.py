@@ -14,19 +14,20 @@ Features:
 - Quantum-resistant cryptographic preparations
 """
 
-import hmac
-import hashlib
 import base64
-import time
+import hashlib
+import hmac
 import json
 import logging
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, Optional, List
-from azure.keyvault.secrets import SecretClient
-from azure.identity import DefaultAzureCredential
+import time
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+
 import jwt
+from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
 from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.asymmetric import rsa, padding
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
 logger = logging.getLogger(__name__)
@@ -212,12 +213,10 @@ class LICKAuthenticationService:
             # Fetch RSA private key from Azure Key Vault
             secret = self.secret_client.get_secret("lick-rsa-private-key")
             private_key = load_pem_private_key(secret.value.encode(), password=None)
-            
+
             # Sign with RSA-SHA256
             signature = private_key.sign(
-                canonical_string.encode("utf-8"),
-                padding.PKCS1v15(),
-                hashes.SHA256()
+                canonical_string.encode("utf-8"), padding.PKCS1v15(), hashes.SHA256()
             )
             return base64.b64encode(signature).decode("utf-8")
         except Exception as e:
@@ -228,13 +227,13 @@ class LICKAuthenticationService:
         """Generate Ed25519 signature for post-quantum cryptography preparation"""
         try:
             from cryptography.hazmat.primitives.asymmetric import ed25519
-            
+
             # Fetch Ed25519 private key from Azure Key Vault
             secret = self.secret_client.get_secret("lick-ed25519-private-key")
             private_key = ed25519.Ed25519PrivateKey.from_private_bytes(
                 base64.b64decode(secret.value)
             )
-            
+
             # Sign with Ed25519
             signature = private_key.sign(canonical_string.encode("utf-8"))
             return base64.b64encode(signature).decode("utf-8")
