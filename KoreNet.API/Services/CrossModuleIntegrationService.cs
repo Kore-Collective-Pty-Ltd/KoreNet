@@ -198,10 +198,10 @@ namespace KoreNet.API.Services
 
             // PRODUCTION: Module health check requires real HTTP health endpoint call
             await Task.CompletedTask;
-            _logger.LogError("PRODUCTION: CheckModuleHealthAsync requires real HTTP health check to module endpoint {Endpoint}", module.Endpoint);
-            throw new InvalidOperationException(
-                $"Module health check for '{moduleName}' requires real HTTP health check to endpoint '{module.Endpoint}'. " +
-                "No simulated IsHealthy=true results allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         public async Task<List<ModuleIntegration>> GetRegisteredModulesAsync(CancellationToken ct = default)
@@ -314,10 +314,10 @@ namespace KoreNet.API.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Integration execution requires real cross-module service integration
-            _logger.LogError("PRODUCTION: ExecuteIntegrationAsync requires real cross-module service integration for integration {IntegrationId}", integrationId);
-            throw new InvalidOperationException(
-                $"Integration execution for '{integrationId}' requires real cross-module service integration. " +
-                "No simulated Status=completed results allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
     }
 

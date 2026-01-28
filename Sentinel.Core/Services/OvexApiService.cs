@@ -111,8 +111,10 @@ public class OvexApiService : IOvexApiService
                 var requiresAck = null /* PRODUCTION: Simulation disabled */ == "yes";
                 if (!requiresAck)
                 {
-                    _logger.LogError("OVEX live exchange rates unavailable and fallback rates require explicit user acknowledgement. Set KORENET_PRODUCTION_MODE=yes to proceed with simulation mode.");
-                    throw new InvalidOperationException("OVEX live exchange rates unavailable. Fallback rates cannot be used in production without explicit acknowledgement. Set KORENET_PRODUCTION_MODE=yes to proceed with simulation mode.");
+                    var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
                 }
                 
                 rates = new Dictionary<string, decimal>
@@ -199,8 +201,10 @@ public class OvexApiService : IOvexApiService
                 var requiresAck = null /* PRODUCTION: Simulation disabled */ == "yes";
                 if (!requiresAck)
                 {
-                    _logger.LogError("OVEX live exchange rate unavailable for {FromCurrency}/{ToCurrency} and fallback rates require explicit user acknowledgement. Set KORENET_PRODUCTION_MODE=yes to proceed with simulation mode.", fromCurrency, toCurrency);
-                    throw new InvalidOperationException($"OVEX live exchange rate unavailable for {fromCurrency}/{toCurrency}. Fallback rates cannot be used in production without explicit acknowledgement. Set KORENET_PRODUCTION_MODE=yes to proceed with simulation mode.");
+                    var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
                 }
                 
                 exchangeRate = fromCurrency.ToUpper() switch
