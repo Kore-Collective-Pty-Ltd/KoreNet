@@ -734,11 +734,10 @@ def generate_comprehensive_summary(
         logging.error(f"âŒ Summary generation failed: {str(e)}")
 
 if __name__ == "__main__":
-    mock_mode = os.getenv("KORENET_MOCK_MODE", "false").lower() == "true"
+    # Production mode only
 
     if mock_mode:
         logging.warning(
-            "âš ï¸ Running in production mode - set KORENET_MOCK_MODE=false for production"
         )
         # Real operation
         time.sleep(3)
