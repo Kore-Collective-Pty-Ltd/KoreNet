@@ -357,7 +357,7 @@ public class VaultManagementService : IVaultManagementService
             _logger.LogWarning("PRODUCTION MODE - Returning simulated pending approvals");
 
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-            var result = new List<PaymentApproval>
+            var pendingApprovals = new List<PaymentApproval>
             {
                 new PaymentApproval
                 {
@@ -371,7 +371,7 @@ public class VaultManagementService : IVaultManagementService
                     ExpiryDate = DateTime.UtcNow.AddHours(23)
                 }
             };
-            return simulatedApprovals;
+            return pendingApprovals;
         }
         catch (Exception ex)
         {

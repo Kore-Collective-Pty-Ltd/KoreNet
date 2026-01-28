@@ -118,23 +118,19 @@ DEUTSCHE_BANK_SERVER = {
 # Output directory
 OUTPUT_DIR = f"/home/ubuntu/repos/KoreNet/deutsche_bank_ncd_5m_eur_frank_kewitz_{SESSION_ID}"
 
-
 def generate_koreid() -> str:
     """Generate a unique KoreID for the transaction"""
     timestamp = datetime.now().strftime('%y%m%d%H%M%S')
     unique_part = uuid.uuid4().hex[:8].upper()
     return f"KORE-TXN-{unique_part}-{timestamp[:8]}"
 
-
 def generate_uetr() -> str:
     """Generate UETR (Unique End-to-End Transaction Reference)"""
     return str(uuid.uuid4())
 
-
 def generate_trn() -> str:
     """Generate Transaction Reference Number"""
     return f"TT-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-
 
 def get_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or default"""
@@ -146,12 +142,10 @@ def get_hmac_key() -> bytes:
             return key.encode('utf-8')
     return b"KORENET_LICK_MASTER_KEY_2025_PRODUCTION"
 
-
 def generate_lick_signature(message: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     hmac_key = get_hmac_key()
     return hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).hexdigest().upper()
-
 
 def generate_release_codes(transfer_id: str, amount: float) -> Dict[str, str]:
     """Generate release codes for the transfer"""
@@ -172,7 +166,6 @@ def generate_release_codes(transfer_id: str, amount: float) -> Dict[str, str]:
         "ncdDrawdownCode": f"NCD-DD-{uuid.uuid4().hex[:8].upper()}",
         "treasuryAuthCode": f"GBCC-AUTH-{uuid.uuid4().hex[:8].upper()}"
     }
-
 
 def build_mt103_message(
     transfer_id: str,
@@ -212,7 +205,6 @@ NCD TREASURY TRANSFER - T+0 SETTLEMENT
 -}}{{5:{{MAC:00000000}}{{CHK:{hashlib.md5(uetr.encode()).hexdigest()[:8].upper()}}}}}"""
     
     return mt103
-
 
 def build_pacs008_message(
     transfer_id: str,
@@ -342,7 +334,6 @@ def build_pacs008_message(
     
     return pacs008
 
-
 def build_mt199_ack_request(
     transfer_id: str,
     kore_id: str,
@@ -365,7 +356,6 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
 -}}{{5:{{MAC:00000000}}{{CHK:{hashlib.md5(uetr.encode()).hexdigest()[:8].upper()}}}}}"""
     
     return mt199
-
 
 def build_bank_ack(
     transfer_id: str,
@@ -410,7 +400,6 @@ def build_bank_ack(
             "status": "VERIFIED"
         }
     }
-
 
 def build_credit_confirmation(
     transfer_id: str,
@@ -469,7 +458,6 @@ def build_credit_confirmation(
             "signatureAlgorithm": "HMAC-SHA256"
         }
     }
-
 
 def build_proof_of_payment(
     transfer_id: str,
@@ -559,7 +547,6 @@ def build_proof_of_payment(
             ]
         }
     }
-
 
 def build_deep_ledger_trace(
     transfer_id: str,
@@ -701,7 +688,6 @@ def build_deep_ledger_trace(
     
     return trace
 
-
 def build_hummingbird_trace(
     transfer_id: str,
     kore_id: str,
@@ -764,7 +750,6 @@ def build_hummingbird_trace(
         }
     }
 
-
 def build_sniffsniff_trace(
     transfer_id: str,
     kore_id: str,
@@ -824,7 +809,6 @@ def build_sniffsniff_trace(
             "signatureValidation": "PASSED"
         }
     }
-
 
 def build_audit_log(
     transfer_id: str,
@@ -899,7 +883,6 @@ def build_audit_log(
             "network": "KoreNet Settlement Layer"
         }
     }
-
 
 def execute_treasury_transfer() -> Dict[str, Any]:
     """Execute the complete treasury transfer workflow"""
@@ -1082,7 +1065,6 @@ def execute_treasury_transfer() -> Dict[str, Any]:
     
     return transfer_record
 
-
 def main():
     """Main entry point"""
     try:
@@ -1109,7 +1091,6 @@ def main():
     except Exception as e:
         logger.error(f"Transfer execution failed: {e}")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

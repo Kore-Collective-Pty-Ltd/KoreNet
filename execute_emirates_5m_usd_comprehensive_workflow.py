@@ -16,7 +16,6 @@ from typing import Dict, Any
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-
 class Emirates5MWorkflow:
     def __init__(self):
         self.api_base_url = "https://api.korenet.cloud"
@@ -663,7 +662,6 @@ Support: bryan@korenet.cloud
 
         logger.info(f"Results saved to: {filename}")
 
-
 def main():
     """Main execution function"""
     workflow = Emirates5MWorkflow()
@@ -705,7 +703,6 @@ def main():
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
         }
         workflow.save_results(result)
-
 
 if __name__ == "__main__":
     main()

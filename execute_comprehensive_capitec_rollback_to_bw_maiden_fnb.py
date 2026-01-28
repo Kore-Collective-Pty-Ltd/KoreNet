@@ -24,7 +24,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 class CapitecRollbackToFNBWorkflow:
     def __init__(self):
         self.api_base_url = "https://4.157.37.241"
@@ -666,7 +665,6 @@ class CapitecRollbackToFNBWorkflow:
 
         logger.info(f"📄 Results saved to: {filename}")
 
-
 def main():
     """Main execution function"""
     print("\n" + "=" * 80)
@@ -710,7 +708,6 @@ def main():
         print(f"\n❌ WORKFLOW FAILED: {e}")
         logger.error(f"Comprehensive rollback failed: {e}")
         raise
-
 
 if __name__ == "__main__":
     main()

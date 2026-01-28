@@ -212,7 +212,6 @@ AUTHORIZED_SIGNATORIES = [
     },
 ]
 
-
 class SACommercialTreasuryOrchestrator:
     """
     Orchestrator for creating South African Commercial Treasury accounts
@@ -652,7 +651,6 @@ class SACommercialTreasuryOrchestrator:
         
         return confirmation
 
-
 def create_bank_account(bank_key: str) -> Dict[str, Any]:
     """Create account for a single bank"""
     try:
@@ -661,7 +659,6 @@ def create_bank_account(bank_key: str) -> Dict[str, Any]:
     except Exception as e:
         logger.error(f"Failed to create {bank_key} account: {e}")
         return {"error": str(e), "bank": bank_key}
-
 
 def main():
     """Main execution - create all bank accounts in parallel"""
@@ -727,7 +724,6 @@ def main():
     logger.info("=" * 100)
     
     return summary
-
 
 if __name__ == "__main__":
     main()

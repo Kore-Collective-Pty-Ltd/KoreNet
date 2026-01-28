@@ -26,7 +26,6 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
-
 class CapitecCardTopUp5MZAR:
     def __init__(self):
         self.api_base_url = API_BASE_URL
@@ -862,7 +861,6 @@ QR Verification Code:               {uuid.uuid4().hex[:16].upper()}
 
         return workflow_results
 
-
 def main():
     try:
         executor = CapitecCardTopUp5MZAR()
@@ -878,7 +876,6 @@ def main():
     except Exception as e:
         print(f"\n💥 CRITICAL ERROR: {str(e)}")
         return False
-
 
 if __name__ == "__main__":
     success = main()

@@ -14,7 +14,6 @@ import base64
 from datetime import datetime
 from typing import Dict, Any
 
-
 class CapitecBlanketLiftWorkflow:
     def __init__(self):
         self.account_number = "1051447178"  # Capitec account
@@ -236,7 +235,6 @@ class CapitecBlanketLiftWorkflow:
             "timestamp": datetime.utcnow().isoformat() + "Z",
         }
 
-
 def main():
     print("🚀 EXECUTING CAPITEC ACCOUNT INVISIBILITY BLANKET LIFT WORKFLOW")
     print("=" * 80)
@@ -291,7 +289,6 @@ def main():
     print("🎉 CAPITEC ACCOUNT INVISIBILITY BLANKET LIFT COMPLETED SUCCESSFULLY!")
 
     return True
-
 
 if __name__ == "__main__":
     main()

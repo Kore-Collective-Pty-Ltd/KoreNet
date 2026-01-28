@@ -19,7 +19,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 class RealSunnexAlphaRefineryLevel34Traces:
     def __init__(self):
         self.api_base_url = os.getenv(
@@ -603,7 +602,6 @@ KORE_ID: {kore_id}""",
             logger.error(f"❌ Failed to save report: {str(e)}")
             return f"Error saving report: {str(e)}"
 
-
 def main():
     """Main execution function"""
     logger.info(
@@ -654,7 +652,6 @@ def main():
     except Exception as e:
         logger.error(f"❌ Operation Failed: {str(e)}")
         return {"success": False, "error": str(e)}
-
 
 if __name__ == "__main__":
     result = main()

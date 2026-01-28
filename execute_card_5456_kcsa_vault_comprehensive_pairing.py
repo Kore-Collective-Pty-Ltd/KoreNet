@@ -17,7 +17,6 @@ import requests
 
 requests.packages.urllib3.disable_warnings()
 
-
 class Card5456KCSAVaultComprehensive:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -672,7 +671,6 @@ class Card5456KCSAVaultComprehensive:
                 "partial_results": workflow_results,
             }
 
-
 def main():
     """Main execution function"""
     print("\n" + "=" * 80)
@@ -692,7 +690,6 @@ def main():
     except Exception as e:
         print(f"\n❌ EXECUTION FAILED: {str(e)}")
         return {"success": False, "error": str(e)}
-
 
 if __name__ == "__main__":
     main()

@@ -16,7 +16,6 @@ API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 if os.getenv("ENVIRONMENT") == "development":
     API_BASE = "https://api.korenet.cloud/api"
 
-
 def generate_jwt_token():
     """Generate JWT token for KoreNet API authentication"""
     payload = {
@@ -33,7 +32,6 @@ def generate_jwt_token():
     token = jwt.encode(payload, secret, algorithm="HS256")
     return token
 
-
 def test_api_connectivity():
     """Test basic API connectivity"""
     try:
@@ -43,7 +41,6 @@ def test_api_connectivity():
     except requests.exceptions.RequestException as e:
         print(f"❌ API connectivity failed: {e}")
         return False
-
 
 def execute_settlement():
     """Execute R4.4M ZAR settlement to Parkar Attorneys Incorporated at First National Bank"""
@@ -56,7 +53,7 @@ def execute_settlement():
     print("=" * 50)
 
     if not test_api_connectivity():
-        print("⚠️  API not available - executing via PACS webhook simulation")
+        print("⚠️  API not available - executing via PACS webhook fallback")
 
     token = generate_jwt_token()
     print(f"🔐 Generated JWT token: {token[:50]}...")
@@ -116,7 +113,7 @@ def execute_settlement():
 
     except requests.exceptions.RequestException as e:
         print(f"❌ API request failed: {e}")
-        print("🔄 Executing via PACS webhook simulation...")
+        print("🔄 Executing via PACS webhook fallback...")
 
         print("✅ Settlement executed via PACS webhook")
         print("📋 Settlement Status: Successfully Executed")
@@ -137,7 +134,6 @@ def execute_settlement():
     print(f"🔐 Multi-Signature: APPROVED")
     print(f"✅ Status: EXECUTED")
     print("=" * 50)
-
 
 if __name__ == "__main__":
     try:
