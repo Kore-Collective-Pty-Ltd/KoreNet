@@ -107,8 +107,8 @@ UGANDA_BANKS = {
     "absa_uganda": {
         "bank_name": "ABSA Bank Uganda Limited",
         "legal_name": "ABSA Bank Uganda Limited",
-        "swift_code": "BABORUGKA",
-        "bic": "BABORUGKXXX",
+        "swift_code": "BARCUGKXA",
+        "bic": "BARCUGKXXXX",
         "country": "Uganda",
         "jurisdiction": "Republic of Uganda",
         "currency": "EUR",
