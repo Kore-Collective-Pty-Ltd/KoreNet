@@ -10,7 +10,7 @@ namespace KoreNet.API.Controllers
     /// <summary>
     /// Clearstream Controller - Provides ISIN registration and securities settlement
     /// with Universal LICK authentication for NCD and securities operations.
-    /// Production-ready with no simulations or placeholders.
+    
     /// </summary>
     [ApiController]
     [Route("api/v1/clearstream")]

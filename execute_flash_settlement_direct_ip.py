@@ -255,18 +255,11 @@ def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, ko
         logging.error(f"âŒ Documentation generation failed: {str(e)}")
 
 if __name__ == "__main__":
-    
+    # Production mode only
+    logging.info("PRODUCTION MODE - Executing real 7.7M USD flash settlement")
+    success = execute_7_7m_usd_flash_settlement_direct_ip()
 
-    if mock_mode:
-        logging.warning(
-        )
-        time.sleep(2)
-        logging.info("âœ… MOCK EXECUTION COMPLETED")
+    if success:
+        logging.info("7.7M USD FLASH SETTLEMENT COMPLETED SUCCESSFULLY!")
     else:
-        logging.info("ðŸ”¥ PRODUCTION MODE - Executing real 7.7M USD flash settlement")
-        success = execute_7_7m_usd_flash_settlement_direct_ip()
-
-        if success:
-            logging.info("ðŸŽ‰ 7.7M USD FLASH SETTLEMENT COMPLETED SUCCESSFULLY!")
-        else:
-            logging.error("âŒ 7.7M USD FLASH SETTLEMENT OPERATION FAILED")
+        logging.error("7.7M USD FLASH SETTLEMENT FAILED")

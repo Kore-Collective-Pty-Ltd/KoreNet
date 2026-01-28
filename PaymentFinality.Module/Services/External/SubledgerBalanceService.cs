@@ -17,7 +17,7 @@ namespace PaymentFinality.Module.Services.External
     /// Integrates with customer account systems for actual sub-ledger balance queries.
     /// 
     /// Version 7.7.7 - Production Ready
-    /// No mocks, no stubs, no simulations.
+    
     /// </summary>
     public class SubledgerBalanceService : ISubledgerBalanceService, IDisposable
     {

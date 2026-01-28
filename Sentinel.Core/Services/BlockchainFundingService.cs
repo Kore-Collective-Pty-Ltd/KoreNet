@@ -48,7 +48,7 @@ public class BlockchainFundingService : IBlockchainFundingService
 
     private async Task<string> ExecuteUSDTTransfer(string toAddress, decimal amount)
     {
-        // PRODUCTION: Real USDT transfer requires blockchain integration - no simulation allowed
+        
         var ethereumRpcUrl = Environment.GetEnvironmentVariable("ETHEREUM_RPC_ENDPOINT");
         var privateKey = Environment.GetEnvironmentVariable("KORENET_WALLET_PRIVATE_KEY");
         

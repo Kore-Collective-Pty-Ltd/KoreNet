@@ -17,7 +17,7 @@ namespace PaymentFinality.Module.Services.External
     /// Verifies settlement artifacts (MT202, IMAD, OMAD, etc.) for proof of settlement.
     /// 
     /// Version 7.7.7 - Production Ready
-    /// No mocks, no stubs, no simulations.
+    
     /// 
     /// Critical for Finality:
     /// - Never allow GL without external settlement proof

@@ -798,7 +798,7 @@ namespace Common.Fabric
             // ============================================================================
             // Treasury Crypto Purchase Workflow Services - Version 7.7.7
             // Implements: Citi NY Treasury USD -> KoreNet -> Market Buy USDT -> Withdraw ERC20
-            // Non-Negotiables: No placeholders, No simulations, No bypasses
+            
             // Dual-control approvals enforced, LICK signing required, Idempotency enforced
             // Full observability via KorePulse + AppInsights korenetai
             // ============================================================================
@@ -914,7 +914,7 @@ namespace Common.Fabric
             // Omniversal Final State Orchestrator - Production-grade orchestration service
             // Version 9.0.0 - Enhances, orchestrates, integrates, cross-integrates, validates, and monitors
             // ALL dashboard services, modules, interfaces, portals, hubs, cronjobs, and components
-            // Execution: Parallel 80 concurrency, 5 execution rounds, NO simulations/placeholders
+            
             // Components: 35 Dashboards, 8 Portals, 8 Hubs, 8 Interfaces, 15 Cronjobs, 85 Modules, 95 Services
             // Variants: 85 LICK variants, 31 UV variants - ALL integrated to FINAL STATE
             services.AddScoped<IOmniversalFinalStateOrchestrator, OmniversalFinalStateOrchestrator>();

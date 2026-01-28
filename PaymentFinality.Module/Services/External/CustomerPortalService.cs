@@ -17,7 +17,7 @@ namespace PaymentFinality.Module.Services.External
     /// Manages fund visibility and eligibility in customer-facing systems.
     /// 
     /// Version 7.7.7 - Production Ready
-    /// No mocks, no stubs, no simulations.
+    
     /// 
     /// Critical for Economic Finality Gate:
     /// - Client can withdraw funds

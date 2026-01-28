@@ -18,7 +18,7 @@ builder.Services.AddScoped<IKoreNowGenesisOrchestrationService, KoreNowGenesisOr
 
 // Register SWIFT Universal Settlement Service
 // Version 7.7.7 - Genesis Celestial Quantum State with parallel 15 concurrency
-// Full production - no stubs, mocks, simulations, or placeholders
+
 builder.Services.AddScoped<IKoreNowSwiftUniversalSettlementService, KoreNowSwiftUniversalSettlementService>();
 
 builder.WebHost.ConfigureKestrel(options =>
