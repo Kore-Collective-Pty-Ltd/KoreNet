@@ -32,259 +32,164 @@ public class SniffSniffDetector : ISniffSniffDetector
 
     public async Task<List<Anomaly>> ScanRecentTelemetry()
     {
-        try
+        _logger.LogInformation("Scanning recent telemetry for anomalies");
+
+        if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
         {
-            _logger.LogInformation("Scanning recent telemetry for anomalies");
-
-            if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
-            {
-                _logger.LogDebug("SniffSniffEndpoint not configured, using simulation mode");
-                return await SimulateAnomalyDetection();
-            }
-
-            var scanRequest = new
-            {
-                TimeRange = TimeSpan.FromMinutes(5),
-                ScanTypes = new[] { "performance", "security", "behavior" },
-                Threshold = 0.7
-            };
-
-            if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
-            {
-                _logger.LogDebug("SniffSniffEndpoint not configured, using simulation mode");
-                return await SimulateAnomalyDetection();
-            }
-
-            var response = await _httpClient.PostAsJsonAsync(
-                $"{_config.SniffSniffEndpoint}/scan-telemetry",
-                scanRequest
-            );
-
-            if (response.IsSuccessStatusCode)
-            {
-                var anomalies = await response.Content.ReadFromJsonAsync<List<Anomaly>>();
-                if (anomalies != null)
-                {
-                    _detectedAnomalies.AddRange(anomalies);
-                    ProcessDetectedAnomalies(anomalies);
-                    return anomalies;
-                }
-            }
-
-            return await SimulateAnomalyDetection();
+            _logger.LogError("PRODUCTION: SniffSniffEndpoint not configured - telemetry scanning requires real monitoring service integration");
+            throw new InvalidOperationException(
+                "Telemetry scanning requires SniffSniffEndpoint to be configured. " +
+                "No simulation fallback allowed in production.");
         }
-        catch (Exception ex)
+
+        var scanRequest = new
         {
-            _logger.LogError(ex, "Error scanning telemetry");
-            return await SimulateAnomalyDetection();
+            TimeRange = TimeSpan.FromMinutes(5),
+            ScanTypes = new[] { "performance", "security", "behavior" },
+            Threshold = 0.7
+        };
+
+        var response = await _httpClient.PostAsJsonAsync(
+            $"{_config.SniffSniffEndpoint}/scan-telemetry",
+            scanRequest
+        );
+
+        if (response.IsSuccessStatusCode)
+        {
+            var anomalies = await response.Content.ReadFromJsonAsync<List<Anomaly>>();
+            if (anomalies != null)
+            {
+                _detectedAnomalies.AddRange(anomalies);
+                ProcessDetectedAnomalies(anomalies);
+                return anomalies;
+            }
         }
+
+        _logger.LogError("PRODUCTION: Telemetry scan failed with status {StatusCode}", response.StatusCode);
+        throw new InvalidOperationException(
+            $"Telemetry scan failed with status {response.StatusCode}. " +
+            "No simulation fallback allowed in production.");
     }
 
     public async Task<bool> AnalyzeTriggerBehavior(KrptTrigger trigger)
     {
-        try
+        _logger.LogInformation("Analyzing trigger behavior for {TriggerId}", trigger.Id);
+
+        if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
         {
-            _logger.LogInformation("Analyzing trigger behavior for {TriggerId}", trigger.Id);
-
-            if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
-            {
-                _logger.LogDebug("SniffSniffEndpoint not configured, using simulation mode");
-                return await SimulateBehaviorAnalysis(trigger);
-            }
-
-            var behaviorAnalysis = new
-            {
-                TriggerId = trigger.Id,
-                TriggerType = trigger.Type,
-                SignerId = trigger.SignerId,
-                PayloadPattern = AnalyzePayloadPattern(trigger.Payload),
-                Timestamp = trigger.Timestamp
-            };
-
-            if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
-            {
-                _logger.LogDebug("SniffSniffEndpoint not configured, using simulation mode");
-                return await SimulateBehaviorAnalysis(trigger);
-            }
-
-            var response = await _httpClient.PostAsJsonAsync(
-                $"{_config.SniffSniffEndpoint}/analyze-behavior",
-                behaviorAnalysis
-            );
-
-            if (response.IsSuccessStatusCode)
-            {
-                var result = await response.Content.ReadFromJsonAsync<BehaviorAnalysisResult>();
-                return result?.IsSuspicious == false;
-            }
-
-            return await SimulateBehaviorAnalysis(trigger);
+            _logger.LogError("PRODUCTION: SniffSniffEndpoint not configured - behavior analysis requires real monitoring service integration");
+            throw new InvalidOperationException(
+                "Trigger behavior analysis requires SniffSniffEndpoint to be configured. " +
+                "No simulation fallback allowed in production.");
         }
-        catch (Exception ex)
+
+        var behaviorAnalysis = new
         {
-            _logger.LogError(ex, "Error analyzing trigger behavior");
-            return await SimulateBehaviorAnalysis(trigger);
+            TriggerId = trigger.Id,
+            TriggerType = trigger.Type,
+            SignerId = trigger.SignerId,
+            PayloadPattern = AnalyzePayloadPattern(trigger.Payload),
+            Timestamp = trigger.Timestamp
+        };
+
+        var response = await _httpClient.PostAsJsonAsync(
+            $"{_config.SniffSniffEndpoint}/analyze-behavior",
+            behaviorAnalysis
+        );
+
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<BehaviorAnalysisResult>();
+            return result?.IsSuspicious == false;
         }
+
+        _logger.LogError("PRODUCTION: Behavior analysis failed with status {StatusCode}", response.StatusCode);
+        throw new InvalidOperationException(
+            $"Behavior analysis failed with status {response.StatusCode}. " +
+            "No simulation fallback allowed in production.");
     }
 
     public async Task QuarantineTrigger(Guid triggerId)
     {
-        try
+        _logger.LogWarning("Quarantining trigger {TriggerId}", triggerId);
+
+        if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
         {
-            _logger.LogWarning("Quarantining trigger {TriggerId}", triggerId);
-
-            if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
-            {
-                _logger.LogDebug("SniffSniffEndpoint not configured, quarantining locally");
-                _activeAlerts.Add(new SecurityAlert
-                {
-                    Id = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_ALERT_ID"), out var alertId1) ? alertId1 : Guid.Parse(Environment.GetEnvironmentVariable("FALLBACK_ALERT_ID") ?? "12345678-1234-5678-9abc-123456789012"),
-                    Type = "TriggerQuarantined",
-                    Severity = AlertSeverity.High,
-                    Message = $"Trigger {triggerId} has been quarantined due to anomalous behavior",
-                    DetectedAt = DateTime.UtcNow,
-                    TriggerId = triggerId
-                });
-                return;
-            }
-
-            var quarantineRequest = new
-            {
-                TriggerId = triggerId,
-                Reason = "Anomalous behavior detected",
-                QuarantinedAt = DateTime.UtcNow
-            };
-
-            if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
-            {
-                _logger.LogDebug("SniffSniffEndpoint not configured, quarantining locally");
-                _activeAlerts.Add(new SecurityAlert
-                {
-                    Id = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_ALERT_ID"), out var alertId1) ? alertId1 : Guid.Parse(Environment.GetEnvironmentVariable("FALLBACK_ALERT_ID") ?? "12345678-1234-5678-9abc-123456789012"),
-                    Type = "TriggerQuarantined",
-                    Severity = AlertSeverity.High,
-                    Message = $"Trigger {triggerId} has been quarantined due to anomalous behavior",
-                    DetectedAt = DateTime.UtcNow,
-                    TriggerId = triggerId
-                });
-                return;
-            }
-
-            var response = await _httpClient.PostAsJsonAsync(
-                $"{_config.SniffSniffEndpoint}/quarantine-trigger",
-                quarantineRequest
-            );
-
-            if (response.IsSuccessStatusCode)
-            {
-                _logger.LogInformation("Trigger {TriggerId} successfully quarantined", triggerId);
-                
-                _activeAlerts.Add(new SecurityAlert
-                {
-                    Id = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_ALERT_ID"), out var alertId1) ? alertId1 : Guid.Parse(Environment.GetEnvironmentVariable("FALLBACK_ALERT_ID") ?? "12345678-1234-5678-9abc-123456789012"),
-                    Type = "TriggerQuarantined",
-                    Severity = AlertSeverity.High,
-                    Message = $"Trigger {triggerId} has been quarantined due to anomalous behavior",
-                    DetectedAt = DateTime.UtcNow,
-                    TriggerId = triggerId
-                });
-            }
+            _logger.LogError("PRODUCTION: SniffSniffEndpoint not configured - trigger quarantine requires real monitoring service integration");
+            throw new InvalidOperationException(
+                "Trigger quarantine requires SniffSniffEndpoint to be configured. " +
+                "No local-only quarantine allowed in production.");
         }
-        catch (Exception ex)
+
+        var quarantineRequest = new
         {
-            _logger.LogError(ex, "Error quarantining trigger {TriggerId}", triggerId);
+            TriggerId = triggerId,
+            Reason = "Anomalous behavior detected",
+            QuarantinedAt = DateTime.UtcNow
+        };
+
+        var response = await _httpClient.PostAsJsonAsync(
+            $"{_config.SniffSniffEndpoint}/quarantine-trigger",
+            quarantineRequest
+        );
+
+        if (response.IsSuccessStatusCode)
+        {
+            _logger.LogInformation("Trigger {TriggerId} successfully quarantined", triggerId);
+            
+            _activeAlerts.Add(new SecurityAlert
+            {
+                Id = Guid.NewGuid(),
+                Type = "TriggerQuarantined",
+                Severity = AlertSeverity.High,
+                Message = $"Trigger {triggerId} has been quarantined due to anomalous behavior",
+                DetectedAt = DateTime.UtcNow,
+                TriggerId = triggerId
+            });
+            return;
         }
+
+        _logger.LogError("PRODUCTION: Trigger quarantine failed with status {StatusCode}", response.StatusCode);
+        throw new InvalidOperationException(
+            $"Trigger quarantine failed with status {response.StatusCode}. " +
+            "No local-only quarantine allowed in production.");
     }
 
     public async Task<TelemetryReport> GenerateTelemetryReport(TimeSpan period)
     {
-        try
+        _logger.LogInformation("Generating telemetry report for period {Period}", period);
+
+        if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
         {
-            _logger.LogInformation("Generating telemetry report for period {Period}", period);
-
-            if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
-            {
-                
-                var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_PRODUCTION_MODE");
-                if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
-                {
-                    _logger.LogDebug("SniffSniffEndpoint not configured, returning empty report");
-                    return new TelemetryReport
-                    {
-                        Period = period,
-                        GeneratedAt = DateTime.UtcNow,
-                        TotalTriggers = 0,
-                        AnomaliesDetected = 0,
-                        ActiveAlerts = 0,
-                        SystemHealth = 0,
-                        Metrics = new Dictionary<string, object>()
-                    };
-                }
-                
-                _logger.LogWarning("PRODUCTION MODE - SniffSniffEndpoint not configured, generating simulated report");
-                return GenerateSimulatedReport(period);
-            }
-
-            var reportRequest = new
-            {
-                Period = period,
-                IncludeAnomalies = true,
-                IncludeMetrics = true,
-                IncludeAlerts = true
-            };
-
-            var response = await _httpClient.PostAsJsonAsync(
-                $"{_config.SniffSniffEndpoint}/generate-report",
-                reportRequest
-            );
-
-            if (response.IsSuccessStatusCode)
-            {
-                var report = await response.Content.ReadFromJsonAsync<TelemetryReport>();
-                return report ?? new TelemetryReport();
-            }
-
-            var ackEnvVar2 = Environment.GetEnvironmentVariable("KORENET_PRODUCTION_MODE");
-            if (string.IsNullOrEmpty(ackEnvVar2) || !ackEnvVar2.Equals("yes", StringComparison.OrdinalIgnoreCase))
-            {
-                _logger.LogError("SniffSniff API call failed and KORENET_PRODUCTION_MODE not set");
-                return new TelemetryReport
-                {
-                    Period = period,
-                    GeneratedAt = DateTime.UtcNow,
-                    TotalTriggers = 0,
-                    AnomaliesDetected = 0,
-                    ActiveAlerts = 0,
-                    SystemHealth = 0,
-                    Metrics = new Dictionary<string, object>()
-                };
-            }
-            
-            _logger.LogWarning("PRODUCTION MODE - SniffSniff API failed, generating simulated report");
-            return GenerateSimulatedReport(period);
+            _logger.LogError("PRODUCTION: SniffSniffEndpoint not configured - telemetry report generation requires real monitoring service integration");
+            throw new InvalidOperationException(
+                "Telemetry report generation requires SniffSniffEndpoint to be configured. " +
+                "No simulation fallback allowed in production.");
         }
-        catch (Exception ex)
+
+        var reportRequest = new
         {
-            _logger.LogError(ex, "Error generating telemetry report");
-            
-            var ackEnvVar3 = Environment.GetEnvironmentVariable("KORENET_PRODUCTION_MODE");
-            if (string.IsNullOrEmpty(ackEnvVar3) || !ackEnvVar3.Equals("yes", StringComparison.OrdinalIgnoreCase))
-            {
-                return new TelemetryReport
-                {
-                    Period = period,
-                    GeneratedAt = DateTime.UtcNow,
-                    TotalTriggers = 0,
-                    AnomaliesDetected = 0,
-                    ActiveAlerts = 0,
-                    SystemHealth = 0,
-                    Metrics = new Dictionary<string, object>()
-                };
-            }
-            
-            _logger.LogWarning("PRODUCTION MODE - Exception occurred, generating simulated report");
-            return GenerateSimulatedReport(period);
+            Period = period,
+            IncludeAnomalies = true,
+            IncludeMetrics = true,
+            IncludeAlerts = true
+        };
+
+        var response = await _httpClient.PostAsJsonAsync(
+            $"{_config.SniffSniffEndpoint}/generate-report",
+            reportRequest
+        );
+
+        if (response.IsSuccessStatusCode)
+        {
+            var report = await response.Content.ReadFromJsonAsync<TelemetryReport>();
+            return report ?? new TelemetryReport();
         }
+
+        _logger.LogError("PRODUCTION: Telemetry report generation failed with status {StatusCode}", response.StatusCode);
+        throw new InvalidOperationException(
+            $"Telemetry report generation failed with status {response.StatusCode}. " +
+            "No simulation fallback allowed in production.");
     }
 
     public async Task AnalyzeTelemetry(KrptTrigger trigger)
@@ -307,29 +212,26 @@ public class SniffSniffDetector : ISniffSniffDetector
 
     public async Task<List<SecurityAlert>> GetActiveAlerts()
     {
-        try
+        if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
         {
-            if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
-            {
-                _logger.LogDebug("SniffSniffEndpoint not configured, returning local alerts");
-                return _activeAlerts.Where(a => a.IsActive).ToList();
-            }
-
-            var response = await _httpClient.GetAsync($"{_config.SniffSniffEndpoint}/active-alerts");
-            
-            if (response.IsSuccessStatusCode)
-            {
-                var alerts = await response.Content.ReadFromJsonAsync<List<SecurityAlert>>();
-                return alerts ?? new List<SecurityAlert>();
-            }
-
-            return _activeAlerts.Where(a => a.IsActive).ToList();
+            _logger.LogError("PRODUCTION: SniffSniffEndpoint not configured - active alerts retrieval requires real monitoring service integration");
+            throw new InvalidOperationException(
+                "Active alerts retrieval requires SniffSniffEndpoint to be configured. " +
+                "No local-only alerts allowed in production.");
         }
-        catch (Exception ex)
+
+        var response = await _httpClient.GetAsync($"{_config.SniffSniffEndpoint}/active-alerts");
+        
+        if (response.IsSuccessStatusCode)
         {
-            _logger.LogError(ex, "Error retrieving active alerts");
-            return _activeAlerts.Where(a => a.IsActive).ToList();
+            var alerts = await response.Content.ReadFromJsonAsync<List<SecurityAlert>>();
+            return alerts ?? new List<SecurityAlert>();
         }
+
+        _logger.LogError("PRODUCTION: Active alerts retrieval failed with status {StatusCode}", response.StatusCode);
+        throw new InvalidOperationException(
+            $"Active alerts retrieval failed with status {response.StatusCode}. " +
+            "No local-only alerts allowed in production.");
     }
 
     private void ProcessDetectedAnomalies(List<Anomaly> anomalies)
@@ -338,7 +240,7 @@ public class SniffSniffDetector : ISniffSniffDetector
         {
             _activeAlerts.Add(new SecurityAlert
             {
-                Id = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_ALERT_ID"), out var alertId2) ? alertId2 : Guid.Parse(Environment.GetEnvironmentVariable("FALLBACK_ALERT_ID") ?? "12345678-1234-5678-9abc-123456789013"),
+                Id = Guid.NewGuid(),
                 Type = "AnomalyDetected",
                 Severity = anomaly.Severity > 0.9 ? AlertSeverity.Critical : AlertSeverity.High,
                 Message = $"High-severity anomaly detected: {anomaly.Description}",
@@ -346,29 +248,6 @@ public class SniffSniffDetector : ISniffSniffDetector
                 Data = anomaly.Data
             });
         }
-    }
-
-    private async Task<List<Anomaly>> SimulateAnomalyDetection()
-    {
-        await Task.CompletedTask; // PendingIntegration: Real anomaly detection requires actual monitoring service integration
-        
-        // PRODUCTION: Anomaly detection requires real monitoring service integration - returning empty list
-        return new List<Anomaly>();
-    }
-
-    private async Task<bool> SimulateBehaviorAnalysis(KrptTrigger trigger)
-    {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-        
-        var suspiciousFactors = 0;
-        
-        if (trigger.Type == "payment_instruction" && trigger.Payload.GetRawText()?.Contains("large_amount") == true)
-            suspiciousFactors++;
-            
-        if (DateTime.UtcNow - trigger.Timestamp > TimeSpan.FromHours(1))
-            suspiciousFactors++;
-            
-        return suspiciousFactors < 2; // Not suspicious if less than 2 factors
     }
 
     private string AnalyzePayloadPattern(JsonElement payload)
@@ -384,26 +263,6 @@ public class SniffSniffDetector : ISniffSniffDetector
             
         return "unknown";
     }
-
-    private TelemetryReport GenerateSimulatedReport(TimeSpan period)
-    {
-        // PendingIntegration: Real telemetry report requires actual monitoring service integration
-        return new TelemetryReport
-        {
-            Period = period,
-            GeneratedAt = DateTime.UtcNow,
-            TotalTriggers = 0, // PendingIntegration: Requires real telemetry service
-            AnomaliesDetected = _detectedAnomalies.Count,
-            ActiveAlerts = _activeAlerts.Count(a => a.IsActive),
-            SystemHealth = 1.0, // PendingIntegration: Requires real health monitoring service
-            Metrics = new Dictionary<string, object>
-            {
-                ["AvgResponseTime"] = 0, // PendingIntegration: Requires real metrics service
-                ["ThroughputPerSecond"] = 0, // PendingIntegration: Requires real metrics service
-                ["ErrorRate"] = 0.0 // PendingIntegration: Requires real metrics service
-            }
-        };
-    }
 }
 
 public class BehaviorAnalysisResult
@@ -415,7 +274,7 @@ public class BehaviorAnalysisResult
 
 public class SecurityAlert
 {
-    public Guid Id { get; set; } = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_ALERT_ID"), out var alertId) ? alertId : Guid.Parse(Environment.GetEnvironmentVariable("FALLBACK_ALERT_ID") ?? "12345678-1234-5678-9abc-123456789014");
+    public Guid Id { get; set; } = Guid.NewGuid();
     public string Type { get; set; } = string.Empty;
     public AlertSeverity Severity { get; set; }
     public string Message { get; set; } = string.Empty;
