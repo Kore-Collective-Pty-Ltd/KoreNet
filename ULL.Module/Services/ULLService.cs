@@ -4,6 +4,7 @@ using Grpc.Net.Client;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -41,7 +42,7 @@ public class ULLService : IULLService, IDisposable
             ?? Environment.GetEnvironmentVariable("ULL_API_ENDPOINT")
             ?? "https://api.korenet.cloud/api/v1/ull";
 
-        var fabricGrpcEndpoint = configuration["FabricData:GrpcEndpoint"]
+        var fabricEndpoint = configuration["FabricData:GrpcEndpoint"]
             ?? Environment.GetEnvironmentVariable("FABRIC_DATA_GRPC_ENDPOINT")
             ?? "https://fabric.korenet.cloud:443";
 
@@ -53,7 +54,7 @@ public class ULLService : IULLService, IDisposable
             EnableMultipleHttp2Connections = true
         };
 
-        _grpcChannel = GrpcChannel.ForAddress(fabricGrpcEndpoint, new GrpcChannelOptions
+        _grpcChannel = GrpcChannel.ForAddress(fabricEndpoint, new GrpcChannelOptions
         {
             HttpHandler = httpHandler,
             MaxReceiveMessageSize = 50 * 1024 * 1024,
