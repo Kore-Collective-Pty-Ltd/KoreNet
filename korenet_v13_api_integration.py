@@ -20,7 +20,7 @@ class KoreNetV13APIIntegration:
         self.service_endpoints = {
             "treasury": "http://localhost:3001",
             "command": "http://localhost:3002",
-            "watchdog": "http://localhost:8080",
+            "watchdog": "http://api.korenet.cloud",
             "doctor": "http://localhost:3003",
         }
 

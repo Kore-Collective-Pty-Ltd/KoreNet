@@ -85,10 +85,10 @@ def execute_fnb_payment_with_production_jwt():
     }
 
     endpoints = [
-        "http://localhost:8080/api/transfer/fnb-from-vault",
-        "http://localhost:8080/api/transfer/fnb-transfer",
-        "http://localhost:8080/api/transfer/vault-to-bank",
-        "http://localhost:8080/api/transfer/initiate-with-approval",
+        "http://api.korenet.cloud/api/transfer/fnb-from-vault",
+        "http://api.korenet.cloud/api/transfer/fnb-transfer",
+        "http://api.korenet.cloud/api/transfer/vault-to-bank",
+        "http://api.korenet.cloud/api/transfer/initiate-with-approval",
     ]
 
     for endpoint in endpoints:

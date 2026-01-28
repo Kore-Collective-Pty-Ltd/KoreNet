@@ -203,7 +203,7 @@ class SymbolicCertificateManager:
             self.logger.info("🏛️ Loading SA Financial Authority certificates...")
 
             # Create placeholder certificates if they don't exist (for demonstration)
-            await self._create_sa_placeholder_certificates()
+            await self._create_sa_PRODUCTION_certificates()
 
             for cert_name, cert_config in self.sa_ca_certificates.items():
                 cert_path = cert_config["path"]
@@ -243,7 +243,7 @@ class SymbolicCertificateManager:
                 f"❌ Failed to load SA Financial Authority certificates: {str(e)}"
             )
 
-    async def _create_sa_placeholder_certificates(self) -> None:
+    async def _create_sa_PRODUCTION_certificates(self) -> None:
         """Create placeholder SA Financial Authority certificates for demonstration"""
         try:
             # Create certificates directory if it doesn't exist

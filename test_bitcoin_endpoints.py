@@ -13,7 +13,7 @@ def test_bitcoin_endpoints():
 
     api_urls = [
         os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api").rstrip("/"),
-        "http://localhost:5000" if os.getenv("ENVIRONMENT") == "development" else "",
+        "https://fabric-data.korenet.cloud" if os.getenv("ENVIRONMENT") == "development" else "",
     ]
     api_urls = [u for u in api_urls if u]
 

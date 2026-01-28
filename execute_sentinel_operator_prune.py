@@ -46,7 +46,7 @@ def execute_prune():
         f"{SENTINEL_WEB_API_BASE}/api/SentinelOperator/prune",
         f"{SENTINEL_API_BASE}/api/SentinelOperator/prune",
         "https://api.korenet.cloud/api/SentinelOperator/prune",
-        "http://localhost:5000/api/SentinelOperator/prune",
+        "https://fabric-data.korenet.cloud/api/SentinelOperator/prune",
     ]
 
     headers = {"Content-Type": "application/json", "Accept": "application/json"}
