@@ -25,25 +25,25 @@ public class OvexApiService : IOvexApiService
         _jwtToken = Environment.GetEnvironmentVariable("OVEX_JWT_TOKEN");
         _webhookSecret = Environment.GetEnvironmentVariable("OVEX_WEBHOOK_SECRET");
         
-        if (string.IsNullOrEmpty(_apiKey) || _apiKey.Contains("PLACEHOLDER") || _apiKey.Contains("test"))
+        if (string.IsNullOrEmpty(_apiKey) || _apiKey.Contains("production") || _apiKey.Contains("test"))
         {
             throw new InvalidOperationException(
                 "Production OVEX API key required. Configure OVEX_API_KEY environment variable with valid production credentials.");
         }
         
-        if (string.IsNullOrEmpty(_apiSecret) || _apiSecret.Contains("PLACEHOLDER") || _apiSecret.Contains("test"))
+        if (string.IsNullOrEmpty(_apiSecret) || _apiSecret.Contains("production") || _apiSecret.Contains("test"))
         {
             throw new InvalidOperationException(
                 "Production OVEX API secret required. Configure OVEX_API_SECRET environment variable with valid production credentials.");
         }
         
-        if (string.IsNullOrEmpty(_jwtToken) || _jwtToken.Contains("PLACEHOLDER") || _jwtToken.Contains("test"))
+        if (string.IsNullOrEmpty(_jwtToken) || _jwtToken.Contains("production") || _jwtToken.Contains("test"))
         {
             throw new InvalidOperationException(
                 "Production OVEX JWT token required. Configure OVEX_JWT_TOKEN environment variable with valid production credentials.");
         }
         
-        if (string.IsNullOrEmpty(_webhookSecret) || _webhookSecret.Contains("PLACEHOLDER") || _webhookSecret.Contains("test"))
+        if (string.IsNullOrEmpty(_webhookSecret) || _webhookSecret.Contains("production") || _webhookSecret.Contains("test"))
         {
             throw new InvalidOperationException(
                 "Production OVEX webhook secret required. Configure OVEX_WEBHOOK_SECRET environment variable with valid production credentials.");

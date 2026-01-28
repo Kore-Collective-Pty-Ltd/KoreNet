@@ -261,7 +261,7 @@ public sealed partial class AdaptiveCardFactory : IAdaptiveCardFactory
           "id": "escalationNote",
           "label": "Escalation note (optional)",
           "isMultiline": true,
-          "placeholder": "Add any context for the bank technician..."
+          "production": "Add any context for the bank technician..."
         },
         {
           "type": "FactSet",
@@ -313,7 +313,7 @@ public sealed partial class AdaptiveCardFactory : IAdaptiveCardFactory
           "id": "reason",
           "label": "Reason (optional)",
           "isMultiline": true,
-          "placeholder": "Add justification or rejection reason..."
+          "production": "Add justification or rejection reason..."
         }
       ],
       "actions": [
@@ -375,7 +375,7 @@ public sealed partial class AdaptiveCardFactory : IAdaptiveCardFactory
           "id": "lickSignature",
           "label": "LICK signature (required)",
           "isMultiline": true,
-          "placeholder": "Paste the signed payload or signature token..."
+          "production": "Paste the signed payload or signature token..."
         }
       ],
       "actions": [

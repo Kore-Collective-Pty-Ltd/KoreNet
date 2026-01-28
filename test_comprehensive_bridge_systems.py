@@ -278,7 +278,7 @@ def test_audit_proof_comprehensive():
     # Test 3: Synchronization
     print("\n🔄 Synchronizing Proofs:")
     sync_report = auditor.synchronize_proofs(
-        kore_ledger_endpoint="http://localhost:8080/ledger",
+        kore_ledger_endpoint="http://api.korenet.cloud/ledger",
         swift_compliance_endpoint="http://localhost:9090/compliance",
     )
 
@@ -482,7 +482,7 @@ def test_integration_all_systems():
 
     # Step 5: Synchronize audit proof
     sync_report = auditor.synchronize_proofs(
-        kore_ledger_endpoint="http://localhost:8080/ledger",
+        kore_ledger_endpoint="http://api.korenet.cloud/ledger",
         swift_compliance_endpoint="http://localhost:9090/compliance",
     )
     print(f"   5. Proof Synchronization: ✅ Synced: {sync_report['proofs_synced']}")

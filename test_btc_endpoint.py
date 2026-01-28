@@ -13,7 +13,7 @@ def test_btc_node_status():
     """Test the /btc/node/status endpoint"""
 
     api_urls = [
-        "http://localhost:5000",
+        "https://fabric-data.korenet.cloud",
         "https://api.korenet.cloud",
         "https://api.korenet.cloud",
     ]

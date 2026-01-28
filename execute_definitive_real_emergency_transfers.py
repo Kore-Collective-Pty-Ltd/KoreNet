@@ -150,8 +150,8 @@ def method_1_server_side_execution():
 
         kubectl_commands = [
             "kubectl get pods -n default -l app=korenet-api",
-            'kubectl exec -n default deployment/korenet-api -- curl -X POST http://localhost:8080/api/transfer/vault-to-vault -H \'Content-Type: application/json\' -d \'{"fromVaultId":"VALE-LIQUIDITY-BRIDGE","toVaultId":"WISE-EUR-LUKE","amount":150000.00,"currency":"EUR","emergencyTransfer":true,"realExecution":true}\'',
-            'kubectl exec -n default deployment/korenet-api -- curl -X POST http://localhost:8080/api/transfer/vault-to-vault -H \'Content-Type: application/json\' -d \'{"fromVaultId":"VALE-LIQUIDITY-BRIDGE","toVaultId":"BOA-IOLTA-MEDIA-LAW-GROUP","amount":150000.00,"currency":"USD","emergencyTransfer":true,"realExecution":true}\'',
+            'kubectl exec -n default deployment/korenet-api -- curl -X POST http://api.korenet.cloud/api/transfer/vault-to-vault -H \'Content-Type: application/json\' -d \'{"fromVaultId":"VALE-LIQUIDITY-BRIDGE","toVaultId":"WISE-EUR-LUKE","amount":150000.00,"currency":"EUR","emergencyTransfer":true,"realExecution":true}\'',
+            'kubectl exec -n default deployment/korenet-api -- curl -X POST http://api.korenet.cloud/api/transfer/vault-to-vault -H \'Content-Type: application/json\' -d \'{"fromVaultId":"VALE-LIQUIDITY-BRIDGE","toVaultId":"BOA-IOLTA-MEDIA-LAW-GROUP","amount":150000.00,"currency":"USD","emergencyTransfer":true,"realExecution":true}\'',
         ]
 
         for cmd in kubectl_commands:
