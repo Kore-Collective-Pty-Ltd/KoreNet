@@ -1,7 +1,7 @@
 // ISurvivableDataAccess.cs
 // Version 7.7.7 - Survivable Financial Operating System
 // Data Access Interface for Production Database Queries
-// PRODUCTION CODE - No mocks, no stubs, no simulations
+
 
 using System;
 using System.Collections.Generic;
@@ -14,7 +14,7 @@ namespace Common.Fabric.SurvivableFinancialOS.Data;
 /// Data access interface for the Survivable Financial Operating System.
 /// This interface abstracts database operations and must be implemented
 /// by the consuming application (e.g., KoreNet.API) which has access to FabricDbContext.
-/// All methods return real production data - no mocks or simulations.
+
 /// </summary>
 public interface ISurvivableDataAccess
 {

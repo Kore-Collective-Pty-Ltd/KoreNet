@@ -28,7 +28,7 @@ namespace Common.Fabric.Services
     /// - Integrates with INodeDeskVerificationService to prevent false positives
     /// 
     /// GFO Protocol Integration:
-    /// - Supports all 16 LICK operations for simulation->live migrations
+    
     /// - Mandatory tail operations: FORCED_INDEX_RESET (14), FORCED_NODE_RECALIBRATE (15), FORCED_FINALIZE (16)
     /// 
     /// Version: 7.7.7 - Universal Variant Orchestration

@@ -3,7 +3,7 @@
 // Phase 6: Financial Control Plane - Master Orchestration Service
 // Revenue recognition, Fee accrual, Interest engines, Transfer pricing, Intercompany settlement
 // Invariant: No profit recognition may reduce systemic survivability
-// PRODUCTION CODE - No mocks, no stubs, no simulations
+
 
 using System;
 using System.Collections.Generic;
