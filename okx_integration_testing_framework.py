@@ -31,7 +31,6 @@ from typing import Dict, List, Any, Optional
 import subprocess
 import importlib.util
 
-
 class OKXIntegrationTestFramework:
     """Comprehensive testing framework for OKX integration suite"""
 
@@ -475,7 +474,6 @@ class OKXIntegrationTestFramework:
 
         return report
 
-
 async def main():
     """Run OKX Integration Testing Framework"""
 
@@ -507,7 +505,6 @@ async def main():
         print("🔧 Review and fix issues before deployment")
 
     return deployment_status
-
 
 if __name__ == "__main__":
     asyncio.run(main())

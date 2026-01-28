@@ -61,7 +61,6 @@ except ImportError:
     PYPDF_AVAILABLE = False
     print("Warning: pypdf not installed. PDF normalization will be skipped.")
 
-
 def normalize_pdf(pdf_path: str) -> str:
     """
     Normalize a PDF file to fix compatibility issues with various viewers.
@@ -97,13 +96,11 @@ def normalize_pdf(pdf_path: str) -> str:
         print(f"  Warning: PDF normalization failed: {e}")
         return pdf_path
 
-
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 XAPO_OPENBANKING_URL = "https://api.xapobank.com/openbanking/v1"
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/payment_artifacts"
 ASSETS_DIR = "/home/ubuntu/repos/KoreNet/assets"
-
 
 def generate_dynamic_stamp(execution_id: str) -> str:
     """
@@ -218,7 +215,6 @@ PAYMENT = {
     "production_mode": True
 }
 
-
 @dataclass
 class LICKAuthentication:
     """LICK (Liquidity Integration & Control Key) Authentication"""
@@ -258,7 +254,6 @@ class LICKAuthentication:
             "audit_tags": "xapo,uma,treasury,10m-eur,t0-settlement"
         }
 
-
 @dataclass
 class BankAccount:
     """Bank account details"""
@@ -270,7 +265,6 @@ class BankAccount:
     branch_code: Optional[str] = None
     account_type: str = "CURRENT"
     currency: str = "EUR"
-
 
 @dataclass
 class PaymentResult:
@@ -288,7 +282,6 @@ class PaymentResult:
     sending_account: Optional[BankAccount] = None
     receiving_account: Optional[BankAccount] = None
     error_message: Optional[str] = None
-
 
 class XapoUMAPaymentExecutor:
     """Executes 10M EUR payment from Xapo treasury to UMA address"""
@@ -1575,7 +1568,6 @@ Verification Hash: {hashlib.sha256(json.dumps(result.__dict__, default=str).enco
                 "error": str(e)
             }
 
-
 def main():
     """Main entry point"""
     print("\n" + "="*80)
@@ -1598,7 +1590,6 @@ def main():
         print("="*80)
         print(f"Error: {result.get('error', 'Unknown error')}")
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()

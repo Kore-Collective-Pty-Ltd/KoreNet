@@ -50,7 +50,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
     """
     Comprehensive 133M ZAR SARB RTGS to Marjorie Bingham Integration
@@ -1189,7 +1188,6 @@ Verification QR Code: QR-{uuid.uuid4().hex[:16].upper()}
                 "workflow_id": self.workflow_id,
                 "phases_completed": list(results.keys()),
             }
-
 
 if __name__ == "__main__":
     logger.info("Starting 133M ZAR SARB to Marjorie Bingham Comprehensive Integration")

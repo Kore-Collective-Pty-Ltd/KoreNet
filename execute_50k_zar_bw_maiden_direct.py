@@ -335,7 +335,7 @@ def main():
     print("Method: PRODUCTION execution with JWT (NO INVESTEC)")
     print("Settlement: T+0 (Real-time)")
     print("Vault Source: FNB INSTITUTIONAL (INVESTEC EXCLUDED)")
-    print("Mode: FULL PRODUCTION - NO SIMULATION")
+
     print("=" * 70)
 
     koreid = generate_korenet_koreid()
