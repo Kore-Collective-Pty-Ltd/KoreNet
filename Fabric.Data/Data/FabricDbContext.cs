@@ -7,6 +7,7 @@ using Fabric.Data.Entities.SettlementAuthority;
 using Fabric.Data.Entities.Teams;
 
 using Fabric.Data.Entities.LedgerAssertion;
+using RailSync.Module.Entities;
 
 using System;
 using System.Linq;
@@ -197,6 +198,16 @@ namespace Fabric.Data.Data
                 public DbSet<TreasuryApprovalRecordEntity> TreasuryApprovalRecords { get; set; }
                 public DbSet<TreasuryCryptoPurchaseAuditTrailEntity> TreasuryCryptoPurchaseAuditTrail { get; set; }
                 public DbSet<WhitelistedWalletEntity> TreasuryWhitelistedWallets { get; set; }
+
+                // Rail Sync + Matching + Reconciliation Control Plane entities (Version 7.7.7)
+                // Per Rail Sync specification: Rail-agnostic, deterministic, survivable reconciliation
+                public DbSet<CanonicalPaymentEntity> RailSyncCanonicalPayments { get; set; }
+                public DbSet<ExternalEventEntity> RailSyncExternalEvents { get; set; }
+                public DbSet<ArtifactLinkEntity> RailSyncArtifactLinks { get; set; }
+                public DbSet<ReconciliationBreakEntity> RailSyncReconciliationBreaks { get; set; }
+                public DbSet<IdempotencyKeyEntity> RailSyncIdempotencyKeys { get; set; }
+                public DbSet<EvidenceBundleEntity> RailSyncEvidenceBundles { get; set; }
+                public DbSet<ReversalEntity> RailSyncReversals { get; set; }
 
                 protected override void OnModelCreating(ModelBuilder model)
         {
@@ -2525,6 +2536,171 @@ namespace Fabric.Data.Data
                     .WithMany()
                     .HasForeignKey(e => e.TreasuryCryptoPaymentIntentId)
                     .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // ============================================================================
+            // Rail Sync + Matching + Reconciliation Control Plane entities (Version 7.7.7)
+            // Per Rail Sync specification: Rail-agnostic, deterministic, survivable reconciliation
+            // ============================================================================
+
+            // Canonical Payment entity configuration
+            model.Entity<CanonicalPaymentEntity>(entity =>
+            {
+                entity.ToTable("canonical_payment", "railsync");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.KoreId).IsUnique();
+                entity.HasIndex(e => e.Uetr);
+                entity.HasIndex(e => e.Direction);
+                entity.HasIndex(e => e.Corridor);
+                entity.HasIndex(e => e.FinalityState);
+                entity.HasIndex(e => e.Classification);
+                entity.HasIndex(e => e.ValueDateExpected);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => e.EconomicFinality);
+                entity.HasIndex(e => e.RailSyncState);
+                entity.Property(e => e.ExpectedGrossAmount).HasPrecision(20, 4);
+                entity.Property(e => e.ExpectedNetAmount).HasPrecision(20, 4);
+                entity.Property(e => e.TotalFees).HasPrecision(18, 4);
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+            });
+
+            // External Event entity configuration (append-only log)
+            model.Entity<ExternalEventEntity>(entity =>
+            {
+                entity.ToTable("external_event", "railsync");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.IdempotencyKey).IsUnique();
+                entity.HasIndex(e => e.Source);
+                entity.HasIndex(e => e.EventType);
+                entity.HasIndex(e => e.ReceivedAt);
+                entity.HasIndex(e => e.EventTimeRaw);
+                entity.HasIndex(e => e.Processed);
+                entity.HasIndex(e => new { e.Source, e.EventType });
+                entity.HasIndex(e => new { e.Source, e.ReceivedAt });
+                entity.Property(e => e.Amount).HasPrecision(20, 4);
+                entity.Property(e => e.RawPayload).HasColumnType("jsonb");
+                entity.Property(e => e.NormalizedPayload).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+            });
+
+            // Artifact Link entity configuration (many-to-many mapping)
+            model.Entity<ArtifactLinkEntity>(entity =>
+            {
+                entity.ToTable("artifact_link", "railsync");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.PaymentId);
+                entity.HasIndex(e => e.ExternalEventId);
+                entity.HasIndex(e => e.MatchStrength);
+                entity.HasIndex(e => e.ConfidenceScore);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.PaymentId, e.ExternalEventId }).IsUnique();
+                entity.Property(e => e.ConfidenceScore).HasPrecision(5, 4);
+                entity.Property(e => e.AmountVariance).HasPrecision(20, 4);
+                entity.Property(e => e.MatchedValuesJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.HasOne(e => e.Payment)
+                    .WithMany(p => p.ArtifactLinks)
+                    .HasForeignKey(e => e.PaymentId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(e => e.ExternalEvent)
+                    .WithMany(ev => ev.ArtifactLinks)
+                    .HasForeignKey(e => e.ExternalEventId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Reconciliation Break entity configuration
+            model.Entity<ReconciliationBreakEntity>(entity =>
+            {
+                entity.ToTable("reconciliation_break", "railsync");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.BreakType);
+                entity.HasIndex(e => e.Severity);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.OwnerQueue);
+                entity.HasIndex(e => e.OpenedAt);
+                entity.HasIndex(e => e.SlaDeadline);
+                entity.HasIndex(e => e.AgeBucket);
+                entity.HasIndex(e => e.PaymentId);
+                entity.HasIndex(e => new { e.Status, e.Severity });
+                entity.HasIndex(e => new { e.Status, e.SlaDeadline });
+                entity.HasIndex(e => new { e.OwnerQueue, e.Status });
+                entity.Property(e => e.ExpectedAmount).HasPrecision(20, 4);
+                entity.Property(e => e.ActualAmount).HasPrecision(20, 4);
+                entity.Property(e => e.AmountVariance).HasPrecision(20, 4);
+                entity.Property(e => e.EvidenceBundleJson).HasColumnType("jsonb");
+                entity.Property(e => e.AuditTrailJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.HasOne(e => e.Payment)
+                    .WithMany(p => p.ReconciliationBreaks)
+                    .HasForeignKey(e => e.PaymentId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // Idempotency Key entity configuration (dedupe store)
+            model.Entity<IdempotencyKeyEntity>(entity =>
+            {
+                entity.ToTable("idempotency_key", "railsync");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.IdempotencyKey).IsUnique();
+                entity.HasIndex(e => e.Source);
+                entity.HasIndex(e => e.EventType);
+                entity.HasIndex(e => e.FirstSeenAt);
+                entity.HasIndex(e => new { e.Source, e.EventType });
+                entity.Property(e => e.KeyComponentsJson).HasColumnType("jsonb");
+            });
+
+            // Evidence Bundle entity configuration
+            model.Entity<EvidenceBundleEntity>(entity =>
+            {
+                entity.ToTable("evidence_bundle", "railsync");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.PaymentId);
+                entity.HasIndex(e => e.BundleType);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => e.ExportedForAudit);
+                entity.HasIndex(e => e.ExportedForRegulator);
+                entity.Property(e => e.ExternalEventsJson).HasColumnType("jsonb");
+                entity.Property(e => e.SettlementConfirmationsJson).HasColumnType("jsonb");
+                entity.Property(e => e.StatementLinesJson).HasColumnType("jsonb");
+                entity.Property(e => e.GlPostingsJson).HasColumnType("jsonb");
+                entity.Property(e => e.SubledgerPostingsJson).HasColumnType("jsonb");
+                entity.Property(e => e.MatchingDecisionsJson).HasColumnType("jsonb");
+                entity.Property(e => e.BreakHistoryJson).HasColumnType("jsonb");
+                entity.Property(e => e.StateTransitionsJson).HasColumnType("jsonb");
+                entity.Property(e => e.ReversalsJson).HasColumnType("jsonb");
+                entity.Property(e => e.ComplianceChecksJson).HasColumnType("jsonb");
+                entity.Property(e => e.RiskAssessmentsJson).HasColumnType("jsonb");
+                entity.Property(e => e.TimelineJson).HasColumnType("jsonb");
+                entity.Property(e => e.SummaryJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.HasOne(e => e.Payment)
+                    .WithMany()
+                    .HasForeignKey(e => e.PaymentId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Reversal entity configuration
+            model.Entity<ReversalEntity>(entity =>
+            {
+                entity.ToTable("reversal", "railsync");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.OriginalPaymentId);
+                entity.HasIndex(e => e.ReversalType);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => e.RecoveryConfirmed);
+                entity.Property(e => e.OriginalAmount).HasPrecision(20, 4);
+                entity.Property(e => e.RecoveredAmount).HasPrecision(20, 4);
+                entity.Property(e => e.RecoveryEvidenceJson).HasColumnType("jsonb");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+                entity.HasOne(e => e.OriginalPayment)
+                    .WithMany()
+                    .HasForeignKey(e => e.OriginalPaymentId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(e => e.Break)
+                    .WithMany()
+                    .HasForeignKey(e => e.BreakId)
+                    .OnDelete(DeleteBehavior.SetNull);
             });
         }
     }
