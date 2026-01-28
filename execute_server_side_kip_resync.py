@@ -97,7 +97,7 @@ def execute_server_side_kip_resync():
 
     try:
         test_result = subprocess.run(
-            ["curl", "-s", "http://localhost:5001/health"],
+            ["curl", "-s", "https://api.korenet.cloud/health"],
             capture_output=True,
             text=True,
             timeout=10,
@@ -112,8 +112,8 @@ def execute_server_side_kip_resync():
         os.environ["KIP_BANK_STYLE"] = "hsbc_hk"
         os.environ["KIP_LAYOUT"] = "full"
         os.environ["RESYNC_TRANSPORT"] = "rest"
-        os.environ["FABRIC_HTTP_URL"] = "http://localhost:5001"
-        os.environ["KORENET_API_URL"] = "http://localhost:5001/api/v1"
+        os.environ["FABRIC_HTTP_URL"] = "https://api.korenet.cloud"
+        os.environ["KORENET_API_URL"] = "https://api.korenet.cloud/api/v1"
 
         logger.info("🚀 Executing KIP resync with server-side configuration...")
 

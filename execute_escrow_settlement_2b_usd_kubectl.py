@@ -154,7 +154,7 @@ def execute_escrow_settlement_server_side(pod_name, token, namespace="korenet-pr
         print(f"\n🔧 Trying endpoint: {endpoint}")
 
         curl_cmd = f"""kubectl exec -n {namespace} {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
-            -X POST "http://localhost:8080{endpoint}" \\
+            -X POST "http://api.korenet.cloud{endpoint}" \\
             -H "Authorization: Bearer {token}" \\
             -H "Content-Type: application/json" \\
             -H "X-KoreNet-Client: server-side-execution/v1.0" \\

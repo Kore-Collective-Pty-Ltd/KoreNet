@@ -597,6 +597,12 @@ namespace Common.Fabric.Models
     public class OmegaPrimeInfinityResult
     {
         public string RunId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public int TransactionCount { get; set; }
+        public string LickSignature { get; set; } = string.Empty;
+        public string EscAnchor { get; set; } = string.Empty;
+        public string UllRid { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; }
         public bool Success { get; set; }
         public DateTime StartedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
