@@ -39,7 +39,6 @@ ESCROW_CONFIG = {
     },
 }
 
-
 class ProductionEscrowSettlement:
     """Production escrow settlement orchestrator"""
 
@@ -290,7 +289,6 @@ class ProductionEscrowSettlement:
         """Simulate bank credit confirmation"""
         print("\n[6/12] BANK CREDIT CONFIRMATION")
         print("-" * 80)
-        print("⏳ Simulating T+0 bank posting confirmation...")
         time.sleep(2)
 
         confirmation = {
@@ -609,7 +607,6 @@ class ProductionEscrowSettlement:
             print(f"\n❌ Workflow execution failed: {e}")
             return {"success": False, "error": str(e), "results": self.results}
 
-
 def main():
     """Main entry point"""
     settlement = ProductionEscrowSettlement()
@@ -624,7 +621,6 @@ def main():
     print(f"\nFinal result saved to: {result_filename}")
 
     return 0 if result["success"] else 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

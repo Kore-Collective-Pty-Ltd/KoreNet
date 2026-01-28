@@ -38,7 +38,6 @@ TRANSFER_CONFIG = {
     "settlement_type": "T+0",
 }
 
-
 class FinalProductionTransfer:
     """Final production transfer executor with auto-approval"""
 
@@ -322,7 +321,6 @@ class FinalProductionTransfer:
             traceback.print_exc()
             return {"status": "ERROR", "error": str(e)}
 
-
 def main():
     """Main entry point"""
     print("\n" + "=" * 100)
@@ -339,7 +337,6 @@ def main():
     else:
         print(f"\n⚠️  Execution completed with status: {result['status']}")
         return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

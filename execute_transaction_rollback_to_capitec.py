@@ -9,7 +9,6 @@ import hashlib
 from datetime import datetime
 from typing import Dict, Any, List
 
-
 class KoreNetTransactionRollbackWorkflow:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -264,7 +263,6 @@ class KoreNetTransactionRollbackWorkflow:
 
         return broadcast_results
 
-
 def main():
     print("🔄 EXECUTING COMPREHENSIVE TRANSACTION ROLLBACK TO CAPITEC ACCOUNT")
     print("=" * 80)
@@ -327,7 +325,6 @@ def main():
     print("🎉 COMPREHENSIVE TRANSACTION ROLLBACK TO CAPITEC COMPLETED SUCCESSFULLY!")
 
     return True
-
 
 if __name__ == "__main__":
     main()

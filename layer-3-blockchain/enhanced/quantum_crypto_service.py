@@ -42,7 +42,6 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-
 class PostQuantumAlgorithm(Enum):
     """Post-quantum cryptographic algorithms"""
 
@@ -56,7 +55,6 @@ class PostQuantumAlgorithm(Enum):
     SPHINCS_SHA256_192F = "SPHINCS_SHA256_192F"
     SPHINCS_SHA256_256F = "SPHINCS_SHA256_256F"
 
-
 class ClassicalAlgorithm(Enum):
     """Classical cryptographic algorithms"""
 
@@ -69,7 +67,6 @@ class ClassicalAlgorithm(Enum):
     AES_128_GCM = "AES_128_GCM"
     AES_256_GCM = "AES_256_GCM"
 
-
 class CryptoScheme(Enum):
     """Cryptographic scheme types"""
 
@@ -77,7 +74,6 @@ class CryptoScheme(Enum):
     POST_QUANTUM_ONLY = "POST_QUANTUM_ONLY"
     HYBRID = "HYBRID"
     QUANTUM_SAFE = "QUANTUM_SAFE"
-
 
 class KeyType(Enum):
     """Cryptographic key types"""
@@ -87,7 +83,6 @@ class KeyType(Enum):
     KEY_EXCHANGE = "KEY_EXCHANGE"
     AUTHENTICATION = "AUTHENTICATION"
 
-
 class SecurityLevel(Enum):
     """NIST security levels"""
 
@@ -96,7 +91,6 @@ class SecurityLevel(Enum):
     LEVEL_3 = 3  # AES-192 equivalent
     LEVEL_4 = 4  # SHA-384 equivalent
     LEVEL_5 = 5  # AES-256 equivalent
-
 
 @dataclass
 class CryptographicKey:
@@ -120,7 +114,6 @@ class CryptographicKey:
         if not self.creation_timestamp:
             self.creation_timestamp = datetime.now(timezone.utc).isoformat()
 
-
 @dataclass
 class QuantumSignature:
     """Quantum-resistant digital signature"""
@@ -136,7 +129,6 @@ class QuantumSignature:
     def __post_init__(self):
         if not hasattr(self, "creation_timestamp") or not self.creation_timestamp:
             self.creation_timestamp = datetime.now(timezone.utc).isoformat()
-
 
 @dataclass
 class QuantumEncryption:
@@ -154,7 +146,6 @@ class QuantumEncryption:
         if not self.creation_timestamp:
             self.creation_timestamp = datetime.now(timezone.utc).isoformat()
 
-
 @dataclass
 class QuantumKeyExchange:
     """Quantum key exchange result"""
@@ -171,7 +162,6 @@ class QuantumKeyExchange:
         if not hasattr(self, "creation_timestamp") or not self.creation_timestamp:
             self.creation_timestamp = datetime.now(timezone.utc).isoformat()
 
-
 @dataclass
 class QuantumRandomness:
     """Quantum random number generation result"""
@@ -185,7 +175,6 @@ class QuantumRandomness:
     def __post_init__(self):
         if not hasattr(self, "generation_timestamp") or not self.generation_timestamp:
             self.generation_timestamp = datetime.now(timezone.utc).isoformat()
-
 
 class QuantumCryptographyService:
     """Quantum-Resistant Cryptography Service for Global Secure Settlement Network"""
@@ -1400,7 +1389,6 @@ class QuantumCryptographyService:
             return timestamp > cutoff
         except:
             return False
-
 
 # Example usage and testing
 if __name__ == "__main__":

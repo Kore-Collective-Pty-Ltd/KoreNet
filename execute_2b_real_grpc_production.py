@@ -37,7 +37,7 @@ except ImportError:
     from payments_pb2_grpc import PaymentsStub
 
 GRPC_ENDPOINT = "fabric.korenet.com:443"  # Public gRPC endpoint
-PRODUCTION_MODE = True
+
 NO_SIMULATION = True
 
 LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")

@@ -47,7 +47,7 @@ KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 LICK_SECRET_KEY = os.getenv("LICK_SECRET_KEY", "kore-lick-production-secret-2026")
 
 # Production mode settings
-PRODUCTION_MODE = True
+
 SIMULATION_DISABLED = True
 
 # =============================================================================

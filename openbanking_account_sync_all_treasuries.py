@@ -57,7 +57,7 @@ LICK_SECRET_KEY = os.getenv("LICK_SECRET_KEY", "kore-lick-production-secret-2026
 AZURE_KEY_VAULT_URL = os.getenv("AZURE_KEY_VAULT_URL", "https://koreconfigsa.vault.azure.net")
 
 # Production mode settings
-PRODUCTION_MODE = True
+
 SIMULATION_DISABLED = True
 
 # =============================================================================

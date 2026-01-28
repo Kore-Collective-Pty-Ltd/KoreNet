@@ -144,7 +144,6 @@ ULL_BROADCAST_TARGETS = [
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "docs", "hsbc_uk_treasury")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-
 # =============================================================================
 # LICK AUTHENTICATION - ALL VARIANTS
 # =============================================================================
@@ -166,7 +165,6 @@ def get_server_timestamp() -> int:
         logger.warning(f"Could not sync with server time: {e}")
     
     return int(datetime.now(timezone.utc).timestamp())
-
 
 def get_lick_hmac_key() -> bytes:
     """
@@ -200,7 +198,6 @@ def get_lick_hmac_key() -> bytes:
     import secrets
     return secrets.token_bytes(32)
 
-
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON to match C# LickHmac.Canonicalize() implementation."""
     if not body_str or body_str.strip() == "":
@@ -211,12 +208,10 @@ def canonicalize_json(body_str: str) -> str:
     except json.JSONDecodeError:
         return body_str.strip()
 
-
 def generate_classic_lick_signature(payload_str: str, timestamp: int, hmac_key: bytes) -> str:
     """Generate Classic LICK HMAC-SHA256 signature (hex output) - 'any' variant"""
     message = f"{payload_str}\n{timestamp}"
     return hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).hexdigest().lower()
-
 
 def generate_universal_lick_signature(payload_str: str, timestamp: int, nonce: str, 
                                        signer_id: str, hmac_key: bytes) -> str:
@@ -225,7 +220,6 @@ def generate_universal_lick_signature(payload_str: str, timestamp: int, nonce: s
     sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
     return base64.b64encode(sig_bytes).decode('utf-8')
 
-
 def generate_omniview_lick_signature(payload_str: str, timestamp: int, nonce: str,
                                       signer_id: str, vault_id: str, hmac_key: bytes) -> str:
     """Generate OmniView LICK signature - 'omni-view' variant"""
@@ -233,14 +227,12 @@ def generate_omniview_lick_signature(payload_str: str, timestamp: int, nonce: st
     sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
     return base64.b64encode(sig_bytes).decode('utf-8')
 
-
 def generate_sovereign_lick_signature(payload_str: str, timestamp: int, nonce: str,
                                        signer_id: str, vault_id: str, hmac_key: bytes) -> str:
     """Generate Sovereign LICK signature (enhanced with vault context) - 'sovereign' variant"""
     message = f"{payload_str}|{timestamp}|{nonce}|{signer_id}|{vault_id}|SOVEREIGN"
     sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
     return base64.b64encode(sig_bytes).decode('utf-8')
-
 
 def generate_all_lick_signatures(payload: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
     """
@@ -291,7 +283,6 @@ def generate_all_lick_signatures(payload: Dict[str, Any], vault_id: str) -> Dict
         "validated": True,
         "generated_at": datetime.now(timezone.utc).isoformat(),
     }
-
 
 def generate_lick_headers(payload: Dict[str, Any], vault_id: str) -> Dict[str, str]:
     """
@@ -353,7 +344,6 @@ def generate_lick_headers(payload: Dict[str, Any], vault_id: str) -> Dict[str, s
     
     return headers
 
-
 def generate_jwt_token() -> Optional[str]:
     """Generate a JWT token for KoreNet API authentication."""
     if not JWT_SECRET:
@@ -394,7 +384,6 @@ def generate_jwt_token() -> Optional[str]:
         logger.error(f"Failed to generate JWT token: {e}")
         return None
 
-
 def generate_jwt_token_manual() -> Optional[str]:
     """Manual JWT generation without PyJWT library."""
     if not JWT_SECRET:
@@ -430,7 +419,6 @@ def generate_jwt_token_manual() -> Optional[str]:
     
     return f"{message}.{signature_b64}"
 
-
 # =============================================================================
 # UV (UNIVERSAL VISIBILITY) EVENT GENERATION
 # =============================================================================
@@ -452,7 +440,6 @@ def generate_uv_event(transaction_id: str, account_number: str, vault_id: str,
         "bank": HSBC_UK_CONFIG["bank_name"],
         "swift": HSBC_UK_CONFIG["swift_code"],
     }
-
 
 def broadcast_to_ull(event: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
     """Broadcast event to all ULL targets."""
@@ -484,7 +471,6 @@ def broadcast_to_ull(event: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
     
     return broadcast_results
 
-
 # =============================================================================
 # KOREID GENERATION
 # =============================================================================
@@ -513,11 +499,9 @@ def generate_kore_id(entity_type: str = "retrieval") -> str:
     
     return f"{date_prefix}{type_code}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
 
-
 def generate_uetr() -> str:
     """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)."""
     return str(uuid.uuid4())
-
 
 # =============================================================================
 # OPEN BANKING RETRIEVAL
@@ -683,7 +667,6 @@ def retrieve_treasury_account_from_hsbc_uk_openbanking(vault_id: str) -> Dict[st
     
     return result
 
-
 # =============================================================================
 # STORE ACCOUNT ON VAULT
 # =============================================================================
@@ -762,7 +745,6 @@ def store_account_on_vault(vault_id: str, account_details: Dict[str, Any]) -> Di
     
     return update_result
 
-
 # =============================================================================
 # PDF CONFIRMATION LETTER GENERATION
 # =============================================================================
@@ -819,7 +801,6 @@ def get_base_styles() -> Dict[str, ParagraphStyle]:
     }
     
     return custom_styles
-
 
 def generate_confirmation_pdf(account_details: Dict[str, Any], vault_update: Dict[str, Any]) -> str:
     """
@@ -1014,7 +995,6 @@ def generate_confirmation_pdf(account_details: Dict[str, Any], vault_update: Dic
     
     return pdf_path
 
-
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
@@ -1072,7 +1052,6 @@ def main():
     logger.info(f"   Execution Summary: {summary_path}")
     
     return results
-
 
 if __name__ == "__main__":
     try:

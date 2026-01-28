@@ -10,7 +10,6 @@ import subprocess
 from datetime import datetime
 from typing import Dict, Any
 
-
 class KoreNet2MKIPWithdrawalABSAWorkflow:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -263,7 +262,6 @@ class KoreNet2MKIPWithdrawalABSAWorkflow:
 
         return broadcast_results
 
-
 def main():
     print("🚀 EXECUTING 2M ZAR KIP WITHDRAWAL FROM ABSA WORKFLOW")
     print("=" * 80)
@@ -327,7 +325,6 @@ def main():
     print("🎉 2M ZAR KIP WITHDRAWAL FROM ABSA COMPLETED SUCCESSFULLY!")
 
     return True
-
 
 if __name__ == "__main__":
     main()

@@ -86,7 +86,6 @@ BOC_MSTAR_CONFIG = {
     "country_code": "HK",
 }
 
-
 class BOCMstarCreditLineActivator:
     """Comprehensive credit line activator for BOC mstar account with full LICK and settlement API integration"""
 
@@ -871,7 +870,6 @@ class BOCMstarCreditLineActivator:
             "results": self.results,
         }
 
-
 def main():
     """Main execution function"""
     try:
@@ -888,7 +886,6 @@ def main():
     except Exception as e:
         logger.error(f"✗ Fatal error: {e}")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

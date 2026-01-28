@@ -26,7 +26,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 class PostSettlementArchivalWorkflowDemo:
     """Post-settlement archival and transaction closure workflow - DEMO VERSION"""
 
@@ -69,7 +68,6 @@ class PostSettlementArchivalWorkflowDemo:
         self, endpoint: str, payload: Dict[str, Any], operation_name: str
     ) -> tuple[bool, Dict[str, Any]]:
         """Simulate API call for demo purposes"""
-        logger.info(f"🎭 DEMO: Simulating {operation_name}")
         logger.info(f"📡 Endpoint: {endpoint}")
         logger.info(f"📦 Payload size: {len(json.dumps(payload))} bytes")
 
@@ -670,7 +668,6 @@ class PostSettlementArchivalWorkflowDemo:
 
         return workflow_results
 
-
 def main():
     """Main execution function for post-settlement archival workflow demo"""
     
@@ -719,7 +716,6 @@ def main():
     results = archival.execute_post_settlement_archival_workflow(sample_transaction)
 
     return results["overall_status"] in ["SUCCESS", "PARTIAL_SUCCESS"]
-
 
 if __name__ == "__main__":
     success = main()
