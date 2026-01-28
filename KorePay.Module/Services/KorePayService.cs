@@ -63,139 +63,139 @@ public class KorePayService : IKorePayService
 
     public Task<InitiatePaymentResult> InitiatePaymentAsync(InitiatePaymentRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: InitiatePaymentAsync requires real payment processor integration");
+        throw new InvalidOperationException(
+            "Payment initiation requires real payment processor integration (SWIFT, Wise, etc.). " +
+            "No local payment generation allowed in production.");
     }
 
     public Task<GetPaymentResult> GetPaymentAsync(string paymentId, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetPaymentAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Payment retrieval requires real Fabric.Data gRPC integration. " +
+            "No in-memory payment storage allowed in production.");
     }
 
     public Task<CancelPaymentResult> CancelPaymentAsync(CancelPaymentRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: CancelPaymentAsync requires real payment processor integration");
+        throw new InvalidOperationException(
+            "Payment cancellation requires real payment processor integration. " +
+            "No in-memory payment state allowed in production.");
     }
 
     public Task<QueryPaymentsResult> QueryPaymentsAsync(QueryPaymentsRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: QueryPaymentsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Payment query requires real Fabric.Data gRPC integration. " +
+            "No in-memory payment storage allowed in production.");
     }
 
     public Task<ProcessPaymentResult> ProcessPaymentAsync(ProcessPaymentRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ProcessPaymentAsync requires real payment processor integration");
+        throw new InvalidOperationException(
+            "Payment processing requires real payment processor integration (SWIFT, Wise, etc.). " +
+            "No local transaction ID generation allowed in production.");
     }
 
     public Task<ConfirmPaymentResult> ConfirmPaymentAsync(ConfirmPaymentRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ConfirmPaymentAsync requires real payment processor integration");
+        throw new InvalidOperationException(
+            "Payment confirmation requires real payment processor integration. " +
+            "No in-memory payment state allowed in production.");
     }
 
     public Task<RefundPaymentResult> RefundPaymentAsync(RefundPaymentRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: RefundPaymentAsync requires real payment processor integration");
+        throw new InvalidOperationException(
+            "Payment refund requires real payment processor integration. " +
+            "No local refund ID generation allowed in production.");
     }
 
     public Task<CreatePaymentBatchResult> CreatePaymentBatchAsync(CreatePaymentBatchRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: CreatePaymentBatchAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Payment batch creation requires real Fabric.Data gRPC integration. " +
+            "No in-memory batch storage allowed in production.");
     }
 
     public Task<ProcessPaymentBatchResult> ProcessPaymentBatchAsync(ProcessPaymentBatchRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ProcessPaymentBatchAsync requires real payment processor integration");
+        throw new InvalidOperationException(
+            "Payment batch processing requires real payment processor integration. " +
+            "No in-memory batch state allowed in production.");
     }
 
     public Task<GetBatchStatusResult> GetBatchStatusAsync(string batchId, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetBatchStatusAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Batch status retrieval requires real Fabric.Data gRPC integration. " +
+            "No in-memory batch storage allowed in production.");
     }
 
     public Task<AddPaymentMethodResult> AddPaymentMethodAsync(AddPaymentMethodRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: AddPaymentMethodAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Payment method addition requires real Fabric.Data gRPC integration. " +
+            "No in-memory payment method storage allowed in production.");
     }
 
     public Task<GetPaymentMethodsResult> GetPaymentMethodsAsync(string accountId, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetPaymentMethodsAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Payment methods retrieval requires real Fabric.Data gRPC integration. " +
+            "No in-memory payment method storage allowed in production.");
     }
 
     public Task<RemovePaymentMethodResult> RemovePaymentMethodAsync(string methodId, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: RemovePaymentMethodAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Payment method removal requires real Fabric.Data gRPC integration. " +
+            "No in-memory payment method storage allowed in production.");
     }
 
     public Task<ReconcilePaymentsResult> ReconcilePaymentsAsync(ReconcilePaymentsRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ReconcilePaymentsAsync requires real reconciliation service integration");
+        throw new InvalidOperationException(
+            "Payment reconciliation requires real reconciliation service integration. " +
+            "No in-memory reconciliation allowed in production.");
     }
 
     public Task<GetReconciliationReportResult> GetReconciliationReportAsync(GetReconciliationReportRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetReconciliationReportAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Reconciliation report retrieval requires real Fabric.Data gRPC integration. " +
+            "No in-memory reconciliation storage allowed in production.");
     }
 
     public Task<GeneratePaymentConfirmationResult> GeneratePaymentConfirmationAsync(GeneratePaymentConfirmationRequest request, CancellationToken ct = default)
     {
         // PRODUCTION: Payment confirmation generation requires real Fabric.Data gRPC integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GeneratePaymentConfirmationAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Payment confirmation generation requires real Fabric.Data gRPC integration. " +
+            $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
     }
 
     public Task<GenerateMT103Result> GenerateMT103Async(GenerateMT103Request request, CancellationToken ct = default)
     {
         // PRODUCTION: MT103 generation requires real Fabric.Data gRPC integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GenerateMT103Async requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "MT103 generation requires real Fabric.Data gRPC integration. " +
+            "No in-memory payment storage allowed in production.");
     }
 }

@@ -396,10 +396,8 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         var status = isTestnet ? "testnet_confirmed" : "confirmed";
 
         // PRODUCTION: Block number and confirmations must come from real blockchain query - no Random.Shared values allowed
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetTransactionStatusAsync requires real blockchain integration for transaction {TransactionHash}", transactionHash);
+        throw new InvalidOperationException($"Transaction status retrieval requires real blockchain integration. No Random.Shared block numbers or confirmations allowed in production. TransactionHash: {transactionHash}");
     }
 
     public async Task<string> DeliverCoinsViaValidators(string transferId, decimal amount, string currency, string targetAddress)

@@ -35,9 +35,7 @@ public class AIEnhancementService : IAIEnhancementService
         bool useNVIDIA, 
         CancellationToken cancellationToken = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: EnhanceWithAIAsync requires real AI service integration (Azure OpenAI or NVIDIA AI Foundry)");
+        throw new InvalidOperationException($"AI enhancement requires real AI service integration. No hardcoded predictions or confidences allowed in production. UseNVIDIA: {useNVIDIA}");
     }
 }

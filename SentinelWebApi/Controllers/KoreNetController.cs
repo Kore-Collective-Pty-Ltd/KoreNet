@@ -157,29 +157,29 @@ public class KoreNetController : ControllerBase
     {
         await Task.CompletedTask;
         // PRODUCTION: ZK proof validation requires real ZKP verification service (Groth16, PLONK, etc.)
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ValidateZKProofAsync requires real ZKP verification service for circuit {CircuitId}", circuitId);
+        throw new InvalidOperationException(
+            $"ZK proof validation for circuit '{circuitId}' requires real ZKP verification service (Groth16, PLONK, etc.). " +
+            "No simple null/length checks allowed in production.");
     }
 
     private Task<string> AnchorResultAsync(bool isValid, string circuitId)
     {
         // PRODUCTION: Result anchoring requires real blockchain anchoring service
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: AnchorResultAsync requires real blockchain anchoring service for circuit {CircuitId}", circuitId);
+        throw new InvalidOperationException(
+            $"Result anchoring for circuit '{circuitId}' requires real blockchain anchoring service. " +
+            "No local SHA256 hash generation allowed in production.");
     }
 
     private async Task<FormulaExecutionResult> ExecuteInSecureEnclaveAsync(string formulaId, Dictionary<string, object>? parameters)
     {
         await Task.CompletedTask;
         // PRODUCTION: Secure enclave execution requires real SGX/TrustZone enclave integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ExecuteInSecureEnclaveAsync requires real SGX/TrustZone enclave integration for formula {FormulaId}", formulaId);
+        throw new InvalidOperationException(
+            $"Secure enclave execution for formula '{formulaId}' requires real SGX/TrustZone enclave integration. " +
+            "No environment variable proof data or hardcoded audit IDs allowed in production.");
     }
 }
 
