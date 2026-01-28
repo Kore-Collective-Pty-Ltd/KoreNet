@@ -62,7 +62,6 @@ UETR_PATTERN = re.compile(
     re.IGNORECASE
 )
 
-
 class UETRStatus(Enum):
     ACSC = "ACSC"  # Accepted Settlement Completed
     ACSP = "ACSP"  # Accepted Settlement in Process
@@ -73,7 +72,6 @@ class UETRStatus(Enum):
     RCVD = "RCVD"  # Received
     CUTOFF = "CUTOFF"  # Cut off - UETR not propagated
 
-
 class Currency(Enum):
     ZAR = "ZAR"
     USD = "USD"
@@ -83,7 +81,6 @@ class Currency(Enum):
     JPY = "JPY"
     AED = "AED"
     CNY = "CNY"
-
 
 # Global Nostro Account Configuration
 GLOBAL_NOSTRO_ACCOUNTS = {
@@ -420,7 +417,6 @@ RECENT_UETRS = [
     }
 ]
 
-
 @dataclass
 class NostroPosition:
     account_id: str
@@ -440,7 +436,6 @@ class NostroPosition:
     last_activity: str
     status: str = "ACTIVE"
 
-
 @dataclass
 class UETRValidation:
     uetr: str
@@ -457,7 +452,6 @@ class UETRValidation:
     integrity_score: float
     validation_timestamp: str
     lick_signature: str
-
 
 @dataclass
 class GlobalNostroReconciliation:
@@ -477,7 +471,6 @@ class GlobalNostroReconciliation:
     lick_signature: str
     errors: List[str] = field(default_factory=list)
 
-
 def get_lick_hmac_key() -> bytes:
     key_sources = [
         os.environ.get("JWT_SECRET"),
@@ -489,7 +482,6 @@ def get_lick_hmac_key() -> bytes:
             return key.encode("utf-8")
     return b"GLOBAL_NOSTRO_UETR_LICK_KEY_FALLBACK"
 
-
 def generate_lick_signature(payload: Any) -> str:
     key = get_lick_hmac_key()
     timestamp = datetime.now(timezone.utc).isoformat()
@@ -500,7 +492,6 @@ def generate_lick_signature(payload: Any) -> str:
     combined = f"{payload_str}|{timestamp}|GLOBAL_NOSTRO_UETR_VALIDATION"
     signature = hmac.new(key, combined.encode("utf-8"), hashlib.sha256).hexdigest()
     return signature
-
 
 def validate_uetr_format(uetr: str) -> Tuple[bool, List[str]]:
     """Validate UETR format compliance (UUID v4)."""
@@ -533,7 +524,6 @@ def validate_uetr_format(uetr: str) -> Tuple[bool, List[str]]:
         errors.append(f"UETR variant is {variant_char}, expected 8, 9, a, or b")
     
     return len(errors) == 0, errors
-
 
 def validate_uetr_propagation(uetr_data: Dict) -> Tuple[bool, List[str], bool, str]:
     """Validate UETR propagation through correspondent chain."""
@@ -571,7 +561,6 @@ def validate_uetr_propagation(uetr_data: Dict) -> Tuple[bool, List[str], bool, s
         propagation_valid = True
     
     return propagation_valid, propagation_chain, cut_off_detected, cut_off_point
-
 
 def validate_uetr(uetr_data: Dict) -> UETRValidation:
     """Perform comprehensive UETR validation."""
@@ -637,7 +626,6 @@ def validate_uetr(uetr_data: Dict) -> UETRValidation:
     
     return validation
 
-
 def generate_nostro_positions() -> List[NostroPosition]:
     """Generate nostro positions for all global accounts."""
     now = datetime.now(timezone.utc)
@@ -685,7 +673,6 @@ def generate_nostro_positions() -> List[NostroPosition]:
     
     return positions
 
-
 def persist_audit_record(reconciliation: GlobalNostroReconciliation) -> str:
     """Persist global nostro reconciliation audit record to file."""
     AUDIT_DIRECTORY.mkdir(parents=True, exist_ok=True)
@@ -707,7 +694,6 @@ def persist_audit_record(reconciliation: GlobalNostroReconciliation) -> str:
     print(f"[AUDIT] Persisted to {filepath}")
     
     return str(filepath)
-
 
 def execute_global_nostro_reconciliation() -> GlobalNostroReconciliation:
     """Execute global nostro reconciliation with UETR validation."""
@@ -879,7 +865,6 @@ def execute_global_nostro_reconciliation() -> GlobalNostroReconciliation:
     print("=" * 100)
     
     return reconciliation
-
 
 if __name__ == "__main__":
     reconciliation = execute_global_nostro_reconciliation()

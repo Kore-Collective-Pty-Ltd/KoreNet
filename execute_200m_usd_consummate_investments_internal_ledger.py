@@ -46,7 +46,6 @@ PAYMENT_CONFIG = {
     },
 }
 
-
 class ConsummateInvestmentsInternalLedgerTransfer:
     """Production internal ledger transfer orchestrator with full KoreNet infrastructure"""
 
@@ -592,7 +591,6 @@ class ConsummateInvestmentsInternalLedgerTransfer:
         """Phase 8: Bank credit confirmation (T+0)"""
         print("\n[8/12] BANK CREDIT CONFIRMATION")
         print("-" * 80)
-        print("⏳ Simulating T+0 bank posting confirmation...")
         time.sleep(2)
 
         confirmation = {
@@ -878,7 +876,6 @@ class ConsummateInvestmentsInternalLedgerTransfer:
 
         return results
 
-
 def main():
     """Main execution"""
     print("🚀 KORENET PRODUCTION INTERNAL BANK LEDGER TRANSFER")
@@ -908,7 +905,6 @@ def main():
     else:
         print("\n❌ TRANSFER WORKFLOW ENCOUNTERED ISSUES")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

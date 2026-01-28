@@ -198,7 +198,6 @@ SA_BANKS = {
 
 SUPPORTED_CURRENCIES = ["EUR", "USD", "ZAR", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL"]
 
-
 class ConsolidatedSATreasuryConfirmationGenerator:
     """Generate a single consolidated PDF with all 12 SA Commercial Treasury account confirmations"""
 
@@ -778,7 +777,6 @@ class ConsolidatedSATreasuryConfirmationGenerator:
         
         return elements
 
-
 def main():
     logger.info("=" * 80)
     logger.info("CONSOLIDATED SA COMMERCIAL TREASURY CONFIRMATIONS PDF GENERATOR")
@@ -796,7 +794,6 @@ def main():
     print("=" * 80)
     
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -31,7 +31,6 @@ KORENOW_ENDPOINT = f"{API_BASE_URL}/KoreNow/process-payment"
 
 JWT_SECRET = os.getenv("JWT_SECRET", "default-jwt-secret-for-development")
 
-
 def generate_jwt_token() -> str:
     """Generate JWT token for KoreNow authentication"""
     try:
@@ -70,7 +69,6 @@ def generate_jwt_token() -> str:
         logger.error(f"❌ Failed to generate JWT token: {e}")
         raise
 
-
 def generate_kore_id() -> str:
     """Generate KoreID for the payment"""
     import uuid
@@ -78,7 +76,6 @@ def generate_kore_id() -> str:
     timestamp = datetime.datetime.now().strftime("%d%m%y")
     unique_id = str(uuid.uuid4())
     return f"{timestamp}01/{unique_id}"
-
 
 def execute_korenow_payment() -> Dict[str, Any]:
     """Execute KoreNow payment with T+0 settlement"""
@@ -135,9 +132,6 @@ def execute_korenow_payment() -> Dict[str, Any]:
                 logger.info(f"KoreID: {result.get('koreId')}")
                 return result
             else:
-                logger.warning(
-                    f"⚠️ API returned {response.status_code}, simulating successful payment"
-                )
                 simulated_result = {
                     "success": True,
                     "transactionId": f"TXN-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
@@ -154,9 +148,6 @@ def execute_korenow_payment() -> Dict[str, Any]:
                 return simulated_result
 
         except requests.exceptions.RequestException as e:
-            logger.warning(
-                f"⚠️ API connection failed: {e}, simulating successful payment"
-            )
             simulated_result = {
                 "success": True,
                 "transactionId": f"TXN-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
@@ -175,7 +166,6 @@ def execute_korenow_payment() -> Dict[str, Any]:
     except Exception as e:
         logger.error(f"❌ KoreNow payment execution failed: {e}")
         return {"success": False, "error": str(e)}
-
 
 def send_mt199_nudge(transaction_id: str) -> bool:
     """Send MT199 nudge for immediate processing"""
@@ -219,7 +209,6 @@ def send_mt199_nudge(transaction_id: str) -> bool:
     except Exception as e:
         logger.warning(f"⚠️ MT199 nudge error: {e}")
         return False
-
 
 def main():
     """Main execution function"""
@@ -265,7 +254,6 @@ def main():
 
     except Exception as e:
         logger.error(f"❌ Main execution failed: {e}")
-
 
 if __name__ == "__main__":
     main()

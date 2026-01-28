@@ -58,7 +58,6 @@ TIER_BOUNDS = {
     "D": {"lower": 1_000_000, "upper": float("inf")},
 }
 
-
 class TierState(Enum):
     """Tier lifecycle states"""
     PENDING = "PENDING"
@@ -69,7 +68,6 @@ class TierState(Enum):
     ACTIVE = "ACTIVE"
     FAILED = "FAILED"
 
-
 class PromotionState(Enum):
     """Overall promotion state"""
     INITIALIZING = "INITIALIZING"
@@ -78,7 +76,6 @@ class PromotionState(Enum):
     TIER_A_PROMOTION = "TIER_A_PROMOTION"
     COMPLETED = "COMPLETED"
     ABORTED = "ABORTED"
-
 
 @dataclass
 class LICKValidation:
@@ -90,7 +87,6 @@ class LICKValidation:
     tier: str
     validation_hash: str
 
-
 @dataclass
 class UVValidation:
     """Universal Visibility validation result"""
@@ -99,7 +95,6 @@ class UVValidation:
     broadcast_targets: List[str]
     confirmation_count: int
     timestamp: str
-
 
 @dataclass
 class TierBalance:
@@ -111,7 +106,6 @@ class TierBalance:
     normalized_amount: Decimal  # After ZAR x10 normalization
     transaction_count: int
     tier: str
-
 
 @dataclass
 class TierAggregation:
@@ -131,7 +125,6 @@ class TierAggregation:
     completed_at: Optional[str] = None
     certificate_hash: Optional[str] = None
 
-
 @dataclass
 class KRPTEvent:
     """KRPT event record"""
@@ -143,7 +136,6 @@ class KRPTEvent:
     signature: str
     broadcast_status: Dict[str, str]
 
-
 @dataclass
 class GBCCNotification:
     """GBCC Ops notification"""
@@ -154,7 +146,6 @@ class GBCCNotification:
     message: str
     recipients: List[str]
     delivery_status: str
-
 
 @dataclass
 class TierPromotionSummary:
@@ -172,7 +163,6 @@ class TierPromotionSummary:
     execution_start: str
     execution_end: str
     final_hash: str
-
 
 class LICKAuthenticator:
     """LICK authentication for tier promotion operations"""
@@ -221,7 +211,6 @@ class LICKAuthenticator:
 
         return self.generate_signature(payload, target_tier)
 
-
 class UVValidator:
     """Universal Visibility validator"""
 
@@ -260,7 +249,6 @@ class UVValidator:
             timestamp=timestamp,
         )
 
-
 class KRPTEventEmitter:
     """KRPT event emitter for tier promotion"""
 
@@ -294,7 +282,6 @@ class KRPTEventEmitter:
         logger.info(f"KRPT Event emitted: {event_type} for Tier {tier} - {event_id}")
 
         return event
-
 
 class GBCCNotifier:
     """GBCC Ops notification service"""
@@ -331,7 +318,6 @@ class GBCCNotifier:
         logger.info(f"GBCC Notification sent: {notification_type} - {notification_id}")
 
         return notification
-
 
 class TierPromotionExecutor:
     """
@@ -924,7 +910,6 @@ class TierPromotionExecutor:
             self.promotion_state = PromotionState.ABORTED
             raise
 
-
 def main():
     """Main entry point"""
     import argparse
@@ -975,7 +960,6 @@ def main():
     print("=" * 80)
 
     return summary
-
 
 if __name__ == "__main__":
     main()

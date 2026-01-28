@@ -44,7 +44,6 @@ BANK_NAME = "Rand Merchant Bank"
 OWNER = "Kore Collective Pty Ltd"
 SIGNATORY = "Bryan Wayne Maiden"
 
-
 class RMBBankSyncOrchestrator:
     """
     Orchestrates RMB Commercial Treasury bank synchronization using
@@ -547,12 +546,10 @@ class RMBBankSyncOrchestrator:
         
         return confirmation
 
-
 def main():
     """Main execution function"""
     orchestrator = RMBBankSyncOrchestrator()
     return orchestrator.execute_complete_sync()
-
 
 if __name__ == "__main__":
     main()

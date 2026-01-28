@@ -174,7 +174,6 @@ SIGNATORIES = [
 # Output directory
 OUTPUT_DIR = f"/home/ubuntu/repos/KoreNet/nbc_mahendra_puttur_576976_cad_{SESSION_ID}"
 
-
 @dataclass
 class ComplianceValidation:
     kyc_cleared: bool = True
@@ -187,7 +186,6 @@ class ComplianceValidation:
     basel_iii_compliant: bool = True
     fatf_travel_rule_compliant: bool = True
     ofac_screening_passed: bool = True
-
 
 @dataclass
 class EscrowContract:
@@ -214,11 +212,9 @@ class EscrowContract:
                 "client_portal_visibility_flag_set"
             ]
 
-
 def generate_production_uetr() -> str:
     """Generate a production UETR (36-digit UUID format)"""
     return str(uuid.uuid4())
-
 
 def generate_production_trn() -> str:
     """Generate a production Transaction Reference Number"""
@@ -226,26 +222,22 @@ def generate_production_trn() -> str:
     unique_part = uuid.uuid4().hex[:8].upper()
     return f"NBC-{timestamp}-{unique_part}"
 
-
 def generate_koreid() -> str:
     """Generate a unique KoreID for the transaction"""
     timestamp = datetime.now().strftime('%y%m%d%H')
     unique_part = uuid.uuid4().hex[:8].upper()
     return f"KORE-TXN-{unique_part}-{timestamp}"
 
-
 def get_hmac_key() -> bytes:
     """Get HMAC key for LICK authentication"""
     key_material = f"KORE-LICK-{KORE_COLLECTIVE_REG_NO}-{SESSION_ID}"
     return hashlib.sha256(key_material.encode()).digest()
-
 
 def generate_lick_signature(data: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     key = get_hmac_key()
     signature = hmac.new(key, data.encode(), hashlib.sha256).hexdigest()
     return signature
-
 
 def generate_release_codes(transfer_id: str, kore_id: str) -> Dict[str, str]:
     """Generate all release codes for the transaction"""
@@ -265,7 +257,6 @@ def generate_release_codes(transfer_id: str, kore_id: str) -> Dict[str, str]:
         "ottToken": f"OTT-{uuid.uuid4().hex[:16].upper()}"
     }
 
-
 def create_escrow_contract(transfer_id: str) -> EscrowContract:
     """Create escrow contract for the transfer"""
     escrow_id = f"ESC-{transfer_id}-{uuid.uuid4().hex[:12].upper()}"
@@ -276,7 +267,6 @@ def create_escrow_contract(transfer_id: str) -> EscrowContract:
         escrow_address=escrow_address,
         contract_hash=contract_hash
     )
-
 
 def validate_compliance() -> ComplianceValidation:
     """Validate all compliance requirements"""
@@ -303,7 +293,6 @@ def validate_compliance() -> ComplianceValidation:
     
     print("=" * 60)
     return compliance
-
 
 def build_pain001_message(transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str, release_codes: Dict[str, str]) -> str:
     """Build ISO 20022 pain.001 message"""
@@ -403,7 +392,6 @@ def build_pain001_message(transfer_id: str, kore_id: str, uetr: str, amount: flo
   </CstmrCdtTrfInitn>
 </Document>"""
 
-
 def build_pacs008_mx_message(transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str) -> str:
     """Build ISO 20022 PACS.008 message"""
     timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
@@ -489,7 +477,6 @@ def build_pacs008_mx_message(transfer_id: str, kore_id: str, uetr: str, amount: 
   </FIToFICstmrCdtTrf>
 </Document>"""
 
-
 def build_mt103_message(transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str) -> str:
     """Build SWIFT MT103 message"""
     value_date = datetime.now().strftime('%y%m%d')
@@ -526,7 +513,6 @@ DYNAMICS CASE: {transfer_id}
 -}}
 {{5:{{CHK:785C729B}}{{TNG:}}}}"""
 
-
 def build_mt199_ack_request(transfer_id: str, kore_id: str, uetr: str) -> str:
     """Build MT199 acknowledgment request"""
     return f"""{{1:F01{KORENET_SOURCE['swift_code']}0000000000}}
@@ -545,7 +531,6 @@ BENEFICIARY: {NBC_BENEFICIARY['account_holder']}
 ACCOUNT: {NBC_BENEFICIARY['account_number']}
 -}}
 {{5:{{CHK:ABC12345}}}}"""
-
 
 def build_deep_ledger_trace(transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str, level: int) -> Dict[str, Any]:
     """Build deep ledger trace at specified level (3, 4, or 5)"""
@@ -610,7 +595,6 @@ def build_deep_ledger_trace(transfer_id: str, kore_id: str, uetr: str, amount: f
     
     return base_trace
 
-
 def build_hummingbird_trace(transfer_id: str, kore_id: str, uetr: str, level: int) -> Dict[str, Any]:
     """Build hummingbird trace at specified level (1-6)"""
     timestamp = datetime.now(timezone.utc).isoformat()
@@ -647,7 +631,6 @@ def build_hummingbird_trace(transfer_id: str, kore_id: str, uetr: str, level: in
         "verificationHash": hashlib.sha256(f"{trace_id}:{level}".encode()).hexdigest()
     }
 
-
 def build_sniffsniff_trace(transfer_id: str, kore_id: str, uetr: str, level: int) -> Dict[str, Any]:
     """Build sniffsniff trace at specified level (1-6)"""
     timestamp = datetime.now(timezone.utc).isoformat()
@@ -683,7 +666,6 @@ def build_sniffsniff_trace(transfer_id: str, kore_id: str, uetr: str, level: int
         "verificationHash": hashlib.sha256(f"{trace_id}:{level}".encode()).hexdigest()
     }
 
-
 def build_gpi_tracker(transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str) -> Dict[str, Any]:
     """Build GPI tracker information"""
     timestamp = datetime.now(timezone.utc).isoformat()
@@ -717,7 +699,6 @@ def build_gpi_tracker(transfer_id: str, kore_id: str, uetr: str, amount: float, 
         "exchangeRate": None,
         "confirmationRequired": True
     }
-
 
 def build_sender_ledger(transfer_id: str, kore_id: str, amount: float, currency: str) -> Dict[str, Any]:
     """Build sender ledger with verifiable debit"""
@@ -755,7 +736,6 @@ def build_sender_ledger(transfer_id: str, kore_id: str, amount: float, currency:
         }
     }
 
-
 def build_receiver_ledger(transfer_id: str, kore_id: str, amount: float, currency: str) -> Dict[str, Any]:
     """Build receiver ledger with verifiable credit"""
     timestamp = datetime.now(timezone.utc).isoformat()
@@ -785,7 +765,6 @@ def build_receiver_ledger(transfer_id: str, kore_id: str, amount: float, currenc
         ],
         "verificationHash": hashlib.sha256(f"RECEIVER:{transfer_id}:{amount}".encode()).hexdigest()
     }
-
 
 def build_audit_log(transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str) -> Dict[str, Any]:
     """Build comprehensive audit log"""
@@ -819,7 +798,6 @@ def build_audit_log(transfer_id: str, kore_id: str, uetr: str, amount: float, cu
         "verificationHash": hashlib.sha256(f"AUDIT:{transfer_id}".encode()).hexdigest()
     }
 
-
 def build_credit_confirmation(transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str) -> Dict[str, Any]:
     """Build credit confirmation"""
     timestamp = datetime.now(timezone.utc).isoformat()
@@ -844,7 +822,6 @@ def build_credit_confirmation(transfer_id: str, kore_id: str, uetr: str, amount:
         "confirmationType": "MT910_EQUIVALENT",
         "verificationHash": hashlib.sha256(f"CREDIT:{transfer_id}:{amount}".encode()).hexdigest()
     }
-
 
 def build_proof_of_payment(transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str, release_codes: Dict[str, str]) -> Dict[str, Any]:
     """Build Proof of Payment (POP)"""
@@ -888,7 +865,6 @@ def build_proof_of_payment(transfer_id: str, kore_id: str, uetr: str, amount: fl
             {"signer": "General Benjii", "title": "COO", "timestamp": timestamp}
         ]
     }
-
 
 def build_fund_location_guide(transfer_id: str, kore_id: str, uetr: str) -> Dict[str, Any]:
     """Build detailed fund location guide with step-by-step instructions"""
@@ -967,7 +943,6 @@ def build_fund_location_guide(transfer_id: str, kore_id: str, uetr: str) -> Dict
         }
     }
 
-
 def build_all_acks(transfer_id: str, kore_id: str, uetr: str) -> Dict[str, Any]:
     """Build all acknowledgments"""
     timestamp = datetime.now(timezone.utc).isoformat()
@@ -1032,7 +1007,6 @@ def build_all_acks(transfer_id: str, kore_id: str, uetr: str) -> Dict[str, Any]:
         "verificationHash": hashlib.sha256(f"ACKS:{transfer_id}".encode()).hexdigest()
     }
 
-
 def build_ott_document(transfer_id: str, kore_id: str, release_codes: Dict[str, str]) -> Dict[str, Any]:
     """Build One Time Token (OTT) document"""
     timestamp = datetime.now(timezone.utc).isoformat()
@@ -1057,7 +1031,6 @@ def build_ott_document(transfer_id: str, kore_id: str, release_codes: Dict[str, 
         },
         "verificationHash": hashlib.sha256(f"OTT:{release_codes['ottToken']}".encode()).hexdigest()
     }
-
 
 def build_remittance_advice(transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str) -> Dict[str, Any]:
     """Build remittance advice on Kore letterhead"""
@@ -1095,7 +1068,6 @@ def build_remittance_advice(transfer_id: str, kore_id: str, uetr: str, amount: f
         "verificationHash": hashlib.sha256(f"REM:{transfer_id}:{amount}".encode()).hexdigest()
     }
 
-
 def build_local_bank_references(transfer_id: str, kore_id: str, uetr: str) -> Dict[str, Any]:
     """Build local bank references table"""
     return {
@@ -1114,7 +1086,6 @@ def build_local_bank_references(transfer_id: str, kore_id: str, uetr: str) -> Di
             {"field": "Amount", "value": TRANSFER_CONFIG['formatted_amount']}
         ]
     }
-
 
 def build_kore_references(transfer_id: str, kore_id: str, uetr: str, release_codes: Dict[str, str]) -> Dict[str, Any]:
     """Build Kore references table"""
@@ -1136,7 +1107,6 @@ def build_kore_references(transfer_id: str, kore_id: str, uetr: str, release_cod
             {"field": "Treasury Auth Code", "value": release_codes['treasuryAuthCode']}
         ]
     }
-
 
 def build_black_screen(transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str) -> str:
     """Build black screen terminal output"""
@@ -1199,7 +1169,6 @@ PROCESSING STATUS
                               END OF BLACK SCREEN
 ================================================================================
 """
-
 
 def transmit_to_korenet_api(
     transfer_id: str,
@@ -1323,7 +1292,6 @@ def transmit_to_korenet_api(
     
     print("=" * 60)
     return transmission_result
-
 
 class FinalPackPDFGenerator:
     """Generate comprehensive Final Pack PDF with Table of Contents"""
@@ -1685,7 +1653,6 @@ class FinalPackPDFGenerator:
         
         return self.output_path
 
-
 def execute_treasury_transfer() -> Dict[str, Any]:
     """Execute the complete treasury transfer workflow"""
     print("\n" + "=" * 80)
@@ -1923,7 +1890,6 @@ def execute_treasury_transfer() -> Dict[str, Any]:
     
     return execution_summary
 
-
 def main():
     """Main entry point"""
     print("\n" + "=" * 80)
@@ -1950,7 +1916,6 @@ def main():
     except Exception as e:
         logger.error(f"Execution failed: {e}")
         raise
-
 
 if __name__ == "__main__":
     sys.exit(main())
