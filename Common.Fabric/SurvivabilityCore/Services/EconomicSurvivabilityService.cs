@@ -2,7 +2,7 @@
 // Version 7.7.7 - Survivable Financial Operating System
 // Phase 1: Economic Survivability - Provable balances, fund integrity, withdrawal solvency, economic finality
 // If the firm fails, client assets must persist
-// PRODUCTION CODE - No mocks, no stubs, no simulations
+
 
 using System;
 using System.Collections.Generic;

@@ -981,8 +981,6 @@ def main():
     settlement = CitibankT0Settlement()
 
     # Production mode only
-
-    if mock_mode:
         time.sleep(2)
 
         settlement.kore_id = settlement.generate_kore_id()

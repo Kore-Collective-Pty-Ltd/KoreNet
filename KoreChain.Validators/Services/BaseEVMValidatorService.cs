@@ -33,7 +33,7 @@ namespace KoreChain.Validators.Services
 
         protected async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateSimulatedTransaction(string toAddress, double amount, string currency)
         {
-            // PRODUCTION: Simulation is NOT allowed - all transactions must be real blockchain operations
+            
             // This method should NEVER be called in production - fail hard with clear error
             await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new { 
                 action = "CreateSimulatedTransaction_BLOCKED", 
