@@ -8,7 +8,7 @@
     "accountName": "Kore Collective - ABSA Uganda Treasury Account (USD)",
     "accountNumber": "KC-ABSA-UG-TREASURY-USD-001",
     "bankName": "ABSA Bank Uganda Limited",
-    "swiftCode": "BABORUGK",
+    "swiftCode": "BARCUGKX",
     "branchCode": "069",
     "branchName": "Ntinda Branch",
     "bankAddress": "Plot 4, Pilkington Road, Kampala, Uganda",
@@ -21,7 +21,7 @@
     "accountName": "Joel Cox Advocate",
     "accountNumber": "6009525287",
     "bankName": "ABSA Uganda",
-    "swiftCode": "BABORUGK",
+    "swiftCode": "BARCUGKX",
     "branchCode": "069",
     "branchName": "Ntinda",
     "accountType": "USD Account",
@@ -42,9 +42,9 @@
       "absa_uganda_accounts": {
         "description": "Both source and destination accounts are ABSA Uganda-held",
         "source_bank": "ABSA Bank Uganda Limited",
-        "source_swift": "BABORUGK",
+        "source_swift": "BARCUGKX",
         "destination_bank": "ABSA Uganda",
-        "destination_swift": "BABORUGK",
+        "destination_swift": "BARCUGKX",
         "transfer_type": "INTERNATIONAL",
         "status": "PASSED"
       },
@@ -122,7 +122,7 @@
       "account_name": "Kore Collective - ABSA Uganda Treasury Account (USD)",
       "account_number": "KC-ABSA-UG-TREASURY-USD-001",
       "bank_name": "ABSA Bank Uganda Limited",
-      "swift_code": "BABORUGK",
+      "swift_code": "BARCUGKX",
       "branch_code": "069",
       "branch_name": "Ntinda Branch"
     },
@@ -130,7 +130,7 @@
       "account_name": "Joel Cox Advocate",
       "account_number": "6009525287",
       "bank_name": "ABSA Uganda",
-      "swift_code": "BABORUGK",
+      "swift_code": "BARCUGKX",
       "branch_code": "069",
       "branch_name": "Ntinda",
       "currency": "USD"
