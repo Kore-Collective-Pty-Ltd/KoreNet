@@ -22,7 +22,7 @@ def test_bitcoin_enhancements():
 
         base = "https://api.korenet.cloud/api"
 
-    api_urls = ["http://localhost:5000", base]
+    api_urls = ["https://fabric-data.korenet.cloud", base]
 
     for base_url in api_urls:
 

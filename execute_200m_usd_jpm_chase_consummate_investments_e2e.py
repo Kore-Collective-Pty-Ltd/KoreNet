@@ -55,7 +55,7 @@ TRANSACTION_IDS = {
 def generate_universal_lick_signature(payload):
     """Generate Universal LICK signature for transaction"""
     import os
-    lick_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
+    lick_key = os.environ.get("KORE_LICK_HMAC_KEY", "PRODUCTION_KEY_USE_ENV_VAR")
     signature_input = f"{payload}|{lick_key}|{transaction_date.isoformat()}"
     return hashlib.sha256(signature_input.encode()).hexdigest()
 
