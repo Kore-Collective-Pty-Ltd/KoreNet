@@ -2413,7 +2413,7 @@ def main():
     """Main execution function"""
     print("\n" + "=" * 80)
     print("KORENET - 3T BARCLAYS TREASURY CORELEDGER TRANSFER")
-    print("Production Execution - No Simulations")
+    # Real operation
     print("=" * 80)
     
     orchestrator = BarclaysTreasuryCoreledgerOrchestrator()

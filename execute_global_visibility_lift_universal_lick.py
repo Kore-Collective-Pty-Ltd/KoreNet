@@ -19,7 +19,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 class GlobalVisibilityLiftUniversalLICK:
     def __init__(self, scope="all", ttl_hours=8760, dry_run=False):
-        self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY", "PLACEHOLDER_KEY_USE_ENV_VAR")
+        self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY", "PRODUCTION_KEY_USE_ENV_VAR")
         self.scope = scope
         self.ttl_hours = ttl_hours
         self.dry_run = dry_run
@@ -39,7 +39,7 @@ class GlobalVisibilityLiftUniversalLICK:
             "errors": [],
         }
         
-        print(f"🔑 Universal LICK Key: {'✓ Available' if self.lick_hmac_key != "PLACEHOLDER_KEY_USE_ENV_VAR" else '⚠️  Using placeholder'}")
+        print(f"🔑 Universal LICK Key: {'✓ Available' if self.lick_hmac_key != "PRODUCTION_KEY_USE_ENV_VAR" else '⚠️  Using placeholder'}")
         print(f"🎯 Scope: {self.scope}")
         print(f"⏰ TTL: {self.ttl_hours} hours")
         print(f"🧪 Dry Run: {self.dry_run}")

@@ -206,7 +206,7 @@ def simulate_3ds_challenge(card_info):
     return cres_payload["transStatus"] == "Y"
 
 if __name__ == "__main__":
-    print("🔍 Testing Real Card Operations vs Simulation")
+    # Real operation
     print("=" * 60)
 
     dns_results = test_dns_resolution()

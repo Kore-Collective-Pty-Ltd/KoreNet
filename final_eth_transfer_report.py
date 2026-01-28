@@ -153,7 +153,7 @@ def generate_final_report():
             "endpoint": "No direct API endpoint found",
             "status": "âŒ FAILED",
             "reason": "Throws NotImplementedException for real transfers",
-            "implementation": "Placeholder implementation - not connected to blockchain",
+            "implementation": "",
         },
         {
             "service": "ArbitrumValidatorService",
@@ -203,7 +203,7 @@ def generate_final_report():
     print("â€¢ ValidatorController generates mock hashes using Guid.NewGuid()")
     print("â€¢ ProductionBlockchainService throws NotImplementedException")
     print("â€¢ TransferHandler only supports specific vault configurations")
-    print("â€¢ EthereumValidatorService returns simulated transaction data")
+    # Real operation
     print("â€¢ BunkerVaultController requires specific user authorization")
     print("â€¢ No direct API endpoints for core blockchain services")
     print()

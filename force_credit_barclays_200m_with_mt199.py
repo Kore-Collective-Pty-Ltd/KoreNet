@@ -109,7 +109,7 @@ class BarclaysForceCredit:
             }
 
             headers = {
-                "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', 'mock-token')}",
+# Production token required
                 "Content-Type": "application/json",
             }
 

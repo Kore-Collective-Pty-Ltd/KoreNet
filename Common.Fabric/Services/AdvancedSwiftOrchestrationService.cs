@@ -583,7 +583,10 @@ namespace Common.Fabric.Services
         public string TransactionId { get; set; } = string.Empty;
         public DateTime Timestamp { get; set; }
         public List<AIModelResult> AIModels { get; set; } = new List<AIModelResult>();
+        public List<AIModelResult> AIModelResults { get; set; } = new List<AIModelResult>();
         public double OverallConfidence { get; set; }
+        public double OverallComplianceScore { get; set; }
+        public bool IsCompliant { get; set; }
         public double OverallRiskScore { get; set; }
         public string FinalDecision { get; set; } = string.Empty;
     }
@@ -593,6 +596,8 @@ namespace Common.Fabric.Services
         public string ModelName { get; set; } = string.Empty;
         public string ModelVersion { get; set; } = string.Empty;
         public double ConfidenceScore { get; set; }
+        public double Score { get; set; }
+        public string Status { get; set; } = string.Empty;
         public string Prediction { get; set; } = string.Empty;
         public double RiskScore { get; set; }
         public Dictionary<string, double> Features { get; set; } = new Dictionary<string, double>();

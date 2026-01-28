@@ -108,7 +108,7 @@ def method_1_server_side_execution():
                 "curl",
                 "-X",
                 "POST",
-                "http://localhost:8080/api/transfer/vault-to-vault",
+                "http://api.korenet.cloud/api/transfer/vault-to-vault",
                 "-H",
                 "Content-Type: application/json",
                 "-H",
