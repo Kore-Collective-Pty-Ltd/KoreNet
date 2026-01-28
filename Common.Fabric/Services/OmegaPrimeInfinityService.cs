@@ -91,14 +91,15 @@ namespace Common.Fabric.Services
             
             // Generate ESC anchor (skip if no transactions - requires real posting authority)
             var escAnchorCount = 0;
-            var escAnchorId = string.Empty;
+            var escAnchor = string.Empty;
             if (transactions.Any())
             {
                 try
                 {
                     var escAnchorResult = await GenerateEscAnchorAsync(transactions.First(), ct);
-                    escAnchorId = escAnchorResult.EscAnchorId;
+                    var escAnchor = escAnchorResult.EscAnchorId;
                     escAnchorCount = 1;
+                    _logger.LogInformation("ESC anchor generated: {EscAnchor}", escAnchor);
                 }
                 catch (InvalidOperationException)
                 {
@@ -107,8 +108,8 @@ namespace Common.Fabric.Services
             }
             
             // Broadcast ULL RID for each visibility result
-            var ullBroadcastCount = 0;
             var ullRid = string.Empty;
+            var ullBroadcastCount = 0;
             if (visibilityResults.Any())
             {
                 var ullRidResult = await BroadcastUllRidAsync(visibilityResults.First(), ct);
