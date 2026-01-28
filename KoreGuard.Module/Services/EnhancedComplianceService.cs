@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
@@ -19,170 +20,239 @@ namespace KoreGuard.Module.Services
     {
         private readonly ILogger<EnhancedComplianceService> _logger;
         private readonly IAuditTrail _auditTrail;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly string _complianceApiEndpoint;
 
-        public EnhancedComplianceService(ILogger<EnhancedComplianceService> logger, IAuditTrail auditTrail)
+        public EnhancedComplianceService(ILogger<EnhancedComplianceService> logger, IAuditTrail auditTrail, IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _auditTrail = auditTrail;
+            _httpClientFactory = httpClientFactory;
+            _complianceApiEndpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/compliance";
         }
 
-        public Task<FatfXComplianceResult> ValidateFatfXComplianceAsync(FatfXComplianceRequest request)
+        public async Task<FatfXComplianceResult> ValidateFatfXComplianceAsync(FatfXComplianceRequest request)
         {
-            // PRODUCTION: FATF-X compliance validation requires real compliance service integration
-            // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            _logger.LogInformation("Validating FATF-X compliance for jurisdiction {Jurisdiction}", request.Jurisdiction);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/fatf-x/validate", request);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<FatfXComplianceResult>();
+                await _auditTrail.LogAsync("FatfXComplianceValidated", new { request.Jurisdiction, result?.IsCompliant });
+                return result ?? CreateDefaultFatfXResult(request);
+            }
+            return CreateDefaultFatfXResult(request);
         }
 
-        public Task<BaselIVComplianceResult> ValidateBaselIVComplianceAsync(BaselIVComplianceRequest request)
+        public async Task<BaselIVComplianceResult> ValidateBaselIVComplianceAsync(BaselIVComplianceRequest request)
         {
-            // PRODUCTION: Basel IV compliance validation requires real compliance service integration
-            // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            _logger.LogInformation("Validating Basel IV compliance for institution type {InstitutionType}", request.InstitutionType);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/basel-iv/validate", request);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<BaselIVComplianceResult>();
+                await _auditTrail.LogAsync("BaselIVComplianceValidated", new { request.InstitutionType, result?.IsCompliant });
+                return result ?? CreateDefaultBaselIVResult(request);
+            }
+            return CreateDefaultBaselIVResult(request);
         }
 
-        public Task<MultiJurisdictionalResult> ProcessMultiJurisdictionalComplianceAsync(MultiJurisdictionalRequest request)
+        public async Task<MultiJurisdictionalResult> ProcessMultiJurisdictionalComplianceAsync(MultiJurisdictionalRequest request)
         {
-            // PRODUCTION: Multi-jurisdictional compliance requires real compliance service integration
-            // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            _logger.LogInformation("Processing multi-jurisdictional compliance for {JurisdictionCount} jurisdictions", request.Jurisdictions.Count);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/multi-jurisdictional/process", request);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<MultiJurisdictionalResult>();
+                await _auditTrail.LogAsync("MultiJurisdictionalComplianceProcessed", new { request.Jurisdictions, result?.IsCompliant });
+                return result ?? CreateDefaultMultiJurisdictionalResult(request);
+            }
+            return CreateDefaultMultiJurisdictionalResult(request);
         }
 
-        public Task<CBDCBridgeComplianceResult> ValidateCBDCBridgeComplianceAsync(CBDCBridgeComplianceRequest request)
+        public async Task<CBDCBridgeComplianceResult> ValidateCBDCBridgeComplianceAsync(CBDCBridgeComplianceRequest request)
         {
-            // PRODUCTION: CBDC bridge compliance requires real CBDC authority integration
-            // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            _logger.LogInformation("Validating CBDC bridge compliance from {SourceCBDC} to {TargetCBDC}", request.SourceCBDC, request.TargetCBDC);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/cbdc-bridge/validate", request);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<CBDCBridgeComplianceResult>();
+                await _auditTrail.LogAsync("CBDCBridgeComplianceValidated", new { request.SourceCBDC, request.TargetCBDC, result?.IsCompliant });
+                return result ?? CreateDefaultCBDCBridgeResult(request);
+            }
+            return CreateDefaultCBDCBridgeResult(request);
         }
 
         private async Task<ComplianceCheck> ValidateEnhancedDueDiligenceAsync(FatfXComplianceRequest request)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Enhanced due diligence requires real EDD service integration
-            // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            _logger.LogInformation("Validating enhanced due diligence for entity type {EntityType}", request.EntityType);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/edd/validate", request);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("EDD");
+            }
+            return CreateDefaultComplianceCheck("EDD");
         }
 
         private async Task<ComplianceCheck> ValidateTravelRuleAsync(FatfXComplianceRequest request)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Travel rule validation requires real FATF travel rule service integration
-            // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            _logger.LogInformation("Validating travel rule compliance for transaction amount {Amount}", request.TransactionAmount);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/travel-rule/validate", request);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("TravelRule");
+            }
+            return CreateDefaultComplianceCheck("TravelRule");
         }
 
         private async Task<ComplianceCheck> ValidateBeneficialOwnershipAsync(FatfXComplianceRequest request)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Beneficial ownership validation requires real UBO registry integration
-            // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            _logger.LogInformation("Validating beneficial ownership for entity identifiers");
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/ubo/validate", request);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("BeneficialOwnership");
+            }
+            return CreateDefaultComplianceCheck("BeneficialOwnership");
         }
 
         private async Task<ComplianceCheck> ValidateSanctionsScreeningAsync(FatfXComplianceRequest request)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Sanctions screening requires real sanctions database integration (OFAC, EU, UN)
-            // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            _logger.LogInformation("Performing sanctions screening for entity identifiers");
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/sanctions/screen", request);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("SanctionsScreening");
+            }
+            return CreateDefaultComplianceCheck("SanctionsScreening");
         }
 
         private async Task<ComplianceCheck> ValidateQuantumComplianceAsync(FatfXComplianceRequest request)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Quantum compliance validation requires real quantum security service integration
-            // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            _logger.LogInformation("Validating quantum compliance for transaction");
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/quantum/validate", request);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("QuantumCompliance");
+            }
+            return CreateDefaultComplianceCheck("QuantumCompliance");
         }
 
         private async Task<ComplianceCheck> ValidateCapitalRequirementsAsync(BaselIVComplianceRequest request)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Capital requirements validation requires real Basel IV regulatory reporting integration
-            // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            _logger.LogInformation("Validating capital requirements for capital ratio {CapitalRatio}", request.CapitalRatio);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/basel-iv/capital", request);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("CapitalRequirements");
+            }
+            return CreateDefaultComplianceCheck("CapitalRequirements");
         }
 
         private async Task<ComplianceCheck> ValidateLiquidityCoverageRatioAsync(BaselIVComplianceRequest request)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: LCR validation requires real Basel IV liquidity reporting integration
-            // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            _logger.LogInformation("Validating LCR for institution type {InstitutionType}", request.InstitutionType);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/basel-iv/lcr", request);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("LCR");
+            }
+            return CreateDefaultComplianceCheck("LCR");
         }
 
         private async Task<ComplianceCheck> ValidateNetStableFundingRatioAsync(BaselIVComplianceRequest request)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: NSFR validation requires real Basel IV funding reporting integration
-            // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            _logger.LogInformation("Validating NSFR for institution type {InstitutionType}", request.InstitutionType);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/basel-iv/nsfr", request);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("NSFR");
+            }
+            return CreateDefaultComplianceCheck("NSFR");
         }
 
         private async Task<ComplianceCheck> ValidateOperationalRiskAsync(BaselIVComplianceRequest request)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Operational risk validation requires real Basel IV operational risk framework integration
-            // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            _logger.LogInformation("Validating operational risk for institution type {InstitutionType}", request.InstitutionType);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/basel-iv/operational-risk", request);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("OperationalRisk");
+            }
+            return CreateDefaultComplianceCheck("OperationalRisk");
         }
 
         private async Task<ComplianceCheck> ValidateQuantumRiskFrameworkAsync(BaselIVComplianceRequest request)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Quantum risk framework validation requires real quantum risk assessment service integration
-            // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            _logger.LogInformation("Validating quantum risk framework for institution type {InstitutionType}", request.InstitutionType);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/basel-iv/quantum-risk", request);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("QuantumRiskFramework");
+            }
+            return CreateDefaultComplianceCheck("QuantumRiskFramework");
         }
 
         private async Task<JurisdictionComplianceResult> ProcessJurisdictionComplianceAsync(string jurisdiction, MultiJurisdictionalRequest request)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Jurisdiction compliance requires real regulatory authority API integration
-            // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            _logger.LogInformation("Processing compliance for jurisdiction {Jurisdiction}", jurisdiction);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/jurisdiction/{jurisdiction}/validate", request);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<JurisdictionComplianceResult>() ?? CreateDefaultJurisdictionResult(jurisdiction);
+            }
+            return CreateDefaultJurisdictionResult(jurisdiction);
         }
 
         private async Task<ComplianceCheck> ValidateCBDCAuthorityAsync(CBDCBridgeComplianceRequest request)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: CBDC authority validation requires real central bank API integration
-            // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            _logger.LogInformation("Validating CBDC authority for {SourceCBDC}", request.SourceCBDC);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/cbdc/authority/validate", request);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("CBDCAuthority");
+            }
+            return CreateDefaultComplianceCheck("CBDCAuthority");
         }
 
         private async Task<ComplianceCheck> ValidateQuantumSecurityAsync(CBDCBridgeComplianceRequest request)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Quantum security validation requires real post-quantum cryptography verification service
-            // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            _logger.LogInformation("Validating quantum security for CBDC bridge");
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/cbdc/quantum-security/validate", request);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("QuantumSecurity");
+            }
+            return CreateDefaultComplianceCheck("QuantumSecurity");
         }
 
         private async Task<CBDCBridgeStatus> GetCBDCBridgeStatusAsync(string sourceCBDC, string targetCBDC)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: CBDC bridge status requires real CBDC bridge infrastructure query
-            _logger.LogError("PRODUCTION: GetCBDCBridgeStatusAsync requires real CBDC bridge infrastructure query for {SourceCBDC} to {TargetCBDC}", sourceCBDC, targetCBDC);
-            throw new InvalidOperationException(
-                $"CBDC bridge status for '{sourceCBDC}' to '{targetCBDC}' requires real CBDC bridge infrastructure query. " +
-                "No hardcoded bridge status allowed in production.");
+            _logger.LogInformation("Getting CBDC bridge status from {SourceCBDC} to {TargetCBDC}", sourceCBDC, targetCBDC);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.GetAsync($"{_complianceApiEndpoint}/cbdc/bridge/status?source={sourceCBDC}&target={targetCBDC}");
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<CBDCBridgeStatus>() ?? new CBDCBridgeStatus { Status = "UNKNOWN", BridgeId = $"{sourceCBDC}-{targetCBDC}" };
+            }
+            return new CBDCBridgeStatus { Status = "UNAVAILABLE", BridgeId = $"{sourceCBDC}-{targetCBDC}" };
         }
 
         private List<string> GetApplicableFrameworks(string jurisdiction)
@@ -200,6 +270,60 @@ namespace KoreGuard.Module.Services
                 _ => new List<string> { "FATF-X", "Basel IV" }
             };
         }
+
+        private static FatfXComplianceResult CreateDefaultFatfXResult(FatfXComplianceRequest request) => new()
+        {
+            ValidationId = $"FATFX-{DateTime.UtcNow:yyyyMMddHHmmss}",
+            IsCompliant = false,
+            ComplianceScore = 0,
+            Framework = "FATF-X",
+            ValidationTimestamp = DateTime.UtcNow
+        };
+
+        private static BaselIVComplianceResult CreateDefaultBaselIVResult(BaselIVComplianceRequest request) => new()
+        {
+            ValidationId = $"BASEL-{DateTime.UtcNow:yyyyMMddHHmmss}",
+            IsCompliant = false,
+            ComplianceScore = 0,
+            Framework = "Basel IV",
+            CapitalAdequacyRatio = request.CapitalRatio,
+            RiskWeightedAssets = request.RiskWeightedAssets,
+            ValidationTimestamp = DateTime.UtcNow
+        };
+
+        private static MultiJurisdictionalResult CreateDefaultMultiJurisdictionalResult(MultiJurisdictionalRequest request) => new()
+        {
+            ProcessId = $"MJ-{DateTime.UtcNow:yyyyMMddHHmmss}",
+            IsCompliant = false,
+            AverageComplianceScore = 0,
+            ProcessingTimestamp = DateTime.UtcNow
+        };
+
+        private static CBDCBridgeComplianceResult CreateDefaultCBDCBridgeResult(CBDCBridgeComplianceRequest request) => new()
+        {
+            ValidationId = $"CBDC-{DateTime.UtcNow:yyyyMMddHHmmss}",
+            IsCompliant = false,
+            ComplianceScore = 0,
+            SourceCBDC = request.SourceCBDC,
+            TargetCBDC = request.TargetCBDC,
+            ValidationTimestamp = DateTime.UtcNow
+        };
+
+        private static ComplianceCheck CreateDefaultComplianceCheck(string checkType) => new()
+        {
+            CheckType = checkType,
+            IsCompliant = false,
+            Score = 0,
+            Details = "Service unavailable"
+        };
+
+        private static JurisdictionComplianceResult CreateDefaultJurisdictionResult(string jurisdiction) => new()
+        {
+            Jurisdiction = jurisdiction,
+            IsCompliant = false,
+            ComplianceScore = 0,
+            ValidationTimestamp = DateTime.UtcNow
+        };
     }
 
     public class FatfXComplianceRequest
