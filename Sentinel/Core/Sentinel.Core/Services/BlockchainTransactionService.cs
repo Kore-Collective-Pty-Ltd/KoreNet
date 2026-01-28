@@ -73,7 +73,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         return testnetHash;
     }
 
-    // PRODUCTION: Simulation methods removed - all transactions must be real blockchain operations
+    
     // No simulated or mock transactions are allowed in production mode
 
     private async Task<string> ExecuteTronTransactionAsync(string toAddress, decimal amount)
@@ -436,7 +436,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
 
     private async Task<string> ProcessValidatorTransaction(string transferId, decimal amount, string currency, string targetAddress)
     {
-        // PRODUCTION: Real blockchain validator integration required - no simulation allowed
+        
         _logger.LogInformation("Processing REAL validator transaction for {TransferId}: {Amount} {Currency} to {Address}", 
             transferId, amount, currency, targetAddress);
         

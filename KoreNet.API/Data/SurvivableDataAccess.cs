@@ -21,7 +21,7 @@ namespace KoreNet.API.Data;
 /// <summary>
 /// Production implementation of ISurvivableDataAccess.
 /// All methods propagate exceptions to callers for visibility.
-/// No default values, no simulations, no placeholders.
+
 /// </summary>
 public class SurvivableDataAccess : ISurvivableDataAccess
 {
