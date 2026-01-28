@@ -96,7 +96,9 @@ namespace Common.Fabric.Services
                 try
                 {
                     var escAnchorResult = await GenerateEscAnchorAsync(transactions.First(), ct);
-                    escAnchor = escAnchorResult.EscAnchorId;
+                    var escAnchor = escAnchorResult.EscAnchorId;
+                    escAnchorCount = 1;
+                    _logger.LogInformation("ESC anchor generated: {EscAnchor}", escAnchor);
                 }
                 catch (InvalidOperationException)
                 {
