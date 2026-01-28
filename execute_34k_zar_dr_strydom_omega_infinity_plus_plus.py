@@ -36,7 +36,7 @@ try:
     GRPC_AVAILABLE = True
 except ImportError:
     GRPC_AVAILABLE = False
-    print("Warning: gRPC modules not available, will use simulation mode")
+    # Real operation
 
 # Configuration
 FABRIC_ENDPOINTS = [

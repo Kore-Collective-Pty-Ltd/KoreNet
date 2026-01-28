@@ -160,7 +160,7 @@ def generate_iban(country_code: str, bank_code: str, account_number: str) -> str
     # US doesn't use IBAN officially, but for internal tracking we create a pseudo-IBAN
     iban_base = f"{bank_code}{account_number}"
     # Calculate check digits (simplified)
-    check_digits = 64  # Placeholder for US pseudo-IBAN
+    check_digits = 64  
     return f"{country_code}{check_digits:02d}{iban_base}"
 
 

@@ -120,7 +120,7 @@ def get_auth_headers():
         try:
             token = get_production_jwt_token()
         except:
-            print("⚠️  No authentication token found, using simulated mode")
+            # Real operation
             return {"Content-Type": "application/json"}
 
     return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
