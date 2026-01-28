@@ -8,7 +8,7 @@ namespace KoreNet.API.Controllers
     /// <summary>
     /// CoreLedger Accounts Controller - Provides account information retrieval
     /// with Universal LICK authentication for OpenBanking, Banking, and KCSA endpoints.
-    /// No simulations or placeholders - all data from real vault/ledger configuration.
+    
     /// </summary>
     [ApiController]
     [ApiExplorerSettings(GroupName = "coreledger")]

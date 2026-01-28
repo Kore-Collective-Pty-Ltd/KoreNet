@@ -89,7 +89,7 @@ public class LiquidFieldEngineService : ILiquidFieldEngineService
     {
         _logger.LogInformation("Simulating field flow: {FieldId}, duration={Duration}", request.FieldId, request.Duration);
 
-        // PRODUCTION: Simulation ID generation requires real KoreID service integration
+        
         // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);

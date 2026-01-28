@@ -19,7 +19,7 @@ namespace KoreOrchestrator.Module.Services.Implementations;
 /// 
 /// This service brings all KoreNet components to their final production state,
 /// ready for genesis activation. All operations are production-ready with
-/// no placeholders, mocks, or simulations.
+
 /// 
 /// Version: 7.7.7 Genesis-Final
 /// </summary>

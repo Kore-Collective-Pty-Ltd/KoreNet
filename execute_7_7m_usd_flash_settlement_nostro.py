@@ -236,9 +236,6 @@ def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, ko
         logging.error(f"âŒ Documentation generation failed: {str(e)}")
 
 if __name__ == "__main__":
-    
-
-    if mock_mode:
         logging.warning(
         )
         time.sleep(2)

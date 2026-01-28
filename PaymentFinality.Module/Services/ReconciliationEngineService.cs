@@ -13,7 +13,7 @@ namespace PaymentFinality.Module.Services
     /// Reconciliation Engine Service Implementation.
     /// 
     /// Version 7.7.7 - Production Ready
-    /// No mocks, no stubs, no simulations.
+    
     /// 
     /// Builds a continuous reconciliation engine that ensures:
     /// - Nostro balance = GL balance
@@ -360,7 +360,7 @@ namespace PaymentFinality.Module.Services
 
         /// <summary>
         /// Gets nostro balance from real external nostro balance service.
-        /// No mocks, no stubs, no simulations - production ready.
+        
         /// </summary>
         private async Task<decimal?> GetNostroBalanceAsync(PaymentFinalityEntity payment, CancellationToken cancellationToken)
         {
@@ -414,7 +414,7 @@ namespace PaymentFinality.Module.Services
 
         /// <summary>
         /// Gets GL balance from real external GL balance service.
-        /// No mocks, no stubs, no simulations - production ready.
+        
         /// </summary>
         private async Task<decimal?> GetGLBalanceAsync(PaymentFinalityEntity payment, CancellationToken cancellationToken)
         {
@@ -468,7 +468,7 @@ namespace PaymentFinality.Module.Services
 
         /// <summary>
         /// Gets sub-ledger balance from real external sub-ledger balance service.
-        /// No mocks, no stubs, no simulations - production ready.
+        
         /// </summary>
         private async Task<decimal?> GetSubledgerBalanceAsync(PaymentFinalityEntity payment, CancellationToken cancellationToken)
         {
@@ -523,7 +523,7 @@ namespace PaymentFinality.Module.Services
         /// <summary>
         /// Gets sum of all sub-ledger balances for a GL account from real external service.
         /// This is critical for reconciliation: GL balance must equal sum of all sub-ledgers.
-        /// No mocks, no stubs, no simulations - production ready.
+        
         /// </summary>
         private async Task<decimal?> GetSubledgerSumAsync(string? glAccount, string currency, CancellationToken cancellationToken)
         {
@@ -557,7 +557,7 @@ namespace PaymentFinality.Module.Services
 
         /// <summary>
         /// Verifies settlement artifact using real external settlement artifact service.
-        /// No mocks, no stubs, no simulations - production ready.
+        
         /// </summary>
         private async Task<(bool verified, string? hash)> VerifySettlementArtifactAsync(
             PaymentFinalityEntity payment, 

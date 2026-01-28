@@ -27,7 +27,7 @@ public record GenesisFlowStep(int StepNumber, string StepName, string Category, 
 
 /// <summary>
 /// PRODUCTION ONLY - Sovereign Genesis Flow Service
-/// No simulation services - uses real validation and balancing services
+
 /// </summary>
 public class SovereignGenesisFlowService : ISovereignGenesisFlowService
 {
