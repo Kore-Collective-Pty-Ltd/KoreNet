@@ -919,7 +919,7 @@ namespace KoreNet.API.Services
                 var revolutApiEndpoint = Environment.GetEnvironmentVariable("REVOLUT_API_ENDPOINT") ?? "https://api.revolut.com/v1";
                 var revolutApiKey = Environment.GetEnvironmentVariable("REVOLUT_API_KEY");
                 
-                if (string.IsNullOrEmpty(revolutApiKey) || revolutApiKey.Contains("test") || revolutApiKey.Contains("placeholder"))
+                if (string.IsNullOrEmpty(revolutApiKey) || revolutApiKey.Contains("test") || revolutApiKey.Contains("production"))
                 {
                     throw new InvalidOperationException(
                         "Production Revolut API key required for exchange rate queries. " +

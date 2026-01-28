@@ -124,7 +124,7 @@ def make_api_request_with_fallback(
     endpoints = [
         f"https://api.korenet.cloud{endpoint}",
         f"https://4.236.240.87{endpoint}",
-        f"http://127.0.0.1:8081{endpoint}",
+        f"http://api.korenet.cloud{endpoint}",
     ]
 
     for base_url in endpoints:

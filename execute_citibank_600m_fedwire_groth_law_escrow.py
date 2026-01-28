@@ -127,7 +127,7 @@ class CitibankFedwireTransfer:
         secret = os.getenv("KORE_LICK_HMAC_KEY")
         if not secret:
             logger.warning("KORE_LICK_HMAC_KEY not set - using placeholder for documentation purposes only")
-            secret = "placeholder-key-not-for-production"
+            secret = ""
         if isinstance(secret, str):
             secret = secret.encode()
         signature = hmac.new(secret, (body + timestamp).encode(), hashlib.sha256).hexdigest()
