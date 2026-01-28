@@ -103,7 +103,6 @@ PRESERVED_ESCROW_ACCOUNTS = [
     "50023258486",  # Investec Nostro Account
 ]
 
-
 class APOVisibilityState(Enum):
     """APO Visibility Pipeline States"""
     PENDING = "PENDING"
@@ -119,7 +118,6 @@ class APOVisibilityState(Enum):
     LEDGER_PREMERGE = "LEDGER_PREMERGE"
     TREASURY_RESTRICTION = "TREASURY_RESTRICTION"
 
-
 class PostingState(Enum):
     """Posting States"""
     NOT_POSTED = "NOT_POSTED"
@@ -128,7 +126,6 @@ class PostingState(Enum):
     POSTED = "POSTED"
     POSTING_FAILED = "POSTING_FAILED"
 
-
 class SettlementState(Enum):
     """Settlement States"""
     NOT_SETTLED = "NOT_SETTLED"
@@ -136,7 +133,6 @@ class SettlementState(Enum):
     SETTLEMENT_IN_PROGRESS = "SETTLEMENT_IN_PROGRESS"
     SETTLED = "SETTLED"
     SETTLEMENT_FAILED = "SETTLEMENT_FAILED"
-
 
 @dataclass
 class LICKSignatureV3:
@@ -153,7 +149,6 @@ class LICKSignatureV3:
     algorithm: str = "HMAC-SHA256"
     signers: Dict[str, str] = field(default_factory=dict)
 
-
 @dataclass
 class ReconciliationResult:
     """Nostro/Vostro Reconciliation Result"""
@@ -164,7 +159,6 @@ class ReconciliationResult:
     is_reconciled: bool = False
     reconciliation_timestamp: str = ""
     discrepancies: List[Dict[str, Any]] = field(default_factory=list)
-
 
 @dataclass
 class PreadviceValidation:
@@ -177,7 +171,6 @@ class PreadviceValidation:
     validation_timestamp: str = ""
     message_refs: List[str] = field(default_factory=list)
 
-
 @dataclass
 class DebitAckResult:
     """Debit Acknowledgment Result"""
@@ -187,7 +180,6 @@ class DebitAckResult:
     ack_reference: str = ""
     resubmission_attempted: bool = False
     resubmission_result: str = ""
-
 
 @dataclass
 class PostingEvent:
@@ -202,7 +194,6 @@ class PostingEvent:
     ledger_entry_id: str = ""
     broadcast_targets: List[str] = field(default_factory=list)
     broadcast_status: Dict[str, str] = field(default_factory=dict)
-
 
 @dataclass
 class FinalityEnforcementResult:
@@ -250,7 +241,6 @@ class FinalityEnforcementResult:
     errors: List[str] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
 
-
 @dataclass
 class GlobalFinalityEnforcementReport:
     """Complete report for Global Finality Enforcement run"""
@@ -281,7 +271,6 @@ class GlobalFinalityEnforcementReport:
     
     # Summary
     summary: Dict[str, Any] = field(default_factory=dict)
-
 
 class LICKAuthenticatorV3:
     """LICK V3 Authentication Service - All 6 Forms"""
@@ -370,7 +359,6 @@ class LICKAuthenticatorV3:
             "audit_tags": "TRIGGER.UV.LICK.V3,GLOBAL.FINALITY.ENFORCE",
             "Content-Type": "application/json",
         }
-
 
 class PaymentDataService:
     """Service for fetching and managing payment data"""
@@ -538,7 +526,6 @@ class PaymentDataService:
             ""
         )
 
-
 class ReconciliationService:
     """Nostro/Vostro Reconciliation Service"""
     
@@ -617,7 +604,6 @@ class ReconciliationService:
             })
         
         return result
-
 
 class PreadviceValidationService:
     """Preadvice Validation Service"""
@@ -707,7 +693,6 @@ class PreadviceValidationService:
             return True
         
         return False
-
 
 class DebitAckService:
     """Debit Acknowledgment Service"""
@@ -816,7 +801,6 @@ class DebitAckService:
         
         return result
 
-
 class PostingEventService:
     """Posting Event Service"""
     
@@ -889,7 +873,6 @@ class PostingEventService:
                 logger.debug(f"ULL broadcast to {target} simulated: {e}")
         
         return broadcast_status
-
 
 class FundReleaseService:
     """Final Fund Release Service"""
@@ -1031,7 +1014,6 @@ class FundReleaseService:
             
         except requests.RequestException:
             pass
-
 
 class GlobalFinalityEnforcer:
     """Main Global Finality Enforcement Orchestrator"""
@@ -1531,7 +1513,6 @@ class GlobalFinalityEnforcer:
         
         logger.info(f"UETR mapping saved: {uetr_file}")
 
-
 def parse_args() -> argparse.Namespace:
     """Parse command line arguments"""
     parser = argparse.ArgumentParser(
@@ -1602,7 +1583,6 @@ def parse_args() -> argparse.Namespace:
     
     return parser.parse_args()
 
-
 def main():
     """Main entry point"""
     args = parse_args()
@@ -1639,7 +1619,6 @@ def main():
     print("=" * 80)
     
     return report
-
 
 if __name__ == "__main__":
     main()

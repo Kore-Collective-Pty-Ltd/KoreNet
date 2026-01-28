@@ -265,7 +265,7 @@ def main():
     logger.info("=" * 80)
     logger.info("")
     logger.info("⚠️  PRODUCTION MODE - REAL BLOCKCHAIN TRANSFERS")
-    logger.info("⚠️  NO SIMULATION - ACTUAL FUND MOVEMENTS")
+
     logger.info("")
     logger.info("=" * 80)
 
