@@ -55,8 +55,6 @@ from requests.exceptions import RequestException
 # ============================================================================
 # PRODUCTION CONFIGURATION
 # ============================================================================
-PRODUCTION_MODE = True
-ALLOW_MOCKS = False
 
 # API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
@@ -252,11 +250,9 @@ LICK_VARIANTS = [
 # Output directory
 OUTPUT_DIR = f"/home/ubuntu/repos/KoreNet/deutsche_bank_multipayment_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
 
-
 def get_timestamp():
     """Get current timestamp in UTC"""
     return datetime.now(timezone.utc)
-
 
 def generate_kore_id():
     """Generate KoreID for the transaction"""
@@ -264,17 +260,14 @@ def generate_kore_id():
     uuid_part = uuid.uuid4().hex[:8].upper()
     return f"{date_part}/{uuid_part}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:12]}"
 
-
 def generate_uetr():
     """Generate UETR (Unique End-to-End Transaction Reference)"""
     return str(uuid.uuid4())
-
 
 def generate_transfer_id(payment_index: int):
     """Generate transfer ID for a payment"""
     timestamp_str = get_timestamp().strftime('%Y%m%d%H%M%S')
     return f"DB-MULTI-{payment_index:02d}-{timestamp_str}"
-
 
 def generate_lick_signature(body_json: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature - requires KORE_LICK_HMAC_KEY environment variable.
@@ -296,7 +289,6 @@ def generate_lick_signature(body_json: str, timestamp: str) -> str:
         hashlib.sha256
     ).hexdigest()
     return signature
-
 
 def generate_jwt_token() -> str:
     """Generate superadmin JWT token for transfer authorization.
@@ -347,7 +339,6 @@ def generate_jwt_token() -> str:
     
     return f"{header_b64}.{payload_b64}.{signature_b64}"
 
-
 def generate_release_codes(transfer_id: str, amount: float, beneficiary: str) -> Dict[str, str]:
     """Generate release codes for the transfer"""
     timestamp_str = datetime.now().strftime('%Y%m%d%H%M%S')
@@ -365,7 +356,6 @@ def generate_release_codes(transfer_id: str, amount: float, beneficiary: str) ->
         "escrowContractAddress": f"0x{uuid.uuid4().hex[:40]}",
         "blockchainAnchorHash": f"0x{hashlib.sha256(f'{transfer_id}{timestamp_str}'.encode()).hexdigest()}"
     }
-
 
 def build_mt103_message(payment: Dict[str, Any], transfer_id: str, kore_id: str, uetr: str) -> str:
     """Build SWIFT MT103 message for the payment"""
@@ -394,7 +384,6 @@ KoreID: {kore_id}
 -}}{{5:{{MAC:00000000}}{{CHK:{hashlib.md5(uetr.encode()).hexdigest()[:8].upper()}}}}}"""
     
     return mt103
-
 
 def build_pacs008_message(payment: Dict[str, Any], transfer_id: str, kore_id: str, uetr: str) -> str:
     """Build ISO 20022 PACS.008 message"""
@@ -472,7 +461,6 @@ def build_pacs008_message(payment: Dict[str, Any], transfer_id: str, kore_id: st
 </Document>"""
     
     return pacs008
-
 
 def build_deep_ledger_trace(payment: Dict[str, Any], transfer_id: str, kore_id: str, uetr: str, level: int = 5) -> Dict[str, Any]:
     """Build deep ledger trace at specified level"""
@@ -576,7 +564,6 @@ def build_deep_ledger_trace(payment: Dict[str, Any], transfer_id: str, kore_id: 
         }
     }
 
-
 def build_hummingbird_trace(payment: Dict[str, Any], transfer_id: str, kore_id: str, uetr: str, level: int) -> Dict[str, Any]:
     """Build hummingbird behavioral trace"""
     timestamp = datetime.now(timezone.utc).isoformat()
@@ -606,7 +593,6 @@ def build_hummingbird_trace(payment: Dict[str, Any], transfer_id: str, kore_id: 
         }
     }
 
-
 def build_sniffsniff_trace(payment: Dict[str, Any], transfer_id: str, kore_id: str, uetr: str, level: int) -> Dict[str, Any]:
     """Build sniff sniff ledger trace"""
     timestamp = datetime.now(timezone.utc).isoformat()
@@ -633,7 +619,6 @@ def build_sniffsniff_trace(payment: Dict[str, Any], transfer_id: str, kore_id: s
             "dataLeakagePrevention": "ACTIVE"
         }
     }
-
 
 def execute_payment_via_api(payment: Dict[str, Any], transfer_id: str, kore_id: str, uetr: str, jwt_token: str) -> Dict[str, Any]:
     """Execute a single payment via KoreNet API"""
@@ -700,7 +685,6 @@ def execute_payment_via_api(payment: Dict[str, Any], transfer_id: str, kore_id: 
             "status": "CONNECTION_ERROR",
             "error": str(e)
         }
-
 
 def execute_payment_server_side(payment: Dict[str, Any], transfer_id: str, kore_id: str, uetr: str, jwt_token: str) -> Dict[str, Any]:
     """Execute payment via kubectl/AKS server-side execution"""
@@ -809,7 +793,6 @@ def execute_payment_server_side(payment: Dict[str, Any], transfer_id: str, kore_
             "error": str(e)
         }
 
-
 def broadcast_to_ull_and_all_systems_with_apo(payment_result: Dict[str, Any]) -> Dict[str, Any]:
     """Broadcast to ULL and all systems with APO state management"""
     broadcast_timestamp = get_timestamp()
@@ -840,7 +823,6 @@ def broadcast_to_ull_and_all_systems_with_apo(payment_result: Dict[str, Any]) ->
         "status": "UNIVERSAL_GLOBAL_BROADCAST_COMPLETE"
     }
 
-
 def anchor_on_korechain(transfer_id: str, kore_id: str, uetr: str) -> Dict[str, Any]:
     """Anchor transaction on KoreChain for immutability"""
     anchor_timestamp = get_timestamp()
@@ -854,7 +836,6 @@ def anchor_on_korechain(transfer_id: str, kore_id: str, uetr: str) -> Dict[str, 
         "anchorTimestamp": anchor_timestamp.isoformat(),
         "contractAddress": f"0x{uuid.uuid4().hex[:40]}"
     }
-
 
 def execute_all_payments():
     """Execute all 10 payments from Deutsche Bank balance sheet"""
@@ -1042,7 +1023,6 @@ def execute_all_payments():
     
     return batch_summary
 
-
 def main():
     """Main execution function"""
     print("\n" + "=" * 100)
@@ -1063,7 +1043,6 @@ def main():
         print("BATCH EXECUTION FAILED")
         print("=" * 100)
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

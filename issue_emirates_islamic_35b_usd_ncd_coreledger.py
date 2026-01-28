@@ -80,7 +80,6 @@ LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
 
 # Production mode - NO MOCKS ALLOWED
-PRODUCTION_MODE = True
 
 # Emirates Islamic Bank Details
 EMIRATES_ISLAMIC_BANK = {
@@ -179,7 +178,6 @@ UV_OMNIVISION_VARIANTS = [
     "omnivision-sovereign",
     "omnivision-godmode",
 ]
-
 
 class MultiTierLICKAuthenticator:
     """
@@ -485,7 +483,6 @@ class MultiTierLICKAuthenticator:
         
         return headers
 
-
 class UVOmniVisionAuthenticator:
     """
     UV (Universal Visibility) and OmniVision authentication handler.
@@ -557,7 +554,6 @@ class UVOmniVisionAuthenticator:
             "x-omnivision-sniffsniff": "true",
         }
 
-
 class ISINGenerator:
     """Generate valid ISINs for NCDs"""
     
@@ -590,7 +586,6 @@ class ISINGenerator:
         sequence = "35B"  # 35 Billion indicator
         nsin = f"NCDEIB{sequence}{timestamp_hash}"[:9]
         return ISINGenerator.generate_isin("AE", nsin)
-
 
 class EmiratesIslamicNCDOrchestrator:
     """
@@ -1537,7 +1532,6 @@ class EmiratesIslamicNCDOrchestrator:
             self.results["error"] = str(e)
             raise
 
-
 def main():
     """Main entry point"""
     logger.info("Emirates Islamic Bank 35B USD NCD Issuance Script")
@@ -1566,7 +1560,6 @@ def main():
     print("=" * 60)
     
     return results
-
 
 if __name__ == "__main__":
     main()

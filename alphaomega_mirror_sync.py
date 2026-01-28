@@ -15,8 +15,6 @@ from datetime import datetime
 from typing import List, Dict, Any, Optional
 from korenet_auth import KoreNetAuth
 
-PRODUCTION_MODE = os.getenv("PRODUCTION_MODE", "true").lower() == "true"
-ALLOW_MOCKS = os.getenv("ALLOW_MOCKS", "false").lower() == "true"
 OMEGA777_ENABLED = os.getenv("OMEGA777_ENABLED", "true").lower() == "true"  # GLOBALLY ACTIVATED
 
 if PRODUCTION_MODE and ALLOW_MOCKS:
@@ -30,7 +28,6 @@ except ImportError:
         "❌ Required packages not installed. Please run: pip install -r requirements.txt"
     )
     sys.exit(1)
-
 
 class AlphaOmegaMirrorSyncService:
     """Omega Ultra v7.7.7 mirror synchronization service
@@ -284,7 +281,6 @@ class AlphaOmegaMirrorSyncService:
 
         print(f"✅ Saved AlphaOmega sync summary: {txt_path}")
 
-
 async def main():
     """Main AlphaOmega sync workflow"""
     print("=" * 80)
@@ -319,7 +315,6 @@ async def main():
 
     print("\n✅ AlphaOmega (Omega777) mirror sync completed!")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(asyncio.run(main()))

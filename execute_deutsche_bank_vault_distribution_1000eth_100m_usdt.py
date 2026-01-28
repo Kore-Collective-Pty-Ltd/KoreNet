@@ -31,8 +31,6 @@ from typing import Any, Dict, List, Optional, Tuple
 import requests
 
 # Production Configuration
-PRODUCTION_MODE = True
-ALLOW_MOCKS = False
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
@@ -84,7 +82,6 @@ LICK_VARIANTS = [
     "LICK-OMEGA-ULTRA-PRIME-INFINITY+++", "LICK-PRIMEVAL-GRANDMASTER",
     "LICK-TOTALITY-IMAX-GLOBAL-AUDIT-KORENATION-KOREISO",
 ]
-
 
 class DeutscheBankVaultDistributor:
     """Distributes ETH and USDT from Deutsche Bank vault to paired wallets"""
@@ -735,7 +732,6 @@ class DeutscheBankVaultDistributor:
 
         return output_data
 
-
 def main():
     """Main entry point"""
     print("\n" + "=" * 100)
@@ -757,7 +753,6 @@ def main():
     else:
         print("\nALL TRANSFERS FAILED - Check logs for details")
         return 2
-
 
 if __name__ == "__main__":
     sys.exit(main())

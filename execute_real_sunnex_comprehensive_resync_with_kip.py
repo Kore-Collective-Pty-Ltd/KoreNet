@@ -18,7 +18,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 class RealSunnexComprehensiveResyncWithKIP:
     def __init__(self):
         self.api_base_url = os.getenv(
@@ -272,7 +271,6 @@ class RealSunnexComprehensiveResyncWithKIP:
 
         return summary
 
-
 def main():
     """Main execution function"""
     print("=" * 100)
@@ -304,7 +302,6 @@ def main():
     print("=" * 100)
 
     return summary["successful_payments"] >= 2  # At least 2 payments should succeed
-
 
 if __name__ == "__main__":
     success = main()

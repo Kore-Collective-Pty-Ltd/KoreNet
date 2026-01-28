@@ -179,7 +179,6 @@ DIGITAL_SIGNATORIES = [
     {"name": "General Benjii", "title": "General & Security Officer", "role": "Security Authority"}
 ]
 
-
 class LICKAuthenticator:
     """LICK (Liquidity Infrastructure Cryptographic Keystore) Authentication"""
     
@@ -255,7 +254,6 @@ class LICKAuthenticator:
             return pyjwt.encode(payload, JWT_SECRET, algorithm="HS256")
         except ImportError:
             return os.getenv("KORENET_PROD_TOKEN", "production-token")
-
 
 class PACS008Generator:
     """ISO 20022 PACS.008 (FIToFICustomerCreditTransfer) Message Generator"""
@@ -449,7 +447,6 @@ class PACS008Generator:
                             "unstructured": f"KORE COLLECTIVE PTY LTD VAULT RELEASE - UETR: {self.uetr}"
                         }
         }
-
 
 class SpartanJPMorganTransferOrchestrator:
     """
@@ -951,7 +948,6 @@ class SpartanJPMorganTransferOrchestrator:
         
         return {"success": True, "transfer_id": self.transfer_id, "uetr": self.uetr}
 
-
 def sync_sa_commercial_treasury_accounts() -> Dict[str, Any]:
     """Sync all SA Commercial Treasury accounts with their respective banks"""
     logger.info("\n" + "=" * 100)
@@ -1016,7 +1012,6 @@ def sync_sa_commercial_treasury_accounts() -> Dict[str, Any]:
     
     return sync_results
 
-
 def main():
     """Main execution"""
     logger.info("\n" + "=" * 100)
@@ -1052,7 +1047,6 @@ def main():
         logger.error(f"Transfer failed: {transfer_result.get('error', 'Unknown error')}")
     
     return transfer_result
-
 
 if __name__ == "__main__":
     main()

@@ -12,7 +12,6 @@ from azure.keyvault.secrets import SecretClient
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-
 def fetch_jwt_token_from_azure():
     """Fetch JWT token from koreconfigsa Azure Key Vault"""
     try:
@@ -28,7 +27,6 @@ def fetch_jwt_token_from_azure():
     except Exception as e:
         print(f"âŒ Failed to fetch JWT token: {e}")
         return None
-
 
 def execute_direct_api_call(endpoint, payload, description):
     """Execute direct API call with production JWT"""
@@ -100,7 +98,6 @@ def execute_direct_api_call(endpoint, payload, description):
     except Exception as e:
         print(f"âŒ {description} - Exception: {e}")
         return False
-
 
 def execute_comprehensive_card_resync():
     """Execute comprehensive card resync operations via direct API calls"""
@@ -203,7 +200,6 @@ def execute_comprehensive_card_resync():
         print("ðŸ’¡ Consider alternative execution methods or infrastructure fixes")
 
     return successful_operations > 0
-
 
 if __name__ == "__main__":
     execute_comprehensive_card_resync()

@@ -69,7 +69,6 @@ INTERNATIONAL_BANKS = [
     },
 ]
 
-
 def generate_production_jwt_token():
     """Use production JWT token from Azure Key Vault"""
     try:
@@ -81,7 +80,6 @@ def generate_production_jwt_token():
     except Exception as e:
         logger.error(f"Failed to use production JWT token: {str(e)}")
         return None
-
 
 def create_international_vault(bank_config, vault_number):
     """Create international institutional vault for specified bank"""
@@ -172,7 +170,6 @@ def create_international_vault(bank_config, vault_number):
         logger.error(f"❌ Failed to create {bank_config['name']} vault: {e}")
         return {"success": False, "error": str(e)}
 
-
 def main():
     """Main execution function for 30B EUR vault creation"""
     logger.info("🏛️ KoreNet 30B EUR International Vault Creation")
@@ -246,7 +243,6 @@ def main():
 
     logger.info(f"📁 Execution record saved: {record_filename}")
     return vault_results
-
 
 if __name__ == "__main__":
     main()

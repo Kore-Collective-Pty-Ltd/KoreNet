@@ -78,7 +78,6 @@ TRANSFER_DATA = {
     "kore_id": f"{datetime.now().strftime('%d%m%y')}01/01140001-840c-0a1b-03e8-00010da94eae",
 }
 
-
 class ComprehensivePDFPackGenerator:
     """Generate comprehensive PDF documentation pack for 89.768M USD SWIFT MX transfer"""
 
@@ -1206,7 +1205,6 @@ class ComprehensivePDFPackGenerator:
         
         self._draw_footer(c, width)
 
-
 def main():
     logger.info("=" * 80)
     logger.info("89.768M USD SWIFT MX PACS.008 - COMPREHENSIVE PDF PACK GENERATOR")
@@ -1224,7 +1222,6 @@ def main():
     print(f"Amount: {TRANSFER_DATA['formatted_amount']}")
     
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

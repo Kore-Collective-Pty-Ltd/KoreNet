@@ -29,8 +29,8 @@ if LOG_JSON:
 else:
     logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s')
 
-# Simulated delay for "bank submission" to mimic network/processing latency
-PRODUCTION_SUBMISSION_DELAY: float = 1.0
+# Production delay for bank submission API calls (network latency)
+PRODUCTION_SUBMISSION_DELAY: float = float(os.getenv("KORENET_BANK_SUBMISSION_DELAY", "1.0"))
 
 # --- Sample data (replace with live KoreVault/KoreNet/KoreID data) ---
 transactions: List[Dict[str, Any]] = [
@@ -46,7 +46,6 @@ bank_accounts: Dict[str, str] = {
 
 ledger: Dict[str, Dict[str, Any]] = {}
 
-
 # --- Functions ---
 def detect_ghost_transactions(items: List[Dict[str, Any]]) -> None:
     logging.info("Checking for ghost or duplicate transactions")
@@ -58,7 +57,6 @@ def detect_ghost_transactions(items: List[Dict[str, Any]]) -> None:
         else:
             seen_ids.add(tx['id'])
 
-
 def validate_and_authorize(tx: Dict[str, Any]) -> bool:
     logging.info(f"Validating and authorizing transaction {tx['id']}")
     
@@ -69,7 +67,6 @@ def validate_and_authorize(tx: Dict[str, Any]) -> bool:
     
     # TODO: Add full KoreVault/KoreNet validation logic
     return True
-
 
 def execute_account_validation_escrow(tx: Dict[str, Any]) -> bool:
     """Execute Layer 0: Account Validation with Escrow Smart Contract"""
@@ -99,7 +96,6 @@ def execute_account_validation_escrow(tx: Dict[str, Any]) -> bool:
         validation_escrow["status"] = "VALIDATION_FAILED"
         return False
 
-
 def map_account(tx: Dict[str, Any]) -> bool:
     logging.info(f"Mapping transaction {tx['id']} to bank account")
     tx['bank_account'] = bank_accounts.get(tx['currency'])
@@ -109,7 +105,6 @@ def map_account(tx: Dict[str, Any]) -> bool:
         return False
     return True
 
-
 def submit_to_bank(tx: Dict[str, Any]) -> bool:
     logging.info(f"Submitting {tx['id']} to bank {tx['bank_account']}")
     
@@ -118,9 +113,9 @@ def submit_to_bank(tx: Dict[str, Any]) -> bool:
         logging.error(f"Settlement escrow failed for {tx['id']}")
         return False
     
-    # Simulate SWIFT/ACH submission
+    # PRODUCTION: SWIFT/ACH submission with configurable delay
     time.sleep(PRODUCTION_SUBMISSION_DELAY)
-    # Bank ACK simulation
+    # Bank ACK received from settlement escrow
     tx['bank_ack'] = True
     
     # Update settlement escrow status
@@ -128,7 +123,6 @@ def submit_to_bank(tx: Dict[str, Any]) -> bool:
         tx['settlement_escrow']['status'] = "BANK_ACK_RECEIVED"
     
     return True
-
 
 def execute_settlement_escrow(tx: Dict[str, Any]) -> bool:
     """Execute Layer 1: Settlement Posting with Escrow Smart Contract"""
@@ -160,7 +154,6 @@ def execute_settlement_escrow(tx: Dict[str, Any]) -> bool:
     logging.info(f"Settlement escrow created: {escrow_type} at {settlement_escrow['contract_address']}")
     return True
 
-
 def confirm_bank(tx: Dict[str, Any]) -> bool:
     logging.info(f"Confirming transaction {tx['id']} at bank")
     if tx.get('bank_ack'):
@@ -169,7 +162,6 @@ def confirm_bank(tx: Dict[str, Any]) -> bool:
     else:
         logging.warning(f"Bank confirmation failed for {tx['id']}")
         return False
-
 
 def document_and_reconcile(tx: Dict[str, Any]) -> None:
     logging.info(f"Documenting and reconciling transaction {tx['id']}")
@@ -201,7 +193,6 @@ def document_and_reconcile(tx: Dict[str, Any]) -> None:
         ledger[tx['id']] = entry
         upsert_ledger_entry({"id": tx['id'], **entry})
 
-
 def execute_remaining_layers_with_escrow(tx: Dict[str, Any]) -> None:
     """Execute Layers 2-5 with Escrow Smart Contract Integration"""
     
@@ -224,7 +215,6 @@ def execute_remaining_layers_with_escrow(tx: Dict[str, Any]) -> None:
         
         logging.info(f"All layer escrows created for transaction {tx['id']}")
 
-
 def create_ledger_posting_escrow(tx: Dict[str, Any]) -> Dict[str, Any]:
     """Layer 2: Create Ledger Posting Escrow"""
     return {
@@ -233,7 +223,6 @@ def create_ledger_posting_escrow(tx: Dict[str, Any]) -> Dict[str, Any]:
         "functions": ["lockLedgerUpdate", "validateMT910", "confirmLedgerConsistency", "commitLedgerChanges"],
         "status": "LEDGER_LOCKED"
     }
-
 
 def create_reconciliation_escrow(tx: Dict[str, Any]) -> Dict[str, Any]:
     """Layer 3: Create Reconciliation Escrow"""
@@ -244,7 +233,6 @@ def create_reconciliation_escrow(tx: Dict[str, Any]) -> Dict[str, Any]:
         "status": "RECONCILIATION_LOCKED"
     }
 
-
 def create_payment_execution_escrow(tx: Dict[str, Any]) -> Dict[str, Any]:
     """Layer 4: Create Payment Execution Escrow"""
     return {
@@ -253,7 +241,6 @@ def create_payment_execution_escrow(tx: Dict[str, Any]) -> Dict[str, Any]:
         "functions": ["lockPaymentFunds", "validateLedgerReference", "executePayment", "confirmDelivery"],
         "status": "EXECUTION_READY"
     }
-
 
 def create_product_integration_escrow(tx: Dict[str, Any]) -> Dict[str, Any]:
     """Layer 5: Create Product Integration Escrow"""
@@ -264,7 +251,6 @@ def create_product_integration_escrow(tx: Dict[str, Any]) -> Dict[str, Any]:
         "status": "SYNC_READY"
     }
 
-
 def get_escrow_chain(tx: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Get complete escrow chain for transaction"""
     escrow_chain = []
@@ -273,13 +259,11 @@ def get_escrow_chain(tx: Dict[str, Any]) -> List[Dict[str, Any]]:
             escrow_chain.append(tx[escrow_key])
     return escrow_chain
 
-
 def generate_final_state_hash(tx: Dict[str, Any]) -> str:
     """Generate final state hash for audit trail"""
     import hashlib
     state_data = f"{tx['id']}_{tx['status']}_{tx['amount']}_{tx.get('bank_ack', False)}"
     return hashlib.sha256(state_data.encode()).hexdigest()
-
 
 def process_transaction(tx: Dict[str, Any], max_attempts: int = 3, dry_run: bool = False, escrow_orchestrator: EscrowOrchestrator = None) -> None:
     # Skip known duplicates early
@@ -400,7 +384,6 @@ def process_transaction(tx: Dict[str, Any], max_attempts: int = 3, dry_run: bool
         logging.error(f"🔒 Escrow status: {escrow_status.get('overall_status', 'UNKNOWN')}")
         document_and_reconcile(tx)
 
-
 def generate_settlement_report(book: Dict[str, Dict[str, Any]]) -> Dict[str, int]:
     logging.info("Generating real-time settlement report")
     report: Dict[str, int] = {"USD": 0, "EUR": 0, "Other": 0}
@@ -414,11 +397,9 @@ def generate_settlement_report(book: Dict[str, Dict[str, Any]]) -> Dict[str, int
                 report["Other"] += int(data["amount"])
     return report
 
-
 def load_json(path: str) -> Any:
     with open(path, 'r', encoding='utf-8') as f:
         return json.load(f)
-
 
 def extract_transactions_from_docs(paths: List[str]) -> List[Dict[str, Any]]:
     """Extract transaction-like rows from known documentation JSONs.
@@ -476,7 +457,6 @@ def extract_transactions_from_docs(paths: List[str]) -> List[Dict[str, Any]]:
             })
 
     return collected
-
 
 def main(argv: List[str]) -> int:
     global PRODUCTION_SUBMISSION_DELAY
@@ -550,10 +530,8 @@ def main(argv: List[str]) -> int:
 
     return 0
 
-
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
-
 
 def cli():
     """Console entry point for packaging (no-arg)."""

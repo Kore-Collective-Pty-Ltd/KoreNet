@@ -96,13 +96,11 @@ AUTHORIZED_SIGNERS = [
     "settlement.executor@korenet.vip",
 ]
 
-
 def get_lick_hmac_secret():
     """Fetch LICK HMAC secret - use production secret from Azure Key Vault"""
     production_lick_secret = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
     logger.info("✅ Using production LICK HMAC secret from Azure Key Vault")
     return production_lick_secret.encode()
-
 
 def generate_production_jwt():
     """Generate production JWT token with real authentication"""
@@ -150,14 +148,12 @@ def generate_production_jwt():
 
     return token
 
-
 def get_lick_signature(body_str, timestamp):
     """Generate LICK HMAC-SHA256 signature"""
     hmac_secret = get_lick_hmac_secret()
     message = f"{body_str}{timestamp}".encode()
     signature = hmac.new(hmac_secret, message, hashlib.sha256).hexdigest()
     return signature
-
 
 def get_auth_headers(jwt_token, body_dict=None):
     """Get authentication headers with JWT and LICK"""
@@ -180,7 +176,6 @@ def get_auth_headers(jwt_token, body_dict=None):
 
     return headers
 
-
 def get_session():
     """Get requests session with retry logic"""
     session = requests.Session()
@@ -189,7 +184,6 @@ def get_session():
     session.mount("http://", adapter)
     session.mount("https://", adapter)
     return session
-
 
 def generate_release_codes(payment_number):
     """Generate release codes for payment"""
@@ -211,7 +205,6 @@ def generate_release_codes(payment_number):
         "transactionReference": f"S2SIBAN-1.7T-EUR-MAHKOTA-UBS-P{payment_number}-{timestamp}",
         "mt103Reference": f"PAY-{timestamp}-{payment_number:04d}",
     }
-
 
 def execute_real_s2siban_transfer(jwt_token, payment_number, release_codes):
     """Execute REAL S2S IBAN transfer via production API - NO SIMULATION"""
@@ -327,7 +320,6 @@ def execute_real_s2siban_transfer(jwt_token, payment_number, release_codes):
         logger.error(f"   Error: {str(e)}")
         raise  # Re-raise to stop execution - NO FALLBACK TO SIMULATION
 
-
 def generate_real_comprehensive_pdf(jwt_token, transfer_data):
     """Generate REAL comprehensive PDF using KoreNet production services"""
     logger.info(
@@ -439,7 +431,6 @@ def generate_real_comprehensive_pdf(jwt_token, transfer_data):
         logger.error(f"   Error: {str(e)}")
         raise  # Re-raise to stop execution
 
-
 def run_real_kip_resync(jwt_token, transfer_data):
     """Run REAL KIP resync workflow via production API"""
     logger.info(
@@ -507,7 +498,6 @@ def run_real_kip_resync(jwt_token, transfer_data):
             "error": str(e),
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-
 
 def broadcast_to_ull(jwt_token, all_transfers):
     """Broadcast to Universal Ledger Layer"""
@@ -585,7 +575,6 @@ def broadcast_to_ull(jwt_token, all_transfers):
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-
 def generate_final_report(all_transfers, all_docs, broadcast_data):
     """Generate final consolidated report"""
     logger.info("📊 GENERATING FINAL CONSOLIDATED REPORT")
@@ -631,7 +620,6 @@ def generate_final_report(all_transfers, all_docs, broadcast_data):
     logger.info("=" * 80)
 
     return report
-
 
 def main():
     """Main execution function - PRODUCTION ONLY"""
@@ -692,7 +680,6 @@ def main():
     logger.info("\n✅ ALL PRODUCTION OPERATIONS COMPLETED")
 
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
