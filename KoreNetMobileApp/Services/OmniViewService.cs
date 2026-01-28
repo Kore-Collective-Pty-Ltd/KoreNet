@@ -106,10 +106,8 @@ namespace KoreNetMobileApp.Services
                 }
 
                 // PRODUCTION: Hummingbird AI analysis requires real AI service integration
-                var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+                _logger.LogError("PRODUCTION: GetTransactionTraceAsync requires real Hummingbird AI service for analysis");
+                throw new InvalidOperationException($"Transaction trace requires real Hummingbird AI service integration. No Guid.NewGuid() analysis IDs or hardcoded risk scores allowed in production. TransactionId: {transactionId}");
             }
             catch (Exception ex)
             {
@@ -141,10 +139,8 @@ namespace KoreNetMobileApp.Services
         public async Task<LedgerSyncStatus> GetLedgerStatusAsync()
         {
             // PRODUCTION: Ledger status requires real Fabric.Data gRPC integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GetLedgerStatusAsync requires real Fabric.Data gRPC integration for ledger status");
+            throw new InvalidOperationException("Ledger status requires real Fabric.Data gRPC integration. No hardcoded block heights or sync percentages allowed in production.");
         }
 
         /// <summary>
@@ -153,10 +149,8 @@ namespace KoreNetMobileApp.Services
         public async Task<TransactionMetrics> GetTransactionMetricsAsync()
         {
             // PRODUCTION: Transaction metrics require real monitoring service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GetTransactionMetricsAsync requires real monitoring service for transaction metrics");
+            throw new InvalidOperationException("Transaction metrics require real monitoring service integration. No hardcoded transaction counts or volumes allowed in production.");
         }
 
         /// <summary>
@@ -165,10 +159,8 @@ namespace KoreNetMobileApp.Services
         public async Task<List<PersonaStatus>> GetPersonaStatusesAsync()
         {
             // PRODUCTION: Persona status requires real Sentinel service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GetPersonaStatusesAsync requires real Sentinel service for persona status");
+            throw new InvalidOperationException("Persona status requires real Sentinel service integration. No hardcoded persona data allowed in production.");
         }
 
         /// <summary>
@@ -177,10 +169,8 @@ namespace KoreNetMobileApp.Services
         public async Task<QuantumState> GetQuantumStateAsync()
         {
             // PRODUCTION: Quantum state requires real quantum module integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GetQuantumStateAsync requires real quantum module integration for quantum state");
+            throw new InvalidOperationException("Quantum state requires real quantum module integration. No Guid.NewGuid() quantum hashes or hardcoded coherence values allowed in production.");
         }
 
         /// <summary>
@@ -189,10 +179,8 @@ namespace KoreNetMobileApp.Services
         public async Task<List<EcosystemEvent>> GetRecentEventsAsync(int count = 50)
         {
             // PRODUCTION: Event monitoring requires real monitoring service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GetRecentEventsAsync requires real monitoring service for event data");
+            throw new InvalidOperationException("Event monitoring requires real monitoring service integration. No Random() event generation or Guid.NewGuid() event IDs allowed in production.");
         }
     }
 

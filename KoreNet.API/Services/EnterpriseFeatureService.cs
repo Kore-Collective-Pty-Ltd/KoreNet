@@ -29,10 +29,10 @@ namespace KoreNet.API.Services
             
             await Task.CompletedTask;
             // PRODUCTION: Enterprise security requires real security infrastructure integration (Azure AD, Okta, etc.)
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: EnableEnterpriseSecurityAsync requires real security infrastructure integration");
+            throw new InvalidOperationException(
+                "Enterprise security enablement requires real security infrastructure integration. " +
+                "No hardcoded security features or metrics allowed in production.");
         }
 
         public async Task<EnterpriseFeatureResult> OptimizeEnterprisePerformanceAsync(string performanceProfile)
@@ -41,10 +41,10 @@ namespace KoreNet.API.Services
             
             await Task.CompletedTask;
             // PRODUCTION: Enterprise performance optimization requires real infrastructure API integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: OptimizeEnterprisePerformanceAsync requires real infrastructure API integration for profile {Profile}", performanceProfile);
+            throw new InvalidOperationException(
+                $"Enterprise performance optimization for profile '{performanceProfile}' requires real infrastructure API integration. " +
+                "No hardcoded performance metrics allowed in production.");
         }
 
         public async Task<EnterpriseFeatureResult> ConfigureEnterpriseComplianceAsync(List<string> regulations)
@@ -53,10 +53,10 @@ namespace KoreNet.API.Services
             
             await Task.CompletedTask;
             // PRODUCTION: Enterprise compliance configuration requires real compliance management platform integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ConfigureEnterpriseComplianceAsync requires real compliance management platform integration");
+            throw new InvalidOperationException(
+                "Enterprise compliance configuration requires real compliance management platform integration. " +
+                "No hardcoded compliance features or metrics allowed in production.");
         }
 
         public async Task<EnterpriseFeatureResult> DeployEnterpriseScalingAsync(string scalingStrategy)
@@ -65,10 +65,10 @@ namespace KoreNet.API.Services
             
             await Task.CompletedTask;
             // PRODUCTION: Enterprise scaling deployment requires real cloud orchestration API integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: DeployEnterpriseScalingAsync requires real cloud orchestration API integration for strategy {Strategy}", scalingStrategy);
+            throw new InvalidOperationException(
+                $"Enterprise scaling deployment for strategy '{scalingStrategy}' requires real cloud orchestration API integration. " +
+                "No hardcoded scaling features or metrics allowed in production.");
         }
     }
 }

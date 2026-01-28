@@ -148,20 +148,20 @@ namespace KoreNet.API.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Payment rail status requires real payment rail monitoring service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GetPaymentRailStatusAsync requires real payment rail monitoring service integration for rail {RailId}", railId);
+            throw new InvalidOperationException(
+                $"Payment rail status for '{railId}' requires real payment rail monitoring service integration. " +
+                "No simulated OPERATIONAL status allowed in production.");
         }
 
         public async Task<List<PaymentRail>> GetAvailablePaymentRailsAsync(string sourceCurrency, string targetCurrency)
         {
             await Task.CompletedTask;
             // PRODUCTION: Available payment rails requires real payment rail registry service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GetAvailablePaymentRailsAsync requires real payment rail registry service integration for {SourceCurrency} to {TargetCurrency}", sourceCurrency, targetCurrency);
+            throw new InvalidOperationException(
+                $"Available payment rails for '{sourceCurrency}' to '{targetCurrency}' requires real payment rail registry service integration. " +
+                "No simulated payment rails allowed in production.");
         }
 
         public async Task<PaymentRouteOptimization> OptimizePaymentRouteAsync(PaymentRouteRequest request)
@@ -218,10 +218,10 @@ namespace KoreNet.API.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: ULL optimized routing requires real ULL routing service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ProcessULLOptimizedRoutingAsync requires real ULL routing service integration for optimization {OptimizationId}", optimization.OptimizationId);
+            throw new InvalidOperationException(
+                $"ULL optimized routing for optimization '{optimization.OptimizationId}' requires real ULL routing service integration. " +
+                "No simulated routing paths allowed in production.");
         }
 
         private TimeSpan CalculateSettlementTime(PaymentRail rail)

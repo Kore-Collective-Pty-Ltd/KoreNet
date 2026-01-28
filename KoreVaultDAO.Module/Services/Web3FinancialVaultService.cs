@@ -290,30 +290,30 @@ namespace KoreVaultDAO.Module.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Two-phase commit preparation requires real distributed transaction coordinator integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: PrepareParticipantAsync requires real distributed transaction coordinator integration for participant {Participant}", participant);
+            throw new InvalidOperationException(
+                $"Two-phase commit preparation for participant '{participant}' requires real distributed transaction coordinator integration. " +
+                "No simulated IsReady results allowed in production.");
         }
 
         private async Task<CommitResult> CommitParticipantAsync(string participant, TwoPhaseCommitRequest request)
         {
             await Task.CompletedTask;
             // PRODUCTION: Two-phase commit requires real distributed transaction coordinator integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: CommitParticipantAsync requires real distributed transaction coordinator integration for participant {Participant}", participant);
+            throw new InvalidOperationException(
+                $"Two-phase commit for participant '{participant}' requires real distributed transaction coordinator integration. " +
+                "No simulated IsCommitted=true or local hash generation allowed in production.");
         }
 
         private async Task AbortTransactionAsync(string transactionId, List<string> participants)
         {
             await _auditTrail.LogAsync("TransactionAborted", new { transactionId, participants });
             // PRODUCTION: Transaction abort requires real distributed transaction coordinator integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: AbortTransactionAsync requires real distributed transaction coordinator integration for transaction {TransactionId}", transactionId);
+            throw new InvalidOperationException(
+                $"Transaction abort for '{transactionId}' requires real distributed transaction coordinator integration. " +
+                "No simulated abort operations allowed in production.");
         }
 
         private async Task<NodeSyncResult> SynchronizeNodeAsync(string node, LedgerSyncRequest request)
@@ -340,90 +340,90 @@ namespace KoreVaultDAO.Module.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Balance mismatch resolution requires real vault reconciliation service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ResolveBalanceMismatchAsync requires real vault reconciliation service integration");
+            throw new InvalidOperationException(
+                "Balance mismatch resolution requires real vault reconciliation service integration. " +
+                "No simulated resolution results allowed in production.");
         }
 
         private async Task<(string Resolution, List<string> Steps)> ResolveTransactionOrderingAsync(ConflictResolutionRequest request)
         {
             await Task.CompletedTask;
             // PRODUCTION: Transaction ordering resolution requires real BFT consensus service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ResolveTransactionOrderingAsync requires real BFT consensus service integration");
+            throw new InvalidOperationException(
+                "Transaction ordering resolution requires real BFT consensus service integration. " +
+                "No simulated resolution results allowed in production.");
         }
 
         private async Task<(string Resolution, List<string> Steps)> ResolveStateDivergenceAsync(ConflictResolutionRequest request)
         {
             await Task.CompletedTask;
             // PRODUCTION: State divergence resolution requires real merkle tree comparison service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ResolveStateDivergenceAsync requires real merkle tree comparison service integration");
+            throw new InvalidOperationException(
+                "State divergence resolution requires real merkle tree comparison service integration. " +
+                "No simulated resolution results allowed in production.");
         }
 
         private async Task<(string Resolution, List<string> Steps)> ResolveVaultSynchronizationAsync(ConflictResolutionRequest request)
         {
             await Task.CompletedTask;
             // PRODUCTION: Vault synchronization resolution requires real KoreTunnel-ZK protocol integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ResolveVaultSynchronizationAsync requires real KoreTunnel-ZK protocol integration");
+            throw new InvalidOperationException(
+                "Vault synchronization resolution requires real KoreTunnel-ZK protocol integration. " +
+                "No simulated resolution results allowed in production.");
         }
 
         private async Task<(string Resolution, List<string> Steps)> ResolveRolePermissionConflictAsync(ConflictResolutionRequest request)
         {
             await Task.CompletedTask;
             // PRODUCTION: Role permission conflict resolution requires real RBAC service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ResolveRolePermissionConflictAsync requires real RBAC service integration");
+            throw new InvalidOperationException(
+                "Role permission conflict resolution requires real RBAC service integration. " +
+                "No simulated resolution results allowed in production.");
         }
 
         private async Task<(string Resolution, List<string> Steps)> ResolveGenericConflictAsync(ConflictResolutionRequest request)
         {
             await Task.CompletedTask;
             // PRODUCTION: Generic conflict resolution requires real conflict resolution service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ResolveGenericConflictAsync requires real conflict resolution service integration");
+            throw new InvalidOperationException(
+                "Generic conflict resolution requires real conflict resolution service integration. " +
+                "No simulated resolution results allowed in production.");
         }
 
         private async Task<ValidationResult> ValidateUserRoleAsync(string userId, string role)
         {
             await Task.CompletedTask;
             // PRODUCTION: User role validation requires real RBAC/identity service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ValidateUserRoleAsync requires real RBAC/identity service integration for user {UserId}", userId);
+            throw new InvalidOperationException(
+                $"User role validation for '{userId}' requires real RBAC/identity service integration. " +
+                "No simulated IsValid results allowed in production.");
         }
 
         private async Task<ValidationResult> ValidateOperationPermissionAsync(string role, string operation)
         {
             await Task.CompletedTask;
             // PRODUCTION: Operation permission validation requires real RBAC service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ValidateOperationPermissionAsync requires real RBAC service integration for role {Role} operation {Operation}", role, operation);
+            throw new InvalidOperationException(
+                $"Operation permission validation for role '{role}' operation '{operation}' requires real RBAC service integration. " +
+                "No simulated IsValid results allowed in production.");
         }
 
         private async Task<ValidationResult> ValidateVaultAccessAsync(string userId, string vaultId)
         {
             await Task.CompletedTask;
             // PRODUCTION: Vault access validation requires real vault access control service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ValidateVaultAccessAsync requires real vault access control service integration for user {UserId} vault {VaultId}", userId, vaultId);
+            throw new InvalidOperationException(
+                $"Vault access validation for user '{userId}' vault '{vaultId}' requires real vault access control service integration. " +
+                "No simulated IsValid results allowed in production.");
         }
 
         private List<string> GetRolePermissions(string role)
@@ -442,40 +442,40 @@ namespace KoreVaultDAO.Module.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Master vault initialization requires real Fabric.Data gRPC integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: InitializeMasterVaultAsync requires real Fabric.Data gRPC integration for vault {VaultId}", vaultId);
+            throw new InvalidOperationException(
+                $"Master vault initialization for '{vaultId}' requires real Fabric.Data gRPC integration. " +
+                "No simulated Status=INITIALIZED results allowed in production.");
         }
 
         private async Task<SatelliteVaultResult> InitializeSatelliteVaultAsync(SatelliteVaultConfig config, string masterVaultId)
         {
             await Task.CompletedTask;
             // PRODUCTION: Satellite vault initialization requires real KoreTunnel-ZK protocol integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: InitializeSatelliteVaultAsync requires real KoreTunnel-ZK protocol integration for vault {VaultId}", config.VaultId);
+            throw new InvalidOperationException(
+                $"Satellite vault initialization for '{config.VaultId}' requires real KoreTunnel-ZK protocol integration. " +
+                "No simulated Status=SYNCHRONIZED results allowed in production.");
         }
 
         private async Task<SyncProtocolResult> InitializeKoreTunnelZkSyncAsync(string networkId, MasterVaultResult master, List<SatelliteVaultResult> satellites)
         {
             await Task.CompletedTask;
             // PRODUCTION: KoreTunnel-ZK sync initialization requires real ZK protocol integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: InitializeKoreTunnelZkSyncAsync requires real ZK protocol integration for network {NetworkId}", networkId);
+            throw new InvalidOperationException(
+                $"KoreTunnel-ZK sync initialization for network '{networkId}' requires real ZK protocol integration. " +
+                "No simulated Status=ACTIVE results allowed in production.");
         }
 
         private async Task<PaymentChannelResult> InitializeInterVaultPaymentChannelsAsync(string networkId)
         {
             await Task.CompletedTask;
             // PRODUCTION: Inter-vault payment channel initialization requires real payment channel service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: InitializeInterVaultPaymentChannelsAsync requires real payment channel service integration for network {NetworkId}", networkId);
+            throw new InvalidOperationException(
+                $"Inter-vault payment channel initialization for network '{networkId}' requires real payment channel service integration. " +
+                "No simulated Status=ACTIVE or fake throughput results allowed in production.");
         }
     }
 

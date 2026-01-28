@@ -109,10 +109,10 @@ public class SentinelComplianceController : ControllerBase
             };
 
             // PRODUCTION: Pending reviews retrieval requires real compliance database integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GetPendingReviews requires real compliance database integration");
+            throw new InvalidOperationException(
+                "Pending reviews retrieval requires real compliance database integration. " +
+                "No hardcoded pending review lists allowed in production.");
         }
         catch (Exception ex)
         {
@@ -139,10 +139,10 @@ public class SentinelComplianceController : ControllerBase
     {
         await Task.CompletedTask;
         // PRODUCTION: Compliance checks require real KoreID validation and compliance service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: PerformComplianceChecks requires real compliance service integration for transfer {TransferId}", request.TransferId);
+        throw new InvalidOperationException(
+            $"Compliance checks for transfer '{request.TransferId}' require real compliance service integration. " +
+            "No hardcoded compliance scores or approval statuses allowed in production.");
     }
 }
 

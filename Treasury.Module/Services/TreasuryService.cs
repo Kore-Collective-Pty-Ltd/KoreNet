@@ -120,10 +120,10 @@ public class TreasuryService : ITreasuryService
         await _auditTrail.LogAsync("Treasury.GetBalance.Production", new { treasuryId, timestamp = DateTime.UtcNow, isProduction = true });
         
         // PRODUCTION: Treasury balance query requires real Fabric.Data gRPC integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: Treasury balance query requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Treasury balance query requires real Fabric.Data gRPC integration. TreasuryId: {treasuryId}. " +
+            "No simulated data allowed in production.");
     }
 
     public async Task<TreasuryBalanceResult> GetAggregatedBalanceAsync(CancellationToken cancellationToken = default)
@@ -133,10 +133,10 @@ public class TreasuryService : ITreasuryService
         await _auditTrail.LogAsync("Treasury.GetAggregatedBalance.Production", new { timestamp = DateTime.UtcNow, isProduction = true });
         
         // PRODUCTION: Aggregated treasury balance query requires real Fabric.Data gRPC integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: Aggregated treasury balance query requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Aggregated treasury balance query requires real Fabric.Data gRPC integration. " +
+            "No simulated data allowed in production.");
     }
 
     public async Task<ReserveStatusResult> GetReserveStatusAsync(string reserveType, CancellationToken cancellationToken = default)
@@ -146,10 +146,10 @@ public class TreasuryService : ITreasuryService
         await _auditTrail.LogAsync("Treasury.GetReserveStatus.Production", new { reserveType, timestamp = DateTime.UtcNow, isProduction = true });
         
         // PRODUCTION: Reserve status query requires real Fabric.Data gRPC integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: Reserve status query requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            $"Reserve status query requires real Fabric.Data gRPC integration. ReserveType: {reserveType}. " +
+            "No simulated data allowed in production.");
     }
 
     public async Task<LiquidityOperationResult> ManageLiquidityAsync(LiquidityManagementRequest request, CancellationToken cancellationToken = default)
