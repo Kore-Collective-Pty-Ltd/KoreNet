@@ -87,7 +87,6 @@ TRANSFER_2 = {
     "purpose": "Trust Fund Transfer",
 }
 
-
 def generate_transaction_ids():
     """Generate unique transaction IDs for both transfers"""
     timestamp = datetime.utcnow().strftime("%Y%m%d%H%M%S")
@@ -117,7 +116,6 @@ def generate_transaction_ids():
     }
 
     return transfer1_ids, transfer2_ids
-
 
 def execute_transfer(transfer_config, transaction_ids, transfer_number):
     """Execute a T+0 local transfer"""
@@ -181,7 +179,6 @@ def execute_transfer(transfer_config, transaction_ids, transfer_number):
             "settlement_time": datetime.utcnow().isoformat(),
             **transaction_ids,
         }
-
 
 def generate_blackscreen_png(
     transfer1_data, transfer2_data, transfer1_ids, transfer2_ids
@@ -502,7 +499,6 @@ def generate_blackscreen_png(
     img.save(filename)
     print(f"✅ Blackscreen PNG generated: {filename}")
     return filename
-
 
 def generate_comprehensive_pdf(
     transfer1_data, transfer2_data, transfer1_ids, transfer2_ids, blackscreen_file
@@ -1421,7 +1417,6 @@ def generate_comprehensive_pdf(
     print(f"✅ Comprehensive PDF generated: {filename}")
     return filename
 
-
 def main():
     """Main execution function"""
     print(f"\n{'='*80}")
@@ -1475,7 +1470,6 @@ def main():
     print(f"{'='*80}")
     print(f"✅ All operations completed successfully!")
     print(f"{'='*80}\n")
-
 
 if __name__ == "__main__":
     main()

@@ -128,7 +128,6 @@ dashboard_response_time = Histogram(
     "dashboard_response_time_seconds", "Dashboard response time"
 )
 
-
 class DashboardRole(Enum):
     """Dashboard user roles"""
 
@@ -138,7 +137,6 @@ class DashboardRole(Enum):
     AUDITOR = "auditor"
     OPERATIONS = "operations"
     ADMIN = "admin"
-
 
 class ReportType(Enum):
     """Report types"""
@@ -152,7 +150,6 @@ class ReportType(Enum):
     TRANSACTION_ANALYSIS = "transaction_analysis"
     PERFORMANCE_METRICS = "performance_metrics"
 
-
 class AlertSeverity(Enum):
     """Alert severity levels"""
 
@@ -160,7 +157,6 @@ class AlertSeverity(Enum):
     WARNING = "warning"
     ERROR = "error"
     CRITICAL = "critical"
-
 
 class ChartType(Enum):
     """Chart types for visualization"""
@@ -173,7 +169,6 @@ class ChartType(Enum):
     GAUGE = "gauge"
     TABLE = "table"
     TREEMAP = "treemap"
-
 
 @dataclass
 class DashboardUser:
@@ -189,7 +184,6 @@ class DashboardUser:
     last_login: Optional[datetime] = None
     session_id: Optional[str] = None
 
-
 @dataclass
 class DashboardWidget:
     """Dashboard widget definition"""
@@ -204,7 +198,6 @@ class DashboardWidget:
     size: Dict[str, int] = field(default_factory=dict)
     config: Dict[str, Any] = field(default_factory=dict)
     role_access: List[DashboardRole] = field(default_factory=list)
-
 
 @dataclass
 class Alert:
@@ -226,7 +219,6 @@ class Alert:
     resolved_at: Optional[datetime] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
 
-
 @dataclass
 class ReportRequest:
     """Report generation request"""
@@ -241,7 +233,6 @@ class ReportRequest:
     file_path: Optional[str] = None
     completed_at: Optional[datetime] = None
     error_message: Optional[str] = None
-
 
 class GovernanceDashboard:
     """
@@ -1401,7 +1392,6 @@ class GovernanceDashboard:
             logger.error(f"Failed to start dashboard server: {str(e)}")
             raise
 
-
 # Example usage and testing
 async def main():
     """Main function for testing Governance Dashboard."""
@@ -1439,7 +1429,6 @@ async def main():
 
     except Exception as e:
         logger.error(f"Example execution failed: {str(e)}")
-
 
 if __name__ == "__main__":
     asyncio.run(main())

@@ -51,7 +51,6 @@ import ipaddress
 import threading
 import queue
 
-
 class SecurityLevel(Enum):
     """Security classification levels"""
 
@@ -60,7 +59,6 @@ class SecurityLevel(Enum):
     CONFIDENTIAL = "confidential"
     RESTRICTED = "restricted"
     TOP_SECRET = "top_secret"
-
 
 class ThreatLevel(Enum):
     """Threat assessment levels"""
@@ -71,7 +69,6 @@ class ThreatLevel(Enum):
     CRITICAL = "critical"
     EXTREME = "extreme"
 
-
 class ComplianceStatus(Enum):
     """Compliance status indicators"""
 
@@ -79,7 +76,6 @@ class ComplianceStatus(Enum):
     WARNING = "warning"
     NON_COMPLIANT = "non_compliant"
     UNDER_REVIEW = "under_review"
-
 
 @dataclass
 class SecurityEvent:
@@ -96,7 +92,6 @@ class SecurityEvent:
     resolved: bool = False
     investigation_notes: str = ""
 
-
 @dataclass
 class ComplianceCheck:
     """Compliance check result"""
@@ -109,7 +104,6 @@ class ComplianceCheck:
     details: str
     remediation_required: bool = False
     remediation_steps: List[str] = None
-
 
 @dataclass
 class SecurityAuditLog:
@@ -124,7 +118,6 @@ class SecurityAuditLog:
     ip_address: str
     user_agent: str
     risk_score: int
-
 
 class KoreNetSecurityFramework:
     """Advanced Security & Compliance Framework"""
@@ -1128,7 +1121,6 @@ class KoreNetSecurityFramework:
 
         return dashboard
 
-
 async def main():
     """Run KoreNet Advanced Security & Compliance Framework"""
 
@@ -1153,7 +1145,6 @@ async def main():
     print("\n🚀 KoreNet security framework ready for production!")
 
     return dashboard
-
 
 if __name__ == "__main__":
     asyncio.run(main())

@@ -149,7 +149,6 @@ TRANSFERS = [
     }
 ]
 
-
 def get_lick_key_bytes(secret: str) -> bytes:
     if not secret:
         import secrets as sec
@@ -159,7 +158,6 @@ def get_lick_key_bytes(secret: str) -> bytes:
     except Exception:
         return secret.encode('utf-8')
 
-
 def generate_lick_signature(body_str: str, timestamp: str, variant: str = "any") -> str:
     secret = LICK_HMAC_SECRET
     if not secret:
@@ -167,26 +165,20 @@ def generate_lick_signature(body_str: str, timestamp: str, variant: str = "any")
     message = f"{body_str}\n{timestamp}\n{variant}"
     return hmac.new(get_lick_key_bytes(secret), message.encode('utf-8'), hashlib.sha256).hexdigest().lower()
 
-
 def generate_all_lick_signatures(body_str: str, timestamp: str) -> Dict[str, str]:
     return {variant: generate_lick_signature(body_str, timestamp, variant) for variant in LICK_VARIANTS}
-
 
 def generate_kore_id() -> str:
     return f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 
-
 def generate_uetr() -> str:
     return str(uuid.uuid4())
-
 
 def generate_trn(prefix: str = "SEPA") -> str:
     return f"{prefix}{datetime.now().strftime('%Y%m%d')}{uuid.uuid4().hex[:4].upper()}"
 
-
 def format_amount(amount: Decimal, currency: str) -> str:
     return f"{currency} {float(amount):,.2f}"
-
 
 class WiseSEPAPaymentExecutor:
     def __init__(self, transfer_config: Dict[str, Any]):
@@ -595,7 +587,6 @@ class WiseSEPAPaymentExecutor:
         
         return self.result
 
-
 def generate_comprehensive_pdf(results: List[Dict[str, Any]], output_dir: Path):
     """Generate comprehensive PDF documentation for all transfers"""
     if not REPORTLAB_AVAILABLE:
@@ -728,7 +719,6 @@ def generate_comprehensive_pdf(results: List[Dict[str, Any]], output_dir: Path):
     print(f"  PDF generated: {pdf_path}")
     return pdf_path
 
-
 def main():
     print("=" * 80)
     print("URGENT SEPA PAYMENT EXECUTION - 3 TRANSFERS")
@@ -822,7 +812,6 @@ def main():
     print(f"{'='*80}")
     
     return results
-
 
 if __name__ == "__main__":
     main()
