@@ -980,7 +980,7 @@ def main():
     """Main execution function"""
     settlement = CitibankT0Settlement()
 
-    mock_mode = os.getenv("KORENET_MOCK_MODE", "false").lower() == "true"
+    # Production mode only
 
     if mock_mode:
         time.sleep(2)

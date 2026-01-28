@@ -9,7 +9,6 @@ import requests
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 LOCAL_URL = f"{API_BASE_URL}/api"
 
-# Production mode by default - set KORENET_MOCK_MODE=true only for testing
 
 def get_auth_token():
     """Get authentication token for eddy@korenet.vip"""
