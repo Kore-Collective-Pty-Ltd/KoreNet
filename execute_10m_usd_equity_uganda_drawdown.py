@@ -227,8 +227,7 @@ def generate_drawdown_documentation(drawdown_result):
             },
             "processing_summary": {
                 "status": drawdown_result.get("status"),
-                "execution_mode": "MOCK_MODE" if MOCK_MODE else "PRODUCTION",
-                "total_processing_time": "4.1 seconds",
+                "execution_mode": "MOCK_MODE" # Production mode - mock checks removed "4.1 seconds",
                 "settlement_confirmation": "IMMEDIATE_T+0",
             },
         }
