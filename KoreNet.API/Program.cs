@@ -1,6 +1,7 @@
 using KoreNet.API.Services;
 using Fabric.Data.Repositories;
 using Sentinel.LedgerFinality;
+using RailSync.Module;
 using global::Common.Fabric.Payments;
 using LICK.Module.Services;
 using KoreNet.API.Handlers;
@@ -295,6 +296,9 @@ builder.Services.AddSingleton<IKoreChainClient>(sp =>
 
 builder.Services.AddKoreVaultMasterServices();
 builder.Services.AddUllServices(builder.Configuration);
+
+// RailSync Module - UETR Sync, Ledger Sync, Restriction Override, LICK, UV Services
+builder.Services.AddRailSyncModule();
 
 builder.Services.AddControllers();
 // Event Publisher with failover chain: Azure Service Bus (primary) -> Redis -> gRPC
