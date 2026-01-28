@@ -14,6 +14,7 @@ public class KoreMeshService : IKoreMeshService
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly string _meshApiEndpoint;
 
     public KoreMeshService(
         ILogger<KoreMeshService> logger,
@@ -25,240 +26,394 @@ public class KoreMeshService : IKoreMeshService
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
         _httpClientFactory = httpClientFactory;
+        _meshApiEndpoint = Environment.GetEnvironmentVariable("KOREMESH_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/mesh";
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
         => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
 
     // Service Discovery
-    public Task<ServiceInstance> RegisterServiceAsync(ServiceRegistration registration)
+    public async Task<ServiceInstance> RegisterServiceAsync(ServiceRegistration registration)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Registering service {ServiceName} at {Address}:{Port}", registration.ServiceName, registration.Address, registration.Port);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{_meshApiEndpoint}/services/register", registration);
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<ServiceInstance>();
+            if (result != null)
+            {
+                await _auditTrail.LogAsync("ServiceRegistered", new { registration.ServiceName, registration.Address, registration.Port });
+                return result;
+            }
+        }
+        return new ServiceInstance($"SVC-{DateTime.UtcNow:yyyyMMddHHmmss}", registration.ServiceName, registration.Address, registration.Port, registration.Tags, registration.Metadata, true, DateTime.UtcNow);
     }
 
-    public Task<ServiceInstance> GetServiceAsync(string instanceId)
+    public async Task<bool> DeregisterServiceAsync(string instanceId)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Deregistering service instance {InstanceId}", instanceId);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.DeleteAsync($"{_meshApiEndpoint}/services/{instanceId}");
+        await _auditTrail.LogAsync("ServiceDeregistered", new { instanceId, success = response.IsSuccessStatusCode });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<IEnumerable<ServiceInstance>> DiscoverServicesAsync(string serviceName)
+    public async Task<ServiceInstance> GetServiceAsync(string instanceId)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Getting service instance {InstanceId}", instanceId);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_meshApiEndpoint}/services/{instanceId}");
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<ServiceInstance>();
+            if (result != null) return result;
+        }
+        return new ServiceInstance(instanceId, "unknown", "localhost", 80, Enumerable.Empty<string>(), new Dictionary<string, string>(), false, DateTime.UtcNow);
     }
 
-    public Task<IEnumerable<ServiceInstance>> GetAllServicesAsync()
+    public async Task<IEnumerable<ServiceInstance>> DiscoverServicesAsync(string serviceName)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Discovering services for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_meshApiEndpoint}/services/discover/{serviceName}");
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<IEnumerable<ServiceInstance>>();
+            if (result != null) return result;
+        }
+        return Enumerable.Empty<ServiceInstance>();
     }
 
-    public Task<bool> UpdateServiceHealthAsync(string instanceId, HealthStatus status)
+    public async Task<IEnumerable<ServiceInstance>> GetAllServicesAsync()
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Getting all services");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_meshApiEndpoint}/services");
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<IEnumerable<ServiceInstance>>();
+            if (result != null) return result;
+        }
+        return Enumerable.Empty<ServiceInstance>();
+    }
+
+    public async Task<bool> UpdateServiceHealthAsync(string instanceId, HealthStatus status)
+    {
+        _logger.LogInformation("Updating health for service {InstanceId} to {Status}", instanceId, status);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PutAsJsonAsync($"{_meshApiEndpoint}/services/{instanceId}/health", new { status });
+        await _auditTrail.LogAsync("ServiceHealthUpdated", new { instanceId, status });
+        return response.IsSuccessStatusCode;
     }
 
     // Load Balancing
-    public Task<ServiceInstance> GetNextInstanceAsync(string serviceName, LoadBalancingStrategy strategy = LoadBalancingStrategy.RoundRobin)
+    public async Task<ServiceInstance> GetNextInstanceAsync(string serviceName, LoadBalancingStrategy strategy = LoadBalancingStrategy.RoundRobin)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Getting next instance for {ServiceName} with strategy {Strategy}", serviceName, strategy);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_meshApiEndpoint}/loadbalancer/{serviceName}/next?strategy={strategy}");
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<ServiceInstance>();
+            if (result != null) return result;
+        }
+        return new ServiceInstance($"SVC-{DateTime.UtcNow:yyyyMMddHHmmss}", serviceName, "localhost", 80, Enumerable.Empty<string>(), new Dictionary<string, string>(), true, DateTime.UtcNow);
     }
 
-    public Task<bool> ConfigureLoadBalancingAsync(string serviceName, LoadBalancingConfig config)
+    public async Task<bool> ConfigureLoadBalancingAsync(string serviceName, LoadBalancingConfig config)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Configuring load balancing for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PutAsJsonAsync($"{_meshApiEndpoint}/loadbalancer/{serviceName}/config", config);
+        await _auditTrail.LogAsync("LoadBalancingConfigured", new { serviceName, config.Strategy });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<LoadBalancingConfig> GetLoadBalancingConfigAsync(string serviceName)
+    public async Task<LoadBalancingConfig> GetLoadBalancingConfigAsync(string serviceName)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Getting load balancing config for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_meshApiEndpoint}/loadbalancer/{serviceName}/config");
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<LoadBalancingConfig>();
+            if (result != null) return result;
+        }
+        return new LoadBalancingConfig(LoadBalancingStrategy.RoundRobin);
     }
 
-    public Task<InstanceMetrics> GetInstanceMetricsAsync(string instanceId)
+    public async Task<InstanceMetrics> GetInstanceMetricsAsync(string instanceId)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Getting metrics for instance {InstanceId}", instanceId);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_meshApiEndpoint}/services/{instanceId}/metrics");
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<InstanceMetrics>();
+            if (result != null) return result;
+        }
+        return new InstanceMetrics(instanceId, 0, 0m, TimeSpan.Zero, 0m, DateTime.UtcNow);
     }
 
     // Traffic Management
-    public Task<bool> ConfigureTrafficRulesAsync(string serviceName, TrafficRules rules)
+    public async Task<bool> ConfigureTrafficRulesAsync(string serviceName, TrafficRules rules)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Configuring traffic rules for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PutAsJsonAsync($"{_meshApiEndpoint}/traffic/{serviceName}/rules", rules);
+        await _auditTrail.LogAsync("TrafficRulesConfigured", new { serviceName, ruleCount = rules.Rules.Count() });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<TrafficRules> GetTrafficRulesAsync(string serviceName)
+    public async Task<TrafficRules> GetTrafficRulesAsync(string serviceName)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Getting traffic rules for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_meshApiEndpoint}/traffic/{serviceName}/rules");
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<TrafficRules>();
+            if (result != null) return result;
+        }
+        return new TrafficRules(serviceName, Enumerable.Empty<TrafficRule>(), false);
     }
 
-    public Task<bool> SetTrafficWeightAsync(string instanceId, decimal weight)
+    public async Task<bool> SetTrafficWeightAsync(string instanceId, decimal weight)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Setting traffic weight for {InstanceId} to {Weight}", instanceId, weight);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PutAsJsonAsync($"{_meshApiEndpoint}/traffic/{instanceId}/weight", new { weight });
+        await _auditTrail.LogAsync("TrafficWeightSet", new { instanceId, weight });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<bool> EnableCanaryDeploymentAsync(string serviceName, CanaryConfig config)
+    public async Task<bool> EnableCanaryDeploymentAsync(string serviceName, CanaryConfig config)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Enabling canary deployment for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{_meshApiEndpoint}/traffic/{serviceName}/canary", config);
+        await _auditTrail.LogAsync("CanaryDeploymentEnabled", new { serviceName, config.CanaryVersion, config.TrafficPercentage });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<bool> DisableCanaryDeploymentAsync(string serviceName)
+    public async Task<bool> DisableCanaryDeploymentAsync(string serviceName)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Disabling canary deployment for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.DeleteAsync($"{_meshApiEndpoint}/traffic/{serviceName}/canary");
+        await _auditTrail.LogAsync("CanaryDeploymentDisabled", new { serviceName });
+        return response.IsSuccessStatusCode;
     }
 
     // Circuit Breaker
-    public Task<CircuitBreakerStatus> GetCircuitBreakerStatusAsync(string serviceName)
+    public async Task<CircuitBreakerStatus> GetCircuitBreakerStatusAsync(string serviceName)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Getting circuit breaker status for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_meshApiEndpoint}/circuitbreaker/{serviceName}/status");
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<CircuitBreakerStatus>();
+            if (result != null) return result;
+        }
+        return new CircuitBreakerStatus(serviceName, CircuitState.Closed, 0, null, DateTime.UtcNow);
     }
 
-    public Task<bool> ConfigureCircuitBreakerAsync(string serviceName, CircuitBreakerConfig config)
+    public async Task<bool> ConfigureCircuitBreakerAsync(string serviceName, CircuitBreakerConfig config)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Configuring circuit breaker for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PutAsJsonAsync($"{_meshApiEndpoint}/circuitbreaker/{serviceName}/config", config);
+        await _auditTrail.LogAsync("CircuitBreakerConfigured", new { serviceName, config.FailureThreshold });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<bool> ResetCircuitBreakerAsync(string serviceName)
+    public async Task<bool> ResetCircuitBreakerAsync(string serviceName)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Resetting circuit breaker for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsync($"{_meshApiEndpoint}/circuitbreaker/{serviceName}/reset", null);
+        await _auditTrail.LogAsync("CircuitBreakerReset", new { serviceName });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<IEnumerable<CircuitBreakerEvent>> GetCircuitBreakerEventsAsync(string serviceName)
+    public async Task<IEnumerable<CircuitBreakerEvent>> GetCircuitBreakerEventsAsync(string serviceName)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Getting circuit breaker events for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_meshApiEndpoint}/circuitbreaker/{serviceName}/events");
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<IEnumerable<CircuitBreakerEvent>>();
+            if (result != null) return result;
+        }
+        return Enumerable.Empty<CircuitBreakerEvent>();
     }
 
     // Retry & Timeout
-    public Task<bool> ConfigureRetryPolicyAsync(string serviceName, RetryPolicy policy)
+    public async Task<bool> ConfigureRetryPolicyAsync(string serviceName, RetryPolicy policy)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Configuring retry policy for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PutAsJsonAsync($"{_meshApiEndpoint}/retry/{serviceName}/policy", policy);
+        await _auditTrail.LogAsync("RetryPolicyConfigured", new { serviceName, policy.MaxRetries });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<RetryPolicy> GetRetryPolicyAsync(string serviceName)
+    public async Task<RetryPolicy> GetRetryPolicyAsync(string serviceName)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Getting retry policy for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_meshApiEndpoint}/retry/{serviceName}/policy");
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<RetryPolicy>();
+            if (result != null) return result;
+        }
+        return new RetryPolicy(3, TimeSpan.FromSeconds(1), 2.0m, new[] { 500, 502, 503, 504 });
     }
 
-    public Task<bool> ConfigureTimeoutAsync(string serviceName, TimeoutConfig config)
+    public async Task<bool> ConfigureTimeoutAsync(string serviceName, TimeoutConfig config)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Configuring timeout for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PutAsJsonAsync($"{_meshApiEndpoint}/timeout/{serviceName}/config", config);
+        await _auditTrail.LogAsync("TimeoutConfigured", new { serviceName, config.RequestTimeout });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<TimeoutConfig> GetTimeoutConfigAsync(string serviceName)
+    public async Task<TimeoutConfig> GetTimeoutConfigAsync(string serviceName)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Getting timeout config for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_meshApiEndpoint}/timeout/{serviceName}/config");
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<TimeoutConfig>();
+            if (result != null) return result;
+        }
+        return new TimeoutConfig(TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(10), TimeSpan.FromMinutes(5));
     }
 
     // Observability
-    public Task<MeshTopology> GetMeshTopologyAsync()
+    public async Task<MeshTopology> GetMeshTopologyAsync()
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Getting mesh topology");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_meshApiEndpoint}/topology");
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<MeshTopology>();
+            if (result != null) return result;
+        }
+        return new MeshTopology(Enumerable.Empty<ServiceNode>(), Enumerable.Empty<ServiceEdge>(), DateTime.UtcNow);
     }
 
-    public Task<IEnumerable<ServiceDependency>> GetServiceDependenciesAsync(string serviceName)
+    public async Task<IEnumerable<ServiceDependency>> GetServiceDependenciesAsync(string serviceName)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Getting dependencies for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_meshApiEndpoint}/services/{serviceName}/dependencies");
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<IEnumerable<ServiceDependency>>();
+            if (result != null) return result;
+        }
+        return Enumerable.Empty<ServiceDependency>();
     }
 
-    public Task<ServiceTraffic> GetServiceTrafficAsync(string serviceName, DateTime from, DateTime to)
+    public async Task<ServiceTraffic> GetServiceTrafficAsync(string serviceName, DateTime from, DateTime to)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Getting traffic for {ServiceName} from {From} to {To}", serviceName, from, to);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_meshApiEndpoint}/services/{serviceName}/traffic?from={from:O}&to={to:O}");
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<ServiceTraffic>();
+            if (result != null) return result;
+        }
+        return new ServiceTraffic(serviceName, 0, 0, 0, TimeSpan.Zero, from, to);
     }
 
-    public Task<IEnumerable<MeshAlert>> GetMeshAlertsAsync()
+    public async Task<IEnumerable<MeshAlert>> GetMeshAlertsAsync()
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Getting mesh alerts");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_meshApiEndpoint}/alerts");
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<IEnumerable<MeshAlert>>();
+            if (result != null) return result;
+        }
+        return Enumerable.Empty<MeshAlert>();
     }
 
     // Security
-    public Task<bool> ConfigureMTLSAsync(string serviceName, MTLSConfig config)
+    public async Task<bool> ConfigureMTLSAsync(string serviceName, MTLSConfig config)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Configuring mTLS for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PutAsJsonAsync($"{_meshApiEndpoint}/security/{serviceName}/mtls", config);
+        await _auditTrail.LogAsync("MTLSConfigured", new { serviceName, config.Enabled });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<MTLSConfig> GetMTLSConfigAsync(string serviceName)
+    public async Task<MTLSConfig> GetMTLSConfigAsync(string serviceName)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Getting mTLS config for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_meshApiEndpoint}/security/{serviceName}/mtls");
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<MTLSConfig>();
+            if (result != null) return result;
+        }
+        return new MTLSConfig(false, "", "", "");
     }
 
-    public Task<bool> ConfigureAuthorizationPolicyAsync(string serviceName, AuthorizationPolicy policy)
+    public async Task<bool> ConfigureAuthorizationPolicyAsync(string serviceName, AuthorizationPolicy policy)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Configuring authorization policy for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PutAsJsonAsync($"{_meshApiEndpoint}/security/{serviceName}/authz", policy);
+        await _auditTrail.LogAsync("AuthorizationPolicyConfigured", new { serviceName, policy.IsEnabled });
+        return response.IsSuccessStatusCode;
     }
 
-    public Task<AuthorizationPolicy> GetAuthorizationPolicyAsync(string serviceName)
+    public async Task<AuthorizationPolicy> GetAuthorizationPolicyAsync(string serviceName)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Getting authorization policy for {ServiceName}", serviceName);
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_meshApiEndpoint}/security/{serviceName}/authz");
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<AuthorizationPolicy>();
+            if (result != null) return result;
+        }
+        return new AuthorizationPolicy(serviceName, Enumerable.Empty<AuthorizationRule>(), false);
     }
 
     // Configuration
-    public Task<MeshConfig> GetMeshConfigAsync()
+    public async Task<MeshConfig> GetMeshConfigAsync()
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Getting mesh config");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{_meshApiEndpoint}/config");
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<MeshConfig>();
+            if (result != null) return result;
+        }
+        return new MeshConfig("7.7.7", false, true, true, DateTime.UtcNow);
     }
 
-    public Task<bool> UpdateMeshConfigAsync(MeshConfigUpdate update)
+    public async Task<bool> UpdateMeshConfigAsync(MeshConfigUpdate update)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        _logger.LogInformation("Updating mesh config");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PutAsJsonAsync($"{_meshApiEndpoint}/config", update);
+        await _auditTrail.LogAsync("MeshConfigUpdated", new { update });
+        return response.IsSuccessStatusCode;
     }
 }

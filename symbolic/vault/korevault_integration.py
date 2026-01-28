@@ -23,7 +23,6 @@ from ..core.quantum_hasher import QuantumResistantHasher, create_hash_context
 from ..ledger.patented_ledger import PatentedLedgerSystem
 from ..rollback.rollback_system import SymbolicRollbackSystem
 
-
 @dataclass
 class VaultOperation:
     """KoreVault operation record"""
@@ -40,7 +39,6 @@ class VaultOperation:
     status: str
     metadata: Optional[Dict] = None
 
-
 @dataclass
 class VaultState:
     """Current state of a KoreVault"""
@@ -54,7 +52,6 @@ class VaultState:
     last_operation_id: str
     last_updated: str
     symbolic_hash: str
-
 
 class KoreVaultIntegration:
     """
@@ -661,7 +658,6 @@ class KoreVaultIntegration:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
-
 async def main():
     """Test KoreVault integration"""
     vault_integration = KoreVaultIntegration()
@@ -741,7 +737,6 @@ async def main():
     print(f"    Total Vaults: {status['statistics']['total_vaults']}")
     print(f"    Total Operations: {status['statistics']['total_operations']}")
     print(f"    Recent Operations: {status['recent_operations']}")
-
 
 if __name__ == "__main__":
     asyncio.run(main())

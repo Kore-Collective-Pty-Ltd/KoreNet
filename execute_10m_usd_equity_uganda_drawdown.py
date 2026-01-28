@@ -24,7 +24,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 VAULT_URL = "https://vault.korenet.cloud/api/v1"
 ESCROW_URL = "https://escrow.korenet.cloud/api/v1"
 TRANSFER_URL = "https://transfer.korenet.cloud/api/v1"
