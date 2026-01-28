@@ -13,7 +13,7 @@ namespace PaymentFinality.Module.Services.External
     /// Integrates with Azure Service Bus for production notifications.
     /// 
     /// Version 7.7.7 - Production Ready
-    /// No mocks, no stubs, no simulations.
+    
     /// </summary>
     public class FinalityNotificationService : IFinalityNotificationService, IAsyncDisposable
     {

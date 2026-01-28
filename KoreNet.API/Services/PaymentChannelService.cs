@@ -333,7 +333,7 @@ namespace KoreNet.API.Services
 
         private async Task<TokenGenerationResult> GenerateErc7689TokenAsync(SwiftToErc7689Request request)
         {
-            // PRODUCTION: Real ERC7689 token generation required - no simulations
+            
             throw new InvalidOperationException(
                 "ERC7689 token generation requires real smart contract deployment. " +
                 "No simulated/fake token addresses allowed in production. " +
