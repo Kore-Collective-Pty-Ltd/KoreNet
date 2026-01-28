@@ -81,7 +81,7 @@ def execute_internal_transfer():
 
     http_payload = json.dumps(payment_data)
 
-    wget_cmd = f"""wget --post-data='{http_payload}' --header='Content-Type: application/json' --header='Authorization: Bearer INTERNAL_POD_EXECUTION' -O - http://localhost:8080/api/transfer/fnb-from-vault"""
+    wget_cmd = f"""wget --post-data='{http_payload}' --header='Content-Type: application/json' --header='Authorization: Bearer INTERNAL_POD_EXECUTION' -O - http://api.korenet.cloud/api/transfer/fnb-from-vault"""
 
     wget_result = run_kubectl_exec(wget_cmd)
     if wget_result:
@@ -89,9 +89,9 @@ def execute_internal_transfer():
         return True
 
     alternative_endpoints = [
-        "http://localhost:8080/api/transfer/vault-to-bank",
-        "http://localhost:8080/api/transfer/initiate-with-approval",
-        "http://localhost:8080/api/transfer/internal-transfer",
+        "http://api.korenet.cloud/api/transfer/vault-to-bank",
+        "http://api.korenet.cloud/api/transfer/initiate-with-approval",
+        "http://api.korenet.cloud/api/transfer/internal-transfer",
     ]
 
     for endpoint in alternative_endpoints:

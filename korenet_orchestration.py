@@ -88,7 +88,7 @@ def integrity_validation_layer():
         result = subprocess.run(
             [
                 "powershell",
-                "Invoke-WebRequest -Uri http://localhost:8080/actuator/mappings -OutFile C:\\tmp\\mappings_after.json",
+                "Invoke-WebRequest -Uri http://api.korenet.cloud/actuator/mappings -OutFile C:\\tmp\\mappings_after.json",
             ],
             check=True,
         )
@@ -184,7 +184,7 @@ def final_verification():
         subprocess.run(
             [
                 "powershell",
-                "Invoke-WebRequest -Uri http://localhost:8080/api/v1/payment/status",
+                "Invoke-WebRequest -Uri http://api.korenet.cloud/api/v1/payment/status",
             ],
             check=True,
         )

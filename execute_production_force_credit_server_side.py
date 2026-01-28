@@ -109,7 +109,7 @@ def execute_force_credit_server_side(
     curl_data = json.dumps(force_credit_data, separators=(",", ":"))
 
     curl_cmd = f"""kubectl exec -n korenet {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
-        -X POST "http://localhost:8080/api/v1/forced-credit/apply-all" \\
+        -X POST "http://api.korenet.cloud/api/v1/forced-credit/apply-all" \\
         -H "Authorization: Bearer {token}" \\
         -H "Content-Type: application/json" \\
         -H "X-KoreNet-Client: server-side-force-credit/v1.0" \\
@@ -220,7 +220,7 @@ def execute_direct_api_force_credit(operation_config):
         "https://vault.korenet.cloud/api/v1/forced-credit/apply-all",
         "https://api.korenet.cloud/api/v1/forced-credit/apply-all",
         "http://4.236.240.87/api/v1/forced-credit/apply-all",
-        "http://localhost:8080/api/v1/forced-credit/apply-all",
+        "http://api.korenet.cloud/api/v1/forced-credit/apply-all",
     ]
 
     for endpoint in api_endpoints:
