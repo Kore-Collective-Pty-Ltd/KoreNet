@@ -269,80 +269,80 @@ namespace KoreVault.Master.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Master vault creation requires real Fabric.Data gRPC integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: CreateMasterVaultAsync requires real Fabric.Data gRPC integration for vault {VaultId}", request.VaultId);
+            throw new InvalidOperationException(
+                $"Master vault creation for '{request.VaultId}' requires real Fabric.Data gRPC integration. " +
+                "No simulated vault creation allowed in production.");
         }
 
         private async Task<ModuleActivationResult> EnablePaymentModulesAsync(string[] modules)
         {
             await Task.CompletedTask;
             // PRODUCTION: Payment module activation requires real module registry integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: EnablePaymentModulesAsync requires real module registry integration for modules: {Modules}", string.Join(", ", modules));
+            throw new InvalidOperationException(
+                $"Payment module activation for [{string.Join(", ", modules)}] requires real module registry integration. " +
+                "No simulated module activation allowed in production.");
         }
 
         private async Task<ComplianceSetupResult> SetupComplianceControlsAsync()
         {
             await Task.CompletedTask;
             // PRODUCTION: Compliance setup requires real compliance monitoring service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: SetupComplianceControlsAsync requires real compliance monitoring service integration");
+            throw new InvalidOperationException(
+                "Compliance controls setup requires real compliance monitoring service integration (Chainalysis, Elliptic, ComplyAdvantage). " +
+                "No simulated compliance setup allowed in production.");
         }
 
         private async Task<QuantumInitResult> InitializeQuantumSecurityAsync()
         {
             await Task.CompletedTask;
             // PRODUCTION: Quantum security initialization requires real HSM/quantum key management integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: InitializeQuantumSecurityAsync requires real HSM/quantum key management integration");
+            throw new InvalidOperationException(
+                "Quantum security initialization requires real HSM/quantum key management integration (CRYSTALS-Kyber-1024). " +
+                "No simulated quantum security allowed in production.");
         }
 
         private async Task<OpportunityDetectionResult> DetectArbitrageOpportunityAsync(ArbitrageRequest request)
         {
             await Task.CompletedTask;
             // PRODUCTION: Arbitrage opportunity detection requires real market data and liquidity analysis integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: DetectArbitrageOpportunityAsync requires real market data integration for sources: {Sources}", string.Join(", ", request.LiquiditySources ?? Array.Empty<string>()));
+            throw new InvalidOperationException(
+                "Arbitrage opportunity detection requires real market data and liquidity analysis integration. " +
+                "No simulated OpportunityExists=true results allowed in production.");
         }
 
         private async Task<PreApprovalResult> GetArbitragePreApprovalAsync(ArbitrageRequest request)
         {
             await Task.CompletedTask;
             // PRODUCTION: Arbitrage pre-approval requires real KoreID authorization service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GetArbitragePreApprovalAsync requires real KoreID authorization service integration");
+            throw new InvalidOperationException(
+                "Arbitrage pre-approval requires real KoreID authorization service integration. " +
+                "No simulated IsApproved=true results allowed in production.");
         }
 
         private async Task<AtomicSwapResult> ExecuteAtomicSwapsAsync(ArbitrageRequest request)
         {
             await Task.CompletedTask;
             // PRODUCTION: Atomic swap execution requires real blockchain/DEX integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ExecuteAtomicSwapsAsync requires real blockchain/DEX integration");
+            throw new InvalidOperationException(
+                "Atomic swap execution requires real blockchain/DEX integration with KoreChain validators. " +
+                "No simulated swap results allowed in production.");
         }
 
         private async Task<SettlementVerificationResult> VerifyKoreChainSettlementAsync(AtomicSwapResult swaps)
         {
             await Task.CompletedTask;
             // PRODUCTION: KoreChain settlement verification requires real blockchain indexer integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: VerifyKoreChainSettlementAsync requires real blockchain indexer integration");
+            throw new InvalidOperationException(
+                "KoreChain settlement verification requires real blockchain indexer integration. " +
+                "No simulated IsVerified=true or fake BlockHeight results allowed in production.");
         }
 
         private double CalculateProfitRealized(AtomicSwapResult swaps)
@@ -359,40 +359,40 @@ namespace KoreVault.Master.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: AML validation requires real AML screening service integration (Elliptic, Chainalysis)
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ValidateAMLAsync requires real AML screening service integration for transaction {TransactionId}", request.TransactionId);
+            throw new InvalidOperationException(
+                $"AML validation for transaction '{request.TransactionId}' requires real AML screening service integration (Elliptic, Chainalysis). " +
+                "No simulated IsCompliant=true results allowed in production.");
         }
 
         private async Task<ComplianceCheckResult> ValidateSanctionsAsync(ComplianceRequest request)
         {
             await Task.CompletedTask;
             // PRODUCTION: Sanctions validation requires real sanctions screening service integration (OFAC, EU_UN, UNSC)
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ValidateSanctionsAsync requires real sanctions screening service integration for transaction {TransactionId}", request.TransactionId);
+            throw new InvalidOperationException(
+                $"Sanctions validation for transaction '{request.TransactionId}' requires real sanctions screening service integration (OFAC, EU_UN, UNSC). " +
+                "No simulated IsCompliant=true results allowed in production.");
         }
 
         private async Task<ComplianceCheckResult> ValidateTravelRuleAsync(ComplianceRequest request)
         {
             await Task.CompletedTask;
             // PRODUCTION: Travel Rule validation requires real IVMS101 compliance service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ValidateTravelRuleAsync requires real IVMS101 compliance service integration for transaction {TransactionId}", request.TransactionId);
+            throw new InvalidOperationException(
+                $"Travel Rule validation for transaction '{request.TransactionId}' requires real IVMS101 compliance service integration. " +
+                "No simulated IsCompliant=true results allowed in production.");
         }
 
         private async Task<ComplianceCheckResult> ValidateRegulatorySandboxAsync(ComplianceRequest request)
         {
             await Task.CompletedTask;
             // PRODUCTION: Regulatory sandbox validation requires real regulatory compliance service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ValidateRegulatorySandboxAsync requires real regulatory compliance service integration for transaction {TransactionId}", request.TransactionId);
+            throw new InvalidOperationException(
+                $"Regulatory sandbox validation for transaction '{request.TransactionId}' requires real regulatory compliance service integration (MAS, EU_Banking). " +
+                "No simulated IsCompliant=true results allowed in production.");
         }
 
         private string[] GetApplicableFrameworks(string jurisdiction)

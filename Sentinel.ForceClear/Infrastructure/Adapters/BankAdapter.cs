@@ -45,10 +45,8 @@ public class BankAdapterFactory : IBankAdapterFactory
             return adapter;
         }
 
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION ERROR: No adapter registered for bank {BankName}. All bank adapters must be explicitly registered.", bankName);
+        throw new InvalidOperationException($"No adapter registered for bank {bankName}. Production mode requires explicit adapter registration.");
     }
 
     public void RegisterAdapter(IBankAdapter adapter)

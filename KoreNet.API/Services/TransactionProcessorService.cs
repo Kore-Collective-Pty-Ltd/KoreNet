@@ -418,10 +418,10 @@ namespace KoreNet.API.Services
             else
             {
                 // Production mode - simulation not allowed without explicit acknowledgement
-                var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+                _logger.LogError("Bank submission disabled but KORENET_PRODUCTION_MODE not set. Cannot simulate in production.");
+                throw new InvalidOperationException(
+                    "Real bank submission is disabled (ENABLE_REAL_BANK_SUBMISSION=false) but simulation mode is not allowed. " +
+                    "Either enable real bank submission or set KORENET_PRODUCTION_MODE=yes to explicitly acknowledge demo/simulation mode.");
             }
         }
 

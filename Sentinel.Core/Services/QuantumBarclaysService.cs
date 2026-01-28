@@ -74,20 +74,20 @@ public class QuantumBarclaysService : IQuantumBarclaysService
     {
         await Task.CompletedTask;
         // PRODUCTION: Active pairings retrieval requires real Barclays API integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetActivePairings requires real Barclays API integration");
+        throw new InvalidOperationException(
+            "Active pairings retrieval requires real Barclays API integration. " +
+            "No empty list simulation allowed in production.");
     }
 
     public async Task<string> ExecuteSecureTransfer(SecureTransferRequest request)
     {
         await Task.CompletedTask;
         // PRODUCTION: Secure transfer requires real Barclays payment API integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ExecuteSecureTransfer requires real Barclays payment API integration");
+        throw new InvalidOperationException(
+            "Secure transfer execution requires real Barclays payment API integration. " +
+            "No environment variable fallback IDs allowed in production.");
     }
 
     public async Task<string> ExecuteQuantumTransferAsync(decimal amount, string fromVault, string toVault)
@@ -97,30 +97,30 @@ public class QuantumBarclaysService : IQuantumBarclaysService
         
         await Task.CompletedTask;
         // PRODUCTION: Quantum transfer requires real quantum-secured payment rail integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ExecuteQuantumTransferAsync requires real quantum-secured payment rail integration");
+        throw new InvalidOperationException(
+            $"Quantum transfer from '{fromVault}' to '{toVault}' requires real quantum-secured payment rail integration. " +
+            "No Guid.NewGuid() transfer IDs allowed in production.");
     }
 
     private async Task<string> CreateSecurePairing(VaultPairingRequest request)
     {
         await Task.CompletedTask;
         // PRODUCTION: Secure pairing requires real Barclays vault pairing API
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: CreateSecurePairing requires real Barclays vault pairing API for vault {VaultId}", request.VaultId);
+        throw new InvalidOperationException(
+            $"Secure pairing for vault '{request.VaultId}' requires real Barclays vault pairing API. " +
+            "No environment variable fallback IDs allowed in production.");
     }
 
     private async Task<bool> ValidateFalcon512Signature(byte[] signature, Guid vaultId)
     {
         await Task.CompletedTask;
         // PRODUCTION: Falcon-512 signature validation requires real post-quantum cryptography library
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ValidateFalcon512Signature requires real post-quantum cryptography library for vault {VaultId}", vaultId);
+        throw new InvalidOperationException(
+            $"Falcon-512 signature validation for vault '{vaultId}' requires real post-quantum cryptography library. " +
+            "No simple length/empty checks allowed in production.");
     }
 
     public async Task<string> GetMT103TraceAsync(string transactionId)
