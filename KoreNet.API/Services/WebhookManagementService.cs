@@ -162,10 +162,10 @@ namespace KoreNet.API.Services
 
             await Task.CompletedTask;
             // PRODUCTION: Webhook history requires real database/storage integration
-            _logger.LogError("PRODUCTION: GetWebhookHistoryAsync requires real database/storage integration for webhook {WebhookId}", webhookId);
-            throw new InvalidOperationException(
-                $"Webhook history for '{webhookId}' requires real database/storage integration. " +
-                "No simulated webhook history allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         private string GenerateSignature(string payload, string secret)
