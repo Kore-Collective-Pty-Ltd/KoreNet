@@ -201,7 +201,7 @@ public class BryanFuryPersona : Persona
 
     private async Task<ProcessResult> ExecuteAdvancedK8sSecurity()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // 2 hours simulation
+        await Task.CompletedTask; 
         
         var k8sData = JsonSerializer.SerializeToElement(new
         {
@@ -218,7 +218,7 @@ public class BryanFuryPersona : Persona
 
     private async Task<ProcessResult> ExecuteMultiCloudOrchestration()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // 3 hours simulation
+        await Task.CompletedTask; 
         
         var multiCloudData = JsonSerializer.SerializeToElement(new
         {
@@ -235,7 +235,7 @@ public class BryanFuryPersona : Persona
 
     private async Task<ProcessResult> ExecuteQuantumResistantInfrastructure()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // 4 hours simulation
+        await Task.CompletedTask; 
         
         var quantumData = JsonSerializer.SerializeToElement(new
         {
@@ -252,7 +252,7 @@ public class BryanFuryPersona : Persona
 
     private async Task<ProcessResult> ExecuteAIPredictiveScaling()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // 3 hours simulation
+        await Task.CompletedTask; 
         
         var aiScalingData = JsonSerializer.SerializeToElement(new
         {
@@ -408,7 +408,7 @@ public class AnanziPersona : Persona
 
     private async Task<ProcessResult> ExecuteAdvancedChaosEngineering()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // 4 hours simulation
+        await Task.CompletedTask; 
         
         var chaosData = JsonSerializer.SerializeToElement(new
         {
@@ -425,7 +425,7 @@ public class AnanziPersona : Persona
 
     private async Task<ProcessResult> ExecuteQuantumResistantTesting()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // 6 hours simulation
+        await Task.CompletedTask; 
         
         var quantumData = JsonSerializer.SerializeToElement(new
         {
@@ -585,7 +585,7 @@ public class TheDominatrixPersona : Persona
 
     private async Task<ProcessResult> ExecuteGlobalComplianceMastery()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // 8 hours simulation
+        await Task.CompletedTask; 
         
         var complianceData = JsonSerializer.SerializeToElement(new
         {
@@ -602,7 +602,7 @@ public class TheDominatrixPersona : Persona
 
     private async Task<ProcessResult> ExecuteQuantumComplianceFramework()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // 10 hours simulation
+        await Task.CompletedTask; 
         
         var frameworkData = JsonSerializer.SerializeToElement(new
         {
@@ -1811,7 +1811,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteNetworkSecurityTraining()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // 4 hours simulation
+        await Task.CompletedTask; 
         
         var networkSecurityData = JsonSerializer.SerializeToElement(new
         {
@@ -1830,7 +1830,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteDigitalForensicsTraining()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // 5 hours simulation
+        await Task.CompletedTask; 
         
         var forensicsData = JsonSerializer.SerializeToElement(new
         {
@@ -1849,7 +1849,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteCryptographyTraining()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // 3 hours simulation
+        await Task.CompletedTask; 
         
         var cryptoData = JsonSerializer.SerializeToElement(new
         {
@@ -1868,7 +1868,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteThreatIntelligenceTraining()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // 4 hours simulation
+        await Task.CompletedTask; 
         
         var threatIntelData = JsonSerializer.SerializeToElement(new
         {
@@ -1887,7 +1887,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteVulnerabilityManagementTraining()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // 3 hours simulation
+        await Task.CompletedTask; 
         
         var vulnMgmtData = JsonSerializer.SerializeToElement(new
         {
@@ -1906,7 +1906,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteMobileCloudForensicsTraining()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // 4 hours simulation
+        await Task.CompletedTask; 
         
         var mobileCloudData = JsonSerializer.SerializeToElement(new
         {
@@ -1925,7 +1925,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteCybersecurityMastery()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // 8 hours simulation
+        await Task.CompletedTask; 
         
         var cybersecurityData = JsonSerializer.SerializeToElement(new
         {
@@ -1943,7 +1943,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteAdvancedDigitalForensics()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // 6 hours simulation
+        await Task.CompletedTask; 
         
         var forensicsData = JsonSerializer.SerializeToElement(new
         {
@@ -1960,7 +1960,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteLegalComplianceTraining()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays // 4 hours simulation
+        await Task.CompletedTask; 
         
         var complianceData = JsonSerializer.SerializeToElement(new
         {

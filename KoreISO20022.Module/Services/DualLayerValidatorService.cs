@@ -26,7 +26,7 @@ public class DualLayerValidatorService : IDualLayerValidatorService
     private readonly IConfiguration _configuration;
     private readonly HttpClient _httpClient;
 
-    // PRODUCTION MODE: No simulations allowed - all validation must be real
+    
     private const bool ALLOW_SIMULATIONS = false;
 
     public DualLayerValidatorService(
@@ -155,7 +155,7 @@ public class DualLayerValidatorService : IDualLayerValidatorService
             }
             else
             {
-                // PRODUCTION: No simulation allowed - must have real Bitcoin RPC connectivity
+                
                 _logger.LogError("Bitcoin RPC call failed - no simulation allowed in production");
                 throw new InvalidOperationException(
                     "Bitcoin RPC validation failed. Configure valid Bitcoin node credentials. " +
@@ -185,7 +185,7 @@ public class DualLayerValidatorService : IDualLayerValidatorService
         {
             _logger.LogError(ex, "Error validating Bitcoin transaction");
             
-            // PRODUCTION: No simulation allowed - must have real Bitcoin RPC connectivity
+            
             _logger.LogError("Bitcoin validation exception - no simulation allowed in production");
             throw;
         }
@@ -230,7 +230,7 @@ public class DualLayerValidatorService : IDualLayerValidatorService
             }
             else
             {
-                // PRODUCTION: No simulation allowed - must have real SWIFT gateway connectivity
+                
                 _logger.LogError("SWIFT gateway call failed - no simulation allowed in production");
                 ackReceived = false;
                 settlementStatus = "gateway_error";
@@ -259,7 +259,7 @@ public class DualLayerValidatorService : IDualLayerValidatorService
         {
             _logger.LogError(ex, "Error validating SWIFT settlement");
             
-            // PRODUCTION: No simulation allowed - must have real SWIFT gateway connectivity
+            
             _logger.LogError("SWIFT validation exception - no simulation allowed in production");
             throw;
         }

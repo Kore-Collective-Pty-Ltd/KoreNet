@@ -2,7 +2,7 @@
 // Version 7.7.7 - Survivable Financial Operating System
 // Phase 1: Regulatory Survivability - Capital ratios, liquidity metrics, audit trails, forensic reconstruction
 // No regulatory truth may rely on human processes
-// PRODUCTION CODE - No mocks, no stubs, no simulations
+
 
 using System;
 using System.Collections.Generic;

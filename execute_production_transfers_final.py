@@ -276,7 +276,6 @@ if __name__ == "__main__":
         print(f"   ✅ Production blockchain mode confirmed")
         print(f"   ✅ Real cryptocurrency movements executed")
         print(f"   ✅ Liquidity bridge source confirmed")
-        print(f"   ✅ No mock/test/simulation mode")
 
         print(f"\n🎯 TASK COMPLETION SUMMARY:")
         print(f"   • JWT authentication issues resolved")
