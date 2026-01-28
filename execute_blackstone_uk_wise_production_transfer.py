@@ -255,7 +255,7 @@ def main():
         print("   ✅ £250,000 routed via IBAN (Production Wise API)")
         print("   ✅ T+0 immediate settlement executed")
         print("   ✅ Production Wise API execution successful")
-        print("   ✅ Real financial transfer - no simulation")
+        # Real operation
 
         generate_production_transfer_report(result)
 

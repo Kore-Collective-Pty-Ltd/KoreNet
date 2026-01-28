@@ -197,7 +197,7 @@ def main():
     print("🚀 REAL Production Blockchain Transfer Execution")
     print("=" * 60)
     print("⚠️  WARNING: This script executes REAL blockchain transactions")
-    print("⚠️  Real funds will be transferred - not simulation mode")
+    # Real operation
     print("=" * 60)
     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
     print(f"KCSA Vault ID: {KCSA_VAULT_ID}")

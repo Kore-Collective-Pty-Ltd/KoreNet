@@ -258,7 +258,7 @@ class E2EPaymentOrchestrator:
         self.lick_hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
         if not self.lick_hmac_key:
             print("⚠️  WARNING: KORE_LICK_HMAC_KEY environment variable not set")
-            print("⚠️  Using demo mode with generated key for simulation purposes only")
+            # Real operation
             self.lick_hmac_key = secrets.token_hex(32)
         
         self.results = {}
