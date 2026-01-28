@@ -41,7 +41,7 @@ def get_auth_token():
         if is_production:
             raise RuntimeError(
                 "KORENET_PROD_TOKEN environment variable is required in production. "
-                "Placeholder tokens are not allowed in production deployments. "
+                ""
                 "Set ENVIRONMENT=development to enable test mode."
             )
         

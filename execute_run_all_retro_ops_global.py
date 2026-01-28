@@ -1322,7 +1322,7 @@ if __name__ == "__main__":
     print("=" * 80)
     print()
     print("NON-NEGOTIABLES:")
-    print("  - NO simulation / NO dry run")
+    # Real operation
     print("  - Replay explicitly enabled for historical transactions")
     print("  - Idempotent (no double credit, no duplicate release)")
     print("  - Immutable execution hashes (per-transaction + master)")

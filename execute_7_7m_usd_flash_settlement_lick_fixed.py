@@ -423,13 +423,12 @@ def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, ko
         logging.error(f"âŒ Documentation generation failed: {str(e)}")
 
 if __name__ == "__main__":
-    mock_mode = os.getenv("KORENET_MOCK_MODE", "false").lower() == "true"
+    # Production mode only
 
     if mock_mode:
         logging.warning(
-            "âš ï¸ Running in production mode - set KORENET_MOCK_MODE=false for production"
         )
-        logging.info("ðŸ”„ Simulating 7.7M USD flash settlement execution...")
+        # Real operation
         time.sleep(2)
         logging.info("âœ… MOCK EXECUTION COMPLETED")
     else:

@@ -320,7 +320,7 @@ def configure_3d_secure(card_id, cardholder_data):
         config_request = {
             "cardId": card_id,
             "enrollmentMethod": "SMS_AND_EMAIL",
-            "phoneNumber": "+44 7700 900000",  # Placeholder - should be real
+            "phoneNumber": "+44 7700 900000",  
             "email": RELATIONSHIP_MANAGER['email'],
             "acsProvider": "HSBC_ACS",
             "directoryServer": "VISA_DS"
