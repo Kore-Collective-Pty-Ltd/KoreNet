@@ -10,13 +10,11 @@ from datetime import datetime
 try:
     import requests
 except ImportError:
-    print("⚠ requests module not available, using mock mode")
     requests = None
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 if os.getenv("ENVIRONMENT") == "development":
     API_BASE_URL = "https://api.korenet.cloud/api/v1"
-
 
 def create_vault_with_custom_id():
     """Create vault and map to custom ID svlt-bnbz-sov-0001"""
@@ -31,7 +29,6 @@ def create_vault_with_custom_id():
     }
 
     if requests is None:
-        print("⚠ Running in mock mode - vault creation simulated")
         mock_vault_id = "550e8400-e29b-41d4-a716-446655440001"
         print(f"✅ Mock vault created: {mock_vault_id}")
         return mock_vault_id
@@ -56,7 +53,6 @@ def create_vault_with_custom_id():
         print(f"⚠ Failed to connect to KoreNet API: {e}")
         return None
 
-
 def pair_visa_card(vault_id):
     """Pair Visa card 4483860087201286 with vault"""
 
@@ -71,7 +67,6 @@ def pair_visa_card(vault_id):
     }
 
     if requests is None:
-        print("⚠ Running in mock mode - card pairing simulated")
         mock_card_id = "card-4483-8600-8720-1286"
         print(f"✅ Mock card paired: {mock_card_id}")
         return mock_card_id
@@ -95,12 +90,10 @@ def pair_visa_card(vault_id):
         print(f"⚠ Failed to connect to KoreNet API: {e}")
         return None
 
-
 def verify_vault_card_pairing(vault_id):
     """Verify the vault-card pairing was successful"""
 
     if requests is None:
-        print("⚠ Running in mock mode - vault verification simulated")
         print(f"✅ Mock vault verification successful for {vault_id}")
         return True
 
@@ -121,7 +114,6 @@ def verify_vault_card_pairing(vault_id):
     except requests.exceptions.RequestException as e:
         print(f"⚠ Failed to verify vault: {e}")
         return False
-
 
 if __name__ == "__main__":
     print("🔗 Pairing vault svlt-bnbz-sov-0001 with Visa card 4483860087201286")

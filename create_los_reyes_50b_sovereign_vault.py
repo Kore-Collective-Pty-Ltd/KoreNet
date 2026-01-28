@@ -69,7 +69,6 @@ MULTI_SIG_THRESHOLD = 4
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "docs", "vaults", "LOS_REYES_GROUP")
 ARTIFACTS_DIR = os.path.join(os.path.dirname(__file__), "artifacts")
 
-
 class LosReyesSovereignVaultOrchestrator:
     """Orchestrates LOS REYES GROUP, INC. 50B USD perpetual sovereign vault creation"""
     
@@ -1913,7 +1912,6 @@ class LosReyesSovereignVaultOrchestrator:
             traceback.print_exc()
             return False
 
-
 def main():
     """Main entry point"""
     print("\n" + "="*80)
@@ -1935,7 +1933,6 @@ def main():
     else:
         print("\n❌ FAILED: Vault creation encountered errors")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

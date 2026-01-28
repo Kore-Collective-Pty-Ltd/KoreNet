@@ -76,7 +76,6 @@ KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 VAULT_BASE_URL = "https://vault.korenet.cloud/api"
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 
-
 def get_required_secret(name: str) -> str:
     """Get a required secret from environment variables. Raises error if not set."""
     value = os.getenv(name)
@@ -86,7 +85,6 @@ def get_required_secret(name: str) -> str:
             f"Configure it via Azure Key Vault (koreconfigsa) or environment variable."
         )
     return value
-
 
 # Kore Collective Registration
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
@@ -225,7 +223,6 @@ BLOCKCHAIN_CONFIG = {
     "confirmation_blocks": 12,
 }
 
-
 # =============================================================================
 # LICK AUTHENTICATION
 # =============================================================================
@@ -254,7 +251,6 @@ def get_lick_headers_any(body_dict: Dict[str, Any]) -> Dict[str, str]:
         "audit_tags": "charles-schwab,treasury,kore-collective,unlimited",
     }
 
-
 def get_lick_headers_uv(body_dict: Dict[str, Any]) -> Dict[str, str]:
     """Generate Universal LICK (UV) authentication headers"""
     lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "")
@@ -280,7 +276,6 @@ def get_lick_headers_uv(body_dict: Dict[str, Any]) -> Dict[str, str]:
         "idempotency_key": str(uuid.uuid4()),
         "audit_tags": "charles-schwab,treasury,kore-collective,uv",
     }
-
 
 def get_lick_headers_omnivision(body_dict: Dict[str, Any]) -> Dict[str, str]:
     """Generate OmniVision LICK authentication headers"""
@@ -308,7 +303,6 @@ def get_lick_headers_omnivision(body_dict: Dict[str, Any]) -> Dict[str, str]:
         "idempotency_key": str(uuid.uuid4()),
         "audit_tags": "charles-schwab,treasury,kore-collective,omnivision",
     }
-
 
 def get_production_jwt_token() -> str:
     """Generate production JWT token for KoreNet API"""
@@ -347,7 +341,6 @@ def get_production_jwt_token() -> str:
     token = jwt.encode(payload, key_bytes, algorithm="HS256")
     return token
 
-
 def get_auth_headers(body_dict: Dict[str, Any] = None, lick_type: str = "any") -> Dict[str, str]:
     """Get production authentication headers with LICK (any type), UV, and OmniVision"""
     token = (
@@ -382,7 +375,6 @@ def get_auth_headers(body_dict: Dict[str, Any] = None, lick_type: str = "any") -
         headers.update(lick_headers)
     
     return headers
-
 
 # =============================================================================
 # TREASURY ACCOUNT ORCHESTRATOR
@@ -985,7 +977,6 @@ class CharlesSchwabTreasuryOrchestrator:
         
         return final_summary
 
-
 def main():
     """Main entry point"""
     logger.info("Starting Charles Schwab Treasury Account Creation for Kore Collective Pty Ltd")
@@ -1006,7 +997,6 @@ def main():
     logger.info("=" * 80)
     
     return result
-
 
 if __name__ == "__main__":
     main()
