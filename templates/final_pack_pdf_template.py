@@ -133,14 +133,10 @@ def get_styles():
         fontName='Helvetica-Bold',
     ))
     
-    # Body text
-    styles.add(ParagraphStyle(
-        name='BodyText',
-        parent=styles['Normal'],
-        fontSize=9,
-        spaceAfter=6,
-        alignment=TA_LEFT,
-    ))
+    # Body text - use existing BodyText style, just modify it
+    styles['BodyText'].fontSize = 9
+    styles['BodyText'].spaceAfter = 6
+    styles['BodyText'].alignment = TA_LEFT
     
     # Instruction text
     styles.add(ParagraphStyle(
