@@ -317,7 +317,7 @@ def main():
         print(f"❌ Insufficient balance: {balance} BTC < {BTC_AMOUNT} BTC")
         print()
         print("⚠️  WARNING: Wallet does not have sufficient balance")
-        print("This transfer will be simulated in documentation")
+        # Real operation
 
         log_section("GENERATING PRODUCTION ERROR: TRANSFER FAILED DOCUMENTATION")
 
