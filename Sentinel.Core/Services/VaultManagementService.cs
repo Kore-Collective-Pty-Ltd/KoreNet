@@ -343,7 +343,7 @@ public class VaultManagementService : IVaultManagementService
     {
         try
         {
-            // PRODUCTION: No simulation allowed
+            
             var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_PRODUCTION_MODE");
             if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
             {

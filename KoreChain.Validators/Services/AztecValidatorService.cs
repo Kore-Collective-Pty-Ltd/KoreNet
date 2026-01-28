@@ -41,7 +41,7 @@ namespace KoreChain.Validators.Services
             
             if (string.IsNullOrEmpty(aztecRpcUrl) || string.IsNullOrEmpty(aztecPrivateKey))
             {
-                // PRODUCTION: No simulation allowed - real blockchain integration required
+                
                 if (true) // PRODUCTION: Always require real blockchain integration
                 {
                     await _auditTrail.LogAsync("AztecValidatorService", new

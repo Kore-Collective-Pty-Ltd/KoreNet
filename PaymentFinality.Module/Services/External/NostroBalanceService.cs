@@ -16,7 +16,7 @@ namespace PaymentFinality.Module.Services.External
     /// Integrates with Fabric.Data gRPC service for actual nostro balance queries.
     /// 
     /// Version 7.7.7 - Production Ready
-    /// No mocks, no stubs, no simulations.
+    
     /// </summary>
     public class NostroBalanceService : INostroBalanceService, IDisposable
     {

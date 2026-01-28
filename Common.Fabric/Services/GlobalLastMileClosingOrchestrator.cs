@@ -1226,7 +1226,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<List<EscrowInfo>> GetActiveEscrowsForClosingAsync(CancellationToken ct)
         {
-            // Removed simulation: // Removed simulation: var random = new Random();
+            
             await Task.CompletedTask;
             var escrows = new List<EscrowInfo>();
 
@@ -1314,7 +1314,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<string> GenerateTamperLockAnchorAsync(EscrowConclusionResult result, CancellationToken ct)
         {
-            // Removed simulation: // Removed simulation: var random = new Random();
+            
 
             await Task.CompletedTask;
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -1355,7 +1355,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         {
             await Task.CompletedTask;
 
-            // Removed simulation: // Removed simulation: var random = new Random();
+            
             return new JurisdictionClosingVisibility
             {
                 Jurisdiction = jurisdiction,
@@ -1367,7 +1367,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<List<VaultClosingVisibility>> GetVaultClosingVisibilityAsync(CancellationToken ct)
         {
-            // Removed simulation: // Removed simulation: var random = new Random();
+            
             await Task.CompletedTask;
             var vaults = new List<VaultClosingVisibility>();
 
@@ -1387,7 +1387,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<List<EscrowClosingVisibility>> GetEscrowClosingVisibilityAsync(CancellationToken ct)
         {
-            // Removed simulation: // Removed simulation: var random = new Random();
+            
 
             await Task.CompletedTask;
             var escrows = new List<EscrowClosingVisibility>();
@@ -1411,7 +1411,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string jurisdiction,
             CancellationToken ct)
         {
-            // Removed simulation: // Removed simulation: var random = new Random();
+            
             await Task.CompletedTask;
 
             return new JurisdictionClosingMetric
@@ -1426,7 +1426,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<VaultDocumentSection> GenerateTransactionCoreSection(string vaultId, CancellationToken ct)
         {
-            // Removed simulation: // Removed simulation: var random = new Random();
+            
             await Task.CompletedTask;
             return new VaultDocumentSection
             {
@@ -1440,7 +1440,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<VaultDocumentSection> GenerateMessagingEvidenceSection(string vaultId, CancellationToken ct)
         {
-            // Removed simulation: // Removed simulation: var random = new Random();
+            
             await Task.CompletedTask;
             return new VaultDocumentSection
             {
@@ -1454,7 +1454,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<VaultDocumentSection> GenerateVaultEvidenceSection(string vaultId, CancellationToken ct)
         {
-            // Removed simulation: // Removed simulation: var random = new Random();
+            
             await Task.CompletedTask;
             return new VaultDocumentSection
             {
@@ -1468,7 +1468,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<VaultDocumentSection> GenerateComplianceApprovalsSection(string vaultId, CancellationToken ct)
         {
-            // Removed simulation: // Removed simulation: var random = new Random();
+            
             await Task.CompletedTask;
             return new VaultDocumentSection
             {
@@ -1482,7 +1482,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<VaultDocumentSection> GenerateLedgerNotificationsSection(string vaultId, CancellationToken ct)
         {
-            // Removed simulation: // Removed simulation: var random = new Random();
+            
             await Task.CompletedTask;
             return new VaultDocumentSection
             {
@@ -1496,7 +1496,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<VaultDocumentSection> GenerateTracesSection(string vaultId, CancellationToken ct)
         {
-            // Removed simulation: // Removed simulation: var random = new Random();
+            
             await Task.CompletedTask;
             return new VaultDocumentSection
             {
@@ -1510,7 +1510,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<VaultDocumentSection> GenerateConfirmationsSection(string vaultId, CancellationToken ct)
         {
-            // Removed simulation: // Removed simulation: var random = new Random();
+            
             await Task.CompletedTask;
             return new VaultDocumentSection
             {
@@ -1524,7 +1524,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<VaultDocumentSection> GenerateAssuranceAnchorsSection(string vaultId, CancellationToken ct)
         {
-            // Removed simulation: // Removed simulation: var random = new Random();
+            
             await Task.CompletedTask;
             return new VaultDocumentSection
             {

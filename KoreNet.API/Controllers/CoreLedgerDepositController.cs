@@ -10,7 +10,7 @@ namespace KoreNet.API.Controllers
     /// <summary>
     /// CoreLedger Deposit Controller - Provides deposit creation and management
     /// with Universal LICK authentication for NCD-backed courtesy deposits.
-    /// Production-ready with no simulations or placeholders.
+    
     /// </summary>
     [ApiController]
     [Route("api/v1/coreledger")]
