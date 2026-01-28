@@ -162,7 +162,7 @@ def create_vault_server_side(
 
 #     curl_cmd = f'''kubectl exec -n {namespace} {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
 
-#         -X POST "http://localhost:8080/api/vault/{endpoint}" \\
+#         -X POST "http://api.korenet.cloud/api/vault/{endpoint}" \\
 
 #         -H "Authorization: Bearer {token}" \\
 
@@ -191,7 +191,7 @@ def pair_mastercard_server_side(pod_name, token, card_data, namespace="default")
 
 #     curl_cmd = f'''kubectl exec -n {namespace} {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
 
-#         -X POST "http://localhost:8080/api/vault/pair-card" \\
+#         -X POST "http://api.korenet.cloud/api/vault/pair-card" \\
 
 #         -H "Authorization: Bearer {token}" \\
 
@@ -218,7 +218,7 @@ def create_joint_escrow_server_side(pod_name, token, escrow_data, namespace="def
 
 #     curl_cmd = f'''kubectl exec -n {namespace} {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
 
-#         -X POST "http://localhost:8080/api/vault/create-joint-escrow" \\
+#         -X POST "http://api.korenet.cloud/api/vault/create-joint-escrow" \\
 
 #         -H "Authorization: Bearer {token}" \\
 
@@ -245,7 +245,7 @@ def execute_drawdown_server_side(pod_name, token, drawdown_data, namespace="defa
 
 #     curl_cmd = f'''kubectl exec -n {namespace} {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
 
-#         -X POST "http://localhost:8080/api/transfer/vault-drawdown" \\
+#         -X POST "http://api.korenet.cloud/api/transfer/vault-drawdown" \\
 
 #         -H "Authorization: Bearer {token}" \\
 

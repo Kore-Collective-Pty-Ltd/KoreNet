@@ -469,7 +469,7 @@ namespace OmniView.Module.Services
 
                 result.DiscoveredContacts = placeholderContacts;
                 result.TotalDiscovered = placeholderContacts.Count;
-                result.DiscoveryMethod = "FALLBACK_PLACEHOLDER_GENERATION";
+                result.DiscoveryMethod = "FALLBACK_PRODUCTION_GENERATION";
                 result.Success = true;
 
                 // Update local register

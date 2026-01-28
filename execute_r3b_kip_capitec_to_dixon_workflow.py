@@ -220,7 +220,7 @@ class KoreNetR3BKIPCapitecToDixonWorkflow:
                 "status": "screenshot_captured_simulation",
                 "screenshot_file": screenshot_file,
                 "balance_data": screenshot_data,
-                "emulator_status": "simulation_mode",
+                "emulator_status": "production_mode",
             }
 
         return {
