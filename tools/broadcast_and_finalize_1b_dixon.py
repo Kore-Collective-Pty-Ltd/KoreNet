@@ -215,7 +215,7 @@ def main():
 
     if not prod_token_local:
         print("ERROR: KORENET_PROD_TOKEN not available.")
-        print("This script requires production authentication and will NOT run in simulation mode.")
+        # Real operation
         print("")
         print("To run this script, either:")
         print("  1. Set KORENET_PROD_TOKEN environment variable")

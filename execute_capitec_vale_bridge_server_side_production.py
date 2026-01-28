@@ -340,7 +340,6 @@ def main():
     except Exception as e:
         print(f"\n❌ CRITICAL ERROR: {str(e)}")
         print("💥 PRODUCTION EXECUTION FAILED")
-        print("🚫 NO SIMULATION FALLBACK AVAILABLE")
         raise
 
 if __name__ == "__main__":
