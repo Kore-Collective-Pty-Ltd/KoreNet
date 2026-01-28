@@ -42,10 +42,10 @@ var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             });
 
             // PRODUCTION: Groth16 proof generation requires real ZK-SNARK proving service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GenerateGroth16ProofAsync requires real ZK-SNARK proving service integration for circuit {CircuitType}", request.CircuitType);
+            throw new InvalidOperationException(
+                $"Groth16 proof generation for circuit '{request.CircuitType}' requires real ZK-SNARK proving service integration. " +
+                "No simulated proof strings allowed in production.");
         }
 
         public async Task<ZkProofResult> GeneratePlonkProofAsync(PlonkRequest request)
@@ -62,10 +62,10 @@ var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             });
 
             // PRODUCTION: Plonk proof generation requires real ZK-SNARK proving service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GeneratePlonkProofAsync requires real ZK-SNARK proving service integration for circuit {CircuitType}", request.CircuitType);
+            throw new InvalidOperationException(
+                $"Plonk proof generation for circuit '{request.CircuitType}' requires real ZK-SNARK proving service integration. " +
+                "No simulated proof strings allowed in production.");
         }
 
         public async Task<bool> VerifyZkProofAsync(ZkProofVerificationRequest request)
@@ -78,10 +78,10 @@ var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             });
 
             // PRODUCTION: ZK proof verification requires real ZK-SNARK verification service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: VerifyZkProofAsync requires real ZK-SNARK verification service integration for proof {ProofId}", request.ProofId);
+            throw new InvalidOperationException(
+                $"ZK proof verification for proof '{request.ProofId}' requires real ZK-SNARK verification service integration. " +
+                "No simulated validation logic allowed in production.");
         }
 
         public async Task<QuantumResistantProofResult> GenerateQuantumResistantProofAsync(QuantumResistantProofRequest request)
@@ -98,10 +98,10 @@ var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             });
 
             // PRODUCTION: Quantum-resistant proof generation requires real post-quantum cryptography service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GenerateQuantumResistantProofAsync requires real post-quantum cryptography service integration for algorithm {Algorithm}", request.Algorithm);
+            throw new InvalidOperationException(
+                $"Quantum-resistant proof generation for algorithm '{request.Algorithm}' requires real post-quantum cryptography service integration. " +
+                "No simulated proof strings allowed in production.");
         }
 
         private string[] GeneratePublicInputs(List<string> circuitInputs)
@@ -113,40 +113,40 @@ var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         {
             await Task.CompletedTask;
             // PRODUCTION: CRYSTALS-Dilithium proof generation requires real post-quantum cryptography library integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GenerateCrystalsDilithiumProofAsync requires real CRYSTALS-Dilithium library integration");
+            throw new InvalidOperationException(
+                "CRYSTALS-Dilithium proof generation requires real post-quantum cryptography library integration. " +
+                "No simulated proof strings allowed in production.");
         }
 
         private async Task<string> GenerateFalcon512ProofAsync(QuantumResistantProofRequest request)
         {
             await Task.CompletedTask;
             // PRODUCTION: FALCON-512 proof generation requires real post-quantum cryptography library integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GenerateFalcon512ProofAsync requires real FALCON-512 library integration");
+            throw new InvalidOperationException(
+                "FALCON-512 proof generation requires real post-quantum cryptography library integration. " +
+                "No simulated proof strings allowed in production.");
         }
 
         private async Task<string> GenerateSphincsProofAsync(QuantumResistantProofRequest request)
         {
             await Task.CompletedTask;
             // PRODUCTION: SPHINCS+ proof generation requires real post-quantum cryptography library integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GenerateSphincsProofAsync requires real SPHINCS+ library integration");
+            throw new InvalidOperationException(
+                "SPHINCS+ proof generation requires real post-quantum cryptography library integration. " +
+                "No simulated proof strings allowed in production.");
         }
 
         private async Task<string> GenerateQuantumPublicKeyAsync(string algorithm)
         {
             await Task.CompletedTask;
             // PRODUCTION: Quantum public key generation requires real post-quantum cryptography library integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GenerateQuantumPublicKeyAsync requires real post-quantum cryptography library integration for algorithm {Algorithm}", algorithm);
+            throw new InvalidOperationException(
+                $"Quantum public key generation for algorithm '{algorithm}' requires real post-quantum cryptography library integration. " +
+                "No simulated key strings allowed in production.");
         }
     }
 

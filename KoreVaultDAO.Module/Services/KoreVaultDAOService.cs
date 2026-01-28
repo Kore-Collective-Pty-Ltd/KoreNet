@@ -38,10 +38,10 @@ public class KoreVaultDAOModuleService : IKoreVaultDAOService
         
         if (string.IsNullOrEmpty(_daoContractAddress))
         {
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: DAO_CONTRACT_ADDRESS not configured - cannot create real DAO");
+            throw new InvalidOperationException(
+                "DAO creation requires DAO_CONTRACT_ADDRESS environment variable. " +
+                "No simulated/fake DAO IDs allowed in production.");
         }
 
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -83,10 +83,10 @@ public class KoreVaultDAOModuleService : IKoreVaultDAOService
         
         if (string.IsNullOrEmpty(_daoContractAddress))
         {
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: DAO_CONTRACT_ADDRESS not configured - cannot add real member");
+            throw new InvalidOperationException(
+                "DAO member addition requires DAO_CONTRACT_ADDRESS environment variable. " +
+                "No simulated/fake member IDs allowed in production.");
         }
 
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -132,10 +132,10 @@ public class KoreVaultDAOModuleService : IKoreVaultDAOService
         
         if (string.IsNullOrEmpty(_daoContractAddress))
         {
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: DAO_CONTRACT_ADDRESS not configured - cannot create real proposal");
+            throw new InvalidOperationException(
+                "DAO proposal creation requires DAO_CONTRACT_ADDRESS environment variable. " +
+                "No simulated/fake proposal IDs allowed in production.");
         }
 
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -208,10 +208,10 @@ public class KoreVaultDAOModuleService : IKoreVaultDAOService
         
         if (string.IsNullOrEmpty(_daoContractAddress))
         {
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: DAO_CONTRACT_ADDRESS not configured - cannot tokenize real asset");
+            throw new InvalidOperationException(
+                "Asset tokenization requires DAO_CONTRACT_ADDRESS environment variable. " +
+                "No simulated/fake asset IDs allowed in production.");
         }
 
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();

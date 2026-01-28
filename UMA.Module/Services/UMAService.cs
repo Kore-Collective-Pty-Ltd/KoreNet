@@ -261,66 +261,66 @@ public class UMAService : IUMAService
 
     public Task<CreatePaymentRequestResult> CreatePaymentRequestAsync(CreatePaymentRequestInput request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: CreatePaymentRequestAsync requires real Lightning Network integration");
+        throw new InvalidOperationException(
+            "Payment request creation requires real Lightning Network integration via uma.me. " +
+            "No local invoice generation allowed in production.");
     }
 
     public Task<GetPaymentRequestResult> GetPaymentRequestAsync(string paymentRequestId, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetPaymentRequestAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Payment request retrieval requires real Fabric.Data gRPC integration. " +
+            "No in-memory payment storage allowed in production.");
     }
 
     public Task<ExecutePaymentResult> ExecutePaymentAsync(ExecutePaymentInput request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ExecutePaymentAsync requires real Lightning Network integration");
+        throw new InvalidOperationException(
+            "Payment execution requires real Lightning Network integration. " +
+            "No simulated payments allowed in production.");
     }
 
     public Task<GetPaymentStatusResult> GetPaymentStatusAsync(string paymentId, string? paymentHash, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetPaymentStatusAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "Payment status retrieval requires real Fabric.Data gRPC integration. " +
+            "No in-memory payment storage allowed in production.");
     }
 
     public Task<SubmitTravelRuleResult> SubmitTravelRuleDataAsync(SubmitTravelRuleInput request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: SubmitTravelRuleDataAsync requires real compliance provider integration");
+        throw new InvalidOperationException(
+            "Travel Rule submission requires real compliance provider integration. " +
+            "No simulated compliance allowed in production.");
     }
 
     public Task<GetTravelRuleStatusResult> GetTravelRuleStatusAsync(string paymentId, string? complianceId, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetTravelRuleStatusAsync requires real compliance provider integration");
+        throw new InvalidOperationException(
+            "Travel Rule status retrieval requires real compliance provider integration. " +
+            "No in-memory compliance storage allowed in production.");
     }
 
     public Task<RegisterVASPResult> RegisterVASPAsync(RegisterVASPInput request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: RegisterVASPAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "VASP registration requires real Fabric.Data gRPC integration. " +
+            "No in-memory VASP storage allowed in production.");
     }
 
     public Task<GetVASPInfoResult> GetVASPInfoAsync(string? domain, string? vaspId, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetVASPInfoAsync requires real Fabric.Data gRPC integration");
+        throw new InvalidOperationException(
+            "VASP info retrieval requires real Fabric.Data gRPC integration. " +
+            "No in-memory VASP storage allowed in production.");
     }
 
     public async Task<VerifySignatureResult> VerifyVASPSignatureAsync(VerifySignatureInput request, CancellationToken ct = default)
@@ -340,10 +340,10 @@ public class UMAService : IUMAService
                 );
             }
 
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: Signature verification requires real VASP public key lookup");
+            throw new InvalidOperationException(
+                "Signature verification requires real VASP public key lookup from Fabric.Data. " +
+                "No hardcoded keys allowed in production.");
         }
         catch (Exception ex)
         {
@@ -381,41 +381,41 @@ public class UMAService : IUMAService
 
     public Task<GetExchangeRateResult> GetExchangeRateAsync(string fromCurrency, string toCurrency, long amount, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetExchangeRateAsync requires real exchange rate provider integration");
+        throw new InvalidOperationException(
+            "Exchange rate retrieval requires real exchange rate provider integration. " +
+            "No hardcoded rates allowed in production.");
     }
 
     public Task<CreateInvoiceResult> CreateInvoiceAsync(CreateInvoiceInput request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: CreateInvoiceAsync requires real Lightning Network integration");
+        throw new InvalidOperationException(
+            "Invoice creation requires real Lightning Network integration. " +
+            "No local invoice generation allowed in production.");
     }
 
     public Task<DecodeInvoiceResult> DecodeInvoiceAsync(string bolt11Invoice, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: DecodeInvoiceAsync requires real Lightning Network integration");
+        throw new InvalidOperationException(
+            "Invoice decoding requires real Lightning Network integration. " +
+            "No local invoice parsing allowed in production.");
     }
 
     public Task<RegisterTransactionResult> RegisterTransactionWithComplianceAsync(RegisterTransactionInput request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: RegisterTransactionWithComplianceAsync requires real compliance provider integration");
+        throw new InvalidOperationException(
+            "Transaction registration requires real compliance provider integration. " +
+            "No simulated compliance allowed in production.");
     }
 
     public Task<GetComplianceReportResult> GetComplianceReportAsync(string? transactionId, string? paymentId, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetComplianceReportAsync requires real compliance provider integration");
+        throw new InvalidOperationException(
+            "Compliance report retrieval requires real compliance provider integration. " +
+            "No in-memory compliance storage allowed in production.");
     }
 }

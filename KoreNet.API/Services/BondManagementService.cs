@@ -782,10 +782,11 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                 });
 
                 // PRODUCTION: Contract address must come from real smart contract deployment
-                var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+                _logger.LogError("PRODUCTION: Bond tokenization requires real KoreChain smart contract deployment - no simulations allowed");
+                throw new InvalidOperationException(
+                    $"Bond tokenization requires real KoreChain smart contract deployment. " +
+                    $"No simulated/fake contract addresses allowed in production. " +
+                    $"BondId: {request.BondId}");
             }
             catch (Exception ex)
             {

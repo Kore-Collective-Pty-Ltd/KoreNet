@@ -28,9 +28,7 @@ public class CrossLevelIntegrationService : ICrossLevelIntegrationService
         Dictionary<string, object> parameters, 
         CancellationToken cancellationToken = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ExecuteCrossLevelIntegrationsAsync requires real cross-level integration service");
+        throw new InvalidOperationException($"Cross-level integration execution requires real cross-level integration service. No hardcoded capability lists allowed in production. CurrentLevel: {currentLevel}");
     }
 }

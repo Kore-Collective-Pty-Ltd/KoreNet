@@ -67,10 +67,10 @@ public class PaymentsController : ControllerBase
             }
 
             // PRODUCTION: Payment processing requires real payment gateway integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ProcessPayment requires real payment gateway integration (SWIFT, SEPA, RTP, etc.)");
+            throw new InvalidOperationException(
+                "Payment processing requires real payment gateway integration (SWIFT, SEPA, RTP, etc.). " +
+                "No environment variable transaction IDs allowed in production.");
         }
         catch (Exception ex)
         {

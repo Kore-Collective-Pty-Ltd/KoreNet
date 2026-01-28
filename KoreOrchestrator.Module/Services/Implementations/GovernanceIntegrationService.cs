@@ -26,9 +26,7 @@ public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIn
 
     public Task<GovernanceResponse> RequestApprovalAsync(GovernanceRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: RequestApprovalAsync requires real governance approval workflow service");
+        throw new InvalidOperationException($"Governance approval request requires real governance approval workflow service. No Guid.NewGuid() governance ID generation or hardcoded approval status allowed in production. KoreId: {request.KoreId}");
     }
 }

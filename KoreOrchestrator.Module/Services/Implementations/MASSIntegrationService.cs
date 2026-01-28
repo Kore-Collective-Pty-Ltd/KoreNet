@@ -26,9 +26,7 @@ public class MASSIntegrationService : FabricIntegrationBase, IMASSIntegrationSer
 
     public Task<MASSResponse> ValidateMASSPersonaAsync(MASSRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ValidateMASSPersonaAsync requires real MASS persona validation service");
+        throw new InvalidOperationException($"MASS persona validation requires real MASS persona validation service. No Guid.NewGuid() workflow ID generation or hardcoded permissions allowed in production. KoreId: {request.KoreId}");
     }
 }

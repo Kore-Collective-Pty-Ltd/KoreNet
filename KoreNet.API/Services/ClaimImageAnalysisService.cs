@@ -76,10 +76,10 @@ namespace KoreNet.API.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Claim data extraction requires real OCR/AI image analysis service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ExtractClaimDataFromImageAsync requires real OCR/AI image analysis service integration for claim {ClaimId}", claimId);
+            throw new InvalidOperationException(
+                $"Claim data extraction for claim '{claimId}' requires real OCR/AI image analysis service integration. " +
+                "No filename-based hardcoded amounts or timestamp-based KoreIDs allowed in production.");
         }
 
         public async Task<BiometricExtractionResult> ExtractBiometricDataAsync(BiometricExtractionRequest request)
@@ -88,10 +88,10 @@ namespace KoreNet.API.Services
 
             await Task.CompletedTask;
             // PRODUCTION: Biometric extraction requires real biometric verification service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ExtractBiometricDataAsync requires real biometric verification service integration for claim {ClaimId}", request.ClaimId);
+            throw new InvalidOperationException(
+                $"Biometric extraction for claim '{request.ClaimId}' requires real biometric verification service integration. " +
+                "No Base64-encoded timestamp strings or hardcoded confidence scores allowed in production.");
         }
 
         public async Task<DocumentValidationResult> ValidateDocumentAsync(DocumentValidationRequest request)
@@ -100,10 +100,10 @@ namespace KoreNet.API.Services
 
             await Task.CompletedTask;
             // PRODUCTION: Document validation requires real document verification service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ValidateDocumentAsync requires real document verification service integration for claim {ClaimId}", request.ClaimId);
+            throw new InvalidOperationException(
+                $"Document validation for claim '{request.ClaimId}' requires real document verification service integration. " +
+                "No simple null checks or hardcoded validation scores allowed in production.");
         }
     }
 }

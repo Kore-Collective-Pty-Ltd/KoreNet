@@ -101,20 +101,20 @@ namespace KoreNet.API.Services
 
             await Task.CompletedTask;
             // PRODUCTION: Bank account verification requires real bank API integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: VerifyBankAccountAsync requires real bank API integration for bank {BankCode}", bankCode);
+            throw new InvalidOperationException(
+                $"Bank account verification for bank '{bankCode}' requires real bank API integration. " +
+                "No simulated verification results allowed in production.");
         }
 
         private async Task<LinkedBankAccount?> LinkBankAccountAsync(string userId, string bank, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Bank account linking requires real bank Open Banking API integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: LinkBankAccountAsync requires real bank Open Banking API integration for bank {Bank}", bank);
+            throw new InvalidOperationException(
+                $"Bank account linking for bank '{bank}' requires real bank Open Banking API integration. " +
+                "No hardcoded account numbers allowed in production.");
         }
 
         private string GetBankName(string bankCode)

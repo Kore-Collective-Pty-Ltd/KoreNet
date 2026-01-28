@@ -188,10 +188,10 @@ namespace Common.Fabric.Services
             _logger.LogDebug("Broadcasting to KoreNetwork: {Message}", System.Text.Json.JsonSerializer.Serialize(message));
             await Task.CompletedTask;
             // PRODUCTION: KoreNetwork broadcast requires real message queue/gRPC service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: BroadcastToKoreNetwork requires real message queue/gRPC service integration");
+            throw new InvalidOperationException(
+                "KoreNetwork broadcast requires real message queue/gRPC service integration. " +
+                "No simulated broadcasts allowed in production.");
         }
 
         private async Task BroadcastToKorePulse(object message)
@@ -199,10 +199,10 @@ namespace Common.Fabric.Services
             _logger.LogDebug("Broadcasting to KorePulse: {Message}", System.Text.Json.JsonSerializer.Serialize(message));
             await Task.CompletedTask;
             // PRODUCTION: KorePulse broadcast requires real message queue/gRPC service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: BroadcastToKorePulse requires real message queue/gRPC service integration");
+            throw new InvalidOperationException(
+                "KorePulse broadcast requires real message queue/gRPC service integration. " +
+                "No simulated broadcasts allowed in production.");
         }
 
         private async Task BroadcastToKoreGuard(object message)
@@ -210,10 +210,10 @@ namespace Common.Fabric.Services
             _logger.LogDebug("Broadcasting to KoreGuard: {Message}", System.Text.Json.JsonSerializer.Serialize(message));
             await Task.CompletedTask;
             // PRODUCTION: KoreGuard broadcast requires real message queue/gRPC service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: BroadcastToKoreGuard requires real message queue/gRPC service integration");
+            throw new InvalidOperationException(
+                "KoreGuard broadcast requires real message queue/gRPC service integration. " +
+                "No simulated broadcasts allowed in production.");
         }
 
         private async Task BroadcastToKoreRouter(object message)
@@ -221,10 +221,10 @@ namespace Common.Fabric.Services
             _logger.LogDebug("Broadcasting to KoreRouter: {Message}", System.Text.Json.JsonSerializer.Serialize(message));
             await Task.CompletedTask;
             // PRODUCTION: KoreRouter broadcast requires real message queue/gRPC service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: BroadcastToKoreRouter requires real message queue/gRPC service integration");
+            throw new InvalidOperationException(
+                "KoreRouter broadcast requires real message queue/gRPC service integration. " +
+                "No simulated broadcasts allowed in production.");
         }
 
         private async Task BroadcastToKoreSettlement(object message)
@@ -232,10 +232,10 @@ namespace Common.Fabric.Services
             _logger.LogDebug("Broadcasting to KoreSettlement: {Message}", System.Text.Json.JsonSerializer.Serialize(message));
             await Task.CompletedTask;
             // PRODUCTION: KoreSettlement broadcast requires real message queue/gRPC service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: BroadcastToKoreSettlement requires real message queue/gRPC service integration");
+            throw new InvalidOperationException(
+                "KoreSettlement broadcast requires real message queue/gRPC service integration. " +
+                "No simulated broadcasts allowed in production.");
         }
 
         public async Task<MasterVaultSyncResult> SyncWithMasterVaultAsync(string orchestrationId, CancellationToken ct = default)
