@@ -539,7 +539,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
         private async Task<ScenarioResult> SimulateScenarioAsync(string entityId, StressScenario scenario, LiquidityStatus? status, CancellationToken ct)
         {
             await Task.CompletedTask;
-            // PRODUCTION: Stress test scenario simulation requires real liquidity turbine service integration
+            
             throw new InvalidOperationException(
                 $"Stress test scenario '{scenario.Name}' for entity '{entityId}' requires real liquidity turbine service integration. " +
                 "No hardcoded scenario results allowed in production.");

@@ -735,22 +735,10 @@ def generate_comprehensive_summary(
 
 if __name__ == "__main__":
     # Production mode only
+    logging.info("PRODUCTION MODE - Executing real comprehensive settlement release workflow")
+    success = execute_settlement_release_comprehensive()
 
-    if mock_mode:
-        logging.warning(
-        )
-        # Real operation
-        time.sleep(3)
-        logging.info("âœ… MOCK EXECUTION COMPLETED")
+    if success:
+        logging.info("COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW COMPLETED SUCCESSFULLY!")
     else:
-        logging.info(
-            "ðŸ”¥ PRODUCTION MODE - Executing real comprehensive settlement release workflow"
-        )
-        success = execute_settlement_release_comprehensive()
-
-        if success:
-            logging.info(
-                "ðŸŽ‰ COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW COMPLETED SUCCESSFULLY!"
-            )
-        else:
-            logging.error("âŒ COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW FAILED")
+        logging.error("COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW FAILED")

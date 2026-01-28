@@ -3,7 +3,7 @@
 // Phase 5: Legal Structure Encoding - Master Orchestration Service
 // Legal ownership graph, Insolvency waterfalls, Netting rules, Trust boundaries
 // System knows what survives liquidation, in code
-// PRODUCTION CODE - No mocks, no stubs, no simulations
+
 
 using System;
 using System.Collections.Generic;

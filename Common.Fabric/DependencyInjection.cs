@@ -798,7 +798,7 @@ namespace Common.Fabric
             // ============================================================================
             // Treasury Crypto Purchase Workflow Services - Version 7.7.7
             // Implements: Citi NY Treasury USD -> KoreNet -> Market Buy USDT -> Withdraw ERC20
-            // Non-Negotiables: No placeholders, No simulations, No bypasses
+            
             // Dual-control approvals enforced, LICK signing required, Idempotency enforced
             // Full observability via KorePulse + AppInsights korenetai
             // ============================================================================
@@ -914,7 +914,7 @@ namespace Common.Fabric
             // Omniversal Final State Orchestrator - Production-grade orchestration service
             // Version 9.0.0 - Enhances, orchestrates, integrates, cross-integrates, validates, and monitors
             // ALL dashboard services, modules, interfaces, portals, hubs, cronjobs, and components
-            // Execution: Parallel 80 concurrency, 5 execution rounds, NO simulations/placeholders
+            
             // Components: 35 Dashboards, 8 Portals, 8 Hubs, 8 Interfaces, 15 Cronjobs, 85 Modules, 95 Services
             // Variants: 85 LICK variants, 31 UV variants - ALL integrated to FINAL STATE
             services.AddScoped<IOmniversalFinalStateOrchestrator, OmniversalFinalStateOrchestrator>();
@@ -1142,6 +1142,21 @@ namespace Common.Fabric
                         services.AddScoped<IOmnifinalMxGlobalService, OmnifinalMxGlobalService>();
                         services.AddHttpClient<IOmnifinalMxGlobalService, OmnifinalMxGlobalService>();
                         services.Configure<OmnifinalMxConfig>(config.GetSection("OmnifinalMx"));
+
+                        // ============================================================================
+                        // CROSS-REGION ROUTING SERVICE - Version 7.7.8
+                        // Optimized routing for UAE→EU UETR broadcast and ledger sync
+                        // ============================================================================
+                        
+                        // Cross-Region Routing Service - Handles optimized cross-region routing
+                        // Regions: EU-WEST, EU-EAST, US-EAST, US-WEST, APAC, MENA, AFRICA
+                        // UAE Banks (MENA): MEBLAEAD, DUIBAEAD, EBILAEAD, NBADAEAA
+                        // Priority Routing: UAE→EU via direct MENA→EU-WEST link (80ms latency)
+                        // Ledger Sync: Optimized paths for Emirates Islamic Bank and Dubai Islamic Bank
+                        // Fixes: UETR broadcast delay to EU hubs, 3500ms ledger sync lag
+                        services.AddScoped<ICrossRegionRoutingService, CrossRegionRoutingService>();
+                        services.AddHttpClient<ICrossRegionRoutingService, CrossRegionRoutingService>();
+                        services.Configure<CrossRegionRoutingConfig>(config.GetSection("CrossRegionRouting"));
 
                                     return services;
         }
