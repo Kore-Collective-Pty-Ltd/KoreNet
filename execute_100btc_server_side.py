@@ -43,7 +43,7 @@ def execute_btc_transfer(from_account, amount_btc):
         conn = http.client.HTTPConnection("localhost", 5000, timeout=60)
 
         json_data = json.dumps(payload)
-        print(f"Sending request to http://localhost:5000/btc/send")
+        print(f"Sending request to https://fabric-data.korenet.cloud/btc/send")
         print(f"Payload: {json_data}")
         print()
 

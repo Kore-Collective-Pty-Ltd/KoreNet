@@ -281,7 +281,7 @@ class APIHealthTests:
         try:
             import requests
 
-            response = requests.get("http://localhost:8080/health", timeout=5)
+            response = requests.get("http://api.korenet.cloud/health", timeout=5)
             if response.status_code == 200:
                 return ValidationResult(
                     "Localhost API Health",

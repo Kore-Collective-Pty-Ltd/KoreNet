@@ -313,7 +313,7 @@ class PrimevalGrandmasterPackageCreator:
                 book_info["volumes"].append({
                     "volumeNumber": vol_num,
                     "volumeInBook": vol_in_book,
-                    "": f"volume_{vol_num:03d}_placeholder.txt"
+                    "production": f"volume_{vol_num:03d}_placeholder.txt"
                 })
 
             volume_index["books"].append(book_info)

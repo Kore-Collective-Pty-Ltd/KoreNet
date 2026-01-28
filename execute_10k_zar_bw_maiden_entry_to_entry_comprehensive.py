@@ -39,7 +39,7 @@ class BWMaiden10KTransferWorkflow:
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
         self.workflow_id = f"BW-MAIDEN-10K-{self.timestamp.strftime('%Y%m%d%H%M%S')}"
-        self.api_base_url = "http://localhost:8080"
+        self.api_base_url = "http://api.korenet.cloud"
         self.user_email = "bryan@korenet.cloud"
 
         self.transfer_amount = 10000.0

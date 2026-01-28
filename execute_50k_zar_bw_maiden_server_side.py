@@ -129,7 +129,7 @@ def execute_force_credit_server_side(
     curl_data = json.dumps(force_credit_payload, separators=(",", ":"))
 
     curl_cmd = f"""kubectl exec -n korenet {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
-        -X POST "http://localhost:8080/api/v1/forced-credit/apply-all" \\
+        -X POST "http://api.korenet.cloud/api/v1/forced-credit/apply-all" \\
         -H "Authorization: Bearer {token}" \\
         -H "Content-Type: application/json" \\
         -H "X-KoreNet-Source: server-side-execution" \\
@@ -172,7 +172,7 @@ def execute_mt199_nudge_server_side(
     curl_data = json.dumps(mt199_payload, separators=(",", ":"))
 
     curl_cmd = f"""kubectl exec -n korenet {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
-        -X POST "http://localhost:8080/api/v1/swift/mt199-nudge" \\
+        -X POST "http://api.korenet.cloud/api/v1/swift/mt199-nudge" \\
         -H "Authorization: Bearer {token}" \\
         -H "Content-Type: application/json" \\
         -H "X-KoreNet-Source: server-side-execution" \\
@@ -217,7 +217,7 @@ def execute_vault_release_workflow_server_side(
     curl_data = json.dumps(release_payload, separators=(",", ":"))
 
     curl_cmd = f"""kubectl exec -n korenet {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
-        -X POST "http://localhost:8080/api/v1/vault/release-workflow" \\
+        -X POST "http://api.korenet.cloud/api/v1/vault/release-workflow" \\
         -H "Authorization: Bearer {token}" \\
         -H "Content-Type: application/json" \\
         -H "X-KoreNet-Source: server-side-execution" \\
