@@ -163,7 +163,7 @@ def execute_http_fabric_fallback(payment_request, metadata):
     fabric_endpoints = [
         "https://fabric.korenet.com/api/payments/execute-wise-gbp-transfer",
         "https://api.korenet.cloud/api/fabric/payments/execute-transfer",
-        "http://localhost:8080/api/fabric/payments/execute-transfer",
+        "http://api.korenet.cloud/api/fabric/payments/execute-transfer",
     ]
 
     for endpoint in fabric_endpoints:

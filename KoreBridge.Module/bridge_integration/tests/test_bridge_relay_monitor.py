@@ -36,7 +36,7 @@ class TestBridgeRelayMonitor:
         assert monitor.config["bitcoin_node"]["polling_interval"] == 30
         assert (
             monitor.config["kore_router"]["health_endpoint"]
-            == "http://localhost:8080/health"
+            == "http://api.korenet.cloud/health"
         )
         assert monitor.config["kore_router"]["polling_interval"] == 15
         assert (
@@ -53,7 +53,7 @@ class TestBridgeRelayMonitor:
         mock_requests.get.return_value = mock_response
 
         result = monitor._check_service_health(
-            "test_service", "http://localhost:8080/health"
+            "test_service", "http://api.korenet.cloud/health"
         )
 
         assert result["status"] == "healthy"
@@ -68,7 +68,7 @@ class TestBridgeRelayMonitor:
         mock_requests.get.return_value = mock_response
 
         result = monitor._check_service_health(
-            "test_service", "http://localhost:8080/health"
+            "test_service", "http://api.korenet.cloud/health"
         )
 
         assert result["status"] == "unhealthy"
@@ -81,7 +81,7 @@ class TestBridgeRelayMonitor:
         mock_requests.get.side_effect = ConnectionError("Connection refused")
 
         result = monitor._check_service_health(
-            "test_service", "http://localhost:8080/health"
+            "test_service", "http://api.korenet.cloud/health"
         )
 
         assert result["status"] == "unhealthy"
@@ -152,7 +152,7 @@ class TestBridgeRelayMonitor:
         """Test monitoring when requests module is not available"""
         with patch("bridge_relay_monitor.requests", None):
             result = monitor._check_service_health(
-                "test_service", "http://localhost:8080/health"
+                "test_service", "http://api.korenet.cloud/health"
             )
 
             assert result["status"] == "unknown"
@@ -206,7 +206,7 @@ class TestBridgeRelayMonitor:
         mock_requests.get.return_value = mock_response
 
         result = monitor._check_service_health(
-            "test_service", "http://localhost:8080/health"
+            "test_service", "http://api.korenet.cloud/health"
         )
 
         assert result["status"] == "healthy"
