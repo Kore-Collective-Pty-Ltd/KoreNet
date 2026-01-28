@@ -41,11 +41,9 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
         _logger = logger;
     }
 
-    public Task<TreasuryResponse> ReserveFundsAsync(TreasuryRequest request, CancellationToken ct = default)
+    public async Task<TreasuryResponse> ReserveFundsAsync(TreasuryRequest request, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        var operationId = GenerateOperationId("RESERVE");
         
         _logger.LogInformation(
             "Treasury: Reserving funds for KoreId={KoreId}, Amount={Amount} {Currency}, VaultId={VaultId}, OperationId={OperationId}", 
@@ -107,11 +105,9 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
         }
     }
 
-    public Task<TreasuryResponse> ReleaseFundsAsync(TreasuryRequest request, CancellationToken ct = default)
+    public async Task<TreasuryResponse> ReleaseFundsAsync(TreasuryRequest request, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        var operationId = GenerateOperationId("RELEASE");
         
         _logger.LogInformation(
             "Treasury: Releasing funds for KoreId={KoreId}, Amount={Amount} {Currency}, OperationId={OperationId}", 
@@ -171,11 +167,9 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
         }
     }
 
-    public Task<TreasuryResponse> GetBalanceAsync(TreasuryRequest request, CancellationToken ct = default)
+    public async Task<TreasuryResponse> GetBalanceAsync(TreasuryRequest request, CancellationToken ct = default)
     {
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        var operationId = GenerateOperationId("BALANCE");
         
         _logger.LogInformation("Treasury: Getting balance for VaultId={VaultId}, OperationId={OperationId}", 
             request.VaultId, operationId);
@@ -216,6 +210,13 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
             _logger.LogError(ex, "Treasury balance retrieval failed for VaultId={VaultId}", request.VaultId);
             return new TreasuryResponse { TransactionId = operationId, Status = "FAILED", Success = false };
         }
+    }
+
+    private static string GenerateOperationId(string operationType)
+    {
+        var idBytes = new byte[8];
+        RandomNumberGenerator.Fill(idBytes);
+        return $"TREAS-{operationType}-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant()}";
     }
 
     private static TreasuryAccountInfo GetTreasuryAccountInfo(string vaultId)

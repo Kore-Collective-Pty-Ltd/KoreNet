@@ -8,7 +8,7 @@ namespace JPM.Module
     /// Dependency injection configuration for JPM Module
     /// Registers all JPM services with the DI container
     /// Version: 7.7.7
-    /// PRODUCTION ONLY - No sandbox/simulation services
+    
     /// </summary>
     public static class DependencyInjection
     {

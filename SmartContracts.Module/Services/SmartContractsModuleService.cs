@@ -7,7 +7,7 @@ namespace SmartContracts.Module.Services;
 /// <summary>
 /// Production-ready Smart Contracts Module Service providing comprehensive
 /// smart contract operations with real blockchain integration via KoreChain.
-/// NO simulations, mocks, or stubs - all operations are production-ready.
+
 /// </summary>
 public class SmartContractsModuleService : ISmartContractsModuleService
 {
@@ -391,7 +391,7 @@ public class SmartContractsModuleService : ISmartContractsModuleService
 
     public Task<ContractInfoResult> GetContractInfoAsync(string contractId, CancellationToken ct = default)
     {
-        // PRODUCTION: Real contract info retrieval required - no simulations
+        
         // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
             await Task.CompletedTask; // Real service call would go here

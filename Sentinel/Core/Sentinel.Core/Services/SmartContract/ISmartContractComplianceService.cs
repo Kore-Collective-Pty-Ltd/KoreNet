@@ -34,7 +34,7 @@ public class SmartContractComplianceService : ISmartContractComplianceService
     {
         _logger.LogInformation("Deploying compliance smart contract on {Blockchain}", config.Blockchain);
         
-        // PRODUCTION: Real smart contract deployment required - no simulations
+        
         _logger.LogError("PRODUCTION: Compliance contract deployment requires real KoreChain integration - no simulations allowed");
         
         throw new InvalidOperationException(
@@ -47,7 +47,7 @@ public class SmartContractComplianceService : ISmartContractComplianceService
     {
         _logger.LogInformation("Executing on-chain compliance check for transaction {TxId}", transaction.TransactionId);
         
-        // PRODUCTION: Real smart contract execution required - no simulations
+        
         _logger.LogError("PRODUCTION: Compliance check execution requires real KoreChain integration - no simulations allowed");
         
         throw new InvalidOperationException(
@@ -60,7 +60,7 @@ public class SmartContractComplianceService : ISmartContractComplianceService
     {
         _logger.LogInformation("Executing automated on-chain AML screening for entity {EntityId}", entityId);
         
-        // PRODUCTION: Real AML screening via smart contract required - no simulations
+        
         _logger.LogError("PRODUCTION: AML screening requires real KoreChain smart contract integration - no simulations allowed");
         
         throw new InvalidOperationException(
@@ -73,7 +73,7 @@ public class SmartContractComplianceService : ISmartContractComplianceService
     {
         _logger.LogInformation("Enforcing on-chain transaction limits for amount {Amount}", amount);
         
-        // PRODUCTION: Real limit enforcement via smart contract required - no simulations
+        
         _logger.LogError("PRODUCTION: Transaction limit enforcement requires real KoreChain smart contract integration - no simulations allowed");
         
         throw new InvalidOperationException(
@@ -86,7 +86,7 @@ public class SmartContractComplianceService : ISmartContractComplianceService
     {
         _logger.LogInformation("Validating FATF Travel Rule on-chain");
         
-        // PRODUCTION: Real travel rule validation via smart contract required - no simulations
+        
         _logger.LogError("PRODUCTION: Travel rule validation requires real KoreChain smart contract integration - no simulations allowed");
         
         throw new InvalidOperationException(
@@ -98,7 +98,7 @@ public class SmartContractComplianceService : ISmartContractComplianceService
     {
         _logger.LogInformation("Retrieving compliance events from contract {Address}", contractAddress);
         
-        // PRODUCTION: Real compliance event retrieval via KoreChain indexer required - no simulations
+        
         _logger.LogError("PRODUCTION: Compliance event retrieval requires real KoreChain indexer integration - no simulations allowed");
         
         throw new InvalidOperationException(
