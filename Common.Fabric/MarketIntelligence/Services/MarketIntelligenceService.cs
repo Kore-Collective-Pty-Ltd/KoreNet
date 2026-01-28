@@ -1,7 +1,7 @@
 // MarketIntelligenceService.cs
 // Version 7.7.7 - Survivable Financial Operating System
 // Phase 7: Market Intelligence & Foresight - Master Orchestration Service
-// PRODUCTION CODE - No mocks, no stubs, no simulations
+
 
 using System;
 using System.Collections.Generic;

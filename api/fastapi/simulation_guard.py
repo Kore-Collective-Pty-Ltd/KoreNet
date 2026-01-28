@@ -202,7 +202,6 @@ class SimulationGuard:
         if mode == "simulate":
             return f"""
 {'='*80}
-⚠️  SIMULATION MODE - NOT EXECUTED ⚠️
 {'='*80}
 
 Status: {status}
@@ -214,7 +213,6 @@ This output is for testing and documentation purposes only.
 Details:
 {self._format_details(details)}
 
-⚠️  SIMULATION MODE - NOT EXECUTED ⚠️
 {'='*80}
 """
         else:

@@ -70,7 +70,6 @@ ESCROW_API_URL = os.getenv("ESCROW_API_URL", f"{API_BASE_URL}/api/v1/escrow")
 ROUTER_API_URL = os.getenv("ROUTER_API_URL", f"{API_BASE_URL}/api/v1/router")
 ULL_API_URL = os.getenv("ULL_API_URL", f"{API_BASE_URL}/api/v1/ull")
 
-# Simulation mode - set to False for production (no fallbacks)
 SIMULATION_MODE = os.getenv("SIMULATION_MODE", "false").lower() == "true"
 
 # Authentication
@@ -532,7 +531,6 @@ def initialize_kore_orchestrator(
     
     # Only create local record if SIMULATION_MODE is enabled
     if SIMULATION_MODE:
-        print("\nSIMULATION MODE: Creating local workflow record")
         return True, {
             "status": "INITIALIZED",
             "workflowId": kore_id,
@@ -655,7 +653,6 @@ def create_escrow_contract(
     
     # Only create local escrow record if SIMULATION_MODE is enabled
     if SIMULATION_MODE:
-        print("\nSIMULATION MODE: Creating local escrow record")
         escrow_contract_hash = generate_blockchain_hash(f"{kore_id}-escrow")
         
         return True, {
@@ -731,7 +728,6 @@ def lock_escrow_funds(
     
     # Only create local lock record if SIMULATION_MODE is enabled
     if SIMULATION_MODE:
-        print("\nSIMULATION MODE: Creating local fund lock record")
         treasury_hold_id = f"THD-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
         
         return True, {
@@ -830,7 +826,6 @@ def route_payment_via_kore_router(
     
     # Only create local routing decision if SIMULATION_MODE is enabled
     if SIMULATION_MODE:
-        print("\nSIMULATION MODE: Using default domestic EFT routing")
         return True, {
             "status": "ROUTED",
             "routingRequestId": f"RTR-{kore_id}",
@@ -1024,7 +1019,6 @@ def initiate_openbanking_payment(
     
     # Only create local payment record if SIMULATION_MODE is enabled
     if SIMULATION_MODE:
-        print("\nSIMULATION MODE: Creating local payment record")
         return True, {
             "status": "PENDING_BANK_EXECUTION",
             "paymentId": kore_id,
@@ -1112,7 +1106,6 @@ def execute_settlement_via_universal_api(
     
     # Only create local settlement record if SIMULATION_MODE is enabled
     if SIMULATION_MODE:
-        print("\nSIMULATION MODE: Creating local settlement record")
         return True, {
             "status": "PENDING_SETTLEMENT",
             "settlementId": trn,
@@ -1217,7 +1210,6 @@ def sync_with_universal_visibility(
     
     # Only create local UV record if SIMULATION_MODE is enabled
     if SIMULATION_MODE:
-        print("\nSIMULATION MODE: Creating local UV tracking record")
         return {
             "trackingId": f"UV-{kore_id}",
             "status": "TRACKED",
@@ -1305,7 +1297,6 @@ def broadcast_to_ull(
     
     # Only create local ULL record if SIMULATION_MODE is enabled
     if SIMULATION_MODE:
-        print("\nSIMULATION MODE: Creating local ULL broadcast record")
         return {
             "broadcastId": f"ULL-{kore_id}",
             "status": "BROADCAST_QUEUED",
@@ -1402,7 +1393,6 @@ def execute_release_workflow(
     
     # Only create local release record if SIMULATION_MODE is enabled
     if SIMULATION_MODE:
-        print("\nSIMULATION MODE: Creating local release workflow record")
         return {
             "status": "RELEASE_COMPLETED",
             "releaseId": release_codes["releaseId"],

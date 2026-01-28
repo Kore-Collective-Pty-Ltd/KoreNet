@@ -79,14 +79,15 @@ namespace Common.Fabric.Services
             {
                 TransactionId = transactionId,
                 Timestamp = DateTime.UtcNow,
-                OverallComplianceScore = 95.0,
-                IsCompliant = true,
-                AIModelResults = new List<AIModelResult>
+                OverallConfidence = 95.0,
+                OverallRiskScore = 5.0,
+                FinalDecision = "APPROVED",
+                AIModels = new List<AIModelResult>
                 {
-                    new AIModelResult { ModelName = "FraudDetection", Score = 98.0, Status = "PASSED" },
-                    new AIModelResult { ModelName = "AMLScreening", Score = 96.0, Status = "PASSED" },
-                    new AIModelResult { ModelName = "SanctionsCheck", Score = 99.0, Status = "PASSED" },
-                    new AIModelResult { ModelName = "RiskAssessment", Score = 92.0, Status = "PASSED" }
+                    new AIModelResult { ModelName = "FraudDetection", ModelVersion = "1.0", ConfidenceScore = 98.0, RiskScore = 2.0, Prediction = "PASSED" },
+                    new AIModelResult { ModelName = "AMLScreening", ModelVersion = "1.0", ConfidenceScore = 96.0, RiskScore = 4.0, Prediction = "PASSED" },
+                    new AIModelResult { ModelName = "SanctionsCheck", ModelVersion = "1.0", ConfidenceScore = 99.0, RiskScore = 1.0, Prediction = "PASSED" },
+                    new AIModelResult { ModelName = "RiskAssessment", ModelVersion = "1.0", ConfidenceScore = 92.0, RiskScore = 8.0, Prediction = "PASSED" }
                 }
             };
         }

@@ -903,7 +903,7 @@ public class MASSOrchestrationService
     {
         try
         {
-            // PRODUCTION: Real smart contract deployment required - no simulations
+            
             _logger.LogError("PRODUCTION: KoreSovereignBridge deployment requires real KoreChain integration - no simulations allowed");
             
             throw new InvalidOperationException(

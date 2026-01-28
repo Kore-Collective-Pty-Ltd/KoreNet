@@ -34,7 +34,7 @@ namespace KoreChain.Validators.Services
             
             if (string.IsNullOrEmpty(dashRpcUrl) || string.IsNullOrEmpty(dashRpcUser))
             {
-                // PRODUCTION: No simulation allowed - real blockchain integration required
+                
                 if (true) // PRODUCTION: Always require real blockchain integration
                 {
                     await _auditTrail.LogAsync("DashValidatorService", new
