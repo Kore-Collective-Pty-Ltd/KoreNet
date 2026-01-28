@@ -27,9 +27,11 @@
       <Protobuf Include="Protos/database_service.proto" GrpcServices="Both" />
       <Protobuf Include="Protos/ops_control_plane.proto" GrpcServices="Server" />
       <Protobuf Include="Protos/post_settlement.proto" GrpcServices="Both" />
-    </ItemGroup>  <ItemGroup>
+    </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
     <ProjectReference Include="../KoreCardGateway.Module/KoreCardGateway.Module.csproj" />
+    <ProjectReference Include="../RailSync.Module/RailSync.Module.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.0">
