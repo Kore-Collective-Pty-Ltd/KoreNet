@@ -14,7 +14,7 @@ except ImportError:
     print("✗ requests library NOT available")
     exit(1)
 
-API_BASE_URL = "http://localhost:8080"
+API_BASE_URL = "http://api.korenet.cloud"
 
 JWT_TOKEN_AKV = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJzdWIiOiJzdXBlcmFkbWluIiwicm9sZXMiOiJrb3JldmF1bHQud3JpdGUsdHJhbnNmZXJzLnJlYWQsdHJhbnNmZXJzLndyaXRlLHZhdWx0X2FkbWluOmFjY2VzcyxibG9ja2NoYWluOnByb2R1Y3Rpb24iLCJpYXQiOjE3NjM2MTYyNzgsImV4cCI6MTc2NjIwODI3OH0.vnlP_FRwLsDibW8H0fapXe_MUErT2dM1dJX77D16wu4"
 

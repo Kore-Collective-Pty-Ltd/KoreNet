@@ -1360,6 +1360,10 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
     {
         public string Currency { get; set; } = string.Empty;
         public decimal Balance { get; set; }
+        public decimal TotalBalance { get; set; }
+        public decimal AvailableBalance { get; set; }
+        public decimal PendingBalance { get; set; }
+        public decimal EncumberedBalance { get; set; }
         public decimal ValueUSD { get; set; }
         public decimal LiabilitiesUSD { get; set; }
         public DateTime AsOfTimestamp { get; set; }
@@ -1368,6 +1372,8 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
     public class JurisdictionPosition
     {
         public string Jurisdiction { get; set; } = string.Empty;
+        public decimal TotalBalance { get; set; }
+        public string Currency { get; set; } = string.Empty;
         public decimal TotalAssetsUSD { get; set; }
         public decimal TotalLiabilitiesUSD { get; set; }
         public decimal NetPositionUSD { get; set; }
@@ -1463,7 +1469,9 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         public string EscrowId { get; set; } = string.Empty;
         public string AccountIdentifier { get; set; } = string.Empty;
         public decimal BalanceUSD { get; set; }
+        public decimal Balance { get; set; }
         public bool IsPreservationAccount { get; set; }
+        public bool IsCritical { get; set; }
     }
 
     public class EscrowClosingDetail
@@ -1471,6 +1479,8 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         public string EscrowId { get; set; } = string.Empty;
         public string AccountIdentifier { get; set; } = string.Empty;
         public decimal ClosedValueUSD { get; set; }
+        public decimal FinalBalance { get; set; }
+        public string Status { get; set; } = string.Empty;
         public DateTime ClosedAt { get; set; }
         public bool Success { get; set; }
     }
@@ -1526,6 +1536,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
     {
         public int OperationNumber { get; set; }
         public string OperationName { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
         public DateTime StartedAt { get; set; }
         public DateTime CompletedAt { get; set; }
         public TimeSpan Duration { get; set; }

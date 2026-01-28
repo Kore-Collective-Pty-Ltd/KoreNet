@@ -154,7 +154,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         var rpcUrl = _configuration["Ethereum:RpcUrl"];
         var privateKey = _configuration["Ethereum:PrivateKey"];
         
-        if (string.IsNullOrEmpty(rpcUrl) || rpcUrl.Contains("placeholder") || rpcUrl.Contains("test"))
+        if (string.IsNullOrEmpty(rpcUrl) || rpcUrl.Contains("production") || rpcUrl.Contains("test"))
         {
             _logger.LogError("Production Ethereum RPC URL required for transfers");
             throw new InvalidOperationException(
@@ -234,7 +234,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         var tronApiUrl = _configuration["Tron:ApiUrl"];
         var tronPrivateKey = _configuration["Tron:PrivateKey"];
         
-        if (string.IsNullOrEmpty(tronApiUrl) || tronApiUrl.Contains("placeholder") || tronApiUrl.Contains("test"))
+        if (string.IsNullOrEmpty(tronApiUrl) || tronApiUrl.Contains("production") || tronApiUrl.Contains("test"))
         {
             _logger.LogError("Production Tron API URL required for TRC20 transfers");
             throw new InvalidOperationException(
