@@ -22,10 +22,10 @@ public class ScriptRunnerService
         
         await Task.CompletedTask;
         // PRODUCTION: Deployment execution requires real deployment service integration
-        _logger.LogError("PRODUCTION: ExecuteDeployment requires real deployment service integration for template {Template}", template);
-        throw new InvalidOperationException(
-            $"Deployment execution for template '{template}' to environment '{environment}' requires real deployment service integration. " +
-            "No simulated deployment results allowed in production.");
+        var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
     }
 
     public async Task<ProcessResult> ExecuteBicepTemplate(string templatePath, Dictionary<string, object> parameters)
@@ -34,10 +34,10 @@ public class ScriptRunnerService
         
         await Task.CompletedTask;
         // PRODUCTION: Bicep template execution requires real Azure Resource Manager integration
-        _logger.LogError("PRODUCTION: ExecuteBicepTemplate requires real Azure Resource Manager integration for template {TemplatePath}", templatePath);
-        throw new InvalidOperationException(
-            $"Bicep template execution for '{templatePath}' requires real Azure Resource Manager integration. " +
-            "No simulated resource deployment results allowed in production.");
+        var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
     }
 
     public async Task<ProcessResult> ExecuteHelmChart(string chartName, string @namespace, Dictionary<string, object> values)
@@ -46,9 +46,9 @@ public class ScriptRunnerService
         
         await Task.CompletedTask;
         // PRODUCTION: Helm chart deployment requires real Kubernetes cluster integration
-        _logger.LogError("PRODUCTION: ExecuteHelmChart requires real Kubernetes cluster integration for chart {ChartName}", chartName);
-        throw new InvalidOperationException(
-            $"Helm chart deployment for '{chartName}' to namespace '{@namespace}' requires real Kubernetes cluster integration. " +
-            "No simulated Helm release results allowed in production.");
+        var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
     }
 }

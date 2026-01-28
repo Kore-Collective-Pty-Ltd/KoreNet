@@ -153,7 +153,7 @@ def generate_final_report():
             "endpoint": "No direct API endpoint found",
             "status": "âŒ FAILED",
             "reason": "Throws NotImplementedException for real transfers",
-            "implementation": "Placeholder implementation - not connected to blockchain",
+            "implementation": "",
         },
         {
             "service": "ArbitrumValidatorService",

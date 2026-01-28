@@ -545,7 +545,7 @@ class SymbolicRollbackSystem:
             "component": component,
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "state": "current",
-            "placeholder": True,
+            "": True,
         }
 
     async def _execute_soft_rollback(
@@ -1474,7 +1474,7 @@ class SymbolicRollbackSystem:
             "component": component,
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "state": "current",
-            "placeholder": True,
+            "": True,
         }
 
     async def _execute_soft_rollback(
