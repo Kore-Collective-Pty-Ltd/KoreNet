@@ -51,7 +51,7 @@ def main():
         "fromVaultId": "MASTER-WALLET-PROD-20250923"
     }
     
-    cmd = f'''kubectl exec -n korenet deployment/api -- curl -X POST http://localhost:8080/api/bitcoin-wallet/transfer/t0-release -H "Content-Type: application/json" -d '{json.dumps(transfer_payload)}' '''
+    cmd = f'''kubectl exec -n korenet deployment/api -- curl -X POST http://api.korenet.cloud/api/bitcoin-wallet/transfer/t0-release -H "Content-Type: application/json" -d '{json.dumps(transfer_payload)}' '''
     
     stdout, stderr, rc = execute_kubectl_command(cmd)
     print(stdout)

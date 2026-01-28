@@ -16,7 +16,7 @@ class WatchdogComplianceEnhancement:
 
     def __init__(self):
         self.compliance_engine = GlobalComplianceEngine()
-        self.watchdog_base_url = "http://localhost:8080"
+        self.watchdog_base_url = "http://api.korenet.cloud"
         self.monitoring_active = True
 
     async def start_global_compliance_monitoring(self) -> Dict[str, Any]:

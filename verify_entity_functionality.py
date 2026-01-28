@@ -10,7 +10,7 @@ def test_entity_koreid_generation():
     """Test GenerateEntityKoreId() method through API"""
     print("🧪 Testing Entity KoreID Generation...")
 
-    url = "http://localhost:5000/api/koreid/generate"
+    url = "https://fabric-data.korenet.cloud/api/koreid/generate"
     params = {
         "type": "Entity",
         "entityType": "corporate",
