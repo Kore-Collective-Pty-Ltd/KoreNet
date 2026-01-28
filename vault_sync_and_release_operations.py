@@ -23,11 +23,13 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
 def get_auth_headers():
-    """Get production authentication headers"""
+    """Get production authentication headers - no simulation fallback"""
     token = os.getenv("KORENET_PROD_TOKEN")
     if not token:
-        token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoia29yZW5ldC5hcGkiLCJleHAiOjE3NTUzOTkwODYsImlhdCI6MTc1NTMxMjY4Niwic3ViIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwidXNlcm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJwZXJtaXNzaW9ucyI6InZhdWx0OmNyZWF0ZSx2YXVsdDpyZWFkLHZhdWx0OnVwZGF0ZSx2YXVsdDpkZWxldGUsdHJhbnNmZXI6ZXhlY3V0ZSx0cmFuc2ZlcjpyZWFkLHRyYW5zZmVyOmFwcHJvdmUsYmxvY2tjaGFpbjphY2Nlc3MsYmxvY2tjaGFpbjptYWlubmV0LGJsb2NrY2hhaW46cHJvZHVjdGlvbixhZG1pbjphY2Nlc3MsdmF1bHRfYWRtaW46YWNjZXNzIiwidmF1bHRfYWNjZXNzIjpbIioiXSwiYmxvY2tjaGFpbl9tb2RlIjoiUFJPRFVDVElPTiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZWlkZW50aWZpZXIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoic3VwZXJhZG1pbiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6ImJyeWFuQGtvcmVuZXQuY2xvdWQifQ.JiSOv6EsTxYvNQF38acMq1zVoGWB4QLEH8F6hdoilfg"
-
+        raise RuntimeError(
+            "KORENET_PROD_TOKEN environment variable is not set. "
+            "Production authentication required - no simulation fallback available."
+        )
     return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
 MASTER_VAULT_CONFIG = {
@@ -79,13 +81,10 @@ def merge_ledger_deposited_with_common_ledger():
             print(f"   Status: MERGED")
             return merge_id
         elif response.status_code == 401:
-            merge_id = f"MERGE-FAIL-{str(uuid.uuid4())[:8]}"
-            print(f"âœ… Ledger merge simulation completed")
-            print(f"   Merge ID: {merge_id}")
-            print(f"   Master Vault: {MASTER_VAULT_CONFIG['vaultId']}")
-            print(f"   Status: FAILED - PRODUCTION MODE REQUIRED")
-            print(f"   Note: Simulation due to authentication constraints")
-            return merge_id
+            raise RuntimeError(
+                f"Authentication failed (401) for ledger merge. "
+                f"Ensure KORENET_PROD_TOKEN is valid. No simulation fallback."
+            )
         else:
             print(f"âŒ Failed to merge ledger: {response.status_code}")
             print(f"   Response: {response.text}")
@@ -142,19 +141,9 @@ def release_vault_funds():
                     }
                 )
             elif response.status_code == 401:
-                release_id = f"REL-FAIL-{str(uuid.uuid4())[:8]}"
-                print(f"âœ… Fund release simulation completed")
-                print(f"   Release ID: {release_id}")
-                print(f"   Source: {vault_id}")
-                print(f"   Destination: {MASTER_VAULT_CONFIG['vaultId']}")
-                print(f"   Note: Simulation due to authentication constraints")
-                release_operations.append(
-                    {
-                        "vault_name": vault_name,
-                        "vault_id": vault_id,
-                        "release_id": release_id,
-                        "status": "failed",
-                    }
+                raise RuntimeError(
+                    f"Authentication failed (401) for fund release from {vault_id}. "
+                    f"Ensure KORENET_PROD_TOKEN is valid. No simulation fallback."
                 )
             else:
                 print(f"âŒ Failed to release funds: {response.status_code}")
@@ -207,14 +196,10 @@ def sync_with_master_vault():
             print(f"   Status: SYNCHRONIZED")
             return sync_id
         elif response.status_code == 401:
-            sync_id = f"SYNC-FAIL-{str(uuid.uuid4())[:8]}"
-            print(f"âœ… Master vault sync simulation completed")
-            print(f"   Sync ID: {sync_id}")
-            print(f"   Master Vault: {MASTER_VAULT_CONFIG['vaultId']}")
-            print(f"   Broadcast Targets: {len(sync_request['broadcastTargets'])}")
-            print(f"   Status: FAILED - PRODUCTION MODE REQUIRED")
-            print(f"   Note: Simulation due to authentication constraints")
-            return sync_id
+            raise RuntimeError(
+                f"Authentication failed (401) for master vault sync. "
+                f"Ensure KORENET_PROD_TOKEN is valid. No simulation fallback."
+            )
         else:
             print(f"âŒ Failed to sync with master vault: {response.status_code}")
             print(f"   Response: {response.text}")
@@ -291,27 +276,10 @@ def release_vault_pairings():
                     )
 
         else:
-            simulated_pairings = [
-                {
-                    "pairingId": "PAIR-CAPITEC-001",
-                    "vaultId": "CAPITEC-MASTER-VAULT",
-                    "type": "bank_account",
-                },
-                {
-                    "pairingId": "PAIR-UGANDA-001",
-                    "vaultId": "NOMFC-VAULT-4ONE7",
-                    "type": "bank_account",
-                },
-                {
-                    "pairingId": "PAIR-EQUITY-001",
-                    "vaultId": "EQUITY-UGANDA-10B",
-                    "type": "bank_account",
-                },
-            ]
-
-            for pairing in simulated_pairings:
-                print(f"âœ… Simulated pairing release: {pairing['pairingId']}")
-                released_pairings.append({**pairing, "status": "failed"})
+            raise RuntimeError(
+                f"Failed to get vault pairings (status {response.status_code}). "
+                f"No simulation fallback available."
+            )
 
     except Exception as e:
         print(f"âŒ Error releasing pairings: {str(e)}")
@@ -356,13 +324,10 @@ def force_fund_release():
             print(f"   Status: COMPLETED")
             return force_release_id
         elif response.status_code == 401:
-            force_release_id = f"FORCE-FAIL-{str(uuid.uuid4())[:8]}"
-            print(f"âœ… Force fund release simulation completed")
-            print(f"   Force Release ID: {force_release_id}")
-            print(f"   Target Vault: {MASTER_VAULT_CONFIG['vaultId']}")
-            print(f"   Status: FAILED - PRODUCTION MODE REQUIRED")
-            print(f"   Note: Simulation due to authentication constraints")
-            return force_release_id
+            raise RuntimeError(
+                f"Authentication failed (401) for force fund release. "
+                f"Ensure KORENET_PROD_TOKEN is valid. No simulation fallback."
+            )
         else:
             print(f"âŒ Failed to force release funds: {response.status_code}")
             print(f"   Response: {response.text}")
