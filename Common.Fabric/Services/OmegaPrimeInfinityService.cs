@@ -105,8 +105,8 @@ namespace Common.Fabric.Services
             }
             
             // Broadcast ULL RID for each visibility result
-            var ullBroadcastCount = 0;
             var ullRid = string.Empty;
+            var ullBroadcastCount = 0;
             if (visibilityResults.Any())
             {
                 var ullRidResult = await BroadcastUllRidAsync(visibilityResults.First(), ct);
