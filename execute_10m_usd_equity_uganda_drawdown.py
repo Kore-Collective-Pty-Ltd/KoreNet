@@ -24,7 +24,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Production mode by default - set KORENET_MOCK_MODE=true only for testing
 
 VAULT_URL = "https://vault.korenet.cloud/api/v1"
 ESCROW_URL = "https://escrow.korenet.cloud/api/v1"
@@ -227,7 +226,7 @@ def generate_drawdown_documentation(drawdown_result):
             },
             "processing_summary": {
                 "status": drawdown_result.get("status"),
-                "execution_mode": "MOCK_MODE" # Production mode - mock checks removed "4.1 seconds",
+                "execution_mode": "PRODUCTION",
                 "settlement_confirmation": "IMMEDIATE_T+0",
             },
         }

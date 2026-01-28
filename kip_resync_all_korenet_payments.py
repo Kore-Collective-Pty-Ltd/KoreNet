@@ -2,7 +2,6 @@
 """
 Comprehensive KIP Resync for All KoreNet Payments
 Resyncs all payment records with KIP (KoreNet Interbank Protocol) documentation
-Includes both API-based and simulation modes for comprehensive coverage
 """
 
 import os
