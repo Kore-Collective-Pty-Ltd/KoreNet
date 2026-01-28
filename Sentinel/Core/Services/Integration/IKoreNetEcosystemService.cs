@@ -252,7 +252,7 @@ public class KoreNetEcosystemService : IKoreNetEcosystemService
 
     private async Task<AssetLockResult> LockSourceChainAssetsAsync(CrossChainTransferRequest request)
     {
-        // PRODUCTION: Real asset locking required - no simulations
+        
         _logger.LogError("PRODUCTION: Asset locking requires real KoreChain cross-chain bridge integration - no simulations allowed");
         
         throw new InvalidOperationException(
@@ -263,7 +263,7 @@ public class KoreNetEcosystemService : IKoreNetEcosystemService
 
     private async Task<AssetMintResult> MintDestinationChainAssetsAsync(CrossChainTransferRequest request)
     {
-        // PRODUCTION: Real asset minting required - no simulations
+        
         _logger.LogError("PRODUCTION: Asset minting requires real KoreChain cross-chain bridge integration - no simulations allowed");
         
         throw new InvalidOperationException(

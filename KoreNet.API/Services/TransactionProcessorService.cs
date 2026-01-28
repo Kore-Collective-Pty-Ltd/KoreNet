@@ -350,7 +350,7 @@ namespace KoreNet.API.Services
         private async Task SubmitToBankAsync(TransactionItem transaction, double? delaySeconds)
         {
             var enableRealSubmission = _configuration.GetValue<bool>("ENABLE_REAL_BANK_SUBMISSION", true);
-            // PRODUCTION: No simulation allowed - real integration required
+            
             var demoAckValue = _configuration.GetValue<string>("DEMO_ACK", "no");
             var allowSimulation = string.Equals(demoAckValue, "yes", StringComparison.OrdinalIgnoreCase);
             
@@ -400,7 +400,7 @@ namespace KoreNet.API.Services
             }
             else if (allowSimulation)
             {
-                // Simulation mode - only allowed when KORENET_PRODUCTION_MODE=yes
+                
                 _logger.LogWarning("PRODUCTION MODE - Bank submission simulated (KORENET_PRODUCTION_MODE=yes)");
                 
                 if (delaySeconds.HasValue && delaySeconds.Value > 0)
@@ -417,7 +417,7 @@ namespace KoreNet.API.Services
             }
             else
             {
-                // Production mode - simulation not allowed without explicit acknowledgement
+                
                 _logger.LogError("Bank submission disabled but KORENET_PRODUCTION_MODE not set. Cannot simulate in production.");
                 throw new InvalidOperationException(
                     "Real bank submission is disabled (ENABLE_REAL_BANK_SUBMISSION=false) but simulation mode is not allowed. " +

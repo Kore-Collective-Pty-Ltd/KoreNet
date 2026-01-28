@@ -12,7 +12,7 @@ namespace PaymentFinality.Module.Services
     /// Posting Sentinel Service Implementation.
     /// 
     /// Version 7.7.7 - Production Ready
-    /// No mocks, no stubs, no simulations.
+    
     /// 
     /// Continuously monitors:
     /// - MT910 / MT950

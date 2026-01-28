@@ -16,7 +16,7 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
     /// <summary>
     /// Production-ready beneficiary acknowledgment service using KoreChain blockchain integration.
     /// Handles normal ACK flows (beneficiary-signed) and forced ACK flows (operator override).
-    /// All transaction hashes are generated via KoreChain anchoring - NO simulations.
+    
     /// </summary>
     public class BeneficiaryAckService : IBeneficiaryAckService
     {

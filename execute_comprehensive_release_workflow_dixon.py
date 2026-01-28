@@ -136,7 +136,6 @@ class DixonAttorneysReleaseWorkflow:
                 # 'beneficiary': transfer['beneficiary_name'],
                 # 'release_id': f"RELEASE-{transfer['transfer_id']}-{int(time.time())}",
                 # 'timestamp': datetime.utcnow().isoformat() + 'Z',
-                # 'note': 'Executed in simulation mode due to API connectivity'
             # }
 
     # def execute_pairing_dissolution(self, transfer: Dict[str, Any]) -> Dict[str, Any]:

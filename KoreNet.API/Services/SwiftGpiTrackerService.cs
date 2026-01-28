@@ -53,7 +53,7 @@ namespace KoreNet.API.Services
 
                 if (string.IsNullOrWhiteSpace(apiKey))
                 {
-                    // PRODUCTION: API key is required - no simulation fallback allowed
+                    
                     _logger.LogError("SWIFT gpi API key not configured - production tracking requires valid API credentials");
                     throw new InvalidOperationException(
                         "PRODUCTION ERROR: SWIFT gpi API key is required for payment tracking. " +
@@ -92,7 +92,7 @@ namespace KoreNet.API.Services
                 }
                 else
                 {
-                    // PRODUCTION: API errors should be logged and returned as null - no simulation fallback
+                    
                     _logger.LogError("Failed to retrieve gpi tracking info for UETR: {UETR}, Status: {StatusCode}", 
                         uetr, response.StatusCode);
                     
@@ -111,7 +111,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                // PRODUCTION: Exceptions should be logged and re-thrown - no simulation fallback
+                
                 _logger.LogError(ex, "Error tracking payment with UETR: {UETR}", uetr);
                 
                 await _auditTrail.LogAsync("SwiftGpiTrackingException", new

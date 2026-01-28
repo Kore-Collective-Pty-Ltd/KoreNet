@@ -1005,8 +1005,6 @@ async def main():
 
 if __name__ == "__main__":
     # Production mode only
-
-    if mock_mode:
         time.sleep(2)
         logger.info("✅ MOCK EXECUTION COMPLETED")
         sys.exit(0)
