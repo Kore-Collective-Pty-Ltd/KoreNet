@@ -472,7 +472,7 @@ class ProductionComprehensiveForceCredit:
         print("=" * 70)
         print("Mode: PRODUCTION")
         print("API: https://api.korenet.cloud")
-        print("Operations: All Previously Simulated + New Kenya Transfer")
+        # Real operation
         print("=" * 70)
 
         operations = [
