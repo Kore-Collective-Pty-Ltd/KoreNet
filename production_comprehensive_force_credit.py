@@ -19,7 +19,6 @@ from reportlab.lib.units import inch
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from requests.exceptions import RequestException
 
-
 class ProductionComprehensiveForceCredit:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://4.236.240.87/api/v1")
@@ -514,7 +513,6 @@ class ProductionComprehensiveForceCredit:
 
         return results
 
-
 def main():
     """Main execution function"""
     force_credit = ProductionComprehensiveForceCredit()
@@ -526,7 +524,6 @@ def main():
     )
 
     return results
-
 
 if __name__ == "__main__":
     main()

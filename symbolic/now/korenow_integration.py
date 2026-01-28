@@ -25,14 +25,12 @@ from ..core.quantum_hasher import QuantumResistantHasher, create_hash_context
 from ..ledger.patented_ledger import PatentedLedgerSystem
 from ..rollback.rollback_system import SymbolicRollbackSystem
 
-
 class NotificationPriority(Enum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
     URGENT = "urgent"
     CRITICAL = "critical"
-
 
 class NotificationType(Enum):
     SYSTEM_ALERT = "system_alert"
@@ -44,13 +42,11 @@ class NotificationType(Enum):
     REAL_TIME_DATA = "real_time_data"
     USER_ACTION = "user_action"
 
-
 class ProcessingMode(Enum):
     INSTANT = "instant"
     PRIORITY = "priority"
     BATCH = "batch"
     SCHEDULED = "scheduled"
-
 
 @dataclass
 class Notification:
@@ -73,7 +69,6 @@ class Notification:
     retry_count: int = 0
     metadata: Optional[Dict] = None
 
-
 @dataclass
 class RealTimeOperation:
     """Real-time processing operation"""
@@ -94,7 +89,6 @@ class RealTimeOperation:
     symbolic_hash: str
     execution_time_ms: Optional[float] = None
 
-
 @dataclass
 class StreamSubscription:
     """Data stream subscription"""
@@ -112,7 +106,6 @@ class StreamSubscription:
     delivery_count: int = 0
     error_count: int = 0
 
-
 @dataclass
 class RealTimeMetrics:
     """Real-time system performance metrics"""
@@ -125,7 +118,6 @@ class RealTimeMetrics:
     queue_sizes: Dict[str, int]
     error_rate: float
     system_load: float
-
 
 class KoreNowIntegration:
     """
@@ -988,7 +980,6 @@ class KoreNowIntegration:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
-
 async def main():
     """Test KoreNow integration"""
     korenow_integration = KoreNowIntegration()
@@ -1109,7 +1100,6 @@ async def main():
     # Stop processing
     await korenow_integration.stop_real_time_processing()
     print("\n  Real-time processing engine stopped")
-
 
 if __name__ == "__main__":
     asyncio.run(main())

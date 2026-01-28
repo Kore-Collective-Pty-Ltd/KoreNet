@@ -323,7 +323,7 @@ class ComprehensiveReleaseWorkflowSimulation:
 
     def execute_comprehensive_workflow(self):
         """Execute comprehensive workflow for all transfers"""
-        logger.info("🚀 KoreNet Comprehensive Release Workflow Simulation")
+
         logger.info("=" * 70)
         logger.info(f"Processing {len(self.transfers)} transfers:")
 
@@ -372,7 +372,7 @@ class ComprehensiveReleaseWorkflowSimulation:
 
     def generate_workflow_summary(self, results):
         """Generate comprehensive workflow summary"""
-        logger.info("\n🎉 Comprehensive Release Workflow SIMULATION COMPLETED!")
+
         logger.info("=" * 70)
 
         successful_count = len(self.successful_transfers)

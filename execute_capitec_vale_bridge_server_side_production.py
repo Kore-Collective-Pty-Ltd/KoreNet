@@ -140,7 +140,7 @@ def execute_server_side_operation(pod_name, token, operation_data, endpoint):
 def main():
     print("🚀 CAPITEC VALE BRIDGE 3M ZAR - SERVER-SIDE PRODUCTION EXECUTION")
     print("=" * 80)
-    print("🚫 PRODUCTION MODE ONLY - NO SIMULATIONS")
+
     print("💳 Card: 4016000013075456 (Kore Collective, Mr. BW Maiden)")
     print("💰 Amount: 3,000,000 ZAR")
     print("🌉 Bridge: Vale Liquidity Bridge (Multi-bank)")
@@ -334,7 +334,7 @@ def main():
         print(f"✅ Auto Topup: Enabled")
         print(f"✅ No Limits: Applied")
         print("=" * 80)
-        print("🚫 NO SIMULATIONS USED - ALL OPERATIONS EXECUTED IN PRODUCTION MODE")
+
         print(f"🕒 Completed at: {datetime.utcnow().isoformat()} UTC")
 
     except Exception as e:

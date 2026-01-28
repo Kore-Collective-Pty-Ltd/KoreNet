@@ -19,7 +19,6 @@ import json
 import time
 from datetime import datetime, timezone
 
-
 class DirectCapitecCardOperationSystem:
     def __init__(self):
         self.card_last_four = "8353"
@@ -418,7 +417,6 @@ class DirectCapitecCardOperationSystem:
         except Exception as e:
             print(f"\n⚠️  Could not save report: {e}")
 
-
 def main():
     """Main execution"""
     print("🏦 Direct Capitec Card 8353 & Vault 1560706447 Operation System")
@@ -438,7 +436,6 @@ def main():
     else:
         print(f"\n✅ OPERATIONS COMPLETED - Configuration may require verification")
         return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
