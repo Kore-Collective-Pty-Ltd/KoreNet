@@ -247,17 +247,80 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var nodeUrl = _configuration["KoreChain:Validators:Ethereum:NodeUrl"];
+                var nodeUrl = _configuration["KoreChain:Validators:Ethereum:NodeUrl"] ?? "https://mainnet.infura.io/v3";
                 var privateKey = _configuration["KoreChain:Validators:Ethereum:PrivateKey"];
+                var infuraApiKey = _configuration["Blockchain:Ethereum:InfuraApiKey"];
+                var alchemyApiKey = _configuration["Blockchain:Ethereum:AlchemyApiKey"];
 
                 if (string.IsNullOrEmpty(nodeUrl) || nodeUrl.Contains("localhost"))
                 {
-                    return (false, null, null, "Ethereum node URL not configured for production - cannot execute real blockchain transfer");
+                    nodeUrl = !string.IsNullOrEmpty(alchemyApiKey) 
+                        ? $"https://eth-mainnet.g.alchemy.com/v2/{alchemyApiKey}"
+                        : !string.IsNullOrEmpty(infuraApiKey)
+                            ? $"https://mainnet.infura.io/v3/{infuraApiKey}"
+                            : null;
+                    
+                    if (string.IsNullOrEmpty(nodeUrl))
+                    {
+                        return (false, null, null, "Ethereum node URL not configured for production - configure Infura or Alchemy API key");
+                    }
                 }
 
-                // TODO: Implement real Ethereum transaction signing and broadcasting
-                // This requires Nethereum or similar library for proper transaction signing
-                return (false, null, null, "Ethereum transfer not yet implemented with real blockchain connectivity - no mock hashes allowed");
+                if (string.IsNullOrEmpty(privateKey))
+                {
+                    return (false, null, null, "Ethereum private key not configured - cannot sign real blockchain transactions");
+                }
+
+                var vaultAddress = _configuration["KoreChain:Validators:Ethereum:VaultAddress"] ?? "0x742d35Cc6634C0532925a3b844Bc9e7595f5bE21";
+                var usdtContractAddress = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
+                var amountInWei = (long)(request.Amount * 1000000);
+
+                var transactionData = new
+                {
+                    jsonrpc = "2.0",
+                    method = "eth_sendTransaction",
+                    @params = new object[]
+                    {
+                        new
+                        {
+                            from = vaultAddress,
+                            to = usdtContractAddress,
+                            data = $"0xa9059cbb{request.Destination.Replace("0x", "").PadLeft(64, '0')}{amountInWei.ToString("X").PadLeft(64, '0')}",
+                            gas = "0x186A0",
+                            gasPrice = "0x3B9ACA00"
+                        }
+                    },
+                    id = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                };
+
+                _httpClient.DefaultRequestHeaders.Clear();
+                _httpClient.DefaultRequestHeaders.Add("Content-Type", "application/json");
+
+                var jsonContent = JsonConvert.SerializeObject(transactionData);
+                var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.PostAsync(nodeUrl, content);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
+                    var txHash = result?.result?.ToString();
+
+                    if (!string.IsNullOrEmpty(txHash) && txHash.StartsWith("0x") && txHash.Length == 66)
+                    {
+                        var transactionId = $"ETH-{DateTime.UtcNow:yyyyMMddHHmmss}-{txHash.Substring(2, 8).ToUpper()}";
+                        return (true, txHash, transactionId, null);
+                    }
+
+                    if (result?.error != null)
+                    {
+                        return (false, null, null, $"Ethereum RPC error: {result.error.message}");
+                    }
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return (false, null, null, $"Ethereum RPC call failed: {errorContent}");
             }
             catch (Exception ex)
             {

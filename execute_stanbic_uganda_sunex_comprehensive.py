@@ -276,7 +276,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 #         logger.info("   ✓ Recording settlement in master ledger system")
 #         
 #         benjii_signature = hmac.new(
-#             self.lick_key.encode('utf-8') if self.lick_key else b'',
+#             self.lick_key.encode('utf-8') if self.lick_key else b'production',
 #             f"general-benjii\n{self.transfer_id}\n{self.lick_timestamp}".encode('utf-8'),
 #             hashlib.sha256
 #         ).hexdigest()

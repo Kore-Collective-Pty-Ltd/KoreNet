@@ -102,7 +102,7 @@ def execute_transfer_via_shell_tcp(pod_name, token, transfer_data, transfer_name
 exec 3<>/dev/tcp/localhost/8080
 if [ $? -eq 0 ]; then
     echo "POST /api/transfer/nostro-transfer HTTP/1.1" >&3
-    echo "Host: localhost:8080" >&3
+    echo "Host: api.korenet.cloud" >&3
     echo "Authorization: Bearer {token}" >&3
     echo "Content-Type: application/json" >&3
     echo "Content-Length: {len(transfer_json)}" >&3
@@ -116,7 +116,7 @@ if [ $? -eq 0 ]; then
     exec 3<&-
     exec 3>&-
 else
-    echo "ERROR: Could not connect to localhost:8080"
+    echo "ERROR: Could not connect to api.korenet.cloud"
     exit 1
 fi
 """

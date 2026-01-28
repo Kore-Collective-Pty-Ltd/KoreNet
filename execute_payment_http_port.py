@@ -74,7 +74,7 @@ try:
     # Try health check first
     print("\nTesting health endpoint...")
     try:
-        resp = requests.get("http://localhost:8080/health", timeout=5)
+        resp = requests.get("http://api.korenet.cloud/health", timeout=5)
         print(f"Health: {resp.status_code} - {resp.text[:200]}")
     except Exception as e:
         print(f"Health check error: {e}")
@@ -101,7 +101,7 @@ try:
     
     try:
         response = requests.post(
-            "http://localhost:8080/api/vault/vault-to-account",
+            "http://api.korenet.cloud/api/vault/vault-to-account",
             headers=headers,
             json=vta_payload,
             timeout=30
@@ -151,7 +151,7 @@ try:
     
     try:
         response = requests.post(
-            "http://localhost:8080/api/vault/fnb-from-vault",
+            "http://api.korenet.cloud/api/vault/fnb-from-vault",
             headers=headers,
             json=fnb_payload,
             timeout=30
@@ -202,7 +202,7 @@ try:
     
     try:
         response = requests.post(
-            "http://localhost:8080/api/transfer/nostro-transfer",
+            "http://api.korenet.cloud/api/transfer/nostro-transfer",
             headers=headers,
             json=nostro_payload,
             timeout=30
