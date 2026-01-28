@@ -87,7 +87,7 @@ def execute_nostro_transfer():
         "X-Transfer-Type": "NOSTRO_CORRESPONDENT",
     }
 
-    endpoint = "http://localhost:8080/api/transfer/nostro-transfer"
+    endpoint = "http://api.korenet.cloud/api/transfer/nostro-transfer"
 
     try:
         print(f"\n💰 Executing nostro transfer via: {endpoint}")
@@ -154,10 +154,10 @@ def try_alternative_endpoints(headers, nostro_data):
     }
 
     alternative_endpoints = [
-        "http://localhost:8080/api/transfer/correspondent-bank",
-        "http://localhost:8080/api/transfer/bank-to-bank",
-        "http://localhost:8080/api/transfer/institutional-transfer",
-        "http://localhost:8080/api/transfer/fnb-institutional",
+        "http://api.korenet.cloud/api/transfer/correspondent-bank",
+        "http://api.korenet.cloud/api/transfer/bank-to-bank",
+        "http://api.korenet.cloud/api/transfer/institutional-transfer",
+        "http://api.korenet.cloud/api/transfer/fnb-institutional",
     ]
 
     for endpoint in alternative_endpoints:

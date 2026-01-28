@@ -91,7 +91,7 @@ def pair_and_initialize():
         result = subprocess.run(
             ["kubectl", "exec", "-n", "korenet", pod_name, "--",
              "curl", "-s", "-X", "POST",
-             "http://localhost:8080/api/BankRegistration/pair-and-initialize",
+             "http://api.korenet.cloud/api/BankRegistration/pair-and-initialize",
              "-H", "Content-Type: application/json",
              "-H", "X-KoreNet-Client: spartan-global-init/v1.0",
              "-d", payload_json],

@@ -278,7 +278,7 @@ class IPFSDistributedStorage:
             await self.redis_client.ping()
 
             # Initialize IPFS client
-            ipfs_api_url = self.node_config.get("ipfs_api_url", "http://localhost:5001")
+            ipfs_api_url = self.node_config.get("ipfs_api_url", "https://api.korenet.cloud")
             self.ipfs_client = httpx.AsyncClient(
                 base_url=ipfs_api_url, timeout=httpx.Timeout(30.0)
             )
@@ -984,8 +984,8 @@ class IPFSDistributedStorage:
     def _get_default_node_config(self) -> Dict[str, Any]:
         """Get default node configuration"""
         return {
-            "ipfs_api_url": "http://localhost:5001",
-            "ipfs_gateway_url": "http://localhost:8080",
+            "ipfs_api_url": "https://api.korenet.cloud",
+            "ipfs_gateway_url": "http://api.korenet.cloud",
             "health_check_interval": 60,
             "max_storage_gb": 1000,
             "max_bandwidth_mbps": 100,
