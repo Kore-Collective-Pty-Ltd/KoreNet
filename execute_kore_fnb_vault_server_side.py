@@ -94,7 +94,7 @@ def execute_operation_server_side(
     curl_data = json.dumps(operation_data, separators=(",", ":"))
 
     curl_cmd = f"""kubectl exec -n korenet {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
-        -X POST "http://localhost:8080/api/{endpoint}" \\
+        -X POST "http://api.korenet.cloud/api/{endpoint}" \\
         -H "Authorization: Bearer {token}" \\
         -H "Content-Type: application/json" \\
         -H "X-KoreNet-Client: server-side-vault-execution/v1.0" \\

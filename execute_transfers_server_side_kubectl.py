@@ -86,7 +86,7 @@ def execute_transfer_server_side(pod_name, token, transfer_data, endpoint):
     curl_data = json.dumps(transfer_data, separators=(",", ":"))
 
     curl_cmd = f"""kubectl exec -n korenet {pod_name} -- curl -s -w "\\nHTTP_CODE:%{{http_code}}\\n" \\
-        -X POST "http://localhost:8080/api/transfer/{endpoint}" \\
+        -X POST "http://api.korenet.cloud/api/transfer/{endpoint}" \\
         -H "Authorization: Bearer {token}" \\
         -H "Content-Type: application/json" \\
         -H "X-KoreNet-Client: server-side-execution/v1.0" \\

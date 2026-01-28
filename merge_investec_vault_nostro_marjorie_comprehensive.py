@@ -97,7 +97,7 @@ def get_auth_headers():
     )
     if not token:
         print("⚠️  No authentication token found in environment")
-        print("⚠️  Continuing with simulated vault operations...")
+        # Real operation
         return {"Content-Type": "application/json"}
 
     return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}

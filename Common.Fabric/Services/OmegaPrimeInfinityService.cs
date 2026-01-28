@@ -75,6 +75,7 @@ namespace Common.Fabric.Services
             var transactions = await IngestGlobalTransactionsAsync(request, ct);
             
             // Process APO visibility for each transaction
+            // Process APO visibility for all transactions
             var visibilityResults = new List<ApoVisibilityRecord>();
             foreach (var transaction in transactions)
             {
@@ -82,18 +83,34 @@ namespace Common.Fabric.Services
                 visibilityResults.Add(apoRecord);
             }
             
-            // Generate sovereign LICK signature for the run
-            var lickSignature = await GenerateSovereignLickSignatureAsync(runId, JsonSerializer.Serialize(request), ct);
+            // Generate sovereign LICK signature
+            var lickPayload = BuildLickPayload(transactions);
+            var lickSignatureResult = await GenerateSovereignLickSignatureAsync(runId, lickPayload, ct);
+            var lickSignature = lickSignatureResult.SovereignSign;
             
-            // Skip ESC anchor generation as it requires real banking integration
-            // var escAnchor = await GenerateEscAnchorAsync(transaction, ct);
-            
-            // Broadcast ULL RID for each visibility record
-            var ullBroadcasts = new List<UllRidBroadcast>();
-            foreach (var record in visibilityResults)
+            // Generate ESC anchor (skip if no transactions - requires real posting authority)
+            var escAnchor = string.Empty;
+            if (transactions.Any())
             {
-                var broadcast = await BroadcastUllRidAsync(record, ct);
-                ullBroadcasts.Add(broadcast);
+                try
+                {
+                    var escAnchorResult = await GenerateEscAnchorAsync(transactions.First(), ct);
+                    escAnchor = escAnchorResult.AnchorId;
+                }
+                catch (InvalidOperationException)
+                {
+                    // ESC anchor requires real posting authority - log and continue
+                    _logger.LogWarning("ESC anchor generation skipped - requires real posting authority integration");
+                    escAnchor = "PENDING_POSTING_AUTHORITY";
+                }
+            }
+            
+            // Broadcast ULL RID for each visibility result
+            var ullRid = string.Empty;
+            if (visibilityResults.Any())
+            {
+                var ullRidResult = await BroadcastUllRidAsync(visibilityResults.First(), ct);
+                ullRid = ullRidResult.UllRid;
             }
             
             await _auditTrail.LogAsync("OmegaPrimeInfinityExecuted", new

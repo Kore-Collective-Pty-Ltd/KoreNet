@@ -1412,7 +1412,7 @@ async def main():
             "redis_url": "redis://localhost:6379",
             "database_url": "postgresql+asyncpg://localhost/korenet",
             "jwt_secret": "your-secret-key-here",
-            "cors_origins": ["http://localhost:3000", "http://localhost:8080"],
+            "cors_origins": ["https://app.korenet.cloud", "http://api.korenet.cloud"],
         }
 
         # Initialize service
