@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-01-19T03:42:20.262213+00:00",
-    "total_isins": 87
+    "last_updated": "2026-01-28T00:45:11.919932+00:00",
+    "total_isins": 88
   },
   "isins": {
     "GB9BAFA78579": {
@@ -3059,6 +3059,40 @@
         "payment_frequency": "IMMEDIATELY_CALLABLE",
         "sector": "Entertainment/Media",
         "lei": "549300SABBLW2W6RMS84"
+      }
+    },
+    "XSBA9F7468D8": {
+      "isin": "XSBA9F7468D8",
+      "coreledger_isin": "CLBK20260128EEF97D",
+      "registration_id": "ISIN-REG-87FCAB1428B9",
+      "instrument_type": "NCD",
+      "issuer": "Caise Financial Group",
+      "holder": "Albert P Vandal",
+      "principal": 100000000.0,
+      "currency": "USD",
+      "issue_date": "2026-01-28T00:45:11.918178+00:00",
+      "maturity_date": "2031-01-27T00:45:11.918178+00:00",
+      "ncd_id": "NCD-CAISE-FG-20260128-5F0920",
+      "coreledger_ref": "CLBK20260128EEF97D",
+      "deposit_reference": "COURTESY-DEP-NCD-CAISE-FG-20260128-5F0920",
+      "registration_timestamp": "2026-01-28T00:45:11.919870+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "8",
+        "country_code": "XS"
+      },
+      "blockchain_anchor": "1db63e143f400290a19772a59ec5500cdb7244b1a8ba5ee28e404aba83657e64",
+      "additional_data": {
+        "callable": true,
+        "immediately_callable": true,
+        "coupon_rate": 0.0,
+        "zero_coupon": true,
+        "purpose": "Repaying and securing Vandal Enterprises loan",
+        "enterprise": "Vandal Enterprises"
       }
     }
   }
