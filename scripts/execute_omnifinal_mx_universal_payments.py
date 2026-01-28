@@ -60,7 +60,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 # =============================================================================
 # PASA RAILS ENUMS AND TYPES
 # =============================================================================
@@ -73,7 +72,6 @@ class PasaRail(Enum):
     PayShap = "PayShap"  # Instant payments (BankservAfrica)
     SASWITCH = "SASWITCH"  # Card switching
 
-
 class NodeDeskStatus(Enum):
     """Node desk verification status - PASA rails must cross before credit/posted"""
     NOT_SUBMITTED = 0
@@ -83,7 +81,6 @@ class NodeDeskStatus(Enum):
     SETTLED = 4       # POSTED allowed after this
     FINAL = 5         # Visibility states allowed after this
 
-
 class VisibilityState(Enum):
     """APO visibility pipeline states"""
     PENDING = "PENDING"
@@ -91,7 +88,6 @@ class VisibilityState(Enum):
     DEPENDABLE = "DEPENDABLE"
     AVAILABLE = "AVAILABLE"
     SPENDABLE = "SPENDABLE"
-
 
 class PasaRailCrossingStatus(Enum):
     """PASA rail crossing status"""
@@ -104,7 +100,6 @@ class PasaRailCrossingStatus(Enum):
     NODE_DESK_CROSSED = "NODE_DESK_CROSSED"
     COMPLETED = "COMPLETED"
     FAILED = "FAILED"
-
 
 # =============================================================================
 # CONFIGURATION
@@ -260,7 +255,6 @@ OMNIFINAL_PHASES = [
     "MONITOR"
 ]
 
-
 # =============================================================================
 # DATA CLASSES
 # =============================================================================
@@ -282,7 +276,6 @@ class NodeDeskState:
     beneficiary_bank_posted: bool = False
     status_history: List[Dict[str, Any]] = field(default_factory=list)
 
-
 @dataclass
 class PasaRailCrossingResult:
     """Result of PASA rail crossing execution"""
@@ -298,7 +291,6 @@ class PasaRailCrossingResult:
     hub_nodes_broadcast: int = 0
     steps: List[Dict[str, Any]] = field(default_factory=list)
     error_message: Optional[str] = None
-
 
 @dataclass
 class OmniFinalMXPaymentResult:
@@ -329,7 +321,6 @@ class OmniFinalMXPaymentResult:
     ull_anchor_hash: str
     final_pack_path: str
     errors: List[str]
-
 
 # =============================================================================
 # AUTHENTICATION FUNCTIONS
@@ -365,7 +356,6 @@ def generate_jwt_token() -> str:
     
     return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
-
 def generate_lick_signature(payload: dict, variant: str = "universal") -> Tuple[str, str]:
     """Generate LICK HMAC-SHA256 signature for authentication"""
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
@@ -380,7 +370,6 @@ def generate_lick_signature(payload: dict, variant: str = "universal") -> Tuple[
     
     return signature, timestamp
 
-
 # =============================================================================
 # ID GENERATION FUNCTIONS
 # =============================================================================
@@ -391,13 +380,11 @@ def generate_kore_id() -> str:
     uuid_part = str(uuid.uuid4()).replace("-", "")[:16].upper()
     return f"KORE-TXN-{date_part}/{uuid_part[:4]}-{uuid_part[4:8]}"
 
-
 def generate_eft_reference() -> str:
     """Generate South African EFT Reference Number"""
     date_str = datetime.now(timezone.utc).strftime("%Y%m%d")
     seq = str(int(time.time() * 1000) % 10000000).zfill(7)
     return f"EFT{date_str}{seq}"
-
 
 def generate_sarb_reference() -> str:
     """Generate South African Reserve Bank Reference"""
@@ -405,20 +392,17 @@ def generate_sarb_reference() -> str:
     seq = str(int(time.time() * 1000) % 1000000).zfill(6)
     return f"SARB{date_str}{seq}"
 
-
 def generate_mx_message_id() -> str:
     """Generate ISO 20022 MX Message ID"""
     date_str = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     seq = str(uuid.uuid4())[:8].upper()
     return f"MX{date_str}{seq}"
 
-
 def generate_pacs008_id() -> str:
     """Generate pacs.008 Credit Transfer ID"""
     date_str = datetime.now(timezone.utc).strftime("%Y%m%d")
     seq = str(uuid.uuid4())[:12].upper()
     return f"PACS008{date_str}{seq}"
-
 
 # =============================================================================
 # PASA RAILS LOGIC - SOUTH AFRICAN CLEARING
@@ -427,7 +411,6 @@ def generate_pacs008_id() -> str:
 def is_south_african_payment(source_country: str, beneficiary_country: str) -> bool:
     """Check if payment is South African domestic (requires PASA rails)"""
     return source_country == "ZA" and beneficiary_country == "ZA"
-
 
 def determine_pasa_rail(amount: float, is_realtime_required: bool = True) -> PasaRail:
     """
@@ -447,7 +430,6 @@ def determine_pasa_rail(amount: float, is_realtime_required: bool = True) -> Pas
         return PasaRail.SAMOS
     else:
         return PasaRail.EFT
-
 
 def execute_pasa_rail_crossing(
     kore_id: str,
@@ -1100,7 +1082,6 @@ def execute_pasa_rail_crossing(
         steps=steps
     )
 
-
 # =============================================================================
 # MX MESSAGE GENERATION
 # =============================================================================
@@ -1232,7 +1213,6 @@ def generate_pacs008_message(
     
     return pacs008
 
-
 # =============================================================================
 # OMNIFINAL STATE ORCHESTRATION
 # =============================================================================
@@ -1319,7 +1299,6 @@ def execute_omnifinal_state_orchestration(kore_id: str, uetr: str, payment_numbe
             "error": error_msg
         }
 
-
 # =============================================================================
 # MX MESSAGE DISPATCH
 # =============================================================================
@@ -1396,7 +1375,6 @@ def execute_mx_message_dispatch(
             "status": "FAILED",
             "error": error_msg
         }
-
 
 # =============================================================================
 # UNIVERSAL SETTLEMENT
@@ -1553,7 +1531,6 @@ def execute_universal_settlement(
             "status": "FAILED",
             "error": error_msg
         }
-
 
 # =============================================================================
 # POST-SETTLEMENT MONITORING
@@ -1715,7 +1692,6 @@ def execute_post_settlement_monitoring(
             "error": error_msg
         }
 
-
 # =============================================================================
 # RELEASE CODES GENERATION
 # =============================================================================
@@ -1746,7 +1722,6 @@ def generate_release_codes(transaction_id: str, kore_id: str) -> Dict[str, str]:
         "secondary_pid": secondary_pid,
         "verification_hash": verification_hash
     }
-
 
 # =============================================================================
 # FINAL PACK PDF GENERATION
@@ -2020,7 +1995,6 @@ def generate_final_pack_pdf(result: OmniFinalMXPaymentResult, out_dir: str) -> s
     
     return pdf_path
 
-
 # =============================================================================
 # PAYMENT EXECUTION
 # =============================================================================
@@ -2227,7 +2201,6 @@ def execute_payment(payment_number: int) -> OmniFinalMXPaymentResult:
     
     return result
 
-
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
@@ -2313,7 +2286,6 @@ def main():
     print("=" * 80)
     
     return results
-
 
 if __name__ == "__main__":
     main()

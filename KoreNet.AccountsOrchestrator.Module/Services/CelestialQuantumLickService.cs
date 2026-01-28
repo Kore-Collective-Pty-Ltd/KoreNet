@@ -270,14 +270,16 @@ public class CelestialQuantumLickService : ILickSigningService
 
     /// <summary>
     /// Generate full authentication headers for all LICK tiers
+    /// Uses timestamp-based KoreID format: DDMMYY + type code + cryptographic hash
     /// </summary>
     public async Task<Dictionary<string, string>> GenerateFullAuthHeadersAsync(string body, CancellationToken cancellationToken = default)
     {
         var keys = await GetAllHmacKeysAsync(cancellationToken);
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        // PRODUCTION: ID generation requires real KoreID service integration
-        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
+        
+        // Generate KoreID-compliant trace ID using timestamp + cryptographic hash
+        var traceId = GenerateKoreIdCompliantId("TRACE");
+        var idempotencyKey = GenerateKoreIdCompliantId("IDEMP");
 
         var headers = new Dictionary<string, string>
         {
@@ -287,7 +289,7 @@ public class CelestialQuantumLickService : ILickSigningService
             ["x-krpt-route"] = "celestial-quantum-imax",
             ["x-omniversal-vision"] = "enabled",
             ["x-uv-mode"] = "omniversal",
-            ["idempotency_key$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
+            ["idempotency-key"] = idempotencyKey
         };
 
         // Generate signatures for each tier
@@ -306,6 +308,24 @@ public class CelestialQuantumLickService : ILickSigningService
 
         _logger.LogDebug("Generated full Celestial Quantum LICK auth headers with {Count} signatures", headers.Count);
         return headers;
+    }
+    
+    /// <summary>
+    /// Generate KoreID-compliant identifier using timestamp + type code + cryptographic hash
+    /// Format: DDMMYY-TYPE-HASH (34 chars total)
+    /// </summary>
+    private string GenerateKoreIdCompliantId(string typeCode)
+    {
+        var now = DateTime.UtcNow;
+        var datePart = now.ToString("ddMMyy");
+        
+        // Generate cryptographic hash component
+        using var sha256 = SHA256.Create();
+        var input = $"{datePart}:{typeCode}:{now.Ticks}:{Environment.MachineName}";
+        var hash = sha256.ComputeHash(Encoding.UTF8.GetBytes(input));
+        var hashPart = Convert.ToHexString(hash[..12]).ToLowerInvariant();
+        
+        return $"{datePart}-{typeCode}-{hashPart}";
     }
 }
 

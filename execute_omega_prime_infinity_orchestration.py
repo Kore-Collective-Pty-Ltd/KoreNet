@@ -39,10 +39,8 @@ logging.basicConfig(
 )
 logger = logging.getLogger("OmegaPrimeInfinity")
 
-PRODUCTION_MODE = os.getenv("PRODUCTION_MODE", "true").lower() == "true"
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 GRPC_ENDPOINT = os.getenv("KORENET_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
-
 
 class OrchestrationType(Enum):
     PAYMENT = "payment"
@@ -54,7 +52,6 @@ class OrchestrationType(Enum):
     BLOCKCHAIN = "blockchain"
     AI_ML = "ai_ml"
     CROSS_MODULE = "cross_module"
-
 
 class PersonaLevel(Enum):
     STANDARD = "standard"
@@ -69,7 +66,6 @@ class PersonaLevel(Enum):
     GRANDMASTER = "grandmaster"
     OMEGA_ULTRA_PRIME = "omega_ultra_prime"
     INFINITY_PLUS = "infinity_plus"
-
 
 ALL_MODULES = [
     "korenet-api", "fabric-data", "common-fabric", "koredoctor", "koreid",
@@ -142,7 +138,6 @@ INTEGRATION_FEATURES = {
     "celestial_sovereign": True,
     "omega_prime_infinity": True,
 }
-
 
 class OmegaPrimeInfinityOrchestrator:
     """
@@ -427,7 +422,6 @@ class OmegaPrimeInfinityOrchestrator:
         
         return kip_report
 
-
 def run_orchestration_once(run_number: int, max_workers: int = 10) -> Dict[str, Any]:
     """Execute a single orchestration run"""
     logger.info(f"\n{'='*100}")
@@ -454,7 +448,6 @@ def run_orchestration_once(run_number: int, max_workers: int = 10) -> Dict[str, 
     logger.info(f"  Duration: {summary['duration_seconds']:.2f} seconds")
     
     return summary
-
 
 def run_parallel_orchestrations(num_runs: int, concurrency: int, max_workers_per_run: int = 10) -> List[Dict[str, Any]]:
     """Execute multiple orchestration runs in parallel"""
@@ -493,7 +486,6 @@ def run_parallel_orchestrations(num_runs: int, concurrency: int, max_workers_per
     logger.info(f"  Total Duration: {total_duration:.2f} seconds")
     
     return results
-
 
 def main():
     """Main entry point for Omega-Prime-Infinity+++ Orchestration"""
@@ -567,7 +559,6 @@ def main():
     print("=" * 100)
     
     return final_summary
-
 
 if __name__ == "__main__":
     try:

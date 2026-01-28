@@ -44,7 +44,6 @@ BANKS = {
     "abnamro": {"code": "ABNAMRO", "name": "ABN AMRO", "swift": "ABNANL2A", "country": "NL", "currency": "EUR"}
 }
 
-
 class SentinelNonPostingSimulator:
     """Simulates non-posting cases for Sentinel evidence bundle generation."""
     
@@ -220,12 +219,10 @@ class SentinelNonPostingSimulator:
         
         return result
 
-
 def simulate_bank(bank_key: str) -> Dict[str, Any]:
     """Simulate non-posting case for a single bank."""
     simulator = SentinelNonPostingSimulator(bank_key)
     return simulator.simulate()
-
 
 def run_all_banks_simulation(parallel: bool = True, max_workers: int = 10) -> List[Dict[str, Any]]:
     """Run simulation for all banks (config-driven)."""
@@ -246,7 +243,6 @@ def run_all_banks_simulation(parallel: bool = True, max_workers: int = 10) -> Li
                     result = future.result()
                     results.append(result)
                 except Exception as e:
-                    print(f"Error simulating {bank_key}: {e}")
                     results.append({"success": False, "bank_key": bank_key, "error": str(e)})
     else:
         for bank_key in BANKS.keys():
@@ -254,7 +250,6 @@ def run_all_banks_simulation(parallel: bool = True, max_workers: int = 10) -> Li
                 result = simulate_bank(bank_key)
                 results.append(result)
             except Exception as e:
-                print(f"Error simulating {bank_key}: {e}")
                 results.append({"success": False, "bank_key": bank_key, "error": str(e)})
     
     # Summary
@@ -267,7 +262,6 @@ def run_all_banks_simulation(parallel: bool = True, max_workers: int = 10) -> Li
     print(f"Failed: {len(BANKS) - successful}")
     
     return results
-
 
 def main():
     """Main entry point."""
@@ -295,7 +289,6 @@ def main():
     
     print(f"\nResults saved to: {output_file}")
     return results
-
 
 if __name__ == "__main__":
     main()

@@ -48,7 +48,6 @@ elif os.getenv("KORENET_TLS_INSECURE") == "1":
 JWT_TOKEN = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN")
 LICK_KEY = os.getenv("LICK_HMAC_SECRET")
 
-
 class ValeBinanceUSDTWithdrawal:
     """Vale Liquidity Bridge - Binance Wallet Pairing & USDT ERC20 Withdrawal"""
     
@@ -796,7 +795,6 @@ class ValeBinanceUSDTWithdrawal:
                 "workflow_results": workflow_results
             }
 
-
 def main():
     """Main execution function"""
     print("\n" + "=" * 80)
@@ -828,7 +826,6 @@ def main():
         import traceback
         traceback.print_exc()
         return False
-
 
 if __name__ == "__main__":
     success = main()

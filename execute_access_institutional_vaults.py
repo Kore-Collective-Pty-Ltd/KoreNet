@@ -44,8 +44,6 @@ from dataclasses import dataclass, field, asdict
 from enum import Enum
 
 # Production Configuration
-PRODUCTION_MODE = True
-ALLOW_MOCKS = False
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 AZURE_VAULT_URI = "https://koreconfigsa.vault.azure.net"
@@ -159,12 +157,10 @@ SERVICE_INTEGRATIONS = [
     "Treasury"
 ]
 
-
 class VaultType(Enum):
     INSTITUTIONAL = "institutional"
     SOVEREIGN = "sovereign"
     PERPETUAL = "perpetual"
-
 
 @dataclass
 class VaultResult:
@@ -182,7 +178,6 @@ class VaultResult:
     signatures: Dict[str, str]
     timestamp: str
     kore_id: str
-
 
 class AccessInstitutionalVaultCreator:
     """Creates Access Bank Institutional Vaults with full omniversal integration"""
@@ -882,7 +877,6 @@ class AccessInstitutionalVaultCreator:
             ]
         }
 
-
 def main():
     """Main execution function"""
     print("\n" + "="*100)
@@ -917,7 +911,6 @@ def main():
         import traceback
         traceback.print_exc()
         return False
-
 
 if __name__ == "__main__":
     success = main()
