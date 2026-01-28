@@ -32,10 +32,8 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Integrating {Count} enterprise systems", systems.Count);
 
             // PRODUCTION: Enterprise integration requires real system connectivity and health checks
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: IntegrateEnterpriseSystemsAsync requires real system integration");
+            throw new InvalidOperationException("Enterprise integration requires real system connectivity and health checks. No Random() latency or hardcoded status values allowed in production.");
         }
 
         public async Task<GlobalSyncStatus> SynchronizeGlobalDataAsync()
@@ -43,10 +41,8 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Synchronizing global data");
 
             // PRODUCTION: Global data synchronization requires real module connectivity
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: SynchronizeGlobalDataAsync requires real module synchronization");
+            throw new InvalidOperationException("Global data synchronization requires real module connectivity and sync operations. No Random() record counts or sync durations allowed in production.");
         }
 
         public async Task<DataMigrationResult> MigrateDataAsync(string sourceSystem, string targetSystem)

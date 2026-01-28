@@ -69,19 +69,19 @@ public class HSBCDissolvedFundsService : IHSBCDissolvedFundsService
     {
         await Task.CompletedTask;
         // PRODUCTION: Dissolved funds report generation requires real HSBC API integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GenerateDissolvedFundsReport requires real HSBC API integration for fund type {FundType}", fundType);
+        throw new InvalidOperationException(
+            $"Dissolved funds report generation for fund type '{fundType}' requires real HSBC API integration. " +
+            "No hardcoded report templates allowed in production.");
     }
 
     public async Task<DissolvedFundsAuditTrail> CreateAuditTrail(string fundType, decimal amount)
     {
         await Task.CompletedTask;
         // PRODUCTION: Audit trail creation requires real compliance database integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: CreateAuditTrail requires real compliance database integration for fund type {FundType}", fundType);
+        throw new InvalidOperationException(
+            $"Audit trail creation for fund type '{fundType}' requires real compliance database integration. " +
+            "No hardcoded audit trail data allowed in production.");
     }
 }

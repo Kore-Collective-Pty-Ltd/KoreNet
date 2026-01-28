@@ -137,10 +137,10 @@ namespace KoreNet.API.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Decentralized key management requires real HSM/KMS integration for key shard generation
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: InitializeDecentralizedKeyManagement requires real HSM/KMS integration for session {SessionId}", request.SessionId);
+            throw new InvalidOperationException(
+                $"Decentralized key management for session '{request.SessionId}' requires real HSM/KMS integration. " +
+                "No simulated key shards allowed in production.");
         }
 
         private async Task<(string Result, List<string> ParticipantSignatures)> ProcessQuantumMpcComputation(
@@ -148,80 +148,80 @@ namespace KoreNet.API.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Quantum MPC computation requires real multi-party computation service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ProcessQuantumMpcComputation requires real MPC service integration for session {SessionId}", request.SessionId);
+            throw new InvalidOperationException(
+                $"Quantum MPC computation for session '{request.SessionId}' requires real multi-party computation service integration. " +
+                "No simulated computation results allowed in production.");
         }
 
         private async Task<string> GenerateCrystalsDilithiumSignature(QuantumMpcRequest request, (string Result, List<string> ParticipantSignatures) mpcResult)
         {
             await Task.CompletedTask;
             // PRODUCTION: CRYSTALS-Dilithium signature requires real post-quantum cryptography library integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GenerateCrystalsDilithiumSignature requires real CRYSTALS-Dilithium library integration for session {SessionKoreId}", request.SessionKoreId);
+            throw new InvalidOperationException(
+                $"CRYSTALS-Dilithium signature for session '{request.SessionKoreId}' requires real post-quantum cryptography library integration. " +
+                "No simulated signatures allowed in production.");
         }
 
         private async Task<double> CalculateQuantumResistanceFactor((string Result, List<string> ParticipantSignatures) mpcResult)
         {
             await Task.CompletedTask;
             // PRODUCTION: Quantum resistance factor calculation requires real quantum security assessment service
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: CalculateQuantumResistanceFactor requires real quantum security assessment service");
+            throw new InvalidOperationException(
+                "Quantum resistance factor calculation requires real quantum security assessment service integration. " +
+                "No simulated resistance factors allowed in production.");
         }
 
         private async Task<string> GenerateParticipantSignature(string participant, string input, List<string> keyShards)
         {
             await Task.CompletedTask;
             // PRODUCTION: Participant signature requires real HSM-backed signing service
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GenerateParticipantSignature requires real HSM-backed signing service for participant {Participant}", participant);
+            throw new InvalidOperationException(
+                $"Participant signature for '{participant}' requires real HSM-backed signing service. " +
+                "No simulated signatures allowed in production.");
         }
 
         private async Task<string> ComputeThresholdSignature(List<string> inputs)
         {
             await Task.CompletedTask;
             // PRODUCTION: Threshold signature requires real threshold signature scheme implementation
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ComputeThresholdSignature requires real threshold signature scheme implementation");
+            throw new InvalidOperationException(
+                "Threshold signature computation requires real threshold signature scheme implementation. " +
+                "No simulated threshold signatures allowed in production.");
         }
 
         private async Task<string> ComputeSecureAggregation(List<string> inputs)
         {
             await Task.CompletedTask;
             // PRODUCTION: Secure aggregation requires real secure multi-party aggregation protocol
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ComputeSecureAggregation requires real secure multi-party aggregation protocol");
+            throw new InvalidOperationException(
+                "Secure aggregation computation requires real secure multi-party aggregation protocol. " +
+                "No simulated aggregation results allowed in production.");
         }
 
         private async Task<string> ComputePrivateSetIntersection(List<string> inputs)
         {
             await Task.CompletedTask;
             // PRODUCTION: Private set intersection requires real PSI protocol implementation
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ComputePrivateSetIntersection requires real PSI protocol implementation");
+            throw new InvalidOperationException(
+                "Private set intersection computation requires real PSI protocol implementation. " +
+                "No simulated intersection results allowed in production.");
         }
 
         private async Task<string> ComputeGenericMpc(List<string> inputs)
         {
             await Task.CompletedTask;
             // PRODUCTION: Generic MPC requires real multi-party computation protocol implementation
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ComputeGenericMpc requires real MPC protocol implementation");
+            throw new InvalidOperationException(
+                "Generic MPC computation requires real multi-party computation protocol implementation. " +
+                "No simulated MPC results allowed in production.");
         }
 
         public async Task<BarclaysAccountDetailsResult> RetrieveAccountDetailsAsync(BarclaysAccountRetrievalRequest request)

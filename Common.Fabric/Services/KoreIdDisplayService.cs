@@ -25,10 +25,8 @@ namespace Common.Fabric.Services
         public async Task<string> GenerateKoreIdDisplayAsync(string currentIdType, string? parentKoreId = null, string currency = "EUR")
         {
             // PRODUCTION: KoreID display generation requires real KoreID sequence service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GenerateKoreIdDisplayAsync requires real KoreID sequence service");
+            throw new InvalidOperationException($"KoreID display generation requires real KoreID sequence service integration. No Random() sequence generation allowed in production. IdType: {currentIdType}");
         }
 
         public async Task<bool> ValidateKoreIdDisplayAsync(string displayId)
@@ -107,10 +105,8 @@ namespace Common.Fabric.Services
         private int GenerateNonce()
         {
             // PRODUCTION: Nonce generation requires real cryptographic random service
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GenerateNonce requires real cryptographic random service");
+            throw new InvalidOperationException("Nonce generation requires real cryptographic random service. No Random() nonce generation allowed in production.");
         }
 
         public async Task InitializeLookupsAsync()

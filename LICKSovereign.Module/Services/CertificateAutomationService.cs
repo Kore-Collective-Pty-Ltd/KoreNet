@@ -126,10 +126,10 @@ namespace LICKSovereign.Module.Services
             await Task.CompletedTask;
             
             // PRODUCTION: Certificate renewal requires real Azure Key Vault certificate API integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: RenewCertificateAsync requires real Azure Key Vault certificate API integration for certificate {CertificateId}", certificateId);
+            throw new InvalidOperationException(
+                $"Certificate renewal requires real Azure Key Vault certificate API integration. " +
+                $"No simulated certificate renewal allowed in production. CertificateId: {certificateId}");
         }
 
         public async Task<bool> RevokeCertificateAsync(string certificateId, string reason)
@@ -138,10 +138,10 @@ namespace LICKSovereign.Module.Services
             await Task.CompletedTask;
             
             // PRODUCTION: Certificate revocation requires real PKI/CA service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: RevokeCertificateAsync requires real PKI/CA service integration for certificate {CertificateId}", certificateId);
+            throw new InvalidOperationException(
+                $"Certificate revocation requires real PKI/CA service integration. " +
+                $"No simulated certificate revocation allowed in production. CertificateId: {certificateId}");
         }
 
         public async Task<bool> ValidateOcspAsync(string certificateId)
@@ -150,10 +150,10 @@ namespace LICKSovereign.Module.Services
             await Task.CompletedTask;
             
             // PRODUCTION: OCSP validation requires real OCSP responder integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ValidateOcspAsync requires real OCSP responder integration for certificate {CertificateId}", certificateId);
+            throw new InvalidOperationException(
+                $"OCSP validation requires real OCSP responder integration. " +
+                $"No hardcoded OCSP validation results allowed in production. CertificateId: {certificateId}");
         }
 
         public async Task PushCertificateToNodesAsync(string certificateId, List<string> nodeUrls)
@@ -163,10 +163,10 @@ namespace LICKSovereign.Module.Services
             await Task.CompletedTask;
             
             // PRODUCTION: Certificate distribution requires real node API integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: PushCertificateToNodesAsync requires real node API integration for certificate {CertificateId}", certificateId);
+            throw new InvalidOperationException(
+                $"Certificate distribution requires real node API integration. " +
+                $"No simulated certificate push allowed in production. CertificateId: {certificateId}, NodeCount: {nodeUrls.Count}");
         }
     }
 }

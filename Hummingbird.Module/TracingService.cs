@@ -59,10 +59,8 @@ public class TracingService : ITracingService
     private async Task<List<TraceHop>> GenerateTraceLevelAsync(string uetr, int level, string mode)
     {
         // PRODUCTION: Trace hop generation requires real distributed tracing service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GenerateTraceLevelAsync requires real distributed tracing service for trace hop data");
+        throw new InvalidOperationException($"Hummingbird trace level generation requires real distributed tracing service integration. No Guid.NewGuid() node IDs or Random.Shared processing times allowed in production. UETR: {uetr}, Level: {level}");
     }
 
     private string GetNodeType(int level, int hop)

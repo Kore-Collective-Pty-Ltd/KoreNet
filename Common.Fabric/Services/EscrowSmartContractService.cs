@@ -458,20 +458,20 @@ namespace Common.Fabric.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Escrow details must be retrieved from real blockchain/database - no hardcoded data allowed
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GetEscrowDetailsAsync requires real blockchain/database integration for escrow {EscrowId}", escrowId);
+            throw new InvalidOperationException(
+                $"Escrow details retrieval for '{escrowId}' requires real blockchain/database integration. " +
+                "No simulated/fake escrow data allowed in production.");
         }
 
         public async Task<EscrowSystemStats> GetSystemStatisticsAsync(CancellationToken ct = default)
         {
             await Task.CompletedTask;
             // PRODUCTION: System statistics must be retrieved from real database - no hardcoded data allowed
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GetSystemStatisticsAsync requires real database integration for escrow statistics");
+            throw new InvalidOperationException(
+                "Escrow system statistics retrieval requires real database integration. " +
+                "No simulated/fake statistics allowed in production.");
         }
 
         private static string GenerateEscrowId(string chain)

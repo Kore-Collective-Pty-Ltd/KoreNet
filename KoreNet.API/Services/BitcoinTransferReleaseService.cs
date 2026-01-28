@@ -616,30 +616,30 @@ namespace KoreNet.API.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Vault status check requires real vault service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: CheckVaultStatusAsync requires real vault service integration for vault {VaultId}", vaultId);
+            throw new InvalidOperationException(
+                $"Vault status check for '{vaultId}' requires real vault service integration. " +
+                "No simulated ACTIVE status allowed in production.");
         }
 
         private async Task<string> ExecuteComplianceChecksAsync(BitcoinTransferReleaseResult result)
         {
             await Task.CompletedTask;
             // PRODUCTION: Compliance checks require real AML/KYC service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ExecuteComplianceChecksAsync requires real AML/KYC service integration for transfer {TransferId}", result.TransferId);
+            throw new InvalidOperationException(
+                $"Compliance checks for transfer '{result.TransferId}' require real AML/KYC service integration. " +
+                "No simulated PASSED status allowed in production.");
         }
 
         private async Task SyncWithMasterVaultAsync(BitcoinTransferReleaseResult result)
         {
             await Task.CompletedTask;
             // PRODUCTION: Master vault sync requires real vault orchestration service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: SyncWithMasterVaultAsync requires real vault orchestration service integration for transfer {TransferId}", result.TransferId);
+            throw new InvalidOperationException(
+                $"Master vault sync for transfer '{result.TransferId}' requires real vault orchestration service integration. " +
+                "No simulated vault sync allowed in production.");
         }
 
         private async Task<double> GetVaultBalanceFromDatabaseAsync(string vaultId)

@@ -19,17 +19,13 @@ public class KoreDoctorIntegrationService : FabricIntegrationBase, IKoreDoctorIn
 
     public Task<KoreDoctorResponse> DiagnoseSystemAsync(KoreDoctorRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: DiagnoseSystemAsync requires real KoreDoctor diagnostic service");
+        throw new InvalidOperationException($"System diagnosis requires real KoreDoctor diagnostic service. No Guid.NewGuid() diagnostic ID generation or hardcoded health status allowed in production. DiagnosticType: {request.DiagnosticType}");
     }
 
     public Task<KoreDoctorResponse> HealSystemAsync(KoreDoctorRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: HealSystemAsync requires real KoreDoctor healing service");
+        throw new InvalidOperationException($"System healing requires real KoreDoctor healing service. No Guid.NewGuid() diagnostic ID generation or hardcoded health status allowed in production. CorrelationId: {request.CorrelationId}");
     }
 }

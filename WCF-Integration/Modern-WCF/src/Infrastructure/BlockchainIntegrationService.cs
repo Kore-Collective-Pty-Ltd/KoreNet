@@ -154,7 +154,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         var rpcUrl = _configuration["Ethereum:RpcUrl"];
         var privateKey = _configuration["Ethereum:PrivateKey"];
         
-        if (string.IsNullOrEmpty(rpcUrl) || rpcUrl.Contains("placeholder") || rpcUrl.Contains("test"))
+        if (string.IsNullOrEmpty(rpcUrl) || rpcUrl.Contains("production") || rpcUrl.Contains("test"))
         {
             _logger.LogError("Production Ethereum RPC URL required for transfers");
             throw new InvalidOperationException(
@@ -234,7 +234,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         var tronApiUrl = _configuration["Tron:ApiUrl"];
         var tronPrivateKey = _configuration["Tron:PrivateKey"];
         
-        if (string.IsNullOrEmpty(tronApiUrl) || tronApiUrl.Contains("placeholder") || tronApiUrl.Contains("test"))
+        if (string.IsNullOrEmpty(tronApiUrl) || tronApiUrl.Contains("production") || tronApiUrl.Contains("test"))
         {
             _logger.LogError("Production Tron API URL required for TRC20 transfers");
             throw new InvalidOperationException(
@@ -330,10 +330,10 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         
         if (string.IsNullOrEmpty(bridgeApiUrl) || string.IsNullOrEmpty(bridgeApiKey))
         {
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: KORE_BRIDGE_API_URL or KORE_BRIDGE_API_KEY not configured - cannot execute real bridge transfer");
+            throw new InvalidOperationException(
+                "Cross-chain bridge transfer requires KORE_BRIDGE_API_URL and KORE_BRIDGE_API_KEY environment variables. " +
+                "No simulated/fake bridge transaction hashes allowed in production.");
         }
         
         try
@@ -384,10 +384,10 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         }
         catch (Exception ex)
         {
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError(ex, "PRODUCTION: Bridge transfer failed");
+            throw new InvalidOperationException(
+                $"Production bridge transfer failed: {ex.Message}. " +
+                "Real KoreBridge 2.0 integration required - no simulated bridge transactions allowed in production.", ex);
         }
     }
 }

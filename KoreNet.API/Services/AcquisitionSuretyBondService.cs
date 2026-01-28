@@ -627,10 +627,12 @@ namespace KoreNet.API.Services
         private Task<KoreVaultTracking> CreateKoreVaultTrackingAsync(string vaultId, decimal amount, string currency)
         {
             // PRODUCTION: Real escrow smart contract deployment required - no simulations
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: Vault tracking with escrow smart contract requires real KoreChain deployment - no simulations allowed");
+            
+            throw new InvalidOperationException(
+                "Vault tracking with escrow smart contract requires real KoreChain deployment. " +
+                "No simulated/fake escrow addresses allowed in production. " +
+                $"VaultId: {vaultId}");
         }
 
         private async Task<PlatformAccessProvisioning> ProvisionPlatformAccessAsync(string bondId, int windowDays)
@@ -1179,10 +1181,12 @@ namespace KoreNet.API.Services
                 }
 
                 // PRODUCTION: Real bond tokenization requires smart contract deployment - no simulations
-                var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+                _logger.LogError("PRODUCTION: Bond tokenization requires real smart contract deployment - no simulations allowed");
+                
+                throw new InvalidOperationException(
+                    "Bond tokenization requires real smart contract deployment. " +
+                    "No simulated/fake contract addresses allowed in production. " +
+                    $"BondId: {request.BondId}");
             }
             catch (Exception ex)
             {
@@ -1201,10 +1205,12 @@ namespace KoreNet.API.Services
                 }
 
                 // PRODUCTION: Real bond token trading requires blockchain transaction - no simulations
-                var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+                _logger.LogError("PRODUCTION: Bond token trading requires real blockchain transaction - no simulations allowed");
+                
+                throw new InvalidOperationException(
+                    "Bond token trading requires real blockchain transaction. " +
+                    "No simulated/fake transaction hashes allowed in production. " +
+                    $"BondId: {request.BondId}");
             }
             catch (Exception ex)
             {

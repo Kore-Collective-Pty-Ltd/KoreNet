@@ -120,10 +120,10 @@ namespace KoreNet.API.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Wallet balance retrieval requires real vault/wallet service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GetWalletBalancesAsync requires real vault/wallet service integration for wallet {WalletId}", walletId);
+            throw new InvalidOperationException(
+                $"Wallet balance retrieval for '{walletId}' requires real vault/wallet service integration. " +
+                "No simulated balances allowed in production.");
         }
 
         private string GetVaultType(string currency)
