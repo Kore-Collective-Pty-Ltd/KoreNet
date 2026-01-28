@@ -84,13 +84,13 @@ namespace Common.Fabric.Services
             }
             
             // Generate sovereign LICK signature
-            var lickPayload = transactions.Any() ? BuildLickPayload(transactions.First()) : string.Empty;
+            var lickPayload = transactions.Any() ? BuildLickPayload(transactions.First()) : "{}";
             var lickSignatureResult = await GenerateSovereignLickSignatureAsync(runId, lickPayload, ct);
             var lickSignature = lickSignatureResult.SovereignSign;
             var lickSignatureId = lickSignatureResult.SignatureId;
             
             // Generate ESC anchor (skip if no transactions - requires real posting authority)
-            var escAnchor = string.Empty;
+            var escAnchorCount = 0;
             if (transactions.Any())
             {
                 try
@@ -100,9 +100,7 @@ namespace Common.Fabric.Services
                 }
                 catch (InvalidOperationException)
                 {
-                    // ESC anchor requires real posting authority - log and continue
                     _logger.LogWarning("ESC anchor generation skipped - requires real posting authority integration");
-                    escAnchor = "PENDING_POSTING_AUTHORITY";
                 }
             }
             
@@ -121,7 +119,7 @@ namespace Common.Fabric.Services
                 runId,
                 transactionCount = transactions.Count,
                 visibilityRecordsProcessed = visibilityResults.Count,
-                lickSignatureId,
+                lickSignatureId = lickSignatureResult.SignatureId,
                 ullBroadcastsSent = ullBroadcastCount
             });
             
@@ -134,8 +132,8 @@ namespace Common.Fabric.Services
                 Duration = TimeSpan.FromSeconds(5),
                 TotalTransactionsProcessed = transactions.Count,
                 LickSignaturesGenerated = 1,
-                EscAnchorsCreated = 1,
-                UllBroadcastsSent = 1
+                EscAnchorsCreated = escAnchorCount,
+                UllBroadcastsSent = ullBroadcastCount
             };
         }
 
