@@ -74,7 +74,6 @@ TIER_LEVELS = [
     "omniversal",
 ]
 
-
 class OmniversalEnhancer:
     """Enhances KoreNet components with omniversal integration"""
 
@@ -231,13 +230,11 @@ class OmniversalEnhancer:
         logger.info(f"\nReport saved to: {report_path}")
         logger.info("=" * 80)
 
-
 def main():
     """Main entry point"""
     enhancer = OmniversalEnhancer()
     enhancer.enhance_all_components()
     return 0 if len(enhancer.errors) == 0 else 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

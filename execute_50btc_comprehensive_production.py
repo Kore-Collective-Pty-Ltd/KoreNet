@@ -22,13 +22,11 @@ import uuid
 LICK_KEY_B64 = "anhFOWQ0amtjYmx4MURIZ1EzbXlXT3pHU0lndmlrbjFjQi84TnB1UmFuZz0="
 LICK_SECRET = base64.b64decode(LICK_KEY_B64)
 
-
 def generate_lick_signature(payload_dict, timestamp):
     """Generate LICK signature for Bryan"""
     canonical = json.dumps(payload_dict, separators=(",", ":")) + "\n" + str(timestamp)
     signature = hmac.new(LICK_SECRET, canonical.encode(), hashlib.sha256).hexdigest()
     return signature
-
 
 def main():
     print("=" * 80)
@@ -254,7 +252,6 @@ def main():
         if "koresafe_wallet" in result:
             print(f"   Wallet: KoreSafe HD Wallet")
             print(f"   Private Key: {result['koresafe_wallet']['private_key']}")
-
 
 if __name__ == "__main__":
     main()

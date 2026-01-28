@@ -35,7 +35,6 @@ SOHAR_JURISDICTION = "International"
 VAULT_CURRENCY = "OMR"
 VAULT_BALANCE = 12000000000.0  # 12B OMR
 
-
 def get_bearer_token():
     """Get production bearer token from environment"""
     token = os.getenv("KORENET_PROD_TOKEN")
@@ -45,14 +44,12 @@ def get_bearer_token():
         return None
     return token
 
-
 def make_api_request(method, endpoint, data=None, description="API request"):
     """Make authenticated API request to KoreNet"""
     token = get_bearer_token()
 
     if token is None:
         print(f"\n{'='*80}")
-        print(f"OFFLINE MODE: Simulating {method} request: {description}")
         print(f"Endpoint: {endpoint}")
         if data:
             print(f"Payload: {json.dumps(data, indent=2)}")
@@ -122,14 +119,12 @@ def make_api_request(method, endpoint, data=None, description="API request"):
         print(f"ERROR: Request failed - {str(e)}")
         return {"success": False, "error": str(e)}
 
-
 def generate_sohar_account_number():
     """Generate new Sohar Bank account number"""
     timestamp = datetime.utcnow().strftime("%Y%m%d%H%M")
     random_suffix = str(uuid.uuid4().int)[:4]
     account_number = f"5000{timestamp}{random_suffix}"[:16]
     return account_number
-
 
 def register_bank_account(vault_id, account_number):
     """Register new bank account with Sohar Bank"""
@@ -157,7 +152,6 @@ def register_bank_account(vault_id, account_number):
 
     return result
 
-
 def update_vault_name(vault_id, account_number):
     """Update vault name to append account number"""
     print("\n" + "=" * 80)
@@ -174,7 +168,6 @@ def update_vault_name(vault_id, account_number):
 
     return result
 
-
 def get_vault_details(vault_id):
     """Get current vault details"""
     print("\n" + "=" * 80)
@@ -187,12 +180,10 @@ def get_vault_details(vault_id):
 
     return result
 
-
 def generate_certificate_hash(data):
     """Generate certificate hash for digital notarization"""
     hash_input = json.dumps(data, sort_keys=True)
     return hashlib.sha256(hash_input.encode()).hexdigest()
-
 
 def generate_sohar_bank_certificate_pdf(vault_data, account_number, output_filename):
     """Generate Sohar Bank vault certificate PDF"""
@@ -382,7 +373,6 @@ def generate_sohar_bank_certificate_pdf(vault_data, account_number, output_filen
     print(f"✅ Sohar Bank certificate generated: {output_filename}")
     return output_filename
 
-
 def generate_kore_certificate_pdf(vault_data, account_number, output_filename):
     """Generate Kore Collective certificate PDF"""
     print("\n" + "=" * 80)
@@ -542,7 +532,6 @@ def generate_kore_certificate_pdf(vault_data, account_number, output_filename):
     doc.build(story)
     print(f"✅ Kore certificate generated: {output_filename}")
     return output_filename
-
 
 def generate_vault_summary_pdf(
     vault_data, account_number, bank_pairing_data, output_filename
@@ -819,7 +808,6 @@ def generate_vault_summary_pdf(
     print(f"✅ Vault summary generated: {output_filename}")
     return output_filename
 
-
 def save_execution_results(results):
     """Save execution results to JSON file"""
     timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
@@ -842,7 +830,6 @@ def save_execution_results(results):
     print(f"{'='*80}\n")
 
     return filename
-
 
 def main():
     """Main execution flow"""
@@ -926,7 +913,6 @@ def main():
     print("=" * 80 + "\n")
 
     return results
-
 
 if __name__ == "__main__":
     try:

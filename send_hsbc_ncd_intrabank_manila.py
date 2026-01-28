@@ -81,7 +81,6 @@ LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
 
 # Production mode - NO MOCKS ALLOWED
-PRODUCTION_MODE = True
 
 # HSBC NCD Details (from previous issuance)
 HSBC_NCD = {
@@ -187,7 +186,6 @@ UV_OMNIVISION_VARIANTS = [
     "omnivision-sovereign",
     "omnivision-godmode",
 ]
-
 
 class MultiTierLICKAuthenticator:
     """Multi-tier LICK Authentication handler supporting all variants."""
@@ -457,7 +455,6 @@ class MultiTierLICKAuthenticator:
         
         return headers
 
-
 class UVOmniVisionAuthenticator:
     """UV and OmniVision authentication handler."""
     
@@ -523,7 +520,6 @@ class UVOmniVisionAuthenticator:
             "x-omnivision-hummingbird": "true",
             "x-omnivision-sniffsniff": "true",
         }
-
 
 class HSBCIntrabankTransferOrchestrator:
     """
@@ -1038,7 +1034,6 @@ class HSBCIntrabankTransferOrchestrator:
         logger.info(f"Comprehensive Report PDF generated: {pdf_path}")
         return pdf_path
 
-
 def main():
     """Main entry point"""
     logger.info("=" * 80)
@@ -1068,7 +1063,6 @@ def main():
     print("=" * 80)
     
     return results
-
 
 if __name__ == "__main__":
     main()

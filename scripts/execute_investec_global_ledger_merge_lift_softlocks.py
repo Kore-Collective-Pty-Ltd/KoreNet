@@ -34,8 +34,6 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List
 
 # Production Configuration
-PRODUCTION_MODE = True
-ALLOW_MOCKS = False
 
 # LICK HMAC Key
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "KORENET_LICK_MASTER_KEY_2025_PRODUCTION")
@@ -136,7 +134,6 @@ GFO_OPERATIONS = [
     "FORCED_NODE_RECALIBRATE",
     "FORCED_FINALIZE",
 ]
-
 
 class InvestecGlobalLedgerMerge:
     """
@@ -505,13 +502,11 @@ class InvestecGlobalLedgerMerge:
 
         return report
 
-
 def main():
     """Main entry point"""
     merge = InvestecGlobalLedgerMerge()
     report = merge.execute()
     return report
-
 
 if __name__ == "__main__":
     main()

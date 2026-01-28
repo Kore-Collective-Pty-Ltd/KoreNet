@@ -38,7 +38,6 @@ print(f"  Transaction Ref: {TRANSACTION_REF}")
 print(f"  Mode: 🔴 PRODUCTION - REAL BLOCKCHAIN")
 print()
 
-
 def generate_superadmin_token():
     """Generate superadmin JWT with enhanced permissions"""
     payload = {
@@ -66,7 +65,6 @@ def generate_superadmin_token():
     token = pyjwt.encode(payload, JWT_SECRET, algorithm="HS256")
     return token
 
-
 def generate_lick_signature(body, timestamp):
     """Generate LICK HMAC-SHA256 signature"""
     message = body + str(timestamp)
@@ -74,7 +72,6 @@ def generate_lick_signature(body, timestamp):
         LICK_HMAC_KEY.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
     ).hexdigest()
     return signature
-
 
 print("🔐 Generating production authentication...")
 superadmin_token = generate_superadmin_token()
