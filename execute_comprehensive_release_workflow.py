@@ -31,7 +31,7 @@ KORENET_BASE_URLS = [
     "https://api.korenet.cloud/api",
     "https://korenet.cloud/api",
     "https://fabric.korenet.cloud",
-    "http://localhost:5001",
+    "https://api.korenet.cloud",
 ]
 
 API_BASE_URL = os.getenv("KORENET_API_URL", KORENET_BASE_URLS[0])
