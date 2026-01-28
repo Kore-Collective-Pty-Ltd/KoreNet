@@ -91,12 +91,14 @@ namespace Common.Fabric.Services
             
             // Generate ESC anchor (skip if no transactions - requires real posting authority)
             var escAnchorCount = 0;
+            var escAnchor = string.Empty;
             if (transactions.Any())
             {
                 try
                 {
                     var escAnchorResult = await GenerateEscAnchorAsync(transactions.First(), ct);
                     escAnchor = escAnchorResult.EscAnchorId;
+                    escAnchorCount = 1;
                 }
                 catch (InvalidOperationException)
                 {
