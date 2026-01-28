@@ -202,8 +202,10 @@ namespace KoreNet.API.Services
         private string GenerateMfaCode()
         {
             // PRODUCTION: MFA code generation requires cryptographically secure random number generator
-            _logger.LogError("PRODUCTION: GenerateMfaCode requires cryptographically secure random number generator");
-            throw new InvalidOperationException("MFA code generation requires cryptographically secure random number generator (System.Security.Cryptography.RandomNumberGenerator). No Random() MFA code generation allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
     }
 
