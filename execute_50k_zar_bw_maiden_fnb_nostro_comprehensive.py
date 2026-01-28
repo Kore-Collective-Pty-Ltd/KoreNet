@@ -1004,7 +1004,7 @@ async def main():
         return results
 
 if __name__ == "__main__":
-    mock_mode = os.getenv("KORENET_MOCK_MODE", "false").lower() == "true"
+    # Production mode only
 
     if mock_mode:
         time.sleep(2)
