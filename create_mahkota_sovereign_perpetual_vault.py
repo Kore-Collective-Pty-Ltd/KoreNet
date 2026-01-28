@@ -47,7 +47,6 @@ MAHKOTA_CONFIG = {
     "complianceLevel": "SOVEREIGN_GRADE",
 }
 
-
 def generate_production_jwt_token():
     """Generate production JWT token with vault creation permissions"""
     try:
@@ -81,7 +80,6 @@ def generate_production_jwt_token():
         logger.error(f"Failed to generate JWT token: {str(e)}")
         return None
 
-
 def get_auth_headers():
     """Get production authentication headers"""
     token = os.getenv("KORENET_PROD_TOKEN")
@@ -101,7 +99,6 @@ def get_auth_headers():
         "X-KoreNet-Client": "mahkota-sovereign-vault-creator/v1.0",
     }
 
-
 def get_session():
     """Get requests session with retry strategy"""
     session = requests.Session()
@@ -110,7 +107,6 @@ def get_session():
     )
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
     return session
-
 
 def create_mahkota_sovereign_vault(currency=DEFAULT_CURRENCY, amount=VAULT_AMOUNT):
     """Create Mahkota Ledger sovereign perpetual vault"""
@@ -210,7 +206,6 @@ def create_mahkota_sovereign_vault(currency=DEFAULT_CURRENCY, amount=VAULT_AMOUN
             logger.error(f"Response body: {e.response.text}")
         raise
 
-
 def pair_bank_account(vault_id, bank_config):
     """Pair bank account with Mahkota vault"""
     logger.info(f"🔗 PAIRING BANK ACCOUNT WITH MAHKOTA VAULT")
@@ -274,7 +269,6 @@ def pair_bank_account(vault_id, bank_config):
             logger.error(f"Response body: {e.response.text}")
         raise
 
-
 def pair_card(vault_id, card_config):
     """Pair card with Mahkota vault"""
     logger.info(f"💳 PAIRING CARD WITH MAHKOTA VAULT")
@@ -331,7 +325,6 @@ def pair_card(vault_id, card_config):
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
         raise
-
 
 def create_escrow(vault_id, escrow_amount=ESCROW_AMOUNT, currency=DEFAULT_CURRENCY):
     """Create escrow for Mahkota vault"""
@@ -413,7 +406,6 @@ def create_escrow(vault_id, escrow_amount=ESCROW_AMOUNT, currency=DEFAULT_CURREN
             logger.error(f"Response body: {e.response.text}")
         raise
 
-
 def generate_vault_certificate(vault_data):
     """Generate comprehensive vault certificate"""
     logger.info("📜 GENERATING VAULT CERTIFICATE")
@@ -487,7 +479,6 @@ def generate_vault_certificate(vault_data):
 
     return cert_filename, certificate
 
-
 def main():
     """Main execution function"""
     logger.info("=" * 80)
@@ -557,7 +548,6 @@ def main():
 
         traceback.print_exc()
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

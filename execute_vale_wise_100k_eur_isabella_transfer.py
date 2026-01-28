@@ -86,7 +86,6 @@ DIGITAL_SIGNATORIES = [
     {"name": "Notary Public", "title": "Notary", "role": "Republic of South Africa"}
 ]
 
-
 class LICKAuthenticator:
     """LICK Authentication"""
     
@@ -130,7 +129,6 @@ class LICKAuthenticator:
             "X-KRPT-Route": "vale-wise-eur-gift-transfer",
             "Idempotency-Key": str(uuid.uuid4())
         }
-
 
 class PACS008Generator:
     """ISO 20022 PACS.008 Message Generator"""
@@ -255,7 +253,6 @@ class PACS008Generator:
             },
             "remittance_information": PURPOSE
         }
-
 
 class ValeWiseTransferOrchestrator:
     """Orchestrates the 100K EUR gift transfer to Isabella via Wise"""
@@ -572,11 +569,9 @@ class ValeWiseTransferOrchestrator:
         
         return confirmation
 
-
 def main():
     orchestrator = ValeWiseTransferOrchestrator()
     return orchestrator.execute_transfer()
-
 
 if __name__ == "__main__":
     main()

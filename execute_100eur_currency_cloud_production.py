@@ -79,7 +79,6 @@ DIGITAL_SIGNATORIES = [
     {"name": "General Benjii", "title": "General & Security Officer", "role": "Security Authority"}
 ]
 
-
 class LICKAuthenticator:
     """LICK (Liquidity Infrastructure Cryptographic Keystore) Authentication"""
     
@@ -194,7 +193,6 @@ class LICKAuthenticator:
             logger.warning(f"JWT generation failed: {e}")
             return os.environ.get("JWT_BEARER", "production-token")
 
-
 class OmnivisionUV:
     """Omnivision UV (Universal Visibility) Authentication"""
     
@@ -227,7 +225,6 @@ class OmnivisionUV:
             "authorization": "AUTO-APPROVED",
             "signatories": [s["name"] for s in DIGITAL_SIGNATORIES]
         }
-
 
 class CurrencyCloudProductionTransfer:
     """Execute Currency Cloud transfers with Omnivision UV and LICK authentication"""
@@ -676,7 +673,6 @@ class CurrencyCloudProductionTransfer:
         
         return True
 
-
 def main():
     """Main entry point"""
     transfer = CurrencyCloudProductionTransfer()
@@ -688,7 +684,6 @@ def main():
     else:
         logger.error("\nTransfer failed!")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

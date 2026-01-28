@@ -53,8 +53,6 @@ except ImportError:
     print("Warning: ISIN registry not available. Using fallback ISIN generation.")
 
 # Production Configuration
-PRODUCTION_MODE = True
-ALLOW_MOCKS = False
 
 # Kore Collective Details
 KORE_COLLECTIVE = {
@@ -197,11 +195,9 @@ SIGNATORIES = [
     {"name": "Notary Public", "title": "Legal Notarization", "organization": "Certified Notary"}
 ]
 
-
 def get_timestamp():
     """Get current timestamp in UTC"""
     return datetime.now(timezone.utc)
-
 
 def generate_isin_for_uganda_security(bank_key: str, bank_config: dict):
     """Generate ISIN for Uganda security"""
@@ -247,22 +243,18 @@ def generate_isin_for_uganda_security(bank_key: str, bank_config: dict):
         check_digit = (10 - (total % 10)) % 10
         return f"{isin_without_check}{check_digit}"
 
-
 def generate_clearstream_id(bank_key: str):
     """Generate Clearstream registration ID"""
     return f"CLR-{bank_key.upper()}-{uuid.uuid4().hex[:12].upper()}"
-
 
 def generate_kore_id():
     """Generate KoreID for the transaction"""
     uuid_part = uuid.uuid4().hex[:8].upper()
     return f"KORE-TXN-{uuid_part}-{uuid.uuid4().hex[:4].upper()}"
 
-
 def generate_uetr():
     """Generate UETR (Unique End-to-End Transaction Reference)"""
     return str(uuid.uuid4())
-
 
 def calculate_interest_payments(principal: float):
     """Calculate annual interest payments for 5-year 5% coupon NCD"""
@@ -285,7 +277,6 @@ def calculate_interest_payments(principal: float):
         "total_interest": annual_interest * NCD_CONFIG["term_years"],
         "payments": payments
     }
-
 
 def generate_all_lick_authentication(bank_key: str, operation: str):
     """Generate authentication for ALL LICK variants including IMAX CINEMATIC"""
@@ -330,7 +321,6 @@ def generate_all_lick_authentication(bank_key: str, operation: str):
         "totality": True
     }
 
-
 def merge_all_ledgers(bank_key: str):
     """Merge CoreLedger, KoreLedger, and all other ledgers"""
     merge_results = {}
@@ -354,7 +344,6 @@ def merge_all_ledgers(bank_key: str):
         "status": "ALL_LEDGERS_MERGED_AND_SYNCHRONIZED",
         "coreLedgerKoreLedgerMerged": True
     }
-
 
 def broadcast_to_ull_and_all_systems_with_apo(bank_key: str, transaction_data: dict):
     """Broadcast to ULL and all systems with APO visibility"""
@@ -414,7 +403,6 @@ def broadcast_to_ull_and_all_systems_with_apo(bank_key: str, transaction_data: d
     except requests.RequestException as e:
         raise RuntimeError(f"ULL broadcast failed for {bank_key}: {str(e)}")
 
-
 def sync_vaults_with_master_vault_t0(bank_key: str):
     """Sync vaults with master vault T+0"""
     return {
@@ -429,7 +417,6 @@ def sync_vaults_with_master_vault_t0(bank_key: str):
         "noFakeTransactions": True,
         "status": "SYNCHRONIZED"
     }
-
 
 def anchor_on_korechain(bank_key: str, transaction_data: dict):
     """Anchor transaction on KoreChain for immutability"""
@@ -476,7 +463,6 @@ def anchor_on_korechain(bank_key: str, transaction_data: dict):
     except requests.RequestException as e:
         raise RuntimeError(f"KoreChain anchor failed for {bank_key}: {str(e)}")
 
-
 def execute_escrow_settlement_smart_contract(bank_key: str, bank_config: dict, ncd_data: dict):
     """Execute escrow settlement smart contract with all validations"""
     return {
@@ -509,7 +495,6 @@ def execute_escrow_settlement_smart_contract(bank_key: str, bank_config: dict, n
         "status": "ESCROW_SETTLEMENT_COMPLETE"
     }
 
-
 def run_release_workflow(bank_key: str, bank_config: dict):
     """Run final recon and completion workflow"""
     return {
@@ -523,7 +508,6 @@ def run_release_workflow(bank_key: str, bank_config: dict):
         "releasedTo": bank_config["legal_name"],
         "timestamp": get_timestamp().isoformat()
     }
-
 
 def generate_ncd_certificate_pdf(bank_key: str, bank_config: dict, ncd_data: dict, output_dir: str):
     """Generate NCD Certificate PDF for Uganda bank"""
@@ -649,7 +633,6 @@ Registered with Clearstream Banking S.A. under ID: {ncd_data['clearstream_id']}
     c.save()
     return filename
 
-
 def generate_treasury_account_confirmation_pdf(bank_key: str, bank_config: dict, ncd_data: dict, output_dir: str):
     """Generate Treasury Account Confirmation PDF"""
     timestamp = get_timestamp()
@@ -719,7 +702,6 @@ def generate_treasury_account_confirmation_pdf(bank_key: str, bank_config: dict,
     
     c.save()
     return filename
-
 
 def generate_deep_route_trace_pdf(bank_key: str, bank_config: dict, ncd_data: dict, output_dir: str):
     """Generate Deep Route Trace PDF with downstream and fund location instructions"""
@@ -792,7 +774,6 @@ def generate_deep_route_trace_pdf(bank_key: str, bank_config: dict, ncd_data: di
     
     c.save()
     return filename
-
 
 def execute_bank_transfer(bank_key: str, bank_config: dict, output_dir: str):
     """Execute complete treasury transfer for a single Uganda bank"""
@@ -936,7 +917,6 @@ def execute_bank_transfer(bank_key: str, bank_config: dict, output_dir: str):
     
     return result
 
-
 def main():
     """Main execution function for all Uganda bank transfers"""
     timestamp = get_timestamp()
@@ -1013,7 +993,6 @@ def main():
     print(f"{'='*100}\n")
     
     return all_results
-
 
 if __name__ == "__main__":
     results = main()

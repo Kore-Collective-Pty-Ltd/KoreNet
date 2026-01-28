@@ -10,12 +10,6 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 LOCAL_URL = f"{API_BASE_URL}/api"
 
 # Production mode by default - set KORENET_MOCK_MODE=true only for testing
-MOCK_MODE = os.getenv("KORENET_MOCK_MODE", "false").lower() == "true"
-if MOCK_MODE:
-    raise RuntimeError(
-        "MOCK_MODE is not allowed in production. Set KORENET_MOCK_MODE=false or remove the environment variable."
-    )
-
 
 def get_auth_token():
     """Get authentication token for eddy@korenet.vip"""
@@ -32,7 +26,6 @@ def get_auth_token():
     else:
         print(f"âŒ Authentication failed: {response.status_code}")
         return None
-
 
 def generate_bper_mt103_message():
     """Generate MT103 SWIFT message for BPER Bank Italy transfer"""
@@ -63,7 +56,6 @@ BPER BANK ITALY
 /ACK/REQUEST ACKNOWLEDGMENT"""
 
     return mt103_message
-
 
 def execute_25k_eur_bper_payment(auth_token):
     """Execute 25K EUR SEPA payment to Stefano Ravera BPER account"""
@@ -100,21 +92,6 @@ def execute_25k_eur_bper_payment(auth_token):
         "remittanceInformation": "25K EUR SEPA transfer to Stefano Ravera BPER Bank Italy",
         "mt103Message": generate_bper_mt103_message(),
     }
-
-    if MOCK_MODE:
-        print("ðŸ§ª MOCK MODE: Simulating SEPA payment execution...")
-        mock_transaction_id = f"BPER-MOCK-{int(time.time())}-STEFANO"
-        print(f"âœ… 25K EUR SEPA payment executed via PACS.008.001.08 (MOCK):")
-        print(f"   Message ID: {pacs_payload['messageId']}")
-        print(f"   Transaction ID: {mock_transaction_id}")
-        print(f"   Approval ID: MOCK-APPROVAL-{int(time.time())}")
-        print(f"   Amount: {pacs_payload['amount']} {pacs_payload['currency']}")
-        print(f"   Beneficiary: RAVERA STEFANO")
-        print(f"   IBAN: IT17K0538710703000047263666")
-        print(f"   Bank: BPER Bank Italy (BPMOIT22XXX)")
-        print(f"   Routing: Barclays Reserve -> BPER Italy (MOCK)")
-        print(f"   Status: executed (MOCK)")
-        return mock_transaction_id
 
     response = requests.post(
         f"{LOCAL_URL}/api/pacs/008.001.08",
@@ -169,7 +146,6 @@ def execute_25k_eur_bper_payment(auth_token):
             print(f"   Error: {response.text}")
             return None
 
-
 def main():
     print("ðŸ‡®ðŸ‡¹ Executing 25K EUR SEPA Payment to BPER Bank Italy")
     print("=" * 70)
@@ -178,8 +154,6 @@ def main():
     print("Bank: BPER Bank Italy (BPMOIT22XXX)")
     print("Source: Barclays PLC Reserve Vault (BARCGB22)")
     print("Amount: 25,000 EUR")
-    if MOCK_MODE:
-        print("ðŸ§ª MODE: MOCK (Simulation)")
     print("=" * 70)
 
     print("1. Getting authentication token...")
@@ -211,7 +185,6 @@ def main():
         print("   âœ… T+0 settlement with proper MT103 SWIFT message")
     else:
         print("\nâš ï¸  SEPA payment failed - escalation required")
-
 
 if __name__ == "__main__":
     main()

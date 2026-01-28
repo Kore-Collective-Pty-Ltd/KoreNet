@@ -105,7 +105,6 @@ HARVER_CITIBANK_CONFIG = {
 SESSION_ID = str(int(time.time()))
 KORE_COLLECTIVE_REG_NO = "2020/118214/07"
 
-
 class CitibankHarverCreditLineOrchestrator:
     """Comprehensive orchestrator for Harver Portes 100B USD credit line activation"""
 
@@ -696,7 +695,6 @@ class CitibankHarverCreditLineOrchestrator:
             "log_file": log_filename,
         }
 
-
 def main():
     """Main execution function"""
     orchestrator = CitibankHarverCreditLineOrchestrator()
@@ -712,7 +710,6 @@ def main():
         logger.error("❌ Credit Line Activation Failed")
         logger.error(f"   Error: {result.get('error', 'Unknown error')}")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

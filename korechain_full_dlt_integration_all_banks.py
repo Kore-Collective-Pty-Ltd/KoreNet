@@ -61,7 +61,6 @@ OMNIVIEW_API_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.cloud
 FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 AZURE_KEYVAULT_URL = os.getenv("AZURE_KEYVAULT_URL", "https://koreconfigsa.vault.azure.net/")
 
-PRODUCTION_MODE = True
 AUTO_APPROVE_INTERNAL = True
 MAX_PARALLEL_WORKERS = 10  # 10 concurrency as per user preference
 
@@ -285,7 +284,6 @@ class BankDLTIntegration:
         if not self.ledgers_synced:
             self.ledgers_synced = LEDGER_TYPES.copy()
 
-
 @dataclass
 class VisibilityElevationRecord:
     """Record of visibility elevation for an entity"""
@@ -311,7 +309,6 @@ class VisibilityElevationRecord:
             self.elevated_at = datetime.now(timezone.utc).isoformat()
         if not self.audit_trail_id:
             self.audit_trail_id = f"AUDIT-{uuid.uuid4().hex[:12].upper()}"
-
 
 # =============================================================================
 # KORECHAIN DLT INTEGRATION SERVICE
@@ -907,7 +904,6 @@ class KoreChainDLTIntegrationService:
         
         return True
 
-
 def main():
     """Main entry point"""
     logger.info("Starting KoreChain Full DLT Integration...")
@@ -921,7 +917,6 @@ def main():
     else:
         logger.error("KoreChain Full DLT Integration failed")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

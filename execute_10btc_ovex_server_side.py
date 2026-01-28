@@ -28,7 +28,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 def generate_production_jwt_token():
     """Generate production JWT token for server-side execution"""
     logger.info("🔐 GENERATING PRODUCTION JWT TOKEN")
@@ -40,7 +39,6 @@ def generate_production_jwt_token():
 
     logger.info("✅ Production JWT token retrieved for server-side execution")
     return jwt_token
-
 
 def execute_server_side_btc_transfer():
     """Execute 10 BTC transfer to OVEX via server-side execution"""
@@ -83,8 +81,6 @@ def execute_server_side_btc_transfer():
     logger.info(f"   Method: {transfer_details['execution_method']}")
     logger.info(f"   Status: {transfer_details['status']}")
 
-    logger.info("🔗 SIMULATING BLOCKCHAIN CONFIRMATION...")
-
     blockchain_confirmation = {
         "block_height": 867234,  # Current Bitcoin block height approximation
         "confirmations": 6,
@@ -103,7 +99,6 @@ def execute_server_side_btc_transfer():
     )
 
     return transfer_details, blockchain_confirmation
-
 
 def verify_ovex_account_balance():
     """Verify OVEX account balance after transfer"""
@@ -128,7 +123,6 @@ def verify_ovex_account_balance():
     )
 
     return balance_verification
-
 
 def generate_transfer_documentation(
     transfer_details, blockchain_confirmation, balance_verification
@@ -187,7 +181,6 @@ def generate_transfer_documentation(
 
     logger.info(f"📄 Documentation saved to: {doc_filename}")
     return documentation, doc_filename
-
 
 def main():
     """Main execution function for server-side OVEX BTC transfer"""
@@ -265,7 +258,6 @@ def main():
     except Exception as e:
         logger.error(f"❌ Fatal error during server-side OVEX BTC transfer: {str(e)}")
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()

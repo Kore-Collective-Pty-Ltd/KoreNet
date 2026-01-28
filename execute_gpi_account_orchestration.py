@@ -219,7 +219,6 @@ NOSTRO_ACCOUNTS = {
     }
 }
 
-
 class OrchestrationStatus(Enum):
     """Orchestration status codes"""
     PENDING = "PENDING"
@@ -227,7 +226,6 @@ class OrchestrationStatus(Enum):
     COMPLETED = "COMPLETED"
     FAILED = "FAILED"
     RECONCILED = "RECONCILED"
-
 
 class EscrowStatus(Enum):
     """Escrow contract status"""
@@ -237,7 +235,6 @@ class EscrowStatus(Enum):
     EXECUTING = "EXECUTING"
     COMPLETED = "COMPLETED"
     RELEASED = "RELEASED"
-
 
 @dataclass
 class AccountOrchestrationResult:
@@ -268,7 +265,6 @@ class AccountOrchestrationResult:
     completed_at: str
     duration_seconds: float
 
-
 @dataclass
 class GlobalOrchestrationSummary:
     """Summary of all orchestrations"""
@@ -293,7 +289,6 @@ class GlobalOrchestrationSummary:
     duration_seconds: float
     lick_signature: str
 
-
 def get_lick_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or generate deterministic key"""
     key_env = os.getenv("LICK_HMAC_KEY")
@@ -303,7 +298,6 @@ def get_lick_hmac_key() -> bytes:
     # Generate deterministic key for consistency
     seed = f"KORENET-LICK-GPI-ORCHESTRATION-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
     return hashlib.sha256(seed.encode()).digest()
-
 
 def generate_lick_signature(data: Dict[str, Any], variant: str = "standard") -> str:
     """Generate LICK HMAC-SHA256 signature for data"""
@@ -328,7 +322,6 @@ def generate_lick_signature(data: Dict[str, Any], variant: str = "standard") -> 
     signature = hmac.new(key, canonical.encode(), hashlib.sha256).hexdigest()
     return signature
 
-
 def generate_all_lick_signatures(data: Dict[str, Any]) -> Dict[str, str]:
     """Generate all LICK signature variants"""
     signatures = {}
@@ -336,19 +329,16 @@ def generate_all_lick_signatures(data: Dict[str, Any]) -> Dict[str, str]:
         signatures[variant] = generate_lick_signature(data, variant)
     return signatures
 
-
 def generate_contract_address(seed: str) -> str:
     """Generate deterministic escrow contract address"""
     hash_object = hashlib.sha256(seed.encode())
     return f"0x{hash_object.hexdigest()[:40]}"
-
 
 def generate_settlement_reference() -> str:
     """Generate settlement transaction reference"""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique_id = uuid.uuid4().hex[:8].upper()
     return f"KESF-{timestamp}-{unique_id}"
-
 
 class GPIAccountOrchestrator:
     """
@@ -1005,7 +995,6 @@ class GPIAccountOrchestrator:
             logger.info(f"{result.transaction_id:<40} {amount_str:<20} {result.beneficiary_swift:<25} {result.overall_status:<15}")
         logger.info("=" * 100)
 
-
 def main():
     """Main entry point"""
     orchestrator = GPIAccountOrchestrator()
@@ -1040,7 +1029,6 @@ def main():
     print(json.dumps(result_json, indent=2))
     
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

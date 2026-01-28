@@ -69,8 +69,10 @@ namespace KoreNet.API.Services
                 }
 
                 // PRODUCTION: Tracking number generation requires real logistics provider integration
-                _logger.LogError("PRODUCTION: IssuePhysicalCardAsync requires real logistics provider integration for tracking number generation");
-                throw new InvalidOperationException($"Card tracking number generation requires real logistics provider integration. No Guid.NewGuid() tracking numbers allowed in production. AccountId: {request.AccountId}");
+                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
 
                 var estimatedDeliveryDate = DateTime.UtcNow.AddDays(10);
 

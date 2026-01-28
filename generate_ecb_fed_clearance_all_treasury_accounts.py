@@ -133,24 +133,20 @@ BANK_DETAILS = {
     }
 }
 
-
 def generate_kore_id():
     """Generate a unique KoreID"""
     date_part = datetime.utcnow().strftime("%d%m%y%H")
     uuid_part = str(uuid.uuid4()).upper()
     return f"{date_part}/{uuid_part}"
 
-
 def generate_uetr():
     """Generate UETR (Unique End-to-End Transaction Reference)"""
     return str(uuid.uuid4()).lower()
-
 
 def generate_verification_hash(data: dict) -> str:
     """Generate SHA256 verification hash"""
     data_str = json.dumps(data, sort_keys=True, default=str)
     return hashlib.sha256(data_str.encode()).hexdigest()
-
 
 def generate_lick_signature(payload: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
@@ -158,7 +154,6 @@ def generate_lick_signature(payload: str, timestamp: str) -> str:
     message = f"{payload}{timestamp}"
     signature = hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()
     return signature
-
 
 def generate_ecb_clearance(account: dict, bank_details: dict) -> dict:
     """Generate ECB (European Central Bank) Clearance Certificate"""
@@ -216,7 +211,6 @@ def generate_ecb_clearance(account: dict, bank_details: dict) -> dict:
     }
     
     return clearance
-
 
 def generate_fed_clearance(account: dict, bank_details: dict) -> dict:
     """Generate Fed (Federal Reserve) Clearance Certificate"""
@@ -283,7 +277,6 @@ def generate_fed_clearance(account: dict, bank_details: dict) -> dict:
     }
     
     return clearance
-
 
 def generate_account_confirmation(account: dict, bank_details: dict) -> dict:
     """Generate Account Confirmation with bank branding"""
@@ -365,7 +358,6 @@ def generate_account_confirmation(account: dict, bank_details: dict) -> dict:
     
     return confirmation
 
-
 def generate_statement(account: dict, bank_details: dict) -> dict:
     """Generate 30-day account statement"""
     statement_id = f"STMT-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
@@ -439,7 +431,6 @@ def generate_statement(account: dict, bank_details: dict) -> dict:
     }
     
     return statement
-
 
 def generate_corporate_compliance(account: dict, bank_details: dict) -> dict:
     """Generate Corporate Compliance Documentation"""
@@ -533,7 +524,6 @@ def generate_corporate_compliance(account: dict, bank_details: dict) -> dict:
     }
     
     return compliance
-
 
 def generate_blackscreen_html(account: dict, bank_details: dict, ecb_clearance: dict, fed_clearance: dict, confirmation: dict) -> str:
     """Generate blackscreen HTML visualization"""
@@ -754,7 +744,6 @@ def generate_blackscreen_html(account: dict, bank_details: dict, ecb_clearance: 
     
     return html
 
-
 def process_account(account: dict, bank_code: str, output_dir: str) -> dict:
     """Process a single account and generate all documentation"""
     bank_details = BANK_DETAILS.get(bank_code, BANK_DETAILS["CITIUS33"])
@@ -805,7 +794,6 @@ def process_account(account: dict, bank_code: str, output_dir: str) -> dict:
         "compliance_id": compliance.get("compliance_id"),
         "output_directory": account_dir
     }
-
 
 def main():
     """Main execution function"""
@@ -880,7 +868,6 @@ def main():
     print(f"\n" + "=" * 80)
     
     return results
-
 
 if __name__ == "__main__":
     results = main()

@@ -24,7 +24,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 class BastionProductionPaymentExecutor:
     """Execute payments via bastion pod with production API calls"""
 
@@ -575,7 +574,6 @@ class BastionProductionPaymentExecutor:
             logger.error(f"\n❌ ALL PAYMENTS FAILED")
             return False
 
-
 def main():
     """Main entry point"""
     try:
@@ -585,7 +583,6 @@ def main():
     except Exception as e:
         logger.error(f"Fatal error: {e}", exc_info=True)
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()

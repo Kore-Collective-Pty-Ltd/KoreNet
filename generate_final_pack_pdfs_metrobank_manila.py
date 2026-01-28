@@ -37,7 +37,6 @@ ULL_TARGETS = [
     "KoreOracle", "KoreOrchestrator"
 ]
 
-
 class BarcodeFlowable(Flowable):
     """Custom flowable for Code128 barcode"""
     def __init__(self, value, width=200, height=40):
@@ -52,7 +51,6 @@ class BarcodeFlowable(Flowable):
     def draw(self):
         barcode = Code128(self.value, barWidth=1.2, barHeight=self.barcode_height, humanReadable=True)
         barcode.drawOn(self.canv, 0, 0)
-
 
 class FinalPackPDFGenerator:
     """Generate Final Pack PDFs with Black Screen SWIFT for Metrobank Manila payments"""
@@ -725,11 +723,9 @@ SETTLEMENT: PhilPaSS RTGS
         
         return results
 
-
 def main():
     generator = FinalPackPDFGenerator()
     generator.execute_workflow()
-
 
 if __name__ == "__main__":
     main()

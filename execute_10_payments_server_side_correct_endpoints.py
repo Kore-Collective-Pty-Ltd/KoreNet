@@ -26,7 +26,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 class ServerSidePaymentExecutor:
     """Execute payments server-side via kubectl exec with curl to korenet-api service"""
 
@@ -528,7 +527,6 @@ class ServerSidePaymentExecutor:
 
         return summary
 
-
 def main():
     executor = ServerSidePaymentExecutor()
 
@@ -559,7 +557,6 @@ def main():
     else:
         logger.error("❌ All payments failed")
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()
