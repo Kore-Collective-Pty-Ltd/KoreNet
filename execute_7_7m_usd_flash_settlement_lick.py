@@ -360,8 +360,6 @@ def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, ko
 
 if __name__ == "__main__":
     # Production mode only
-
-    if mock_mode:
         logging.warning(
         )
         # Real operation

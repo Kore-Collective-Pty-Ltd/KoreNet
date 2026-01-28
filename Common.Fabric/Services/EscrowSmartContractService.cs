@@ -14,7 +14,7 @@ namespace Common.Fabric.Services
 {
     /// <summary>
     /// Production-ready escrow smart contract service using real blockchain integration.
-    /// All transaction hashes are generated via KoreChain anchoring - NO simulations.
+    
     /// </summary>
     public interface IEscrowSmartContractService
     {

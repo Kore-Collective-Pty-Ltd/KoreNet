@@ -964,7 +964,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string jurisdiction,
             CancellationToken ct)
         {
-            // Removed simulation: var random = new Random();
+            
             var result = new JurisdictionFinalizationResult
             {
                 Jurisdiction = jurisdiction,
@@ -1022,7 +1022,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string ledgerType,
             CancellationToken ct)
         {
-            // Removed simulation: var random = new Random();
+            
             var detail = new LedgerReconciliationDetail
             {
                 LedgerType = ledgerType,

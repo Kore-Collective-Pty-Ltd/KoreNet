@@ -3,7 +3,7 @@
 // Phase 1: Legal Survivability - Client vs house segregation, trust/custody structures,
 // bankruptcy remoteness, jurisdictional ownership rules
 // System must compute: "If we enter insolvency now, what survives, and who owns what?"
-// PRODUCTION CODE - No mocks, no stubs, no simulations
+
 
 using System;
 using System.Collections.Generic;

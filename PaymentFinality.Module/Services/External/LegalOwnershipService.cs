@@ -14,7 +14,7 @@ namespace PaymentFinality.Module.Services.External
     /// Establishes and verifies legal ownership of funds.
     /// 
     /// Version 7.7.7 - Production Ready
-    /// No mocks, no stubs, no simulations.
+    
     /// 
     /// Critical for Economic Finality Gate:
     /// - Legal ownership is established

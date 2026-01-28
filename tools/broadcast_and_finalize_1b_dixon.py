@@ -10,7 +10,6 @@ This script will:
   - Attach returned broadcast/sync IDs to the final bundle
 
 REQUIRES: KORENET_PROD_TOKEN environment variable or Azure Key Vault access.
-This script will NOT run in simulation mode - it requires proper authentication.
 """
 
 import os

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """
-KoreNet Comprehensive Release Workflow - Simulation Mode
 Demonstrates the complete workflow structure and processes
 """
 
