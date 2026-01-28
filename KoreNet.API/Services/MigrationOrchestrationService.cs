@@ -181,10 +181,10 @@ namespace KoreNet.API.Services
 
             await Task.CompletedTask;
             // PRODUCTION: Workflow status retrieval requires real orchestration state management service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GetWorkflowStatusAsync requires real orchestration state management service integration for orchestration {OrchestrationId}", orchestrationId);
+            throw new InvalidOperationException(
+                $"Workflow status retrieval for orchestration '{orchestrationId}' requires real orchestration state management service integration. " +
+                "No hardcoded RUNNING status or progress values allowed in production.");
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
@@ -236,10 +236,10 @@ namespace KoreNet.API.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Workflow step execution requires real step handler integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ExecuteWorkflowStepAsync requires real step handler integration for step {StepName} in migration {MigrationId}", step.Name, migrationId);
+            throw new InvalidOperationException(
+                $"Workflow step execution for step '{step.Name}' in migration '{migrationId}' requires real step handler integration. " +
+                "No hardcoded Success=true results allowed in production.");
         }
 
         private double CalculateProgress(int currentStep, int totalSteps)

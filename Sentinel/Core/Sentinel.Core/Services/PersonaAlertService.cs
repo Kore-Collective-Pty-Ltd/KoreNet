@@ -132,10 +132,8 @@ public class PersonaAlertService : BackgroundService, IPersonaAlertService
     private async Task<bool> EvaluateAlertCondition(PersonaAlertRule rule)
     {
         // PRODUCTION: Random data generation not allowed - requires real service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+        throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
         
         return rule.PersonaName switch
         {

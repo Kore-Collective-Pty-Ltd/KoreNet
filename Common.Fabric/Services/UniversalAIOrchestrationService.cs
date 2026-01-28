@@ -688,99 +688,99 @@ public class UniversalAIOrchestrationService : IUniversalAIOrchestrationService
     {
         await Task.CompletedTask;
         // PRODUCTION: Zero trust validation requires real identity/access management service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ValidateZeroTrustAsync requires real identity/access management service integration");
+        throw new InvalidOperationException(
+            "Zero trust validation requires real identity/access management service integration. " +
+            "No hardcoded true results allowed in production.");
     }
 
     private async Task<bool> ValidateE2EEncryptionAsync()
     {
         await Task.CompletedTask;
         // PRODUCTION: E2E encryption validation requires real cryptographic verification service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ValidateE2EEncryptionAsync requires real cryptographic verification service integration");
+        throw new InvalidOperationException(
+            "E2E encryption validation requires real cryptographic verification service integration. " +
+            "No hardcoded true results allowed in production.");
     }
 
     private async Task<bool> ValidateLickAuthAsync()
     {
         await Task.CompletedTask;
         // PRODUCTION: LICK authentication validation requires real LICK service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ValidateLickAuthAsync requires real LICK service integration");
+        throw new InvalidOperationException(
+            "LICK authentication validation requires real LICK service integration. " +
+            "No hardcoded true results allowed in production.");
     }
 
     private async Task<bool> ValidateMtlsAsync()
     {
         await Task.CompletedTask;
         // PRODUCTION: mTLS validation requires real certificate verification service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ValidateMtlsAsync requires real certificate verification service integration");
+        throw new InvalidOperationException(
+            "mTLS validation requires real certificate verification service integration. " +
+            "No hardcoded true results allowed in production.");
     }
 
     private async Task<bool> ValidateQuantumResistantAsync()
     {
         await Task.CompletedTask;
         // PRODUCTION: Quantum resistance validation requires real post-quantum cryptography verification service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ValidateQuantumResistantAsync requires real post-quantum cryptography verification service integration");
+        throw new InvalidOperationException(
+            "Quantum resistance validation requires real post-quantum cryptography verification service integration. " +
+            "No hardcoded true results allowed in production.");
     }
 
     private async Task<bool> ValidateAuditTrailAsync()
     {
         await Task.CompletedTask;
         // PRODUCTION: Audit trail validation requires real audit logging service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ValidateAuditTrailAsync requires real audit logging service integration");
+        throw new InvalidOperationException(
+            "Audit trail validation requires real audit logging service integration. " +
+            "No hardcoded true results allowed in production.");
     }
 
     private async Task<bool> ValidateMfaAsync()
     {
         await Task.CompletedTask;
         // PRODUCTION: MFA validation requires real multi-factor authentication service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ValidateMfaAsync requires real multi-factor authentication service integration");
+        throw new InvalidOperationException(
+            "MFA validation requires real multi-factor authentication service integration. " +
+            "No hardcoded true results allowed in production.");
     }
 
     private async Task<bool> ValidateIntrusionDetectionAsync()
     {
         await Task.CompletedTask;
         // PRODUCTION: Intrusion detection validation requires real SIEM/IDS service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ValidateIntrusionDetectionAsync requires real SIEM/IDS service integration");
+        throw new InvalidOperationException(
+            "Intrusion detection validation requires real SIEM/IDS service integration. " +
+            "No hardcoded true results allowed in production.");
     }
 
     private async Task<bool> ValidateDataSovereigntyAsync()
     {
         await Task.CompletedTask;
         // PRODUCTION: Data sovereignty validation requires real data residency verification service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ValidateDataSovereigntyAsync requires real data residency verification service integration");
+        throw new InvalidOperationException(
+            "Data sovereignty validation requires real data residency verification service integration. " +
+            "No hardcoded true results allowed in production.");
     }
 
     private async Task<bool> ValidateComplianceAsync()
     {
         await Task.CompletedTask;
         // PRODUCTION: Compliance validation requires real regulatory compliance service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ValidateComplianceAsync requires real regulatory compliance service integration");
+        throw new InvalidOperationException(
+            "Compliance validation requires real regulatory compliance service integration. " +
+            "No hardcoded true results allowed in production.");
     }
 }

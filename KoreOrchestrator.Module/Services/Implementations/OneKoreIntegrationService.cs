@@ -19,17 +19,13 @@ public class OneKoreIntegrationService : FabricIntegrationBase, IOneKoreIntegrat
 
     public Task<OneKoreResponse> ProcessOneKoreTransactionAsync(OneKoreRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ProcessOneKoreTransactionAsync requires real OneKore transaction processing service");
+        throw new InvalidOperationException($"OneKore transaction processing requires real OneKore transaction processing service. No Guid.NewGuid() transaction ID generation or hardcoded status allowed in production. KoreId: {request.KoreId}");
     }
 
     public Task<OneKoreResponse> SyncOneKoreDataAsync(OneKoreRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: SyncOneKoreDataAsync requires real OneKore data synchronization service");
+        throw new InvalidOperationException($"OneKore data synchronization requires real OneKore data synchronization service. No Guid.NewGuid() transaction ID generation or hardcoded status allowed in production. KoreId: {request.KoreId}");
     }
 }

@@ -148,10 +148,8 @@ public class KoreNetEcosystemService : IKoreNetEcosystemService
         try
         {
             // PRODUCTION: ID generation requires real KoreID service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
             var masterKey = GenerateQuantumResistantKey();
             
             var biometricMultiSig = await ConfigureBiometricMultiSigAsync(request);
@@ -186,10 +184,8 @@ public class KoreNetEcosystemService : IKoreNetEcosystemService
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
         // PRODUCTION: ID generation requires real KoreID service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production.");
         
         var settlementResult = await SimulateTreasurySettlementAsync(request);
         
@@ -257,19 +253,23 @@ public class KoreNetEcosystemService : IKoreNetEcosystemService
     private async Task<AssetLockResult> LockSourceChainAssetsAsync(CrossChainTransferRequest request)
     {
         // PRODUCTION: Real asset locking required - no simulations
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: Asset locking requires real KoreChain cross-chain bridge integration - no simulations allowed");
+        
+        throw new InvalidOperationException(
+            "Asset locking requires real KoreChain cross-chain bridge integration. " +
+            "No simulated/fake transaction hashes allowed in production. " +
+            $"Source chain: {request.SourceChain}");
     }
 
     private async Task<AssetMintResult> MintDestinationChainAssetsAsync(CrossChainTransferRequest request)
     {
         // PRODUCTION: Real asset minting required - no simulations
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: Asset minting requires real KoreChain cross-chain bridge integration - no simulations allowed");
+        
+        throw new InvalidOperationException(
+            "Asset minting requires real KoreChain cross-chain bridge integration. " +
+            "No simulated/fake transaction hashes allowed in production. " +
+            $"Destination chain: {request.DestinationChain}");
     }
 
     private double CalculateFraudScore(TransactionData transaction)

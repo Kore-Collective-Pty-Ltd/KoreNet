@@ -19,17 +19,13 @@ public class KoreNowIntegrationService : FabricIntegrationBase, IKoreNowIntegrat
 
     public Task<KoreNowResponse> ProcessRealTimeTransactionAsync(KoreNowRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ProcessRealTimeTransactionAsync requires real KoreNow real-time transaction service");
+        throw new InvalidOperationException($"Real-time transaction processing requires real KoreNow real-time transaction service. No Guid.NewGuid() transaction ID generation or hardcoded processing times allowed in production. KoreId: {request.KoreId}");
     }
 
     public Task<KoreNowResponse> GetRealTimeStatusAsync(KoreNowRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GetRealTimeStatusAsync requires real KoreNow status service");
+        throw new InvalidOperationException($"Real-time status retrieval requires real KoreNow status service. No hardcoded status or processing times allowed in production. CorrelationId: {request.CorrelationId}");
     }
 }

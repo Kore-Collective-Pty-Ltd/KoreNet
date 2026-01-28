@@ -633,140 +633,112 @@ namespace KMA.Module.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Rail selection requires real payment rail routing service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: SelectOptimalRailAsync requires real payment rail routing service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Rail selection for {request.Currency} requires real payment rail routing service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> ValidateCorridorAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Corridor validation requires real cross-border corridor service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: ValidateCorridorAsync requires real cross-border corridor service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Corridor validation requires real cross-border corridor service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> ValidateComplianceAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Compliance validation requires real AML/KYC/Sanctions service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: ValidateComplianceAsync requires real compliance service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Compliance validation requires real AML/KYC/Sanctions service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> ValidateSecurityAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Security validation requires real HSM/security layer service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: ValidateSecurityAsync requires real security layer service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Security validation requires real HSM/security layer service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> ValidateAIMLAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: AI/ML validation requires real fraud detection/risk assessment service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: ValidateAIMLAsync requires real AI/ML service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] AI/ML validation requires real fraud detection/risk assessment service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> ValidateBridgeAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Bridge validation requires real blockchain bridge service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: ValidateBridgeAsync requires real blockchain bridge service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Bridge validation requires real blockchain bridge service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> CheckLiquidityAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Liquidity check requires real treasury/liquidity management service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: CheckLiquidityAsync requires real liquidity management service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Liquidity check requires real treasury/liquidity management service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> EnrichFXRatesAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: FX rate enrichment requires real FX oracle/rate service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: EnrichFXRatesAsync requires real FX rate service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] FX rate enrichment requires real FX oracle/rate service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> ValidateBeneficiaryAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Beneficiary validation requires real KYC/identity verification service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: ValidateBeneficiaryAsync requires real beneficiary verification service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Beneficiary validation requires real KYC/identity verification service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> ScreenSanctionsAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Sanctions screening requires real OFAC/sanctions list service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: ScreenSanctionsAsync requires real sanctions screening service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Sanctions screening requires real OFAC/sanctions list service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> ValidateAMLAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: AML validation requires real anti-money laundering service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: ValidateAMLAsync requires real AML service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] AML validation requires real anti-money laundering service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> VerifyKYCAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: KYC verification requires real identity verification service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: VerifyKYCAsync requires real KYC service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] KYC verification requires real identity verification service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> PrepareEscrowAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Escrow preparation requires real escrow smart contract service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: PrepareEscrowAsync requires real escrow service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Escrow preparation requires real escrow smart contract service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> GenerateMT103Async(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: MT103 generation requires real SWIFT message generation service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: GenerateMT103Async requires real SWIFT message service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] MT103 generation requires real SWIFT message generation service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> InitializeAuditTrailAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
@@ -794,50 +766,40 @@ namespace KMA.Module.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: ULL broadcast requires real Universal Liquidity Ledger service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: BroadcastToULLAsync requires real ULL service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] ULL broadcast requires real Universal Liquidity Ledger service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> ReleaseEscrowAsync(string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Escrow release requires real escrow smart contract service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: ReleaseEscrowAsync requires real escrow service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Escrow release requires real escrow smart contract service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> UpdateVisibilityAsync(string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Visibility update requires real OmniView/visibility service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: UpdateVisibilityAsync requires real visibility service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Visibility update requires real OmniView/visibility service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> SyncLedgerAsync(string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Ledger sync requires real ledger/database service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: SyncLedgerAsync requires real ledger service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Ledger sync requires real ledger/database service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> DispatchNotificationsAsync(string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Notification dispatch requires real notification/messaging service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: DispatchNotificationsAsync requires real notification service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Notification dispatch requires real notification/messaging service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> FinalizeAuditAsync(string koreId, CancellationToken ct)
@@ -864,80 +826,64 @@ namespace KMA.Module.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Compliance report generation requires real compliance reporting service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: GenerateComplianceReportAsync requires real compliance reporting service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Compliance report generation requires real compliance reporting service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> AnchorToBlockchainAsync(string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Blockchain anchoring requires real blockchain node/validator service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: AnchorToBlockchainAsync requires real blockchain service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Blockchain anchoring requires real blockchain node/validator service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> OrchestrateSettlementRailsAsync(string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Settlement rail orchestration requires real payment rail gateway integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: OrchestrateSettlementRailsAsync requires real settlement rail service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Settlement rail orchestration requires real payment rail gateway integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> OrchestrateCrossBorderCorridorsAsync(string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Cross-border corridor orchestration requires real FX/corridor service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: OrchestrateCrossBorderCorridorsAsync requires real corridor service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Cross-border corridor orchestration requires real FX/corridor service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> OrchestrateComplianceFrameworksAsync(string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Compliance framework orchestration requires real regulatory compliance service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: OrchestrateComplianceFrameworksAsync requires real compliance framework service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Compliance framework orchestration requires real regulatory compliance service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> OrchestrateBlockchainBridgesAsync(string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Blockchain bridge orchestration requires real cross-chain bridge service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: OrchestrateBlockchainBridgesAsync requires real blockchain bridge service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Blockchain bridge orchestration requires real cross-chain bridge service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> OrchestrateSecurityLayersAsync(string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Security layer orchestration requires real HSM/security service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: OrchestrateSecurityLayersAsync requires real security layer service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] Security layer orchestration requires real HSM/security service integration. No simulated true results allowed in production.");
         }
 
         private async Task<bool> OrchestrateAIMLModelsAsync(string koreId, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: AI/ML model orchestration requires real AI/ML inference service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("[{KoreId}] PRODUCTION: OrchestrateAIMLModelsAsync requires real AI/ML service integration", koreId);
+            throw new InvalidOperationException($"[{koreId}] AI/ML model orchestration requires real AI/ML inference service integration. No simulated true results allowed in production.");
         }
 
         private string SelectBridgeForConversion(string fromCurrency, string toCurrency)

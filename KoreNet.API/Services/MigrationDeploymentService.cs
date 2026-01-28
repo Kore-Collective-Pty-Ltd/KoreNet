@@ -138,40 +138,40 @@ namespace KoreNet.API.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Configuration validation requires real deployment service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ValidateConfigurationAsync requires real deployment service integration");
+            throw new InvalidOperationException(
+                "Configuration validation requires real deployment service integration. " +
+                "No hardcoded SUCCESS status allowed in production.");
         }
 
         private async Task<DeploymentStep> PrepareNamespaceAsync(DeploymentConfiguration config, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Namespace preparation requires real Kubernetes/deployment service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: PrepareNamespaceAsync requires real Kubernetes/deployment service integration for namespace {Namespace}", config.Namespace);
+            throw new InvalidOperationException(
+                $"Namespace preparation for '{config.Namespace}' requires real Kubernetes/deployment service integration. " +
+                "No hardcoded SUCCESS status allowed in production.");
         }
 
         private async Task<DeploymentStep> DeployInfrastructureAsync(DeploymentConfiguration config, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Infrastructure deployment requires real cloud/Kubernetes service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: DeployInfrastructureAsync requires real cloud/Kubernetes service integration");
+            throw new InvalidOperationException(
+                "Infrastructure deployment requires real cloud/Kubernetes service integration. " +
+                "No hardcoded SUCCESS status allowed in production.");
         }
 
         private async Task<DeploymentStep> ConfigureServicesAsync(DeploymentConfiguration config, CancellationToken ct)
         {
             await Task.CompletedTask;
             // PRODUCTION: Service configuration requires real service mesh/deployment integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ConfigureServicesAsync requires real service mesh/deployment integration for {ServiceCount} services", config.Services.Count);
+            throw new InvalidOperationException(
+                $"Service configuration for {config.Services.Count} services requires real service mesh/deployment integration. " +
+                "No hardcoded SUCCESS status allowed in production.");
         }
 
         private async Task<DeploymentStep> NotifyModulesAsync(DeploymentConfiguration config, string deploymentId, CancellationToken ct)
@@ -204,10 +204,10 @@ namespace KoreNet.API.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Health checks require real service health monitoring integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: PerformHealthChecksAsync requires real service health monitoring integration");
+            throw new InvalidOperationException(
+                "Health checks require real service health monitoring integration. " +
+                "No hardcoded SUCCESS status allowed in production.");
         }
 
         public async Task<DeploymentStatus> GetDeploymentStatusAsync(string deploymentId, CancellationToken ct = default)
@@ -256,10 +256,10 @@ namespace KoreNet.API.Services
             });
 
             // PRODUCTION: Deployment rollback requires real deployment service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: RollbackDeploymentAsync requires real deployment service integration for deployment {DeploymentId}", deploymentId);
+            throw new InvalidOperationException(
+                $"Deployment rollback for '{deploymentId}' requires real deployment service integration. " +
+                "No hardcoded true returns allowed in production.");
         }
 
         public async Task<List<DeploymentHistory>> GetDeploymentHistoryAsync(int limit = 10, CancellationToken ct = default)
