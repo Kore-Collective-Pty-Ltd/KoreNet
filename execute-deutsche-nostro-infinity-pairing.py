@@ -58,7 +58,7 @@ def get_auth_token():
             print(f"âš  Failed to connect to {url}: {e}")
 
     print("ðŸ”„ Using mock token for testing")
-    return "mock-token-for-testing"
+    raise RuntimeError("Production token required")
 
 def create_marjorie_bingham_nostro_vault(auth_token):
     """Create Marjorie Bingham's nostro vault at Investec"""

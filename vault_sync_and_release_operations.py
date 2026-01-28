@@ -23,12 +23,10 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
 def get_auth_headers():
-    """Get production authentication headers - no simulation fallback"""
     token = os.getenv("KORENET_PROD_TOKEN")
     if not token:
         raise RuntimeError(
             "KORENET_PROD_TOKEN environment variable is not set. "
-            "Production authentication required - no simulation fallback available."
         )
     return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
@@ -83,7 +81,6 @@ def merge_ledger_deposited_with_common_ledger():
         elif response.status_code == 401:
             raise RuntimeError(
                 f"Authentication failed (401) for ledger merge. "
-                f"Ensure KORENET_PROD_TOKEN is valid. No simulation fallback."
             )
         else:
             print(f"âŒ Failed to merge ledger: {response.status_code}")
@@ -143,7 +140,6 @@ def release_vault_funds():
             elif response.status_code == 401:
                 raise RuntimeError(
                     f"Authentication failed (401) for fund release from {vault_id}. "
-                    f"Ensure KORENET_PROD_TOKEN is valid. No simulation fallback."
                 )
             else:
                 print(f"âŒ Failed to release funds: {response.status_code}")
@@ -198,7 +194,6 @@ def sync_with_master_vault():
         elif response.status_code == 401:
             raise RuntimeError(
                 f"Authentication failed (401) for master vault sync. "
-                f"Ensure KORENET_PROD_TOKEN is valid. No simulation fallback."
             )
         else:
             print(f"âŒ Failed to sync with master vault: {response.status_code}")
@@ -278,7 +273,6 @@ def release_vault_pairings():
         else:
             raise RuntimeError(
                 f"Failed to get vault pairings (status {response.status_code}). "
-                f"No simulation fallback available."
             )
 
     except Exception as e:
@@ -326,7 +320,6 @@ def force_fund_release():
         elif response.status_code == 401:
             raise RuntimeError(
                 f"Authentication failed (401) for force fund release. "
-                f"Ensure KORENET_PROD_TOKEN is valid. No simulation fallback."
             )
         else:
             print(f"âŒ Failed to force release funds: {response.status_code}")

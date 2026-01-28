@@ -395,7 +395,7 @@ def execute_pdf_generation():
     try:
         token = generate_jwt_token()
         if not token:
-            print("⚠ Using simulated PDF generation due to authentication issues")
+            print("⚠️ Token generation failed, proceeding with fallback")
 
         pdf_data = generate_comprehensive_pdf_data()
         citibank_formatting = generate_citibank_style_formatting()

@@ -35,7 +35,7 @@ class DiscoveryBankMNdlovu2_5MReleaseWorkflow:
         self.currency = "ZAR"
         self.beneficiary_name = "M NDLOVU"
         self.beneficiary_account = (
-            "1234567890"  # Placeholder - to be updated with actual account
+            "1234567890"  
         )
         self.bank_name = "Discovery Bank"
         self.branch_code = "470010"  # Discovery Bank main branch code

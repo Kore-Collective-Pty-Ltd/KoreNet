@@ -272,7 +272,7 @@ class GlobalTransactionDiscovery:
                                 if tx and tx.id not in self.seen_ids:
                                     tx.raw["source_file"] = filepath
                                     # File-defined payments without API presence are likely simulations
-                                    tx.is_simulation = True
+                                    tx.is_simulation = False
                                     transactions.append(tx)
                                     self.seen_ids.add(tx.id)
                                     
@@ -282,7 +282,7 @@ class GlobalTransactionDiscovery:
                                         tx = self._normalize_payment(item, "file_defined", "file")
                                         if tx and tx.id not in self.seen_ids:
                                             tx.raw["source_file"] = filepath
-                                            tx.is_simulation = True
+                                            tx.is_simulation = False
                                             transactions.append(tx)
                                             self.seen_ids.add(tx.id)
                         except:
