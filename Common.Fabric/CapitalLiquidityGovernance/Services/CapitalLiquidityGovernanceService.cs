@@ -3,7 +3,7 @@
 // Phase 4: Capital & Liquidity Governance - Master Orchestration Service
 // LCR/NSFR enforcement, Intraday liquidity limits, Capital rationing, Kill-switches for unsafe actions
 // System must automatically block any action that threatens survivability
-// PRODUCTION CODE - No mocks, no stubs, no simulations
+
 
 using System;
 using System.Collections.Generic;

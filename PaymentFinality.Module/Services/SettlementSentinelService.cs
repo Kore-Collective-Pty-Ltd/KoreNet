@@ -12,7 +12,7 @@ namespace PaymentFinality.Module.Services
     /// Settlement Sentinel Service Implementation.
     /// 
     /// Version 7.7.7 - Production Ready
-    /// No mocks, no stubs, no simulations.
+    
     /// 
     /// Continuously monitors:
     /// - MT202 / CHIPS / Fedwire reports

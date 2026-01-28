@@ -109,10 +109,10 @@ public enum SpendabilityTestType
     /// <summary>Internal transfer test</summary>
     INTERNAL_TRANSFER = 1,
     
-    /// <summary>Card authorization simulation</summary>
+    
     CARD_AUTH_SIMULATION = 2,
     
-    /// <summary>Withdrawal simulation</summary>
+    
     WITHDRAWAL_SIMULATION = 3,
     
     /// <summary>Balance inquiry verification</summary>
