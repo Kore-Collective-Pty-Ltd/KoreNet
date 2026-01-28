@@ -613,6 +613,69 @@ namespace RailSync.Module.Controllers
         }
 
         #endregion
+
+        #region Kore Collective Override Endpoints
+
+        /// <summary>
+        /// Execute full restriction override for Kore Collective, all funds/treasury accounts, and Bryan Maiden
+        /// with LICK service (all versions V1-V6) and UV service integration
+        /// </summary>
+        [HttpPost("kore-collective/full-override")]
+        [AllowAnonymous]
+        public async Task<ActionResult<Scripts.KoreCollectiveOverrideResult>> ExecuteKoreCollectiveFullOverride(CancellationToken ct)
+        {
+            var overrideService = new Scripts.KoreCollectiveRestrictionOverride(
+                _restrictionOverrideService,
+                _lickService,
+                _uvService,
+                Microsoft.Extensions.Logging.LoggerFactory.Create(builder => builder.AddConsole())
+                    .CreateLogger<Scripts.KoreCollectiveRestrictionOverride>());
+
+            var result = await overrideService.ExecuteFullOverrideAsync(ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Execute restriction override specifically for Bryan Maiden accounts
+        /// with LICK service (all versions V1-V6) and UV service integration
+        /// </summary>
+        [HttpPost("kore-collective/bryan-maiden/override")]
+        [AllowAnonymous]
+        public async Task<ActionResult<Scripts.BryanMaidenOverrideResult>> ExecuteBryanMaidenOverride(CancellationToken ct)
+        {
+            var overrideService = new Scripts.KoreCollectiveRestrictionOverride(
+                _restrictionOverrideService,
+                _lickService,
+                _uvService,
+                Microsoft.Extensions.Logging.LoggerFactory.Create(builder => builder.AddConsole())
+                    .CreateLogger<Scripts.KoreCollectiveRestrictionOverride>());
+
+            var result = await overrideService.OverrideBryanMaidenAsync(ct);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Execute restriction override for a single entity with LICK and UV integration
+        /// </summary>
+        [HttpPost("kore-collective/entity/{entityId}/override")]
+        [AllowAnonymous]
+        public async Task<ActionResult<Scripts.SingleEntityOverrideResult>> ExecuteSingleEntityOverride(
+            string entityId, 
+            [FromQuery] string authorizedBy = "Bryan Maiden", 
+            CancellationToken ct = default)
+        {
+            var overrideService = new Scripts.KoreCollectiveRestrictionOverride(
+                _restrictionOverrideService,
+                _lickService,
+                _uvService,
+                Microsoft.Extensions.Logging.LoggerFactory.Create(builder => builder.AddConsole())
+                    .CreateLogger<Scripts.KoreCollectiveRestrictionOverride>());
+
+            var result = await overrideService.OverrideSingleEntityAsync(entityId, authorizedBy, ct);
+            return Ok(result);
+        }
+
+        #endregion
     }
 
     #region Request Models
