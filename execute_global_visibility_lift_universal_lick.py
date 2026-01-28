@@ -39,7 +39,7 @@ class GlobalVisibilityLiftUniversalLICK:
             "errors": [],
         }
         
-        print(f"🔑 Universal LICK Key: {'✓ Available' if self.lick_hmac_key != "PRODUCTION_KEY_USE_ENV_VAR" else '⚠️  Using placeholder'}")
+        print(f"🔑 Universal LICK Key: {'✓ Available' if self.lick_hmac_key != 'PRODUCTION_KEY_USE_ENV_VAR' else '⚠️  Using placeholder'}")
         print(f"🎯 Scope: {self.scope}")
         print(f"⏰ TTL: {self.ttl_hours} hours")
         print(f"🧪 Dry Run: {self.dry_run}")
