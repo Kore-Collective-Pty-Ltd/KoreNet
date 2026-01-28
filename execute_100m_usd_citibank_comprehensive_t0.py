@@ -981,26 +981,15 @@ def main():
     settlement = CitibankT0Settlement()
 
     # Production mode only
-        time.sleep(2)
+    logger.info("PRODUCTION MODE - Executing real 100M USD Citibank settlement")
+    success = settlement.execute_comprehensive_workflow()
 
-        settlement.kore_id = settlement.generate_kore_id()
-        settlement.uetr = settlement.generate_uetr()
-        settlement.trn = settlement.generate_trn()
-        settlement.transaction_id = settlement.trn
-        pdf_filename = settlement.generate_comprehensive_pdf()
-
-        logger.info(f"✅ MOCK EXECUTION COMPLETED - PDF Generated: {pdf_filename}")
+    if success:
+        logger.info("PRODUCTION SETTLEMENT COMPLETED SUCCESSFULLY!")
         return True
     else:
-        logger.info("🔥 PRODUCTION MODE - Executing real 100M USD Citibank settlement")
-        success = settlement.execute_comprehensive_workflow()
-
-        if success:
-            logger.info("🎉 PRODUCTION SETTLEMENT COMPLETED SUCCESSFULLY!")
-            return True
-        else:
-            logger.error("❌ PRODUCTION SETTLEMENT FAILED")
-            return False
+        logger.error("PRODUCTION SETTLEMENT FAILED")
+        return False
 
 if __name__ == "__main__":
     sys.exit(0 if main() else 1)
