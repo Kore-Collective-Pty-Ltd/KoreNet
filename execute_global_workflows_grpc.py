@@ -95,7 +95,7 @@ class GlobalWorkflowExecutor:
             payment_json = json.dumps(payment_data, separators=(",", ":"))
             timestamp, signature = self.generate_lick_signature(payment_json)
 
-            curl_cmd = f"""curl -X POST http://localhost:8080/api/kip/execute-payment \\
+            curl_cmd = f"""curl -X POST http://api.korenet.cloud/api/kip/execute-payment \\
                 -H "Content-Type: application/json" \\
                 -H "x-lick-ts: {timestamp}" \\
                 -H "x-lick-sig: {signature}" \\
@@ -236,7 +236,7 @@ class GlobalWorkflowExecutor:
                 )
                 timestamp, signature = self.generate_lick_signature(payload)
 
-                curl_cmd = f"""curl -X POST http://localhost:8080{endpoint} \\
+                curl_cmd = f"""curl -X POST http://api.korenet.cloud{endpoint} \\
                     -H "Content-Type: application/json" \\
                     -H "x-lick-ts: {timestamp}" \\
                     -H "x-lick-sig: {signature}" \\
@@ -324,7 +324,7 @@ class GlobalWorkflowExecutor:
             payload_json = json.dumps(resync_payload, separators=(",", ":"))
             timestamp, signature = self.generate_lick_signature(payload_json)
 
-            curl_cmd = f"""curl -X POST http://localhost:8080/api/kip/resync-global \\
+            curl_cmd = f"""curl -X POST http://api.korenet.cloud/api/kip/resync-global \\
                 -H "Content-Type: application/json" \\
                 -H "x-lick-ts: {timestamp}" \\
                 -H "x-lick-sig: {signature}" \\
@@ -411,7 +411,7 @@ class GlobalWorkflowExecutor:
                 )
                 timestamp, signature = self.generate_lick_signature(payload)
 
-                curl_cmd = f"""curl -X POST http://localhost:8080{endpoint} \\
+                curl_cmd = f"""curl -X POST http://api.korenet.cloud{endpoint} \\
                     -H "Content-Type: application/json" \\
                     -H "x-lick-ts: {timestamp}" \\
                     -H "x-lick-sig: {signature}" \\
