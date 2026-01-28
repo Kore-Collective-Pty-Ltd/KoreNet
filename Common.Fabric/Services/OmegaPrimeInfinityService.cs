@@ -457,53 +457,17 @@ namespace Common.Fabric.Services
             IngestedTransaction transaction,
             CancellationToken ct = default)
         {
-            try
+            // PRODUCTION: ESC anchor generation requires real posting authority verification
+            // PostingAuthority must come from real banking system integration, not generated strings
+            await _auditTrail.LogAsync("OmegaPrimeEscAnchorError", new
             {
-                _logger.LogInformation("OMEGA PRIME INFINITY++: Generating ESC anchor for transaction {TransactionId}", transaction.TransactionId);
-
-                var timestamp = DateTime.UtcNow;
-                var escAddress = $"0x{ComputeSha256Hash($"ESC-ADDR-{transaction.TransactionId}-{timestamp:O}")[..40]}";
-                var escHash = ComputeSha256Hash($"ESC-HASH-{transaction.TransactionId}-{transaction.Amount}-{transaction.Currency}-{timestamp:O}");
-                // PRODUCTION: KoreChain block hash must come from real blockchain anchoring
-                var koreChainBlockHash = string.Empty;  // No fake hash - must come from real KoreChain integration
-
-                var anchor = new EscAnchor
-                {
-                    EscAnchorId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    EscAddress = escAddress,
-                    EscHash = escHash,
-                    KoreChainBlockHash = koreChainBlockHash,
-                    TransactionId = transaction.TransactionId,
-                    Uetr = transaction.Uetr,
-                    KoreId = transaction.KoreId,
-                    Timestamp = timestamp,
-                    PostingAuthorityPlaceholder = $"POSTING-AUTH-{transaction.Provider}-{DateTime.UtcNow:yyyyMMdd}",
-                    SettlementStatus = "ANCHORED",
-                    AnchorType = "OMEGA_PRIME_INFINITY",
-                    // PRODUCTION: Chain references must come from real blockchain anchoring
-                    ChainReferences = new Dictionary<string, string>
-                    {
-                        ["ethereum"] = string.Empty,  // No fake hash - must come from real Ethereum anchoring
-                        ["polygon"] = string.Empty,   // No fake hash - must come from real Polygon anchoring
-                        ["korechain"] = koreChainBlockHash
-                    }
-                };
-
-                await _auditTrail.LogAsync("OmegaPrimeEscAnchorGenerated", new
-                {
-                    anchor.EscAnchorId,
-                    transaction.TransactionId,
-                    anchor.EscAddress,
-                    anchor.KoreChainBlockHash
-                });
-
-                return anchor;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "OMEGA PRIME INFINITY++: Failed to generate ESC anchor for transaction {TransactionId}", transaction.TransactionId);
-                throw;
-            }
+                transaction.TransactionId,
+                error = "ESC anchor generation requires real posting authority from banking system integration. No generated posting authority strings allowed in production."
+            });
+            throw new InvalidOperationException(
+                $"ESC anchor generation for transaction '{transaction.TransactionId}' requires real posting authority verification. " +
+                "PostingAuthority must be obtained from real banking system integration (SWIFT, PASA, correspondent bank APIs). " +
+                "No generated posting authority strings allowed in production.");
         }
 
         public async Task<UllRidBroadcast> BroadcastUllRidAsync(
