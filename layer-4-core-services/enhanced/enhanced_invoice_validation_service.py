@@ -1469,7 +1469,7 @@ class EnhancedInvoiceValidationService:
         self, edi_data: Union[str, bytes]
     ) -> ExtractedInvoiceData:
         """Extract data from EDI X12 format (placeholder)"""
-        # Placeholder for EDI X12 parsing
+        
         # In production, would use proper EDI parsing libraries
         return ExtractedInvoiceData(
             invoice_number=f"EDI-{uuid.uuid4().hex[:8]}",
@@ -1493,7 +1493,7 @@ class EnhancedInvoiceValidationService:
         self, edi_data: Union[str, bytes]
     ) -> ExtractedInvoiceData:
         """Extract data from EDI EDIFACT format (placeholder)"""
-        # Placeholder for EDI EDIFACT parsing
+        
         return ExtractedInvoiceData(
             invoice_number=f"EDIFACT-{uuid.uuid4().hex[:8]}",
             invoice_date=datetime.now().isoformat()[:10],

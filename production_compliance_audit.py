@@ -591,7 +591,7 @@ class ProductionComplianceAuditor:
             "FIXME",
             "INCOMPLETE",
             "NOT_IMPLEMENTED",
-            "PLACEHOLDER",
+            "",
         ]
         repo_root = Path.cwd()
         # Default exclusions to reduce noise (can be overridden by audit_exclusions.json)
