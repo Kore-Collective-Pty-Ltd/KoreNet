@@ -47,6 +47,21 @@ namespace RailSync.Module
             // Escalation service (placeholder - implement based on Azure Service Bus)
             services.AddScoped<IEscalationService, DefaultEscalationService>();
 
+            // UETR Sync service
+            services.AddScoped<IUetrSyncService, UetrSyncService>();
+
+            // Ledger Sync service
+            services.AddScoped<ILedgerSyncService, LedgerSyncService>();
+
+            // Restriction Override service (soft locks, hard locks, blanket holds, etc.)
+            services.AddScoped<IRestrictionOverrideService, RestrictionOverrideService>();
+
+            // LICK service (Ledger Integrity Cryptographic Key) - all versions V1-V6
+            services.AddScoped<ILickService, LickService>();
+
+            // Universal Visibility (UV) service - APO pipeline
+            services.AddScoped<IUniversalVisibilityService, UniversalVisibilityService>();
+
             return services;
         }
 
