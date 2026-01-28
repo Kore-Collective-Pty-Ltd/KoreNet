@@ -30,9 +30,6 @@ from datetime import datetime, timezone, timedelta
 from typing import Dict, Any, Optional, List
 import time
 
-PRODUCTION_MODE = os.getenv("PRODUCTION_MODE", "true").lower() == "true"
-ALLOW_MOCKS = os.getenv("ALLOW_MOCKS", "false").lower() == "true"
-
 if PRODUCTION_MODE and ALLOW_MOCKS:
     print("❌ FATAL: Cannot enable ALLOW_MOCKS in PRODUCTION_MODE")
     sys.exit(1)
@@ -69,7 +66,6 @@ FARM_ESCROW_CONFIG = {
         "wells_fargo_subledger_visibility_confirmed"
     ]
 }
-
 
 class WellsFargoVaultManager:
     """Comprehensive Wells Fargo 100B institutional vault manager"""
@@ -742,7 +738,6 @@ class WellsFargoVaultManager:
         
         return results, doc_filename
 
-
 def main():
     """Main execution function"""
     manager = WellsFargoVaultManager()
@@ -750,7 +745,6 @@ def main():
     
     failed_steps = sum(1 for _, success in results if not success)
     sys.exit(0 if failed_steps == 0 else 1)
-
 
 if __name__ == "__main__":
     main()

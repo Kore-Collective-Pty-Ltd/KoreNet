@@ -28,13 +28,11 @@ from concurrent.futures import ThreadPoolExecutor
 import networkx as nx
 import numpy as np
 
-
 class BankStatus(Enum):
     ONLINE = "online"
     OFFLINE = "offline"
     DEGRADED = "degraded"
     MAINTENANCE = "maintenance"
-
 
 class TransactionPriority(Enum):
     CRITICAL = 1
@@ -42,14 +40,12 @@ class TransactionPriority(Enum):
     MEDIUM = 3
     LOW = 4
 
-
 class SettlementMethod(Enum):
     SWIFT = "swift"
     RTGS = "rtgs"
     EFT = "eft"
     INSTANT = "instant"
     ACH = "ach"
-
 
 @dataclass
 class BankConfiguration:
@@ -67,7 +63,6 @@ class BankConfiguration:
     max_concurrent: int = 100
     status: BankStatus = BankStatus.ONLINE
 
-
 @dataclass
 class TransactionRequest:
     transaction_id: str
@@ -83,7 +78,6 @@ class TransactionRequest:
     metadata: Dict[str, Any] = field(default_factory=dict)
     created_at: datetime = field(default_factory=datetime.now)
 
-
 @dataclass
 class RoutingDecision:
     transaction_id: str
@@ -94,7 +88,6 @@ class RoutingDecision:
     confidence_score: float
     fallback_options: List[Dict[str, Any]]
     routing_reason: str
-
 
 class AdvancedBankOrchestrator:
     def __init__(self):
@@ -801,7 +794,6 @@ class AdvancedBankOrchestrator:
             },
         }
 
-
 async def main():
     """Demo the Advanced Multi-Bank API Orchestration Layer"""
 
@@ -883,7 +875,6 @@ async def main():
     print("   ✅ Network graph-based routing optimization")
     print("   ✅ Comprehensive performance analytics")
     print("======================================================================")
-
 
 if __name__ == "__main__":
     asyncio.run(main())

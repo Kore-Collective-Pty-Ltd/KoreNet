@@ -49,7 +49,6 @@ PRODUCTION_TRANSFERS = [
 BASE_URL = "https://api.korenet.cloud"
 PRODUCTION_API_URL = "https://api.korenet.cloud"
 
-
 def convert_tron_address_to_hex(tron_address):
     """Convert Tron address to hex format for smart contract calls"""
     try:
@@ -60,7 +59,6 @@ def convert_tron_address_to_hex(tron_address):
         return address_hex
     except:
         raise ValueError("Failed to decode Tron address - no fallback hash generation")
-
 
 def check_production_mode():
     """Verify BLOCKCHAIN_MODE is set to PRODUCTION"""
@@ -73,7 +71,6 @@ def check_production_mode():
         print("âœ… BLOCKCHAIN_MODE set to PRODUCTION")
 
     return True
-
 
 def execute_tron_production_transfer(transfer):
     """Execute TRC20 USDT transfer in production mode"""
@@ -145,7 +142,6 @@ def execute_tron_production_transfer(transfer):
     except Exception as e:
         print(f"âŒ TRC20 Production Transfer Error: {str(e)}")
         return None
-
 
 def execute_bitcoin_production_transfer(transfer):
     """Execute Bitcoin transfer in production mode"""
@@ -219,7 +215,6 @@ def execute_bitcoin_production_transfer(transfer):
         print(f"âŒ Bitcoin Production Transfer Error: {str(e)}")
         return None
 
-
 def execute_erc20_production_transfer(transfer):
     """Execute ERC20 token transfer in production mode"""
     print(f"ðŸ”„ Executing ERC20 Token Production Transfer")
@@ -291,7 +286,6 @@ def execute_erc20_production_transfer(transfer):
         print(f"âŒ ERC20 Production Transfer Error: {str(e)}")
         return None
 
-
 def check_validator_infrastructure():
     """Check validator infrastructure for production readiness"""
     print("ðŸ” Production Validator Infrastructure Check")
@@ -316,7 +310,6 @@ def check_validator_infrastructure():
     print(f"   â€¢ Total Validators: 104 (6 + 77 + 21)")
 
     return True
-
 
 def save_production_results(results):
     """Save production transfer results to file"""
@@ -348,7 +341,6 @@ def save_production_results(results):
 
     print(f"ðŸ“„ Production results saved to: {filename}")
     return filename
-
 
 def main():
     """Main function for production transfer execution"""
@@ -428,7 +420,6 @@ def main():
     )
     print(f"   Report File: {report_file}")
     print(f"   Blockchain Mode: PRODUCTION")
-
 
 if __name__ == "__main__":
     main()

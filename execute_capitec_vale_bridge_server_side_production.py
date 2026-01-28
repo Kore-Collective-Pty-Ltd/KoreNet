@@ -14,7 +14,6 @@ import uuid
 from datetime import datetime
 import os
 
-
 def run_kubectl_command(command):
     """Execute kubectl command and return output"""
     try:
@@ -24,7 +23,6 @@ def run_kubectl_command(command):
         return result.stdout.strip(), result.stderr.strip(), result.returncode
     except subprocess.TimeoutExpired:
         return "", "Command timed out", 1
-
 
 def authenticate_with_azure():
     """Authenticate with Azure using service principal"""
@@ -58,7 +56,6 @@ def authenticate_with_azure():
     print("✅ Azure authentication successful")
     return True
 
-
 def get_korenet_api_pod():
     """Get the name of a running korenet-api pod"""
     cmd = "kubectl get pods -n korenet | grep korenet-api | grep Running | head -1 | awk '{print $1}'"
@@ -66,7 +63,6 @@ def get_korenet_api_pod():
     if code == 0 and stdout:
         return stdout
     return None
-
 
 def get_jwt_secret_from_keyvault():
     """Get JWT secret from Azure Key Vault"""
@@ -82,7 +78,6 @@ def get_jwt_secret_from_keyvault():
             return stdout.strip()
 
     return None
-
 
 def generate_jwt_token_server_side(pod_name, jwt_secret):
     """Generate JWT token using server-side Python inside the pod"""
@@ -125,7 +120,6 @@ print(token)
         return stdout.strip()
     return None
 
-
 def execute_server_side_operation(pod_name, token, operation_data, endpoint):
     """Execute operation directly from inside the pod"""
 
@@ -142,7 +136,6 @@ def execute_server_side_operation(pod_name, token, operation_data, endpoint):
 
     stdout, stderr, code = run_kubectl_command(curl_cmd)
     return stdout, stderr, code
-
 
 def main():
     print("🚀 CAPITEC VALE BRIDGE 3M ZAR - SERVER-SIDE PRODUCTION EXECUTION")
@@ -349,7 +342,6 @@ def main():
         print("💥 PRODUCTION EXECUTION FAILED")
         print("🚫 NO SIMULATION FALLBACK AVAILABLE")
         raise
-
 
 if __name__ == "__main__":
     main()

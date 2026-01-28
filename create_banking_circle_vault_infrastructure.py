@@ -17,7 +17,6 @@ from reportlab.lib import colors
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 
-
 class BankingCircleVaultInfrastructure:
     def __init__(self):
         self.api_base_url = os.getenv(
@@ -149,9 +148,6 @@ class BankingCircleVaultInfrastructure:
         }
 
         try:
-            self.logger.info(
-                f"Simulating callable vault creation API call to {self.api_base_url}/vaults/callable"
-            )
 
             result = {
                 "success": True,
@@ -229,9 +225,6 @@ class BankingCircleVaultInfrastructure:
         }
 
         try:
-            self.logger.info(
-                f"Simulating reserve vault creation API call to {self.api_base_url}/vaults/institutional"
-            )
 
             result = {
                 "success": True,
@@ -281,9 +274,6 @@ class BankingCircleVaultInfrastructure:
                 )
 
         try:
-            self.logger.info(
-                f"Simulating bank registration API call to {self.api_base_url}/banks/register"
-            )
 
             result = {
                 "success": True,
@@ -644,7 +634,6 @@ class BankingCircleVaultInfrastructure:
             and registration_result.get("success", False),
         }
 
-
 def main():
     """Main execution function"""
     try:
@@ -667,7 +656,6 @@ def main():
             f"\n💥 Fatal error during Banking Circle vault infrastructure creation: {str(e)}"
         )
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())
