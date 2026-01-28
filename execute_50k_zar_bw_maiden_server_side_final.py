@@ -66,7 +66,7 @@ def execute_fnb_transfer_server_side():
     print(f"\n💰 Executing FNB transfer via kubectl exec into {api_pod_name}...")
 
     transfer_command = f"""
-    curl -X POST http://localhost:8080/api/transfer/fnb-from-vault \\
+    curl -X POST http://api.korenet.cloud/api/transfer/fnb-from-vault \\
     -H "Content-Type: application/json" \\
     -H "Authorization: Bearer INTERNAL_SERVER_EXECUTION" \\
     -d '{json.dumps(payment_data)}'

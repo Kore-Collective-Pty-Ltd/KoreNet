@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 def generate_universal_lick_signature(payload):
     """Generate Universal LICK signature for transaction"""
     import os
-    lick_key = os.environ.get("KORE_LICK_HMAC_KEY", "PLACEHOLDER_KEY_USE_ENV_VAR")
+    lick_key = os.environ.get("KORE_LICK_HMAC_KEY", "PRODUCTION_KEY_USE_ENV_VAR")
     signature_input = f"{payload}|{lick_key}|{datetime.now(timezone.utc).isoformat()}"
     return hashlib.sha256(signature_input.encode()).hexdigest()
 

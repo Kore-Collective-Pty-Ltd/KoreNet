@@ -73,14 +73,14 @@ def check_pod_network_access():
     """Check if the pod can make network requests"""
     pod_name = "korenet-umbrella-korenet-api-5fd95996cc-9wszx"
 
-    test_cmd = f"kubectl exec -n korenet {pod_name} -- curl -s -w 'HTTP_CODE:%{{http_code}}' http://localhost:8080/health"
+    test_cmd = f"kubectl exec -n korenet {pod_name} -- curl -s -w 'HTTP_CODE:%{{http_code}}' http://api.korenet.cloud/health"
     stdout, stderr, code = run_kubectl_command(test_cmd)
 
     print("\nPod Network Access Check:")
     print("=" * 50)
     print(f"Local API health check: {stdout}")
 
-    test_transfer_cmd = f"kubectl exec -n korenet {pod_name} -- curl -s -w 'HTTP_CODE:%{{http_code}}' -X GET http://localhost:8080/api/transfer"
+    test_transfer_cmd = f"kubectl exec -n korenet {pod_name} -- curl -s -w 'HTTP_CODE:%{{http_code}}' -X GET http://api.korenet.cloud/api/transfer"
     stdout, stderr, code = run_kubectl_command(test_transfer_cmd)
     print(f"Transfer endpoint access: {stdout}")
 
