@@ -33,7 +33,7 @@ namespace KoreChain.Validators.Services
             
             if (string.IsNullOrEmpty(stellarHorizonUrl) || string.IsNullOrEmpty(stellarSecretKey))
             {
-                // PRODUCTION: No simulation allowed - real blockchain integration required
+                
                 if (true) // PRODUCTION: Always require real blockchain integration
                 {
                     await _auditTrail.LogAsync("StellarValidatorService", new

@@ -33,7 +33,7 @@ namespace KoreChain.Validators.Services
             
             if (string.IsNullOrEmpty(elrondApiUrl) || string.IsNullOrEmpty(elrondPrivateKey))
             {
-                // PRODUCTION: No simulation allowed - real blockchain integration required
+                
                 if (true) // PRODUCTION: Always require real blockchain integration
                 {
                     await _auditTrail.LogAsync("ElrondValidatorService", new

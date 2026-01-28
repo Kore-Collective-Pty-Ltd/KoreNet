@@ -735,8 +735,6 @@ def generate_comprehensive_summary(
 
 if __name__ == "__main__":
     # Production mode only
-
-    if mock_mode:
         logging.warning(
         )
         # Real operation
