@@ -180,7 +180,7 @@ public class SovereignUpgradeController : ControllerBase
     public async Task<ActionResult> DeployKoreSovereignBridge(
         [FromBody] KoreSovereignBridge bridgeConfig)
     {
-        // PRODUCTION: Real smart contract deployment required - no simulations
+        
         _logger.LogError("PRODUCTION: KoreSovereignBridge deployment requires real KoreChain integration - no simulations allowed");
         
         return StatusCode(501, new 

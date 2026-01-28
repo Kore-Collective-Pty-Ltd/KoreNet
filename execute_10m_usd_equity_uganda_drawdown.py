@@ -24,7 +24,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Production mode by default - set KORENET_mock_mode = False only for testing
 
 VAULT_URL = "https://vault.korenet.cloud/api/v1"
 ESCROW_URL = "https://escrow.korenet.cloud/api/v1"
