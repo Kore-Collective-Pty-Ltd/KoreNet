@@ -1832,7 +1832,7 @@ omnifinal-mx:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/omnifinal-mx
+    repository: korenetsacr.azurecr.io/korenet-api
     tag: 7.7.7
   service:
     type: ClusterIP
