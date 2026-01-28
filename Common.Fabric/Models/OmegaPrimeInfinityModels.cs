@@ -68,7 +68,7 @@ namespace Common.Fabric.Models
         public string Uetr { get; set; } = string.Empty;
         public string KoreId { get; set; } = string.Empty;
         public DateTime Timestamp { get; set; }
-        public string PostingAuthorityPlaceholder { get; set; } = string.Empty;
+        public string PostingAuthority { get; set; } = string.Empty;
         public string SettlementStatus { get; set; } = string.Empty;
         public string AnchorType { get; set; } = "OMEGA_PRIME_INFINITY";
         public Dictionary<string, string> ChainReferences { get; set; } = new();
