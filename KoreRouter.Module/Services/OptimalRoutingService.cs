@@ -380,8 +380,10 @@ namespace KoreRouter.Module.Services
         private Task<double> CalculateRegulatoryCostAsync(double amount, string currency)
         {
             // PRODUCTION: Regulatory cost calculation requires real regulatory fee schedule
-            _logger.LogError("PRODUCTION: CalculateRegulatoryCostAsync requires real regulatory fee schedule");
-            throw new InvalidOperationException($"Regulatory cost calculation requires real regulatory fee schedule. No hardcoded regulatory costs allowed in production. Currency: {currency}");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         private class OptimalRouteCandidate

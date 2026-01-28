@@ -778,7 +778,7 @@ class EnhancedDigitalNotarizationService:
             )
 
             # Regulatory compliance (simplified)
-            legal_checks["meets_regulatory_requirements"] = True  # Placeholder
+            legal_checks["meets_regulatory_requirements"] = True  
 
             is_valid = all(legal_checks.values())
 

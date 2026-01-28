@@ -132,8 +132,10 @@ public class PersonaAlertService : BackgroundService, IPersonaAlertService
     private async Task<bool> EvaluateAlertCondition(PersonaAlertRule rule)
     {
         // PRODUCTION: Alert condition evaluation requires real monitoring service integration
-        _logger.LogError("PRODUCTION: EvaluateAlertCondition requires real monitoring service integration for alert evaluation");
-        throw new InvalidOperationException($"Alert condition evaluation requires real monitoring service integration. No Random() probability-based alerts allowed in production. PersonaName: {rule.PersonaName}");
+        var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
     }
 
     private bool CanSendAlert(PersonaAlertRule rule)

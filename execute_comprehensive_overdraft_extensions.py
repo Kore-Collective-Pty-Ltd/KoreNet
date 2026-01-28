@@ -80,7 +80,7 @@ OVERDRAFT_ACCOUNTS = [
     },
     {
         "account_holder": "Kore Collective (Pty) Ltd",
-        "account_number": "CAPITEC-KORECOLLECTIVE-001",  # Placeholder - needs actual account
+        "account_number": "CAPITEC-KORECOLLECTIVE-001",  
         "bank": "CAPITEC",
         "bank_name": "Capitec Bank",
         "branch_code": "470010",

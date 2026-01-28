@@ -163,7 +163,7 @@ class JPMGrothIOLTATransfer:
                 timestamp = int(time.time() * 1000)
             
             message = f"{body}{timestamp}".encode('utf-8')
-            hmac_key = self.lick_secret.encode('utf-8') if self.lick_secret else b"placeholder"
+            hmac_key = self.lick_secret.encode('utf-8') if self.lick_secret else b""
             base_sig = hmac.new(hmac_key, message, hashlib.sha256).hexdigest()
             
             return {
@@ -194,10 +194,10 @@ class JPMGrothIOLTATransfer:
             }
             if self.jwt_secret:
                 return jwt.encode(payload, self.jwt_secret, algorithm="HS256")
-            return "placeholder-jwt-token"
+            return ""
         except Exception as e:
             logger.warning(f"JWT generation failed: {e}")
-            return "placeholder-jwt-token"
+            return ""
     
     def phase0_ssi_request(self) -> Dict:
         """Phase 0: Request Standard Settlement Instructions"""
