@@ -182,10 +182,10 @@ public class TranscendentUniversalOrchestrator : ITranscendentUniversalOrchestra
     {
         await Task.CompletedTask;
         // PRODUCTION: Liquidity dimension orchestration requires real liquidity service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: OrchestrateSingleLiquidityDimensionAsync requires real liquidity service integration for dimension {DimensionId}", dimension.Id);
+        throw new InvalidOperationException(
+            $"Liquidity dimension orchestration for '{dimension.Name}' requires real liquidity service integration. " +
+            "No simulated liquidity data allowed in production.");
     }
 
     /// <summary>
@@ -245,10 +245,10 @@ public class TranscendentUniversalOrchestrator : ITranscendentUniversalOrchestra
     {
         await Task.CompletedTask;
         // PRODUCTION: Sovereign treasury integration requires real treasury API integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: IntegrateSingleTreasuryAsync requires real treasury API integration for treasury {TreasuryName}", treasury.Name);
+        throw new InvalidOperationException(
+            $"Sovereign treasury integration for '{treasury.Name}' requires real treasury API integration. " +
+            "No simulated treasury data allowed in production.");
     }
 
     /// <summary>
@@ -309,10 +309,10 @@ public class TranscendentUniversalOrchestrator : ITranscendentUniversalOrchestra
     {
         await Task.CompletedTask;
         // PRODUCTION: Infinite scaling tier execution requires real scaling service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ExecuteSingleScalingTierAsync requires real scaling service integration for tier {TierName}", tier.Name);
+        throw new InvalidOperationException(
+            $"Infinite scaling tier execution for '{tier.Name}' requires real scaling service integration. " +
+            "No simulated scaling data allowed in production.");
     }
 
     /// <summary>
@@ -373,10 +373,10 @@ public class TranscendentUniversalOrchestrator : ITranscendentUniversalOrchestra
     {
         await Task.CompletedTask;
         // PRODUCTION: Universal bridge orchestration requires real bridge service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: OrchestrateSingleBridgeAsync requires real bridge service integration for bridge {BridgeName}", bridge.Name);
+        throw new InvalidOperationException(
+            $"Universal bridge orchestration for '{bridge.Name}' requires real bridge service integration. " +
+            "No simulated bridge data allowed in production.");
     }
 
     /// <summary>
@@ -437,10 +437,10 @@ public class TranscendentUniversalOrchestrator : ITranscendentUniversalOrchestra
     {
         await Task.CompletedTask;
         // PRODUCTION: Transcendent mode execution requires real mode service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ExecuteSingleTranscendentModeAsync requires real mode service integration for mode {ModeName}", mode.Name);
+        throw new InvalidOperationException(
+            $"Transcendent mode execution for '{mode.Name}' requires real mode service integration. " +
+            "No simulated mode data allowed in production.");
     }
 
     /// <summary>

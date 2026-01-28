@@ -143,10 +143,10 @@ namespace KoreNet.API.Services
 
             await Task.CompletedTask;
             // PRODUCTION: Rollback plan generation requires real migration state service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: GetRollbackPlanAsync requires real migration state service integration for migration {MigrationId}", migrationId);
+            throw new InvalidOperationException(
+                $"Rollback plan generation for migration '{migrationId}' requires real migration state service integration. " +
+                "No hardcoded rollback action lists allowed in production.");
         }
     }
 

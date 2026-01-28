@@ -264,10 +264,8 @@ public class ApiMeshService : IApiMeshService
     private ServiceEndpoint SelectEndpoint(List<ServiceEndpoint> endpoints)
     {
         // PRODUCTION: Endpoint selection requires cryptographically secure random number generator for load balancing
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: SelectEndpoint requires cryptographically secure random number generator");
+        throw new InvalidOperationException("Endpoint selection requires cryptographically secure random number generator (System.Security.Cryptography.RandomNumberGenerator) for production load balancing. No Random() endpoint selection allowed in production.");
     }
 
     private void RecordFailure(string serviceName)

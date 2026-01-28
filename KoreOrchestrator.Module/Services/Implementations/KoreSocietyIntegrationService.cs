@@ -19,17 +19,13 @@ public class KoreSocietyIntegrationService : FabricIntegrationBase, IKoreSociety
 
     public Task<KoreSocietyResponse> ValidateMembershipAsync(KoreSocietyRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ValidateMembershipAsync requires real KoreSociety membership validation service");
+        throw new InvalidOperationException($"Membership validation requires real KoreSociety membership validation service. No Guid.NewGuid() membership ID generation or hardcoded membership status allowed in production. KoreId: {request.KoreId}");
     }
 
     public Task<KoreSocietyResponse> RegisterMemberAsync(KoreSocietyRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: RegisterMemberAsync requires real KoreSociety member registration service");
+        throw new InvalidOperationException($"Member registration requires real KoreSociety member registration service. No Guid.NewGuid() membership ID generation or hardcoded membership status allowed in production. KoreId: {request.KoreId}");
     }
 }
