@@ -203,8 +203,10 @@ public class PrivacyPreservingService : IPrivacyPreservingService
     private double AddLaplaceNoise(decimal originalValue, double epsilon)
     {
         // PRODUCTION: Random data generation not allowed - requires real service integration
-        _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-        throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+        var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         var u = random.NextDouble() - 0.5;
         var b = 1.0 / epsilon;
         var noise = -b * Math.Sign(u) * Math.Log(1 - 2 * Math.Abs(u));

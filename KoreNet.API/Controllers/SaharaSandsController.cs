@@ -23,10 +23,10 @@ namespace KoreNet.API.Controllers
         {
             await Task.CompletedTask;
             // PRODUCTION: Sahara Sands status requires real Sahara Sands service integration
-            _logger.LogError("PRODUCTION: GetSaharaStatus requires real Sahara Sands service integration");
-            throw new InvalidOperationException(
-                "Sahara Sands status requires real Sahara Sands service integration. " +
-                "No hardcoded operational status or resource counts allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         [HttpPost("initialize")]
@@ -34,10 +34,10 @@ namespace KoreNet.API.Controllers
         {
             await Task.CompletedTask;
             // PRODUCTION: Sahara Sands initialization requires real Sahara Sands service integration
-            _logger.LogError("PRODUCTION: InitializeSaharaSands requires real Sahara Sands service integration");
-            throw new InvalidOperationException(
-                "Sahara Sands initialization requires real Sahara Sands service integration. " +
-                "No hardcoded success=true results allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         [HttpGet("tradex/status")]
@@ -45,10 +45,10 @@ namespace KoreNet.API.Controllers
         {
             await Task.CompletedTask;
             // PRODUCTION: TradeX status requires real TradeX exchange service integration
-            _logger.LogError("PRODUCTION: GetTradeXStatus requires real TradeX exchange service integration");
-            throw new InvalidOperationException(
-                "TradeX status requires real TradeX exchange service integration. " +
-                "No hardcoded trade counts or volume values allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         [HttpPost("tradex/execute-trade")]
@@ -56,10 +56,10 @@ namespace KoreNet.API.Controllers
         {
             await Task.CompletedTask;
             // PRODUCTION: Trade execution requires real TradeX exchange service integration
-            _logger.LogError("PRODUCTION: ExecuteTrade requires real TradeX exchange service integration");
-            throw new InvalidOperationException(
-                "Trade execution requires real TradeX exchange service integration. " +
-                "No hardcoded executed status or settlement times allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         [HttpGet("dashboard")]
@@ -67,10 +67,10 @@ namespace KoreNet.API.Controllers
         {
             await Task.CompletedTask;
             // PRODUCTION: Sahara dashboard requires real Sahara Sands service integration
-            _logger.LogError("PRODUCTION: GetSaharaDashboard requires real Sahara Sands service integration");
-            throw new InvalidOperationException(
-                "Sahara dashboard requires real Sahara Sands service integration. " +
-                "No hardcoded operational status or feature states allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
     }
 }

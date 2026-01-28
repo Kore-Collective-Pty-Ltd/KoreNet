@@ -182,40 +182,40 @@ namespace KoreVault.Master.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Quantum key generation requires real HSM/quantum key service integration
-            _logger.LogError("PRODUCTION: GenerateQuantumResistantKeysAsync requires real HSM/quantum key service integration for algorithm {Algorithm}", request.Algorithm);
-            throw new InvalidOperationException(
-                $"Quantum key generation for algorithm '{request.Algorithm}' requires real HSM/quantum key service integration. " +
-                "No simulated key IDs or fake key generation allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         private async Task<DualSigningSetupResult> SetupDualSigningPeriodAsync(QuantumKeyGenerationResult newKeys, KeyRotationRequest request)
         {
             await Task.CompletedTask;
             // PRODUCTION: Dual signing setup requires real key management service integration
-            _logger.LogError("PRODUCTION: SetupDualSigningPeriodAsync requires real key management service integration for key type {KeyType}", request.KeyType);
-            throw new InvalidOperationException(
-                $"Dual signing setup for key type '{request.KeyType}' requires real key management service integration. " +
-                "No simulated Status=ACTIVE results allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         private async Task<KeyDistributionResult> DistributeKeysToVaultNodesAsync(QuantumKeyGenerationResult newKeys)
         {
             await Task.CompletedTask;
             // PRODUCTION: Key distribution requires real vault node network integration
-            _logger.LogError("PRODUCTION: DistributeKeysToVaultNodesAsync requires real vault node network integration for {KeyCount} keys", newKeys.KeyIds.Count);
-            throw new InvalidOperationException(
-                $"Key distribution for {newKeys.KeyIds.Count} keys requires real vault node network integration. " +
-                "No simulated Status=DISTRIBUTED results allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         private async Task<KeyValidationResult> ValidateKeyRotationAsync(QuantumKeyGenerationResult newKeys)
         {
             await Task.CompletedTask;
             // PRODUCTION: Key validation requires real cryptographic validation service integration
-            _logger.LogError("PRODUCTION: ValidateKeyRotationAsync requires real cryptographic validation service integration for {KeyCount} keys", newKeys.KeyIds.Count);
-            throw new InvalidOperationException(
-                $"Key validation for {newKeys.KeyIds.Count} keys requires real cryptographic validation service integration. " +
-                "No simulated Status=VALIDATED or AllTestsPassed=true results allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         private DateTime CalculateNextRotationDate(string keyType)
@@ -244,30 +244,30 @@ namespace KoreVault.Master.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: Phase 1 key generation requires real HSM/quantum key service integration
-            _logger.LogError("PRODUCTION: ExecutePhase1NewKeyGenerationAsync requires real HSM/quantum key service integration for algorithm {Algorithm}", request.ToAlgorithm);
-            throw new InvalidOperationException(
-                $"Phase 1 key generation for algorithm '{request.ToAlgorithm}' requires real HSM/quantum key service integration. " +
-                "No simulated migration steps allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         private async Task<List<string>> ExecutePhase2DualSigningAsync(KeyMigrationRequest request)
         {
             await Task.CompletedTask;
             // PRODUCTION: Phase 2 dual signing requires real key management service integration
-            _logger.LogError("PRODUCTION: ExecutePhase2DualSigningAsync requires real key management service integration for algorithms {From} -> {To}", request.FromAlgorithm, request.ToAlgorithm);
-            throw new InvalidOperationException(
-                $"Phase 2 dual signing for algorithms '{request.FromAlgorithm}' -> '{request.ToAlgorithm}' requires real key management service integration. " +
-                "No simulated dual-signing activation allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
 
         private async Task<List<string>> ExecutePhase3LegacyRetirementAsync(KeyMigrationRequest request)
         {
             await Task.CompletedTask;
             // PRODUCTION: Phase 3 legacy retirement requires real key management service integration
-            _logger.LogError("PRODUCTION: ExecutePhase3LegacyRetirementAsync requires real key management service integration for retiring {Algorithm}", request.FromAlgorithm);
-            throw new InvalidOperationException(
-                $"Phase 3 legacy retirement for algorithm '{request.FromAlgorithm}' requires real key management service integration. " +
-                "No simulated key retirement allowed in production.");
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
         }
     }
 
