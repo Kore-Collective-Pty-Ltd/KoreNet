@@ -258,20 +258,20 @@ AUTHORIZATION: {request.Authorization}
         {
             await Task.CompletedTask;
             // PRODUCTION: Compliance screening requires real AML/Sanctions service integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ApplyComplianceScreeningAsync requires real AML/Sanctions service integration for beneficiary {Beneficiary}", request.BeneficiaryCustomer);
+            throw new InvalidOperationException(
+                $"Compliance screening for beneficiary '{request.BeneficiaryCustomer}' requires real AML/Sanctions service integration. " +
+                "No simulated Status=PASSED results allowed in production.");
         }
 
         private async Task<QuantumEncryptionResult> ApplyQuantumEncryptionAsync(string message)
         {
             await Task.CompletedTask;
             // PRODUCTION: Quantum encryption requires real HSM/quantum cryptography integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ApplyQuantumEncryptionAsync requires real HSM/quantum cryptography integration");
+            throw new InvalidOperationException(
+                "Quantum encryption requires real HSM/quantum cryptography integration (CRYSTALS-Dilithium). " +
+                "No simulated IsEncrypted=true or fake signatures allowed in production.");
         }
 
         private TimeSpan CalculateSettlementTime(List<SwiftRoutingHop> hops)

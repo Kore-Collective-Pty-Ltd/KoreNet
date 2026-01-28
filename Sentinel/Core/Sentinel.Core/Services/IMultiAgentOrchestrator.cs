@@ -24,10 +24,10 @@ public class MultiAgentOrchestrator : IMultiAgentOrchestrator
     {
         await Task.CompletedTask;
         // PRODUCTION: Sub-agent deployment requires real multi-agent orchestration service integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: DeploySubAgents requires real multi-agent orchestration service integration");
+        throw new InvalidOperationException(
+            $"Sub-agent deployment for specializations [{string.Join(", ", specializations)}] requires real multi-agent orchestration service integration. " +
+            "No Guid.Empty agent IDs allowed in production.");
     }
 
     public async Task<bool> CoordinateAgents(Guid[] agentIds, string taskType)

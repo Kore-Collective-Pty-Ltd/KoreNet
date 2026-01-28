@@ -19,17 +19,13 @@ public class KoreNationIntegrationService : FabricIntegrationBase, IKoreNationIn
 
     public Task<KoreNationResponse> ValidateCitizenshipAsync(KoreNationRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: ValidateCitizenshipAsync requires real KoreNation citizenship validation service");
+        throw new InvalidOperationException($"Citizenship validation requires real KoreNation citizenship validation service. No Guid.NewGuid() citizenship ID generation or hardcoded citizenship status allowed in production. KoreId: {request.KoreId}");
     }
 
     public Task<KoreNationResponse> RegisterCitizenAsync(KoreNationRequest request, CancellationToken ct = default)
     {
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: RegisterCitizenAsync requires real KoreNation citizen registration service");
+        throw new InvalidOperationException($"Citizen registration requires real KoreNation citizen registration service. No Guid.NewGuid() citizenship ID generation or hardcoded citizenship status allowed in production. KoreId: {request.KoreId}");
     }
 }
