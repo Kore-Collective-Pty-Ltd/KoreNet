@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
 Execute all 11 bank transactions via korenet-api REST endpoints with KIP resync and PDF generation.
-Production execution only - no simulation mode.
 """
 
 import json

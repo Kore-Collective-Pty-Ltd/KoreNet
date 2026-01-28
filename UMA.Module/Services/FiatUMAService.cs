@@ -10,7 +10,7 @@ namespace UMA.Module.Services;
 /// PRODUCTION Fiat UMA Service
 /// Extends UMA protocol for traditional bank transfers
 /// Routes actual fund movement through Kore Orchestrator and Router
-/// All methods integrate with real banking infrastructure - no simulations
+
 /// </summary>
 public class FiatUMAService : IFiatUMAService
 {

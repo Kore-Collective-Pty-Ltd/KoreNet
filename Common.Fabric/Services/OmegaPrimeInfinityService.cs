@@ -86,6 +86,8 @@ namespace Common.Fabric.Services
             // Generate sovereign LICK signature
             var lickPayload = transactions.Any() ? BuildLickPayload(transactions.First()) : "{}";
             var lickSignatureResult = await GenerateSovereignLickSignatureAsync(runId, lickPayload, ct);
+            var lickSignature = lickSignatureResult.SovereignSign;
+            var lickSignatureId = lickSignatureResult.SignatureId;
             
             // Generate ESC anchor (skip if no transactions - requires real posting authority)
             var escAnchorCount = 0;
@@ -93,8 +95,8 @@ namespace Common.Fabric.Services
             {
                 try
                 {
-                    await GenerateEscAnchorAsync(transactions.First(), ct);
-                    escAnchorCount = 1;
+                    var escAnchorResult = await GenerateEscAnchorAsync(transactions.First(), ct);
+                    escAnchor = escAnchorResult.EscAnchorId;
                 }
                 catch (InvalidOperationException)
                 {
@@ -104,9 +106,11 @@ namespace Common.Fabric.Services
             
             // Broadcast ULL RID for each visibility result
             var ullBroadcastCount = 0;
+            var ullRid = string.Empty;
             if (visibilityResults.Any())
             {
                 var ullRidResult = await BroadcastUllRidAsync(visibilityResults.First(), ct);
+                ullRid = ullRidResult.UllRid;
                 ullBroadcastCount = 1;
             }
             

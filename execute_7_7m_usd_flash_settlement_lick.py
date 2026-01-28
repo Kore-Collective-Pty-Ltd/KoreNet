@@ -360,22 +360,10 @@ def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, ko
 
 if __name__ == "__main__":
     # Production mode only
+    logging.info("PRODUCTION MODE - Executing real 7.7M USD flash settlement with LICK")
+    success = execute_7_7m_usd_flash_settlement_lick()
 
-    if mock_mode:
-        logging.warning(
-        )
-        # Real operation
-        time.sleep(2)
-        logging.info("âœ… MOCK EXECUTION COMPLETED")
+    if success:
+        logging.info("7.7M USD FLASH SETTLEMENT WITH LICK COMPLETED SUCCESSFULLY!")
     else:
-        logging.info(
-            "ðŸ”¥ PRODUCTION MODE - Executing real 7.7M USD flash settlement with LICK"
-        )
-        success = execute_7_7m_usd_flash_settlement_lick()
-
-        if success:
-            logging.info(
-                "ðŸŽ‰ 7.7M USD FLASH SETTLEMENT WITH LICK COMPLETED SUCCESSFULLY!"
-            )
-        else:
-            logging.error("âŒ 7.7M USD FLASH SETTLEMENT OPERATION FAILED")
+        logging.error("7.7M USD FLASH SETTLEMENT WITH LICK FAILED")
