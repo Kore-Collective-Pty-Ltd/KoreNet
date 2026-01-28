@@ -3,7 +3,7 @@
 // Phase 1: Operational Survivability - Event sourcing, deterministic replay, cold-start recovery
 // System must survive: Payment rail failures, Core banking outages, Treasury system failures,
 // Regional infrastructure loss, Key vendor collapse
-// PRODUCTION CODE - No mocks, no stubs, no simulations
+
 
 using System;
 using System.Collections.Generic;

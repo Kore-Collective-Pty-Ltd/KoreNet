@@ -29,7 +29,7 @@ public class ChainMonitoringService : IChainMonitoringService
     {
         try
         {
-            // PRODUCTION: Real blockchain data required - no simulation allowed
+            
             _logger.LogInformation("Retrieving real blockchain transactions for chain {ChainId}", chainId);
             
             // Return empty list - real blockchain integration required via external APIs

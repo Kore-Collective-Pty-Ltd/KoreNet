@@ -2,7 +2,7 @@
 // Version 7.7.7 - Survivable Financial Operating System
 // Phase 1: Financial Survivability - Real-time computation of solvency, liquidity, and stress scenarios
 // System must always be able to answer: "Can we survive the next 30/90/180 days if conditions worsen?"
-// PRODUCTION CODE - No mocks, no stubs, no simulations
+
 
 using System;
 using System.Collections.Generic;

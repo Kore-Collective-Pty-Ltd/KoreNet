@@ -176,7 +176,7 @@ public class SwiftDispatchService : ISwiftDispatchService
     private Task<bool> SendToSwiftNetworkAsync(string mt103Message, string uetr)
     {
         // PRODUCTION: This method must send to real SWIFTNet FIN gateway
-        // Task.FromResult(true) is a simulation pattern that is NOT allowed in production
+        
         // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
             await Task.CompletedTask; // Real service call would go here

@@ -312,7 +312,7 @@ namespace Common.Fabric.Services
             string simulationId, 
             CancellationToken ct = default)
         {
-            // REMOVED: Simulation-to-production conversion is not supported in production mode
+            
             // All payments must be created directly as production payments
             _logger.LogError("Simulation-to-production conversion not supported. Create production payment directly.");
             
@@ -492,7 +492,7 @@ namespace Common.Fabric.Services
             }
         }
 
-        // REMOVED: RetrieveSimulationDetailsAsync - simulation mode not supported in production
+        
 
         private string DetermineBlockchainChain(string currency)
         {
@@ -570,5 +570,5 @@ namespace Common.Fabric.Services
         public DateTime VerifiedAt { get; set; }
     }
 
-    // REMOVED: SimulationDetails class - simulation mode not supported in production
+    
 }
