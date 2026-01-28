@@ -84,7 +84,7 @@ namespace Common.Fabric.Services
             }
             
             // Generate sovereign LICK signature
-            var lickPayload = BuildLickPayload(transactions);
+            var lickPayload = transactions.Any() ? BuildLickPayload(transactions.First()) : string.Empty;
             var lickSignatureResult = await GenerateSovereignLickSignatureAsync(runId, lickPayload, ct);
             var lickSignature = lickSignatureResult.SovereignSign;
             
@@ -95,7 +95,7 @@ namespace Common.Fabric.Services
                 try
                 {
                     var escAnchorResult = await GenerateEscAnchorAsync(transactions.First(), ct);
-                    escAnchor = escAnchorResult.AnchorId;
+                    escAnchor = escAnchorResult.EscAnchorId;
                 }
                 catch (InvalidOperationException)
                 {
@@ -107,10 +107,12 @@ namespace Common.Fabric.Services
             
             // Broadcast ULL RID for each visibility result
             var ullRid = string.Empty;
+            var ullBroadcastCount = 0;
             if (visibilityResults.Any())
             {
                 var ullRidResult = await BroadcastUllRidAsync(visibilityResults.First(), ct);
                 ullRid = ullRidResult.UllRid;
+                ullBroadcastCount = 1;
             }
             
             await _auditTrail.LogAsync("OmegaPrimeInfinityExecuted", new
@@ -118,8 +120,8 @@ namespace Common.Fabric.Services
                 runId,
                 transactionCount = transactions.Count,
                 visibilityRecordsProcessed = visibilityResults.Count,
-                lickSignatureId = lickSignature.SignatureId,
-                ullBroadcastsSent = ullBroadcasts.Count
+                lickSignatureId = lickSignature,
+                ullBroadcastsSent = ullBroadcastCount
             });
             
             return new OmegaPrimeInfinityResult
