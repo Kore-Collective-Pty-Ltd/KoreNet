@@ -199,7 +199,7 @@ def execute_transfer_server_side(
         --header="X-Emergency-Transfer: true" \\
         --header="X-Superadmin-Override: true" \\
         --body-data='{transfer_json}' \\
-        "http://localhost:8080/api/transfer/{endpoint}" 2>&1"""
+        "http://api.korenet.cloud/api/transfer/{endpoint}" 2>&1"""
 
     print(f"🚀 Executing {transfer_name} via {endpoint} endpoint (trying wget)...")
     stdout, stderr, code = run_kubectl_command(wget_cmd, timeout=60)
@@ -213,7 +213,7 @@ import json
 
 data = '{transfer_json}'.encode('utf-8')
 req = urllib.request.Request(
-    'http://localhost:8080/api/transfer/{endpoint}',
+    'http://api.korenet.cloud/api/transfer/{endpoint}',
     data=data,
     headers={{
         'Authorization': 'Bearer {token}',
@@ -262,7 +262,7 @@ class Program {{
             client.DefaultRequestHeaders.Add("X-Superadmin-Override", "true");
             
             var content = new StringContent("{transfer_json}", Encoding.UTF8, "application/json");
-            var response = await client.PostAsync("http://localhost:8080/api/transfer/{endpoint}", content);
+            var response = await client.PostAsync("http://api.korenet.cloud/api/transfer/{endpoint}", content);
             
             Console.WriteLine($"HTTP_CODE:{{(int)response.StatusCode}}");
             var result = await response.Content.ReadAsStringAsync();
