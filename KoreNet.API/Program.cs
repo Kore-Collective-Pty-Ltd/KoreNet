@@ -300,7 +300,8 @@ builder.Services.AddUllServices(builder.Configuration);
 // RailSync Module - UETR Sync, Ledger Sync, Restriction Override, LICK, UV Services
 builder.Services.AddRailSyncModule();
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddApplicationPart(typeof(RailSync.Module.Controllers.SyncController).Assembly);
 // Event Publisher with failover chain: Azure Service Bus (primary) -> Redis -> gRPC
 // Migrated from RabbitMQ to Azure Service Bus for production reliability
 builder.Services.AddSingleton<KoreNet.API.Messaging.IEventPublisher>(sp =>
