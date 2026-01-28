@@ -33,7 +33,7 @@ namespace KoreChain.Validators.Services
             
             if (string.IsNullOrEmpty(minaGraphqlUrl) || string.IsNullOrEmpty(minaPrivateKey))
             {
-                // PRODUCTION: No simulation allowed - real blockchain integration required
+                
                 if (true) // PRODUCTION: Always require real blockchain integration
                 {
                     await _auditTrail.LogAsync("MinaValidatorService", new

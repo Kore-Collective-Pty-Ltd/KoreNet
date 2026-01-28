@@ -56,7 +56,7 @@ public class GenesisLedgerOracleService : IGenesisLedgerOracleService
     {
         _logger.LogInformation("PRODUCTION: Anchoring ledger state: {LedgerId} to {Network}", ledgerId, blockchainNetwork);
 
-        // PRODUCTION: Real blockchain anchoring required - no simulations
+        
         // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);

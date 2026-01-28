@@ -9,7 +9,7 @@ namespace AtomicSwap.Module.Services;
 /// <summary>
 /// Production-ready Atomic Swap Module Service providing comprehensive
 /// cross-chain atomic swap operations using HTLC (Hash Time-Locked Contracts).
-/// NO simulations, mocks, or stubs - all operations are production-ready.
+
 /// </summary>
 public class AtomicSwapModuleService : IAtomicSwapModuleService
 {

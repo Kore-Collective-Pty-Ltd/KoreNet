@@ -940,7 +940,6 @@ END OF COMPREHENSIVE RELEASE PACKAGE
             raise RuntimeError(
                 "Production mode requires JWT_BEARER token. "
                 "Configure JWT_BEARER environment variable with valid production credentials. "
-                "Simulation mode is not allowed in production deployments."
             )
 
         results = {

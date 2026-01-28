@@ -13,7 +13,7 @@ namespace JPM.Module.Controllers
     /// JPMorgan Chase Bank API Controller
     /// PRODUCTION ONLY - Provides endpoints for JPM payment processing,
     /// visibility, diagnostics, and forced release operations
-    /// No sandbox/simulation functionality
+    
     /// </summary>
     [ApiController]
     [Route("api/jpm")]
