@@ -654,7 +654,6 @@ def main():
                 logger.info(f"✅ Payment {payment_num} completed successfully")
             except Exception as e:
                 logger.error(f"❌ Payment {payment_num} FAILED: {str(e)}")
-                logger.error("🛑 STOPPING EXECUTION - NO SIMULATION FALLBACK")
                 return 1
 
     logger.info(f"\n📋 RUNNING KIP RESYNC AND PDF GENERATION")
