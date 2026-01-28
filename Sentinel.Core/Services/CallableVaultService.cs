@@ -148,110 +148,110 @@ public class CallableVaultService : ICallableVaultService
     {
         await Task.CompletedTask;
         // PRODUCTION: Bank verification code requires real bank API integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GenerateBankVerificationCodeAsync requires real bank API integration for ledger {LedgerId}", ledgerId);
+        throw new InvalidOperationException(
+            $"Bank verification code generation for ledger '{ledgerId}' requires real bank API integration. " +
+            "No local SHA256 hash generation allowed in production.");
     }
 
     private async Task<List<VaultTransaction>> GenerateTransactionHistoryAsync(decimal amount)
     {
         await Task.CompletedTask;
         // PRODUCTION: Transaction history requires real vault database integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GenerateTransactionHistoryAsync requires real vault database integration");
+        throw new InvalidOperationException(
+            "Transaction history generation requires real vault database integration. " +
+            "No hardcoded transaction history allowed in production.");
     }
 
     private async Task<BalanceVerification> GenerateBalanceVerificationAsync(decimal amount)
     {
         await Task.CompletedTask;
         // PRODUCTION: Balance verification requires real vault ledger integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GenerateBalanceVerificationAsync requires real vault ledger integration");
+        throw new InvalidOperationException(
+            "Balance verification requires real vault ledger integration. " +
+            "No simulated balance verification allowed in production.");
     }
 
     private async Task<ComplianceVerification> GenerateComplianceVerificationAsync(decimal amount)
     {
         await Task.CompletedTask;
         // PRODUCTION: Compliance verification requires real compliance system integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GenerateComplianceVerificationAsync requires real compliance system integration");
+        throw new InvalidOperationException(
+            "Compliance verification requires real compliance system integration. " +
+            "No hardcoded compliance checks allowed in production.");
     }
 
     private async Task<VaultAuditTrail> GenerateAuditTrailAsync(string ledgerId, decimal amount)
     {
         await Task.CompletedTask;
         // PRODUCTION: Audit trail requires real audit logging system integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GenerateAuditTrailAsync requires real audit logging system integration for ledger {LedgerId}", ledgerId);
+        throw new InvalidOperationException(
+            $"Audit trail generation for ledger '{ledgerId}' requires real audit logging system integration. " +
+            "No hardcoded audit events allowed in production.");
     }
 
     private async Task<string> GenerateMerkleRootAsync(decimal amount)
     {
         await Task.CompletedTask;
         // PRODUCTION: Merkle root requires real blockchain anchoring service
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GenerateMerkleRootAsync requires real blockchain anchoring service");
+        throw new InvalidOperationException(
+            "Merkle root generation requires real blockchain anchoring service. " +
+            "No local SHA256 hash generation allowed in production.");
     }
 
     private async Task<string> GenerateComplianceCertificateAsync(decimal amount)
     {
         await Task.CompletedTask;
         // PRODUCTION: Compliance certificate requires real certificate authority integration
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GenerateComplianceCertificateAsync requires real certificate authority integration");
+        throw new InvalidOperationException(
+            "Compliance certificate generation requires real certificate authority integration. " +
+            "No local hash-based certificates allowed in production.");
     }
 
     private async Task<string> GenerateEthereumHashAsync(string ledgerId)
     {
         await Task.CompletedTask;
         // PRODUCTION: Ethereum hash requires real Ethereum blockchain transaction
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GenerateEthereumHashAsync requires real Ethereum blockchain transaction for ledger {LedgerId}", ledgerId);
+        throw new InvalidOperationException(
+            $"Ethereum hash for ledger '{ledgerId}' requires real Ethereum blockchain transaction. " +
+            "No local SHA256 hash generation allowed in production.");
     }
 
     private async Task<string> GenerateBitcoinHashAsync(string ledgerId)
     {
         await Task.CompletedTask;
         // PRODUCTION: Bitcoin hash requires real Bitcoin blockchain transaction
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GenerateBitcoinHashAsync requires real Bitcoin blockchain transaction for ledger {LedgerId}", ledgerId);
+        throw new InvalidOperationException(
+            $"Bitcoin hash for ledger '{ledgerId}' requires real Bitcoin blockchain transaction. " +
+            "No local SHA256 hash generation allowed in production.");
     }
 
     private async Task<string> GenerateKoreChainHashAsync(string ledgerId)
     {
         await Task.CompletedTask;
         // PRODUCTION: KoreChain hash requires real KoreChain blockchain transaction
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GenerateKoreChainHashAsync requires real KoreChain blockchain transaction for ledger {LedgerId}", ledgerId);
+        throw new InvalidOperationException(
+            $"KoreChain hash for ledger '{ledgerId}' requires real KoreChain blockchain transaction. " +
+            "No local SHA256 hash generation allowed in production.");
     }
 
     private async Task<string> GenerateDigitalSignatureAsync(string ledgerId, decimal amount, string purpose)
     {
         await Task.CompletedTask;
         // PRODUCTION: Digital signature requires real HSM or Azure Key Vault signing
-        var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+        _logger.LogError("PRODUCTION: GenerateDigitalSignatureAsync requires real HSM or Azure Key Vault signing for ledger {LedgerId}", ledgerId);
+        throw new InvalidOperationException(
+            $"Digital signature for ledger '{ledgerId}' requires real HSM or Azure Key Vault signing. " +
+            "No local SHA256 hash-based signatures allowed in production.");
     }
 
     private async Task<string> GenerateNotarySignatureAsync(string bondId, decimal amount, string custodian)

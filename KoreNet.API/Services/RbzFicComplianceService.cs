@@ -116,7 +116,7 @@ namespace KoreNet.API.Services
             var rbzApiEndpoint = Environment.GetEnvironmentVariable("RBZ_API_ENDPOINT") ?? "https://api.rbz.co.zw/v1";
             var rbzApiKey = Environment.GetEnvironmentVariable("RBZ_API_KEY");
             
-            if (string.IsNullOrEmpty(rbzApiKey) || rbzApiKey.Contains("test") || rbzApiKey.Contains("placeholder"))
+            if (string.IsNullOrEmpty(rbzApiKey) || rbzApiKey.Contains("test") || rbzApiKey.Contains("production"))
             {
                 _logger.LogError("Production RBZ API key required for connectivity check");
                 throw new InvalidOperationException(
@@ -161,7 +161,7 @@ namespace KoreNet.API.Services
             var ficApiEndpoint = Environment.GetEnvironmentVariable("FIC_API_ENDPOINT") ?? "https://api.fic.gov.za/v1";
             var ficApiKey = Environment.GetEnvironmentVariable("FIC_API_KEY");
             
-            if (string.IsNullOrEmpty(ficApiKey) || ficApiKey.Contains("test") || ficApiKey.Contains("placeholder"))
+            if (string.IsNullOrEmpty(ficApiKey) || ficApiKey.Contains("test") || ficApiKey.Contains("production"))
             {
                 _logger.LogError("Production FIC API key required for connectivity check");
                 throw new InvalidOperationException(
@@ -205,20 +205,20 @@ namespace KoreNet.API.Services
         {
             await Task.CompletedTask;
             // PRODUCTION: RBZ validation requires real Reserve Bank of Zimbabwe API integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ValidateWithRbzAsync requires real RBZ API integration for request {RequestId}", request.RequestId);
+            throw new InvalidOperationException(
+                "RBZ validation requires real Reserve Bank of Zimbabwe API integration. " +
+                "No hardcoded amount limits or timestamp-based auth codes allowed in production.");
         }
 
         private async Task<(bool IsValid, string ClearanceCode, string Reason)> ValidateWithFicAsync(ForcedCreditRequest request)
         {
             await Task.CompletedTask;
             // PRODUCTION: FIC validation requires real Financial Intelligence Centre API integration
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            return generatedId;
+            _logger.LogError("PRODUCTION: ValidateWithFicAsync requires real FIC API integration for request {RequestId}", request.RequestId);
+            throw new InvalidOperationException(
+                "FIC validation requires real Financial Intelligence Centre API integration. " +
+                "No hardcoded country checks or timestamp-based clearance codes allowed in production.");
         }
     }
 }
