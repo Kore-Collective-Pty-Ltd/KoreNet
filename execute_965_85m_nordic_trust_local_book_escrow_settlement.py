@@ -74,7 +74,6 @@ ESCROW_CONFIG = {
     },
 }
 
-
 class NordicTrustEscrowSettlement:
     """Production escrow settlement orchestrator with Kore Router and Orchestrator integration"""
 
@@ -1087,7 +1086,6 @@ class NordicTrustEscrowSettlement:
                 "error": str(e),
             }
 
-
 def main():
     """Main execution function"""
     print("\n" + "=" * 100)
@@ -1107,7 +1105,6 @@ def main():
     else:
         print(f"\n❌ Settlement failed: {result.get('error', 'Unknown error')}")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

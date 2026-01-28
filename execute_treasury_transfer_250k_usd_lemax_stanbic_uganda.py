@@ -77,7 +77,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 class TreasuryTransferExecutor:
     """Execute USD 250K Treasury Transfer to Lemax Investments Ltd at Stanbic Bank Uganda"""
 
@@ -1263,7 +1262,6 @@ AUTHORIZATION: LICK-APPROVED
 
         return True
 
-
 def main():
     """Main entry point"""
     print("=" * 80)
@@ -1288,7 +1286,6 @@ def main():
     else:
         print("\nTREASURY TRANSFER FAILED")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

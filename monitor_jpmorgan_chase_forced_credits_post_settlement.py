@@ -137,7 +137,6 @@ JPMORGAN_CHASE_PAYMENTS = [
     },
 ]
 
-
 class JPMorganChasePostSettlementMonitor:
     """Post-settlement monitoring for JP Morgan/Chase forced credits"""
 
@@ -796,7 +795,6 @@ class JPMorganChasePostSettlementMonitor:
         print(f"\nOutput Directory: {self.output_dir}")
         print("=" * 80)
 
-
 async def main():
     """Main execution function"""
     monitor = JPMorganChasePostSettlementMonitor()
@@ -806,7 +804,6 @@ async def main():
     print(f"Results saved to: {monitor.output_dir}")
     
     return results
-
 
 if __name__ == "__main__":
     results = asyncio.run(main())
