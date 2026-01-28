@@ -153,7 +153,6 @@ SEPA_TRANSFER = {
 # Data Classes
 # =============================================================================
 
-
 @dataclass
 class LickSignature:
     variant: str
@@ -162,7 +161,6 @@ class LickSignature:
     classic: str
     universal: str
     operation: str
-
 
 @dataclass
 class EscrowContract:
@@ -174,7 +172,6 @@ class EscrowContract:
     created_at: str
     blockchain_anchor: str
     smart_contract_address: str
-
 
 @dataclass
 class CardIssuanceResult:
@@ -201,7 +198,6 @@ class CardIssuanceResult:
     success: bool
     error: Optional[str] = None
 
-
 @dataclass
 class POPDocument:
     pop_id: str
@@ -219,11 +215,9 @@ class POPDocument:
     digital_signature: str
     blockchain_anchor: str
 
-
 # =============================================================================
 # LICK Authentication
 # =============================================================================
-
 
 def fetch_lick_hmac_key_from_azure() -> Optional[bytes]:
     """Fetch LICK HMAC key from Azure Key Vault"""
@@ -247,11 +241,9 @@ def fetch_lick_hmac_key_from_azure() -> Optional[bytes]:
 
     return None
 
-
 def get_fallback_hmac_key() -> bytes:
     """Get fallback HMAC key for local orchestration"""
     return b"kore-lick-hmac-secret-key-v7-omega-celestial-infinity-card-issuance"
-
 
 def generate_lick_signature(
     payload: str, variant: str, operation: str, hmac_key_bytes: bytes
@@ -279,7 +271,6 @@ def generate_lick_signature(
         universal=universal_sig,
         operation=operation,
     )
-
 
 def get_all_lick_variants_headers(
     body_str: str, operation: str, hmac_key_bytes: bytes
@@ -329,11 +320,9 @@ def get_all_lick_variants_headers(
 
     return headers, signatures
 
-
 # =============================================================================
 # Escrow Smart Contract
 # =============================================================================
-
 
 def create_escrow_contract(
     cardholder: Dict[str, Any], kore_id: str, hmac_key_bytes: bytes
@@ -388,11 +377,9 @@ def create_escrow_contract(
         smart_contract_address=smart_contract_address,
     )
 
-
 # =============================================================================
 # Card Issuance
 # =============================================================================
-
 
 def issue_virtual_card(
     cardholder: Dict[str, Any], hmac_key_bytes: bytes
@@ -596,11 +583,9 @@ def issue_virtual_card(
         success=True,
     )
 
-
 # =============================================================================
 # POP (Proof of Payment) Generation
 # =============================================================================
-
 
 def generate_pop_pdf(transfer: Dict[str, Any], output_dir: str) -> POPDocument:
     """Generate Proof of Payment PDF for SEPA transfer"""
@@ -909,11 +894,9 @@ def generate_pop_pdf(transfer: Dict[str, Any], output_dir: str) -> POPDocument:
         blockchain_anchor=blockchain_anchor,
     )
 
-
 # =============================================================================
 # Card Issuance KIP Report
 # =============================================================================
-
 
 def generate_card_kip_report(card: CardIssuanceResult, output_dir: str) -> str:
     """Generate comprehensive KIP report for card issuance"""
@@ -1162,11 +1145,9 @@ def generate_card_kip_report(card: CardIssuanceResult, output_dir: str) -> str:
 
     return pdf_path
 
-
 # =============================================================================
 # Main Execution
 # =============================================================================
-
 
 def main():
     print("=" * 80)
@@ -1263,7 +1244,6 @@ def main():
     print(f"  Limit: ${card_result.credit_limit:,.2f} USD")
     print(f"  Status: {card_result.activation_status}")
     print("=" * 80)
-
 
 if __name__ == "__main__":
     main()
