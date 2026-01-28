@@ -275,7 +275,7 @@ ABSA_PAYMENTS = [
         'beneficiary_name': 'Joel Cox Advocate',
         'beneficiary_account': '6009525287',
         'beneficiary_bank': 'ABSA Uganda',
-        'beneficiary_swift': 'BABORUGK',
+        'beneficiary_swift': 'BARCUGKX',
         'beneficiary_branch': 'Ntinda',
         'escrow_id': 'ESC-ABSA-UG-100K-20251218-15D31DCE',
         'release_id': f'REL-20251218-{uuid.uuid4().hex[:8].upper()}',
