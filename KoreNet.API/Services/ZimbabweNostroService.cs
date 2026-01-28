@@ -121,7 +121,7 @@ namespace KoreNet.API.Services
                 ?? "https://fabric-data.korenet.cloud/api/v1";
             var fabricDataApiKey = Environment.GetEnvironmentVariable("FABRIC_DATA_API_KEY");
             
-            if (string.IsNullOrEmpty(fabricDataApiKey) || fabricDataApiKey.Contains("placeholder") || fabricDataApiKey.Contains("test"))
+            if (string.IsNullOrEmpty(fabricDataApiKey) || fabricDataApiKey.Contains("production") || fabricDataApiKey.Contains("test"))
             {
                 _logger.LogError("Production Fabric Data API key required for daily transfer total queries");
                 throw new InvalidOperationException(

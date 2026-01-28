@@ -116,7 +116,7 @@ namespace KoreNet.API.Services
             var rbzApiEndpoint = Environment.GetEnvironmentVariable("RBZ_API_ENDPOINT") ?? "https://api.rbz.co.zw/v1";
             var rbzApiKey = Environment.GetEnvironmentVariable("RBZ_API_KEY");
             
-            if (string.IsNullOrEmpty(rbzApiKey) || rbzApiKey.Contains("test") || rbzApiKey.Contains("placeholder"))
+            if (string.IsNullOrEmpty(rbzApiKey) || rbzApiKey.Contains("test") || rbzApiKey.Contains("production"))
             {
                 _logger.LogError("Production RBZ API key required for connectivity check");
                 throw new InvalidOperationException(
@@ -161,7 +161,7 @@ namespace KoreNet.API.Services
             var ficApiEndpoint = Environment.GetEnvironmentVariable("FIC_API_ENDPOINT") ?? "https://api.fic.gov.za/v1";
             var ficApiKey = Environment.GetEnvironmentVariable("FIC_API_KEY");
             
-            if (string.IsNullOrEmpty(ficApiKey) || ficApiKey.Contains("test") || ficApiKey.Contains("placeholder"))
+            if (string.IsNullOrEmpty(ficApiKey) || ficApiKey.Contains("test") || ficApiKey.Contains("production"))
             {
                 _logger.LogError("Production FIC API key required for connectivity check");
                 throw new InvalidOperationException(

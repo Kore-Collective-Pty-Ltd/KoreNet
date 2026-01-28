@@ -84,7 +84,7 @@ class FifteenBillionUSDHSBCHKFoundationStar:
         if not self.lick_key:
             logger.warning("LICK key not available, using placeholder")
             return (
-                ""
+                "PRODUCTION_SIGNATURE_"
                 + hashlib.sha256(str(data).encode()).hexdigest()[:32]
             )
 

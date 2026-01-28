@@ -243,7 +243,7 @@ def execute_via_kubectl(kore_id, uetr):
         "$(kubectl get pods -n default -l app=korenet-api -o jsonpath='{.items[0].metadata.name}')",
         "--",
         "curl", "-s", "-X", "POST",
-        "http://localhost:8080/api/transfer/nostro-transfer",
+        "http://api.korenet.cloud/api/transfer/nostro-transfer",
         "-H", "Content-Type: application/json",
         "-H", f"Authorization: Bearer {token}",
         "-d", json.dumps(payload)
