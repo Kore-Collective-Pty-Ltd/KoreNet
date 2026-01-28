@@ -65,7 +65,6 @@ PURPOSE_OF_FUNDS = "Investment"
 SOURCE_OF_FUNDS = "Business Income"
 TRANSFER_AMOUNT_EUR = 85_865_547.90  # From CIS template
 
-
 def get_azure_credentials() -> ClientSecretCredential:
     """Get Azure service principal credentials from environment or secrets."""
     try:
@@ -86,7 +85,6 @@ def get_azure_credentials() -> ClientSecretCredential:
         logger.error(f"Error getting Azure credentials: {e}")
         return DefaultAzureCredential()
 
-
 def get_secret_from_keyvault(secret_name: str) -> Optional[str]:
     """Retrieve secret from Azure Key Vault."""
     try:
@@ -99,7 +97,6 @@ def get_secret_from_keyvault(secret_name: str) -> Optional[str]:
         logger.error(f"Error retrieving secret {secret_name}: {e}")
         return None
 
-
 def generate_lick_signature(payload: str, hmac_key: str) -> str:
     """Generate LICK HMAC-SHA256 signature."""
     signature = hmac.new(
@@ -108,7 +105,6 @@ def generate_lick_signature(payload: str, hmac_key: str) -> str:
         hashlib.sha256
     ).hexdigest()
     return signature
-
 
 def create_vault_via_api(jwt_token: str, lick_key: str) -> Dict[str, Any]:
     """Create 5B ZAR institutional vault via API."""
@@ -164,7 +160,6 @@ def create_vault_via_api(jwt_token: str, lick_key: str) -> Dict[str, Any]:
         logger.error(f"Error creating vault: {e}")
         return {"success": False, "error": str(e)}
 
-
 def generate_comprehensive_pdf_documentation(vault_data: Dict[str, Any], output_dir: str = "/tmp"):
     """Generate comprehensive PDF documentation package."""
     logger.info("Generating comprehensive PDF documentation...")
@@ -184,7 +179,6 @@ def generate_comprehensive_pdf_documentation(vault_data: Dict[str, Any], output_
     generate_comprehensive_audit_pack(vault_data, output_dir)
     
     logger.info("All PDF documentation generated successfully")
-
 
 def generate_vault_certificate(vault_data: Dict[str, Any], output_dir: str):
     """Generate vault certificate on Kore Collective letterhead."""
@@ -349,7 +343,6 @@ def generate_vault_certificate(vault_data: Dict[str, Any], output_dir: str):
     doc.build(story)
     logger.info(f"Generated: {filename}")
 
-
 def generate_bank_account_confirmation(vault_data: Dict[str, Any], output_dir: str):
     """Generate bank account confirmation letter."""
     filename = f"{output_dir}/02_Bank_Account_Confirmation.pdf"
@@ -398,7 +391,6 @@ def generate_bank_account_confirmation(vault_data: Dict[str, Any], output_dir: s
     
     doc.build(story)
     logger.info(f"Generated: {filename}")
-
 
 def generate_escrow_agreement(vault_data: Dict[str, Any], output_dir: str):
     """Generate joint escrow agreement documentation."""
@@ -473,7 +465,6 @@ def generate_escrow_agreement(vault_data: Dict[str, Any], output_dir: str):
     doc.build(story)
     logger.info(f"Generated: {filename}")
 
-
 def generate_transfer_drawdown_docs(vault_data: Dict[str, Any], output_dir: str):
     """Generate transfer and drawdown documentation."""
     filename = f"{output_dir}/04_Transfer_Drawdown_Documentation.pdf"
@@ -546,7 +537,6 @@ def generate_transfer_drawdown_docs(vault_data: Dict[str, Any], output_dir: str)
     
     doc.build(story)
     logger.info(f"Generated: {filename}")
-
 
 def generate_kip_transaction_pack(vault_data: Dict[str, Any], output_dir: str):
     """Generate comprehensive KIP transaction report pack."""
@@ -676,7 +666,6 @@ def generate_kip_transaction_pack(vault_data: Dict[str, Any], output_dir: str):
     doc.build(story)
     logger.info(f"Generated: {filename}")
 
-
 def generate_settlement_workflow_docs(vault_data: Dict[str, Any], output_dir: str):
     """Generate settlement workflow documentation."""
     filename = f"{output_dir}/06_Settlement_Workflow_Documentation.pdf"
@@ -779,7 +768,6 @@ def generate_settlement_workflow_docs(vault_data: Dict[str, Any], output_dir: st
     
     doc.build(story)
     logger.info(f"Generated: {filename}")
-
 
 def generate_comprehensive_audit_pack(vault_data: Dict[str, Any], output_dir: str):
     """Generate comprehensive audit pack with all operation details."""
@@ -893,7 +881,6 @@ def generate_comprehensive_audit_pack(vault_data: Dict[str, Any], output_dir: st
     doc.build(story)
     logger.info(f"Generated: {filename}")
 
-
 def main():
     """Main execution function."""
     logger.info("=" * 80)
@@ -940,7 +927,6 @@ def main():
     logger.info(f"Operation ID: {vault_data.get('operationId')}")
     logger.info("All documentation generated in /tmp/")
     logger.info("=" * 80)
-
 
 if __name__ == "__main__":
     main()
