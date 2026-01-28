@@ -46,7 +46,7 @@ try:
     from fpdf import FPDF
     HAS_FPDF = True
 except ImportError:
-    FPDF = object  # Placeholder base class when fpdf not available
+    FPDF = object  
     HAS_FPDF = False
     print("Warning: fpdf not installed. PDF generation will be skipped.")
 

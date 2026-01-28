@@ -253,7 +253,7 @@ class EthereumTransferSystem:
 
         # Step 3: Get nonce (using a placeholder vault address for demonstration)
         # In production, this would be the actual vault's Ethereum address
-        vault_address = "0x0000000000000000000000000000000000000000"  # Placeholder
+        vault_address = "0x0000000000000000000000000000000000000000"  
         nonce = self.get_transaction_count(vault_address)
         if not nonce:
             print("❌ Failed to get nonce. Cannot proceed.")

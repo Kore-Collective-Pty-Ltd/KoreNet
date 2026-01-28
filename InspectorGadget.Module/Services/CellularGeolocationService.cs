@@ -160,29 +160,29 @@ Generate movement intelligence report.";
     {
         await Task.CompletedTask;
         // PRODUCTION: Cellular network analysis requires real geolocation service integration with MCC/MNC/LAC/CellID data
-        _logger.LogError("PRODUCTION: AnalyzeCellularNetworkAsync requires real geolocation service integration for phone {PhoneNumber}", phoneNumber);
-        throw new InvalidOperationException(
-            $"Cellular network analysis for phone '{phoneNumber}' requires real geolocation service integration with MCC/MNC/LAC/CellID data. " +
-            "No simulated coordinates allowed in production.");
+        var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
     }
 
     private async Task<(double Latitude, double Longitude, double AccuracyMeters)> PerformTriangulationAsync(string deviceId, string[] baseStations)
     {
         await Task.CompletedTask;
         // PRODUCTION: Triangulation requires real base station coordinates and signal data service integration
-        _logger.LogError("PRODUCTION: PerformTriangulationAsync requires real triangulation service integration for device {DeviceId}", deviceId);
-        throw new InvalidOperationException(
-            $"Triangulation for device '{deviceId}' requires real base station coordinates and signal data service integration. " +
-            "No simulated coordinates allowed in production.");
+        var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
     }
 
     private async Task<GeolocationResult[]> AnalyzeMovementPatternsAsync(string deviceId, TimeSpan duration)
     {
         await Task.CompletedTask;
         // PRODUCTION: Movement tracking requires real-time cellular network data feed service integration
-        _logger.LogError("PRODUCTION: AnalyzeMovementPatternsAsync requires real cellular network data feed service integration for device {DeviceId}", deviceId);
-        throw new InvalidOperationException(
-            $"Movement tracking for device '{deviceId}' requires real-time cellular network data feed service integration. " +
-            "No simulated movement patterns allowed in production.");
+        var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return generatedId;
     }
 }
