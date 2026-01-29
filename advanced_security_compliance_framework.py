@@ -609,7 +609,7 @@ class KoreNetSecurityFramework:
             for rule_name, rule_config in self.compliance_rules.items():
                 check_id = f"COMP_{int(time.time())}_{rule_name}"
 
-                # Simulate compliance checking
+                
                 compliance_status = self.simulate_compliance_check(
                     rule_name, rule_config
                 )
@@ -635,7 +635,7 @@ class KoreNetSecurityFramework:
     def simulate_compliance_check(self, rule_name: str, rule_config: Dict) -> Dict:
         """Simulate compliance check execution"""
 
-        # Simulate different compliance outcomes
+        
         compliance_scenarios = {
             "data_encryption": {
                 "status": ComplianceStatus.COMPLIANT,
@@ -848,7 +848,7 @@ class KoreNetSecurityFramework:
             try:
                 cycle_start = time.time()
 
-                # Simulate security events
+                
                 security_events = []
                 compliance_checks = []
                 audit_logs = []
