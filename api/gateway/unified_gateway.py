@@ -185,7 +185,7 @@ async def check_service_health(
     start_time = time.time()
 
     try:
-        # PRODUCTION: Mock health checks are not allowed in production
+        
         import os
         is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
                        os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
@@ -432,7 +432,7 @@ async def simulate_service_search(
     service: str, query: str, filters: Optional[Dict]
 ) -> List[SearchResult]:
     """Simulate search within a specific service"""
-    # PRODUCTION: Mock search results are not allowed in production
+    
     import os
     is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
                    os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
@@ -531,7 +531,7 @@ async def get_analytics_dashboard(auth: Dict = Depends(verify_unified_auth)):
             status_code=403, detail="Insufficient permissions for analytics"
         )
 
-    # PRODUCTION: Mock analytics data is not allowed in production
+    
     import os
     is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
                    os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
