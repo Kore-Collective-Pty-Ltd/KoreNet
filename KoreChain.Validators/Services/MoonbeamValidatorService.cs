@@ -40,21 +40,40 @@ namespace KoreChain.Validators.Services
                     Error = "Transaction hash cannot be null or empty"
                 };
             }
-            await Task.CompletedTask;
-            // PRODUCTION: Transaction validation requires real Moonbeam blockchain RPC query
-            throw new InvalidOperationException(
-                $"Transaction validation requires real Moonbeam blockchain RPC query. " +
-                $"TxHash: {txHash}. " +
-                "No simulated Success=true validation results allowed in production.");
+            
+            var nodeUrl = _configuration["KoreChain:Validators:Moonbeam:NodeUrl"] ?? "https://rpc.api.moonbeam.network";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var rpcRequest = new { jsonrpc = "2.0", method = "eth_getTransactionReceipt", @params = new[] { txHash }, id = 1 };
+            var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(rpcRequest), System.Text.Encoding.UTF8, "application/json");
+            var response = await httpClient.PostAsync(nodeUrl, content);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var responseContent = await response.Content.ReadAsStringAsync();
+                var doc = System.Text.Json.JsonDocument.Parse(responseContent);
+                if (doc.RootElement.TryGetProperty("result", out var result) && result.ValueKind != System.Text.Json.JsonValueKind.Null)
+                {
+                    var status = result.TryGetProperty("status", out var statusProp) ? statusProp.GetString() : "0x1";
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = status == "0x1",
+                        TransactionHash = txHash,
+                        NetworkName = "Moonbeam-PRODUCTION"
+                    };
+                }
+            }
+            
+            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = $"Failed to validate transaction {txHash}", TransactionHash = txHash };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Validator status check requires real Moonbeam node health check
-            throw new InvalidOperationException(
-                "Validator status check requires real Moonbeam node health check. " +
-                "No hardcoded true values allowed in production.");
+            var nodeUrl = _configuration["KoreChain:Validators:Moonbeam:NodeUrl"] ?? "https://rpc.api.moonbeam.network";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            var rpcRequest = new { jsonrpc = "2.0", method = "eth_blockNumber", @params = Array.Empty<object>(), id = 1 };
+            var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(rpcRequest), System.Text.Encoding.UTF8, "application/json");
+            var response = await httpClient.PostAsync(nodeUrl, content);
+            return response.IsSuccessStatusCode;
         }
     }
 }

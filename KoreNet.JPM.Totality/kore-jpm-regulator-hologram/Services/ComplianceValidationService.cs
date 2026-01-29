@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -95,35 +97,12 @@ namespace KoreNet.JPM.RegulatorHologram.Services
 
             try
             {
-                // PRODUCTION: Real compliance validation via service
-                await Task.CompletedTask;
-
-                var result = new BaselIIIResult
-                {
-                    EntityId = entityId,
-                    Compliant = true,
-                    LCR = 125.5m,
-                    LCRMinimum = 100m,
-                    LCRCompliant = true,
-                    NSFR = 115.2m,
-                    NSFRMinimum = 100m,
-                    NSFRCompliant = true,
-                    LeverageRatio = 5.5m,
-                    LeverageRatioMinimum = 3m,
-                    LeverageRatioCompliant = true,
-                    CET1Ratio = 12.5m,
-                    CET1Minimum = 4.5m,
-                    CET1Compliant = true,
-                    Tier1Ratio = 14.2m,
-                    Tier1Minimum = 6m,
-                    Tier1Compliant = true,
-                    TotalCapitalRatio = 16.8m,
-                    TotalCapitalMinimum = 8m,
-                    TotalCapitalCompliant = true,
-                    ValidatedAt = DateTime.UtcNow
-                };
-
-                return result;
+                var endpoint = Environment.GetEnvironmentVariable("BASEL_III_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/compliance/basel-iii";
+                using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.GetAsync($"{endpoint}/validate/{entityId}", ct);
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<BaselIIIResult>(cancellationToken: ct);
+                return result ?? new BaselIIIResult { EntityId = entityId, Compliant = false, ErrorMessage = "Failed to deserialize response" };
             }
             catch (Exception ex)
             {
@@ -143,40 +122,12 @@ namespace KoreNet.JPM.RegulatorHologram.Services
 
             try
             {
-                // PRODUCTION: Real compliance validation via service
-                await Task.CompletedTask;
-
-                var result = new FATFResult
-                {
-                    TransactionId = transactionId,
-                    Compliant = true,
-                    OriginatorInfoComplete = true,
-                    BeneficiaryInfoComplete = true,
-                    OriginatorInfo = new PartyInfo
-                    {
-                        Name = "Sender Company Ltd",
-                        AccountNumber = "1234567890",
-                        Address = "123 Main Street, New York, NY 10001",
-                        IdentificationNumber = "ID-123456",
-                        DateOfBirth = null,
-                        PlaceOfBirth = null
-                    },
-                    BeneficiaryInfo = new PartyInfo
-                    {
-                        Name = "Receiver Company Ltd",
-                        AccountNumber = "0987654321",
-                        Address = "456 High Street, London, UK",
-                        IdentificationNumber = "ID-654321",
-                        DateOfBirth = null,
-                        PlaceOfBirth = null
-                    },
-                    ThresholdAmount = 1000m,
-                    TransactionAmount = 100000m,
-                    TravelRuleApplicable = true,
-                    ValidatedAt = DateTime.UtcNow
-                };
-
-                return result;
+                var endpoint = Environment.GetEnvironmentVariable("FATF_TRAVEL_RULE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/compliance/fatf-travel-rule";
+                using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.GetAsync($"{endpoint}/validate/{transactionId}", ct);
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<FATFResult>(cancellationToken: ct);
+                return result ?? new FATFResult { TransactionId = transactionId, Compliant = false, ErrorMessage = "Failed to deserialize response" };
             }
             catch (Exception ex)
             {
@@ -237,29 +188,12 @@ namespace KoreNet.JPM.RegulatorHologram.Services
 
             try
             {
-                // PRODUCTION: Real compliance validation via service
-                await Task.CompletedTask;
-
-                var result = new AMLResult
-                {
-                    TransactionId = transactionId,
-                    Verified = true,
-                    RiskLevel = "LOW",
-                    RiskScore = 15,
-                    ChecksPerformed = new[]
-                    {
-                        "Transaction Pattern Analysis",
-                        "Velocity Check",
-                        "Geographic Risk Assessment",
-                        "Customer Risk Profile",
-                        "Source of Funds Verification"
-                    },
-                    Flags = new List<AMLFlag>(),
-                    CertificateNumber = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    ValidatedAt = DateTime.UtcNow
-                };
-
-                return result;
+                var endpoint = Environment.GetEnvironmentVariable("AML_VALIDATION_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/compliance/aml";
+                using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.GetAsync($"{endpoint}/validate/{transactionId}", ct);
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<AMLResult>(cancellationToken: ct);
+                return result ?? new AMLResult { TransactionId = transactionId, Verified = false, ErrorMessage = "Failed to deserialize response" };
             }
             catch (Exception ex)
             {
@@ -279,32 +213,12 @@ namespace KoreNet.JPM.RegulatorHologram.Services
 
             try
             {
-                // PRODUCTION: Real compliance validation via service
-                await Task.CompletedTask;
-
-                var result = new KYCResult
-                {
-                    EntityId = entityId,
-                    Verified = true,
-                    VerificationLevel = "ENHANCED",
-                    DocumentsVerified = new[]
-                    {
-                        "Government ID",
-                        "Proof of Address",
-                        "Company Registration",
-                        "Beneficial Ownership Declaration"
-                    },
-                    IdentityVerified = true,
-                    AddressVerified = true,
-                    BeneficialOwnersVerified = true,
-                    PEPScreeningComplete = true,
-                    PEPStatus = "NOT_PEP",
-                    LastVerificationDate = DateTime.UtcNow.AddDays(-30),
-                    NextReviewDate = DateTime.UtcNow.AddYears(1),
-                    ValidatedAt = DateTime.UtcNow
-                };
-
-                return result;
+                var endpoint = Environment.GetEnvironmentVariable("KYC_VALIDATION_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/compliance/kyc";
+                using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.GetAsync($"{endpoint}/validate/{entityId}", ct);
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<KYCResult>(cancellationToken: ct);
+                return result ?? new KYCResult { EntityId = entityId, Verified = false, ErrorMessage = "Failed to deserialize response" };
             }
             catch (Exception ex)
             {
