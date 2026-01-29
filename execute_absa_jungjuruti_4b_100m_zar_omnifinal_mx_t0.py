@@ -204,6 +204,7 @@ class ABSAJungjurutiOmniFinalMXExecutor:
             "address": "100 Grayston Drive, Sandown, Sandton, 2196",
             "country": "South Africa",
             "color": "#003366",  # Investec blue - SENDER BRANDING
+            "crest_path": "/home/ubuntu/repos/KoreNet/assets/investec_crest.png",  # SENDER CREST - LOCKED IN
         }
         
         # Beneficiary - Jungjuruti Logistics at ABSA
@@ -739,7 +740,7 @@ OMNIFINAL MX T+0 SETTLEMENT
             "settlement_type": "T+0 SAMOS RTGS",
             "purpose": config.description,
             
-            # Originator (Sender) - LOCKED IN BRANDING
+            # Originator (Sender) - LOCKED IN BRANDING WITH CREST
             "originator_name": self.source_treasury["account_name"],
             "originator_account": self.source_treasury["account_id"],
             "originator_bank": self.source_treasury["bank"],
@@ -748,6 +749,7 @@ OMNIFINAL MX T+0 SETTLEMENT
             "originator_address": self.source_treasury["address"],
             "originator_country": self.source_treasury["country"],
             "originator_color": self.source_treasury["color"],
+            "sender_crest_path": self.source_treasury.get("crest_path"),  # SENDER CREST - LOCKED IN
             
             # Beneficiary
             "beneficiary_name": self.beneficiary["name"],
