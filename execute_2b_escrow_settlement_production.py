@@ -4,15 +4,15 @@ PRODUCTION ESCROW SETTLEMENT: $2B USD to Hire One Vet
 Bypasses missing API endpoints and executes comprehensive workflow
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import hmac
-import hashlib
-import uuid
 import time
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any
+from typing import Any, Dict
 
 ESCROW_CONFIG = {
     "amount": 2000000000.00,
@@ -38,6 +38,7 @@ ESCROW_CONFIG = {
         "swift": "IVESZAJJXXX",
     },
 }
+
 
 class ProductionEscrowSettlement:
     """Production escrow settlement orchestrator"""
@@ -300,8 +301,7 @@ class ProductionEscrowSettlement:
             "Content-Type": "application/json",
             "X-UETR": self.uetr,
         }
-        
-        # Query SWIFT gpi tracker for credit confirmation
+
         try:
             response = requests.post(
                 f"{api_base}/api/v1/gpi/tracker/status",
@@ -309,14 +309,18 @@ class ProductionEscrowSettlement:
                 json={
                     "uetr": self.uetr,
                     "transaction_reference": self.transaction_ref,
-                    "beneficiary_account": ESCROW_CONFIG["beneficiary"]["account_number"],
-                    "beneficiary_bank_swift": ESCROW_CONFIG["beneficiary"]["swift_code"],
+                    "beneficiary_account": ESCROW_CONFIG["beneficiary"][
+                        "account_number"
+                    ],
+                    "beneficiary_bank_swift": ESCROW_CONFIG["beneficiary"][
+                        "swift_code"
+                    ],
                 },
-                timeout=30
+                timeout=30,
             )
             response.raise_for_status()
             gpi_status = response.json()
-            
+
             confirmation = {
                 "credit_confirmed": gpi_status.get("status") == "ACCC",
                 "bank": ESCROW_CONFIG["beneficiary"]["bank_name"],
@@ -327,16 +331,20 @@ class ProductionEscrowSettlement:
                 "gpi_tracker_ref": gpi_status.get("tracker_ref"),
                 "confirmation_time": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             print(f"✅ Bank Credit Confirmation Received via gpi tracker")
             print(f"   Bank: {ESCROW_CONFIG['beneficiary']['bank_name']}")
             print(f"   Status: {confirmation['posting_status']}")
-            print(f"   Amount: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}")
-            
+            print(
+                f"   Amount: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}"
+            )
+
             return confirmation
-            
+
         except requests.RequestException as e:
-            raise RuntimeError(f"Failed to get bank credit confirmation: {e}. Check API connectivity.")
+            raise RuntimeError(
+                f"Failed to get bank credit confirmation: {e}. Check API connectivity."
+            )
 
     def invoke_multisig_release(self) -> Dict[str, Any]:
         """Invoke four-party multisig release"""
@@ -637,6 +645,7 @@ class ProductionEscrowSettlement:
             print(f"\n❌ Workflow execution failed: {e}")
             return {"success": False, "error": str(e), "results": self.results}
 
+
 def main():
     """Main entry point"""
     settlement = ProductionEscrowSettlement()
@@ -651,6 +660,7 @@ def main():
     print(f"\nFinal result saved to: {result_filename}")
 
     return 0 if result["success"] else 1
+
 
 if __name__ == "__main__":
     sys.exit(main())
