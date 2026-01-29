@@ -1,8 +1,18 @@
-// This file exists only to satisfy the Microsoft.NET.Sdk.Web requirement for an entry point.
-// RailSync.Module is used as a library by KoreNet.API, not as a standalone application.
+// RailSync.Module Program.cs
+// This file is required by Microsoft.NET.Sdk.Web but RailSync.Module is used as a library.
 // The actual application entry point is in KoreNet.API/Program.cs.
 
-// Minimal entry point to satisfy the SDK requirement
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+using RailSync.Module;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Add RailSync services
+builder.Services.AddControllers();
+builder.Services.AddRailSyncModule();
+
 var app = builder.Build();
+
+app.MapControllers();
 app.Run();
