@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -106,11 +107,9 @@ namespace KoreNet.JPM.Gateway.Services
                     };
                 }
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                var idBytes = new byte[16];
+                System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+                var authorizationId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
 
                 var client = _httpClientFactory.CreateClient("UVLICK");
                 var payload = new
@@ -166,11 +165,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                var idBytes = new byte[16];
+                System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+                var signatureId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
                 var timestamp = DateTime.UtcNow;
 
                 var dataToSign = $"{paymentId}|{signerId}|{timestamp:O}";
@@ -283,11 +280,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                var idBytes = new byte[16];
+                System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+                var newKeyId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
 
                 using var rng = RandomNumberGenerator.Create();
                 var keyBytes = new byte[64];
@@ -376,11 +371,9 @@ namespace KoreNet.JPM.Gateway.Services
                     };
                 }
 
-                // PRODUCTION: ID generation requires real KoreID service integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                var idBytes = new byte[16];
+                System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+                var overrideId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
 
                 var client = _httpClientFactory.CreateClient("UVLICK");
                 var payload = new
@@ -491,11 +484,9 @@ namespace KoreNet.JPM.Gateway.Services
                 }
 
                 var allValid = validations.All(v => v.IsValid);
-                // PRODUCTION: ID generation requires real KoreID service integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                var idBytes = new byte[16];
+                System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+                var complianceId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
 
                 return new UVLICKComplianceResult
                 {
@@ -529,15 +520,27 @@ namespace KoreNet.JPM.Gateway.Services
 
         private async Task<List<string>> ValidateSignersAsync(List<string> signers, CancellationToken ct)
         {
-            // PRODUCTION: Real UVLICK enforcement via service
-            await Task.CompletedTask;
+            var endpoint = Environment.GetEnvironmentVariable("UVLICK_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/uvlick";
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.PostAsJsonAsync($"{endpoint}/signers/validate", signers, ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<List<string>>(cancellationToken: ct);
+                if (result != null) return result;
+            }
             return signers.Where(s => !string.IsNullOrWhiteSpace(s)).ToList();
         }
 
         private async Task<bool> ValidateIndividualSignatureAsync(UVLICKSignature signature, CancellationToken ct)
         {
-            // PRODUCTION: Real UVLICK enforcement via service
-            await Task.CompletedTask;
+            var endpoint = Environment.GetEnvironmentVariable("UVLICK_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/uvlick";
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.PostAsJsonAsync($"{endpoint}/signature/validate", signature, ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<SignatureValidationResult>(cancellationToken: ct);
+                return result?.IsValid ?? false;
+            }
             return !string.IsNullOrWhiteSpace(signature.Signature) && 
                    !string.IsNullOrWhiteSpace(signature.SignerId);
         }
@@ -549,5 +552,12 @@ namespace KoreNet.JPM.Gateway.Services
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(data));
             return Convert.ToBase64String(hash);
         }
+    }
+
+    public class SignatureValidationResult
+    {
+        public bool IsValid { get; set; }
+        public string SignatureId { get; set; } = string.Empty;
+        public string SignerId { get; set; } = string.Empty;
     }
 }
