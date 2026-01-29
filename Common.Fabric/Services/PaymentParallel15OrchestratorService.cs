@@ -7,6 +7,8 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -406,252 +408,328 @@ namespace Common.Fabric.Services
 
         private async Task<bool> ValidateComplianceAsync(PaymentParallel15Request request, CancellationToken ct)
         {
-            _logger.LogDebug("Validating compliance");
-            await Task.CompletedTask;
-            // PRODUCTION: Compliance validation requires real compliance service integration
-            throw new InvalidOperationException(
-                $"Compliance validation requires real compliance service integration. " +
-                $"No hardcoded return true allowed in production. Amount: {request.Amount} {request.Currency}");
+            try
+            {
+                _logger.LogDebug("Validating compliance for {Amount} {Currency}", request.Amount, request.Currency);
+                var endpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/compliance";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/validate", new { amount = request.Amount, currency = request.Currency, source = request.SourceAccount, destination = request.DestinationAccount }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "Compliance validation failed"); return false; }
         }
 
         private async Task<bool> ValidateAMLAsync(PaymentParallel15Request request, CancellationToken ct)
         {
-            _logger.LogDebug("Validating AML");
-            await Task.CompletedTask;
-            // PRODUCTION: AML validation requires real AML service integration
-            throw new InvalidOperationException(
-                $"AML validation requires real AML service integration. " +
-                $"No hardcoded return true allowed in production. Amount: {request.Amount} {request.Currency}");
+            try
+            {
+                _logger.LogDebug("Validating AML for {Amount} {Currency}", request.Amount, request.Currency);
+                var endpoint = Environment.GetEnvironmentVariable("AML_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/compliance/aml";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/screen", new { amount = request.Amount, currency = request.Currency, source = request.SourceAccount, destination = request.DestinationAccount }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "AML validation failed"); return false; }
         }
 
         private async Task<bool> ValidateKYCAsync(PaymentParallel15Request request, CancellationToken ct)
         {
-            _logger.LogDebug("Validating KYC");
-            await Task.CompletedTask;
-            // PRODUCTION: KYC validation requires real KYC service integration
-            throw new InvalidOperationException(
-                $"KYC validation requires real KYC service integration. " +
-                $"No hardcoded return true allowed in production. Source: {request.SourceAccount}");
+            try
+            {
+                _logger.LogDebug("Validating KYC for {Source}", request.SourceAccount);
+                var endpoint = Environment.GetEnvironmentVariable("KYC_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/compliance/kyc";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/verify", new { accountId = request.SourceAccount }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "KYC validation failed"); return false; }
         }
 
         private async Task<bool> ValidateSanctionsAsync(PaymentParallel15Request request, CancellationToken ct)
         {
-            _logger.LogDebug("Validating sanctions");
-            await Task.CompletedTask;
-            // PRODUCTION: Sanctions validation requires real OFAC/sanctions service integration
-            throw new InvalidOperationException(
-                $"Sanctions validation requires real OFAC/sanctions service integration. " +
-                $"No hardcoded return true allowed in production. Destination: {request.DestinationAccount}");
+            try
+            {
+                _logger.LogDebug("Validating sanctions for {Destination}", request.DestinationAccount);
+                var endpoint = Environment.GetEnvironmentVariable("SANCTIONS_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/compliance/sanctions";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/screen", new { source = request.SourceAccount, destination = request.DestinationAccount, screeningLists = new[] { "OFAC", "EU", "UN", "UK" } }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "Sanctions validation failed"); return false; }
         }
 
         private async Task<bool> ValidateFraudAsync(PaymentParallel15Request request, CancellationToken ct)
         {
-            _logger.LogDebug("Validating fraud");
-            await Task.CompletedTask;
-            // PRODUCTION: Fraud validation requires real fraud detection service integration
-            throw new InvalidOperationException(
-                $"Fraud validation requires real fraud detection service integration. " +
-                $"No hardcoded return true allowed in production. Amount: {request.Amount} {request.Currency}");
+            try
+            {
+                _logger.LogDebug("Validating fraud for {Amount} {Currency}", request.Amount, request.Currency);
+                var endpoint = Environment.GetEnvironmentVariable("FRAUD_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fraud/detect";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync(endpoint, new { amount = request.Amount, currency = request.Currency, source = request.SourceAccount, destination = request.DestinationAccount }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "Fraud validation failed"); return false; }
         }
 
         private async Task<bool> ValidateLimitsAsync(PaymentParallel15Request request, CancellationToken ct)
         {
-            _logger.LogDebug("Validating limits");
-            await Task.CompletedTask;
-            // PRODUCTION: Limits validation requires real limits service integration
-            throw new InvalidOperationException(
-                $"Limits validation requires real limits service integration. " +
-                $"No hardcoded return true allowed in production. Amount: {request.Amount} {request.Currency}");
+            try
+            {
+                _logger.LogDebug("Validating limits for {Amount} {Currency}", request.Amount, request.Currency);
+                var endpoint = Environment.GetEnvironmentVariable("LIMITS_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/limits/check";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync(endpoint, new { amount = request.Amount, currency = request.Currency, accountId = request.SourceAccount }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "Limits validation failed"); return false; }
         }
 
         private async Task<bool> ValidateBalanceAsync(PaymentParallel15Request request, CancellationToken ct)
         {
-            _logger.LogDebug("Validating balance");
-            await Task.CompletedTask;
-            // PRODUCTION: Balance validation requires real balance service integration
-            throw new InvalidOperationException(
-                $"Balance validation requires real balance service integration. " +
-                $"No hardcoded return true allowed in production. Source: {request.SourceAccount}");
+            try
+            {
+                _logger.LogDebug("Validating balance for {Source}", request.SourceAccount);
+                var endpoint = Environment.GetEnvironmentVariable("BALANCE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/accounts/balance";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.GetAsync($"{endpoint}/{request.SourceAccount}?currency={request.Currency}&requiredAmount={request.Amount}", ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "Balance validation failed"); return false; }
         }
 
         private async Task<bool> ValidateFXAsync(PaymentParallel15Request request, CancellationToken ct)
         {
-            _logger.LogDebug("Validating FX");
-            await Task.CompletedTask;
-            // PRODUCTION: FX validation requires real FX service integration
-            throw new InvalidOperationException(
-                $"FX validation requires real FX service integration. " +
-                $"No hardcoded return true allowed in production. Currency: {request.Currency}");
+            try
+            {
+                _logger.LogDebug("Validating FX for {Currency}", request.Currency);
+                var endpoint = Environment.GetEnvironmentVariable("FX_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fx/validate";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync(endpoint, new { currency = request.Currency, amount = request.Amount }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "FX validation failed"); return false; }
         }
 
         private async Task<bool> ValidateFeesAsync(PaymentParallel15Request request, CancellationToken ct)
         {
-            _logger.LogDebug("Validating fees");
-            await Task.CompletedTask;
-            // PRODUCTION: Fees validation requires real fees service integration
-            throw new InvalidOperationException(
-                $"Fees validation requires real fees service integration. " +
-                $"No hardcoded return true allowed in production. Rail: {request.PaymentRail}");
+            try
+            {
+                _logger.LogDebug("Validating fees for {Rail}", request.PaymentRail);
+                var endpoint = Environment.GetEnvironmentVariable("FEES_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fees/calculate";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync(endpoint, new { rail = request.PaymentRail, amount = request.Amount, currency = request.Currency }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "Fees validation failed"); return false; }
         }
 
         private async Task<bool> ExecutePaymentTransactionAsync(PaymentParallel15Request request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Executing payment transaction", koreId);
-            await Task.CompletedTask;
-            // PRODUCTION: Payment execution requires real payment gateway integration
-            throw new InvalidOperationException(
-                $"Payment execution requires real payment gateway integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Executing payment transaction", koreId);
+                var endpoint = Environment.GetEnvironmentVariable("PAYMENT_GATEWAY_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/execute", new { koreId, amount = request.Amount, currency = request.Currency, source = request.SourceAccount, destination = request.DestinationAccount, rail = request.PaymentRail, provider = request.Provider, reference = request.Reference }, ct);
+                _logger.LogInformation("[{KoreId}] Payment transaction executed: {Status}", koreId, response.StatusCode);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Payment transaction failed", koreId); return false; }
         }
 
         private async Task<bool> UpdateLedgerAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Updating ledger", koreId);
-            await Task.CompletedTask;
-            // PRODUCTION: Ledger update requires real ledger service integration
-            throw new InvalidOperationException(
-                $"Ledger update requires real ledger service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Updating ledger", koreId);
+                var endpoint = Environment.GetEnvironmentVariable("LEDGER_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/ledger";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/update", new { koreId, timestamp = DateTime.UtcNow }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Ledger update failed", koreId); return false; }
         }
 
         private async Task<bool> ConfirmSettlementAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Confirming settlement", koreId);
-            await Task.CompletedTask;
-            // PRODUCTION: Settlement confirmation requires real settlement service integration
-            throw new InvalidOperationException(
-                $"Settlement confirmation requires real settlement service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Confirming settlement", koreId);
+                var endpoint = Environment.GetEnvironmentVariable("SETTLEMENT_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/settlement";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/confirm", new { koreId, timestamp = DateTime.UtcNow }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Settlement confirmation failed", koreId); return false; }
         }
 
         private async Task<bool> BroadcastToULLAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Broadcasting to ULL", koreId);
-            await Task.CompletedTask;
-            // PRODUCTION: ULL broadcast requires real ULL service integration
-            throw new InvalidOperationException(
-                $"ULL broadcast requires real ULL service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Broadcasting to ULL", koreId);
+                var endpoint = Environment.GetEnvironmentVariable("ULL_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/ull";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/broadcast", new { koreId, timestamp = DateTime.UtcNow, broadcastType = "PAYMENT_COMPLETED" }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] ULL broadcast failed", koreId); return false; }
         }
 
         private async Task<bool> LogAuditAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Logging audit", koreId);
-            await Task.CompletedTask;
-            // PRODUCTION: Audit logging requires real audit service integration
-            throw new InvalidOperationException(
-                $"Audit logging requires real audit service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Logging audit", koreId);
+                var endpoint = Environment.GetEnvironmentVariable("AUDIT_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/audit";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/log", new { koreId, timestamp = DateTime.UtcNow, eventType = "PAYMENT_PARALLEL15", version = VERSION }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Audit logging failed", koreId); return false; }
         }
 
         private async Task<bool> GenerateComplianceReportAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Generating compliance report", koreId);
-            await Task.CompletedTask;
-            // PRODUCTION: Compliance report generation requires real compliance service integration
-            throw new InvalidOperationException(
-                $"Compliance report generation requires real compliance service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Generating compliance report", koreId);
+                var endpoint = Environment.GetEnvironmentVariable("COMPLIANCE_REPORT_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/compliance/report";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync(endpoint, new { koreId, timestamp = DateTime.UtcNow, reportType = "PAYMENT_COMPLIANCE" }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Compliance report generation failed", koreId); return false; }
         }
 
         private async Task<bool> SendNotificationsAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Sending notifications", koreId);
-            await Task.CompletedTask;
-            // PRODUCTION: Notification sending requires real notification service integration
-            throw new InvalidOperationException(
-                $"Notification sending requires real notification service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Sending notifications", koreId);
+                var endpoint = Environment.GetEnvironmentVariable("NOTIFICATION_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/notifications";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/send", new { koreId, timestamp = DateTime.UtcNow, notificationType = "PAYMENT_COMPLETED", channels = new[] { "EMAIL", "SMS", "PUSH" } }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Notification sending failed", koreId); return false; }
         }
 
         private async Task<bool> GenerateReceiptAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Generating receipt", koreId);
-            await Task.CompletedTask;
-            // PRODUCTION: Receipt generation requires real receipt service integration
-            throw new InvalidOperationException(
-                $"Receipt generation requires real receipt service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Generating receipt", koreId);
+                var endpoint = Environment.GetEnvironmentVariable("RECEIPT_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/receipts";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/generate", new { koreId, timestamp = DateTime.UtcNow }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Receipt generation failed", koreId); return false; }
         }
 
         private async Task<bool> GenerateMT103Async(string koreId, PaymentParallel15Request request, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Generating MT103", koreId);
-            await Task.CompletedTask;
-            // PRODUCTION: MT103 generation requires real SWIFT message service integration
-            throw new InvalidOperationException(
-                $"MT103 generation requires real SWIFT message service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Generating MT103", koreId);
+                var endpoint = Environment.GetEnvironmentVariable("SWIFT_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/swift";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/mt103/generate", new { koreId, amount = request.Amount, currency = request.Currency, source = request.SourceAccount, destination = request.DestinationAccount, reference = request.Reference }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] MT103 generation failed", koreId); return false; }
         }
 
         private async Task<bool> GeneratePACS008Async(string koreId, PaymentParallel15Request request, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Generating PACS.008", koreId);
-            await Task.CompletedTask;
-            // PRODUCTION: PACS.008 generation requires real ISO20022 message service integration
-            throw new InvalidOperationException(
-                $"PACS.008 generation requires real ISO20022 message service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Generating PACS.008", koreId);
+                var endpoint = Environment.GetEnvironmentVariable("ISO20022_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/iso20022";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/pacs008/generate", new { koreId, amount = request.Amount, currency = request.Currency, source = request.SourceAccount, destination = request.DestinationAccount, reference = request.Reference }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] PACS.008 generation failed", koreId); return false; }
         }
 
         private async Task<bool> GeneratePDFPackAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Generating PDF pack", koreId);
-            await Task.CompletedTask;
-            // PRODUCTION: PDF pack generation requires real document service integration
-            throw new InvalidOperationException(
-                $"PDF pack generation requires real document service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Generating PDF pack", koreId);
+                var endpoint = Environment.GetEnvironmentVariable("DOCUMENT_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/documents";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/pdf/generate", new { koreId, timestamp = DateTime.UtcNow, includeSwiftConfirmation = true, includeComplianceReport = true }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] PDF pack generation failed", koreId); return false; }
         }
 
         private async Task<bool> AnchorToBlockchainAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Anchoring to blockchain", koreId);
-            await Task.CompletedTask;
-            // PRODUCTION: Blockchain anchoring requires real blockchain service integration
-            throw new InvalidOperationException(
-                $"Blockchain anchoring requires real blockchain service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Anchoring to KoreChain", koreId);
+                var endpoint = Environment.GetEnvironmentVariable("KORECHAIN_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/korechain";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/anchor", new { koreId, timestamp = DateTime.UtcNow, anchorType = "PAYMENT_FINALITY" }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] KoreChain anchoring failed", koreId); return false; }
         }
 
         private async Task<bool> ReleaseEscrowAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Releasing escrow", koreId);
-            await Task.CompletedTask;
-            // PRODUCTION: Escrow release requires real escrow service integration
-            throw new InvalidOperationException(
-                $"Escrow release requires real escrow service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Releasing escrow", koreId);
+                var endpoint = Environment.GetEnvironmentVariable("ESCROW_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/escrow";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/release", new { koreId, timestamp = DateTime.UtcNow }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Escrow release failed", koreId); return false; }
         }
 
         private async Task<bool> SyncVaultAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Syncing vault", koreId);
-            await Task.CompletedTask;
-            // PRODUCTION: Vault sync requires real vault service integration
-            throw new InvalidOperationException(
-                $"Vault sync requires real vault service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Syncing vault", koreId);
+                var endpoint = Environment.GetEnvironmentVariable("VAULT_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/vaults";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/sync", new { koreId, timestamp = DateTime.UtcNow }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Vault sync failed", koreId); return false; }
         }
 
         private async Task<bool> SyncMasterVaultAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Syncing master vault", koreId);
-            await Task.CompletedTask;
-            // PRODUCTION: Master vault sync requires real master vault service integration
-            throw new InvalidOperationException(
-                $"Master vault sync requires real master vault service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Syncing master vault", koreId);
+                var endpoint = Environment.GetEnvironmentVariable("MASTER_VAULT_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/vaults/master";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/sync", new { koreId, timestamp = DateTime.UtcNow }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Master vault sync failed", koreId); return false; }
         }
 
         private async Task<bool> FinalConfirmationAsync(string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Final confirmation", koreId);
-            await Task.CompletedTask;
-            // PRODUCTION: Final confirmation requires real confirmation service integration
-            throw new InvalidOperationException(
-                $"Final confirmation requires real confirmation service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Final confirmation", koreId);
+                var endpoint = Environment.GetEnvironmentVariable("CONFIRMATION_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payments/confirm";
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync(endpoint, new { koreId, timestamp = DateTime.UtcNow, status = "COMPLETED" }, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Final confirmation failed", koreId); return false; }
         }
 
         private string GenerateKoreId(string prefix)
