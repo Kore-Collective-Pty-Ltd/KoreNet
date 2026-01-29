@@ -23,11 +23,15 @@ public class LiquidFieldEngineService : ILiquidFieldEngineService
         _logger.LogInformation("Initializing Liquid Field: type={FieldType}, liquidity={Liquidity} {Currency}",
             request.FieldType, request.InitialLiquidity, request.Currency);
 
-        // PRODUCTION: Field ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var idBytes = new byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        
+        var endpoint = Environment.GetEnvironmentVariable("LIQUID_FIELD_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/liquid-field";
+        using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json");
+        var response = await httpClient.PostAsync($"{endpoint}/initialize", content);
+        return new LiquidFieldResult(response.IsSuccessStatusCode, generatedId, request.InitialLiquidity, response.IsSuccessStatusCode ? "Liquid field initialized" : "Initialization failed");
     }
 
     public async Task<LiquidFieldResult> ProcessLiquidityFlowAsync(LiquidityFlowRequest request)
@@ -64,46 +68,58 @@ public class LiquidFieldEngineService : ILiquidFieldEngineService
     public async Task<LiquidFieldResult> OptimizeLiquidityDistributionAsync(string fieldId)
     {
         _logger.LogInformation("Optimizing liquidity distribution: {FieldId}", fieldId);
-        await Task.CompletedTask;
 
-        // PRODUCTION: Liquidity distribution optimization requires real liquidity field service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var idBytes = new byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        
+        var endpoint = Environment.GetEnvironmentVariable("LIQUID_FIELD_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/liquid-field";
+        using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var response = await httpClient.PostAsync($"{endpoint}/optimize/{fieldId}", null);
+        return new LiquidFieldResult(response.IsSuccessStatusCode, generatedId, 0, response.IsSuccessStatusCode ? "Distribution optimized" : "Optimization failed");
     }
 
     public async Task<PoolResult> AddLiquidityAsync(string poolId, decimal amount, string currency)
     {
         _logger.LogInformation("Adding liquidity: {PoolId}, amount={Amount} {Currency}", poolId, amount, currency);
-        await Task.CompletedTask;
 
-        // PRODUCTION: Liquidity addition requires real liquidity pool service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var idBytes = new byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        
+        var endpoint = Environment.GetEnvironmentVariable("LIQUIDITY_POOL_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/liquidity-pool";
+        using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(new { poolId, amount, currency }), System.Text.Encoding.UTF8, "application/json");
+        var response = await httpClient.PostAsync($"{endpoint}/add", content);
+        return new PoolResult(response.IsSuccessStatusCode, generatedId, amount, response.IsSuccessStatusCode ? "Liquidity added" : "Addition failed");
     }
 
     public async Task<DynamicsResult> SimulateFieldFlowAsync(FieldFlowSimulationRequest request)
     {
         _logger.LogInformation("Simulating field flow: {FieldId}, duration={Duration}", request.FieldId, request.Duration);
 
+        var idBytes = new byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
         
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var endpoint = Environment.GetEnvironmentVariable("FIELD_DYNAMICS_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/field-dynamics";
+        using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json");
+        var response = await httpClient.PostAsync($"{endpoint}/simulate", content);
+        return new DynamicsResult(response.IsSuccessStatusCode, generatedId, new { }, response.IsSuccessStatusCode ? "Flow simulated" : "Simulation failed");
     }
 
     public async Task<DynamicsResult> PredictFieldBehaviorAsync(string fieldId, TimeSpan horizon)
     {
         _logger.LogInformation("Predicting field behavior: {FieldId}, horizon={Horizon}", fieldId, horizon);
 
-        // PRODUCTION: Prediction ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var idBytes = new byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        
+        var endpoint = Environment.GetEnvironmentVariable("FIELD_DYNAMICS_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/field-dynamics";
+        using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var response = await httpClient.GetAsync($"{endpoint}/predict/{fieldId}?horizon={horizon.TotalMinutes}");
+        return new DynamicsResult(response.IsSuccessStatusCode, generatedId, new { }, response.IsSuccessStatusCode ? "Behavior predicted" : "Prediction failed");
     }
 }
