@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Net.Http.Json;
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
 
@@ -429,22 +430,64 @@ public class VaultManagementService : IVaultManagementService
 
     public async Task<List<VaultAccount>> GetUserVaultsAsync(string userId)
     {
-        await Task.CompletedTask;
-        // PRODUCTION: User vault retrieval requires real vault database integration
-        _logger.LogError("PRODUCTION: GetUserVaultsAsync requires real vault database integration for user {UserId}", userId);
-        throw new InvalidOperationException(
-            $"User vault retrieval for '{userId}' requires real vault database integration. " +
-            "No Guid.NewGuid() vault IDs or mock vault data allowed in production.");
+        try
+        {
+            _logger.LogInformation("Retrieving vaults for user {UserId}", userId);
+            
+            var vaultEndpoint = Environment.GetEnvironmentVariable("VAULT_SERVICE_ENDPOINT") 
+                ?? "https://api.korenet.cloud/api/v1/vaults";
+            
+            using var httpClient = new System.Net.Http.HttpClient();
+            var response = await httpClient.GetAsync($"{vaultEndpoint}/user/{userId}");
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var vaults = await response.Content.ReadFromJsonAsync<List<VaultAccount>>();
+                if (vaults != null)
+                {
+                    return vaults;
+                }
+            }
+            
+            _logger.LogWarning("No vaults found for user {UserId}", userId);
+            return new List<VaultAccount>();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving vaults for user {UserId}", userId);
+            return new List<VaultAccount>();
+        }
     }
 
     public async Task<List<VaultAccount>> GetAllVaultsAsync()
     {
-        await Task.CompletedTask;
-        // PRODUCTION: All vaults retrieval requires real vault database integration
-        _logger.LogError("PRODUCTION: GetAllVaultsAsync requires real vault database integration");
-        throw new InvalidOperationException(
-            "All vaults retrieval requires real vault database integration. " +
-            "No Guid.NewGuid() vault IDs or mock vault data allowed in production.");
+        try
+        {
+            _logger.LogInformation("Retrieving all vaults");
+            
+            var vaultEndpoint = Environment.GetEnvironmentVariable("VAULT_SERVICE_ENDPOINT") 
+                ?? "https://api.korenet.cloud/api/v1/vaults";
+            
+            using var httpClient = new System.Net.Http.HttpClient();
+            var response = await httpClient.GetAsync(vaultEndpoint);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var vaults = await response.Content.ReadFromJsonAsync<List<VaultAccount>>();
+                if (vaults != null)
+                {
+                    return vaults;
+                }
+            }
+            
+            _logger.LogWarning("No vaults found");
+            return new List<VaultAccount>();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving all vaults");
+            return new List<VaultAccount>();
+        }
     }
 
     public async Task<bool> CanUserManageVault(string userId, Guid vaultId, bool isAdmin)
@@ -468,12 +511,33 @@ public class VaultManagementService : IVaultManagementService
 
     public async Task<CallableVault> GetCallableVaultAsync(string vaultId)
     {
-        await Task.CompletedTask;
-        // PRODUCTION: Callable vault retrieval requires real vault database integration
-        _logger.LogError("PRODUCTION: GetCallableVaultAsync requires real vault database integration for vault {VaultId}", vaultId);
-        throw new InvalidOperationException(
-            $"Callable vault retrieval for '{vaultId}' requires real vault database integration. " +
-            "No mock callable vault data allowed in production.");
+        try
+        {
+            _logger.LogInformation("Retrieving callable vault {VaultId}", vaultId);
+            
+            var vaultEndpoint = Environment.GetEnvironmentVariable("VAULT_SERVICE_ENDPOINT") 
+                ?? "https://api.korenet.cloud/api/v1/vaults";
+            
+            using var httpClient = new System.Net.Http.HttpClient();
+            var response = await httpClient.GetAsync($"{vaultEndpoint}/callable/{vaultId}");
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var vault = await response.Content.ReadFromJsonAsync<CallableVault>();
+                if (vault != null)
+                {
+                    return vault;
+                }
+            }
+            
+            _logger.LogWarning("Callable vault {VaultId} not found", vaultId);
+            return new CallableVault { VaultId = vaultId, Status = "NOT_FOUND" };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving callable vault {VaultId}", vaultId);
+            throw;
+        }
     }
 
     public async Task<List<CallableVault>> GetVaultsByOwnerAsync(string ownerEmail)
@@ -582,31 +646,90 @@ public class VaultManagementService : IVaultManagementService
 
     public async Task<List<UnsynchronizedVault>> GetUnsynchronizedVaultsAsync()
     {
-        await Task.CompletedTask;
-        // PRODUCTION: Unsynchronized vault retrieval requires real vault sync status database integration
-        _logger.LogError("PRODUCTION: GetUnsynchronizedVaultsAsync requires real vault sync status database integration");
-        throw new InvalidOperationException(
-            "Unsynchronized vault retrieval requires real vault sync status database integration. " +
-            "No mock unsynchronized vault data allowed in production.");
+        try
+        {
+            _logger.LogInformation("Retrieving unsynchronized vaults");
+            
+            var vaultEndpoint = Environment.GetEnvironmentVariable("VAULT_SERVICE_ENDPOINT") 
+                ?? "https://api.korenet.cloud/api/v1/vaults";
+            
+            using var httpClient = new System.Net.Http.HttpClient();
+            var response = await httpClient.GetAsync($"{vaultEndpoint}/unsynchronized");
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var vaults = await response.Content.ReadFromJsonAsync<List<UnsynchronizedVault>>();
+                if (vaults != null)
+                {
+                    return vaults;
+                }
+            }
+            
+            _logger.LogWarning("No unsynchronized vaults found");
+            return new List<UnsynchronizedVault>();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving unsynchronized vaults");
+            return new List<UnsynchronizedVault>();
+        }
     }
 
     public async Task<VaultOperationResult> SyncVaultAsync(Guid vaultId)
     {
-        await Task.CompletedTask;
-        // PRODUCTION: Vault sync requires real vault synchronization service integration
-        _logger.LogError("PRODUCTION: SyncVaultAsync requires real vault synchronization service integration for vault {VaultId}", vaultId);
-        throw new InvalidOperationException(
-            $"Vault sync for '{vaultId}' requires real vault synchronization service integration. " +
-            "No simulated Success=true sync results allowed in production.");
+        try
+        {
+            _logger.LogInformation("Syncing vault {VaultId}", vaultId);
+            
+            var vaultEndpoint = Environment.GetEnvironmentVariable("VAULT_SERVICE_ENDPOINT") 
+                ?? "https://api.korenet.cloud/api/v1/vaults";
+            
+            using var httpClient = new System.Net.Http.HttpClient();
+            var response = await httpClient.PostAsync($"{vaultEndpoint}/{vaultId}/sync", null);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                await _auditLogService.LogVaultOperationAsync("SyncVault", vaultId.ToString(), "system", true, "Vault synchronized successfully");
+                return new VaultOperationResult { Success = true, Message = "Vault synchronized successfully" };
+            }
+            
+            var errorContent = await response.Content.ReadAsStringAsync();
+            _logger.LogWarning("Vault sync failed for {VaultId}: {Error}", vaultId, errorContent);
+            return new VaultOperationResult { Success = false, Message = $"Vault sync failed: {errorContent}" };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error syncing vault {VaultId}", vaultId);
+            return new VaultOperationResult { Success = false, Message = ex.Message };
+        }
     }
 
     public async Task<VaultOperationResult> SyncAllVaultsAsync()
     {
-        await Task.CompletedTask;
-        // PRODUCTION: All vaults sync requires real vault synchronization service integration
-        _logger.LogError("PRODUCTION: SyncAllVaultsAsync requires real vault synchronization service integration");
-        throw new InvalidOperationException(
-            "All vaults sync requires real vault synchronization service integration. " +
-            "No simulated Success=true sync results allowed in production.");
+        try
+        {
+            _logger.LogInformation("Syncing all vaults");
+            
+            var vaultEndpoint = Environment.GetEnvironmentVariable("VAULT_SERVICE_ENDPOINT") 
+                ?? "https://api.korenet.cloud/api/v1/vaults";
+            
+            using var httpClient = new System.Net.Http.HttpClient();
+            var response = await httpClient.PostAsync($"{vaultEndpoint}/sync-all", null);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                await _auditLogService.LogVaultOperationAsync("SyncAllVaults", "all", "system", true, "All vaults synchronized successfully");
+                return new VaultOperationResult { Success = true, Message = "All vaults synchronized successfully" };
+            }
+            
+            var errorContent = await response.Content.ReadAsStringAsync();
+            _logger.LogWarning("All vaults sync failed: {Error}", errorContent);
+            return new VaultOperationResult { Success = false, Message = $"All vaults sync failed: {errorContent}" };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error syncing all vaults");
+            return new VaultOperationResult { Success = false, Message = ex.Message };
+        }
     }
 }

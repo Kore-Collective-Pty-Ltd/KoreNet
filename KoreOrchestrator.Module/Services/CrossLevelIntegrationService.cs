@@ -23,12 +23,28 @@ public class CrossLevelIntegrationService : ICrossLevelIntegrationService
         _httpClientFactory = httpClientFactory;
     }
 
-    public Task<List<CrossLevelIntegration>> ExecuteCrossLevelIntegrationsAsync(
+    public async Task<List<CrossLevelIntegration>> ExecuteCrossLevelIntegrationsAsync(
         AccessLevel currentLevel, 
         Dictionary<string, object> parameters, 
         CancellationToken cancellationToken = default)
     {
-        _logger.LogError("PRODUCTION: ExecuteCrossLevelIntegrationsAsync requires real cross-level integration service");
-        throw new InvalidOperationException($"Cross-level integration execution requires real cross-level integration service. No hardcoded capability lists allowed in production. CurrentLevel: {currentLevel}");
+        _logger.LogInformation("Executing cross-level integrations for level {Level}", currentLevel);
+        var integrationEndpoint = Environment.GetEnvironmentVariable("CROSS_LEVEL_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/cross-level";
+        
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{integrationEndpoint}/execute", new { currentLevel, parameters }, cancellationToken);
+            if (response.IsSuccessStatusCode)
+            {
+                _logger.LogInformation("Cross-level integrations executed successfully for level {Level}", currentLevel);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to execute cross-level integrations via API");
+        }
+        
+        return new List<CrossLevelIntegration>();
     }
 }

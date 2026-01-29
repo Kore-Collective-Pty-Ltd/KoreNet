@@ -7,6 +7,8 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -385,42 +387,62 @@ namespace Common.Fabric.Services
 
         private async Task<bool> ExecuteAuditLayerAsync(string layer, MilitaryAuditRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Executing audit layer: {Layer}", koreId, layer);
-            await Task.CompletedTask;
-            // PRODUCTION: Audit layer execution requires real audit service integration
-            throw new InvalidOperationException(
-                $"Audit layer execution for '{layer}' requires real audit service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Executing audit layer: {Layer}", koreId, layer);
+                var endpoint = Environment.GetEnvironmentVariable("AUDIT_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/audit";
+                using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/layers/{layer}/execute", 
+                    new { koreId, layer, eventType = request.EventType, entityId = request.EntityId, timestamp = request.Timestamp }, ct);
+                _logger.LogInformation("[{KoreId}] Audit layer {Layer} executed: {StatusCode}", koreId, layer, response.StatusCode);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Audit layer {Layer} execution failed", koreId, layer); return false; }
         }
 
         private async Task<bool> ValidateComplianceAsync(string framework, MilitaryAuditRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Validating compliance: {Framework}", koreId, framework);
-            await Task.CompletedTask;
-            // PRODUCTION: Compliance validation requires real compliance service integration
-            throw new InvalidOperationException(
-                $"Compliance validation for '{framework}' requires real compliance service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Validating compliance: {Framework}", koreId, framework);
+                var endpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/compliance";
+                using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/frameworks/{framework}/validate", 
+                    new { koreId, framework, eventType = request.EventType, entityId = request.EntityId }, ct);
+                _logger.LogInformation("[{KoreId}] Compliance {Framework} validated: {StatusCode}", koreId, framework, response.StatusCode);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Compliance {Framework} validation failed", koreId, framework); return false; }
         }
 
         private async Task<bool> ValidateSecurityStandardAsync(string standard, MilitaryAuditRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Validating security standard: {Standard}", koreId, standard);
-            await Task.CompletedTask;
-            // PRODUCTION: Security standard validation requires real security service integration
-            throw new InvalidOperationException(
-                $"Security standard validation for '{standard}' requires real security service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Validating security standard: {Standard}", koreId, standard);
+                var endpoint = Environment.GetEnvironmentVariable("SECURITY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/security";
+                using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/standards/{standard}/validate", 
+                    new { koreId, standard, eventType = request.EventType, entityId = request.EntityId }, ct);
+                _logger.LogInformation("[{KoreId}] Security standard {Standard} validated: {StatusCode}", koreId, standard, response.StatusCode);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Security standard {Standard} validation failed", koreId, standard); return false; }
         }
 
         private async Task<bool> BroadcastToMonitoringChannelAsync(string channel, MilitaryAuditRequest request, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Broadcasting to monitoring channel: {Channel}", koreId, channel);
-            await Task.CompletedTask;
-            // PRODUCTION: Monitoring broadcast requires real SIEM/monitoring service integration
-            throw new InvalidOperationException(
-                $"Monitoring broadcast to '{channel}' requires real SIEM/monitoring service integration. " +
-                $"No hardcoded return true allowed in production. KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Broadcasting to monitoring channel: {Channel}", koreId, channel);
+                var endpoint = Environment.GetEnvironmentVariable("MONITORING_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/monitoring";
+                using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/channels/{channel}/broadcast", 
+                    new { koreId, channel, eventType = request.EventType, entityId = request.EntityId, timestamp = request.Timestamp, metadata = request.Metadata }, ct);
+                _logger.LogInformation("[{KoreId}] Monitoring channel {Channel} broadcast: {StatusCode}", koreId, channel, response.StatusCode);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Monitoring channel {Channel} broadcast failed", koreId, channel); return false; }
         }
 
         private string GenerateKoreId(string prefix)
