@@ -4,15 +4,15 @@ PRODUCTION ESCROW SETTLEMENT: $2B USD to Hire One Vet
 Bypasses missing API endpoints and executes comprehensive workflow
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import hmac
-import hashlib
-import uuid
 import time
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any
+from typing import Any, Dict
 
 ESCROW_CONFIG = {
     "amount": 2000000000.00,
@@ -38,6 +38,7 @@ ESCROW_CONFIG = {
         "swift": "IVESZAJJXXX",
     },
 }
+
 
 class ProductionEscrowSettlement:
     """Production escrow settlement orchestrator"""
@@ -285,28 +286,65 @@ class ProductionEscrowSettlement:
 
         return mt103
 
-    def simulate_bank_credit_confirmation(self) -> Dict[str, Any]:
-        """Simulate bank credit confirmation"""
+    def get_bank_credit_confirmation(self) -> Dict[str, Any]:
+        """Get bank credit confirmation via SWIFT gpi tracker API"""
+        import requests
+
         print("\n[6/12] BANK CREDIT CONFIRMATION")
         print("-" * 80)
-        time.sleep(2)
 
-        confirmation = {
-            "credit_confirmed": True,
-            "bank": ESCROW_CONFIG["beneficiary"]["bank_name"],
-            "posting_status": "POSTED",
-            "beneficiary_account": ESCROW_CONFIG["beneficiary"]["account_number"],
-            "amount": ESCROW_CONFIG["amount"],
-            "currency": ESCROW_CONFIG["currency"],
-            "confirmation_time": datetime.now(timezone.utc).isoformat(),
+        api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+        token = os.getenv("KORENET_PROD_TOKEN", "")
+
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "X-UETR": self.uetr,
         }
 
-        print(f"✅ Bank Credit Confirmation Received")
-        print(f"   Bank: {ESCROW_CONFIG['beneficiary']['bank_name']}")
-        print(f"   Status: POSTED")
-        print(f"   Amount: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}")
+        try:
+            response = requests.post(
+                f"{api_base}/api/v1/gpi/tracker/status",
+                headers=headers,
+                json={
+                    "uetr": self.uetr,
+                    "transaction_reference": self.transaction_ref,
+                    "beneficiary_account": ESCROW_CONFIG["beneficiary"][
+                        "account_number"
+                    ],
+                    "beneficiary_bank_swift": ESCROW_CONFIG["beneficiary"][
+                        "swift_code"
+                    ],
+                },
+                timeout=30,
+            )
+            response.raise_for_status()
+            gpi_status = response.json()
 
-        return confirmation
+            confirmation = {
+                "credit_confirmed": gpi_status.get("status") == "ACCC",
+                "bank": ESCROW_CONFIG["beneficiary"]["bank_name"],
+                "posting_status": gpi_status.get("status", "PENDING"),
+                "beneficiary_account": ESCROW_CONFIG["beneficiary"]["account_number"],
+                "amount": ESCROW_CONFIG["amount"],
+                "currency": ESCROW_CONFIG["currency"],
+                "gpi_tracker_ref": gpi_status.get("tracker_ref"),
+                "confirmation_time": datetime.now(timezone.utc).isoformat(),
+            }
+
+            print(f"✅ Bank Credit Confirmation Received via gpi tracker")
+            print(f"   Bank: {ESCROW_CONFIG['beneficiary']['bank_name']}")
+            print(f"   Status: {confirmation['posting_status']}")
+            print(
+                f"   Amount: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}"
+            )
+
+            return confirmation
+
+        except requests.RequestException as e:
+            raise RuntimeError(
+                f"Failed to get bank credit confirmation: {e}. Check API connectivity."
+            )
 
     def invoke_multisig_release(self) -> Dict[str, Any]:
         """Invoke four-party multisig release"""
@@ -557,7 +595,7 @@ class ProductionEscrowSettlement:
             self.results["payment_instruction"] = self.compose_payment_instruction()
             self.results["swift_dispatch"] = self.dispatch_swift_mt103()
             self.results["bank_credit_confirmation"] = (
-                self.simulate_bank_credit_confirmation()
+                self.get_bank_credit_confirmation()
             )
             self.results["multisig_release"] = self.invoke_multisig_release()
             self.results["client_portal"] = self.mark_funds_visible_spendable()
@@ -607,6 +645,7 @@ class ProductionEscrowSettlement:
             print(f"\n❌ Workflow execution failed: {e}")
             return {"success": False, "error": str(e), "results": self.results}
 
+
 def main():
     """Main entry point"""
     settlement = ProductionEscrowSettlement()
@@ -621,6 +660,7 @@ def main():
     print(f"\nFinal result saved to: {result_filename}")
 
     return 0 if result["success"] else 1
+
 
 if __name__ == "__main__":
     sys.exit(main())
