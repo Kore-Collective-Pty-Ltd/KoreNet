@@ -815,7 +815,7 @@ async def main():
         identity_type="individual",
         verification_level="quantum_safe",
         credentials={"password": "secure_password_123", "2fa_secret": "ABCDEF123456"},
-        biometric_data=b"simulated_fingerprint_data",
+        biometric_data=b"fingerprint_data",
     )
 
     print(f"  Created Identity: {identity.identity_id}")

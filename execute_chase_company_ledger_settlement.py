@@ -69,7 +69,7 @@ class ChaseCompanyLedgerSettlement:
 
         try:
             headers = {
-                "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', 'simulated_token')}",
+                "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', 'token')}",
                 "Content-Type": "application/json",
                 "X-Settlement-Type": "COMPANY_LEDGER",
                 "X-Final-Credit": "true",
@@ -128,7 +128,7 @@ class ChaseCompanyLedgerSettlement:
 
         try:
             headers = {
-                "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', 'simulated_token')}",
+                "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', 'token')}",
                 "Content-Type": "application/json",
                 "X-Settlement-Final": "true",
                 "X-Balance-Confirmation": "required",

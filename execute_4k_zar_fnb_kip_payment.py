@@ -143,7 +143,7 @@ class FNBKIPPaymentProcessor:
                 "simulation": False, "error": "API call failed",
             }
 
-            self.generate_kip_documentation(payment_data, simulated_result)
+            self.generate_kip_documentation(payment_data, result)
             return True
 
         # Try FNB-specific endpoint first
@@ -206,7 +206,7 @@ class FNBKIPPaymentProcessor:
             }
 
             print(f"✅ Payment documentation generation failed")
-            self.generate_kip_documentation(payment_data, simulated_result)
+            self.generate_kip_documentation(payment_data, result)
             return True
 
     def try_alternative_endpoints(
