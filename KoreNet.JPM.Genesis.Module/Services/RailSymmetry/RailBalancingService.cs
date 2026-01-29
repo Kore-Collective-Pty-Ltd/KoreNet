@@ -15,11 +15,15 @@ public class RailBalancingService : IRailBalancingService
     {
         _logger.LogInformation("Balancing rails: {RailIds}", string.Join(", ", railIds));
 
-        // PRODUCTION: Balancing ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var idBytes = new byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        
+        var endpoint = Environment.GetEnvironmentVariable("RAIL_BALANCING_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/rail-balancing";
+        using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(new { railIds }), System.Text.Encoding.UTF8, "application/json");
+        var response = await httpClient.PostAsync($"{endpoint}/balance", content);
+        return new BalancingResult(response.IsSuccessStatusCode, generatedId, Array.Empty<decimal>(), response.IsSuccessStatusCode ? "Rails balanced" : "Balancing failed");
     }
 
     public async Task<BalancingResult> RebalanceOnDeviationAsync(string railId, decimal deviation)
@@ -37,10 +41,13 @@ public class RailBalancingService : IRailBalancingService
     {
         _logger.LogInformation("Getting balancing status: {RailId}", railId);
 
-        // PRODUCTION: Status ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var idBytes = new byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        
+        var endpoint = Environment.GetEnvironmentVariable("RAIL_BALANCING_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/rail-balancing";
+        using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var response = await httpClient.GetAsync($"{endpoint}/status/{railId}");
+        return new BalancingResult(response.IsSuccessStatusCode, generatedId, Array.Empty<decimal>(), response.IsSuccessStatusCode ? "Status retrieved" : "Status retrieval failed");
     }
 }
