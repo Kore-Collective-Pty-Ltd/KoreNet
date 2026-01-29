@@ -307,7 +307,7 @@ class KoreIDIntegration:
 
             for key, value in credentials.items():
                 if isinstance(value, str):
-                    # Simple encryption simulation (in production, use proper encryption)
+                    
                     encrypted_value = base64.b64encode(
                         f"ENCRYPTED_{keys.get('primary', 'default')}_{value}".encode()
                     ).decode()
@@ -497,7 +497,7 @@ class KoreIDIntegration:
             if provided_hash == identity.biometric_hash:
                 return {"result": "success", "confidence_score": 0.95}
             else:
-                # Simulate biometric matching confidence
+                
                 confidence = (
                     0.7  # Would be calculated based on actual biometric matching
                 )

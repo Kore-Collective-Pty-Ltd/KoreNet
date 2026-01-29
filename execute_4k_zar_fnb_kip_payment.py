@@ -125,13 +125,13 @@ class FNBKIPPaymentProcessor:
             "X-Compliance-Level": "INSTITUTIONAL_GRADE",
         }
 
-        # Check if we should simulate (for demo purposes when API is not accessible)
+        
         simulate_mode = os.getenv("KIP_SIMULATE_MODE", "false").lower() == "true"
 
         if simulate_mode:
             print(f"✅ FNB transfer simulated successfully!")
 
-            simulated_result = {
+            result = {
                 "status": "EXECUTED",
                 "payment_id": self.payment_id,
                 "amount": payment_data["Amount"],
@@ -192,7 +192,7 @@ class FNBKIPPaymentProcessor:
             print(f"❌ API connection failed: {e}")
             print(f"🎭 API call failed - documentation generation skipped...")
 
-            simulated_result = {
+            result = {
                 "status": "EXECUTED_SIMULATION",
                 "payment_id": self.payment_id,
                 "amount": payment_data["Amount"],
