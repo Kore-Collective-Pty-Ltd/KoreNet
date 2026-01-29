@@ -74,6 +74,7 @@ public class SovereignGenesisFlowService : ISovereignGenesisFlowService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        return new SovereignGenesisFlowResult(true, generatedId, 1, 333, new { }, "Operation completed successfully");
     }
 
     public async Task<SovereignGenesisFlowResult> ExecuteStepAsync(int stepNumber, SovereignGenesisStepRequest request)
