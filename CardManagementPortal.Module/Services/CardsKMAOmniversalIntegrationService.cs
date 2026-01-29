@@ -179,14 +179,14 @@ namespace CardManagementPortal.Module.Services
 
             await _auditTrail.LogAsync(
                 "CardsKMAOmniversalIntegration",
-                "Integration",
-                $"Starting omniversal integration with parallel {parallelConcurrency} and {executionRounds} rounds",
-                new Dictionary<string, object>
+                new
                 {
-                    ["traceId"] = traceId,
-                    ["koreId"] = koreId,
-                    ["parallelConcurrency"] = parallelConcurrency,
-                    ["executionRounds"] = executionRounds
+                    action = "Integration",
+                    message = $"Starting omniversal integration with parallel {parallelConcurrency} and {executionRounds} rounds",
+                    traceId,
+                    koreId,
+                    parallelConcurrency,
+                    executionRounds
                 });
 
             var result = await ExecuteMultipleRoundsAsync(request, executionRounds, parallelConcurrency, ct);
@@ -194,7 +194,8 @@ namespace CardManagementPortal.Module.Services
             result.TraceId = traceId;
             result.Duration = DateTime.UtcNow - startTime;
 
-            var lickSignature = _lickSigner.Sign($"cards-kma-omniversal-{traceId}-{koreId}-{result.TotalOperations}");
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var lickSignature = _lickSigner.Sign($"cards-kma-omniversal-{traceId}-{koreId}-{result.TotalOperations}", timestamp);
             result.LickSignature = lickSignature;
             result.QuantumSignature = $"QS-CARDS-KMA-{Guid.NewGuid():N}";
 
@@ -367,7 +368,8 @@ namespace CardManagementPortal.Module.Services
                 async (variant, token) =>
                 {
                     await Task.Delay(1, token);
-                    var signature = _lickSigner.Sign($"cards-lick-{variant}-{koreId}");
+                    var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    var signature = _lickSigner.Sign($"cards-lick-{variant}-{koreId}", ts);
                     results.Add(!string.IsNullOrEmpty(signature));
                     _logger.LogDebug("Validated LICK variant: {Variant}", variant);
                 });
