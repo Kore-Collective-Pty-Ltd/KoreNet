@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -851,6 +853,7 @@ namespace Common.Fabric.Services
         public bool WeightWithinTolerance { get; set; }
         public bool PurityVerified { get; set; }
         public DateTime VerifiedAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
     }
 
     public class RealEstateVerificationRequest
