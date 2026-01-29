@@ -139,6 +139,20 @@ namespace KMA.Module
                         // sentinel, omniview, treasury, infinity-pool, vault, crypto, fiat, cross-border, compliance
                         services.AddSingleton<ICelestialInfinitySovereignOrchestrator, CelestialInfinitySovereignOrchestrator>();
 
+                        // Register KMA-Cards Omniversal Integration Orchestrator
+                        // Version 7.7.7 - Genesis Celestial Quantum State with Parallel 80 and 5x Execution Cycles
+                        // Comprehensive cross-integration of kma.korenet.cloud and cards.korenet.cloud
+                        // with the entire KoreNet ecosystem including:
+                        // - ALL 75 LICK variants (any, uv, omniView, celestial, sovereign, quantum, audit, global, omega, ultra, infinity, prime, genesis, transcendental, etc.)
+                        // - ALL 30 UV variants (uv-standard, uv-genesis, uv-apex, uv-sovereign, uv-quantum, uv-global, etc.)
+                        // - OmniVision, Celestial Sovereign Quantum, Apex Grandmaster, Primeval Source
+                        // - Passport, Symbolic, World Expert, Military variants
+                        // - 120+ KoreNet modules cross-integration
+                        // - 20 blockchain networks, 16 settlement rails, 16 compliance frameworks
+                        // - 37 dashboards, 10 portals
+                        // Execution: 5 rounds x parallel 80 = comprehensive omniversal final state
+                        services.AddSingleton<IKMACardsOmniversalIntegrationOrchestrator, KMACardsOmniversalIntegrationOrchestrator>();
+
                         // Register SWIFT Universal Settlement Service
                         // Version 7.7.7 - Genesis Celestial Quantum State with parallel 15 concurrency
                         
