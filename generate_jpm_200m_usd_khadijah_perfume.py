@@ -17,7 +17,8 @@ from datetime import datetime, timezone
 # Add scripts directory to path
 sys.path.insert(0, '/home/ubuntu/repos/KoreNet/scripts')
 
-from generate_final_pack_locked_template import FinalPackPDFGenerator, generate_final_pack_for_transaction
+# Using PAY PACK V3.0 LOCKED template with KoreNation Crest on every page
+from pay_pack_v3_0_locked_template import FinalPackPDFGenerator, generate_final_pack_for_transaction
 
 # Timestamp for transaction
 TIMESTAMP = datetime.now(timezone.utc)
@@ -55,12 +56,19 @@ TX_200M_USD = {
     'originator_branch': '021000021',
     'originator_color': '#003087',  # JPM blue
     
+    # Originator additional details
+    'originator_address': '383 Madison Avenue, New York, NY 10179, USA',
+    'originator_country': 'United States of America',
+    
     # Beneficiary - Khadijah Perfume at Emirates Islamic Bank
     'beneficiary_name': 'KHADIJAH PERFUME',
     'beneficiary_account': '3708501517102',
     'beneficiary_bank': 'Emirates Islamic Bank',
     'beneficiary_swift': 'ABORAEADXXX',
     'beneficiary_branch': 'Dubai Main Branch',
+    'beneficiary_address': 'Dubai, United Arab Emirates',
+    'beneficiary_country': 'United Arab Emirates',
+    'beneficiary_iban': 'AE370370850151710200',
     
     # Release Codes
     'escrow_id': f'ESC-{TIMESTAMP.strftime("%Y%m%d")}-{uuid.uuid4().hex[:12].upper()}',
