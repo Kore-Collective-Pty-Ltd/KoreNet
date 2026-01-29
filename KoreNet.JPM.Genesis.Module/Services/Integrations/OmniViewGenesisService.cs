@@ -105,7 +105,7 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new UVLICKGenesisResult(true, generatedId, "Operation completed successfully");
+        return new UVLICKGenesisResult(true, generatedId, generatedId, "Operation completed successfully");
     }
 
     public async Task<UVLICKGenesisResult> GenerateGenesisSignatureAsync(string genesisId, string payload)
@@ -117,7 +117,7 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new UVLICKGenesisResult(true, generatedId, "Operation completed successfully");
+        return new UVLICKGenesisResult(true, generatedId, generatedId, "Operation completed successfully");
     }
 
     public async Task<UVLICKGenesisResult> ValidateGenesisAuthorityAsync(string genesisId, string signature)
@@ -129,7 +129,7 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new UVLICKGenesisResult(true, generatedId, "Operation completed successfully");
+        return new UVLICKGenesisResult(true, generatedId, generatedId, "Operation completed successfully");
     }
 
     public async Task<UVLICKGenesisResult> RotateGenesisKeysAsync(string genesisId)
@@ -141,7 +141,7 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new UVLICKGenesisResult(true, generatedId, "Operation completed successfully");
+        return new UVLICKGenesisResult(true, generatedId, generatedId, "Operation completed successfully");
     }
 
     public async Task<UVLICKGenesisResult> GetGenesisAuthorityStatusAsync(string genesisId)
@@ -153,7 +153,7 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new UVLICKGenesisResult(true, generatedId, "Operation completed successfully");
+        return new UVLICKGenesisResult(true, generatedId, generatedId, "Operation completed successfully");
     }
 
     public async Task<UVLICKGenesisResult> RevokeGenesisAuthorityAsync(string genesisId, string reason)
@@ -165,7 +165,7 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new UVLICKGenesisResult(true, generatedId, "Operation completed successfully");
+        return new UVLICKGenesisResult(true, generatedId, generatedId, "Operation completed successfully");
     }
 
     public async Task<UVLICKGenesisResult> CreateMultiSignatureGenesisAsync(MultiSignatureGenesisRequest request)
@@ -178,7 +178,7 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new UVLICKGenesisResult(true, generatedId, "Operation completed successfully");
+        return new UVLICKGenesisResult(true, generatedId, generatedId, "Operation completed successfully");
     }
 }
 
@@ -201,7 +201,7 @@ public class KRPTGenesisService : IKRPTGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new KRPTGenesisResult(true, generatedId, "Operation completed successfully");
+        return new KRPTGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<KRPTGenesisResult> RecordGenesisTransactionAsync(string genesisId, KRPTTransactionRecord record)
@@ -214,7 +214,7 @@ public class KRPTGenesisService : IKRPTGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new KRPTGenesisResult(true, generatedId, "Operation completed successfully");
+        return new KRPTGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<KRPTGenesisResult> GenerateGenesisAuditTrailAsync(string genesisId)
@@ -226,7 +226,7 @@ public class KRPTGenesisService : IKRPTGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new KRPTGenesisResult(true, generatedId, "Operation completed successfully");
+        return new KRPTGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<KRPTGenesisResult> ValidateGenesisRetentionAsync(string genesisId)
@@ -238,7 +238,7 @@ public class KRPTGenesisService : IKRPTGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new KRPTGenesisResult(true, generatedId, "Operation completed successfully");
+        return new KRPTGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<KRPTGenesisResult> ArchiveGenesisRecordsAsync(string genesisId)
@@ -250,7 +250,7 @@ public class KRPTGenesisService : IKRPTGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new KRPTGenesisResult(true, generatedId, "Operation completed successfully");
+        return new KRPTGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<KRPTGenesisResult> RetrieveGenesisHistoryAsync(string genesisId, DateTime fromDate, DateTime toDate)
@@ -263,7 +263,7 @@ public class KRPTGenesisService : IKRPTGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new KRPTGenesisResult(true, generatedId, "Operation completed successfully");
+        return new KRPTGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<KRPTGenesisResult> GenerateGenesisComplianceReportAsync(string genesisId)
@@ -275,7 +275,7 @@ public class KRPTGenesisService : IKRPTGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new KRPTGenesisResult(true, generatedId, "Operation completed successfully");
+        return new KRPTGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 }
 
