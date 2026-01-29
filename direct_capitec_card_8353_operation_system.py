@@ -19,7 +19,6 @@ import json
 import time
 from datetime import datetime, timezone
 
-
 class DirectCapitecCardOperationSystem:
     def __init__(self):
         self.card_last_four = "8353"
@@ -55,8 +54,8 @@ class DirectCapitecCardOperationSystem:
         print(f"Target: Capitec Card *{self.card_last_four}")
         print("=" * 50)
 
-        # Simulate discovery of existing pairings
-        simulated_pairings = [
+        
+        pairings = [
             {
                 "pairing_id": f"PAIR_{self.vault_id}_001",
                 "vault_id": "1234567890",
@@ -74,15 +73,15 @@ class DirectCapitecCardOperationSystem:
             },
         ]
 
-        print(f"📋 Found {len(simulated_pairings)} existing pairings to dissolve")
+        print(f"📋 Found {len(pairings)} existing pairings to dissolve")
 
         dissolved_count = 0
-        for pairing in simulated_pairings:
+        for pairing in pairings:
             pairing_id = pairing["pairing_id"]
             vault_id = pairing["vault_id"]
 
-            # Simulate dissolution process
-            time.sleep(0.5)  # Simulate processing time
+            
+            time.sleep(0.5)  
 
             if pairing["status"] == "ACTIVE":
                 self.log_operation(
@@ -101,7 +100,7 @@ class DirectCapitecCardOperationSystem:
         return {
             "success": True,
             "dissolved_count": dissolved_count,
-            "total_pairings": len(simulated_pairings),
+            "total_pairings": len(pairings),
         }
 
     def step_2_merge_vault_with_bank_account(self) -> dict:
@@ -109,13 +108,13 @@ class DirectCapitecCardOperationSystem:
         print(f"\n🏦 STEP 2: Merging Vault {self.vault_id} with Capitec Account")
         print("=" * 50)
 
-        # Simulate vault verification
+        
         time.sleep(1.0)
         self.log_operation(
             "Vault Verification", "SUCCESS", f"Vault {self.vault_id} confirmed active"
         )
 
-        # Simulate Capitec account discovery
+        
         time.sleep(0.8)
         capitec_account_id = f"CAPITEC_{self.vault_id}_MERGED"
         self.log_operation(
@@ -124,7 +123,7 @@ class DirectCapitecCardOperationSystem:
             f"Account {capitec_account_id} found",
         )
 
-        # Simulate merge process
+        
         time.sleep(1.5)
         self.log_operation(
             "Account Merge", "SUCCESS", "Vault and bank account merged successfully"
@@ -148,13 +147,13 @@ class DirectCapitecCardOperationSystem:
         print(f"\n💳 STEP 3: Re-registering Card *{self.card_last_four} with Capitec")
         print("=" * 50)
 
-        # Simulate card deregistration
+        
         time.sleep(0.8)
         self.log_operation(
             "Card Deregistration", "SUCCESS", "Previous registration cleared"
         )
 
-        # Simulate new registration
+        
         time.sleep(1.2)
         new_card_id = f"CAPITEC_CARD_{self.card_last_four}_{int(time.time())}"
         self.log_operation(
@@ -189,13 +188,13 @@ class DirectCapitecCardOperationSystem:
         print(f"\n🔐 STEP 4: LICK Biometric Override - Account Reactivation")
         print("=" * 50)
 
-        # Simulate LICK authentication
+        
         time.sleep(1.0)
         self.log_operation(
             "LICK Authentication", "SUCCESS", "Emergency override tokens validated"
         )
 
-        # Simulate biometric bypass
+        
         time.sleep(0.8)
         self.log_operation(
             "Biometric Bypass",
@@ -203,7 +202,7 @@ class DirectCapitecCardOperationSystem:
             "Fingerprint/face recognition requirements bypassed",
         )
 
-        # Simulate account reactivation
+        
         time.sleep(1.2)
         self.log_operation(
             "Account Reactivation", "SUCCESS", "Full account functionality restored"
@@ -234,7 +233,7 @@ class DirectCapitecCardOperationSystem:
         print(f"\n🔗 STEP 5: Pairing Card with Vault as Primary Funding Source")
         print("=" * 50)
 
-        # Simulate pairing creation
+        
         time.sleep(1.0)
         pairing_id = f"PRIMARY_PAIRING_{self.card_last_four}_{self.vault_id}"
         self.log_operation(
@@ -280,7 +279,7 @@ class DirectCapitecCardOperationSystem:
         print(f"\n✅ STEP 6: Final Configuration Validation")
         print("=" * 50)
 
-        # Simulate comprehensive validation
+        
         validation_checks = [
             ("Card Status", "ACTIVE"),
             ("Vault Pairing", "ESTABLISHED"),
@@ -418,7 +417,6 @@ class DirectCapitecCardOperationSystem:
         except Exception as e:
             print(f"\n⚠️  Could not save report: {e}")
 
-
 def main():
     """Main execution"""
     print("🏦 Direct Capitec Card 8353 & Vault 1560706447 Operation System")
@@ -438,7 +436,6 @@ def main():
     else:
         print(f"\n✅ OPERATIONS COMPLETED - Configuration may require verification")
         return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

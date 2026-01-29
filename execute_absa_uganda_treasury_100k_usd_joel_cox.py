@@ -75,7 +75,7 @@ SOURCE_ACCOUNT = {
     "accountName": "Kore Collective - ABSA Uganda Treasury Account (USD)",
     "accountNumber": "KC-ABSA-UG-TREASURY-USD-001",
     "bankName": "ABSA Bank Uganda Limited",
-    "swiftCode": "BABORUGK",
+    "swiftCode": "BARCUGKX",
     "branchCode": "069",
     "branchName": "Ntinda Branch",
     "bankAddress": "Plot 4, Pilkington Road, Kampala, Uganda",
@@ -93,7 +93,7 @@ BENEFICIARY_ACCOUNT = {
     "accountName": "Joel Cox Advocate",
     "accountNumber": "6009525287",
     "bankName": "ABSA Uganda",
-    "swiftCode": "BABORUGK",
+    "swiftCode": "BARCUGKX",
     "branchCode": "069",
     "branchName": "Ntinda",
     "accountType": "USD Account",
@@ -297,8 +297,8 @@ def validate_preconditions() -> Dict[str, Any]:
     }
     
     # Check 1: Both accounts are ABSA Uganda-held (international transfer from SA perspective)
-    source_is_absa_ug = SOURCE_ACCOUNT["swiftCode"] == "BABORUGK"
-    dest_is_absa_ug = BENEFICIARY_ACCOUNT["swiftCode"] == "BABORUGK"
+    source_is_absa_ug = SOURCE_ACCOUNT["swiftCode"] == "BARCUGKX"
+    dest_is_absa_ug = BENEFICIARY_ACCOUNT["swiftCode"] == "BARCUGKX"
     
     validation_results["checks"]["absa_uganda_accounts"] = {
         "description": "Both source and destination accounts are ABSA Uganda-held",
@@ -662,8 +662,8 @@ def generate_mt103_message(
     value_date = datetime.now().strftime("%y%m%d")
     
     mt103 = f"""
-{{1:F01BABORUGKAXXX0000000000}}
-{{2:O1030900{value_date}BABORUGKAXXX00000000000000000000N}}
+{{1:F01BARCUGKXAXXX0000000000}}
+{{2:O1030900{value_date}BARCUGKXAXXX00000000000000000000N}}
 {{3:{{108:{uetr}}}}}
 {{4:
 :20:{trn}
@@ -673,9 +673,9 @@ def generate_mt103_message(
 :50K:/{SOURCE_ACCOUNT['accountNumber']}
 {SOURCE_ACCOUNT['accountName']}
 {COMPANY_ADDRESS}
-:52A:BABORUGK
-:53A:BABORUGK
-:57A:BABORUGK
+:52A:BARCUGKX
+:53A:BARCUGKX
+:57A:BARCUGKX
 :59:/{BENEFICIARY_ACCOUNT['accountNumber']}
 {BENEFICIARY_ACCOUNT['accountName']}
 ABSA Uganda - Ntinda Branch
