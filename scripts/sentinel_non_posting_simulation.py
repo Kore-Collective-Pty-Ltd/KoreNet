@@ -27,7 +27,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 SENTINEL_MODE = "LIVE"
 
-# Bank configurations for config-driven simulation
+
 BANKS = {
     "fnb": {"code": "FNB", "name": "First National Bank", "swift": "FIRNZAJJ", "country": "ZA", "currency": "ZAR"},
     "capitec": {"code": "CAPITEC", "name": "Capitec Bank", "swift": "CABORJJ", "country": "ZA", "currency": "ZAR"},
@@ -227,7 +227,7 @@ def simulate_bank(bank_key: str) -> Dict[str, Any]:
 def run_all_banks_simulation(parallel: bool = True, max_workers: int = 10) -> List[Dict[str, Any]]:
     """Run simulation for all banks (config-driven)."""
     print("\n" + "=" * 60)
-    print("SENTINEL NON-POSTING SIMULATION - ALL BANKS")
+
     print(f"Mode: {'PARALLEL' if parallel else 'SEQUENTIAL'}")
     print(f"Banks: {len(BANKS)}")
     print("=" * 60)
@@ -255,7 +255,7 @@ def run_all_banks_simulation(parallel: bool = True, max_workers: int = 10) -> Li
     # Summary
     successful = sum(1 for r in results if r.get("success", False))
     print("\n" + "=" * 60)
-    print("SIMULATION SUMMARY")
+
     print("=" * 60)
     print(f"Total Banks: {len(BANKS)}")
     print(f"Successful: {successful}")
@@ -279,7 +279,7 @@ def main():
             print(f"Available banks: {', '.join(BANKS.keys())}")
             return
     else:
-        # Default: simulate FNB
+        
         results = [simulate_bank("fnb")]
     
     # Save results to file

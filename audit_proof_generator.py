@@ -3,7 +3,6 @@ from datetime import datetime
 from typing import Dict
 import hmac
 
-
 class AuditProofGenerator:
     def __init__(self):
         self.audit_trail = []
@@ -149,7 +148,6 @@ class AuditProofGenerator:
             "recent_audit_trail": self.audit_trail[-20:],  # Last 20 entries
         }
 
-
 # Test audit proof system
 def test_audit_proof_system():
     auditor = AuditProofGenerator()
@@ -190,7 +188,6 @@ def test_audit_proof_system():
     # Generate audit report
     audit_report = auditor.generate_audit_report()
     print("Audit Report:", audit_report)
-
 
 if __name__ == "__main__":
     test_audit_proof_system()

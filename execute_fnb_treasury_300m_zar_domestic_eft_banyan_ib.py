@@ -70,7 +70,6 @@ ESCROW_API_URL = os.getenv("ESCROW_API_URL", f"{API_BASE_URL}/api/v1/escrow")
 ROUTER_API_URL = os.getenv("ROUTER_API_URL", f"{API_BASE_URL}/api/v1/router")
 ULL_API_URL = os.getenv("ULL_API_URL", f"{API_BASE_URL}/api/v1/ull")
 
-SIMULATION_MODE = os.getenv("SIMULATION_MODE", "false").lower() == "true"
 
 # Authentication
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
@@ -530,22 +529,7 @@ def initialize_kore_orchestrator(
             raise RuntimeError(error_msg)
     
     # Only create local record if SIMULATION_MODE is enabled
-    if SIMULATION_MODE:
-        return True, {
-            "status": "INITIALIZED",
-            "workflowId": kore_id,
-            "transactionId": trn,
-            "uetr": uetr,
-            "orchestrationType": "LOCAL_FSO",
-            "tripleFlowEnabled": True,
-            "escrowEnabled": True,
-            "koreRouterEnabled": True,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "simulation": True,
-        }
     
-    return False, {"error": "Orchestrator API unavailable and SIMULATION_MODE is disabled"}
-
 # =============================================================================
 # ESCROW SMART CONTRACT INTEGRATION
 # =============================================================================
@@ -652,27 +636,7 @@ def create_escrow_contract(
             raise RuntimeError(error_msg)
     
     # Only create local escrow record if SIMULATION_MODE is enabled
-    if SIMULATION_MODE:
-        escrow_contract_hash = generate_blockchain_hash(f"{kore_id}-escrow")
-        
-        return True, {
-            "status": EscrowStatus.INITIATED.value,
-            "escrowId": f"ESC-{kore_id}",
-            "masterEscrowAddress": master_escrow_address,
-            "escrowContractHash": escrow_contract_hash,
-            "layerEscrows": layer_escrows,
-            "transactionId": trn,
-            "koreId": kore_id,
-            "uetr": uetr,
-            "amount": TRANSFER_AMOUNT,
-            "currency": TRANSFER_CURRENCY,
-            "createdAt": datetime.now(timezone.utc).isoformat(),
-            "executionMethod": "LOCAL_ESCROW",
-            "simulation": True,
-        }
     
-    return False, {"error": "Escrow API unavailable and SIMULATION_MODE is disabled"}
-
 def lock_escrow_funds(
     escrow_result: Dict,
     kore_id: str,
@@ -727,20 +691,7 @@ def lock_escrow_funds(
             raise RuntimeError(error_msg)
     
     # Only create local lock record if SIMULATION_MODE is enabled
-    if SIMULATION_MODE:
-        treasury_hold_id = f"THD-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
-        
-        return True, {
-            "status": EscrowStatus.FUNDS_LOCKED.value,
-            "treasuryHoldId": treasury_hold_id,
-            "amount": TRANSFER_AMOUNT,
-            "currency": TRANSFER_CURRENCY,
-            "lockedAt": datetime.now(timezone.utc).isoformat(),
-            "simulation": True,
-        }
     
-    return False, {"error": "Escrow lock API unavailable and SIMULATION_MODE is disabled"}
-
 # =============================================================================
 # KORE ROUTER INTEGRATION
 # =============================================================================
@@ -825,21 +776,7 @@ def route_payment_via_kore_router(
             raise RuntimeError(error_msg)
     
     # Only create local routing decision if SIMULATION_MODE is enabled
-    if SIMULATION_MODE:
-        return True, {
-            "status": "ROUTED",
-            "routingRequestId": f"RTR-{kore_id}",
-            "selectedRail": "DOMESTIC_EFT",
-            "settlementNetwork": "SASWITCH",
-            "estimatedTime": "15-30 seconds",
-            "estimatedFee": TRANSFER_AMOUNT * 0.0005,
-            "failoverOptions": ["RTGS", "SWIFT_DOMESTIC"],
-            "routedAt": datetime.now(timezone.utc).isoformat(),
-            "simulation": True,
-        }
     
-    return False, {"error": "Router API unavailable and SIMULATION_MODE is disabled"}
-
 # =============================================================================
 # MT103 SWIFT MESSAGE GENERATION
 # =============================================================================
@@ -1018,24 +955,7 @@ def initiate_openbanking_payment(
             raise RuntimeError(error_msg)
     
     # Only create local payment record if SIMULATION_MODE is enabled
-    if SIMULATION_MODE:
-        return True, {
-            "status": "PENDING_BANK_EXECUTION",
-            "paymentId": kore_id,
-            "koreId": kore_id,
-            "uetr": uetr,
-            "trn": trn,
-            "mt103Message": mt103_message,
-            "message": "Payment queued for execution via FNB Open Banking",
-            "executionMethod": "LOCAL_QUEUE_FSO",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "orchestrator": "FSO",
-            "rail": "DOMESTIC_EFT",
-            "simulation": True,
-        }
     
-    return False, {"error": "OpenBanking API unavailable and SIMULATION_MODE is disabled"}
-
 # =============================================================================
 # UNIVERSAL SETTLEMENT API
 # =============================================================================
@@ -1105,20 +1025,7 @@ def execute_settlement_via_universal_api(
             raise RuntimeError(error_msg)
     
     # Only create local settlement record if SIMULATION_MODE is enabled
-    if SIMULATION_MODE:
-        return True, {
-            "status": "PENDING_SETTLEMENT",
-            "settlementId": trn,
-            "koreId": kore_id,
-            "uetr": uetr,
-            "message": "Settlement queued for T+0 execution",
-            "executionMethod": "LOCAL_QUEUE",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "simulation": True,
-        }
     
-    return False, {"error": "Settlement API unavailable and SIMULATION_MODE is disabled"}
-
 # =============================================================================
 # UNIVERSAL VISIBILITY (UV) INTEGRATION
 # =============================================================================
@@ -1209,17 +1116,7 @@ def sync_with_universal_visibility(
             raise RuntimeError(error_msg)
     
     # Only create local UV record if SIMULATION_MODE is enabled
-    if SIMULATION_MODE:
-        return {
-            "trackingId": f"UV-{kore_id}",
-            "status": "TRACKED",
-            "syncTargets": list(uv_payload["visibility"].keys()),
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "simulation": True,
-        }
     
-    raise RuntimeError("UV API unavailable and SIMULATION_MODE is disabled")
-
 # =============================================================================
 # ULL BROADCAST
 # =============================================================================
@@ -1296,17 +1193,7 @@ def broadcast_to_ull(
             raise RuntimeError(error_msg)
     
     # Only create local ULL record if SIMULATION_MODE is enabled
-    if SIMULATION_MODE:
-        return {
-            "broadcastId": f"ULL-{kore_id}",
-            "status": "BROADCAST_QUEUED",
-            "targets": ull_payload["broadcastTargets"],
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "simulation": True,
-        }
     
-    raise RuntimeError("ULL API unavailable and SIMULATION_MODE is disabled")
-
 # =============================================================================
 # RELEASE WORKFLOW
 # =============================================================================
@@ -1392,19 +1279,7 @@ def execute_release_workflow(
             raise RuntimeError(error_msg)
     
     # Only create local release record if SIMULATION_MODE is enabled
-    if SIMULATION_MODE:
-        return {
-            "status": "RELEASE_COMPLETED",
-            "releaseId": release_codes["releaseId"],
-            "releaseCodes": release_codes,
-            "koreId": kore_id,
-            "uetr": uetr,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "simulation": True,
-        }
     
-    raise RuntimeError("Release API unavailable and SIMULATION_MODE is disabled")
-
 # =============================================================================
 # PDF DOCUMENTATION GENERATION
 # =============================================================================
