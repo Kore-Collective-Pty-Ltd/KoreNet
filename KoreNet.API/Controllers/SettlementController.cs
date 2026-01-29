@@ -427,7 +427,7 @@ namespace KoreNet.API.Controllers
                     "Triggering treasury booking post query for KoreId: {KoreId}, Amount: {Amount} {Currency}",
                     request.KoreId, request.Amount, request.Currency);
 
-                var postRequest = new TreasuryBookingPostRequest
+                var postRequest = new global::Common.Fabric.Services.TreasuryBookingPostRequest
                 {
                     KoreId = request.KoreId,
                     Uetr = request.Uetr,
