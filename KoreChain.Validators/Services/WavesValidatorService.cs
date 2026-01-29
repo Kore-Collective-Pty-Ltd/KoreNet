@@ -72,21 +72,35 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            await Task.CompletedTask;
-            // PRODUCTION: Transaction validation requires real Waves blockchain API query
-            throw new InvalidOperationException(
-                $"Transaction validation requires real Waves blockchain API query. " +
-                $"TxHash: {txHash}. " +
-                "No simulated Success=true validation results allowed in production.");
+            
+            var wavesNodeUrl = Environment.GetEnvironmentVariable("WAVES_NODE_URL") ?? "https://nodes.wavesnodes.com";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.GetAsync($"{wavesNodeUrl}/transactions/info/{txHash}");
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var responseContent = await response.Content.ReadAsStringAsync();
+                var doc = System.Text.Json.JsonDocument.Parse(responseContent);
+                if (doc.RootElement.TryGetProperty("id", out var id))
+                {
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = true,
+                        TransactionHash = txHash,
+                        NetworkName = "Waves-PRODUCTION"
+                    };
+                }
+            }
+            
+            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = $"Failed to validate transaction {txHash}", TransactionHash = txHash };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Validator status check requires real Waves node health check
-            throw new InvalidOperationException(
-                "Validator status check requires real Waves node health check. " +
-                "No hardcoded true values allowed in production.");
+            var wavesNodeUrl = Environment.GetEnvironmentVariable("WAVES_NODE_URL") ?? "https://nodes.wavesnodes.com";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            var response = await httpClient.GetAsync($"{wavesNodeUrl}/node/status");
+            return response.IsSuccessStatusCode;
         }
     }
 }

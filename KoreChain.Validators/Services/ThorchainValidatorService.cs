@@ -72,21 +72,36 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            await Task.CompletedTask;
-            // PRODUCTION: Transaction validation requires real Thorchain blockchain RPC query
-            throw new InvalidOperationException(
-                $"Transaction validation requires real Thorchain blockchain RPC query. " +
-                $"TxHash: {txHash}. " +
-                "No simulated Success=true validation results allowed in production.");
+            
+            var thorchainNodeUrl = Environment.GetEnvironmentVariable("THORCHAIN_NODE_URL") ?? "https://thornode.ninerealms.com";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.GetAsync($"{thorchainNodeUrl}/thorchain/tx/{txHash}");
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var responseContent = await response.Content.ReadAsStringAsync();
+                var doc = System.Text.Json.JsonDocument.Parse(responseContent);
+                if (doc.RootElement.TryGetProperty("observed_tx", out var observedTx))
+                {
+                    var status = observedTx.TryGetProperty("status", out var statusProp) ? statusProp.GetString() : "done";
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = status == "done",
+                        TransactionHash = txHash,
+                        NetworkName = "Thorchain-PRODUCTION"
+                    };
+                }
+            }
+            
+            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = $"Failed to validate transaction {txHash}", TransactionHash = txHash };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Validator status check requires real Thorchain node health check
-            throw new InvalidOperationException(
-                "Validator status check requires real Thorchain node health check. " +
-                "No hardcoded true values allowed in production.");
+            var thorchainNodeUrl = Environment.GetEnvironmentVariable("THORCHAIN_NODE_URL") ?? "https://thornode.ninerealms.com";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            var response = await httpClient.GetAsync($"{thorchainNodeUrl}/thorchain/ping");
+            return response.IsSuccessStatusCode;
         }
     }
 }
