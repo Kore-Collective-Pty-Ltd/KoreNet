@@ -1567,11 +1567,9 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private string GenerateGlobalClosingId()
         {
-            var notarizationId = $"NOTAR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-
-            // PRODUCTION: Global closing ID generation requires real KoreID service integration
-            throw new InvalidOperationException("Global closing ID generation requires real KoreID service integration. No Guid.NewGuid() closing IDs allowed in production.");
+            var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmssffff");
+            var milliseconds = DateTime.UtcNow.Ticks % 10000;
+            return $"GLOBAL-CLOSING-{timestamp}-{milliseconds:D4}";
         }
 
         #endregion

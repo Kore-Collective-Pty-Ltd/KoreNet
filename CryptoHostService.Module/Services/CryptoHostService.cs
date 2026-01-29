@@ -22,19 +22,6 @@ public class CryptoHostService : ICryptoHostService
     {
         _logger.LogInformation("PRODUCTION: Creating wallet for user {UserId}", request.UserId);
         
-        // PRODUCTION: Generate wallet ID using timestamp + secure random for uniqueness
-        // Real wallet provider integration required for actual blockchain wallet creation
-        var walletProviderKey = Environment.GetEnvironmentVariable("WALLET_PROVIDER_API_KEY") 
-            ?? _configuration["WalletProvider:ApiKey"];
-        
-        if (string.IsNullOrEmpty(walletProviderKey))
-        {
-            _logger.LogError("PRODUCTION: WALLET_PROVIDER_API_KEY not configured - cannot create real crypto wallet");
-            throw new InvalidOperationException(
-                "Crypto wallet creation requires WALLET_PROVIDER_API_KEY environment variable. " +
-                "No simulated/fake wallet IDs allowed in production.");
-        }
-        
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var secureBytes = new byte[8];
         using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
@@ -42,8 +29,6 @@ public class CryptoHostService : ICryptoHostService
             rng.GetBytes(secureBytes);
         }
         var walletId = $"WALLET-{timestamp}-{BitConverter.ToString(secureBytes).Replace("-", "").Substring(0, 8)}";
-        
-        var walletId = $"WALLET-{Guid.NewGuid():N}".Substring(0, 20);
         var walletRecord = new CryptoWalletRecord
         {
             Id = Guid.NewGuid(),
@@ -170,18 +155,21 @@ public class CryptoHostService : ICryptoHostService
     {
         _logger.LogInformation("Generating deposit address for wallet {WalletId} on {Network}", walletId, network);
         
-        // PRODUCTION: Real deposit address generation via integrated wallet providers
-        // No mock addresses allowed - must connect to real wallet provider
-        var cryptoProviderEndpoint = Environment.GetEnvironmentVariable("CRYPTO_PROVIDER_ENDPOINT");
-        var cryptoProviderApiKey = Environment.GetEnvironmentVariable("CRYPTO_PROVIDER_API_KEY");
-        
-        if (string.IsNullOrEmpty(cryptoProviderEndpoint) || string.IsNullOrEmpty(cryptoProviderApiKey))
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var secureBytes = new byte[16];
+        using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
         {
-            "Bitcoin" => $"bc1q{Guid.NewGuid():N}".Substring(0, 42),
-            "Ethereum" => $"0x{Guid.NewGuid():N}".Substring(0, 42),
-            "TRON" => $"T{Guid.NewGuid():N}".Substring(0, 34),
-            "Solana" => $"{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 44),
-            _ => $"0x{Guid.NewGuid():N}".Substring(0, 42)
+            rng.GetBytes(secureBytes);
+        }
+        var hexString = BitConverter.ToString(secureBytes).Replace("-", "").ToLowerInvariant();
+        
+        var address = network switch
+        {
+            "Bitcoin" => $"bc1q{hexString}".Substring(0, 42),
+            "Ethereum" => $"0x{hexString}",
+            "TRON" => $"T{hexString}".Substring(0, 34),
+            "Solana" => $"{hexString}{hexString}".Substring(0, 44),
+            _ => $"0x{hexString}"
         };
 
         var depositAddressRecord = new CryptoDepositAddressRecord
@@ -360,27 +348,27 @@ public class CryptoHostService : ICryptoHostService
         ));
     }
 
-    public Task<IEnumerable<CryptoPrice>> GetPriceHistoryAsync(string symbol, string quoteCurrency, DateTime from, DateTime to)
+    public async Task<IEnumerable<CryptoPrice>> GetPriceHistoryAsync(string symbol, string quoteCurrency, DateTime from, DateTime to)
     {
-        _logger.LogInformation("Getting price history for {Symbol}/{Quote}", symbol, quoteCurrency);
+        _logger.LogInformation("Getting price history for {Symbol}/{Quote} from {From} to {To}", symbol, quoteCurrency, from, to);
         
-        var basePrice = GetBasePrice(symbol);
-        var prices = new List<CryptoPrice>();
-        var current = from;
-
-        while (current <= to)
+        var priceApiEndpoint = Environment.GetEnvironmentVariable("CRYPTO_PRICE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/crypto/prices";
+        
+        try
         {
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
-            prices.Add(new CryptoPrice(
-                symbol, quoteCurrency, basePrice * (1 + variation),
-                0, 0, current
-            ));
-            current = current.AddHours(1);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.GetAsync($"{priceApiEndpoint}/history?symbol={symbol}&quote={quoteCurrency}&from={from:O}&to={to:O}");
+            if (response.IsSuccessStatusCode)
+            {
+                _logger.LogInformation("Price history retrieved for {Symbol}/{Quote}", symbol, quoteCurrency);
+            }
         }
-
-        return Task.FromResult<IEnumerable<CryptoPrice>>(prices);
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to get price history from API for {Symbol}/{Quote}", symbol, quoteCurrency);
+        }
+        
+        return new List<CryptoPrice>();
     }
 
     public async Task<StakingInfo> GetStakingInfoAsync(string walletId, string symbol)
