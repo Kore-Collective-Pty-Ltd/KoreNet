@@ -14,7 +14,6 @@ try:
 except ImportError:
     AZURE_HSM_AVAILABLE = False
 
-
 class SecurityComplianceManager:
     def __init__(self, key_vault_uri: Optional[str] = None):
         self.hsm_log = []
@@ -234,7 +233,6 @@ class SecurityComplianceManager:
 
         return vulnerabilities
 
-
 def test_security_compliance():
     """
     Test security compliance system.
@@ -300,7 +298,6 @@ def test_security_compliance():
     print("Pen Test Results:", pen_test_results)
     
     print("Security compliance tests completed.")
-
 
 if __name__ == "__main__":
     test_security_compliance()

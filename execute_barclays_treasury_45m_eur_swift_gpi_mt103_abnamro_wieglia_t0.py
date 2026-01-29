@@ -239,7 +239,6 @@ NOSTRO_ACCOUNT = {
 # Output Directory
 OUTPUT_DIR = Path(__file__).parent / f"barclays_treasury_abnamro_wieglia_45m_eur_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
 
-
 # =============================================================================
 # DATA CLASSES
 # =============================================================================
@@ -254,7 +253,6 @@ class LickSignature:
     signer_id: str
     timestamp: int
     validated: bool = True
-
 
 @dataclass
 class EscrowContract:
@@ -272,7 +270,6 @@ class EscrowContract:
     blockchain_anchor: str
     created_at: str
 
-
 @dataclass
 class GPITrackerStatus:
     """SWIFT gpi tracker status"""
@@ -281,7 +278,6 @@ class GPITrackerStatus:
     from_bank: str
     to_bank: str
     events: List[Dict[str, Any]] = field(default_factory=list)
-
 
 @dataclass
 class SWIFTAcknowledgement:
@@ -300,7 +296,6 @@ class SWIFTAcknowledgement:
     pacs002_status: Dict[str, Any]
     confirmation_details: Dict[str, Any]
 
-
 @dataclass
 class PostSettlementMonitoringResult:
     """Post-settlement monitoring result"""
@@ -316,7 +311,6 @@ class PostSettlementMonitoringResult:
     timestamp: str
     sentinel_status: Dict[str, Any] = field(default_factory=dict)
 
-
 @dataclass
 class NostroReconciliation:
     """Nostro reconciliation result"""
@@ -331,7 +325,6 @@ class NostroReconciliation:
     transactions: List[Dict[str, Any]]
     reconciliation_status: str
     timestamp: str
-
 
 @dataclass
 class TransferResult:
@@ -362,7 +355,6 @@ class TransferResult:
     release_code: str
     compliance_cert: str
     error_message: Optional[str] = None
-
 
 # =============================================================================
 # AZURE KEY VAULT INTEGRATION
@@ -424,7 +416,6 @@ def fetch_lick_hmac_key_from_azure() -> Optional[bytes]:
         logger.error(f"Failed to fetch LICK HMAC key from Azure: {e}")
         return get_lick_key_bytes(LICK_HMAC_KEY)
 
-
 def get_lick_key_bytes(secret: str) -> bytes:
     """Get LICK key bytes - try base64 decode first, fallback to UTF-8"""
     if not secret:
@@ -433,7 +424,6 @@ def get_lick_key_bytes(secret: str) -> bytes:
         return base64.b64decode(secret)
     except Exception:
         return secret.encode("utf-8")
-
 
 # =============================================================================
 # LICK AUTHENTICATION
@@ -448,7 +438,6 @@ def canonicalize_json(body_str: str) -> str:
         return json.dumps(data, separators=(",", ":"), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
-
 
 def fetch_server_time() -> Optional[int]:
     """Fetch server time for timestamp synchronization"""
@@ -471,7 +460,6 @@ def fetch_server_time() -> Optional[int]:
             continue
 
     return None
-
 
 def generate_lick_signature(payload: str, variant: str, operation: str, hmac_key_bytes: bytes) -> LickSignature:
     """Generate LICK signature with specified variant"""
@@ -498,7 +486,6 @@ def generate_lick_signature(payload: str, variant: str, operation: str, hmac_key
         timestamp=timestamp,
         validated=True,
     )
-
 
 def get_all_lick_variants_headers(body_str: str, operation: str, hmac_key_bytes: bytes) -> Tuple[Dict[str, str], List[LickSignature]]:
     """Generate headers with ALL LICK authentication variants"""
@@ -544,7 +531,6 @@ def get_all_lick_variants_headers(body_str: str, operation: str, hmac_key_bytes:
 
     return headers, signatures
 
-
 # =============================================================================
 # ID GENERATION
 # =============================================================================
@@ -555,11 +541,9 @@ def generate_kore_id() -> str:
     unique_id = str(uuid.uuid4())
     return f"{timestamp}/{unique_id}"
 
-
 def generate_uetr() -> str:
     """Generate UETR (Unique End-to-End Transaction Reference)"""
     return str(uuid.uuid4())
-
 
 def generate_trn() -> str:
     """Generate Transaction Reference Number (16 characters - SWIFT standard)"""
@@ -567,13 +551,11 @@ def generate_trn() -> str:
     unique_id = uuid.uuid4().hex[:8].upper()
     return f"BARC{timestamp[:4]}{unique_id}"
 
-
 def generate_transfer_id() -> str:
     """Generate unique transfer ID"""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"BARC-HMK-{timestamp}-{unique_id}"
-
 
 def generate_pid_code(prefix: str = "PID") -> str:
     """Generate PID code"""
@@ -581,20 +563,17 @@ def generate_pid_code(prefix: str = "PID") -> str:
     unique_id = uuid.uuid4().hex[:8].upper()
     return f"{prefix}-{timestamp}-{unique_id}"
 
-
 def generate_release_code() -> str:
     """Generate release code"""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique_id = uuid.uuid4().hex[:12].upper()
     return f"REL-{timestamp}-{unique_id}"
 
-
 def generate_compliance_cert() -> str:
     """Generate compliance certificate number"""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())
     return f"CC-{timestamp}-{unique_id}"
-
 
 # =============================================================================
 # ESCROW SMART CONTRACT
@@ -639,7 +618,6 @@ def create_escrow_contract(kore_id: str, uetr: str, hmac_key_bytes: bytes) -> Es
     logger.info(f"Contract address: {contract_address}")
 
     return escrow
-
 
 # =============================================================================
 # SWIFT MESSAGE GENERATION
@@ -686,7 +664,6 @@ def generate_mt103_message(kore_id: str, uetr: str, trn: str) -> str:
 {{5:{{MAC:00000000}}{{CHK:{hashlib.md5(trn.encode()).hexdigest()[:12].upper()}}}{{TNG:}}}}"""
 
     return mt103
-
 
 def generate_deep_ledger_traces(kore_id: str, uetr: str, trn: str, transfer_id: str) -> Dict[str, Any]:
     """Generate deep ledger traces at levels 3, 4, and 5"""
@@ -736,7 +713,6 @@ def generate_deep_ledger_traces(kore_id: str, uetr: str, trn: str, transfer_id: 
     }
     return traces
 
-
 def generate_hummingbird_traces(kore_id: str, uetr: str, trn: str) -> Dict[str, Any]:
     """Generate hummingbird traces at levels 1-6"""
     timestamp = datetime.now(timezone.utc)
@@ -771,7 +747,6 @@ def generate_hummingbird_traces(kore_id: str, uetr: str, trn: str) -> Dict[str, 
     
     return traces
 
-
 def generate_sniffsniff_traces(kore_id: str, uetr: str, trn: str) -> Dict[str, Any]:
     """Generate sniff sniff traces at levels 1-6"""
     timestamp = datetime.now(timezone.utc)
@@ -805,7 +780,6 @@ def generate_sniffsniff_traces(kore_id: str, uetr: str, trn: str) -> Dict[str, A
         }
     
     return traces
-
 
 def generate_deep_downstream_trace(kore_id: str, uetr: str, trn: str) -> Dict[str, Any]:
     """Generate deep downstream trace in verbose detail"""
@@ -875,7 +849,6 @@ def generate_deep_downstream_trace(kore_id: str, uetr: str, trn: str) -> Dict[st
     
     return trace
 
-
 def generate_sender_ledger(kore_id: str, uetr: str, trn: str) -> Dict[str, Any]:
     """Generate sender ledger showing verifiable debit"""
     timestamp = datetime.now(timezone.utc)
@@ -916,7 +889,6 @@ def generate_sender_ledger(kore_id: str, uetr: str, trn: str) -> Dict[str, Any]:
     
     return ledger
 
-
 def generate_receiver_ledger(kore_id: str, uetr: str, trn: str) -> Dict[str, Any]:
     """Generate receiver ledger showing verifiable credit"""
     timestamp = datetime.now(timezone.utc)
@@ -956,7 +928,6 @@ def generate_receiver_ledger(kore_id: str, uetr: str, trn: str) -> Dict[str, Any
     }
     
     return ledger
-
 
 def generate_aml_compliance_report(kore_id: str, uetr: str, trn: str) -> Dict[str, Any]:
     """Generate comprehensive AML compliance report"""
@@ -1002,7 +973,6 @@ def generate_aml_compliance_report(kore_id: str, uetr: str, trn: str) -> Dict[st
     }
     
     return report
-
 
 def generate_pacs008_message(kore_id: str, uetr: str, trn: str, transfer_id: str) -> Dict[str, Any]:
     """Generate ISO 20022 PACS.008 message data"""
@@ -1057,7 +1027,6 @@ def generate_pacs008_message(kore_id: str, uetr: str, trn: str, transfer_id: str
 
     return pacs008
 
-
 # =============================================================================
 # SWIFT ACKNOWLEDGEMENT GENERATION
 # =============================================================================
@@ -1090,7 +1059,6 @@ def generate_mt199_ack_message(trn: str, uetr: str, kore_id: str) -> str:
 {{5:{{MAC:00000000}}{{CHK:{hashlib.md5((trn + uetr).encode()).hexdigest()[:12].upper()}}}}}"""
     
     return mt199
-
 
 def generate_pacs002_status(trn: str, uetr: str, kore_id: str, transfer_id: str) -> Dict[str, Any]:
     """Generate ISO 20022 PACS.002 Payment Status Report"""
@@ -1135,7 +1103,6 @@ def generate_pacs002_status(trn: str, uetr: str, kore_id: str, transfer_id: str)
     }
     
     return pacs002
-
 
 def generate_bank_confirmation(trn: str, uetr: str, kore_id: str, transfer_id: str) -> Dict[str, Any]:
     """Generate bank confirmation details"""
@@ -1192,7 +1159,6 @@ def generate_bank_confirmation(trn: str, uetr: str, kore_id: str, transfer_id: s
     
     return confirmation
 
-
 def generate_swift_acknowledgement(trn: str, uetr: str, kore_id: str, transfer_id: str) -> SWIFTAcknowledgement:
     """Generate comprehensive SWIFT acknowledgement"""
     timestamp = datetime.now(timezone.utc)
@@ -1225,7 +1191,6 @@ def generate_swift_acknowledgement(trn: str, uetr: str, kore_id: str, transfer_i
         pacs002_status=pacs002_status,
         confirmation_details=confirmation_details
     )
-
 
 # =============================================================================
 # GPI TRACKER
@@ -1270,7 +1235,6 @@ def create_gpi_tracker(uetr: str) -> GPITrackerStatus:
         to_bank=BENEFICIARY["swift_bic"],
         events=events,
     )
-
 
 # =============================================================================
 # POST-SETTLEMENT MONITORING
@@ -1324,7 +1288,6 @@ def execute_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> Pos
     logger.info(f"APO State: {result.apo_state}")
 
     return result
-
 
 # =============================================================================
 # NOSTRO RECONCILIATION
@@ -1384,7 +1347,6 @@ def execute_nostro_reconciliation(kore_id: str, uetr: str, trn: str) -> NostroRe
 
     return reconciliation
 
-
 # =============================================================================
 # ULL BROADCAST
 # =============================================================================
@@ -1403,7 +1365,6 @@ def broadcast_to_ull(kore_id: str, uetr: str, transfer_result: Dict[str, Any], h
     logger.info(f"ULL broadcast complete: {len(ULL_TARGETS)}/{len(ULL_TARGETS)} targets acknowledged")
 
     return broadcast_status
-
 
 # =============================================================================
 # COMPLIANCE VALIDATION
@@ -1430,7 +1391,6 @@ def validate_compliance(kore_id: str) -> Dict[str, str]:
     logger.info("Compliance validation complete - all checks passed")
 
     return compliance_status
-
 
 # =============================================================================
 # TRANSFER EXECUTION
@@ -1540,7 +1500,6 @@ def execute_transfer(hmac_key_bytes: bytes) -> TransferResult:
     logger.info("=" * 80)
 
     return result
-
 
 # =============================================================================
 # PDF GENERATION
@@ -2063,7 +2022,6 @@ def generate_comprehensive_pdf(result: TransferResult, output_dir: Path) -> str:
 
     return str(pdf_path)
 
-
 # =============================================================================
 # SAVE RESULTS
 # =============================================================================
@@ -2170,7 +2128,6 @@ def save_results(result: TransferResult, output_dir: Path):
 
     return results_path
 
-
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
@@ -2233,7 +2190,6 @@ def main():
     logger.info("=" * 80)
 
     return result
-
 
 if __name__ == "__main__":
     main()

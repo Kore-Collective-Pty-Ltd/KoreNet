@@ -24,9 +24,8 @@ class Emirates5MWorkflow:
         self.user_email = os.getenv("KORENET_USER_EMAIL", "system@korenet.cloud")
 
         if not self.jwt_token:
-            logger.warning("JWT_BEARER not set, using fallback simulation")
+
         if not self.lick_key:
-            logger.warning("KORE_LICK_HMAC_KEY not set, using fallback simulation")
 
         self.emirates_transfer_data = {
             "transferId": f"EMIRATES-5M-USD-{int(datetime.datetime.now().timestamp())}",

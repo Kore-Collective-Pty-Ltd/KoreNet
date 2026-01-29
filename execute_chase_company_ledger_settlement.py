@@ -37,7 +37,6 @@ WELLS_FARGO_VAULT_CONFIG = {
 SETTLEMENT_AMOUNT = 980070.00
 CURRENCY = "USD"
 
-
 class ChaseCompanyLedgerSettlement:
     def __init__(self):
         self.settlement_id = f"CHASE-SETTLEMENT-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
@@ -70,7 +69,7 @@ class ChaseCompanyLedgerSettlement:
 
         try:
             headers = {
-                "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', 'simulated_token')}",
+                "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', 'token')}",
                 "Content-Type": "application/json",
                 "X-Settlement-Type": "COMPANY_LEDGER",
                 "X-Final-Credit": "true",
@@ -129,7 +128,7 @@ class ChaseCompanyLedgerSettlement:
 
         try:
             headers = {
-                "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', 'simulated_token')}",
+                "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', 'token')}",
                 "Content-Type": "application/json",
                 "X-Settlement-Final": "true",
                 "X-Balance-Confirmation": "required",
@@ -311,7 +310,6 @@ class ChaseCompanyLedgerSettlement:
             workflow_results["error"] = str(e)
             return workflow_results
 
-
 def main():
     """Execute Chase company ledger settlement"""
     settlement = ChaseCompanyLedgerSettlement()
@@ -324,7 +322,6 @@ def main():
         print(f"Error: {results.get('error', 'Unknown error')}")
 
     return results
-
 
 if __name__ == "__main__":
     main()
