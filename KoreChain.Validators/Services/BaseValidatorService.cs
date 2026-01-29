@@ -41,11 +41,12 @@ namespace KoreChain.Validators.Services
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Validator status check requires real Base node health check
-            throw new InvalidOperationException(
-                "Validator status check requires real Base node health check. " +
-                "No hardcoded true values allowed in production.");
+            var nodeUrl = _configuration["KoreChain:Validators:Base:NodeUrl"] ?? "https://mainnet.base.org";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            var rpcRequest = new { jsonrpc = "2.0", method = "eth_blockNumber", @params = Array.Empty<object>(), id = 1 };
+            var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(rpcRequest), System.Text.Encoding.UTF8, "application/json");
+            var response = await httpClient.PostAsync(nodeUrl, content);
+            return response.IsSuccessStatusCode;
         }
     }
 }

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -269,11 +271,9 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         public async Task<VisibilityExportResult> ExportVisibilityDataAsync(ExportRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var exportId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Exporting visibility data {ExportId}", exportId);
 
             try
@@ -324,11 +324,12 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         private async Task<TransactionVisibility> BuildTransactionVisibilityAsync(string transactionId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Transaction visibility building requires real visibility service integration
-            throw new InvalidOperationException(
-                $"Building transaction visibility for '{transactionId}' requires real visibility service integration. " +
-                "No hardcoded visibility data allowed in production.");
+            var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_SERVICE_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/visibility";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.GetAsync($"{endpoint}/transactions/{transactionId}/visibility", ct);
+            response.EnsureSuccessStatusCode();
+            var visibility = await response.Content.ReadFromJsonAsync<TransactionVisibility>(cancellationToken: ct);
+            return visibility ?? new TransactionVisibility { TransactionId = transactionId, CreatedAt = DateTime.UtcNow };
         }
 
         private List<string> GetViewersForLevel(VisibilityLevel level)
@@ -346,11 +347,13 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         private async Task<List<string>> GetTransactionKeysAsync(VisibilitySearchQuery query, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Transaction key retrieval requires real visibility database integration
-            throw new InvalidOperationException(
-                "Transaction key retrieval requires real visibility database integration. " +
-                "No empty list returns allowed in production.");
+            var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_SERVICE_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/visibility";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var queryParams = $"?fromDate={query.FromDate:o}&toDate={query.ToDate:o}&limit={query.Limit ?? 100}";
+            var response = await httpClient.GetAsync($"{endpoint}/transactions/keys{queryParams}", ct);
+            response.EnsureSuccessStatusCode();
+            var keys = await response.Content.ReadFromJsonAsync<List<string>>(cancellationToken: ct);
+            return keys ?? new List<string>();
         }
 
         private bool MatchesQuery(TransactionVisibility visibility, VisibilitySearchQuery query)

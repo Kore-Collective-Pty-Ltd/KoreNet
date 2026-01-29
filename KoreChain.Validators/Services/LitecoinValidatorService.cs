@@ -146,21 +146,65 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            await Task.CompletedTask;
-            // PRODUCTION: Transaction validation requires real Litecoin blockchain RPC query
-            throw new InvalidOperationException(
-                $"Transaction validation requires real Litecoin blockchain RPC query. " +
-                $"TxHash: {txHash}. " +
-                "No simulated Success=true validation results allowed in production.");
+            
+            var litecoinRpcUrl = Environment.GetEnvironmentVariable("LITECOIN_RPC_URL");
+            var litecoinRpcUser = Environment.GetEnvironmentVariable("LITECOIN_RPC_USER");
+            var litecoinRpcPassword = Environment.GetEnvironmentVariable("LITECOIN_RPC_PASSWORD");
+            
+            if (string.IsNullOrEmpty(litecoinRpcUrl))
+            {
+                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Litecoin RPC not configured", TransactionHash = txHash };
+            }
+            
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            if (!string.IsNullOrEmpty(litecoinRpcUser))
+            {
+                var authBytes = System.Text.Encoding.ASCII.GetBytes($"{litecoinRpcUser}:{litecoinRpcPassword}");
+                httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(authBytes));
+            }
+            
+            var rpcRequest = new { jsonrpc = "1.0", id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", method = "gettransaction", @params = new[] { txHash } };
+            var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(rpcRequest), System.Text.Encoding.UTF8, "application/json");
+            var response = await httpClient.PostAsync(litecoinRpcUrl, content);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var responseContent = await response.Content.ReadAsStringAsync();
+                var doc = System.Text.Json.JsonDocument.Parse(responseContent);
+                if (doc.RootElement.TryGetProperty("result", out var result) && result.ValueKind != System.Text.Json.JsonValueKind.Null)
+                {
+                    var confirmations = result.TryGetProperty("confirmations", out var confProp) ? confProp.GetInt32() : 0;
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = confirmations > 0,
+                        TransactionHash = txHash,
+                        NetworkName = "Litecoin-PRODUCTION"
+                    };
+                }
+            }
+            
+            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = $"Failed to validate transaction {txHash}", TransactionHash = txHash };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Validator status check requires real Litecoin node health check
-            throw new InvalidOperationException(
-                "Validator status check requires real Litecoin node health check. " +
-                "No hardcoded true values allowed in production.");
+            var litecoinRpcUrl = Environment.GetEnvironmentVariable("LITECOIN_RPC_URL");
+            if (string.IsNullOrEmpty(litecoinRpcUrl)) return false;
+            
+            var litecoinRpcUser = Environment.GetEnvironmentVariable("LITECOIN_RPC_USER");
+            var litecoinRpcPassword = Environment.GetEnvironmentVariable("LITECOIN_RPC_PASSWORD");
+            
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            if (!string.IsNullOrEmpty(litecoinRpcUser))
+            {
+                var authBytes = System.Text.Encoding.ASCII.GetBytes($"{litecoinRpcUser}:{litecoinRpcPassword}");
+                httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(authBytes));
+            }
+            
+            var rpcRequest = new { jsonrpc = "1.0", id = "health", method = "getblockchaininfo", @params = Array.Empty<object>() };
+            var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(rpcRequest), System.Text.Encoding.UTF8, "application/json");
+            var response = await httpClient.PostAsync(litecoinRpcUrl, content);
+            return response.IsSuccessStatusCode;
         }
     }
 }
