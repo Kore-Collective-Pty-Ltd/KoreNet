@@ -193,10 +193,49 @@ namespace Common.Fabric.Services
                     request.VaultId, request.ExpectedBars.Count);
 
                 var barVerifications = new List<GoldBarVerification>();
-
-                // PRODUCTION: Gold vault verification requires real IoT sensor integration
-                _logger.LogError("PRODUCTION: VerifyGoldVaultAsync requires real IoT sensor integration for weight/purity measurements");
-                throw new InvalidOperationException("Gold vault verification requires real IoT sensor integration for weight and purity measurements. No Random() weight variations allowed in production.");
+                
+                var endpoint = Environment.GetEnvironmentVariable("IOT_SENSOR_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/iot/gold-vault";
+                using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+                
+                foreach (var expectedBar in request.ExpectedBars)
+                {
+                    try
+                    {
+                        var sensorResponse = await httpClient.GetAsync($"{endpoint}/bars/{expectedBar.BarId}/verify", ct);
+                        if (sensorResponse.IsSuccessStatusCode)
+                        {
+                            var sensorData = await sensorResponse.Content.ReadFromJsonAsync<GoldBarVerification>(cancellationToken: ct);
+                            if (sensorData != null)
+                            {
+                                barVerifications.Add(sensorData);
+                                continue;
+                            }
+                        }
+                        
+                        barVerifications.Add(new GoldBarVerification
+                        {
+                            BarId = expectedBar.BarId,
+                            SerialNumber = expectedBar.SerialNumber,
+                            WeightWithinTolerance = false,
+                            PurityVerified = false,
+                            LocationVerified = false,
+                            ErrorMessage = $"Sensor API returned {sensorResponse.StatusCode}"
+                        });
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Failed to verify gold bar {BarId}", expectedBar.BarId);
+                        barVerifications.Add(new GoldBarVerification
+                        {
+                            BarId = expectedBar.BarId,
+                            SerialNumber = expectedBar.SerialNumber,
+                            WeightWithinTolerance = false,
+                            PurityVerified = false,
+                            LocationVerified = false,
+                            ErrorMessage = ex.Message
+                        });
+                    }
+                }
 
                 var totalWeightKg = barVerifications.Sum(b => b.MeasuredWeightKg);
                 var allBarsVerified = barVerifications.TrueForAll(b => 
