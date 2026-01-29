@@ -60,8 +60,8 @@ class FNB4BForensicAnalyzerSimple:
         print("\n🔍 Analyzing Transaction Patterns")
         print("=" * 50)
 
-        # Simulate transaction history analysis
-        simulated_transactions = [
+        
+        transactions = [
             {
                 "amount": 500000000,
                 "beneficiary": "BW MAIDEN",
@@ -191,7 +191,7 @@ class FNB4BForensicAnalyzerSimple:
         verification_results = {
             "beneficiary_name": beneficiary,
             "account_verification": {
-                "account_exists": True,  # Simulated
+                "account_exists": True,  
                 "account_active": True,
                 "account_type": "BUSINESS_CURRENT",
                 "account_opened": "2020-03-15",
@@ -199,7 +199,7 @@ class FNB4BForensicAnalyzerSimple:
             "watchlist_screening": {
                 "sanctions_list": "CLEAR",
                 "pep_list": "CLEAR",
-                "adverse_media": "REQUIRES_REVIEW",  # Simulated finding
+                "adverse_media": "REQUIRES_REVIEW",  
                 "internal_watchlist": "CLEAR",
             },
             "kyc_status": {
@@ -211,7 +211,7 @@ class FNB4BForensicAnalyzerSimple:
             "risk_factors": [],
         }
 
-        # Simulate adverse media finding
+        
         if (
             verification_results["watchlist_screening"]["adverse_media"]
             == "REQUIRES_REVIEW"

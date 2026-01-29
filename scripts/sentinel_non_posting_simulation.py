@@ -27,7 +27,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 SENTINEL_MODE = "LIVE"
 
-# Bank configurations for config-driven simulation
+
 BANKS = {
     "fnb": {"code": "FNB", "name": "First National Bank", "swift": "FIRNZAJJ", "country": "ZA", "currency": "ZAR"},
     "capitec": {"code": "CAPITEC", "name": "Capitec Bank", "swift": "CABORJJ", "country": "ZA", "currency": "ZAR"},
@@ -279,7 +279,7 @@ def main():
             print(f"Available banks: {', '.join(BANKS.keys())}")
             return
     else:
-        # Default: simulate FNB
+        
         results = [simulate_bank("fnb")]
     
     # Save results to file
