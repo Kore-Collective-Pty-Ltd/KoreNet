@@ -22,36 +22,37 @@ Author: Devin AI
 Date: 2025-12-12
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import uuid
-import hmac
-import hashlib
-import json
 import time
-import base64
-import requests
-from datetime import datetime, timezone
-from typing import Dict, Any, Optional, Tuple, List
-from requests.exceptions import RequestException
+import uuid
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 
 # PDF Generation
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
-from reportlab.lib import colors
 from reportlab.platypus import (
+    HRFlowable,
+    PageBreak,
+    Paragraph,
     SimpleDocTemplate,
+    Spacer,
     Table,
     TableStyle,
-    Paragraph,
-    Spacer,
-    PageBreak,
-    HRFlowable,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+from requests.exceptions import RequestException
 
 # =============================================================================
 # CONFIGURATION - PRODUCTION ONLY
@@ -60,11 +61,17 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 # API Configuration - CORRECT ENDPOINTS from KoreOrchestrator.Module
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 # OpenBanking v3.1 endpoints (from OpenBankingController.cs - Route: api/openbanking/v3.1)
-OPENBANKING_API_URL = os.getenv("OPENBANKING_API_URL", f"{API_BASE_URL}/api/openbanking/v3.1")
+OPENBANKING_API_URL = os.getenv(
+    "OPENBANKING_API_URL", f"{API_BASE_URL}/api/openbanking/v3.1"
+)
 # Orchestrator endpoints - deployed at orchestrator.korenet.cloud subdomain
-ORCHESTRATOR_API_URL = os.getenv("ORCHESTRATOR_API_URL", "https://orchestrator.korenet.cloud")
+ORCHESTRATOR_API_URL = os.getenv(
+    "ORCHESTRATOR_API_URL", "https://orchestrator.korenet.cloud"
+)
 # Other endpoints
-CORELEDGER_API_URL = os.getenv("CORELEDGER_API_URL", f"{API_BASE_URL}/api/v1/coreledger")
+CORELEDGER_API_URL = os.getenv(
+    "CORELEDGER_API_URL", f"{API_BASE_URL}/api/v1/coreledger"
+)
 UV_API_URL = os.getenv("UV_API_URL", f"{API_BASE_URL}/api/v1/universal-visibility")
 ESCROW_API_URL = os.getenv("ESCROW_API_URL", f"{API_BASE_URL}/api/v1/escrow")
 ROUTER_API_URL = os.getenv("ROUTER_API_URL", f"{API_BASE_URL}/api/v1/router")
@@ -83,7 +90,9 @@ JWT_AUDIENCE = "api.korenet.cloud"
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
-COMPANY_ADDRESS = "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+COMPANY_ADDRESS = (
+    "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+)
 
 # =============================================================================
 # SOURCE ACCOUNT - KORE COLLECTIVE FNB TREASURY
@@ -130,7 +139,9 @@ BENEFICIARY_ACCOUNT = {
 TRANSFER_AMOUNT = 300_000_000.00  # ZAR 300,000,000 (300 Million)
 TRANSFER_CURRENCY = "ZAR"
 TRANSFER_REFERENCE = "KC-FNB-TREASURY-BANYAN-IB-300M"
-TRANSFER_PURPOSE = "Treasury Distribution - T+0 Settlement - Kore Collective to Banyan IB Advisory"
+TRANSFER_PURPOSE = (
+    "Treasury Distribution - T+0 Settlement - Kore Collective to Banyan IB Advisory"
+)
 SETTLEMENT_TYPE = "T+0"
 
 # =============================================================================
@@ -184,12 +195,15 @@ AUTHORIZED_SIGNERS = [
 ]
 
 # Output Directory
-OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "docs", "transfers", "fnb_treasury_banyan_ib")
+OUTPUT_DIR = os.path.join(
+    os.path.dirname(__file__), "docs", "transfers", "fnb_treasury_banyan_ib"
+)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # =============================================================================
 # ESCROW STATUS ENUM
 # =============================================================================
+
 
 class EscrowStatus(Enum):
     INITIATED = "INITIATED"
@@ -200,15 +214,18 @@ class EscrowStatus(Enum):
     RELEASED = "RELEASED"
     FAILED = "FAILED"
 
+
 class LayerStatus(Enum):
     PENDING = "PENDING"
     IN_PROGRESS = "IN_PROGRESS"
     COMPLETED = "COMPLETED"
     FAILED = "FAILED"
 
+
 # =============================================================================
 # LICK AUTHENTICATION - MULTI-VARIANT SUPPORT
 # =============================================================================
+
 
 def generate_jwt_token() -> str:
     """Generate a JWT token for KoreNet API authentication"""
@@ -216,7 +233,7 @@ def generate_jwt_token() -> str:
         import jwt as pyjwt
     except ImportError:
         return generate_jwt_token_manual()
-    
+
     now = int(time.time())
     payload = {
         "sub": "bryan@korechain.cloud",
@@ -236,11 +253,12 @@ def generate_jwt_token() -> str:
             "escrow:manage",
             "orchestrator:execute",
             "router:configure",
-        ]
+        ],
     }
-    
+
     token = pyjwt.encode(payload, JWT_SECRET, algorithm="HS256")
     return token
+
 
 def generate_jwt_token_manual() -> str:
     """Manual JWT generation without PyJWT library"""
@@ -257,30 +275,32 @@ def generate_jwt_token_manual() -> str:
         "exp": now + 172800,
         "jti": str(uuid.uuid4()),
     }
-    
+
     def b64url_encode(data: bytes) -> str:
-        return base64.urlsafe_b64encode(data).rstrip(b'=').decode('utf-8')
-    
-    header_b64 = b64url_encode(json.dumps(header, separators=(',', ':')).encode())
-    payload_b64 = b64url_encode(json.dumps(payload, separators=(',', ':')).encode())
-    
+        return base64.urlsafe_b64encode(data).rstrip(b"=").decode("utf-8")
+
+    header_b64 = b64url_encode(json.dumps(header, separators=(",", ":")).encode())
+    payload_b64 = b64url_encode(json.dumps(payload, separators=(",", ":")).encode())
+
     message = f"{header_b64}.{payload_b64}"
     signature = hmac.new(
-        JWT_SECRET.encode('utf-8'),
-        message.encode('utf-8'),
-        hashlib.sha256
+        JWT_SECRET.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
     ).digest()
     signature_b64 = b64url_encode(signature)
-    
+
     return f"{message}.{signature_b64}"
+
 
 def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret from environment"""
     secret = os.getenv("LICK_HMAC_SECRET", "") or os.getenv("KORE_LICK_HMAC_KEY", "")
     if not secret:
-        print("WARNING: LICK HMAC secret not found. Set LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY.")
+        print(
+            "WARNING: LICK HMAC secret not found. Set LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY."
+        )
         return ""
     return secret
+
 
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON to match C# LickHmac.Canonicalize() implementation"""
@@ -288,45 +308,46 @@ def canonicalize_json(body_str: str) -> str:
         return ""
     try:
         data = json.loads(body_str)
-        return json.dumps(data, separators=(',', ':'), sort_keys=False)
+        return json.dumps(data, separators=(",", ":"), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
+
 
 def get_lick_key_bytes(secret: str) -> bytes:
     """Get LICK key bytes matching C# LickKeyService implementation"""
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode('utf-8')
+        return secret.encode("utf-8")
+
 
 def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature from pre-serialized body string"""
     secret = get_lick_hmac_secret()
     if not secret:
         return ""
-    
+
     canonical = canonicalize_json(body_str)
     message = f"{canonical}\n{timestamp}"
     key_bytes = get_lick_key_bytes(secret)
-    
-    signature = hmac.new(
-        key_bytes,
-        message.encode('utf-8'),
-        hashlib.sha256
-    ).hexdigest().lower()
-    
+
+    signature = (
+        hmac.new(key_bytes, message.encode("utf-8"), hashlib.sha256).hexdigest().lower()
+    )
+
     return signature
+
 
 def get_lick_auth_headers_multi_variant(body_str: str) -> Dict[str, str]:
     """Generate LICK authentication headers with multiple variants
-    
+
     Includes: standard LICK, Universal Visibility (UV), OmniView, and sovereign variants
     """
     timestamp = str(int(time.time()))
     signature = generate_lick_signature_from_str(body_str, timestamp)
     trace_id = str(uuid.uuid4())
     idempotency_key = str(uuid.uuid4())
-    
+
     headers = {
         "Content-Type": "application/json",
         # Standard LICK
@@ -353,7 +374,7 @@ def get_lick_auth_headers_multi_variant(body_str: str) -> Dict[str, str]:
         "X-SuperAdmin-Override": "true",
         "X-Auto-Approval": "true",
     }
-    
+
     # Add Bearer token
     if KORENET_PROD_TOKEN:
         headers["Authorization"] = f"Bearer {KORENET_PROD_TOKEN}"
@@ -364,12 +385,14 @@ def get_lick_auth_headers_multi_variant(body_str: str) -> Dict[str, str]:
             print(f"  Generated fresh JWT token for authentication")
         except Exception as e:
             print(f"  Warning: Could not generate JWT token: {e}")
-    
+
     return headers
+
 
 # =============================================================================
 # UTILITY FUNCTIONS
 # =============================================================================
+
 
 def generate_kore_id() -> str:
     """Generate KoreID following specification format"""
@@ -377,34 +400,48 @@ def generate_kore_id() -> str:
     unique_id = uuid.uuid4().hex[:24].upper()
     return f"{date_part}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
 
+
 def generate_uetr() -> str:
     """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)"""
     return str(uuid.uuid4())
 
+
 def generate_trn(prefix: str = "PAY") -> str:
     """Generate Transaction Reference Number"""
-    return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+    return (
+        f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+    )
+
 
 def generate_blockchain_hash(data: str) -> str:
     """Generate blockchain anchoring hash"""
-    return hashlib.sha256(f"{data}-{datetime.now().isoformat()}-{uuid.uuid4()}".encode()).hexdigest()
+    return hashlib.sha256(
+        f"{data}-{datetime.now().isoformat()}-{uuid.uuid4()}".encode()
+    ).hexdigest()
+
 
 def generate_escrow_address(seed: str) -> str:
     """Generate deterministic escrow contract address"""
     hash_object = hashlib.sha256(seed.encode())
     return f"0x{hash_object.hexdigest()[:40]}"
 
+
 def generate_release_code() -> Dict[str, str]:
     """Generate release codes for fund release operations"""
     return {
-        "certificateHash": hashlib.sha256(f"CERT-{uuid.uuid4()}".encode()).hexdigest()[:32],
+        "certificateHash": hashlib.sha256(f"CERT-{uuid.uuid4()}".encode()).hexdigest()[
+            :32
+        ],
         "settlementTxId": f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
         "releaseId": f"REL-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6]}",
         "complianceCertNo": f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
         "primaryPidCode": f"PID-P-{uuid.uuid4().hex[:8].upper()}",
         "secondaryPidCode": f"PID-S-{uuid.uuid4().hex[:8].upper()}",
-        "verificationHash": hashlib.sha256(f"VER-{uuid.uuid4()}".encode()).hexdigest()[:32],
+        "verificationHash": hashlib.sha256(f"VER-{uuid.uuid4()}".encode()).hexdigest()[
+            :32
+        ],
     }
+
 
 def format_currency(amount: float, currency: str = "ZAR") -> str:
     """Format currency amount"""
@@ -415,15 +452,18 @@ def format_currency(amount: float, currency: str = "ZAR") -> str:
     else:
         return f"{currency} {amount:,.2f}"
 
+
 def amount_in_words(amount: float) -> str:
     """Convert amount to words"""
     if amount == 300_000_000:
         return "Three Hundred Million South African Rand Only"
     return f"{amount:,.2f} South African Rand Only"
 
+
 # =============================================================================
 # KORE ORCHESTRATOR INTEGRATION
 # =============================================================================
+
 
 def initialize_kore_orchestrator(
     kore_id: str,
@@ -431,7 +471,7 @@ def initialize_kore_orchestrator(
     trn: str,
 ) -> Tuple[bool, Dict]:
     """Initialize Kore Orchestrator for workflow coordination
-    
+
     The orchestrator manages the complete payment flow:
     1. Pre-execution validation
     2. Escrow contract creation
@@ -445,7 +485,7 @@ def initialize_kore_orchestrator(
     print("\n" + "=" * 80)
     print("KORE ORCHESTRATOR: INITIALIZING WORKFLOW")
     print("=" * 80)
-    
+
     orchestrator_payload = {
         "workflowId": kore_id,
         "workflowType": "DOMESTIC_EFT_HIGH_VALUE",
@@ -493,13 +533,13 @@ def initialize_kore_orchestrator(
             "orchestrationLevel": "Military",
         },
     }
-    
-    body_str = json.dumps(orchestrator_payload, separators=(',', ':'))
+
+    body_str = json.dumps(orchestrator_payload, separators=(",", ":"))
     headers = get_lick_auth_headers_multi_variant(body_str)
-    
+
     # CORRECT ENDPOINT: POST /api/orchestrator/payment (from OrchestratorController.cs)
     endpoint = f"{ORCHESTRATOR_API_URL}/payment"
-    
+
     try:
         print(f"\nInitializing orchestrator via: {endpoint}")
         response = requests.post(
@@ -509,7 +549,7 @@ def initialize_kore_orchestrator(
             timeout=120,
             verify=True,
         )
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"Orchestrator initialized successfully!")
@@ -519,20 +559,18 @@ def initialize_kore_orchestrator(
         else:
             error_msg = f"Orchestrator API returned {response.status_code}: {response.text[:500]}"
             print(f"ERROR: {error_msg}")
-            if not SIMULATION_MODE:
-                raise RuntimeError(error_msg)
-            
+            raise RuntimeError(error_msg)
+
     except RequestException as e:
         error_msg = f"Orchestrator API connection failed: {str(e)}"
         print(f"ERROR: {error_msg}")
-        if not SIMULATION_MODE:
-            raise RuntimeError(error_msg)
-    
-    # Only create local record if SIMULATION_MODE is enabled
-    
+        raise RuntimeError(error_msg)
+
+
 # =============================================================================
 # ESCROW SMART CONTRACT INTEGRATION
 # =============================================================================
+
 
 def create_escrow_contract(
     kore_id: str,
@@ -540,7 +578,7 @@ def create_escrow_contract(
     trn: str,
 ) -> Tuple[bool, Dict]:
     """Create escrow smart contract for fund custody
-    
+
     Implements 6-layer payment processing architecture:
     - Layer 0: Account Validation Escrow
     - Layer 1: Settlement Posting Escrow (SARBSettlementEscrow for ZAR)
@@ -552,7 +590,7 @@ def create_escrow_contract(
     print("\n" + "=" * 80)
     print("ESCROW SMART CONTRACT: CREATING 6-LAYER ESCROW CHAIN")
     print("=" * 80)
-    
+
     # Generate escrow addresses for each layer
     master_escrow_address = generate_escrow_address(f"{kore_id}_master")
     layer_escrows = {
@@ -563,7 +601,7 @@ def create_escrow_contract(
         "layer4_execution": generate_escrow_address(f"{kore_id}_execution"),
         "layer5_integration": generate_escrow_address(f"{kore_id}_integration"),
     }
-    
+
     escrow_payload = {
         "escrowId": f"ESC-{kore_id}",
         "masterEscrowAddress": master_escrow_address,
@@ -591,7 +629,11 @@ def create_escrow_contract(
         "auditTrail": "always-on, immutable, LICK signature",
         "rollbackPolicy": {
             "triggerConditions": ["bank_rejection", "no_posting_after_24h"],
-            "actions": ["cancel_escrow_release", "unreserve_funds", "create_incident_record"],
+            "actions": [
+                "cancel_escrow_release",
+                "unreserve_funds",
+                "create_incident_record",
+            ],
             "notifications": ["Compliance", "Executive"],
         },
         "metadata": {
@@ -600,13 +642,13 @@ def create_escrow_contract(
             "productionMode": True,
         },
     }
-    
-    body_str = json.dumps(escrow_payload, separators=(',', ':'))
+
+    body_str = json.dumps(escrow_payload, separators=(",", ":"))
     headers = get_lick_auth_headers_multi_variant(body_str)
-    
+
     # CORRECT ENDPOINT: POST /api/orchestrator/escrow/smart-contract (from OrchestratorController.cs)
     endpoint = f"{ORCHESTRATOR_API_URL}/escrow/smart-contract"
-    
+
     try:
         print(f"\nCreating escrow contract via: {endpoint}")
         response = requests.post(
@@ -616,27 +658,28 @@ def create_escrow_contract(
             timeout=120,
             verify=True,
         )
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"Escrow contract created successfully!")
-            print(f"  Master Escrow: {result.get('masterEscrowAddress', master_escrow_address)}")
+            print(
+                f"  Master Escrow: {result.get('masterEscrowAddress', master_escrow_address)}"
+            )
             print(f"  Status: {result.get('status', 'INITIATED')}")
             return True, result
         else:
-            error_msg = f"Escrow API returned {response.status_code}: {response.text[:500]}"
+            error_msg = (
+                f"Escrow API returned {response.status_code}: {response.text[:500]}"
+            )
             print(f"ERROR: {error_msg}")
-            if not SIMULATION_MODE:
-                raise RuntimeError(error_msg)
-            
+            raise RuntimeError(error_msg)
+
     except RequestException as e:
         error_msg = f"Escrow API connection failed: {str(e)}"
         print(f"ERROR: {error_msg}")
-        if not SIMULATION_MODE:
-            raise RuntimeError(error_msg)
-    
-    # Only create local escrow record if SIMULATION_MODE is enabled
-    
+        raise RuntimeError(error_msg)
+
+
 def lock_escrow_funds(
     escrow_result: Dict,
     kore_id: str,
@@ -645,7 +688,7 @@ def lock_escrow_funds(
     print("\n" + "=" * 80)
     print("ESCROW: LOCKING FUNDS")
     print("=" * 80)
-    
+
     lock_payload = {
         "escrowId": escrow_result.get("escrowId", f"ESC-{kore_id}"),
         "masterEscrowAddress": escrow_result.get("masterEscrowAddress"),
@@ -656,13 +699,13 @@ def lock_escrow_funds(
         "holdStatus": "Escrow-Pending",
         "signatures": [s["name"] for s in AUTHORIZED_SIGNERS[:2]],
     }
-    
-    body_str = json.dumps(lock_payload, separators=(',', ':'))
+
+    body_str = json.dumps(lock_payload, separators=(",", ":"))
     headers = get_lick_auth_headers_multi_variant(body_str)
-    
+
     # Use orchestrator escrow endpoint for fund locking
     endpoint = f"{ORCHESTRATOR_API_URL}/escrow/smart-contract"
-    
+
     try:
         print(f"\nLocking funds via: {endpoint}")
         response = requests.post(
@@ -672,7 +715,7 @@ def lock_escrow_funds(
             timeout=60,
             verify=True,
         )
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"Funds locked successfully!")
@@ -681,20 +724,18 @@ def lock_escrow_funds(
         else:
             error_msg = f"Escrow lock API returned {response.status_code}: {response.text[:500]}"
             print(f"ERROR: {error_msg}")
-            if not SIMULATION_MODE:
-                raise RuntimeError(error_msg)
-            
+            raise RuntimeError(error_msg)
+
     except RequestException as e:
         error_msg = f"Escrow lock API connection failed: {str(e)}"
         print(f"ERROR: {error_msg}")
-        if not SIMULATION_MODE:
-            raise RuntimeError(error_msg)
-    
-    # Only create local lock record if SIMULATION_MODE is enabled
-    
+        raise RuntimeError(error_msg)
+
+
 # =============================================================================
 # KORE ROUTER INTEGRATION
 # =============================================================================
+
 
 def route_payment_via_kore_router(
     kore_id: str,
@@ -702,7 +743,7 @@ def route_payment_via_kore_router(
     trn: str,
 ) -> Tuple[bool, Dict]:
     """Route payment through Kore Router for optimal path selection
-    
+
     Kore Router determines:
     - Optimal settlement path
     - Fee optimization
@@ -712,7 +753,7 @@ def route_payment_via_kore_router(
     print("\n" + "=" * 80)
     print("KORE ROUTER: DETERMINING OPTIMAL PAYMENT ROUTE")
     print("=" * 80)
-    
+
     router_payload = {
         "routingRequestId": f"RTR-{kore_id}",
         "transactionId": trn,
@@ -740,13 +781,13 @@ def route_payment_via_kore_router(
             "failoverEnabled": True,
         },
     }
-    
-    body_str = json.dumps(router_payload, separators=(',', ':'))
+
+    body_str = json.dumps(router_payload, separators=(",", ":"))
     headers = get_lick_auth_headers_multi_variant(body_str)
-    
+
     # Use orchestrator intelligent routing endpoint
     endpoint = f"{ORCHESTRATOR_API_URL}/korerouter/intelligent"
-    
+
     try:
         print(f"\nRouting payment via: {endpoint}")
         response = requests.post(
@@ -756,7 +797,7 @@ def route_payment_via_kore_router(
             timeout=60,
             verify=True,
         )
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"Routing determined successfully!")
@@ -764,22 +805,22 @@ def route_payment_via_kore_router(
             print(f"  Estimated Time: {result.get('estimatedTime', '15-30 seconds')}")
             return True, result
         else:
-            error_msg = f"Router API returned {response.status_code}: {response.text[:500]}"
+            error_msg = (
+                f"Router API returned {response.status_code}: {response.text[:500]}"
+            )
             print(f"ERROR: {error_msg}")
-            if not SIMULATION_MODE:
-                raise RuntimeError(error_msg)
-            
+            raise RuntimeError(error_msg)
+
     except RequestException as e:
         error_msg = f"Router API connection failed: {str(e)}"
         print(f"ERROR: {error_msg}")
-        if not SIMULATION_MODE:
-            raise RuntimeError(error_msg)
-    
-    # Only create local routing decision if SIMULATION_MODE is enabled
-    
+        raise RuntimeError(error_msg)
+
+
 # =============================================================================
 # MT103 SWIFT MESSAGE GENERATION
 # =============================================================================
+
 
 def generate_mt103_swift_message(
     kore_id: str,
@@ -787,14 +828,14 @@ def generate_mt103_swift_message(
     trn: str,
 ) -> str:
     """Generate SWIFT MT103 message for the transfer with ACK request
-    
+
     Field 70 includes KoreID for compliance.
     Field 72 includes ACK request as per requirements.
     Risk assessment: DOMESTIC (both parties in South Africa)
     """
     value_date = datetime.now().strftime("%y%m%d")
     amount_formatted = f"{TRANSFER_AMOUNT:,.2f}".replace(",", "")
-    
+
     mt103 = f"""{{1:F01{SOURCE_ACCOUNT['swiftCode']}XXXX0000000000}}
 {{2:I103{BENEFICIARY_ACCOUNT['swiftCode']}XXXXN}}
 {{3:{{108:{uetr}}}}}
@@ -820,12 +861,14 @@ def generate_mt103_swift_message(
 /RISK/DOMESTIC
 -}}
 {{5:{{MAC:00000000}}{{CHK:000000000000}}}}"""
-    
+
     return mt103
+
 
 # =============================================================================
 # OPEN BANKING PAYMENT INITIATION
 # =============================================================================
+
 
 def initiate_openbanking_payment(
     kore_id: str,
@@ -836,18 +879,18 @@ def initiate_openbanking_payment(
     router_result: Dict,
 ) -> Tuple[bool, Dict]:
     """Initiate payment via FNB Open Banking API
-    
+
     Routes through Kore Orchestrator -> Escrow -> Kore Router for the transfer.
     This is a BANK PAYMENT, not a KoreNet internal transfer.
     """
     print("\n" + "=" * 80)
     print("FNB OPEN BANKING: INITIATING DOMESTIC EFT PAYMENT")
     print("=" * 80)
-    
+
     # Generate MT103 SWIFT message
     mt103_message = generate_mt103_swift_message(kore_id, uetr, trn)
     print(f"\nGenerated MT103 SWIFT message with UETR: {uetr}")
-    
+
     # Create payment initiation payload
     payment_payload = {
         "consentId": kore_id,
@@ -885,10 +928,10 @@ def initiate_openbanking_payment(
             "koreRouterEnabled": True,
         },
     }
-    
-    body_str = json.dumps(payment_payload, separators=(',', ':'))
+
+    body_str = json.dumps(payment_payload, separators=(",", ":"))
     headers = get_lick_auth_headers_multi_variant(body_str)
-    
+
     # CORRECT ENDPOINT: POST /api/openbanking/v3.1/domestic-payments (from OpenBankingController.cs)
     # Format payload according to OpenBanking v3.1 spec
     openbanking_payload = {
@@ -907,15 +950,15 @@ def initiate_openbanking_payment(
                     "Name": BENEFICIARY_ACCOUNT["accountName"],
                 },
                 "RemittanceInformation": f"{TRANSFER_PURPOSE} | KoreID: {kore_id}",
-            }
+            },
         }
     }
-    
-    body_str = json.dumps(openbanking_payload, separators=(',', ':'))
+
+    body_str = json.dumps(openbanking_payload, separators=(",", ":"))
     headers = get_lick_auth_headers_multi_variant(body_str)
-    
+
     endpoint = f"{OPENBANKING_API_URL}/domestic-payments"
-    
+
     try:
         print(f"\nInitiating payment via: {endpoint}")
         response = requests.post(
@@ -925,12 +968,12 @@ def initiate_openbanking_payment(
             timeout=120,
             verify=True,
         )
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"Payment initiated successfully!")
-            payment_id = result.get('Data', {}).get('DomesticPaymentId', kore_id)
-            status = result.get('Data', {}).get('Status', 'AcceptedSettlementInProcess')
+            payment_id = result.get("Data", {}).get("DomesticPaymentId", kore_id)
+            status = result.get("Data", {}).get("Status", "AcceptedSettlementInProcess")
             print(f"  Payment ID: {payment_id}")
             print(f"  Status: {status}")
             return True, {
@@ -945,20 +988,18 @@ def initiate_openbanking_payment(
         else:
             error_msg = f"OpenBanking API returned {response.status_code}: {response.text[:500]}"
             print(f"ERROR: {error_msg}")
-            if not SIMULATION_MODE:
-                raise RuntimeError(error_msg)
-            
+            raise RuntimeError(error_msg)
+
     except RequestException as e:
         error_msg = f"OpenBanking API connection failed: {str(e)}"
         print(f"ERROR: {error_msg}")
-        if not SIMULATION_MODE:
-            raise RuntimeError(error_msg)
-    
-    # Only create local payment record if SIMULATION_MODE is enabled
-    
+        raise RuntimeError(error_msg)
+
+
 # =============================================================================
 # UNIVERSAL SETTLEMENT API
 # =============================================================================
+
 
 def execute_settlement_via_universal_api(
     kore_id: str,
@@ -970,7 +1011,7 @@ def execute_settlement_via_universal_api(
     print("\n" + "=" * 80)
     print("UNIVERSAL SETTLEMENT API: EXECUTING T+0 SETTLEMENT")
     print("=" * 80)
-    
+
     settlement_payload = {
         "settlementId": trn,
         "koreId": kore_id,
@@ -989,13 +1030,13 @@ def execute_settlement_via_universal_api(
             "rail": "DOMESTIC_EFT",
         },
     }
-    
-    body_str = json.dumps(settlement_payload, separators=(',', ':'))
+
+    body_str = json.dumps(settlement_payload, separators=(",", ":"))
     headers = get_lick_auth_headers_multi_variant(body_str)
-    
+
     # Use orchestrator settlement endpoint
     endpoint = f"{ORCHESTRATOR_API_URL}/settlement/execute"
-    
+
     try:
         print(f"\nExecuting settlement via: {endpoint}")
         response = requests.post(
@@ -1005,7 +1046,7 @@ def execute_settlement_via_universal_api(
             timeout=120,
             verify=True,
         )
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"Settlement executed successfully!")
@@ -1013,22 +1054,22 @@ def execute_settlement_via_universal_api(
             print(f"  Status: {result.get('status', 'SETTLED')}")
             return True, result
         else:
-            error_msg = f"Settlement API returned {response.status_code}: {response.text[:500]}"
+            error_msg = (
+                f"Settlement API returned {response.status_code}: {response.text[:500]}"
+            )
             print(f"ERROR: {error_msg}")
-            if not SIMULATION_MODE:
-                raise RuntimeError(error_msg)
-            
+            raise RuntimeError(error_msg)
+
     except RequestException as e:
         error_msg = f"Settlement API connection failed: {str(e)}"
         print(f"ERROR: {error_msg}")
-        if not SIMULATION_MODE:
-            raise RuntimeError(error_msg)
-    
-    # Only create local settlement record if SIMULATION_MODE is enabled
-    
+        raise RuntimeError(error_msg)
+
+
 # =============================================================================
 # UNIVERSAL VISIBILITY (UV) INTEGRATION
 # =============================================================================
+
 
 def sync_with_universal_visibility(
     kore_id: str,
@@ -1040,7 +1081,7 @@ def sync_with_universal_visibility(
     print("\n" + "=" * 80)
     print("UNIVERSAL VISIBILITY (UV): SYNCING TRANSFER")
     print("=" * 80)
-    
+
     uv_payload = {
         "transactionId": trn,
         "koreId": kore_id,
@@ -1081,13 +1122,13 @@ def sync_with_universal_visibility(
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
-    body_str = json.dumps(uv_payload, separators=(',', ':'))
+
+    body_str = json.dumps(uv_payload, separators=(",", ":"))
     headers = get_lick_auth_headers_multi_variant(body_str)
-    
+
     # Use orchestrator visibility endpoint
     endpoint = f"{ORCHESTRATOR_API_URL}/visibility/sync"
-    
+
     try:
         print(f"\nSyncing with UV via: {endpoint}")
         response = requests.post(
@@ -1097,7 +1138,7 @@ def sync_with_universal_visibility(
             timeout=60,
             verify=True,
         )
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"UV sync successful!")
@@ -1106,20 +1147,18 @@ def sync_with_universal_visibility(
         else:
             error_msg = f"UV API returned {response.status_code}: {response.text[:500]}"
             print(f"ERROR: {error_msg}")
-            if not SIMULATION_MODE:
-                raise RuntimeError(error_msg)
-            
+            raise RuntimeError(error_msg)
+
     except RequestException as e:
         error_msg = f"UV API connection failed: {str(e)}"
         print(f"ERROR: {error_msg}")
-        if not SIMULATION_MODE:
-            raise RuntimeError(error_msg)
-    
-    # Only create local UV record if SIMULATION_MODE is enabled
-    
+        raise RuntimeError(error_msg)
+
+
 # =============================================================================
 # ULL BROADCAST
 # =============================================================================
+
 
 def broadcast_to_ull(
     kore_id: str,
@@ -1132,7 +1171,7 @@ def broadcast_to_ull(
     print("\n" + "=" * 80)
     print("ULL BROADCAST: SYNCING WITH GLOBAL LEDGER")
     print("=" * 80)
-    
+
     ull_payload = {
         "transactionId": trn,
         "koreId": kore_id,
@@ -1158,13 +1197,13 @@ def broadcast_to_ull(
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
-    body_str = json.dumps(ull_payload, separators=(',', ':'))
+
+    body_str = json.dumps(ull_payload, separators=(",", ":"))
     headers = get_lick_auth_headers_multi_variant(body_str)
-    
+
     # Use orchestrator ULL broadcast endpoint
     endpoint = f"{ORCHESTRATOR_API_URL}/ull/broadcast"
-    
+
     try:
         print(f"\nBroadcasting to ULL via: {endpoint}")
         response = requests.post(
@@ -1174,29 +1213,29 @@ def broadcast_to_ull(
             timeout=60,
             verify=True,
         )
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"ULL broadcast successful!")
             print(f"  Broadcast ID: {result.get('broadcastId', kore_id)}")
             return result
         else:
-            error_msg = f"ULL API returned {response.status_code}: {response.text[:500]}"
+            error_msg = (
+                f"ULL API returned {response.status_code}: {response.text[:500]}"
+            )
             print(f"ERROR: {error_msg}")
-            if not SIMULATION_MODE:
-                raise RuntimeError(error_msg)
-            
+            raise RuntimeError(error_msg)
+
     except RequestException as e:
         error_msg = f"ULL API connection failed: {str(e)}"
         print(f"ERROR: {error_msg}")
-        if not SIMULATION_MODE:
-            raise RuntimeError(error_msg)
-    
-    # Only create local ULL record if SIMULATION_MODE is enabled
-    
+        raise RuntimeError(error_msg)
+
+
 # =============================================================================
 # RELEASE WORKFLOW
 # =============================================================================
+
 
 def execute_release_workflow(
     kore_id: str,
@@ -1205,7 +1244,7 @@ def execute_release_workflow(
     escrow_result: Dict,
 ) -> Dict:
     """Execute complete release workflow
-    
+
     Workflow:
     1. Release funds from vault
     2. Dissolve vault pairings (excluding preserved accounts)
@@ -1217,9 +1256,9 @@ def execute_release_workflow(
     print("\n" + "=" * 80)
     print("RELEASE WORKFLOW: EXECUTING FUND RELEASE")
     print("=" * 80)
-    
+
     release_codes = generate_release_code()
-    
+
     release_payload = {
         "releaseId": release_codes["releaseId"],
         "koreId": kore_id,
@@ -1236,7 +1275,11 @@ def execute_release_workflow(
             {"step": 3, "action": "sync_with_master_vault", "status": "COMPLETED"},
             {"step": 4, "action": "broadcast_to_ull", "status": "COMPLETED"},
             {"step": 5, "action": "reinstate_vault_pairings", "status": "COMPLETED"},
-            {"step": 6, "action": "generate_release_documentation", "status": "PENDING"},
+            {
+                "step": 6,
+                "action": "generate_release_documentation",
+                "status": "PENDING",
+            },
         ],
         "preservedAccounts": [
             "INVESTEC-NOSTRO-50023258486",
@@ -1245,13 +1288,13 @@ def execute_release_workflow(
         "signatures": [s["name"] for s in AUTHORIZED_SIGNERS[:2]],
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
-    body_str = json.dumps(release_payload, separators=(',', ':'))
+
+    body_str = json.dumps(release_payload, separators=(",", ":"))
     headers = get_lick_auth_headers_multi_variant(body_str)
-    
+
     # Use orchestrator release workflow endpoint
     endpoint = f"{ORCHESTRATOR_API_URL}/release/execute"
-    
+
     try:
         print(f"\nExecuting release workflow via: {endpoint}")
         response = requests.post(
@@ -1261,33 +1304,33 @@ def execute_release_workflow(
             timeout=120,
             verify=True,
         )
-        
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"Release workflow executed successfully!")
             return {**result, "releaseCodes": release_codes}
         else:
-            error_msg = f"Release API returned {response.status_code}: {response.text[:500]}"
+            error_msg = (
+                f"Release API returned {response.status_code}: {response.text[:500]}"
+            )
             print(f"ERROR: {error_msg}")
-            if not SIMULATION_MODE:
-                raise RuntimeError(error_msg)
-            
+            raise RuntimeError(error_msg)
+
     except RequestException as e:
         error_msg = f"Release API connection failed: {str(e)}"
         print(f"ERROR: {error_msg}")
-        if not SIMULATION_MODE:
-            raise RuntimeError(error_msg)
-    
-    # Only create local release record if SIMULATION_MODE is enabled
-    
+        raise RuntimeError(error_msg)
+
+
 # =============================================================================
 # PDF DOCUMENTATION GENERATION
 # =============================================================================
 
+
 def get_base_styles():
     """Get base paragraph styles"""
     styles = getSampleStyleSheet()
-    
+
     letterhead_style = ParagraphStyle(
         "Letterhead",
         parent=styles["Heading1"],
@@ -1297,7 +1340,7 @@ def get_base_styles():
         alignment=TA_CENTER,
         fontName="Helvetica-Bold",
     )
-    
+
     subtitle_style = ParagraphStyle(
         "Subtitle",
         parent=styles["Normal"],
@@ -1306,7 +1349,7 @@ def get_base_styles():
         alignment=TA_CENTER,
         spaceAfter=20,
     )
-    
+
     heading_style = ParagraphStyle(
         "LetterHeading",
         parent=styles["Heading2"],
@@ -1317,7 +1360,7 @@ def get_base_styles():
         fontName="Helvetica-Bold",
         alignment=TA_CENTER,
     )
-    
+
     subheading_style = ParagraphStyle(
         "SubHeading",
         parent=styles["Heading3"],
@@ -1328,7 +1371,7 @@ def get_base_styles():
         fontName="Helvetica-Bold",
         alignment=TA_LEFT,
     )
-    
+
     body_style = ParagraphStyle(
         "LetterBody",
         parent=styles["BodyText"],
@@ -1337,7 +1380,7 @@ def get_base_styles():
         alignment=TA_JUSTIFY,
         leading=14,
     )
-    
+
     small_style = ParagraphStyle(
         "SmallText",
         parent=styles["Normal"],
@@ -1345,7 +1388,7 @@ def get_base_styles():
         textColor=colors.grey,
         alignment=TA_CENTER,
     )
-    
+
     return {
         "styles": styles,
         "letterhead": letterhead_style,
@@ -1355,6 +1398,7 @@ def get_base_styles():
         "body": body_style,
         "small": small_style,
     }
+
 
 def generate_comprehensive_pdf_pack(
     kore_id: str,
@@ -1370,7 +1414,7 @@ def generate_comprehensive_pdf_pack(
     release_result: Dict,
 ) -> str:
     """Generate comprehensive PDF documentation pack
-    
+
     Includes:
     - MT103 confirmation
     - Payment slip
@@ -1381,35 +1425,40 @@ def generate_comprehensive_pdf_pack(
     print("\n" + "=" * 80)
     print("GENERATING COMPREHENSIVE PDF DOCUMENTATION PACK")
     print("=" * 80)
-    
+
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    output_filename = os.path.join(OUTPUT_DIR, f"FNB_Treasury_300M_ZAR_Banyan_IB_Comprehensive_Pack_{timestamp}.pdf")
-    
+    output_filename = os.path.join(
+        OUTPUT_DIR,
+        f"FNB_Treasury_300M_ZAR_Banyan_IB_Comprehensive_Pack_{timestamp}.pdf",
+    )
+
     doc = SimpleDocTemplate(
         output_filename,
         pagesize=A4,
-        leftMargin=20*mm,
-        rightMargin=20*mm,
-        topMargin=20*mm,
-        bottomMargin=20*mm,
+        leftMargin=20 * mm,
+        rightMargin=20 * mm,
+        topMargin=20 * mm,
+        bottomMargin=20 * mm,
     )
-    
+
     story = []
     s = get_base_styles()
-    
+
     # =========================================================================
     # PAGE 1: COVER PAGE
     # =========================================================================
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", s["letterhead"]))
     story.append(Paragraph(f"Registration No: {COMPANY_REG_NO}", s["subtitle"]))
     story.append(Paragraph(COMPANY_ADDRESS, s["subtitle"]))
-    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366")))
+    story.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366"))
+    )
     story.append(Spacer(1, 0.5 * inch))
-    
+
     story.append(Paragraph("COMPREHENSIVE PAYMENT DOCUMENTATION PACK", s["heading"]))
     story.append(Paragraph("FNB Treasury Domestic EFT - T+0 Settlement", s["heading"]))
     story.append(Spacer(1, 0.3 * inch))
-    
+
     # Summary Table
     summary_data = [
         ["Document Type", "FNB Treasury Domestic EFT Comprehensive Pack"],
@@ -1421,32 +1470,38 @@ def generate_comprehensive_pdf_pack(
         ["Transaction Reference", trn],
         ["Execution Date", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
-    
-    summary_table = Table(summary_data, colWidths=[60*mm, 110*mm])
-    summary_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
-        ("BACKGROUND", (1, 1), (1, 2), colors.HexColor("#FFFACD")),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+
+    summary_table = Table(summary_data, colWidths=[60 * mm, 110 * mm])
+    summary_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
+                ("BACKGROUND", (1, 1), (1, 2), colors.HexColor("#FFFACD")),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     story.append(summary_table)
     story.append(PageBreak())
-    
+
     # =========================================================================
     # PAGE 2: SOURCE AND BENEFICIARY DETAILS
     # =========================================================================
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", s["letterhead"]))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366")))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+    )
     story.append(Spacer(1, 0.2 * inch))
-    
+
     story.append(Paragraph("SOURCE ACCOUNT (ORDERING CUSTOMER)", s["subheading"]))
-    
+
     source_data = [
         ["Field", "Details"],
         ["Account Name", SOURCE_ACCOUNT["accountName"]],
@@ -1457,24 +1512,28 @@ def generate_comprehensive_pdf_pack(
         ["Branch Name", SOURCE_ACCOUNT["branchName"]],
         ["CoreLedger ID", SOURCE_ACCOUNT["coreledgerId"]],
     ]
-    
-    source_table = Table(source_data, colWidths=[50*mm, 120*mm])
-    source_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+
+    source_table = Table(source_data, colWidths=[50 * mm, 120 * mm])
+    source_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     story.append(source_table)
     story.append(Spacer(1, 0.3 * inch))
-    
+
     story.append(Paragraph("BENEFICIARY ACCOUNT", s["subheading"]))
-    
+
     beneficiary_data = [
         ["Field", "Details"],
         ["Account Name", BENEFICIARY_ACCOUNT["accountName"]],
@@ -1486,34 +1545,42 @@ def generate_comprehensive_pdf_pack(
         ["Registration Number", BENEFICIARY_ACCOUNT["registrationNumber"]],
         ["Account Type", BENEFICIARY_ACCOUNT["accountType"]],
     ]
-    
-    beneficiary_table = Table(beneficiary_data, colWidths=[50*mm, 120*mm])
-    beneficiary_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+
+    beneficiary_table = Table(beneficiary_data, colWidths=[50 * mm, 120 * mm])
+    beneficiary_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     story.append(beneficiary_table)
     story.append(PageBreak())
-    
+
     # =========================================================================
     # PAGE 3: MT103 SWIFT CONFIRMATION
     # =========================================================================
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", s["letterhead"]))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366")))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+    )
     story.append(Spacer(1, 0.2 * inch))
-    
+
     story.append(Paragraph("SWIFT MT103 CONFIRMATION", s["heading"]))
     story.append(Spacer(1, 0.2 * inch))
-    
-    mt103_message = payment_result.get("mt103Message", generate_mt103_swift_message(kore_id, uetr, trn))
-    
+
+    mt103_message = payment_result.get(
+        "mt103Message", generate_mt103_swift_message(kore_id, uetr, trn)
+    )
+
     mt103_style = ParagraphStyle(
         "MT103",
         parent=s["styles"]["Normal"],
@@ -1523,50 +1590,64 @@ def generate_comprehensive_pdf_pack(
         leftIndent=10,
         rightIndent=10,
     )
-    
+
     # Format MT103 for display
     mt103_formatted = mt103_message.replace("\n", "<br/>")
     story.append(Paragraph(f"<pre>{mt103_formatted}</pre>", mt103_style))
     story.append(Spacer(1, 0.2 * inch))
-    
+
     # MT103 Details Table
     mt103_details = [
         ["Field", "Value", "Description"],
         ["Field 20", trn, "Transaction Reference Number"],
-        ["Field 32A", f"{datetime.now().strftime('%y%m%d')}{TRANSFER_CURRENCY}{TRANSFER_AMOUNT:,.2f}", "Value Date/Currency/Amount"],
+        [
+            "Field 32A",
+            f"{datetime.now().strftime('%y%m%d')}{TRANSFER_CURRENCY}{TRANSFER_AMOUNT:,.2f}",
+            "Value Date/Currency/Amount",
+        ],
         ["Field 50K", SOURCE_ACCOUNT["accountNumber"], "Ordering Customer"],
         ["Field 59", BENEFICIARY_ACCOUNT["accountNumber"], "Beneficiary"],
-        ["Field 70", f"{TRANSFER_REFERENCE} | {kore_id}", "Remittance Information with KoreID"],
+        [
+            "Field 70",
+            f"{TRANSFER_REFERENCE} | {kore_id}",
+            "Remittance Information with KoreID",
+        ],
         ["Field 71A", "OUR", "Charges (All charges borne by ordering customer)"],
         ["Field 72", "/ACK/REQUEST ACKNOWLEDGMENT", "ACK Request"],
         ["UETR", uetr, "Unique End-to-End Transaction Reference"],
     ]
-    
-    mt103_table = Table(mt103_details, colWidths=[30*mm, 60*mm, 80*mm])
-    mt103_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-    ]))
+
+    mt103_table = Table(mt103_details, colWidths=[30 * mm, 60 * mm, 80 * mm])
+    mt103_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(mt103_table)
     story.append(PageBreak())
-    
+
     # =========================================================================
     # PAGE 4: ESCROW AND ORCHESTRATION DETAILS
     # =========================================================================
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", s["letterhead"]))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366")))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+    )
     story.append(Spacer(1, 0.2 * inch))
-    
+
     story.append(Paragraph("ESCROW AND ORCHESTRATION DETAILS", s["heading"]))
     story.append(Spacer(1, 0.2 * inch))
-    
+
     escrow_data = [
         ["Component", "Value"],
         ["Escrow ID", escrow_result.get("escrowId", f"ESC-{kore_id}")],
@@ -1579,63 +1660,97 @@ def generate_comprehensive_pdf_pack(
         ["Selected Rail", router_result.get("selectedRail", "DOMESTIC_EFT")],
         ["Settlement Network", router_result.get("settlementNetwork", "SASWITCH")],
     ]
-    
-    escrow_table = Table(escrow_data, colWidths=[60*mm, 110*mm])
-    escrow_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+
+    escrow_table = Table(escrow_data, colWidths=[60 * mm, 110 * mm])
+    escrow_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     story.append(escrow_table)
     story.append(Spacer(1, 0.3 * inch))
-    
+
     # 6-Layer Escrow Chain
     story.append(Paragraph("6-LAYER ESCROW CHAIN", s["subheading"]))
-    
+
     layer_escrows = escrow_result.get("layerEscrows", {})
     layer_data = [
         ["Layer", "Type", "Contract Address"],
-        ["Layer 0", "Account Validation Escrow", layer_escrows.get("layer0_validation", "N/A")[:20] + "..."],
-        ["Layer 1", "SARB Settlement Escrow", layer_escrows.get("layer1_settlement", "N/A")[:20] + "..."],
-        ["Layer 2", "Ledger Posting Escrow", layer_escrows.get("layer2_ledger", "N/A")[:20] + "..."],
-        ["Layer 3", "Reconciliation Escrow", layer_escrows.get("layer3_reconciliation", "N/A")[:20] + "..."],
-        ["Layer 4", "Payment Execution Escrow", layer_escrows.get("layer4_execution", "N/A")[:20] + "..."],
-        ["Layer 5", "Product Integration Escrow", layer_escrows.get("layer5_integration", "N/A")[:20] + "..."],
+        [
+            "Layer 0",
+            "Account Validation Escrow",
+            layer_escrows.get("layer0_validation", "N/A")[:20] + "...",
+        ],
+        [
+            "Layer 1",
+            "SARB Settlement Escrow",
+            layer_escrows.get("layer1_settlement", "N/A")[:20] + "...",
+        ],
+        [
+            "Layer 2",
+            "Ledger Posting Escrow",
+            layer_escrows.get("layer2_ledger", "N/A")[:20] + "...",
+        ],
+        [
+            "Layer 3",
+            "Reconciliation Escrow",
+            layer_escrows.get("layer3_reconciliation", "N/A")[:20] + "...",
+        ],
+        [
+            "Layer 4",
+            "Payment Execution Escrow",
+            layer_escrows.get("layer4_execution", "N/A")[:20] + "...",
+        ],
+        [
+            "Layer 5",
+            "Product Integration Escrow",
+            layer_escrows.get("layer5_integration", "N/A")[:20] + "...",
+        ],
     ]
-    
-    layer_table = Table(layer_data, colWidths=[25*mm, 60*mm, 85*mm])
-    layer_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#006400")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-    ]))
+
+    layer_table = Table(layer_data, colWidths=[25 * mm, 60 * mm, 85 * mm])
+    layer_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#006400")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(layer_table)
     story.append(PageBreak())
-    
+
     # =========================================================================
     # PAGE 5: RELEASE CODES AND COMPLIANCE
     # =========================================================================
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", s["letterhead"]))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366")))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+    )
     story.append(Spacer(1, 0.2 * inch))
-    
+
     story.append(Paragraph("RELEASE CODES AND COMPLIANCE", s["heading"]))
     story.append(Spacer(1, 0.2 * inch))
-    
+
     release_codes = release_result.get("releaseCodes", generate_release_code())
-    
+
     release_data = [
         ["Code Type", "Value"],
         ["Certificate Hash", release_codes.get("certificateHash", "N/A")],
@@ -1646,25 +1761,29 @@ def generate_comprehensive_pdf_pack(
         ["Secondary PID Code", release_codes.get("secondaryPidCode", "N/A")],
         ["Verification Hash", release_codes.get("verificationHash", "N/A")],
     ]
-    
-    release_table = Table(release_data, colWidths=[60*mm, 110*mm])
-    release_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+
+    release_table = Table(release_data, colWidths=[60 * mm, 110 * mm])
+    release_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     story.append(release_table)
     story.append(Spacer(1, 0.3 * inch))
-    
+
     # Compliance Section
     story.append(Paragraph("COMPLIANCE CERTIFICATION", s["subheading"]))
-    
+
     compliance_text = f"""
     This transfer has been executed in full compliance with:<br/><br/>
     
@@ -1682,45 +1801,51 @@ def generate_comprehensive_pdf_pack(
     """
     story.append(Paragraph(compliance_text, s["body"]))
     story.append(PageBreak())
-    
+
     # =========================================================================
     # PAGE 6: DIGITAL SIGNATURES AND BLOCKCHAIN ANCHORING
     # =========================================================================
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", s["letterhead"]))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366")))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+    )
     story.append(Spacer(1, 0.2 * inch))
-    
+
     story.append(Paragraph("DIGITAL SIGNATURES AND BLOCKCHAIN ANCHORING", s["heading"]))
     story.append(Spacer(1, 0.2 * inch))
-    
+
     # Authorized Signers
     story.append(Paragraph("AUTHORIZED SIGNERS", s["subheading"]))
-    
+
     signer_data = [["Name", "Role", "Signature Status"]]
     for signer in AUTHORIZED_SIGNERS:
         signer_data.append([signer["name"], signer["role"], "DIGITALLY SIGNED"])
-    
-    signer_table = Table(signer_data, colWidths=[50*mm, 50*mm, 70*mm])
-    signer_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("BACKGROUND", (2, 1), (2, -1), colors.HexColor("#90EE90")),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+
+    signer_table = Table(signer_data, colWidths=[50 * mm, 50 * mm, 70 * mm])
+    signer_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("BACKGROUND", (2, 1), (2, -1), colors.HexColor("#90EE90")),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     story.append(signer_table)
     story.append(Spacer(1, 0.3 * inch))
-    
+
     # Blockchain Anchoring
     story.append(Paragraph("BLOCKCHAIN ANCHORING", s["subheading"]))
-    
+
     blockchain_hash = generate_blockchain_hash(f"{kore_id}-{uetr}-{trn}")
-    
+
     anchor_data = [
         ["Component", "Value"],
         ["Document Hash", blockchain_hash[:32] + "..."],
@@ -1730,25 +1855,29 @@ def generate_comprehensive_pdf_pack(
         ["Signature Algorithm", "RSA-SHA256"],
         ["Security Level", "Enhanced"],
     ]
-    
-    anchor_table = Table(anchor_data, colWidths=[50*mm, 120*mm])
-    anchor_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#4B0082")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+
+    anchor_table = Table(anchor_data, colWidths=[50 * mm, 120 * mm])
+    anchor_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#4B0082")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     story.append(anchor_table)
     story.append(Spacer(1, 0.3 * inch))
-    
+
     # Digital Notarization
     story.append(HRFlowable(width="100%", thickness=1, color=colors.grey))
-    
+
     notarization_text = f"""
     <b>DIGITAL NOTARIZATION</b><br/><br/>
     
@@ -1764,20 +1893,22 @@ def generate_comprehensive_pdf_pack(
     and applicable AML/KYC standards. For verification, contact compliance@korenet.cloud</i>
     """
     story.append(Paragraph(notarization_text, s["small"]))
-    
+
     # Build PDF
     doc.build(story)
-    
+
     print(f"\nComprehensive PDF Pack generated: {output_filename}")
     return output_filename
+
 
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
 
+
 def main():
     """Main execution function - PRODUCTION ONLY
-    
+
     FSO Orchestrator Flow:
     1. Initialize Kore Orchestrator for workflow coordination
     2. Create escrow smart contract for fund custody
@@ -1789,10 +1920,10 @@ def main():
     8. Broadcast to ULL
     9. Execute release workflow
     10. Generate comprehensive PDF documentation
-    
+
     Bank webhooks will update the escrow smart contract when payment is confirmed.
     """
-    
+
     print("\n" + "=" * 80)
     print("FSO ORCHESTRATOR: FNB TREASURY DOMESTIC EFT - 300M ZAR")
     print("=" * 80)
@@ -1802,7 +1933,7 @@ def main():
     print(f"\nMODE: PRODUCTION - BANK PAYMENT (NOT KORENET INTERNAL)")
     print(f"Settlement Type: {SETTLEMENT_TYPE}")
     print(f"Payment Rail: DOMESTIC EFT")
-    
+
     print(f"\n{'=' * 80}")
     print("TRANSFER DETAILS")
     print("=" * 80)
@@ -1811,47 +1942,49 @@ def main():
     print(f"Source Bank: {SOURCE_ACCOUNT['bankName']} ({SOURCE_ACCOUNT['swiftCode']})")
     print(f"\nBeneficiary: {BENEFICIARY_ACCOUNT['accountName']}")
     print(f"Beneficiary Account: {BENEFICIARY_ACCOUNT['accountNumber']}")
-    print(f"Beneficiary Bank: {BENEFICIARY_ACCOUNT['bankName']} ({BENEFICIARY_ACCOUNT['swiftCode']})")
+    print(
+        f"Beneficiary Bank: {BENEFICIARY_ACCOUNT['bankName']} ({BENEFICIARY_ACCOUNT['swiftCode']})"
+    )
     print(f"Beneficiary Registration: {BENEFICIARY_ACCOUNT['registrationNumber']}")
     print(f"\nAmount: {format_currency(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}")
     print(f"Amount in Words: {amount_in_words(TRANSFER_AMOUNT)}")
     print(f"Reference: {TRANSFER_REFERENCE}")
     print(f"Purpose: {TRANSFER_PURPOSE}")
-    
+
     # Generate unique identifiers
     kore_id = generate_kore_id()
     uetr = generate_uetr()
     trn = generate_trn("FNB-EFT")
-    
+
     print(f"\n{'=' * 80}")
     print("TRANSACTION IDENTIFIERS")
     print("=" * 80)
     print(f"\nKoreID: {kore_id}")
     print(f"UETR: {uetr}")
     print(f"TRN: {trn}")
-    
+
     # Step 1: Initialize Kore Orchestrator
     success, orchestrator_result = initialize_kore_orchestrator(kore_id, uetr, trn)
     if not success:
         print("\nERROR: Failed to initialize Kore Orchestrator")
         sys.exit(1)
-    
+
     # Step 2: Create escrow smart contract
     success, escrow_result = create_escrow_contract(kore_id, uetr, trn)
     if not success:
         print("\nERROR: Failed to create escrow contract")
         sys.exit(1)
-    
+
     # Step 3: Lock funds in escrow
     success, lock_result = lock_escrow_funds(escrow_result, kore_id)
     if not success:
         print("\nWARNING: Fund lock API unavailable - continuing with local record")
-    
+
     # Step 4: Route payment via Kore Router
     success, router_result = route_payment_via_kore_router(kore_id, uetr, trn)
     if not success:
         print("\nWARNING: Router API unavailable - using default routing")
-    
+
     # Step 5: Initiate bank payment via FNB Open Banking
     success, payment_result = initiate_openbanking_payment(
         kore_id, uetr, trn, orchestrator_result, escrow_result, router_result
@@ -1859,29 +1992,40 @@ def main():
     if not success:
         print("\nERROR: Failed to initiate bank payment")
         sys.exit(1)
-    
+
     # Step 6: Execute settlement via Universal Settlement API
-    success, settlement_result = execute_settlement_via_universal_api(kore_id, uetr, trn, payment_result)
+    success, settlement_result = execute_settlement_via_universal_api(
+        kore_id, uetr, trn, payment_result
+    )
     if not success:
-        print("\nWARNING: Settlement API unavailable - payment initiated but settlement pending")
-    
+        print(
+            "\nWARNING: Settlement API unavailable - payment initiated but settlement pending"
+        )
+
     # Step 7: Sync with Universal Visibility
     uv_result = sync_with_universal_visibility(kore_id, uetr, trn, payment_result)
-    
+
     # Step 8: Broadcast to ULL
     ull_result = broadcast_to_ull(kore_id, uetr, trn, payment_result, escrow_result)
-    
+
     # Step 9: Execute release workflow
     release_result = execute_release_workflow(kore_id, uetr, trn, escrow_result)
-    
+
     # Step 10: Generate comprehensive PDF documentation
     pdf_file = generate_comprehensive_pdf_pack(
-        kore_id, uetr, trn,
-        orchestrator_result, escrow_result, router_result,
-        payment_result, settlement_result, uv_result,
-        ull_result, release_result
+        kore_id,
+        uetr,
+        trn,
+        orchestrator_result,
+        escrow_result,
+        router_result,
+        payment_result,
+        settlement_result,
+        uv_result,
+        ull_result,
+        release_result,
     )
-    
+
     # Save execution summary
     summary = {
         "executionTimestamp": datetime.now(timezone.utc).isoformat(),
@@ -1918,17 +2062,22 @@ def main():
         "webhookUrl": f"{API_BASE_URL}/api/open-banking/webhooks/fnb",
         "note": "Bank payment initiated via FNB Open Banking. Escrow smart contract will be updated when bank confirms payment via webhook.",
     }
-    
-    summary_file = os.path.join(OUTPUT_DIR, f"fnb_treasury_300m_zar_execution_summary_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
+
+    summary_file = os.path.join(
+        OUTPUT_DIR,
+        f"fnb_treasury_300m_zar_execution_summary_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
+    )
     with open(summary_file, "w") as f:
         json.dump(summary, f, indent=2, default=str)
-    
+
     print("\n" + "=" * 80)
     print("FSO ORCHESTRATOR: EXECUTION COMPLETE")
     print("=" * 80)
     print(f"\nPayment Type: BANK PAYMENT (DOMESTIC EFT)")
     print(f"Amount: {format_currency(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}")
-    print(f"Beneficiary: {BENEFICIARY_ACCOUNT['accountName']} ({BENEFICIARY_ACCOUNT['accountNumber']})")
+    print(
+        f"Beneficiary: {BENEFICIARY_ACCOUNT['accountName']} ({BENEFICIARY_ACCOUNT['accountNumber']})"
+    )
     print(f"\nOrchestrator Status: {orchestrator_result.get('status', 'INITIALIZED')}")
     print(f"Escrow Status: {escrow_result.get('status', 'INITIATED')}")
     print(f"Router Status: {router_result.get('status', 'ROUTED')}")
@@ -1937,13 +2086,18 @@ def main():
     print(f"UV Tracking: {uv_result.get('status', 'TRACKED')}")
     print(f"ULL Broadcast: {ull_result.get('status', 'BROADCAST_QUEUED')}")
     print(f"Release Status: {release_result.get('status', 'RELEASE_COMPLETED')}")
-    print(f"\nWebhook URL for bank callbacks: {API_BASE_URL}/api/open-banking/webhooks/fnb")
+    print(
+        f"\nWebhook URL for bank callbacks: {API_BASE_URL}/api/open-banking/webhooks/fnb"
+    )
     print(f"\nGenerated Files:")
     print(f"  - {pdf_file}")
     print(f"  - {summary_file}")
-    print(f"\nNOTE: Escrow smart contract will be updated when bank confirms payment via webhook.")
-    
+    print(
+        f"\nNOTE: Escrow smart contract will be updated when bank confirms payment via webhook."
+    )
+
     return summary
+
 
 if __name__ == "__main__":
     main()
