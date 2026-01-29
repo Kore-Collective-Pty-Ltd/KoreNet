@@ -27,29 +27,31 @@ Compliance Standards:
 """
 
 import asyncio
-import json
-import time
-import logging
+import base64
 import hashlib
 import hmac
+import ipaddress
+import json
+import logging
+import os
+import queue
+import re
 import secrets
-import jwt
-import bcrypt
 import sqlite3
+import threading
+import time
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional, Tuple, Union
-from dataclasses import dataclass, asdict
 from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple, Union
+
+import bcrypt
+import jwt
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import rsa, padding
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
-import base64
-import os
-import re
-import ipaddress
-import threading
-import queue
+
 
 class SecurityLevel(Enum):
     """Security classification levels"""
@@ -60,6 +62,7 @@ class SecurityLevel(Enum):
     RESTRICTED = "restricted"
     TOP_SECRET = "top_secret"
 
+
 class ThreatLevel(Enum):
     """Threat assessment levels"""
 
@@ -69,6 +72,7 @@ class ThreatLevel(Enum):
     CRITICAL = "critical"
     EXTREME = "extreme"
 
+
 class ComplianceStatus(Enum):
     """Compliance status indicators"""
 
@@ -76,6 +80,7 @@ class ComplianceStatus(Enum):
     WARNING = "warning"
     NON_COMPLIANT = "non_compliant"
     UNDER_REVIEW = "under_review"
+
 
 @dataclass
 class SecurityEvent:
@@ -92,6 +97,7 @@ class SecurityEvent:
     resolved: bool = False
     investigation_notes: str = ""
 
+
 @dataclass
 class ComplianceCheck:
     """Compliance check result"""
@@ -104,6 +110,7 @@ class ComplianceCheck:
     details: str
     remediation_required: bool = False
     remediation_steps: List[str] = None
+
 
 @dataclass
 class SecurityAuditLog:
@@ -118,6 +125,7 @@ class SecurityAuditLog:
     ip_address: str
     user_agent: str
     risk_score: int
+
 
 class KoreNetSecurityFramework:
     """Advanced Security & Compliance Framework"""
@@ -609,8 +617,7 @@ class KoreNetSecurityFramework:
             for rule_name, rule_config in self.compliance_rules.items():
                 check_id = f"COMP_{int(time.time())}_{rule_name}"
 
-                
-                compliance_status = self.simulate_compliance_check(
+                compliance_status = self.execute_compliance_check(
                     rule_name, rule_config
                 )
 
@@ -632,54 +639,60 @@ class KoreNetSecurityFramework:
 
         return compliance_results
 
-    def simulate_compliance_check(self, rule_name: str, rule_config: Dict) -> Dict:
-        """Simulate compliance check execution"""
+    def execute_compliance_check(self, rule_name: str, rule_config: Dict) -> Dict:
+        """Execute compliance check via KoreNet compliance API"""
+        import requests
 
-        
-        compliance_scenarios = {
-            "data_encryption": {
-                "status": ComplianceStatus.COMPLIANT,
-                "details": "All sensitive data encrypted with AES-256. RSA-4096 for key exchange.",
-                "remediation_required": False,
-            },
-            "access_control": {
-                "status": ComplianceStatus.WARNING,
-                "details": "MFA enabled for 85% of privileged accounts. 15% require setup.",
-                "remediation_required": True,
-                "remediation_steps": [
-                    "Enable MFA for remaining privileged accounts",
-                    "Enforce MFA policy",
-                ],
-            },
-            "audit_logging": {
-                "status": ComplianceStatus.COMPLIANT,
-                "details": "Comprehensive audit logging active. 99.9% coverage achieved.",
-                "remediation_required": False,
-            },
-            "data_retention": {
-                "status": ComplianceStatus.COMPLIANT,
-                "details": "Data retention policies enforced. Automated cleanup configured.",
-                "remediation_required": False,
-            },
-            "transaction_monitoring": {
-                "status": ComplianceStatus.WARNING,
-                "details": "Real-time monitoring active. Alert thresholds need adjustment.",
-                "remediation_required": True,
-                "remediation_steps": [
-                    "Review alert thresholds",
-                    "Optimize monitoring rules",
-                ],
-            },
+        api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+        token = os.getenv("KORENET_PROD_TOKEN", "")
+
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "X-KoreNet-Client": "security-compliance-framework/v1.0",
         }
 
-        return compliance_scenarios.get(
-            rule_name,
-            {
+        try:
+            response = requests.post(
+                f"{api_base}/api/v1/compliance/check",
+                headers=headers,
+                json={
+                    "rule_name": rule_name,
+                    "frameworks": rule_config.get("frameworks", []),
+                    "requirement": rule_config.get("requirement", ""),
+                    "severity": rule_config.get("severity", "medium"),
+                },
+                timeout=30,
+            )
+            response.raise_for_status()
+            api_result = response.json()
+
+            status_map = {
+                "compliant": ComplianceStatus.COMPLIANT,
+                "warning": ComplianceStatus.WARNING,
+                "non_compliant": ComplianceStatus.NON_COMPLIANT,
+                "under_review": ComplianceStatus.UNDER_REVIEW,
+            }
+
+            return {
+                "status": status_map.get(
+                    api_result.get("status", "under_review").lower(),
+                    ComplianceStatus.UNDER_REVIEW,
+                ),
+                "details": api_result.get("details", "Compliance check completed"),
+                "remediation_required": api_result.get("remediation_required", False),
+                "remediation_steps": api_result.get("remediation_steps", []),
+                "api_response": api_result,
+            }
+
+        except requests.RequestException as e:
+            self.logger.warning(f"Compliance API unavailable for {rule_name}: {e}")
+            return {
                 "status": ComplianceStatus.UNDER_REVIEW,
-                "details": "Compliance check in progress",
+                "details": f"Compliance check pending - API unavailable: {e}",
                 "remediation_required": False,
-            },
-        )
+                "error": str(e),
+            }
 
     def create_audit_log(
         self,
@@ -848,7 +861,6 @@ class KoreNetSecurityFramework:
             try:
                 cycle_start = time.time()
 
-                
                 security_events = []
                 compliance_checks = []
                 audit_logs = []
@@ -1121,6 +1133,7 @@ class KoreNetSecurityFramework:
 
         return dashboard
 
+
 async def main():
     """Run KoreNet Advanced Security & Compliance Framework"""
 
@@ -1145,6 +1158,7 @@ async def main():
     print("\n🚀 KoreNet security framework ready for production!")
 
     return dashboard
+
 
 if __name__ == "__main__":
     asyncio.run(main())
