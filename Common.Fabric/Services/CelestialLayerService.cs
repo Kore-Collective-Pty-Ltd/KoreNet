@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -579,18 +581,18 @@ namespace Common.Fabric.Services
                     var result = await response.Content.ReadFromJsonAsync<PostingAuthorityStatus>(cancellationToken: ct);
                     if (result != null)
                     {
-                        await _auditTrail.LogAsync("CelestialPostingAuthorityEnforced", new { status = result.IsAuthorized, level = result.AuthorizationLevel });
+                        await _auditTrail.LogAsync("CelestialPostingAuthorityEnforced", new { status = result.IsEnforced, level = result.AuthorityLevel });
                         return result;
                     }
                 }
                 
                 _logger.LogWarning("Posting authority API returned {StatusCode}", response.StatusCode);
-                return new PostingAuthorityStatus { IsAuthorized = false, AuthorizationLevel = "UNAVAILABLE", ErrorMessage = $"API returned {response.StatusCode}" };
+                return new PostingAuthorityStatus { IsEnforced = false, AuthorityLevel = "UNAVAILABLE" };
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to enforce posting authority");
-                return new PostingAuthorityStatus { IsAuthorized = false, AuthorizationLevel = "ERROR", ErrorMessage = ex.Message };
+                return new PostingAuthorityStatus { IsEnforced = false, AuthorityLevel = "ERROR" };
             }
         }
 

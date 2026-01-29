@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -268,12 +270,12 @@ namespace Common.Fabric.Services
                 }
                 
                 _logger.LogWarning("Settlement status API returned {StatusCode} for {SettlementId}", response.StatusCode, settlementId);
-                return new SettlementStatus { SettlementId = settlementId, Status = "Unknown", ErrorMessage = $"API returned {response.StatusCode}" };
+                return new SettlementStatus { SettlementId = settlementId, Status = "Unknown", Phase = $"API returned {response.StatusCode}" };
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get settlement status for {SettlementId}", settlementId);
-                return new SettlementStatus { SettlementId = settlementId, Status = "Error", ErrorMessage = ex.Message };
+                return new SettlementStatus { SettlementId = settlementId, Status = "Error", Phase = ex.Message };
             }
         }
 
