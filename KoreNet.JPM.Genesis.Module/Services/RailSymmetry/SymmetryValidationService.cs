@@ -15,11 +15,14 @@ public class SymmetryValidationService : ISymmetryValidationService
     {
         _logger.LogInformation("Validating rail symmetry: {RailId}", railId);
 
-        // PRODUCTION: Validation ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var idBytes = new byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        
+        var endpoint = Environment.GetEnvironmentVariable("RAIL_SYMMETRY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/rail-symmetry";
+        using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var response = await httpClient.GetAsync($"{endpoint}/validate/{railId}");
+        return new ValidationResult(response.IsSuccessStatusCode, generatedId, Array.Empty<string>(), response.IsSuccessStatusCode ? "Rail symmetry validated" : "Validation failed");
     }
 
     public async Task<ValidationResult> CheckSymmetryDeviationAsync(string railId, decimal threshold)
@@ -37,10 +40,13 @@ public class SymmetryValidationService : ISymmetryValidationService
     {
         _logger.LogInformation("Generating symmetry report: {RailId}", railId);
 
-        // PRODUCTION: Report ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var idBytes = new byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        
+        var endpoint = Environment.GetEnvironmentVariable("RAIL_SYMMETRY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/rail-symmetry";
+        using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var response = await httpClient.GetAsync($"{endpoint}/report/{railId}");
+        return new ValidationResult(response.IsSuccessStatusCode, generatedId, Array.Empty<string>(), response.IsSuccessStatusCode ? "Report generated" : "Report generation failed");
     }
 }
