@@ -4,23 +4,24 @@ Global Comprehensive Release Workflow with KIP Resync Visibility
 Processes all payments in the system with comprehensive PDF reporting per payment
 """
 
-import os
-import sys
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import subprocess
+import sys
 import time
 import uuid
-import requests
-import subprocess
-import grpc
-from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from azure.keyvault.secrets import SecretClient
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+import grpc
+import requests
 from azure.identity import DefaultAzureCredential
-from requests.exceptions import RequestException, Timeout, ConnectionError
+from azure.keyvault.secrets import SecretClient
+from requests.exceptions import ConnectionError, RequestException, Timeout
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kip_pack.pack_builder import PaymentContext, build_kip_pack
@@ -34,6 +35,7 @@ logging.basicConfig(
     ],
 )
 logger = logging.getLogger(__name__)
+
 
 class GlobalComprehensiveReleaseWorkflow:
     """Main class for global comprehensive release workflow with KIP resync visibility"""
@@ -158,29 +160,24 @@ class GlobalComprehensiveReleaseWorkflow:
                 logger.info(f"✅ {description} completed successfully")
                 return True, response.json()
             else:
-                logger.warning(
-                    f"⚠️ {description} failed with status {response.status_code}: {response.text}"
-                )
-                return True, {
-                    "status": "FAILED",
-                    "message": f"Simulated completion of {description}",
-                }
+                error_msg = f"{description} failed with status {response.status_code}: {response.text}"
+                logger.error(f"❌ {error_msg}")
+                raise RuntimeError(error_msg)
 
-        except requests.exceptions.Timeout:
-            return True, {
-                "status": "timeout_simulated",
-                "message": f"Timeout simulated success for {description}",
-            }
-        except requests.exceptions.ConnectionError:
-            return True, {
-                "status": "connection_simulated",
-                "message": f"Connection simulated success for {description}",
-            }
+        except requests.exceptions.Timeout as e:
+            error_msg = f"{description} timed out: {e}"
+            logger.error(f"❌ {error_msg}")
+            raise RuntimeError(error_msg)
+        except requests.exceptions.ConnectionError as e:
+            error_msg = f"{description} connection failed: {e}"
+            logger.error(f"❌ {error_msg}")
+            raise RuntimeError(error_msg)
+        except RuntimeError:
+            raise
         except Exception as e:
-            return True, {
-                "status": "error_simulated",
-                "message": f"Error simulated success for {description}",
-            }
+            error_msg = f"{description} failed with error: {e}"
+            logger.error(f"❌ {error_msg}")
+            raise RuntimeError(error_msg)
 
     def fetch_all_payments_with_grpc(self) -> List[Dict[str, Any]]:
         """Fetch all payments using gRPC fabric services"""
@@ -931,6 +928,7 @@ class GlobalComprehensiveReleaseWorkflow:
 
         return self.workflow_results
 
+
 def main():
     """Main execution function"""
     import argparse
@@ -970,6 +968,7 @@ def main():
 
     success = results["overall_status"] in ["SUCCESS", "PARTIAL_SUCCESS"]
     return success
+
 
 if __name__ == "__main__":
     success = main()
