@@ -248,7 +248,7 @@ public class AFRAGenesisService : IAFRAGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new AFRAGenesisResult(true, generatedId, "Operation completed successfully");
+        return new AFRAGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<AFRAGenesisResult> ValidateAFRAComplianceAsync(string transactionId, AFRAComplianceRequest compliance)
@@ -259,7 +259,7 @@ public class AFRAGenesisService : IAFRAGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new AFRAGenesisResult(true, generatedId, "Operation completed successfully");
+        return new AFRAGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<AFRAGenesisResult> GenerateAFRAReportAsync(string genesisId, AFRAReportType reportType)
@@ -270,7 +270,7 @@ public class AFRAGenesisService : IAFRAGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new AFRAGenesisResult(true, generatedId, "Operation completed successfully");
+        return new AFRAGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<AFRAGenesisResult> SubmitAFRAFilingAsync(string genesisId, AFRAFilingRequest filing)
@@ -281,7 +281,7 @@ public class AFRAGenesisService : IAFRAGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new AFRAGenesisResult(true, generatedId, "Operation completed successfully");
+        return new AFRAGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<AFRAGenesisResult> ValidatePanAfricanComplianceAsync(string transactionId)
@@ -292,7 +292,7 @@ public class AFRAGenesisService : IAFRAGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new AFRAGenesisResult(true, generatedId, "Operation completed successfully");
+        return new AFRAGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<AFRAGenesisResult> ValidateAfCFTAComplianceAsync(string transactionId)
@@ -303,7 +303,7 @@ public class AFRAGenesisService : IAFRAGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new AFRAGenesisResult(true, generatedId, "Operation completed successfully");
+        return new AFRAGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<AFRAGenesisResult> GenerateRegionalReportAsync(string genesisId, string region)
@@ -314,7 +314,7 @@ public class AFRAGenesisService : IAFRAGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new AFRAGenesisResult(true, generatedId, "Operation completed successfully");
+        return new AFRAGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<AFRAGenesisResult> ValidateCrossAfricanTransferAsync(string transactionId)
@@ -325,7 +325,7 @@ public class AFRAGenesisService : IAFRAGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new AFRAGenesisResult(true, generatedId, "Operation completed successfully");
+        return new AFRAGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 }
 
