@@ -1,3 +1,4 @@
+using System.Net.Http.Json;
 using InspectorGadget.Module.Models;
 using Sentinel.Core.Models;
 using CorePersonaStatus = Sentinel.Core.Models.PersonaStatus;
@@ -164,13 +165,22 @@ public class InspectorGadgetService : IInspectorGadgetService
     {
         _logger.LogInformation("Intercepting communications for target: {Target}", request.TargetIdentifier);
         
-        // PRODUCTION: Real inspector operation via service
-        await Task.CompletedTask;
-        
-        // PRODUCTION: Interception requires real intelligence service integration
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        try
+        {
+            var endpoint = Environment.GetEnvironmentVariable("INSPECTOR_GADGET_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/inspector-gadget";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+            var payload = new { targetIdentifier = request.TargetIdentifier, operationType = "INTERCEPT", timestamp = DateTime.UtcNow };
+            var response = await httpClient.PostAsJsonAsync($"{endpoint}/intercept", payload);
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<InterceptionResult>();
+            _logger.LogInformation("Interception completed for target: {Target}", request.TargetIdentifier);
+            return result ?? new InterceptionResult { Success = false, Message = "Failed to deserialize response" };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Interception failed for target: {Target}", request.TargetIdentifier);
+            return new InterceptionResult { Success = false, Message = $"Interception failed: {ex.Message}" };
+        }
     }
 
     public async Task<FinancialIntelligenceResult> AnalyzeFinancialIntelligenceAsync(FinancialIntelRequest request)
