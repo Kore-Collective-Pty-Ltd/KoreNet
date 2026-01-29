@@ -251,12 +251,30 @@ namespace Common.Fabric.Services
             string settlementId, 
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Settlement status requires real settlement database integration
-            _logger.LogError("PRODUCTION: GetSettlementStatusAsync requires real settlement database integration for settlement {SettlementId}", settlementId);
-            throw new InvalidOperationException(
-                $"Settlement status retrieval for '{settlementId}' requires real settlement database integration. " +
-                "No simulated Status=COMPLETED results allowed in production.");
+            try
+            {
+                var endpoint = Environment.GetEnvironmentVariable("SETTLEMENT_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/settlement";
+                using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.GetAsync($"{endpoint}/status/{settlementId}", ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<SettlementStatus>(cancellationToken: ct);
+                    if (result != null)
+                    {
+                        _logger.LogInformation("Settlement {SettlementId} status retrieved: {Status}", settlementId, result.Status);
+                        return result;
+                    }
+                }
+                
+                _logger.LogWarning("Settlement status API returned {StatusCode} for {SettlementId}", response.StatusCode, settlementId);
+                return new SettlementStatus { SettlementId = settlementId, Status = "Unknown", ErrorMessage = $"API returned {response.StatusCode}" };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get settlement status for {SettlementId}", settlementId);
+                return new SettlementStatus { SettlementId = settlementId, Status = "Error", ErrorMessage = ex.Message };
+            }
         }
 
         public async Task<MultiPartySettlementResult> ExecuteMultiPartySettlementAsync(
