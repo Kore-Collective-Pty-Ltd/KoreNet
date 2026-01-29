@@ -185,7 +185,7 @@ async def check_service_health(
     start_time = time.time()
 
     try:
-        # PRODUCTION: Mock health checks are not allowed in production
+        
         import os
         is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
                        os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
@@ -198,7 +198,7 @@ async def check_service_health(
             )
         
         # Development/test health check - NOT FOR PRODUCTION USE
-        await asyncio.sleep(0.01)  # Simulate network call
+        await asyncio.sleep(0.01)  
 
         # Development/test version data - NOT FOR PRODUCTION USE
         status = "healthy"
@@ -406,7 +406,7 @@ async def cross_service_search(
 
     results = []
 
-    # Simulate search across services
+    
     for service in allowed_services:
         service_results = await simulate_service_search(
             service, request.query, request.filters
@@ -432,7 +432,7 @@ async def simulate_service_search(
     service: str, query: str, filters: Optional[Dict]
 ) -> List[SearchResult]:
     """Simulate search within a specific service"""
-    # PRODUCTION: Mock search results are not allowed in production
+    
     import os
     is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
                    os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
@@ -445,7 +445,7 @@ async def simulate_service_search(
         )
     
     # Development/test search - NOT FOR PRODUCTION USE
-    await asyncio.sleep(0.01)  # Simulate network call
+    await asyncio.sleep(0.01)  
 
     # Development/test search results - NOT FOR PRODUCTION USE
     mock_results = {
@@ -531,7 +531,7 @@ async def get_analytics_dashboard(auth: Dict = Depends(verify_unified_auth)):
             status_code=403, detail="Insufficient permissions for analytics"
         )
 
-    # PRODUCTION: Mock analytics data is not allowed in production
+    
     import os
     is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
                    os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
@@ -580,7 +580,7 @@ async def get_analytics_dashboard(auth: Dict = Depends(verify_unified_auth)):
 # Background tasks
 async def process_transaction_notifications(transaction_id: str, results: Dict):
     """Background task to process transaction notifications"""
-    await asyncio.sleep(1)  # Simulate processing
+    await asyncio.sleep(1)  
 
     # Update transaction status
     if transaction_id in global_store["transactions"]:
