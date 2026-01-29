@@ -196,29 +196,41 @@ public class KIPWorkflowService : IKIPWorkflowService
 
     private async Task RebuildInitiationAsync(string koreId, string uetr, CancellationToken ct)
     {
-        // PRODUCTION: Real stage rebuild via settlement orchestrator
-        await Task.CompletedTask;
+        _logger.LogInformation("Rebuilding initiation stage for KoreId: {KoreId}", koreId);
+        var endpoint = Environment.GetEnvironmentVariable("SETTLEMENT_ORCHESTRATOR_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/settlement-orchestrator";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+        var response = await httpClient.PostAsJsonAsync($"{endpoint}/stages/initiation/rebuild", new { koreId, uetr, timestamp = DateTime.UtcNow }, ct);
+        response.EnsureSuccessStatusCode();
         _logger.LogDebug("Initiation stage rebuilt for KoreId: {KoreId}", koreId);
     }
 
     private async Task RebuildComplianceAsync(string koreId, string uetr, CancellationToken ct)
     {
-        // PRODUCTION: Real compliance rebuild via settlement orchestrator
-        await Task.CompletedTask;
+        _logger.LogInformation("Rebuilding compliance stage for KoreId: {KoreId}", koreId);
+        var endpoint = Environment.GetEnvironmentVariable("SETTLEMENT_ORCHESTRATOR_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/settlement-orchestrator";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+        var response = await httpClient.PostAsJsonAsync($"{endpoint}/stages/compliance/rebuild", new { koreId, uetr, timestamp = DateTime.UtcNow }, ct);
+        response.EnsureSuccessStatusCode();
         _logger.LogDebug("Compliance stage rebuilt for KoreId: {KoreId}", koreId);
     }
 
     private async Task RebuildVaultOpsAsync(string koreId, string uetr, CancellationToken ct)
     {
-        // PRODUCTION: Real vault ops rebuild via settlement orchestrator
-        await Task.CompletedTask;
+        _logger.LogInformation("Rebuilding vault ops stage for KoreId: {KoreId}", koreId);
+        var endpoint = Environment.GetEnvironmentVariable("SETTLEMENT_ORCHESTRATOR_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/settlement-orchestrator";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+        var response = await httpClient.PostAsJsonAsync($"{endpoint}/stages/vault-ops/rebuild", new { koreId, uetr, timestamp = DateTime.UtcNow }, ct);
+        response.EnsureSuccessStatusCode();
         _logger.LogDebug("Vault ops stage rebuilt for KoreId: {KoreId}", koreId);
     }
 
     private async Task RebuildDispatchAsync(string koreId, string uetr, CancellationToken ct)
     {
-        // PRODUCTION: Real dispatch rebuild via settlement orchestrator
-        await Task.CompletedTask;
+        _logger.LogInformation("Rebuilding dispatch stage for KoreId: {KoreId}", koreId);
+        var endpoint = Environment.GetEnvironmentVariable("SETTLEMENT_ORCHESTRATOR_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/settlement-orchestrator";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+        var response = await httpClient.PostAsJsonAsync($"{endpoint}/stages/dispatch/rebuild", new { koreId, uetr, timestamp = DateTime.UtcNow }, ct);
+        response.EnsureSuccessStatusCode();
         _logger.LogDebug("Dispatch stage rebuilt for KoreId: {KoreId}", koreId);
     }
 
@@ -282,29 +294,37 @@ public class KIPWorkflowService : IKIPWorkflowService
 
     private async Task RebuildSettlementAsync(string koreId, string uetr, CancellationToken ct)
     {
-        // PRODUCTION: Real settlement rebuild via settlement orchestrator
-        await Task.CompletedTask;
+        _logger.LogInformation("Rebuilding settlement stage for KoreId: {KoreId}", koreId);
+        var endpoint = Environment.GetEnvironmentVariable("SETTLEMENT_ORCHESTRATOR_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/settlement-orchestrator";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+        var response = await httpClient.PostAsJsonAsync($"{endpoint}/stages/settlement/rebuild", new { koreId, uetr, timestamp = DateTime.UtcNow }, ct);
+        response.EnsureSuccessStatusCode();
         _logger.LogDebug("Settlement stage rebuilt for KoreId: {KoreId}", koreId);
     }
 
     private async Task RebuildPostingAsync(string koreId, string uetr, CancellationToken ct)
     {
-        // PRODUCTION: Real posting rebuild via settlement orchestrator
-        await Task.CompletedTask;
+        _logger.LogInformation("Rebuilding posting stage for KoreId: {KoreId}", koreId);
+        var endpoint = Environment.GetEnvironmentVariable("SETTLEMENT_ORCHESTRATOR_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/settlement-orchestrator";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+        var response = await httpClient.PostAsJsonAsync($"{endpoint}/stages/posting/rebuild", new { koreId, uetr, timestamp = DateTime.UtcNow }, ct);
+        response.EnsureSuccessStatusCode();
         _logger.LogDebug("Posting stage rebuilt for KoreId: {KoreId}", koreId);
     }
 
     private async Task RebuildProtectionsAsync(string koreId, string uetr, CancellationToken ct)
     {
-        // PRODUCTION: Real protections rebuild via settlement orchestrator
-        await Task.CompletedTask;
+        _logger.LogInformation("Rebuilding protections stage for KoreId: {KoreId}", koreId);
+        var endpoint = Environment.GetEnvironmentVariable("SETTLEMENT_ORCHESTRATOR_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/settlement-orchestrator";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+        var response = await httpClient.PostAsJsonAsync($"{endpoint}/stages/protections/rebuild", new { koreId, uetr, timestamp = DateTime.UtcNow }, ct);
+        response.EnsureSuccessStatusCode();
         _logger.LogDebug("Protections stage rebuilt for KoreId: {KoreId}", koreId);
     }
 
     private async Task<string> GenerateReconciliationReportAsync(string koreId, string uetr, CancellationToken ct)
     {
-        // PRODUCTION: Real report generation via settlement orchestrator
-        await Task.CompletedTask;
+        _logger.LogInformation("Generating reconciliation report for KoreId: {KoreId}", koreId);
         
         // Check PASA rail crossing status
         var nodeDeskStatus = await _nodeDeskVerification.GetNodeDeskStatusAsync(koreId, ct);
