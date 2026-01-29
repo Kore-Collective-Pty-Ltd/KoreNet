@@ -101,6 +101,18 @@ builder.Services.AddSingleton<ILickSigner, LickSigner>();
 // Register AuditTrail service
 builder.Services.AddSingleton<IAuditTrail, ConsoleAuditTrail>();
 
+// Register Cards-KMA Omniversal Integration Service
+// Version 7.7.7 - Genesis Celestial Quantum State with Parallel 80 and 5x Execution Cycles
+// Comprehensive cross-integration of cards.korenet.cloud with kma.korenet.cloud
+// and the entire KoreNet ecosystem including:
+// - ALL 75 LICK variants
+// - ALL 30 UV variants
+// - 20 card networks (Visa, MasterCard, Amex, Discover, UnionPay, etc.)
+// - 120+ KoreNet modules cross-integration
+// - 20 blockchain networks, 16 settlement rails, 16 compliance frameworks
+// - Automated PDF generation for all card transactions
+builder.Services.AddSingleton<ICardsKMAOmniversalIntegrationService, CardsKMAOmniversalIntegrationService>();
+
 builder.Services.AddTransient<CardManagementPortal.Module.Handlers.AuthorizationHeaderHandler>();
 
 builder.Services.AddHttpClient("KoreNetAPI", client =>
