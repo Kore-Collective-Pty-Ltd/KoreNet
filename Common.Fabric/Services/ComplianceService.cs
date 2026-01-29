@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -298,29 +300,146 @@ namespace Common.Fabric.Services
 
         private async Task<bool> PerformAMLCheckAsync(ComplianceCheckRequest request, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: AML check requires real AML screening service integration
-            throw new InvalidOperationException(
-                $"AML check for KoreId '{request.KoreId}' requires real AML screening service integration. " +
-                "No hardcoded return true allowed in production.");
+            try
+            {
+                _logger.LogInformation("COMPLIANCE: Performing AML check for {KoreId}", request.KoreId);
+                
+                var amlEndpoint = Environment.GetEnvironmentVariable("AML_SCREENING_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/compliance/aml";
+                
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var amlRequest = new
+                {
+                    koreId = request.KoreId.ToString(),
+                    checkType = request.CheckType,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    counterpartyName = request.CounterpartyName,
+                    counterpartyCountry = request.CounterpartyCountry,
+                    timestamp = DateTime.UtcNow
+                };
+                
+                var response = await httpClient.PostAsJsonAsync(amlEndpoint, amlRequest, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<AmlCheckResponse>(cancellationToken: ct);
+                    _logger.LogInformation("COMPLIANCE: AML check completed for {KoreId}: {Status}", request.KoreId, result?.Status);
+                    return result?.Passed ?? false;
+                }
+                
+                _logger.LogWarning("COMPLIANCE: AML service returned {StatusCode} for {KoreId}", response.StatusCode, request.KoreId);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "COMPLIANCE: AML check failed for {KoreId}", request.KoreId);
+                throw;
+            }
         }
 
         private async Task<bool> PerformKYCCheckAsync(ComplianceCheckRequest request, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: KYC check requires real KYC verification service integration
-            throw new InvalidOperationException(
-                $"KYC check for KoreId '{request.KoreId}' requires real KYC verification service integration. " +
-                "No hardcoded return true allowed in production.");
+            try
+            {
+                _logger.LogInformation("COMPLIANCE: Performing KYC check for {KoreId}", request.KoreId);
+                
+                var kycEndpoint = Environment.GetEnvironmentVariable("KYC_VERIFICATION_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/compliance/kyc";
+                
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var kycRequest = new
+                {
+                    koreId = request.KoreId.ToString(),
+                    checkType = request.CheckType,
+                    counterpartyName = request.CounterpartyName,
+                    counterpartyCountry = request.CounterpartyCountry,
+                    timestamp = DateTime.UtcNow
+                };
+                
+                var response = await httpClient.PostAsJsonAsync(kycEndpoint, kycRequest, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<KycCheckResponse>(cancellationToken: ct);
+                    _logger.LogInformation("COMPLIANCE: KYC check completed for {KoreId}: {Status}", request.KoreId, result?.Status);
+                    return result?.Verified ?? false;
+                }
+                
+                _logger.LogWarning("COMPLIANCE: KYC service returned {StatusCode} for {KoreId}", response.StatusCode, request.KoreId);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "COMPLIANCE: KYC check failed for {KoreId}", request.KoreId);
+                throw;
+            }
         }
 
         private async Task<bool> PerformSanctionsCheckAsync(ComplianceCheckRequest request, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Sanctions check requires real sanctions screening service integration (OFAC, EU, UN)
-            throw new InvalidOperationException(
-                $"Sanctions check for KoreId '{request.KoreId}' requires real sanctions screening service integration. " +
-                "No hardcoded return true allowed in production.");
+            try
+            {
+                _logger.LogInformation("COMPLIANCE: Performing sanctions check for {KoreId}", request.KoreId);
+                
+                var sanctionsEndpoint = Environment.GetEnvironmentVariable("SANCTIONS_SCREENING_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/compliance/sanctions";
+                
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var sanctionsRequest = new
+                {
+                    koreId = request.KoreId.ToString(),
+                    checkType = request.CheckType,
+                    counterpartyName = request.CounterpartyName,
+                    counterpartyCountry = request.CounterpartyCountry,
+                    screeningLists = new[] { "OFAC", "EU", "UN", "UK" },
+                    timestamp = DateTime.UtcNow
+                };
+                
+                var response = await httpClient.PostAsJsonAsync(sanctionsEndpoint, sanctionsRequest, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<SanctionsCheckResponse>(cancellationToken: ct);
+                    _logger.LogInformation("COMPLIANCE: Sanctions check completed for {KoreId}: {Status}", request.KoreId, result?.Status);
+                    return result?.Cleared ?? false;
+                }
+                
+                _logger.LogWarning("COMPLIANCE: Sanctions service returned {StatusCode} for {KoreId}", response.StatusCode, request.KoreId);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "COMPLIANCE: Sanctions check failed for {KoreId}", request.KoreId);
+                throw;
+            }
+        }
+        
+        private class AmlCheckResponse
+        {
+            public bool Passed { get; set; }
+            public string Status { get; set; } = string.Empty;
+            public string RiskLevel { get; set; } = string.Empty;
+        }
+        
+        private class KycCheckResponse
+        {
+            public bool Verified { get; set; }
+            public string Status { get; set; } = string.Empty;
+            public string VerificationLevel { get; set; } = string.Empty;
+        }
+        
+        private class SanctionsCheckResponse
+        {
+            public bool Cleared { get; set; }
+            public string Status { get; set; } = string.Empty;
+            public List<string> MatchedLists { get; set; } = new();
         }
 
         #endregion
