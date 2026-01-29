@@ -41,8 +41,9 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.graphics.barcode.code128 import Code128
 import os
 
-# Asset paths for stamps and crests
-KORE_CREST_PATH = '/home/ubuntu/repos/KoreNet/docs/kyc/KoreCollective/kore_collective_crest.png'
+# Asset paths for stamps and crests - OFFICIAL KORENATION BRANDING
+KORENATION_CREST_PATH = '/home/ubuntu/repos/KoreNet/assets/korenation_crest.png'
+KORENATION_SEAL_PATH = '/home/ubuntu/repos/KoreNet/assets/korenation_seal.png'
 KORE_STAMP_PATH = '/home/ubuntu/repos/KoreNet/assets/kore_collective_stamp_signed_dated.png'
 
 
@@ -93,15 +94,17 @@ class FinalPackPDFGenerator:
         canvas.setFont('Helvetica', 7)
         canvas.drawRightString(A4[0] - 0.5*inch, A4[1] - 0.43*inch, 'Reg: 2020/118214/07')
         
-        # KoreNation Crest - PROMINENT (top right corner, below header) - PAY PACK V3.0 LOCKED
-        if os.path.exists(KORE_CREST_PATH):
-            # Draw crest larger and more visible
-            canvas.drawImage(KORE_CREST_PATH, A4[0] - 1.3*inch, A4[1] - 1.7*inch, 
-                           width=1.0*inch, height=1.0*inch, preserveAspectRatio=True, mask='auto')
-            # Add "KORE NATION" label below crest
-            canvas.setFont('Helvetica-Bold', 6)
-            canvas.setFillColor(colors.HexColor('#003087'))
-            canvas.drawCentredString(A4[0] - 0.8*inch, A4[1] - 1.8*inch, 'KORE NATION')
+        # KoreNation Crest - OFFICIAL (top right corner, below header) - PAY PACK V3.0 LOCKED
+        if os.path.exists(KORENATION_CREST_PATH):
+            # Draw official KoreNation Crest (gold/blue heraldic crest with eagles)
+            canvas.drawImage(KORENATION_CREST_PATH, A4[0] - 1.4*inch, A4[1] - 1.9*inch, 
+                           width=1.2*inch, height=1.2*inch, preserveAspectRatio=True, mask='auto')
+        
+        # KoreNation Seal - OFFICIAL (bottom left corner) - Sovereign Authority Seal
+        if os.path.exists(KORENATION_SEAL_PATH):
+            # Draw official KoreNation Sovereign Authority Seal
+            canvas.drawImage(KORENATION_SEAL_PATH, 0.3*inch, 0.5*inch, 
+                           width=0.9*inch, height=0.9*inch, preserveAspectRatio=True, mask='auto')
         
         # Kore Collective Stamp with signature (bottom right of each page)
         if os.path.exists(KORE_STAMP_PATH):
