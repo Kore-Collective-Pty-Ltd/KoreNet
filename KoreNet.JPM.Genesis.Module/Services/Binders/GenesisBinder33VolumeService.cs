@@ -1,3 +1,6 @@
+using System.Net.Http;
+using System.Net.Http.Json;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.JPM.Genesis.Module.Services.Binders;
@@ -7,28 +10,37 @@ public class GenesisBinder33VolumeService : IGenesisBinder33VolumeService
     private readonly ILogger<GenesisBinder33VolumeService> _logger;
     private readonly IGenesisPDFGeneratorService _pdfGenerator;
     private readonly ICinematicPDFService _cinematicService;
+    private readonly IConfiguration _configuration;
+    private readonly HttpClient _httpClient;
 
     private static readonly VolumeDefinition[] _volumeDefinitions = GenerateAllVolumeDefinitions();
 
     public GenesisBinder33VolumeService(
         ILogger<GenesisBinder33VolumeService> logger,
         IGenesisPDFGeneratorService pdfGenerator,
-        ICinematicPDFService cinematicService)
+        ICinematicPDFService cinematicService,
+        IConfiguration configuration,
+        IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _pdfGenerator = pdfGenerator;
         _cinematicService = cinematicService;
+        _configuration = configuration;
+        _httpClient = httpClientFactory.CreateClient();
+        _httpClient.Timeout = TimeSpan.FromSeconds(60);
     }
+    
+    private string GetApiEndpoint() => _configuration["GenesisBinderApi:Endpoint"] ?? Environment.GetEnvironmentVariable("GENESIS_BINDER_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/genesis-binder";
 
     public async Task<GenesisBinderResult> GenerateAllVolumesAsync(GenesisBinderRequest request)
     {
         _logger.LogInformation("Generating all 33 volumes of the Sovereign Genesis Canon for: {GenesisId}", request.GenesisId);
-
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var endpoint = GetApiEndpoint();
+        var response = await _httpClient.PostAsJsonAsync($"{endpoint}/volumes/generate-all", new { genesisId = request.GenesisId, timestamp = DateTime.UtcNow });
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<GenesisBinderResult>();
+        _logger.LogInformation("All 33 volumes generated for GenesisId: {GenesisId}", request.GenesisId);
+        return result ?? new GenesisBinderResult(false, "", null!, "Failed to deserialize response");
     }
 
     public async Task<GenesisBinderResult> GenerateVolumeAsync(int volumeNumber, VolumeGenerationRequest request)
@@ -40,11 +52,12 @@ public class GenesisBinder33VolumeService : IGenesisBinder33VolumeService
             return new GenesisBinderResult(false, "", null!, $"Invalid volume number: {volumeNumber}. Must be between 1 and 33.");
         }
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var endpoint = GetApiEndpoint();
+        var response = await _httpClient.PostAsJsonAsync($"{endpoint}/volumes/{volumeNumber}/generate", new { volumeTitle = request.VolumeTitle, timestamp = DateTime.UtcNow });
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<GenesisBinderResult>();
+        _logger.LogInformation("Volume {VolumeNumber} generated successfully", volumeNumber);
+        return result ?? new GenesisBinderResult(false, "", null!, "Failed to deserialize response");
     }
 
     public async Task<GenesisBinderResult> GetVolumeContentAsync(int volumeNumber)
@@ -56,11 +69,12 @@ public class GenesisBinder33VolumeService : IGenesisBinder33VolumeService
             return new GenesisBinderResult(false, "", null!, $"Invalid volume number: {volumeNumber}");
         }
 
-        await Task.CompletedTask;
-        // PRODUCTION: Volume content retrieval requires real Genesis binder service integration
-        throw new InvalidOperationException(
-            $"Volume content retrieval for volume {volumeNumber} requires real Genesis binder service integration. " +
-            "No hardcoded volume definitions allowed in production.");
+        var endpoint = GetApiEndpoint();
+        var response = await _httpClient.GetAsync($"{endpoint}/volumes/{volumeNumber}/content");
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<GenesisBinderResult>();
+        _logger.LogInformation("Volume {VolumeNumber} content retrieved successfully", volumeNumber);
+        return result ?? new GenesisBinderResult(false, "", null!, "Failed to deserialize response");
     }
 
     public async Task<GenesisBinderResult> GetVolumeMetadataAsync(int volumeNumber)
@@ -72,66 +86,67 @@ public class GenesisBinder33VolumeService : IGenesisBinder33VolumeService
             return new GenesisBinderResult(false, "", null!, $"Invalid volume number: {volumeNumber}");
         }
 
-        await Task.CompletedTask;
-        // PRODUCTION: Volume metadata retrieval requires real Genesis binder service integration
-        throw new InvalidOperationException(
-            $"Volume metadata retrieval for volume {volumeNumber} requires real Genesis binder service integration. " +
-            "No hardcoded metadata allowed in production.");
+        var endpoint = GetApiEndpoint();
+        var response = await _httpClient.GetAsync($"{endpoint}/volumes/{volumeNumber}/metadata");
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<GenesisBinderResult>();
+        _logger.LogInformation("Volume {VolumeNumber} metadata retrieved successfully", volumeNumber);
+        return result ?? new GenesisBinderResult(false, "", null!, "Failed to deserialize response");
     }
 
     public async Task<GenesisBinderResult> ValidateVolumeIntegrityAsync(int volumeNumber)
     {
         _logger.LogInformation("Validating integrity for Volume {VolumeNumber}", volumeNumber);
-        await Task.CompletedTask;
-
-        // PRODUCTION: Volume integrity validation requires real Genesis binder service integration
-        throw new InvalidOperationException(
-            $"Volume integrity validation for volume {volumeNumber} requires real Genesis binder service integration. " +
-            "No hardcoded validation results allowed in production.");
+        var endpoint = GetApiEndpoint();
+        var response = await _httpClient.PostAsJsonAsync($"{endpoint}/volumes/{volumeNumber}/validate", new { volumeNumber, timestamp = DateTime.UtcNow });
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<GenesisBinderResult>();
+        _logger.LogInformation("Volume {VolumeNumber} integrity validated successfully", volumeNumber);
+        return result ?? new GenesisBinderResult(false, "", null!, "Failed to deserialize response");
     }
 
     public async Task<GenesisBinderResult> ExportVolumeAsync(int volumeNumber, string format)
     {
         _logger.LogInformation("Exporting Volume {VolumeNumber} as {Format}", volumeNumber, format);
-        await Task.CompletedTask;
-
-        // PRODUCTION: Volume export requires real Genesis binder service integration
-        throw new InvalidOperationException(
-            $"Volume export for volume {volumeNumber} as {format} requires real Genesis binder service integration. " +
-            "No hardcoded export results allowed in production.");
+        var endpoint = GetApiEndpoint();
+        var response = await _httpClient.PostAsJsonAsync($"{endpoint}/volumes/{volumeNumber}/export", new { format, timestamp = DateTime.UtcNow });
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<GenesisBinderResult>();
+        _logger.LogInformation("Volume {VolumeNumber} exported as {Format} successfully", volumeNumber, format);
+        return result ?? new GenesisBinderResult(false, "", null!, "Failed to deserialize response");
     }
 
     public async Task<GenesisBinderResult> GetBinderStatusAsync()
     {
         _logger.LogInformation("Getting binder status");
-        await Task.CompletedTask;
-
-        // PRODUCTION: Binder status retrieval requires real Genesis binder service integration
-        throw new InvalidOperationException(
-            "Binder status retrieval requires real Genesis binder service integration. " +
-            "No hardcoded status data allowed in production.");
+        var endpoint = GetApiEndpoint();
+        var response = await _httpClient.GetAsync($"{endpoint}/status");
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<GenesisBinderResult>();
+        _logger.LogInformation("Binder status retrieved successfully");
+        return result ?? new GenesisBinderResult(false, "", null!, "Failed to deserialize response");
     }
 
     public async Task<GenesisBinderResult> GenerateBinderIndexAsync()
     {
         _logger.LogInformation("Generating binder index");
-        await Task.CompletedTask;
-
-        // PRODUCTION: Binder index generation requires real Genesis binder service integration
-        throw new InvalidOperationException(
-            "Binder index generation requires real Genesis binder service integration. " +
-            "No hardcoded index data allowed in production.");
+        var endpoint = GetApiEndpoint();
+        var response = await _httpClient.PostAsJsonAsync($"{endpoint}/index/generate", new { timestamp = DateTime.UtcNow });
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<GenesisBinderResult>();
+        _logger.LogInformation("Binder index generated successfully");
+        return result ?? new GenesisBinderResult(false, "", null!, "Failed to deserialize response");
     }
 
     public async Task<GenesisBinderResult> GenerateBinderTableOfContentsAsync()
     {
         _logger.LogInformation("Generating binder table of contents");
-        await Task.CompletedTask;
-
-        // PRODUCTION: Binder table of contents generation requires real Genesis binder service integration
-        throw new InvalidOperationException(
-            "Binder table of contents generation requires real Genesis binder service integration. " +
-            "No hardcoded TOC data allowed in production.");
+        var endpoint = GetApiEndpoint();
+        var response = await _httpClient.PostAsJsonAsync($"{endpoint}/toc/generate", new { timestamp = DateTime.UtcNow });
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<GenesisBinderResult>();
+        _logger.LogInformation("Binder table of contents generated successfully");
+        return result ?? new GenesisBinderResult(false, "", null!, "Failed to deserialize response");
     }
 
     private static CinematicScene[] GenerateCinematicScenes(VolumeDefinition definition)
