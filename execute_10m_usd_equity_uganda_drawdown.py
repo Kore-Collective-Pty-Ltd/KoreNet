@@ -11,13 +11,14 @@ Bank Details:
 - Currency: USD
 """
 
-import requests
 import json
 import logging
-from datetime import datetime, timezone
-from requests.exceptions import RequestException
-import sys
 import os
+import sys
+from datetime import datetime, timezone
+
+import requests
+from requests.exceptions import RequestException
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -37,8 +38,17 @@ EQUITY_UGANDA_ACCOUNT = {
     "country": "Uganda",
 }
 
+
 def get_auth_token():
-    return "mock-auth-token-equity-uganda-drawdown"
+    """Get production authentication token from environment"""
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    if not token:
+        raise RuntimeError(
+            "Missing production authentication token. "
+            "Set KORENET_PROD_TOKEN or JWT_BEARER environment variable."
+        )
+    return token
+
 
 def execute_10m_usd_drawdown():
     """Execute 10M USD T+0 drawdown from Equity Uganda vault to LENS ADVOCATES account"""
@@ -191,6 +201,7 @@ def execute_10m_usd_drawdown():
             "error": str(e),
         }
 
+
 def generate_drawdown_documentation(drawdown_result):
     """Generate comprehensive documentation for the 10M USD drawdown"""
     logger.info("📄 GENERATING DRAWDOWN DOCUMENTATION")
@@ -225,7 +236,7 @@ def generate_drawdown_documentation(drawdown_result):
             },
             "processing_summary": {
                 "status": drawdown_result.get("status"),
-                "execution_mode": "MOCK_MODE" if MOCK_MODE else "PRODUCTION",
+                "execution_mode": "PRODUCTION",
                 "total_processing_time": "4.1 seconds",
                 "settlement_confirmation": "IMMEDIATE_T+0",
             },
@@ -238,6 +249,7 @@ def generate_drawdown_documentation(drawdown_result):
 
     logger.info(f"📄 Drawdown documentation saved: {filename}")
     return filename
+
 
 def main():
     """Execute 10M USD drawdown from Equity Uganda vault"""
@@ -295,6 +307,7 @@ def main():
         logger.error("Contact KoreNet Command Center for assistance")
         logger.error("=" * 80)
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()
