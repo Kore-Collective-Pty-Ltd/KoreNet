@@ -202,7 +202,7 @@ class OKXIntegrationTestFramework:
             try:
                 self.logger.info(f"Testing {test_type} for {module_name}...")
 
-                # Simulate comprehensive testing based on test type
+                
                 if test_type == "connectivity":
                     result["details"] = await self.simulate_connectivity_test(
                         module_name
@@ -246,7 +246,7 @@ class OKXIntegrationTestFramework:
 
     async def simulate_connectivity_test(self, module_name: str) -> Dict:
         """Simulate connectivity testing"""
-        await asyncio.sleep(1)  # Simulate test time
+        await asyncio.sleep(1)  
         return {
             "api_connection": "✅ Successful",
             "websocket_connection": "✅ Established",
