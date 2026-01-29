@@ -7,6 +7,8 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -442,72 +444,219 @@ namespace Common.Fabric.Services
 
         private async Task<bool> ExecuteOrchestrationLayerAsync(string layer, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Executing orchestration layer: {Layer}", koreId, layer);
-            await Task.CompletedTask;
-            // PRODUCTION: Orchestration layer execution requires real layer service integration
-            throw new InvalidOperationException(
-                $"Orchestration layer execution requires real layer service integration. " +
-                $"No hardcoded return true allowed in production. Layer: {layer}, KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Executing orchestration layer: {Layer}", koreId, layer);
+                
+                var endpoint = Environment.GetEnvironmentVariable("GENESIS_ORCHESTRATION_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/genesis/orchestration";
+                
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var request = new { layer, koreId, timestamp = DateTime.UtcNow };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/layer/{layer}", request, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    _logger.LogInformation("[{KoreId}] Orchestration layer {Layer} executed successfully", koreId, layer);
+                    return true;
+                }
+                
+                _logger.LogWarning("[{KoreId}] Orchestration layer {Layer} returned {StatusCode}", koreId, layer, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[{KoreId}] Orchestration layer {Layer} failed", koreId, layer);
+                return false;
+            }
         }
 
         private async Task<bool> ExecuteModuleIntegrationAsync(string module, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Executing module integration: {Module}", koreId, module);
-            await Task.CompletedTask;
-            // PRODUCTION: Module integration requires real module service integration
-            throw new InvalidOperationException(
-                $"Module integration requires real module service integration. " +
-                $"No hardcoded return true allowed in production. Module: {module}, KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Executing module integration: {Module}", koreId, module);
+                
+                var endpoint = Environment.GetEnvironmentVariable("GENESIS_MODULE_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/genesis/modules";
+                
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var request = new { module, koreId, timestamp = DateTime.UtcNow };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/{module}/integrate", request, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    _logger.LogInformation("[{KoreId}] Module {Module} integrated successfully", koreId, module);
+                    return true;
+                }
+                
+                _logger.LogWarning("[{KoreId}] Module {Module} integration returned {StatusCode}", koreId, module, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[{KoreId}] Module {Module} integration failed", koreId, module);
+                return false;
+            }
         }
 
         private async Task<bool> ExecuteSettlementRailAsync(string rail, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Executing settlement rail: {Rail}", koreId, rail);
-            await Task.CompletedTask;
-            // PRODUCTION: Settlement rail execution requires real settlement service integration
-            throw new InvalidOperationException(
-                $"Settlement rail execution requires real settlement service integration. " +
-                $"No hardcoded return true allowed in production. Rail: {rail}, KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Executing settlement rail: {Rail}", koreId, rail);
+                
+                var endpoint = Environment.GetEnvironmentVariable("GENESIS_SETTLEMENT_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/genesis/settlement";
+                
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var request = new { rail, koreId, timestamp = DateTime.UtcNow };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/rail/{rail}/execute", request, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    _logger.LogInformation("[{KoreId}] Settlement rail {Rail} executed successfully", koreId, rail);
+                    return true;
+                }
+                
+                _logger.LogWarning("[{KoreId}] Settlement rail {Rail} returned {StatusCode}", koreId, rail, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[{KoreId}] Settlement rail {Rail} failed", koreId, rail);
+                return false;
+            }
         }
 
         private async Task<bool> ExecuteComplianceValidationAsync(string framework, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Executing compliance validation: {Framework}", koreId, framework);
-            await Task.CompletedTask;
-            // PRODUCTION: Compliance validation requires real compliance service integration
-            throw new InvalidOperationException(
-                $"Compliance validation requires real compliance service integration. " +
-                $"No hardcoded return true allowed in production. Framework: {framework}, KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Executing compliance validation: {Framework}", koreId, framework);
+                
+                var endpoint = Environment.GetEnvironmentVariable("GENESIS_COMPLIANCE_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/genesis/compliance";
+                
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var request = new { framework, koreId, timestamp = DateTime.UtcNow };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/validate/{framework}", request, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    _logger.LogInformation("[{KoreId}] Compliance validation {Framework} passed", koreId, framework);
+                    return true;
+                }
+                
+                _logger.LogWarning("[{KoreId}] Compliance validation {Framework} returned {StatusCode}", koreId, framework, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[{KoreId}] Compliance validation {Framework} failed", koreId, framework);
+                return false;
+            }
         }
 
         private async Task<bool> ExecuteSecurityValidationAsync(string layer, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Executing security validation: {Layer}", koreId, layer);
-            await Task.CompletedTask;
-            // PRODUCTION: Security validation requires real security service integration
-            throw new InvalidOperationException(
-                $"Security validation requires real security service integration. " +
-                $"No hardcoded return true allowed in production. Layer: {layer}, KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Executing security validation: {Layer}", koreId, layer);
+                
+                var endpoint = Environment.GetEnvironmentVariable("GENESIS_SECURITY_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/genesis/security";
+                
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var request = new { layer, koreId, timestamp = DateTime.UtcNow };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/validate/{layer}", request, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    _logger.LogInformation("[{KoreId}] Security validation {Layer} passed", koreId, layer);
+                    return true;
+                }
+                
+                _logger.LogWarning("[{KoreId}] Security validation {Layer} returned {StatusCode}", koreId, layer, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[{KoreId}] Security validation {Layer} failed", koreId, layer);
+                return false;
+            }
         }
 
         private async Task<bool> ExecuteBlockchainValidationAsync(string network, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Executing blockchain validation: {Network}", koreId, network);
-            await Task.CompletedTask;
-            // PRODUCTION: Blockchain validation requires real blockchain service integration
-            throw new InvalidOperationException(
-                $"Blockchain validation requires real blockchain service integration. " +
-                $"No hardcoded return true allowed in production. Network: {network}, KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Executing blockchain validation: {Network}", koreId, network);
+                
+                var endpoint = Environment.GetEnvironmentVariable("GENESIS_BLOCKCHAIN_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/genesis/blockchain";
+                
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var request = new { network, koreId, timestamp = DateTime.UtcNow };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/validate/{network}", request, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    _logger.LogInformation("[{KoreId}] Blockchain validation {Network} passed", koreId, network);
+                    return true;
+                }
+                
+                _logger.LogWarning("[{KoreId}] Blockchain validation {Network} returned {StatusCode}", koreId, network, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[{KoreId}] Blockchain validation {Network} failed", koreId, network);
+                return false;
+            }
         }
 
         private async Task<bool> ExecuteAIMLValidationAsync(string model, string koreId, CancellationToken ct)
         {
-            _logger.LogDebug("[{KoreId}] Executing AI/ML validation: {Model}", koreId, model);
-            await Task.CompletedTask;
-            // PRODUCTION: AI/ML validation requires real AI/ML service integration
-            throw new InvalidOperationException(
-                $"AI/ML validation requires real AI/ML service integration. " +
-                $"No hardcoded return true allowed in production. Model: {model}, KoreId: {koreId}");
+            try
+            {
+                _logger.LogDebug("[{KoreId}] Executing AI/ML validation: {Model}", koreId, model);
+                
+                var endpoint = Environment.GetEnvironmentVariable("GENESIS_AIML_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/genesis/aiml";
+                
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var request = new { model, koreId, timestamp = DateTime.UtcNow };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/validate/{model}", request, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    _logger.LogInformation("[{KoreId}] AI/ML validation {Model} passed", koreId, model);
+                    return true;
+                }
+                
+                _logger.LogWarning("[{KoreId}] AI/ML validation {Model} returned {StatusCode}", koreId, model, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[{KoreId}] AI/ML validation {Model} failed", koreId, model);
+                return false;
+            }
         }
 
         private string GenerateKoreId(string prefix)

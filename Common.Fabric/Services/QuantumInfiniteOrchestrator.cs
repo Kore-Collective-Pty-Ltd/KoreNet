@@ -168,19 +168,61 @@ namespace Common.Fabric.Services
 
         private async Task<QuantumDimensionState> AggregateQuantumDimensionAsync(QuantumDimension dimension, string koreId, CancellationToken ct)
         {
-            var client = _httpClientFactory.CreateClient("QuantumService");
-            var endpoint = $"https://quantum.korenet.cloud/dimension/{dimension.DimensionId}/state";
+            try
+            {
+                var client = _httpClientFactory.CreateClient("QuantumService");
+                var endpoint = Environment.GetEnvironmentVariable("QUANTUM_SERVICE_ENDPOINT") 
+                    ?? "https://quantum.korenet.cloud/api/v1";
 
-            using var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
-            request.Headers.Add("X-KoreID", koreId);
-            request.Headers.Add("X-Dimension-Level", dimension.Level.ToString());
+                using var request = new HttpRequestMessage(HttpMethod.Get, $"{endpoint}/dimension/{dimension.DimensionId}/state");
+                request.Headers.Add("X-KoreID", koreId);
+                request.Headers.Add("X-Dimension-Level", dimension.Level.ToString());
 
-            // PRODUCTION: Quantum state measurement requires real quantum service integration
-            _logger.LogError("PRODUCTION: AggregateQuantumDimensionAsync requires real quantum service integration for dimension {DimensionId}", dimension.DimensionId);
-            await Task.CompletedTask;
-            throw new InvalidOperationException(
-                $"Quantum state measurement for dimension '{dimension.DimensionId}' requires real quantum service integration. " +
-                "No simulated quantum state data allowed in production.");
+                var response = await client.SendAsync(request, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<QuantumDimensionState>(cancellationToken: ct);
+                    if (result != null)
+                    {
+                        _logger.LogInformation("[{KoreId}] Quantum dimension {DimensionId} state retrieved: Coherence={Coherence}", 
+                            koreId, dimension.DimensionId, result.CoherenceLevel);
+                        return result;
+                    }
+                }
+
+                _logger.LogWarning("[{KoreId}] Quantum service returned {StatusCode} for dimension {DimensionId}", 
+                    koreId, response.StatusCode, dimension.DimensionId);
+                
+                return new QuantumDimensionState
+                {
+                    DimensionId = dimension.DimensionId,
+                    DimensionName = dimension.Name,
+                    Level = dimension.Level,
+                    IsCoherent = false,
+                    IsEntangled = false,
+                    InSuperposition = false,
+                    CoherenceLevel = 0.0,
+                    StateVector = GenerateStateVector(),
+                    MeasuredAt = DateTime.UtcNow,
+                    Status = $"ServiceUnavailable: {response.StatusCode}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[{KoreId}] Failed to aggregate quantum dimension {DimensionId}", koreId, dimension.DimensionId);
+                return new QuantumDimensionState
+                {
+                    DimensionId = dimension.DimensionId,
+                    DimensionName = dimension.Name,
+                    Level = dimension.Level,
+                    IsCoherent = false,
+                    CoherenceLevel = 0.0,
+                    StateVector = GenerateStateVector(),
+                    MeasuredAt = DateTime.UtcNow,
+                    Status = $"Error: {ex.Message}"
+                };
+            }
         }
 
         private string GenerateStateVector()
