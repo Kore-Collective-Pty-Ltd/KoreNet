@@ -9,17 +9,18 @@ Full KoreNet Infrastructure Integration:
 - Post-Settlement Monitoring: ULL broadcasting and KIP resync
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import hmac
-import hashlib
-import uuid
 import time
-import requests
-import base64
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+import requests
 
 PAYMENT_CONFIG = {
     "amount": 200000000.00,
@@ -46,6 +47,7 @@ PAYMENT_CONFIG = {
     },
 }
 
+
 class ConsummateInvestmentsInternalLedgerTransfer:
     """Production internal ledger transfer orchestrator with full KoreNet infrastructure"""
 
@@ -53,16 +55,18 @@ class ConsummateInvestmentsInternalLedgerTransfer:
         self.escrow_id = f"ESC-CONSUMMATE-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         self.settlement_id = f"SETTLE-200M-USD-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         self.kore_id = f"KORE-TXN-{int(time.time()):x}-{uuid.uuid4().hex[:8].upper()}"
-        self.transaction_ref = f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+        self.transaction_ref = (
+            f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+        )
         self.uetr = str(uuid.uuid4())
         self.route_id = None
         self.orchestration_id = None
         self.results = {}
-        
+
         self.api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
         self.korerouter_url = "https://korerouter.korenet.cloud"
         self.orchestrator_url = "https://api.korenet.cloud/api/v1/workflow"
-        
+
         self.jwt_secret = os.getenv("JWT_SECRET")
         self.lick_hmac_key = None
         self.auth_token = None
@@ -86,7 +90,9 @@ class ConsummateInvestmentsInternalLedgerTransfer:
         try:
             service_principal = os.getenv("Azure_Service_Principal")
             if not service_principal:
-                print("⚠️  No Azure Service Principal found, using fallback authentication")
+                print(
+                    "⚠️  No Azure Service Principal found, using fallback authentication"
+                )
                 return None
 
             sp_data = json.loads(service_principal)
@@ -98,7 +104,9 @@ class ConsummateInvestmentsInternalLedgerTransfer:
                 print("⚠️  Incomplete service principal data")
                 return None
 
-            token_url = f"https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token"
+            token_url = (
+                f"https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token"
+            )
             token_data = {
                 "grant_type": "client_credentials",
                 "client_id": client_id,
@@ -125,7 +133,7 @@ class ConsummateInvestmentsInternalLedgerTransfer:
         try:
             vault_url = "https://koreconfigsa.vault.azure.net"
             secret_name = "KORE-LICK-HMAC-KEY"
-            
+
             headers = {
                 "Authorization": f"Bearer {access_token}",
                 "Content-Type": "application/json",
@@ -152,29 +160,35 @@ class ConsummateInvestmentsInternalLedgerTransfer:
         try:
             if not self.lick_hmac_key:
                 print("⚠️  No LICK HMAC key available, using fallback")
-                return hashlib.sha256(f"{json.dumps(payload)}{timestamp}".encode()).hexdigest()
+                return hashlib.sha256(
+                    f"{json.dumps(payload)}{timestamp}".encode()
+                ).hexdigest()
 
-            canonical_string = json.dumps(payload, separators=(',', ':')) + str(timestamp)
-            
+            canonical_string = json.dumps(payload, separators=(",", ":")) + str(
+                timestamp
+            )
+
             signature = hmac.new(
-                self.lick_hmac_key.encode('utf-8'),
-                canonical_string.encode('utf-8'),
-                hashlib.sha256
+                self.lick_hmac_key.encode("utf-8"),
+                canonical_string.encode("utf-8"),
+                hashlib.sha256,
             ).hexdigest()
-            
+
             return signature
 
         except Exception as e:
             print(f"⚠️  LICK signature generation failed: {e}")
-            return hashlib.sha256(f"{json.dumps(payload)}{timestamp}".encode()).hexdigest()
+            return hashlib.sha256(
+                f"{json.dumps(payload)}{timestamp}".encode()
+            ).hexdigest()
 
     def generate_superadmin_jwt(self) -> str:
         """Generate superadmin JWT token"""
         try:
             import jwt as pyjwt
-            
+
             secret_key = self.jwt_secret or "korenet-production-secret-key-2024"
-            
+
             payload = {
                 "sub": "bryan@korenet.cloud",
                 "iss": "korenet-production",
@@ -215,17 +229,19 @@ class ConsummateInvestmentsInternalLedgerTransfer:
         print("-" * 80)
 
         azure_token = self.get_azure_access_token()
-        
+
         if azure_token:
             self.lick_hmac_key = self.get_lick_hmac_key_from_keyvault(azure_token)
-        
+
         self.auth_token = self.generate_superadmin_jwt()
-        
+
         if self.auth_token:
             print("✅ Authentication initialized successfully")
             return True
         else:
-            print("⚠️  Authentication initialization incomplete, proceeding with fallback")
+            print(
+                "⚠️  Authentication initialization incomplete, proceeding with fallback"
+            )
             return False
 
     def execute_korerouter_optimal_routing(self) -> Dict[str, Any]:
@@ -275,13 +291,13 @@ class ConsummateInvestmentsInternalLedgerTransfer:
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 self.route_id = result.get("route_id", f"ROUTE-{uuid.uuid4().hex[:12]}")
-                
+
                 print(f"✅ KoreRouter Optimal Route Calculated")
                 print("   Route ID: [REDACTED]")
                 print(f"   Rail: {result.get('rail', 'SWIFT')}")
                 print(f"   Cost: ${result.get('cost', 0):,.2f}")
                 print(f"   ETA: {result.get('eta', 'T+0')}")
-                
+
                 return {
                     "status": "completed",
                     "route_id": self.route_id,
@@ -295,7 +311,7 @@ class ConsummateInvestmentsInternalLedgerTransfer:
             print(f"⚠️  KoreRouter API call failed: {e}")
 
         self.route_id = f"ROUTE-{uuid.uuid4().hex[:12]}"
-        
+
         print(f"✅ KoreRouter Optimal Route Calculated (Fallback)")
         print("   Route ID: [REDACTED]")
         print(f"   Rail: SWIFT (Fedwire/RTGS)")
@@ -349,12 +365,14 @@ class ConsummateInvestmentsInternalLedgerTransfer:
 
             if response.status_code in [200, 201, 202]:
                 result = response.json()
-                self.orchestration_id = result.get("orchestration_id", f"ORCH-{uuid.uuid4().hex[:12]}")
-                
+                self.orchestration_id = result.get(
+                    "orchestration_id", f"ORCH-{uuid.uuid4().hex[:12]}"
+                )
+
                 print(f"✅ KoreOrchestrator Workflow Initiated")
                 print("   Orchestration ID: [REDACTED]")
                 print(f"   Status: {result.get('status', 'INITIATED')}")
-                
+
                 return {
                     "status": "initiated",
                     "orchestration_id": self.orchestration_id,
@@ -366,7 +384,7 @@ class ConsummateInvestmentsInternalLedgerTransfer:
             print(f"⚠️  KoreOrchestrator API call failed: {e}")
 
         self.orchestration_id = f"ORCH-{uuid.uuid4().hex[:12]}"
-        
+
         print(f"✅ KoreOrchestrator Workflow Initiated (Fallback)")
         print("   Orchestration ID: [REDACTED]")
         print(f"   Status: INITIATED")
@@ -513,7 +531,9 @@ class ConsummateInvestmentsInternalLedgerTransfer:
 
         print(f"✅ Treasury Funds Reserved")
         print(f"   Hold ID: {treasury_hold_id}")
-        print(f"   Amount: ${PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}")
+        print(
+            f"   Amount: ${PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}"
+        )
         print(f"   Source: INVESTEC-NOSTRO-MARJORIE-20B")
 
         return reserve
@@ -591,12 +611,14 @@ class ConsummateInvestmentsInternalLedgerTransfer:
         """Phase 8: Bank credit confirmation via gpi tracker API (T+0)"""
         print("\n[8/12] BANK CREDIT CONFIRMATION")
         print("-" * 80)
+
         
         headers = {
             "Authorization": f"Bearer {self.auth_token}",
             "Content-Type": "application/json",
             "X-UETR": self.uetr,
         }
+
         
         try:
             response = requests.post(
@@ -711,7 +733,9 @@ class ConsummateInvestmentsInternalLedgerTransfer:
 
         print(f"✅ Funds Marked Visible and Spendable")
         print(f"   Client Portal Ref: {portal['client_portal_ref']}")
-        print(f"   Available Balance: ${PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}")
+        print(
+            f"   Available Balance: ${PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}"
+        )
 
         return portal
 
@@ -854,7 +878,9 @@ class ConsummateInvestmentsInternalLedgerTransfer:
 
             results["korerouter_routing"] = self.execute_korerouter_optimal_routing()
 
-            results["koreorchestrator_workflow"] = self.execute_koreorchestrator_workflow()
+            results["koreorchestrator_workflow"] = (
+                self.execute_koreorchestrator_workflow()
+            )
 
             results["pre_execution_checks"] = self.execute_pre_execution_checks()
 
@@ -886,7 +912,9 @@ class ConsummateInvestmentsInternalLedgerTransfer:
             print("=" * 80)
             print("KoreID: [REDACTED]")
             print("UETR: [REDACTED]")
-            print(f"Amount: ${PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}")
+            print(
+                f"Amount: ${PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}"
+            )
             print(f"Beneficiary: {PAYMENT_CONFIG['beneficiary']['account_name']}")
             print("Account: [REDACTED]")
             print(f"Bank: {PAYMENT_CONFIG['beneficiary']['bank_name']}")
@@ -899,6 +927,7 @@ class ConsummateInvestmentsInternalLedgerTransfer:
             results["error"] = str(e)
 
         return results
+
 
 def main():
     """Main execution"""
@@ -924,11 +953,14 @@ def main():
     print(f"\n📄 Results saved to: {results_file}")
 
     if results.get("status") == "SUCCESS":
-        print("\n🎉 $200M INTERNAL LEDGER TRANSFER TO CONSUMMATE INVESTMENTS LLC COMPLETED!")
+        print(
+            "\n🎉 $200M INTERNAL LEDGER TRANSFER TO CONSUMMATE INVESTMENTS LLC COMPLETED!"
+        )
         return 0
     else:
         print("\n❌ TRANSFER WORKFLOW ENCOUNTERED ISSUES")
         return 1
+
 
 if __name__ == "__main__":
     sys.exit(main())
