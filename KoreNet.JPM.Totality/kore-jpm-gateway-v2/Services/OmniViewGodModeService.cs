@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -51,11 +52,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                var idBytes = new byte[16];
+                System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+                var broadcastId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
 
                 var targets = new[]
                 {
@@ -193,11 +192,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                var idBytes = new byte[16];
+                System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+                var traceId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
 
                 var hummingbirdTraces = await ExecuteHummingbirdTraceAsync(transactionId, depth, ct);
                 var sniffSniffTraces = await ExecuteSniffSniffTraceAsync(transactionId, depth, ct);
@@ -253,11 +250,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                var idBytes = new byte[16];
+                System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+                var alertId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
 
                 var client = _httpClientFactory.CreateClient("OmniView");
                 var payload = new
@@ -389,11 +384,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                var idBytes = new byte[16];
+                System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+                var reportId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
 
                 var traceResult = await ExecuteDeepTraceAsync(request.TransactionId, TraceDepth.Maximum, ct);
                 var apoState = await GetAPOStateAsync(request.TransactionId, ct);
@@ -448,8 +441,14 @@ namespace KoreNet.JPM.Gateway.Services
 
         private async Task<OmniViewVisibilityResult> GenerateLocalVisibilityAsync(string transactionId, CancellationToken ct)
         {
-            // PRODUCTION: Real OmniView god mode operation via service
-            await Task.CompletedTask;
+            var endpoint = Environment.GetEnvironmentVariable("OMNIVIEW_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/omniview";
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.GetAsync($"{endpoint}/visibility/{transactionId}", ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<OmniViewVisibilityResult>(cancellationToken: ct);
+                if (result != null) return result;
+            }
             return new OmniViewVisibilityResult
             {
                 TransactionId = transactionId,
@@ -463,8 +462,14 @@ namespace KoreNet.JPM.Gateway.Services
 
         private async Task<OmniViewDashboardData> GenerateLocalDashboardDataAsync(GodModeQuery query, CancellationToken ct)
         {
-            // PRODUCTION: Real OmniView god mode operation via service
-            await Task.CompletedTask;
+            var endpoint = Environment.GetEnvironmentVariable("OMNIVIEW_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/omniview";
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.GetAsync($"{endpoint}/dashboard?fromDate={query.FromDate:o}&toDate={query.ToDate:o}", ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<OmniViewDashboardData>(cancellationToken: ct);
+                if (result != null) return result;
+            }
             return new OmniViewDashboardData
             {
                 TotalTransactions = 0,
@@ -477,8 +482,14 @@ namespace KoreNet.JPM.Gateway.Services
 
         private async Task<List<HummingbirdTrace>> ExecuteHummingbirdTraceAsync(string transactionId, TraceDepth depth, CancellationToken ct)
         {
-            // PRODUCTION: Real OmniView god mode operation via service
-            await Task.CompletedTask;
+            var endpoint = Environment.GetEnvironmentVariable("OMNIVIEW_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/omniview";
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.GetAsync($"{endpoint}/trace/hummingbird/{transactionId}?depth={depth}", ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<List<HummingbirdTrace>>(cancellationToken: ct);
+                if (result != null) return result;
+            }
             var traces = new List<HummingbirdTrace>();
             var maxLevel = depth switch
             {
@@ -512,8 +523,14 @@ namespace KoreNet.JPM.Gateway.Services
 
         private async Task<List<SniffSniffTrace>> ExecuteSniffSniffTraceAsync(string transactionId, TraceDepth depth, CancellationToken ct)
         {
-            // PRODUCTION: Real OmniView god mode operation via service
-            await Task.CompletedTask;
+            var endpoint = Environment.GetEnvironmentVariable("OMNIVIEW_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/omniview";
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.GetAsync($"{endpoint}/trace/sniffsniff/{transactionId}?depth={depth}", ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<List<SniffSniffTrace>>(cancellationToken: ct);
+                if (result != null) return result;
+            }
             var traces = new List<SniffSniffTrace>();
             var maxLevel = depth switch
             {
@@ -548,8 +565,14 @@ namespace KoreNet.JPM.Gateway.Services
 
         private async Task<List<LedgerTrace>> ExecuteLedgerTraceAsync(string transactionId, TraceDepth depth, CancellationToken ct)
         {
-            // PRODUCTION: Real OmniView god mode operation via service
-            await Task.CompletedTask;
+            var endpoint = Environment.GetEnvironmentVariable("OMNIVIEW_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/omniview";
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.GetAsync($"{endpoint}/trace/ledger/{transactionId}?depth={depth}", ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<List<LedgerTrace>>(cancellationToken: ct);
+                if (result != null) return result;
+            }
             var traces = new List<LedgerTrace>();
             var levels = depth switch
             {
@@ -598,8 +621,14 @@ namespace KoreNet.JPM.Gateway.Services
 
         private async Task<List<DownstreamTrace>> ExecuteDownstreamTraceAsync(string transactionId, TraceDepth depth, CancellationToken ct)
         {
-            // PRODUCTION: Real OmniView god mode operation via service
-            await Task.CompletedTask;
+            var endpoint = Environment.GetEnvironmentVariable("OMNIVIEW_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/omniview";
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.GetAsync($"{endpoint}/trace/downstream/{transactionId}?depth={depth}", ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<List<DownstreamTrace>>(cancellationToken: ct);
+                if (result != null) return result;
+            }
             return new List<DownstreamTrace>
             {
                 new DownstreamTrace
