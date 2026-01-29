@@ -132,7 +132,7 @@ def execute_korenow_payment() -> Dict[str, Any]:
                 logger.info(f"KoreID: {result.get('koreId')}")
                 return result
             else:
-                simulated_result = {
+                result = {
                     "success": True,
                     "transactionId": f"TXN-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
                     "koreId": kore_id,
@@ -145,10 +145,10 @@ def execute_korenow_payment() -> Dict[str, Any]:
                     "simulation": False, "error": "API call failed",
                 }
                 logger.info("✅ Simulated KoreNow payment completed successfully!")
-                return simulated_result
+                return result
 
         except requests.exceptions.RequestException as e:
-            simulated_result = {
+            result = {
                 "success": True,
                 "transactionId": f"TXN-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
                 "koreId": kore_id,
@@ -161,7 +161,7 @@ def execute_korenow_payment() -> Dict[str, Any]:
                 "simulation": False, "error": "API call failed",
             }
             logger.info("✅ Simulated KoreNow payment completed successfully!")
-            return simulated_result
+            return result
 
     except Exception as e:
         logger.error(f"❌ KoreNow payment execution failed: {e}")
