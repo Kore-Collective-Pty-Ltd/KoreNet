@@ -568,16 +568,30 @@ namespace Common.Fabric.Services
 
         private async Task<PostingAuthorityStatus> EnforcePostingAuthorityAsync(CancellationToken ct)
         {
-            // PRODUCTION: Posting authority enforcement requires real banking system integration
-            // Must verify authorized signers against actual bank/vault authorization systems
-            await _auditTrail.LogAsync("CelestialPostingAuthorityError", new
+            try
             {
-                error = "Posting authority enforcement requires real banking system integration. No hardcoded signer lists allowed in production."
-            });
-            throw new InvalidOperationException(
-                "Posting authority enforcement requires real banking system integration. " +
-                "Authorized signers must be verified against actual bank/vault authorization systems (SWIFT, PASA, correspondent bank APIs). " +
-                "No hardcoded signer lists or posting rules allowed in production.");
+                var endpoint = Environment.GetEnvironmentVariable("POSTING_AUTHORITY_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/posting-authority";
+                using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.GetAsync($"{endpoint}/enforce", ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<PostingAuthorityStatus>(cancellationToken: ct);
+                    if (result != null)
+                    {
+                        await _auditTrail.LogAsync("CelestialPostingAuthorityEnforced", new { status = result.IsAuthorized, level = result.AuthorizationLevel });
+                        return result;
+                    }
+                }
+                
+                _logger.LogWarning("Posting authority API returned {StatusCode}", response.StatusCode);
+                return new PostingAuthorityStatus { IsAuthorized = false, AuthorizationLevel = "UNAVAILABLE", ErrorMessage = $"API returned {response.StatusCode}" };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to enforce posting authority");
+                return new PostingAuthorityStatus { IsAuthorized = false, AuthorizationLevel = "ERROR", ErrorMessage = ex.Message };
+            }
         }
 
         private async Task<VisibilitySyncStatus> EnforceVisibilitySyncAsync(CancellationToken ct)
