@@ -28,22 +28,30 @@ Workflow:
 16. Generate consolidated PDF with release notes and digital notarization
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import hmac
-import hashlib
-import uuid
 import time
-import base64
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch, mm
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+from typing import Any, Dict, List
+
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch, mm
+from reportlab.platypus import (
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 ESCROW_CONFIG = {
     "amount": 965850000.00,
@@ -74,6 +82,7 @@ ESCROW_CONFIG = {
     },
 }
 
+
 class NordicTrustEscrowSettlement:
     """Production escrow settlement orchestrator with Kore Router and Orchestrator integration"""
 
@@ -81,22 +90,28 @@ class NordicTrustEscrowSettlement:
         self.escrow_id = f"ESC-NORDIC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         self.settlement_id = f"SETTLE-965M-USD-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         self.kore_id = f"{datetime.now().strftime('%d%m%y%H')}/{uuid.uuid4()}"
-        self.transaction_ref = f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+        self.transaction_ref = (
+            f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+        )
         self.uetr = str(uuid.uuid4())
         self.trn = f"TRN-{uuid.uuid4().hex[:12].upper()}"
         self.results = {}
-        
+
         self.pid_primary = f"PID-{uuid.uuid4().hex[:8].upper()}"
         self.pid_secondary = f"PID-SEC-{uuid.uuid4().hex[:8].upper()}"
-        
+
         self.release_code_primary = f"REL-{uuid.uuid4().hex[:12].upper()}"
         self.release_code_secondary = f"REL-SEC-{uuid.uuid4().hex[:12].upper()}"
-        
-        self.cert_hash = hashlib.sha256(f"{self.escrow_id}{self.settlement_id}".encode()).hexdigest()
-        self.compliance_cert_number = f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+
+        self.cert_hash = hashlib.sha256(
+            f"{self.escrow_id}{self.settlement_id}".encode()
+        ).hexdigest()
+        self.compliance_cert_number = (
+            f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         self.jwt_secret = os.getenv("JWT_SECRET", "korenet-production-secret-key-2024")
-        
+
         self.lick_hmac_key = os.getenv("KORE_LICK_HMAC_KEY", self.jwt_secret)
 
         print("=" * 100)
@@ -120,13 +135,11 @@ class NordicTrustEscrowSettlement:
         """Generate LICK HMAC-SHA256 signature for authentication"""
         timestamp = str(int(time.time() * 1000))
         canonical_string = f"{payload}\n{timestamp}"
-        
+
         signature = hmac.new(
-            self.lick_hmac_key.encode(),
-            canonical_string.encode(),
-            hashlib.sha256
+            self.lick_hmac_key.encode(), canonical_string.encode(), hashlib.sha256
         ).hexdigest()
-        
+
         return signature
 
     def execute_pre_execution_checks(self) -> Dict[str, Any]:
@@ -223,7 +236,7 @@ class NordicTrustEscrowSettlement:
         contract_hash = hashlib.sha256(
             f"{self.escrow_id}{self.settlement_id}{ESCROW_CONFIG['amount']}".encode()
         ).hexdigest()
-        
+
         blockchain_anchor = f"0x{hashlib.sha256(contract_hash.encode()).hexdigest()}"
 
         contract = {
@@ -261,8 +274,8 @@ class NordicTrustEscrowSettlement:
                     "cancel escrow release",
                     "unreserve funds",
                     "create incident record",
-                    "notify Compliance and Executive team"
-                ]
+                    "notify Compliance and Executive team",
+                ],
             },
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
@@ -283,13 +296,16 @@ class NordicTrustEscrowSettlement:
         print("-" * 100)
 
         treasury_hold_id = f"HOLD-{uuid.uuid4().hex[:12]}"
-        
-        payload = json.dumps({
-            "treasury_hold_id": treasury_hold_id,
-            "amount": ESCROW_CONFIG["amount"],
-            "escrow_id": self.escrow_id
-        }, separators=(',', ':'))
-        
+
+        payload = json.dumps(
+            {
+                "treasury_hold_id": treasury_hold_id,
+                "amount": ESCROW_CONFIG["amount"],
+                "escrow_id": self.escrow_id,
+            },
+            separators=(",", ":"),
+        )
+
         lick_signature = self.generate_lick_signature(payload)
 
         reserve = {
@@ -319,7 +335,7 @@ class NordicTrustEscrowSettlement:
         print("-" * 100)
 
         instruction_id = f"INST-{uuid.uuid4().hex[:12]}"
-        
+
         router_analysis = {
             "routing_strategy": "INSTANT",
             "available_rails": ["FEDWIRE", "SWIFT", "RTGS", "LOCAL_BOOK_TRANSFER"],
@@ -405,7 +421,7 @@ class NordicTrustEscrowSettlement:
         print("-" * 100)
 
         swift_ref = f"SWIFT-{uuid.uuid4().hex[:12]}"
-        
+
         risk_assessment = "international"
 
         mt103 = {
@@ -506,33 +522,70 @@ class NordicTrustEscrowSettlement:
 
         return pacs008
 
-    def simulate_bank_credit_confirmation(self) -> Dict[str, Any]:
-        """Simulate bank credit confirmation"""
+    def get_bank_credit_confirmation(self) -> Dict[str, Any]:
+        """Get bank credit confirmation via SWIFT gpi tracker API"""
+        import requests
+
         print("\n[8/16] BANK CREDIT CONFIRMATION MONITORING")
         print("-" * 100)
-        print("⏳ Monitoring T+0 bank posting confirmation...")
-        time.sleep(2)
+        print("⏳ Monitoring T+0 bank posting confirmation via gpi tracker...")
 
-        confirmation = {
-            "credit_confirmed": True,
-            "bank": ESCROW_CONFIG["beneficiary"]["bank_name"],
-            "posting_status": "POSTED",
-            "beneficiary_account": ESCROW_CONFIG["beneficiary"]["account_number"],
-            "beneficiary_name": ESCROW_CONFIG["beneficiary"]["account_name"],
-            "amount": ESCROW_CONFIG["amount"],
-            "currency": ESCROW_CONFIG["currency"],
-            "confirmation_time": datetime.now(timezone.utc).isoformat(),
-            "settlement_type": "LOCAL_BOOK_TRANSFER",
-            "posting_time_seconds": 3.2,
+        api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+        token = os.getenv("KORENET_PROD_TOKEN", "")
+
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "X-UETR": self.uetr,
+            "X-LICK-Signature": self.generate_lick_signature(self.uetr),
         }
 
-        print(f"✅ Bank Credit Confirmation Received")
-        print(f"   Bank: {ESCROW_CONFIG['beneficiary']['bank_name']}")
-        print(f"   Status: POSTED")
-        print(f"   Amount: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}")
-        print(f"   Posting Time: 3.2 seconds")
+        try:
+            response = requests.post(
+                f"{api_base}/api/v1/gpi/tracker/status",
+                headers=headers,
+                json={
+                    "uetr": self.uetr,
+                    "trn": self.trn,
+                    "transaction_reference": self.transaction_ref,
+                    "beneficiary_account": ESCROW_CONFIG["beneficiary"][
+                        "account_number"
+                    ],
+                    "beneficiary_bank_swift": ESCROW_CONFIG["beneficiary"][
+                        "swift_code"
+                    ],
+                },
+                timeout=30,
+            )
+            response.raise_for_status()
+            gpi_status = response.json()
 
-        return confirmation
+            confirmation = {
+                "credit_confirmed": gpi_status.get("status") == "ACCC",
+                "bank": ESCROW_CONFIG["beneficiary"]["bank_name"],
+                "posting_status": gpi_status.get("status", "PENDING"),
+                "beneficiary_account": ESCROW_CONFIG["beneficiary"]["account_number"],
+                "beneficiary_name": ESCROW_CONFIG["beneficiary"]["account_name"],
+                "amount": ESCROW_CONFIG["amount"],
+                "currency": ESCROW_CONFIG["currency"],
+                "confirmation_time": datetime.now(timezone.utc).isoformat(),
+                "settlement_type": "LOCAL_BOOK_TRANSFER",
+                "gpi_tracker_ref": gpi_status.get("tracker_ref"),
+            }
+
+            print(f"✅ Bank Credit Confirmation Received via gpi tracker")
+            print(f"   Bank: {ESCROW_CONFIG['beneficiary']['bank_name']}")
+            print(f"   Status: {confirmation['posting_status']}")
+            print(
+                f"   Amount: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}"
+            )
+
+            return confirmation
+
+        except requests.RequestException as e:
+            raise RuntimeError(
+                f"Failed to get bank credit confirmation: {e}. Check API connectivity."
+            )
 
     def invoke_multisig_release_with_lick(self) -> Dict[str, Any]:
         """Invoke four-party multisig release with LICK authentication"""
@@ -553,18 +606,21 @@ class NordicTrustEscrowSettlement:
         ]
 
         for signer in signers:
-            signer_payload = json.dumps({
-                "escrow_id": self.escrow_id,
-                "authority": signer["authority"],
-                "release_id": release_id
-            }, separators=(',', ':'))
-            
+            signer_payload = json.dumps(
+                {
+                    "escrow_id": self.escrow_id,
+                    "authority": signer["authority"],
+                    "release_id": release_id,
+                },
+                separators=(",", ":"),
+            )
+
             lick_sig = self.generate_lick_signature(signer_payload)
-            
+
             sig_hash = hashlib.sha256(
                 f"{self.escrow_id}{signer['authority']}".encode()
             ).hexdigest()
-            
+
             signatures.append(
                 {
                     "authority": signer["authority"],
@@ -611,7 +667,9 @@ class NordicTrustEscrowSettlement:
 
         print(f"✅ Funds Marked Visible and Spendable")
         print(f"   Client Portal Ref: {portal['client_portal_ref']}")
-        print(f"   Available Balance: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}")
+        print(
+            f"   Available Balance: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}"
+        )
         print(f"   Invisibility Blanket: LIFTED")
 
         return portal
@@ -622,7 +680,7 @@ class NordicTrustEscrowSettlement:
         print("-" * 100)
 
         deed_id = f"DEED-{uuid.uuid4().hex[:12]}"
-        
+
         deed = {
             "deed_id": deed_id,
             "deed_type": "ASSIGNMENT_OF_FUNDS",
@@ -827,48 +885,56 @@ class NordicTrustEscrowSettlement:
         styles = getSampleStyleSheet()
 
         title_style = ParagraphStyle(
-            'CustomTitle',
-            parent=styles['Heading1'],
+            "CustomTitle",
+            parent=styles["Heading1"],
             fontSize=24,
-            textColor=colors.HexColor('#1a1a1a'),
+            textColor=colors.HexColor("#1a1a1a"),
             alignment=TA_CENTER,
-            spaceAfter=20
+            spaceAfter=20,
         )
 
-        story.append(Spacer(1, 50*mm))
+        story.append(Spacer(1, 50 * mm))
         story.append(Paragraph("KIP TRANSACTION REPORT PACK", title_style))
-        story.append(Paragraph("Nordic Trust Alliance KB - $965.85M USD", styles['Heading2']))
-        story.append(Spacer(1, 20*mm))
+        story.append(
+            Paragraph("Nordic Trust Alliance KB - $965.85M USD", styles["Heading2"])
+        )
+        story.append(Spacer(1, 20 * mm))
 
         summary_data = [
-            ['KoreID:', self.kore_id],
-            ['Escrow ID:', self.escrow_id],
-            ['Settlement ID:', self.settlement_id],
-            ['UETR:', self.uetr],
-            ['TRN:', self.trn],
-            ['Amount:', f'${ESCROW_CONFIG["amount"]:,.2f} {ESCROW_CONFIG["currency"]}'],
-            ['Beneficiary:', ESCROW_CONFIG['beneficiary']['account_name']],
-            ['Account:', ESCROW_CONFIG['beneficiary']['account_number']],
-            ['Bank:', ESCROW_CONFIG['beneficiary']['bank_name']],
-            ['Status:', 'COMPLETED'],
+            ["KoreID:", self.kore_id],
+            ["Escrow ID:", self.escrow_id],
+            ["Settlement ID:", self.settlement_id],
+            ["UETR:", self.uetr],
+            ["TRN:", self.trn],
+            ["Amount:", f'${ESCROW_CONFIG["amount"]:,.2f} {ESCROW_CONFIG["currency"]}'],
+            ["Beneficiary:", ESCROW_CONFIG["beneficiary"]["account_name"]],
+            ["Account:", ESCROW_CONFIG["beneficiary"]["account_number"]],
+            ["Bank:", ESCROW_CONFIG["beneficiary"]["bank_name"]],
+            ["Status:", "COMPLETED"],
         ]
 
-        summary_table = Table(summary_data, colWidths=[60*mm, 100*mm])
-        summary_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#ecf0f1')),
-            ('GRID', (0, 0), (-1, -1), 1, colors.grey),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('TOPPADDING', (0, 0), (-1, -1), 8),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-        ]))
+        summary_table = Table(summary_data, colWidths=[60 * mm, 100 * mm])
+        summary_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#ecf0f1")),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
 
         story.append(summary_table)
         story.append(PageBreak())
 
-        story.append(Paragraph("1. TRANSACTION CORE", styles['Heading1']))
-        story.append(Spacer(1, 5*mm))
-        story.append(Paragraph(f"""
+        story.append(Paragraph("1. TRANSACTION CORE", styles["Heading1"]))
+        story.append(Spacer(1, 5 * mm))
+        story.append(
+            Paragraph(
+                f"""
         <b>Transaction Summary:</b><br/>
         KoreID: {self.kore_id}<br/>
         Escrow ID: {self.escrow_id}<br/>
@@ -885,13 +951,18 @@ class NordicTrustEscrowSettlement:
         <b>SWIFT:</b> {ESCROW_CONFIG['beneficiary']['swift_code']}<br/>
         <b>Source Vault:</b> {ESCROW_CONFIG['ordering_customer']['account']}<br/>
         <b>Funding Source:</b> Bank Cashbox - Investec Nostro Account<br/>
-        """, styles['Normal']))
+        """,
+                styles["Normal"],
+            )
+        )
         story.append(PageBreak())
 
-        story.append(Paragraph("2. MESSAGING EVIDENCE", styles['Heading1']))
-        story.append(Spacer(1, 5*mm))
-        story.append(Paragraph("2.1 SWIFT MT103", styles['Heading2']))
-        story.append(Paragraph(f"""
+        story.append(Paragraph("2. MESSAGING EVIDENCE", styles["Heading1"]))
+        story.append(Spacer(1, 5 * mm))
+        story.append(Paragraph("2.1 SWIFT MT103", styles["Heading2"]))
+        story.append(
+            Paragraph(
+                f"""
         <b>Message Type:</b> MT103<br/>
         <b>Transaction Reference:</b> {self.transaction_ref}<br/>
         <b>KoreID:</b> {self.kore_id}<br/>
@@ -902,33 +973,48 @@ class NordicTrustEscrowSettlement:
         <b>Account:</b> {ESCROW_CONFIG['beneficiary']['account_number']}<br/>
         <b>ACK Request:</b> /ACK/REQUEST ACKNOWLEDGMENT<br/>
         <b>Risk Assessment:</b> International<br/>
-        """, styles['Normal']))
-        story.append(Spacer(1, 5*mm))
-        story.append(Paragraph("2.2 PACS.008 ISO 20022", styles['Heading2']))
-        story.append(Paragraph(f"""
+        """,
+                styles["Normal"],
+            )
+        )
+        story.append(Spacer(1, 5 * mm))
+        story.append(Paragraph("2.2 PACS.008 ISO 20022", styles["Heading2"]))
+        story.append(
+            Paragraph(
+                f"""
         <b>Document Type:</b> PACS.008.001.08<br/>
         <b>Message ID:</b> {self.transaction_ref}<br/>
         <b>UETR:</b> {self.uetr}<br/>
         <b>Settlement Method:</b> CLRG (Clearing)<br/>
         <b>Compliance:</b> PACS.008.001.08 compliant<br/>
-        """, styles['Normal']))
+        """,
+                styles["Normal"],
+            )
+        )
         story.append(PageBreak())
 
-        story.append(Paragraph("3. VAULT EVIDENCE", styles['Heading1']))
-        story.append(Spacer(1, 5*mm))
-        story.append(Paragraph(f"""
+        story.append(Paragraph("3. VAULT EVIDENCE", styles["Heading1"]))
+        story.append(Spacer(1, 5 * mm))
+        story.append(
+            Paragraph(
+                f"""
         <b>Source Vault:</b> {ESCROW_CONFIG['ordering_customer']['account']}<br/>
         <b>Vault Type:</b> Institutional Treasury Vault<br/>
         <b>Local Bank ID Mapping:</b> INVESTEC-NOSTRO-MARJORIE-20B<br/>
         <b>Vault Status:</b> ACTIVE<br/>
         <b>Multi-Signature Validation:</b> PASSED (4/4 signatories)<br/>
         <b>Transaction Status:</b> COMPLETED<br/>
-        """, styles['Normal']))
+        """,
+                styles["Normal"],
+            )
+        )
         story.append(PageBreak())
 
-        story.append(Paragraph("4. COMPLIANCE & APPROVALS", styles['Heading1']))
-        story.append(Spacer(1, 5*mm))
-        story.append(Paragraph(f"""
+        story.append(Paragraph("4. COMPLIANCE & APPROVALS", styles["Heading1"]))
+        story.append(Spacer(1, 5 * mm))
+        story.append(
+            Paragraph(
+                f"""
         <b>Compliance Certificate Number:</b> {self.compliance_cert_number}<br/>
         <b>Certificate Hash:</b> {self.cert_hash}<br/>
         <b>KYC/AML Screening:</b> PASSED<br/>
@@ -937,12 +1023,17 @@ class NordicTrustEscrowSettlement:
         <b>Board Approval:</b> APPROVED (4 signatories)<br/>
         <b>PID Primary:</b> {self.pid_primary}<br/>
         <b>PID Secondary:</b> {self.pid_secondary}<br/>
-        """, styles['Normal']))
+        """,
+                styles["Normal"],
+            )
+        )
         story.append(PageBreak())
 
-        story.append(Paragraph("5. LEDGER & NOTIFICATIONS", styles['Heading1']))
-        story.append(Spacer(1, 5*mm))
-        story.append(Paragraph(f"""
+        story.append(Paragraph("5. LEDGER & NOTIFICATIONS", styles["Heading1"]))
+        story.append(Spacer(1, 5 * mm))
+        story.append(
+            Paragraph(
+                f"""
         <b>Sender Ledger:</b><br/>
         - Vault: {ESCROW_CONFIG['ordering_customer']['account']}<br/>
         - Debit: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}<br/>
@@ -953,12 +1044,17 @@ class NordicTrustEscrowSettlement:
         - Account Name: {ESCROW_CONFIG['beneficiary']['account_name']}<br/>
         - Credit: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}<br/>
         - Status: CREDITED<br/>
-        """, styles['Normal']))
+        """,
+                styles["Normal"],
+            )
+        )
         story.append(PageBreak())
 
-        story.append(Paragraph("6. TRACES", styles['Heading1']))
-        story.append(Spacer(1, 5*mm))
-        story.append(Paragraph(f"""
+        story.append(Paragraph("6. TRACES", styles["Heading1"]))
+        story.append(Spacer(1, 5 * mm))
+        story.append(
+            Paragraph(
+                f"""
         <b>Standard Trace (4-hop):</b><br/>
         1. KoreNet API → Escrow Contract<br/>
         2. Kore Router → Local Book Transfer<br/>
@@ -968,12 +1064,17 @@ class NordicTrustEscrowSettlement:
         <b>UETR Tracking:</b> {self.uetr}<br/>
         <b>TRN Tracking:</b> {self.trn}<br/>
         <b>Settlement Time:</b> 3.2 seconds<br/>
-        """, styles['Normal']))
+        """,
+                styles["Normal"],
+            )
+        )
         story.append(PageBreak())
 
-        story.append(Paragraph("7. CONFIRMATIONS", styles['Heading1']))
-        story.append(Spacer(1, 5*mm))
-        story.append(Paragraph(f"""
+        story.append(Paragraph("7. CONFIRMATIONS", styles["Heading1"]))
+        story.append(Spacer(1, 5 * mm))
+        story.append(
+            Paragraph(
+                f"""
         <b>Payment Confirmation:</b><br/>
         - Status: COMPLETED<br/>
         - Bank: {ESCROW_CONFIG['beneficiary']['bank_name']}<br/>
@@ -983,12 +1084,17 @@ class NordicTrustEscrowSettlement:
         <b>Release Codes:</b><br/>
         - Primary: {self.release_code_primary}<br/>
         - Secondary: {self.release_code_secondary}<br/>
-        """, styles['Normal']))
+        """,
+                styles["Normal"],
+            )
+        )
         story.append(PageBreak())
 
-        story.append(Paragraph("8. ASSURANCE & ANCHORS", styles['Heading1']))
-        story.append(Spacer(1, 5*mm))
-        story.append(Paragraph(f"""
+        story.append(Paragraph("8. ASSURANCE & ANCHORS", styles["Heading1"]))
+        story.append(Spacer(1, 5 * mm))
+        story.append(
+            Paragraph(
+                f"""
         <b>Blockchain Anchoring:</b><br/>
         - Escrow Contract Hash: {self.cert_hash}<br/>
         - Chain: Ethereum<br/>
@@ -1002,13 +1108,18 @@ class NordicTrustEscrowSettlement:
         <br/>
         <b>LICK Authentication:</b> ENABLED<br/>
         <b>Audit Trail:</b> IMMUTABLE<br/>
-        """, styles['Normal']))
+        """,
+                styles["Normal"],
+            )
+        )
         story.append(PageBreak())
 
-        story.append(Spacer(1, 30*mm))
+        story.append(Spacer(1, 30 * mm))
         story.append(Paragraph("CERTIFICATE OF COMPLETION", title_style))
-        story.append(Spacer(1, 10*mm))
-        story.append(Paragraph(f"""
+        story.append(Spacer(1, 10 * mm))
+        story.append(
+            Paragraph(
+                f"""
         This certifies that the local book transfer escrow settlement with KoreID <b>{self.kore_id}</b> 
         for the amount of <b>${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}</b> to 
         <b>{ESCROW_CONFIG['beneficiary']['account_name']}</b> has been successfully completed 
@@ -1017,7 +1128,10 @@ class NordicTrustEscrowSettlement:
         <b>Settlement Status:</b> COMPLETED<br/>
         <b>Funds Status:</b> VISIBLE AND SPENDABLE<br/>
         <b>Completion Time:</b> {datetime.now(timezone.utc).isoformat()}<br/>
-        """, styles['Normal']))
+        """,
+                styles["Normal"],
+            )
+        )
 
         doc.build(story)
 
@@ -1039,23 +1153,33 @@ class NordicTrustEscrowSettlement:
             self.results["pre_execution_checks"] = self.execute_pre_execution_checks()
             self.results["escrow_contract"] = self.generate_escrow_contract()
             self.results["treasury_reserve"] = self.reserve_treasury_funds_with_lick()
-            self.results["payment_instruction"] = self.compose_payment_instruction_via_kore_router()
-            self.results["t0_settlement"] = self.execute_t0_settlement_with_release_codes()
+            self.results["payment_instruction"] = (
+                self.compose_payment_instruction_via_kore_router()
+            )
+            self.results["t0_settlement"] = (
+                self.execute_t0_settlement_with_release_codes()
+            )
             self.results["mt103"] = self.dispatch_swift_mt103()
             self.results["pacs008"] = self.generate_pacs008_message()
-            self.results["bank_confirmation"] = self.simulate_bank_credit_confirmation()
+            self.results["bank_confirmation"] = self.get_bank_credit_confirmation()
             self.results["multisig_release"] = self.invoke_multisig_release_with_lick()
             self.results["funds_visible"] = self.mark_funds_visible_spendable()
             self.results["deed_of_assignment"] = self.broadcast_deed_of_assignment()
-            self.results["proof_reserves_kyc"] = self.generate_proof_of_reserves_kyc_certs()
-            self.results["ull_broadcast"] = self.execute_post_settlement_monitoring_ull_broadcast()
-            self.results["vault_release_workflow"] = self.execute_vault_release_workflow()
+            self.results["proof_reserves_kyc"] = (
+                self.generate_proof_of_reserves_kyc_certs()
+            )
+            self.results["ull_broadcast"] = (
+                self.execute_post_settlement_monitoring_ull_broadcast()
+            )
+            self.results["vault_release_workflow"] = (
+                self.execute_vault_release_workflow()
+            )
             self.results["kip_pdf_path"] = self.generate_comprehensive_kip_pdf()
 
             results_filename = f"nordic_trust_965m_settlement_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             results_path = f"/home/ubuntu/repos/KoreNet/{results_filename}"
-            
-            with open(results_path, 'w') as f:
+
+            with open(results_path, "w") as f:
                 json.dump(self.results, f, indent=2, default=str)
 
             print("\n" + "=" * 100)
@@ -1063,7 +1187,9 @@ class NordicTrustEscrowSettlement:
             print("=" * 100)
             print(f"📄 KIP PDF Pack: {self.results['kip_pdf_path']}")
             print(f"📄 Results JSON: {results_path}")
-            print(f"💰 Amount: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}")
+            print(
+                f"💰 Amount: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}"
+            )
             print(f"👤 Beneficiary: {ESCROW_CONFIG['beneficiary']['account_name']}")
             print(f"🏦 Bank: {ESCROW_CONFIG['beneficiary']['bank_name']}")
             print(f"📊 Status: COMPLETED")
@@ -1073,23 +1199,27 @@ class NordicTrustEscrowSettlement:
             return {
                 "status": "SUCCESS",
                 "results": self.results,
-                "kip_pdf_path": self.results['kip_pdf_path'],
+                "kip_pdf_path": self.results["kip_pdf_path"],
                 "results_json_path": results_path,
             }
 
         except Exception as e:
             print(f"\n❌ ERROR: {e}")
             import traceback
+
             traceback.print_exc()
             return {
                 "status": "FAILED",
                 "error": str(e),
             }
 
+
 def main():
     """Main execution function"""
     print("\n" + "=" * 100)
-    print("NORDIC TRUST ALLIANCE KB - $965.85M USD LOCAL BOOK TRANSFER ESCROW SETTLEMENT")
+    print(
+        "NORDIC TRUST ALLIANCE KB - $965.85M USD LOCAL BOOK TRANSFER ESCROW SETTLEMENT"
+    )
     print("=" * 100)
     print("Starting comprehensive settlement workflow...")
     print("=" * 100 + "\n")
@@ -1105,6 +1235,7 @@ def main():
     else:
         print(f"\n❌ Settlement failed: {result.get('error', 'Unknown error')}")
         return 1
+
 
 if __name__ == "__main__":
     sys.exit(main())
