@@ -1,4 +1,6 @@
 using System;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -72,21 +74,33 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            await Task.CompletedTask;
-            // PRODUCTION: Transaction validation requires real Ripple blockchain RPC query
-            throw new InvalidOperationException(
-                $"Transaction validation requires real Ripple blockchain RPC query. " +
-                $"TxHash: {txHash}. " +
-                "No simulated Success=true validation results allowed in production.");
+            var rippleServerUrl = Environment.GetEnvironmentVariable("RIPPLE_SERVER_URL") ?? "https://s1.ripple.com:51234";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var payload = new { method = "tx", @params = new[] { new { transaction = txHash } } };
+            var response = await httpClient.PostAsJsonAsync(rippleServerUrl, payload);
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<RippleTxResponse>();
+            await _auditTrail.LogAsync("RippleValidatorService", new { action = "ValidateTransaction", txHash, validated = result?.Result?.Validated ?? false });
+            return new KoreChain.Validators.Types.ValidatorTransactionResult 
+            { 
+                Success = result?.Result?.Validated ?? false, 
+                TransactionHash = txHash,
+                NetworkName = "Ripple"
+            };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Validator status check requires real Ripple node health check
-            throw new InvalidOperationException(
-                "Validator status check requires real Ripple node health check. " +
-                "No hardcoded true values allowed in production.");
+            var rippleServerUrl = Environment.GetEnvironmentVariable("RIPPLE_SERVER_URL") ?? "https://s1.ripple.com:51234";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            var payload = new { method = "server_info", @params = new object[] { } };
+            var response = await httpClient.PostAsJsonAsync(rippleServerUrl, payload);
+            var isRunning = response.IsSuccessStatusCode;
+            await _auditTrail.LogAsync("RippleValidatorService", new { action = "IsValidatorRunning", isRunning });
+            return isRunning;
         }
+        
+        private class RippleTxResponse { public RippleTxResult? Result { get; set; } }
+        private class RippleTxResult { public bool Validated { get; set; } }
     }
 }

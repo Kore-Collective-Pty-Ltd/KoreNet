@@ -72,21 +72,35 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            await Task.CompletedTask;
-            // PRODUCTION: Transaction validation requires real Stellar Horizon API query
-            throw new InvalidOperationException(
-                $"Transaction validation requires real Stellar Horizon API query. " +
-                $"TxHash: {txHash}. " +
-                "No simulated Success=true validation results allowed in production.");
+            
+            var stellarHorizonUrl = Environment.GetEnvironmentVariable("STELLAR_HORIZON_URL") ?? "https://horizon.stellar.org";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.GetAsync($"{stellarHorizonUrl}/transactions/{txHash}");
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var responseContent = await response.Content.ReadAsStringAsync();
+                var doc = System.Text.Json.JsonDocument.Parse(responseContent);
+                if (doc.RootElement.TryGetProperty("successful", out var successful))
+                {
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = successful.GetBoolean(),
+                        TransactionHash = txHash,
+                        NetworkName = "Stellar-PRODUCTION"
+                    };
+                }
+            }
+            
+            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = $"Failed to validate transaction {txHash}", TransactionHash = txHash };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Validator status check requires real Stellar node health check
-            throw new InvalidOperationException(
-                "Validator status check requires real Stellar node health check. " +
-                "No hardcoded true values allowed in production.");
+            var stellarHorizonUrl = Environment.GetEnvironmentVariable("STELLAR_HORIZON_URL") ?? "https://horizon.stellar.org";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            var response = await httpClient.GetAsync($"{stellarHorizonUrl}/");
+            return response.IsSuccessStatusCode;
         }
     }
 }
