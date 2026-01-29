@@ -506,33 +506,62 @@ class NordicTrustEscrowSettlement:
 
         return pacs008
 
-    def simulate_bank_credit_confirmation(self) -> Dict[str, Any]:
-        """Simulate bank credit confirmation"""
+    def get_bank_credit_confirmation(self) -> Dict[str, Any]:
+        """Get bank credit confirmation via SWIFT gpi tracker API"""
+        import requests
+        
         print("\n[8/16] BANK CREDIT CONFIRMATION MONITORING")
         print("-" * 100)
-        print("⏳ Monitoring T+0 bank posting confirmation...")
-        time.sleep(2)
-
-        confirmation = {
-            "credit_confirmed": True,
-            "bank": ESCROW_CONFIG["beneficiary"]["bank_name"],
-            "posting_status": "POSTED",
-            "beneficiary_account": ESCROW_CONFIG["beneficiary"]["account_number"],
-            "beneficiary_name": ESCROW_CONFIG["beneficiary"]["account_name"],
-            "amount": ESCROW_CONFIG["amount"],
-            "currency": ESCROW_CONFIG["currency"],
-            "confirmation_time": datetime.now(timezone.utc).isoformat(),
-            "settlement_type": "LOCAL_BOOK_TRANSFER",
-            "posting_time_seconds": 3.2,
+        print("⏳ Monitoring T+0 bank posting confirmation via gpi tracker...")
+        
+        api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+        token = os.getenv("KORENET_PROD_TOKEN", "")
+        
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "X-UETR": self.uetr,
+            "X-LICK-Signature": self.generate_lick_signature(self.uetr),
         }
-
-        print(f"✅ Bank Credit Confirmation Received")
-        print(f"   Bank: {ESCROW_CONFIG['beneficiary']['bank_name']}")
-        print(f"   Status: POSTED")
-        print(f"   Amount: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}")
-        print(f"   Posting Time: 3.2 seconds")
-
-        return confirmation
+        
+        try:
+            response = requests.post(
+                f"{api_base}/api/v1/gpi/tracker/status",
+                headers=headers,
+                json={
+                    "uetr": self.uetr,
+                    "trn": self.trn,
+                    "transaction_reference": self.transaction_ref,
+                    "beneficiary_account": ESCROW_CONFIG["beneficiary"]["account_number"],
+                    "beneficiary_bank_swift": ESCROW_CONFIG["beneficiary"]["swift_code"],
+                },
+                timeout=30
+            )
+            response.raise_for_status()
+            gpi_status = response.json()
+            
+            confirmation = {
+                "credit_confirmed": gpi_status.get("status") == "ACCC",
+                "bank": ESCROW_CONFIG["beneficiary"]["bank_name"],
+                "posting_status": gpi_status.get("status", "PENDING"),
+                "beneficiary_account": ESCROW_CONFIG["beneficiary"]["account_number"],
+                "beneficiary_name": ESCROW_CONFIG["beneficiary"]["account_name"],
+                "amount": ESCROW_CONFIG["amount"],
+                "currency": ESCROW_CONFIG["currency"],
+                "confirmation_time": datetime.now(timezone.utc).isoformat(),
+                "settlement_type": "LOCAL_BOOK_TRANSFER",
+                "gpi_tracker_ref": gpi_status.get("tracker_ref"),
+            }
+            
+            print(f"✅ Bank Credit Confirmation Received via gpi tracker")
+            print(f"   Bank: {ESCROW_CONFIG['beneficiary']['bank_name']}")
+            print(f"   Status: {confirmation['posting_status']}")
+            print(f"   Amount: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}")
+            
+            return confirmation
+            
+        except requests.RequestException as e:
+            raise RuntimeError(f"Failed to get bank credit confirmation: {e}. Check API connectivity.")
 
     def invoke_multisig_release_with_lick(self) -> Dict[str, Any]:
         """Invoke four-party multisig release with LICK authentication"""
@@ -1043,7 +1072,7 @@ class NordicTrustEscrowSettlement:
             self.results["t0_settlement"] = self.execute_t0_settlement_with_release_codes()
             self.results["mt103"] = self.dispatch_swift_mt103()
             self.results["pacs008"] = self.generate_pacs008_message()
-            self.results["bank_confirmation"] = self.simulate_bank_credit_confirmation()
+            self.results["bank_confirmation"] = self.get_bank_credit_confirmation()
             self.results["multisig_release"] = self.invoke_multisig_release_with_lick()
             self.results["funds_visible"] = self.mark_funds_visible_spendable()
             self.results["deed_of_assignment"] = self.broadcast_deed_of_assignment()
