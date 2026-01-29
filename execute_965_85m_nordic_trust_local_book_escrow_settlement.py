@@ -525,14 +525,14 @@ class NordicTrustEscrowSettlement:
     def get_bank_credit_confirmation(self) -> Dict[str, Any]:
         """Get bank credit confirmation via SWIFT gpi tracker API"""
         import requests
-
+        
         print("\n[8/16] BANK CREDIT CONFIRMATION MONITORING")
         print("-" * 100)
         print("⏳ Monitoring T+0 bank posting confirmation via gpi tracker...")
-
+        
         api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
         token = os.getenv("KORENET_PROD_TOKEN", "")
-
+        
         headers = {
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
@@ -540,6 +540,7 @@ class NordicTrustEscrowSettlement:
             "X-LICK-Signature": self.generate_lick_signature(self.uetr),
         }
 
+        
         try:
             response = requests.post(
                 f"{api_base}/api/v1/gpi/tracker/status",
@@ -576,8 +577,7 @@ class NordicTrustEscrowSettlement:
             print(f"✅ Bank Credit Confirmation Received via gpi tracker")
             print(f"   Bank: {ESCROW_CONFIG['beneficiary']['bank_name']}")
             print(f"   Status: {confirmation['posting_status']}")
-            print(
-                f"   Amount: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}"
+            print(f"   Amount: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}"
             )
 
             return confirmation

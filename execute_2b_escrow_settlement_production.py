@@ -289,13 +289,13 @@ class ProductionEscrowSettlement:
     def get_bank_credit_confirmation(self) -> Dict[str, Any]:
         """Get bank credit confirmation via SWIFT gpi tracker API"""
         import requests
-
+        
         print("\n[6/12] BANK CREDIT CONFIRMATION")
         print("-" * 80)
-
+        
         api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
         token = os.getenv("KORENET_PROD_TOKEN", "")
-
+        
         headers = {
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
