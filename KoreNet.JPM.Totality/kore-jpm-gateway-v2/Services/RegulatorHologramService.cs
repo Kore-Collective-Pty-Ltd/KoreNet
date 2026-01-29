@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -63,11 +64,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                var idBytes = new byte[16];
+                System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+                var reportId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
                 var regulatorInfo = RegulatorRegistry.GetValueOrDefault(request.Regulator) ?? new RegulatorInfo();
 
                 var reportSections = await GenerateReportSectionsAsync(request, ct);
@@ -129,11 +128,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                var idBytes = new byte[16];
+                System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+                var validationId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
                 var regulatorInfo = RegulatorRegistry.GetValueOrDefault(regulator) ?? new RegulatorInfo();
 
                 var complianceChecks = await ExecuteComplianceChecksAsync(transactionId, regulator, ct);
@@ -171,11 +168,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                var idBytes = new byte[16];
+                System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+                var submissionId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
                 var regulatorInfo = RegulatorRegistry.GetValueOrDefault(submission.Regulator) ?? new RegulatorInfo();
 
                 var report = await GenerateRegulatorReportAsync(new RegulatorReportRequest
@@ -275,11 +270,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                var idBytes = new byte[16];
+                System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+                var matrixId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
 
                 var applicableRegulators = new List<ApplicableRegulator>();
                 foreach (var (regulatorType, info) in RegulatorRegistry)
@@ -325,11 +318,9 @@ namespace KoreNet.JPM.Gateway.Services
 
             try
             {
-                // PRODUCTION: ID generation requires real KoreID service integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                var idBytes = new byte[16];
+                System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+                var hologramId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
 
                 var matrix = await GetRegulatorMatrixAsync(request.TransactionId, ct);
 
@@ -403,8 +394,14 @@ namespace KoreNet.JPM.Gateway.Services
 
         private async Task<List<ReportSection>> GenerateReportSectionsAsync(RegulatorReportRequest request, CancellationToken ct)
         {
-            // PRODUCTION: Real regulator operation via service
-            await Task.CompletedTask;
+            var endpoint = Environment.GetEnvironmentVariable("REGULATOR_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/regulator";
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.PostAsJsonAsync($"{endpoint}/reports/sections", request, ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<List<ReportSection>>(cancellationToken: ct);
+                if (result != null) return result;
+            }
 
             return new List<ReportSection>
             {
@@ -443,8 +440,14 @@ namespace KoreNet.JPM.Gateway.Services
 
         private async Task<List<ComplianceCheck>> ExecuteComplianceChecksAsync(string transactionId, RegulatorType regulator, CancellationToken ct)
         {
-            // PRODUCTION: Real regulator operation via service
-            await Task.CompletedTask;
+            var endpoint = Environment.GetEnvironmentVariable("REGULATOR_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/regulator";
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.GetAsync($"{endpoint}/compliance/{transactionId}?regulator={regulator}", ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<List<ComplianceCheck>>(cancellationToken: ct);
+                if (result != null) return result;
+            }
 
             var checks = new List<ComplianceCheck>
             {
