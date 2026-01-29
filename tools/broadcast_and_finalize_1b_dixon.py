@@ -12,12 +12,13 @@ This script will:
 REQUIRES: KORENET_PROD_TOKEN environment variable or Azure Key Vault access.
 """
 
-import os
 import json
-import subprocess
+import os
 import shutil
+import subprocess
 import sys
 from datetime import datetime
+
 import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
@@ -31,6 +32,7 @@ FINAL_PDF = os.path.join(
 
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+
 
 def fetch_prod_token_from_keyvault(vault_name: str = "koreconfigsa"):
     """Attempt to fetch a production token from Azure Key Vault using DefaultAzureCredential.
@@ -59,9 +61,11 @@ def fetch_prod_token_from_keyvault(vault_name: str = "koreconfigsa"):
         print("Failed to fetch token from Key Vault:", e)
     return None
 
+
 def load_transaction():
     with open(TRANSACTION_JSON, "r", encoding="utf-8") as f:
         return json.load(f)
+
 
 def generate_kip_report(tx_json_path, out_pdf_path):
     # Use the existing generator script if present
@@ -91,6 +95,7 @@ def generate_kip_report(tx_json_path, out_pdf_path):
         ]
         print("Falling back to subprocess KIP report generator:", " ".join(cmd))
         subprocess.check_call(cmd)
+
 
 def create_final_bundle():
     tx = load_transaction()
@@ -124,40 +129,8 @@ def create_final_bundle():
     print("Final settlement advice created:", FINAL_PDF)
     return metadata
 
-def do_ull_broadcast_simulated(tx):
-    payload = {
-        "transactionType": "VAULT_RELEASE_TRANSACTION",
-        "paymentReference": tx.get("transfer_id"),
-        "koreId": tx.get("transaction_id"),
-        "amount": tx.get("amount"),
-        "currency": tx.get("currency"),
-        "beneficiary": tx.get("beneficiary", {}),
-        "timestamp": tx.get("timestamp"),
-    }
-    result = {
-        "broadcast_id": f"ULL-FAIL-{int(datetime.utcnow().timestamp())}",
-        "status": "failed",
-        "payload": payload,
-        "targets_reached": ["universal-ledger", "kore-network", "kore-pulse"],
-    }
-    with open(SIMULATED_BROADCAST_JSON, "w", encoding="utf-8") as f:
-        json.dump(result, f, indent=2)
-    print("Simulated ULL broadcast written to", SIMULATED_BROADCAST_JSON)
-    return result
 
-def do_master_sync_simulated(tx):
-    result = {
-        "sync_id": f"SIM-SYNC-{int(datetime.utcnow().timestamp())}",
-        "status": "failed",
-        "master_vault_id": "korenet-master-vault-eur",
-        "timestamp": datetime.utcnow().isoformat() + "Z",
-    }
-    with open(SIMULATED_SYNC_JSON, "w", encoding="utf-8") as f:
-        json.dump(result, f, indent=2)
-    print("Simulated master vault sync written to", SIMULATED_SYNC_JSON)
-    return result
-
-def do_ull_broadcast_real(tx):
+def do_ull_broadcast(tx):
     headers = {
         "Authorization": f"Bearer {PROD_TOKEN}",
         "Content-Type": "application/json",
@@ -177,7 +150,8 @@ def do_ull_broadcast_real(tx):
     r.raise_for_status()
     return r.json()
 
-def do_master_sync_real():
+
+def do_master_sync():
     headers = {
         "Authorization": f"Bearer {PROD_TOKEN}",
         "Content-Type": "application/json",
@@ -192,6 +166,7 @@ def do_master_sync_real():
     r = requests.post(url, json=payload, headers=headers, timeout=180)
     r.raise_for_status()
     return r.json()
+
 
 def main():
     global PROD_TOKEN
@@ -218,7 +193,9 @@ def main():
         print("")
         print("To run this script, either:")
         print("  1. Set KORENET_PROD_TOKEN environment variable")
-        print("  2. Ensure Azure credentials are configured for Key Vault access (koreconfigsa)")
+        print(
+            "  2. Ensure Azure credentials are configured for Key Vault access (koreconfigsa)"
+        )
         print("")
         print("Exiting without executing ULL broadcast or master sync.")
         sys.exit(1)
@@ -228,16 +205,16 @@ def main():
     print(
         "KORENET_PROD_TOKEN available — executing real ULL broadcast and master sync."
     )
-    
+
     try:
-        broadcast_result = do_ull_broadcast_real(tx)
+        broadcast_result = do_ull_broadcast(tx)
         print("ULL broadcast result:", broadcast_result)
     except Exception as e:
         print("ULL broadcast failed:", e)
         broadcast_result = {"error": str(e), "status": "failed"}
 
     try:
-        sync_result = do_master_sync_real()
+        sync_result = do_master_sync()
         print("Master sync result:", sync_result)
     except Exception as e:
         print("Master sync failed:", e)
@@ -257,6 +234,7 @@ def main():
 
     print("\nFinal settlement bundle created:", final_summary_path)
     print("Final PDF (settlement advice):", FINAL_PDF)
+
 
 if __name__ == "__main__":
     main()
