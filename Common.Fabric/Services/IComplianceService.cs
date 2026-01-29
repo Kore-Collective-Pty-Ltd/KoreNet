@@ -27,6 +27,8 @@ namespace Common.Fabric.Services
         public string Currency { get; set; } = "USD";
         public string CheckType { get; set; } = "STANDARD";
         public string? ActorId { get; set; }
+        public string? CounterpartyName { get; set; }
+        public string? CounterpartyCountry { get; set; }
     }
 
     public class ComplianceCheckResult

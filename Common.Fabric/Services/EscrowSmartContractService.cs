@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Numerics;
 using System.Security.Cryptography;
 using System.Text;
@@ -456,22 +458,73 @@ namespace Common.Fabric.Services
             string escrowId, 
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Escrow details must be retrieved from real blockchain/database - no hardcoded data allowed
-            _logger.LogError("PRODUCTION: GetEscrowDetailsAsync requires real blockchain/database integration for escrow {EscrowId}", escrowId);
-            throw new InvalidOperationException(
-                $"Escrow details retrieval for '{escrowId}' requires real blockchain/database integration. " +
-                "No simulated/fake escrow data allowed in production.");
+            try
+            {
+                _logger.LogInformation("Retrieving escrow details for {EscrowId}", escrowId);
+                
+                var endpoint = _configuration["Escrow:ApiEndpoint"] 
+                    ?? Environment.GetEnvironmentVariable("ESCROW_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/escrow";
+                
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var response = await httpClient.GetAsync($"{endpoint}/{escrowId}", ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<EscrowDetails>(cancellationToken: ct);
+                    if (result != null)
+                    {
+                        _logger.LogInformation("Retrieved escrow details for {EscrowId}: State={State}", escrowId, result.State);
+                        return result;
+                    }
+                }
+                
+                _logger.LogWarning("Escrow API returned {StatusCode} for {EscrowId}", response.StatusCode, escrowId);
+                throw new InvalidOperationException($"Failed to retrieve escrow details for '{escrowId}': {response.StatusCode}");
+            }
+            catch (Exception ex) when (ex is not InvalidOperationException)
+            {
+                _logger.LogError(ex, "Failed to retrieve escrow details for {EscrowId}", escrowId);
+                throw new InvalidOperationException($"Escrow details retrieval failed for '{escrowId}': {ex.Message}", ex);
+            }
         }
 
         public async Task<EscrowSystemStats> GetSystemStatisticsAsync(CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: System statistics must be retrieved from real database - no hardcoded data allowed
-            _logger.LogError("PRODUCTION: GetSystemStatisticsAsync requires real database integration for escrow statistics");
-            throw new InvalidOperationException(
-                "Escrow system statistics retrieval requires real database integration. " +
-                "No simulated/fake statistics allowed in production.");
+            try
+            {
+                _logger.LogInformation("Retrieving escrow system statistics");
+                
+                var endpoint = _configuration["Escrow:ApiEndpoint"] 
+                    ?? Environment.GetEnvironmentVariable("ESCROW_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/escrow";
+                
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var response = await httpClient.GetAsync($"{endpoint}/statistics", ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<EscrowSystemStats>(cancellationToken: ct);
+                    if (result != null)
+                    {
+                        _logger.LogInformation("Retrieved escrow statistics: TotalEscrows={Total}, ActiveEscrows={Active}", 
+                            result.TotalEscrows, result.ActiveEscrows);
+                        return result;
+                    }
+                }
+                
+                _logger.LogWarning("Escrow statistics API returned {StatusCode}", response.StatusCode);
+                throw new InvalidOperationException($"Failed to retrieve escrow statistics: {response.StatusCode}");
+            }
+            catch (Exception ex) when (ex is not InvalidOperationException)
+            {
+                _logger.LogError(ex, "Failed to retrieve escrow system statistics");
+                throw new InvalidOperationException($"Escrow statistics retrieval failed: {ex.Message}", ex);
+            }
         }
 
         private static string GenerateEscrowId(string chain)

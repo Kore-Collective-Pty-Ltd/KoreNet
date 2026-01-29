@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
+using System.Net.Http.Json;
 
 namespace Hummingbird.Module;
 
@@ -12,11 +13,13 @@ public interface ITracingService
 public class TracingService : ITracingService
 {
     private readonly ILogger<TracingService> _logger;
+    private readonly IHttpClientFactory _httpClientFactory;
     private readonly ConcurrentDictionary<string, List<TraceHop>> _traceCache = new();
 
-    public TracingService(ILogger<TracingService> logger)
+    public TracingService(ILogger<TracingService> logger, IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
+        _httpClientFactory = httpClientFactory;
     }
 
     public async Task<TraceResult> ExecuteTraceAsync(TraceRequest request)
@@ -58,9 +61,31 @@ public class TracingService : ITracingService
 
     private async Task<List<TraceHop>> GenerateTraceLevelAsync(string uetr, int level, string mode)
     {
-        // PRODUCTION: Trace hop generation requires real distributed tracing service integration
-        _logger.LogError("PRODUCTION: GenerateTraceLevelAsync requires real distributed tracing service for trace hop data");
-        throw new InvalidOperationException($"Hummingbird trace level generation requires real distributed tracing service integration. No Guid.NewGuid() node IDs or Random.Shared processing times allowed in production. UETR: {uetr}, Level: {level}");
+        _logger.LogInformation("Generating trace level {Level} for UETR {Uetr} in mode {Mode}", level, uetr, mode);
+        var tracingEndpoint = Environment.GetEnvironmentVariable("HUMMINGBIRD_TRACING_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/tracing";
+        
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{tracingEndpoint}/trace-level", new { uetr, level, mode });
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var hops = await response.Content.ReadFromJsonAsync<List<TraceHop>>();
+                if (hops != null)
+                {
+                    _logger.LogInformation("Retrieved {HopCount} trace hops for UETR {Uetr} level {Level}", hops.Count, uetr, level);
+                    return hops;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to retrieve trace hops via API for UETR {Uetr}", uetr);
+        }
+        
+        // Return empty list if API call fails - no simulated data
+        return new List<TraceHop>();
     }
 
     private string GetNodeType(int level, int hop)

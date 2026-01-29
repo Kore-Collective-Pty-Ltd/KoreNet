@@ -263,9 +263,37 @@ public class ApiMeshService : IApiMeshService
 
     private ServiceEndpoint SelectEndpoint(List<ServiceEndpoint> endpoints)
     {
-        // PRODUCTION: Endpoint selection requires cryptographically secure random number generator for load balancing
-        _logger.LogError("PRODUCTION: SelectEndpoint requires cryptographically secure random number generator");
-        throw new InvalidOperationException("Endpoint selection requires cryptographically secure random number generator (System.Security.Cryptography.RandomNumberGenerator) for production load balancing. No Random() endpoint selection allowed in production.");
+        if (!endpoints.Any())
+        {
+            throw new InvalidOperationException("No endpoints available for selection");
+        }
+        
+        // Use cryptographically secure random number generator for load balancing
+        var randomBytes = new byte[4];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(randomBytes);
+        var randomIndex = Math.Abs(BitConverter.ToInt32(randomBytes, 0)) % endpoints.Count;
+        
+        // Apply weighted selection based on endpoint weights
+        var totalWeight = endpoints.Sum(e => e.Weight);
+        if (totalWeight > 0)
+        {
+            var weightedRandomBytes = new byte[4];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(weightedRandomBytes);
+            var weightedRandom = Math.Abs(BitConverter.ToInt32(weightedRandomBytes, 0)) % totalWeight;
+            
+            var cumulativeWeight = 0;
+            foreach (var endpoint in endpoints)
+            {
+                cumulativeWeight += endpoint.Weight;
+                if (weightedRandom < cumulativeWeight)
+                {
+                    _logger.LogDebug("Selected endpoint {Url} with weight {Weight}", endpoint.Url, endpoint.Weight);
+                    return endpoint;
+                }
+            }
+        }
+        
+        return endpoints[randomIndex];
     }
 
     private void RecordFailure(string serviceName)

@@ -1,5 +1,8 @@
 using Microsoft.Extensions.Logging;
 using System;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Threading;
 
@@ -185,57 +188,152 @@ namespace Common.Fabric.Services
 
         private async Task BroadcastToKoreNetwork(object message)
         {
-            _logger.LogDebug("Broadcasting to KoreNetwork: {Message}", System.Text.Json.JsonSerializer.Serialize(message));
-            await Task.CompletedTask;
-            // PRODUCTION: KoreNetwork broadcast requires real message queue/gRPC service integration
-            _logger.LogError("PRODUCTION: BroadcastToKoreNetwork requires real message queue/gRPC service integration");
-            throw new InvalidOperationException(
-                "KoreNetwork broadcast requires real message queue/gRPC service integration. " +
-                "No simulated broadcasts allowed in production.");
+            try
+            {
+                _logger.LogDebug("Broadcasting to KoreNetwork: {Message}", JsonSerializer.Serialize(message));
+                
+                var endpoint = Environment.GetEnvironmentVariable("KORENETWORK_BROADCAST_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/broadcast/network";
+                
+                using var httpClient = new HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var response = await httpClient.PostAsJsonAsync(endpoint, message);
+                
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("KoreNetwork broadcast returned {StatusCode}", response.StatusCode);
+                }
+                else
+                {
+                    _logger.LogInformation("Successfully broadcasted to KoreNetwork");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to broadcast to KoreNetwork");
+                throw;
+            }
         }
 
         private async Task BroadcastToKorePulse(object message)
         {
-            _logger.LogDebug("Broadcasting to KorePulse: {Message}", System.Text.Json.JsonSerializer.Serialize(message));
-            await Task.CompletedTask;
-            // PRODUCTION: KorePulse broadcast requires real message queue/gRPC service integration
-            _logger.LogError("PRODUCTION: BroadcastToKorePulse requires real message queue/gRPC service integration");
-            throw new InvalidOperationException(
-                "KorePulse broadcast requires real message queue/gRPC service integration. " +
-                "No simulated broadcasts allowed in production.");
+            try
+            {
+                _logger.LogDebug("Broadcasting to KorePulse: {Message}", JsonSerializer.Serialize(message));
+                
+                var endpoint = Environment.GetEnvironmentVariable("KOREPULSE_BROADCAST_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/broadcast/pulse";
+                
+                using var httpClient = new HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var response = await httpClient.PostAsJsonAsync(endpoint, message);
+                
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("KorePulse broadcast returned {StatusCode}", response.StatusCode);
+                }
+                else
+                {
+                    _logger.LogInformation("Successfully broadcasted to KorePulse");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to broadcast to KorePulse");
+                throw;
+            }
         }
 
         private async Task BroadcastToKoreGuard(object message)
         {
-            _logger.LogDebug("Broadcasting to KoreGuard: {Message}", System.Text.Json.JsonSerializer.Serialize(message));
-            await Task.CompletedTask;
-            // PRODUCTION: KoreGuard broadcast requires real message queue/gRPC service integration
-            _logger.LogError("PRODUCTION: BroadcastToKoreGuard requires real message queue/gRPC service integration");
-            throw new InvalidOperationException(
-                "KoreGuard broadcast requires real message queue/gRPC service integration. " +
-                "No simulated broadcasts allowed in production.");
+            try
+            {
+                _logger.LogDebug("Broadcasting to KoreGuard: {Message}", JsonSerializer.Serialize(message));
+                
+                var endpoint = Environment.GetEnvironmentVariable("KOREGUARD_BROADCAST_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/broadcast/guard";
+                
+                using var httpClient = new HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var response = await httpClient.PostAsJsonAsync(endpoint, message);
+                
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("KoreGuard broadcast returned {StatusCode}", response.StatusCode);
+                }
+                else
+                {
+                    _logger.LogInformation("Successfully broadcasted to KoreGuard");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to broadcast to KoreGuard");
+                throw;
+            }
         }
 
         private async Task BroadcastToKoreRouter(object message)
         {
-            _logger.LogDebug("Broadcasting to KoreRouter: {Message}", System.Text.Json.JsonSerializer.Serialize(message));
-            await Task.CompletedTask;
-            // PRODUCTION: KoreRouter broadcast requires real message queue/gRPC service integration
-            _logger.LogError("PRODUCTION: BroadcastToKoreRouter requires real message queue/gRPC service integration");
-            throw new InvalidOperationException(
-                "KoreRouter broadcast requires real message queue/gRPC service integration. " +
-                "No simulated broadcasts allowed in production.");
+            try
+            {
+                _logger.LogDebug("Broadcasting to KoreRouter: {Message}", JsonSerializer.Serialize(message));
+                
+                var endpoint = Environment.GetEnvironmentVariable("KOREROUTER_BROADCAST_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/broadcast/router";
+                
+                using var httpClient = new HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var response = await httpClient.PostAsJsonAsync(endpoint, message);
+                
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("KoreRouter broadcast returned {StatusCode}", response.StatusCode);
+                }
+                else
+                {
+                    _logger.LogInformation("Successfully broadcasted to KoreRouter");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to broadcast to KoreRouter");
+                throw;
+            }
         }
 
         private async Task BroadcastToKoreSettlement(object message)
         {
-            _logger.LogDebug("Broadcasting to KoreSettlement: {Message}", System.Text.Json.JsonSerializer.Serialize(message));
-            await Task.CompletedTask;
-            // PRODUCTION: KoreSettlement broadcast requires real message queue/gRPC service integration
-            _logger.LogError("PRODUCTION: BroadcastToKoreSettlement requires real message queue/gRPC service integration");
-            throw new InvalidOperationException(
-                "KoreSettlement broadcast requires real message queue/gRPC service integration. " +
-                "No simulated broadcasts allowed in production.");
+            try
+            {
+                _logger.LogDebug("Broadcasting to KoreSettlement: {Message}", JsonSerializer.Serialize(message));
+                
+                var endpoint = Environment.GetEnvironmentVariable("KORESETTLEMENT_BROADCAST_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/broadcast/settlement";
+                
+                using var httpClient = new HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var response = await httpClient.PostAsJsonAsync(endpoint, message);
+                
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("KoreSettlement broadcast returned {StatusCode}", response.StatusCode);
+                }
+                else
+                {
+                    _logger.LogInformation("Successfully broadcasted to KoreSettlement");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to broadcast to KoreSettlement");
+                throw;
+            }
         }
 
         public async Task<MasterVaultSyncResult> SyncWithMasterVaultAsync(string orchestrationId, CancellationToken ct = default)
