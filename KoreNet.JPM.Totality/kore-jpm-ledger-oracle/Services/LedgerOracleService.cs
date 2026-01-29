@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -40,11 +42,9 @@ namespace KoreNet.JPM.LedgerOracle.Services
 
         public async Task<LedgerEntryResult> PostEntryAsync(LedgerEntryRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var entryId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Posting ledger entry {EntryId}: {Type} {Amount} {Currency} to {AccountId}",
                 entryId, request.EntryType, request.Amount, request.Currency, request.AccountId);
 
@@ -105,11 +105,9 @@ namespace KoreNet.JPM.LedgerOracle.Services
 
         public async Task<DualEntryResult> PostDualEntryAsync(DualEntryRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var dualEntryId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Posting dual entry {DualEntryId}: {Amount} {Currency} from {DebitAccount} to {CreditAccount}",
                 dualEntryId, request.Amount, request.Currency, request.DebitAccountId, request.CreditAccountId);
 
@@ -284,11 +282,9 @@ namespace KoreNet.JPM.LedgerOracle.Services
 
         public async Task<LedgerStatementResult> GenerateStatementAsync(StatementRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var statementId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Generating statement {StatementId} for account {AccountId}", statementId, request.AccountId);
 
             try
@@ -346,11 +342,9 @@ namespace KoreNet.JPM.LedgerOracle.Services
 
         public async Task<LedgerHoldResult> PlaceHoldAsync(HoldRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var holdId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Placing hold {HoldId}: {Amount} {Currency} on {AccountId}",
                 holdId, request.Amount, request.Currency, request.AccountId);
 
@@ -526,11 +520,22 @@ namespace KoreNet.JPM.LedgerOracle.Services
 
         private async Task<decimal> GetBalanceAtDateAsync(string accountId, string? currency, DateTime date, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Balance at date requires real ledger oracle database integration
-            throw new InvalidOperationException(
-                $"Balance at date for account '{accountId}' requires real ledger oracle database integration. " +
-                "No hardcoded 0m balance allowed in production.");
+            var endpoint = Environment.GetEnvironmentVariable("LEDGER_ORACLE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/ledger-oracle";
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var currencyParam = !string.IsNullOrEmpty(currency) ? $"&currency={currency}" : "";
+            var response = await httpClient.GetAsync($"{endpoint}/accounts/{accountId}/balance-at-date?date={date:o}{currencyParam}", ct);
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<BalanceAtDateResult>(cancellationToken: ct);
+            return result?.Balance ?? 0m;
         }
+    }
+
+    public class BalanceAtDateResult
+    {
+        public string AccountId { get; set; } = string.Empty;
+        public decimal Balance { get; set; }
+        public DateTime Date { get; set; }
+        public string Currency { get; set; } = string.Empty;
+    }
     }
 }

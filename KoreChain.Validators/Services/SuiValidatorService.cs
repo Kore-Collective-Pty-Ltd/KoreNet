@@ -1,4 +1,6 @@
 using System;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -72,21 +74,33 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            await Task.CompletedTask;
-            // PRODUCTION: Transaction validation requires real Sui blockchain RPC query
-            throw new InvalidOperationException(
-                $"Transaction validation requires real Sui blockchain RPC query. " +
-                $"TxHash: {txHash}. " +
-                "No simulated Success=true validation results allowed in production.");
+            var suiRpcUrl = Environment.GetEnvironmentVariable("SUI_RPC_URL") ?? "https://fullnode.mainnet.sui.io:443";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var payload = new { jsonrpc = "2.0", id = 1, method = "sui_getTransactionBlock", @params = new[] { txHash } };
+            var response = await httpClient.PostAsJsonAsync(suiRpcUrl, payload);
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<SuiTxResponse>();
+            var success = result?.Result != null;
+            await _auditTrail.LogAsync("SuiValidatorService", new { action = "ValidateTransaction", txHash, success });
+            return new KoreChain.Validators.Types.ValidatorTransactionResult 
+            { 
+                Success = success, 
+                TransactionHash = txHash,
+                NetworkName = "Sui"
+            };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Validator status check requires real Sui node health check
-            throw new InvalidOperationException(
-                "Validator status check requires real Sui node health check. " +
-                "No hardcoded true values allowed in production.");
+            var suiRpcUrl = Environment.GetEnvironmentVariable("SUI_RPC_URL") ?? "https://fullnode.mainnet.sui.io:443";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            var payload = new { jsonrpc = "2.0", id = 1, method = "sui_getLatestCheckpointSequenceNumber", @params = new object[] { } };
+            var response = await httpClient.PostAsJsonAsync(suiRpcUrl, payload);
+            var isRunning = response.IsSuccessStatusCode;
+            await _auditTrail.LogAsync("SuiValidatorService", new { action = "IsValidatorRunning", isRunning });
+            return isRunning;
         }
+        
+        private class SuiTxResponse { public object? Result { get; set; } }
     }
 }
