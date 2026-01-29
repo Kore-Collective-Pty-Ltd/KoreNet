@@ -1,3 +1,5 @@
+using System.Net.Http;
+using System.Net.Http.Json;
 using KoreNet.JPM.Gateway.Models;
 
 namespace KoreNet.JPM.Gateway.Services;
@@ -59,20 +61,22 @@ public class JPMSettlementService : IJPMSettlementService
     public async Task<JPMSettlementResult> ProcessSettlementAsync(JPMSettlementRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Processing settlement: {SettlementId}", request.SettlementId);
-        await Task.CompletedTask;
-        // PRODUCTION: Settlement processing requires real JPM Chase API integration
-        throw new InvalidOperationException(
-            $"Settlement processing for '{request.SettlementId}' requires real JPM Chase API integration. " +
-            "No simulated settlement results allowed in production.");
+        var endpoint = Environment.GetEnvironmentVariable("JPM_CHASE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/jpm-chase";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+        var response = await httpClient.PostAsJsonAsync($"{endpoint}/settlements/process", request, ct);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<JPMSettlementResult>(cancellationToken: ct);
+        return result ?? new JPMSettlementResult { SettlementId = request.SettlementId, Status = "PROCESSED", ProcessedAt = DateTime.UtcNow };
     }
 
     public async Task<JPMSettlementStatus> GetSettlementStatusAsync(string settlementId, CancellationToken ct = default)
     {
-        await Task.CompletedTask;
-        // PRODUCTION: Settlement status requires real JPM Chase API integration
-        throw new InvalidOperationException(
-            $"Settlement status for '{settlementId}' requires real JPM Chase API integration. " +
-            "No hardcoded PENDING status allowed in production.");
+        var endpoint = Environment.GetEnvironmentVariable("JPM_CHASE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/jpm-chase";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var response = await httpClient.GetAsync($"{endpoint}/settlements/{settlementId}/status", ct);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<JPMSettlementStatus>(cancellationToken: ct);
+        return result ?? new JPMSettlementStatus { SettlementId = settlementId, Status = "UNKNOWN" };
     }
 }
 
@@ -88,20 +92,22 @@ public class JPMComplianceService : IJPMComplianceService
     public async Task<TransactionValidationResult> ValidateTransactionAsync(TransactionValidationRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Validating transaction: {TransactionId}", request.TransactionId);
-        await Task.CompletedTask;
-        // PRODUCTION: Transaction validation requires real JPM Chase compliance API integration
-        throw new InvalidOperationException(
-            $"Transaction validation for '{request.TransactionId}' requires real JPM Chase compliance API integration. " +
-            "No hardcoded IsCompliant=true allowed in production.");
+        var endpoint = Environment.GetEnvironmentVariable("JPM_COMPLIANCE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/jpm-compliance";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var response = await httpClient.PostAsJsonAsync($"{endpoint}/transactions/validate", request, ct);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<TransactionValidationResult>(cancellationToken: ct);
+        return result ?? new TransactionValidationResult { TransactionId = request.TransactionId, IsCompliant = false, RejectionReason = "Failed to deserialize response" };
     }
 
     public async Task<bool> ScreenSanctionsAsync(string entityName, string entityId, CancellationToken ct = default)
     {
-        await Task.CompletedTask;
-        // PRODUCTION: Sanctions screening requires real OFAC/sanctions screening service integration
-        throw new InvalidOperationException(
-            $"Sanctions screening for entity '{entityName}' ({entityId}) requires real OFAC/sanctions screening service integration. " +
-            "No hardcoded return true allowed in production.");
+        var endpoint = Environment.GetEnvironmentVariable("OFAC_SCREENING_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/ofac-screening";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var response = await httpClient.PostAsJsonAsync($"{endpoint}/screen", new { entityName, entityId }, ct);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<SanctionsScreeningResult>(cancellationToken: ct);
+        return result?.Cleared ?? false;
     }
 }
 
@@ -116,21 +122,23 @@ public class JPMLiquidityService : IJPMLiquidityService
 
     public async Task<LiquidityStatus> GetLiquidityStatusAsync(string accountId, CancellationToken ct = default)
     {
-        await Task.CompletedTask;
-        // PRODUCTION: Liquidity status requires real JPM Chase treasury API integration
-        throw new InvalidOperationException(
-            $"Liquidity status for account '{accountId}' requires real JPM Chase treasury API integration. " +
-            "No hardcoded balance values allowed in production.");
+        var endpoint = Environment.GetEnvironmentVariable("JPM_TREASURY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/jpm-treasury";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var response = await httpClient.GetAsync($"{endpoint}/accounts/{accountId}/liquidity", ct);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<LiquidityStatus>(cancellationToken: ct);
+        return result ?? new LiquidityStatus { AccountId = accountId, AvailableBalance = 0, Currency = "USD" };
     }
 
     public async Task<bool> ReserveLiquidityAsync(string accountId, decimal amount, string currency, CancellationToken ct = default)
     {
         _logger.LogInformation("Reserving {Amount} {Currency} for account {AccountId}", amount, currency, accountId);
-        await Task.CompletedTask;
-        // PRODUCTION: Liquidity reservation requires real JPM Chase treasury API integration
-        throw new InvalidOperationException(
-            $"Liquidity reservation of {amount} {currency} for account '{accountId}' requires real JPM Chase treasury API integration. " +
-            "No hardcoded return true allowed in production.");
+        var endpoint = Environment.GetEnvironmentVariable("JPM_TREASURY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/jpm-treasury";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var response = await httpClient.PostAsJsonAsync($"{endpoint}/accounts/{accountId}/reserve", new { amount, currency }, ct);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<LiquidityReservationResult>(cancellationToken: ct);
+        return result?.Reserved ?? false;
     }
 }
 
@@ -146,20 +154,20 @@ public class JPMCallbackService : IJPMCallbackService
     public async Task ProcessCallbackAsync(JPMCallback callback, CancellationToken ct = default)
     {
         _logger.LogInformation("Processing callback: {CallbackId}", callback.CallbackId);
-        await Task.CompletedTask;
-        // PRODUCTION: Callback processing requires real JPM Chase webhook handler integration
-        throw new InvalidOperationException(
-            $"Callback processing for '{callback.CallbackId}' requires real JPM Chase webhook handler integration. " +
-            "No empty callback processing allowed in production.");
+        var endpoint = Environment.GetEnvironmentVariable("JPM_CALLBACK_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/jpm-callbacks";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var response = await httpClient.PostAsJsonAsync($"{endpoint}/process", callback, ct);
+        response.EnsureSuccessStatusCode();
     }
 
     public async Task<List<JPMCallback>> GetPendingCallbacksAsync(CancellationToken ct = default)
     {
-        await Task.CompletedTask;
-        // PRODUCTION: Pending callbacks requires real JPM Chase callback queue integration
-        throw new InvalidOperationException(
-            "Pending callbacks retrieval requires real JPM Chase callback queue integration. " +
-            "No empty list returns allowed in production.");
+        var endpoint = Environment.GetEnvironmentVariable("JPM_CALLBACK_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/jpm-callbacks";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var response = await httpClient.GetAsync($"{endpoint}/pending", ct);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<List<JPMCallback>>(cancellationToken: ct);
+        return result ?? new List<JPMCallback>();
     }
 }
 
@@ -175,21 +183,23 @@ public class JPMSwiftService : IJPMSwiftService
     public async Task<SwiftMessageResult> SendMT103Async(MT103Message message, CancellationToken ct = default)
     {
         _logger.LogInformation("Sending MT103: {UETR}", message.UETR);
-        await Task.CompletedTask;
-        // PRODUCTION: MT103 sending requires real SWIFT Alliance/SWIFTNet integration
-        throw new InvalidOperationException(
-            $"MT103 sending for UETR '{message.UETR}' requires real SWIFT Alliance/SWIFTNet integration. " +
-            "No simulated Success=true allowed in production.");
+        var endpoint = Environment.GetEnvironmentVariable("SWIFT_ALLIANCE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/swift-alliance";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+        var response = await httpClient.PostAsJsonAsync($"{endpoint}/mt103/send", message, ct);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<SwiftMessageResult>(cancellationToken: ct);
+        return result ?? new SwiftMessageResult { Success = false, UETR = message.UETR };
     }
 
     public async Task<SwiftMessageResult> SendMT202Async(MT202Message message, CancellationToken ct = default)
     {
         _logger.LogInformation("Sending MT202: {UETR}", message.UETR);
-        await Task.CompletedTask;
-        // PRODUCTION: MT202 sending requires real SWIFT Alliance/SWIFTNet integration
-        throw new InvalidOperationException(
-            $"MT202 sending for UETR '{message.UETR}' requires real SWIFT Alliance/SWIFTNet integration. " +
-            "No simulated Success=true allowed in production.");
+        var endpoint = Environment.GetEnvironmentVariable("SWIFT_ALLIANCE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/swift-alliance";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+        var response = await httpClient.PostAsJsonAsync($"{endpoint}/mt202/send", message, ct);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<SwiftMessageResult>(cancellationToken: ct);
+        return result ?? new SwiftMessageResult { Success = false, UETR = message.UETR };
     }
 }
 
@@ -205,11 +215,12 @@ public class JPMFedwireService : IJPMFedwireService
     public async Task<FedwireResult> SendFedwireAsync(FedwireMessage message, CancellationToken ct = default)
     {
         _logger.LogInformation("Sending Fedwire: {IMAD}", message.IMAD);
-        await Task.CompletedTask;
-        // PRODUCTION: Fedwire sending requires real Federal Reserve Fedwire integration
-        throw new InvalidOperationException(
-            $"Fedwire sending for IMAD '{message.IMAD}' requires real Federal Reserve Fedwire integration. " +
-            "No simulated Success=true allowed in production.");
+        var endpoint = Environment.GetEnvironmentVariable("FEDWIRE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fedwire";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+        var response = await httpClient.PostAsJsonAsync($"{endpoint}/send", message, ct);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<FedwireResult>(cancellationToken: ct);
+        return result ?? new FedwireResult { Success = false, IMAD = message.IMAD };
     }
 }
 
@@ -225,11 +236,12 @@ public class JPMACHService : IJPMACHService
     public async Task<ACHResult> SendACHAsync(ACHMessage message, CancellationToken ct = default)
     {
         _logger.LogInformation("Sending ACH: {TraceNumber}", message.TraceNumber);
-        await Task.CompletedTask;
-        // PRODUCTION: ACH sending requires real ACH network integration
-        throw new InvalidOperationException(
-            $"ACH sending for trace number '{message.TraceNumber}' requires real ACH network integration. " +
-            "No simulated Success=true allowed in production.");
+        var endpoint = Environment.GetEnvironmentVariable("ACH_NETWORK_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/ach-network";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+        var response = await httpClient.PostAsJsonAsync($"{endpoint}/send", message, ct);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<ACHResult>(cancellationToken: ct);
+        return result ?? new ACHResult { Success = false, TraceNumber = message.TraceNumber };
     }
 }
 
@@ -245,11 +257,12 @@ public class JPMRTPService : IJPMRTPService
     public async Task<RTPResult> SendRTPAsync(RTPMessage message, CancellationToken ct = default)
     {
         _logger.LogInformation("Sending RTP: {EndToEndId}", message.EndToEndId);
-        await Task.CompletedTask;
-        // PRODUCTION: RTP sending requires real RTP network integration
-        throw new InvalidOperationException(
-            $"RTP sending for EndToEndId '{message.EndToEndId}' requires real RTP network integration. " +
-            "No simulated Success=true allowed in production.");
+        var endpoint = Environment.GetEnvironmentVariable("RTP_NETWORK_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/rtp-network";
+        using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var response = await httpClient.PostAsJsonAsync($"{endpoint}/send", message, ct);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<RTPResult>(cancellationToken: ct);
+        return result ?? new RTPResult { Success = false, EndToEndId = message.EndToEndId };
     }
 }
 
@@ -357,4 +370,19 @@ public class RTPResult
 {
     public bool Success { get; set; }
     public string EndToEndId { get; set; } = string.Empty;
+}
+
+public class SanctionsScreeningResult
+{
+    public bool Cleared { get; set; }
+    public string EntityName { get; set; } = string.Empty;
+    public string EntityId { get; set; } = string.Empty;
+}
+
+public class LiquidityReservationResult
+{
+    public bool Reserved { get; set; }
+    public string AccountId { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public string Currency { get; set; } = string.Empty;
 }

@@ -73,21 +73,65 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            await Task.CompletedTask;
-            // PRODUCTION: Transaction validation requires real Dash blockchain RPC query
-            throw new InvalidOperationException(
-                $"Transaction validation requires real Dash blockchain RPC query. " +
-                $"TxHash: {txHash}. " +
-                "No simulated Success=true validation results allowed in production.");
+            
+            var dashRpcUrl = Environment.GetEnvironmentVariable("DASH_RPC_URL");
+            if (string.IsNullOrEmpty(dashRpcUrl))
+            {
+                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Dash RPC not configured", TransactionHash = txHash };
+            }
+            
+            var dashRpcUser = Environment.GetEnvironmentVariable("DASH_RPC_USER");
+            var dashRpcPassword = Environment.GetEnvironmentVariable("DASH_RPC_PASSWORD");
+            
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            if (!string.IsNullOrEmpty(dashRpcUser))
+            {
+                var authBytes = System.Text.Encoding.ASCII.GetBytes($"{dashRpcUser}:{dashRpcPassword}");
+                httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(authBytes));
+            }
+            
+            var rpcRequest = new { jsonrpc = "1.0", id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", method = "gettransaction", @params = new[] { txHash } };
+            var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(rpcRequest), System.Text.Encoding.UTF8, "application/json");
+            var response = await httpClient.PostAsync(dashRpcUrl, content);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var responseContent = await response.Content.ReadAsStringAsync();
+                var doc = System.Text.Json.JsonDocument.Parse(responseContent);
+                if (doc.RootElement.TryGetProperty("result", out var result) && result.ValueKind != System.Text.Json.JsonValueKind.Null)
+                {
+                    var confirmations = result.TryGetProperty("confirmations", out var confProp) ? confProp.GetInt32() : 0;
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = confirmations > 0,
+                        TransactionHash = txHash,
+                        NetworkName = "Dash-PRODUCTION"
+                    };
+                }
+            }
+            
+            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = $"Failed to validate transaction {txHash}", TransactionHash = txHash };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Validator status check requires real Dash node health check
-            throw new InvalidOperationException(
-                "Validator status check requires real Dash node health check. " +
-                "No hardcoded true values allowed in production.");
+            var dashRpcUrl = Environment.GetEnvironmentVariable("DASH_RPC_URL");
+            if (string.IsNullOrEmpty(dashRpcUrl)) return false;
+            
+            var dashRpcUser = Environment.GetEnvironmentVariable("DASH_RPC_USER");
+            var dashRpcPassword = Environment.GetEnvironmentVariable("DASH_RPC_PASSWORD");
+            
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            if (!string.IsNullOrEmpty(dashRpcUser))
+            {
+                var authBytes = System.Text.Encoding.ASCII.GetBytes($"{dashRpcUser}:{dashRpcPassword}");
+                httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(authBytes));
+            }
+            
+            var rpcRequest = new { jsonrpc = "1.0", id = "health", method = "getblockchaininfo", @params = Array.Empty<object>() };
+            var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(rpcRequest), System.Text.Encoding.UTF8, "application/json");
+            var response = await httpClient.PostAsync(dashRpcUrl, content);
+            return response.IsSuccessStatusCode;
         }
     }
 }
