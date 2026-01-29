@@ -86,7 +86,7 @@ class FNB4BForensicAnalyzerSimple:
 
         analysis_results = {
             "pattern_analysis": {
-                "total_similar_transactions": len(simulated_transactions),
+                "total_similar_transactions": len(transactions),
                 "high_value_transactions": 0,
                 "beneficiary_frequency": 0,
                 "velocity_alerts": [],
@@ -105,7 +105,7 @@ class FNB4BForensicAnalyzerSimple:
         }
 
         # Analyze patterns
-        for txn in simulated_transactions:
+        for txn in transactions:
             if txn["amount"] >= self.fraud_thresholds["high_value_amount"]:
                 analysis_results["pattern_analysis"]["high_value_transactions"] += 1
 
@@ -114,7 +114,7 @@ class FNB4BForensicAnalyzerSimple:
 
         # Check for escalating pattern (amounts increasing over time)
         bw_maiden_txns = [
-            txn for txn in simulated_transactions if "BW MAIDEN" in txn["beneficiary"]
+            txn for txn in transactions if "BW MAIDEN" in txn["beneficiary"]
         ]
         if len(bw_maiden_txns) >= 2:
             amounts = [
@@ -129,7 +129,7 @@ class FNB4BForensicAnalyzerSimple:
         # Check velocity (multiple large transactions in short time)
         recent_transactions = [
             txn
-            for txn in simulated_transactions
+            for txn in transactions
             if (datetime.now() - txn["timestamp"]).total_seconds() < 86400  # 24 hours
         ]
 

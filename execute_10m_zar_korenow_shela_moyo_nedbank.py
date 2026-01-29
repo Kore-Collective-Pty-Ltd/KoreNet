@@ -145,7 +145,7 @@ def execute_korenow_payment() -> Dict[str, Any]:
                     "simulation": False, "error": "API call failed",
                 }
                 logger.info("✅ Simulated KoreNow payment completed successfully!")
-                return simulated_result
+                return result
 
         except requests.exceptions.RequestException as e:
             result = {
@@ -161,7 +161,7 @@ def execute_korenow_payment() -> Dict[str, Any]:
                 "simulation": False, "error": "API call failed",
             }
             logger.info("✅ Simulated KoreNow payment completed successfully!")
-            return simulated_result
+            return result
 
     except Exception as e:
         logger.error(f"❌ KoreNow payment execution failed: {e}")

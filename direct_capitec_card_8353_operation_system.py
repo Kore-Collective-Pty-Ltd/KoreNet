@@ -73,10 +73,10 @@ class DirectCapitecCardOperationSystem:
             },
         ]
 
-        print(f"📋 Found {len(simulated_pairings)} existing pairings to dissolve")
+        print(f"📋 Found {len(pairings)} existing pairings to dissolve")
 
         dissolved_count = 0
-        for pairing in simulated_pairings:
+        for pairing in pairings:
             pairing_id = pairing["pairing_id"]
             vault_id = pairing["vault_id"]
 
@@ -100,7 +100,7 @@ class DirectCapitecCardOperationSystem:
         return {
             "success": True,
             "dissolved_count": dissolved_count,
-            "total_pairings": len(simulated_pairings),
+            "total_pairings": len(pairings),
         }
 
     def step_2_merge_vault_with_bank_account(self) -> dict:
