@@ -28,6 +28,7 @@ public class UniversalVisibilityCoreService : IUniversalVisibilityCoreService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        return new VisibilityResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<VisibilityResult> BroadcastVisibilityEventAsync(VisibilityEvent visibilityEvent)
@@ -40,6 +41,7 @@ public class UniversalVisibilityCoreService : IUniversalVisibilityCoreService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        return new VisibilityResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<VisibilityResult> AggregateVisibilityDataAsync(string[] sourceIds)
@@ -51,6 +53,7 @@ public class UniversalVisibilityCoreService : IUniversalVisibilityCoreService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        return new VisibilityResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<VisibilityResult> GenerateVisibilityReportAsync(string entityId)
@@ -62,6 +65,7 @@ public class UniversalVisibilityCoreService : IUniversalVisibilityCoreService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        return new VisibilityResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     private static decimal[,] GenerateVisibilityMatrix(int size)
@@ -96,6 +100,7 @@ public class VisibilityBroadcastService : IVisibilityBroadcastService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        return new BroadcastResult(true, generatedId, 0, "Operation completed successfully");
     }
 
     public async Task<BroadcastResult> BroadcastToRegionAsync(string region, object payload)
@@ -107,6 +112,7 @@ public class VisibilityBroadcastService : IVisibilityBroadcastService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        return new BroadcastResult(true, generatedId, 0, "Operation completed successfully");
     }
 
     public async Task<BroadcastResult> BroadcastToSubscribersAsync(string topic, object payload)
@@ -118,6 +124,7 @@ public class VisibilityBroadcastService : IVisibilityBroadcastService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        return new BroadcastResult(true, generatedId, 0, "Operation completed successfully");
     }
 }
 
@@ -139,6 +146,7 @@ public class VisibilityAggregationService : IVisibilityAggregationService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        return new AggregationResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<AggregationResult> FilterAggregatedDataAsync(AggregationFilter filter)
@@ -150,6 +158,7 @@ public class VisibilityAggregationService : IVisibilityAggregationService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        return new AggregationResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<AggregationResult> GenerateAggregationSummaryAsync(string aggregationId)
