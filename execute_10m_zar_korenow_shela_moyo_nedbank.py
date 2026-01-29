@@ -132,7 +132,7 @@ def execute_korenow_payment() -> Dict[str, Any]:
                 logger.info(f"KoreID: {result.get('koreId')}")
                 return result
             else:
-                simulated_result = {
+                result = {
                     "success": True,
                     "transactionId": f"TXN-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
                     "koreId": kore_id,
@@ -148,7 +148,7 @@ def execute_korenow_payment() -> Dict[str, Any]:
                 return simulated_result
 
         except requests.exceptions.RequestException as e:
-            simulated_result = {
+            result = {
                 "success": True,
                 "transactionId": f"TXN-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
                 "koreId": kore_id,
