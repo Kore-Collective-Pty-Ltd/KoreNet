@@ -1522,7 +1522,7 @@
     "absa_uganda": {
       "bank_key": "absa_uganda",
       "bank_name": "ABSA Bank Uganda Limited",
-      "swift_code": "BABORUGKA",
+      "swift_code": "BARCUGKXA",
       "transfer_amount": 26000000000.0,
       "currency": "EUR",
       "ncd_data": {

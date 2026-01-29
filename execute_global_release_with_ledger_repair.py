@@ -693,7 +693,7 @@ def main():
     print("ðŸš€ GLOBAL RELEASE WITH COMPREHENSIVE LEDGER REPAIR")
     print("=" * 100)
     print(f"Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}Z")
-    print("Method: REAL production execution - NO SIMULATION")
+
     print("Target: ALL vault types everywhere + comprehensive ledger repair")
     print(
         "Operations: Global Release â†’ Drop Pairings â†’ Ledger Repair â†’ Master Sync â†’ Re-add Pairings â†’ Broadcast"

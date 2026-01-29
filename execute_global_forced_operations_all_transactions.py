@@ -1113,7 +1113,7 @@ def main():
     logger.info("")
     logger.info("#" * 100)
     logger.info("KORENET GLOBAL FORCED OPERATIONS")
-    logger.info("ALL TRANSACTIONS - SIMULATION TO LIVE - 19 FORCED OPERATIONS (INCLUDING TAIL OPS)")
+
     logger.info(f"Started: {datetime.now(timezone.utc).isoformat()}")
     logger.info("#" * 100)
     logger.info("")
@@ -1145,7 +1145,7 @@ def main():
         
         logger.info("")
         logger.info("=" * 100)
-        logger.info("MIGRATING SIMULATIONS TO LIVE")
+
         logger.info("=" * 100)
         
         for i, tx in enumerate(transactions):

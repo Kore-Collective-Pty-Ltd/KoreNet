@@ -235,7 +235,7 @@ def main():
     """Main demo execution function"""
     
     print("=" * 80)
-    print("WARNING: DEMO/SIMULATION MODE")
+
     print("=" * 80)
     print("This script runs in DEMO mode and does NOT execute real financial transactions.")
     # Real operation
