@@ -587,28 +587,52 @@ class ConsummateInvestmentsInternalLedgerTransfer:
 
         return mt103
 
-    def simulate_bank_credit_confirmation(self) -> Dict[str, Any]:
-        """Phase 8: Bank credit confirmation (T+0)"""
+    def get_bank_credit_confirmation(self) -> Dict[str, Any]:
+        """Phase 8: Bank credit confirmation via gpi tracker API (T+0)"""
         print("\n[8/12] BANK CREDIT CONFIRMATION")
         print("-" * 80)
-        time.sleep(2)
-
-        confirmation = {
-            "credit_confirmed": True,
-            "bank": PAYMENT_CONFIG["beneficiary"]["bank_name"],
-            "posting_status": "POSTED",
-            "beneficiary_account": PAYMENT_CONFIG["beneficiary"]["account_number"],
-            "amount": PAYMENT_CONFIG["amount"],
-            "currency": PAYMENT_CONFIG["currency"],
-            "confirmation_time": datetime.now(timezone.utc).isoformat(),
+        
+        headers = {
+            "Authorization": f"Bearer {self.auth_token}",
+            "Content-Type": "application/json",
+            "X-UETR": self.uetr,
         }
-
-        print(f"✅ Bank Credit Confirmation Received")
-        print(f"   Bank: {PAYMENT_CONFIG['beneficiary']['bank_name']}")
-        print(f"   Status: POSTED")
-        print(f"   Amount: ${PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}")
-
-        return confirmation
+        
+        try:
+            response = requests.post(
+                f"{self.api_base}/gpi/tracker/status",
+                headers=headers,
+                json={
+                    "uetr": self.uetr,
+                    "transaction_reference": self.transaction_ref,
+                    "beneficiary_account": PAYMENT_CONFIG["beneficiary"]["account_number"],
+                    "beneficiary_bank_swift": PAYMENT_CONFIG["beneficiary"]["swift_code"],
+                },
+                timeout=30
+            )
+            response.raise_for_status()
+            gpi_status = response.json()
+            
+            confirmation = {
+                "credit_confirmed": gpi_status.get("status") == "ACCC",
+                "bank": PAYMENT_CONFIG["beneficiary"]["bank_name"],
+                "posting_status": gpi_status.get("status", "PENDING"),
+                "beneficiary_account": PAYMENT_CONFIG["beneficiary"]["account_number"],
+                "amount": PAYMENT_CONFIG["amount"],
+                "currency": PAYMENT_CONFIG["currency"],
+                "gpi_tracker_ref": gpi_status.get("tracker_ref"),
+                "confirmation_time": datetime.now(timezone.utc).isoformat(),
+            }
+            
+            print(f"✅ Bank Credit Confirmation Received via gpi tracker")
+            print(f"   Bank: {PAYMENT_CONFIG['beneficiary']['bank_name']}")
+            print(f"   Status: {confirmation['posting_status']}")
+            print(f"   Amount: ${PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}")
+            
+            return confirmation
+            
+        except requests.RequestException as e:
+            raise RuntimeError(f"Failed to get bank credit confirmation: {e}. Check API connectivity.")
 
     def invoke_multisig_release(self) -> Dict[str, Any]:
         """Phase 9: Invoke four-party multisig release with LICK signature"""
@@ -842,7 +866,7 @@ class ConsummateInvestmentsInternalLedgerTransfer:
 
             results["swift_mt103"] = self.dispatch_swift_mt103()
 
-            results["bank_confirmation"] = self.simulate_bank_credit_confirmation()
+            results["bank_confirmation"] = self.get_bank_credit_confirmation()
 
             results["multisig_release"] = self.invoke_multisig_release()
 
