@@ -8,6 +8,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -198,13 +199,13 @@ namespace Common.Fabric.Services
                 {
                     DimensionId = dimension.DimensionId,
                     DimensionName = dimension.Name,
-                    Level = dimension.Level,
+                    DimensionLevel = dimension.Level,
                     IsCoherent = false,
                     IsEntangled = false,
                     InSuperposition = false,
                     CoherenceLevel = 0.0,
                     StateVector = GenerateStateVector(),
-                    MeasuredAt = DateTime.UtcNow,
+                    MeasurementTime = DateTime.UtcNow,
                     Status = $"ServiceUnavailable: {response.StatusCode}"
                 };
             }
@@ -215,11 +216,11 @@ namespace Common.Fabric.Services
                 {
                     DimensionId = dimension.DimensionId,
                     DimensionName = dimension.Name,
-                    Level = dimension.Level,
+                    DimensionLevel = dimension.Level,
                     IsCoherent = false,
                     CoherenceLevel = 0.0,
                     StateVector = GenerateStateVector(),
-                    MeasuredAt = DateTime.UtcNow,
+                    MeasurementTime = DateTime.UtcNow,
                     Status = $"Error: {ex.Message}"
                 };
             }
