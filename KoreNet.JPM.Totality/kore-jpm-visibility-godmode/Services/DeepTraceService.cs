@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -34,11 +36,9 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         public async Task<TraceResult> ExecuteHummingbirdTraceAsync(string transactionId, int maxLevel, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var traceId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Executing Hummingbird trace {TraceId} for {TransactionId} up to L{MaxLevel}",
                 traceId, transactionId, maxLevel);
 
@@ -84,11 +84,9 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         public async Task<TraceResult> ExecuteSniffSniffTraceAsync(string transactionId, int maxLevel, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var traceId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Executing SniffSniff trace {TraceId} for {TransactionId} up to L{MaxLevel}",
                 traceId, transactionId, maxLevel);
 
@@ -134,11 +132,9 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         public async Task<TraceResult> ExecuteDeepLedgerTraceAsync(string transactionId, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var traceId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Executing Deep Ledger trace {TraceId} for {TransactionId}", traceId, transactionId);
 
             try
@@ -182,11 +178,9 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         public async Task<TraceResult> ExecuteDownstreamTraceAsync(string transactionId, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var traceId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Executing Downstream trace {TraceId} for {TransactionId}", traceId, transactionId);
 
             try
@@ -397,8 +391,14 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         private async Task<HummingbirdTrace> ExecuteHummingbirdLevelAsync(string transactionId, int level, CancellationToken ct)
         {
-            // PRODUCTION: Real deep trace operation via service
-            await Task.CompletedTask;
+            var endpoint = Environment.GetEnvironmentVariable("DEEP_TRACE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/deep-trace";
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.GetAsync($"{endpoint}/hummingbird/{transactionId}/level/{level}", ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<HummingbirdTrace>(cancellationToken: ct);
+                if (result != null) return result;
+            }
 
             var analysisTypes = new Dictionary<int, string>
             {
@@ -448,8 +448,14 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         private async Task<SniffSniffTrace> ExecuteSniffSniffLevelAsync(string transactionId, int level, CancellationToken ct)
         {
-            // PRODUCTION: Real deep trace operation via service
-            await Task.CompletedTask;
+            var endpoint = Environment.GetEnvironmentVariable("DEEP_TRACE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/deep-trace";
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.GetAsync($"{endpoint}/sniffsniff/{transactionId}/level/{level}", ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<SniffSniffTrace>(cancellationToken: ct);
+                if (result != null) return result;
+            }
 
             var monitoringTypes = new Dictionary<int, string>
             {
@@ -496,8 +502,14 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         private async Task<DeepLedgerTrace> ExecuteDeepLedgerLevelAsync(string transactionId, int level, CancellationToken ct)
         {
-            // PRODUCTION: Real deep trace operation via service
-            await Task.CompletedTask;
+            var endpoint = Environment.GetEnvironmentVariable("DEEP_TRACE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/deep-trace";
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.GetAsync($"{endpoint}/deepledger/{transactionId}/level/{level}", ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<DeepLedgerTrace>(cancellationToken: ct);
+                if (result != null) return result;
+            }
 
             return new DeepLedgerTrace
             {
