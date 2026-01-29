@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -185,7 +186,7 @@ public class TranscendentUniversalOrchestrator : ITranscendentUniversalOrchestra
             var endpoint = Environment.GetEnvironmentVariable("LIQUIDITY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/liquidity";
             using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
             var response = await httpClient.PostAsJsonAsync($"{endpoint}/dimensions/{dimension.Id}/orchestrate", 
-                new { dimensionId = dimension.Id, dimensionName = dimension.Name, level = dimension.Level }, ct);
+                new { dimensionId = dimension.Id, dimensionName = dimension.Name, category = dimension.Category, capacity = dimension.Capacity }, ct);
             
             if (response.IsSuccessStatusCode)
             {
@@ -267,7 +268,7 @@ public class TranscendentUniversalOrchestrator : ITranscendentUniversalOrchestra
             var endpoint = Environment.GetEnvironmentVariable("TREASURY_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/treasury";
             using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
             var response = await httpClient.PostAsJsonAsync($"{endpoint}/sovereign/{treasury.Id}/integrate", 
-                new { treasuryId = treasury.Id, treasuryName = treasury.Name, region = treasury.Region, currency = treasury.Currency }, ct);
+                new { treasuryId = treasury.Id, treasuryName = treasury.Name, country = treasury.Country, currency = treasury.Currency }, ct);
             
             if (response.IsSuccessStatusCode)
             {
@@ -433,7 +434,7 @@ public class TranscendentUniversalOrchestrator : ITranscendentUniversalOrchestra
             var endpoint = Environment.GetEnvironmentVariable("BRIDGE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/bridge";
             using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
             var response = await httpClient.PostAsJsonAsync($"{endpoint}/protocols/{bridge.Id}/orchestrate", 
-                new { bridgeId = bridge.Id, bridgeName = bridge.Name, protocolType = bridge.ProtocolType, supportedChains = bridge.SupportedChains }, ct);
+                new { bridgeId = bridge.Id, bridgeName = bridge.Name, protocolType = bridge.Type, version = bridge.Version }, ct);
             
             if (response.IsSuccessStatusCode)
             {
