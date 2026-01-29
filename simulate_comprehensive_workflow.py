@@ -143,10 +143,10 @@ class ComprehensiveReleaseWorkflowSimulation:
         logger.info(f"💰 Releasing funds from vault {transfer['vault_id']}...")
         logger.info(f"   Amount: {transfer['amount']:,.2f} {transfer['currency']}")
 
-        # Simulate processing time
+        
         time.sleep(random.uniform(0.5, 2.0))
 
-        # Simulate 95% success rate
+        
         if random.random() < 0.95:
             logger.info(
                 f"✅ Successfully released {transfer['amount']:,.2f} {transfer['currency']} from {transfer['vault_id']}"
@@ -162,10 +162,10 @@ class ComprehensiveReleaseWorkflowSimulation:
             f"🏦 Initiating bank transfer to {transfer['destination']['bank']}..."
         )
 
-        # Simulate processing time
+        
         time.sleep(random.uniform(1.0, 3.0))
 
-        # Simulate 98% success rate
+        
         if random.random() < 0.98:
             logger.info(
                 f"✅ Successfully transferred {transfer['amount']:,.2f} {transfer['currency']} to {transfer['destination']['bank']}"
@@ -323,7 +323,7 @@ class ComprehensiveReleaseWorkflowSimulation:
 
     def execute_comprehensive_workflow(self):
         """Execute comprehensive workflow for all transfers"""
-        logger.info("🚀 KoreNet Comprehensive Release Workflow Simulation")
+
         logger.info("=" * 70)
         logger.info(f"Processing {len(self.transfers)} transfers:")
 
@@ -372,7 +372,7 @@ class ComprehensiveReleaseWorkflowSimulation:
 
     def generate_workflow_summary(self, results):
         """Generate comprehensive workflow summary"""
-        logger.info("\n🎉 Comprehensive Release Workflow SIMULATION COMPLETED!")
+
         logger.info("=" * 70)
 
         successful_count = len(self.successful_transfers)
