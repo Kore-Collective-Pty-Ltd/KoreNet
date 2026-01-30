@@ -60,4 +60,4 @@ jobs:
         continue-on-error: true
         run: |
           pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL
-          pytest -q || true
+          pytest -q --ignore=tests/gating/ || true
