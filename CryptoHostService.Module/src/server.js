@@ -32,6 +32,7 @@ require('dotenv').config();
 
 const logger = require('./utils/logger');
 const errorHandler = require('./middleware/errorHandler');
+const http400Repair = require('./middleware/http400Repair');
 const { collectMetrics, metricsCollector } = require('./middleware/metrics');
 
 const authRoutes = require('./routes/authRoutes');
@@ -117,6 +118,7 @@ app.use(morgan('combined', {
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+app.use(http400Repair);
 app.use(collectMetrics);
 
 // Sovereign Quantum Health Check with Deep System Validation
