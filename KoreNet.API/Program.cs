@@ -674,6 +674,11 @@ builder.Services.AddScoped<KoreNet.API.Services.IWiseBridgeService, KoreNet.API.
 builder.Services.AddHttpClient<KoreNet.API.Services.ValeLiquidityBridgeService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBridgeService>();
 
+// RemyAlchemy - Alchemy API integration as bridge to Vale liquidity system
+// Supports ERC20 (USDT, USDC) and ETH transfers via Ethereum mainnet
+builder.Services.AddScoped<KoreNet.API.Services.IRemyAlchemyService, KoreNet.API.Services.RemyAlchemyService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.RemyAlchemyService>();
+
 builder.Services.AddSignalR();
 builder.Services.AddScoped<KoreNet.API.Services.IUnifiedChatService, KoreNet.API.Services.UnifiedChatService>();
 builder.Services.AddScoped<KoreNet.API.Services.IUnifiedPortalService, KoreNet.API.Services.UnifiedPortalService>();
