@@ -102,6 +102,15 @@ namespace Common.Fabric
             // ULL broadcast to all 6 hubs with verification, blockchain anchoring
             services.AddScoped<IGlobalReleaseOrchestrator, GlobalReleaseOrchestrator>();
             
+            // Global Restriction Removal Orchestrator - Comprehensive restriction removal orchestration
+            // Version 7.7.7 - Removes ALL types of restrictions, blocks, and blanket holds globally
+            // Supported types: Soft Locks, Hard Locks, Blanket Holds, AML Holds, Fraud Holds, Settlement Blocks,
+            // Treasury Restrictions, Ledger Premerge Holds, Internal Review Holds, Regulatory Holds, Sanctions Holds,
+            // Settlement Only, Compliance Holds, Escrow Locks, Visibility Blocks
+            // Features: GBCC Authority integration, Sentinel escalation (6-tier), ULL broadcast, LICK authentication,
+            // Four-signatory notarization, Parallel processing (30 concurrency), Comprehensive documentation
+            services.AddScoped<IGlobalRestrictionRemovalOrchestrator, GlobalRestrictionRemovalOrchestrator>();
+            
             // Kore Nation Master Prompt Service - REV 7.7.7
             // EFFECTIVE DATE: 2026-01-17
             // THIS SERVICE IS ABSOLUTE. IT COVERS AUTHORITY -> LEDGER -> NOTIFICATION -> ENFORCEMENT -> CLOSE-OUT.
