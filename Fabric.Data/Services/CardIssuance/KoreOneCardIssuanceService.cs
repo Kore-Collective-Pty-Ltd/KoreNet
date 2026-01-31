@@ -794,6 +794,8 @@ namespace Fabric.Data.Services.CardIssuance
             {
                 CardholderKoreId = oldCard.CardholderKoreId,
                 CardType = oldCard.CardType,
+                Scheme = oldCard.Scheme,
+                ProductTier = oldCard.ProductTier,
                 CardStockItemId = request.NewCardStockItemId,
                 LimitsProfileId = request.TransferLimits ? oldCard.LimitsProfileId : null,
                 CardholderNameEncrypted = oldCard.CardholderNameEncrypted,
