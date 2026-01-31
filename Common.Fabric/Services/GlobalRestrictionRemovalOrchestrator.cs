@@ -2,12 +2,15 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Configuration;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Messaging;
@@ -102,8 +105,16 @@ namespace Common.Fabric.Services
         private readonly ILickSigner _lickSigner;
         private readonly IMessageBus _messageBus;
         private readonly IULLComplianceBroadcastService _ullBroadcastService;
+        private readonly HttpClient _httpClient;
+        private readonly IConfiguration _configuration;
 
-        private const string VERSION = "7.7.7";
+        private readonly string _fabricDataEndpoint;
+        private readonly string _sarbEndpoint;
+        private readonly string _ofacEndpoint;
+        private readonly string _ecbEndpoint;
+        private readonly string _fedEndpoint;
+
+        private const string VERSION = "7.7.8";
         private const int DEFAULT_PARALLEL_CONCURRENCY = 30;
 
         private static readonly ConcurrentDictionary<string, GlobalRestrictionRemovalResult> _operationResults = new();
@@ -145,20 +156,37 @@ namespace Common.Fabric.Services
             IAuditTrail auditTrail,
             ILickSigner lickSigner,
             IMessageBus messageBus,
-            IULLComplianceBroadcastService ullBroadcastService)
+            IULLComplianceBroadcastService ullBroadcastService,
+            IHttpClientFactory httpClientFactory,
+            IConfiguration configuration)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _lickSigner = lickSigner;
             _messageBus = messageBus;
             _ullBroadcastService = ullBroadcastService;
+            _httpClient = httpClientFactory.CreateClient("GlobalRestrictionRemoval");
+            _configuration = configuration;
+
+            _fabricDataEndpoint = _configuration["GlobalRestrictionRemoval:FabricDataEndpoint"] 
+                ?? "https://fabric-data.korenet.cloud";
+            _sarbEndpoint = _configuration["GlobalRestrictionRemoval:SarbEndpoint"] 
+                ?? "https://sarb.korenet.cloud";
+            _ofacEndpoint = _configuration["GlobalRestrictionRemoval:OfacEndpoint"] 
+                ?? "https://ofac.korenet.cloud";
+            _ecbEndpoint = _configuration["GlobalRestrictionRemoval:EcbEndpoint"] 
+                ?? "https://ecb.korenet.cloud";
+            _fedEndpoint = _configuration["GlobalRestrictionRemoval:FedEndpoint"] 
+                ?? "https://fed.korenet.cloud";
 
             InitializeGbccProfiles();
 
             _logger.LogInformation(
                 "GlobalRestrictionRemovalOrchestrator initialized - Version: {Version}, " +
-                "LICK Variants: {LickCount}, ULL Targets: {UllCount}, Preserved Accounts: {PreservedCount}",
-                VERSION, ALL_LICK_VARIANTS.Length, ULL_BROADCAST_TARGETS.Length, PRESERVED_ACCOUNTS.Count);
+                "LICK Variants: {LickCount}, ULL Targets: {UllCount}, Preserved Accounts: {PreservedCount}, " +
+                "FabricData: {FabricDataEndpoint}, SARB: {SarbEndpoint}, OFAC: {OfacEndpoint}, ECB: {EcbEndpoint}, Fed: {FedEndpoint}",
+                VERSION, ALL_LICK_VARIANTS.Length, ULL_BROADCAST_TARGETS.Length, PRESERVED_ACCOUNTS.Count,
+                _fabricDataEndpoint, _sarbEndpoint, _ofacEndpoint, _ecbEndpoint, _fedEndpoint);
         }
 
         private void InitializeGbccProfiles()
@@ -634,26 +662,416 @@ namespace Common.Fabric.Services
             }
         }
 
-        public Task<List<GlobalActiveRestriction>> GetAllActiveRestrictionsAsync(
+        public async Task<List<GlobalActiveRestriction>> GetAllActiveRestrictionsAsync(
             string? entityId = null,
             CancellationToken ct = default)
         {
-            if (!string.IsNullOrEmpty(entityId))
+            var allRestrictions = new List<GlobalActiveRestriction>();
+
+            _logger.LogInformation(
+                "GLOBAL_RESTRICTION_REMOVAL: Querying active restrictions from SARB, OFAC, ECB, Fed, and all bank datastores. EntityId filter: {EntityId}",
+                entityId ?? "ALL");
+
+            var queryTasks = new List<Task<List<GlobalActiveRestriction>>>
             {
-                if (_activeRestrictions.TryGetValue(entityId, out var restrictions))
+                QuerySarbRestrictionsAsync(entityId, ct),
+                QueryOfacRestrictionsAsync(entityId, ct),
+                QueryEcbRestrictionsAsync(entityId, ct),
+                QueryFedRestrictionsAsync(entityId, ct),
+                QueryBankRestrictionsAsync("FNB", entityId, ct),
+                QueryBankRestrictionsAsync("ABSA", entityId, ct),
+                QueryBankRestrictionsAsync("CAPITEC", entityId, ct),
+                QueryBankRestrictionsAsync("DEUTSCHE", entityId, ct),
+                QueryBankRestrictionsAsync("ABN_AMRO", entityId, ct),
+                QueryBankRestrictionsAsync("JPM", entityId, ct),
+                QueryBankRestrictionsAsync("CITI", entityId, ct),
+                QueryBankRestrictionsAsync("INVESTEC", entityId, ct),
+                QueryBankRestrictionsAsync("BOC", entityId, ct)
+            };
+
+            try
+            {
+                var results = await Task.WhenAll(queryTasks);
+                foreach (var bankRestrictions in results)
                 {
-                    return Task.FromResult(restrictions.Where(r => r.IsActive).ToList());
+                    allRestrictions.AddRange(bankRestrictions);
                 }
-                return Task.FromResult(new List<GlobalActiveRestriction>());
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "GLOBAL_RESTRICTION_REMOVAL: Error querying bank datastores, falling back to in-memory cache");
             }
 
-            var allRestrictions = _activeRestrictions.Values
-                .SelectMany(r => r)
-                .Where(r => r.IsActive)
-                .OrderByDescending(r => r.CreatedAt)
-                .ToList();
+            if (!string.IsNullOrEmpty(entityId))
+            {
+                if (_activeRestrictions.TryGetValue(entityId, out var cachedRestrictions))
+                {
+                    var activeFromCache = cachedRestrictions.Where(r => r.IsActive).ToList();
+                    foreach (var cached in activeFromCache)
+                    {
+                        if (!allRestrictions.Any(r => r.Id == cached.Id))
+                        {
+                            allRestrictions.Add(cached);
+                        }
+                    }
+                }
+            }
+            else
+            {
+                var cachedRestrictions = _activeRestrictions.Values
+                    .SelectMany(r => r)
+                    .Where(r => r.IsActive)
+                    .ToList();
 
-            return Task.FromResult(allRestrictions);
+                foreach (var cached in cachedRestrictions)
+                {
+                    if (!allRestrictions.Any(r => r.Id == cached.Id))
+                    {
+                        allRestrictions.Add(cached);
+                    }
+                }
+            }
+
+            _logger.LogInformation(
+                "GLOBAL_RESTRICTION_REMOVAL: Found {Count} active restrictions across SARB, OFAC, ECB, Fed, and all bank datastores",
+                allRestrictions.Count);
+
+            return allRestrictions.OrderByDescending(r => r.CreatedAt).ToList();
+        }
+
+        private async Task<List<GlobalActiveRestriction>> QuerySarbRestrictionsAsync(
+            string? entityId,
+            CancellationToken ct)
+        {
+            var restrictions = new List<GlobalActiveRestriction>();
+
+            try
+            {
+                var queryParams = string.IsNullOrEmpty(entityId) ? "" : $"?entityId={entityId}";
+                var response = await _httpClient.GetAsync($"{_sarbEndpoint}/api/v1/restrictions/active{queryParams}", ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var sarbRestrictions = await response.Content.ReadFromJsonAsync<List<SarbRestrictionResponse>>(cancellationToken: ct);
+                    if (sarbRestrictions != null)
+                    {
+                        foreach (var sarb in sarbRestrictions)
+                        {
+                            restrictions.Add(new GlobalActiveRestriction
+                            {
+                                Id = Guid.TryParse(sarb.RestrictionId, out var id) ? id : Guid.NewGuid(),
+                                EntityId = sarb.EntityId ?? "UNKNOWN",
+                                Type = MapSarbRestrictionType(sarb.RestrictionType),
+                                Reason = sarb.Reason ?? "SARB regulatory restriction",
+                                IsActive = true,
+                                CreatedAt = sarb.CreatedAt ?? DateTime.UtcNow,
+                                BankCode = "SARB",
+                                Source = "SARB_DATASTORE",
+                                RegulatoryReference = sarb.RegulatoryReference,
+                                SlaDeadline = sarb.SlaDeadline
+                            });
+                        }
+                    }
+
+                    _logger.LogInformation("GLOBAL_RESTRICTION_REMOVAL: Retrieved {Count} restrictions from SARB datastore", restrictions.Count);
+                }
+                else
+                {
+                    _logger.LogWarning("GLOBAL_RESTRICTION_REMOVAL: SARB datastore returned {StatusCode}", response.StatusCode);
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogWarning(ex, "GLOBAL_RESTRICTION_REMOVAL: Failed to connect to SARB datastore at {Endpoint}", _sarbEndpoint);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "GLOBAL_RESTRICTION_REMOVAL: Error querying SARB datastore");
+            }
+
+            return restrictions;
+        }
+
+        private async Task<List<GlobalActiveRestriction>> QueryOfacRestrictionsAsync(
+            string? entityId,
+            CancellationToken ct)
+        {
+            var restrictions = new List<GlobalActiveRestriction>();
+
+            try
+            {
+                var queryParams = string.IsNullOrEmpty(entityId) ? "" : $"?entityId={entityId}";
+                var response = await _httpClient.GetAsync($"{_ofacEndpoint}/api/v1/sanctions/active{queryParams}", ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var ofacRestrictions = await response.Content.ReadFromJsonAsync<List<RegulatoryRestrictionResponse>>(cancellationToken: ct);
+                    if (ofacRestrictions != null)
+                    {
+                        foreach (var ofac in ofacRestrictions)
+                        {
+                            restrictions.Add(new GlobalActiveRestriction
+                            {
+                                Id = Guid.TryParse(ofac.RestrictionId, out var id) ? id : Guid.NewGuid(),
+                                EntityId = ofac.EntityId ?? "UNKNOWN",
+                                Type = MapRegulatoryRestrictionType(ofac.RestrictionType, "OFAC"),
+                                Reason = ofac.Reason ?? "OFAC sanctions restriction",
+                                IsActive = true,
+                                CreatedAt = ofac.CreatedAt ?? DateTime.UtcNow,
+                                BankCode = "OFAC",
+                                Source = "OFAC_SDN_LIST",
+                                RegulatoryReference = ofac.RegulatoryReference,
+                                SanctionsProgram = ofac.SanctionsProgram,
+                                SlaDeadline = ofac.SlaDeadline
+                            });
+                        }
+                    }
+
+                    _logger.LogInformation("GLOBAL_RESTRICTION_REMOVAL: Retrieved {Count} restrictions from OFAC datastore", restrictions.Count);
+                }
+                else
+                {
+                    _logger.LogWarning("GLOBAL_RESTRICTION_REMOVAL: OFAC datastore returned {StatusCode}", response.StatusCode);
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogWarning(ex, "GLOBAL_RESTRICTION_REMOVAL: Failed to connect to OFAC datastore at {Endpoint}", _ofacEndpoint);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "GLOBAL_RESTRICTION_REMOVAL: Error querying OFAC datastore");
+            }
+
+            return restrictions;
+        }
+
+        private async Task<List<GlobalActiveRestriction>> QueryEcbRestrictionsAsync(
+            string? entityId,
+            CancellationToken ct)
+        {
+            var restrictions = new List<GlobalActiveRestriction>();
+
+            try
+            {
+                var queryParams = string.IsNullOrEmpty(entityId) ? "" : $"?entityId={entityId}";
+                var response = await _httpClient.GetAsync($"{_ecbEndpoint}/api/v1/restrictions/active{queryParams}", ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var ecbRestrictions = await response.Content.ReadFromJsonAsync<List<RegulatoryRestrictionResponse>>(cancellationToken: ct);
+                    if (ecbRestrictions != null)
+                    {
+                        foreach (var ecb in ecbRestrictions)
+                        {
+                            restrictions.Add(new GlobalActiveRestriction
+                            {
+                                Id = Guid.TryParse(ecb.RestrictionId, out var id) ? id : Guid.NewGuid(),
+                                EntityId = ecb.EntityId ?? "UNKNOWN",
+                                Type = MapRegulatoryRestrictionType(ecb.RestrictionType, "ECB"),
+                                Reason = ecb.Reason ?? "ECB regulatory restriction",
+                                IsActive = true,
+                                CreatedAt = ecb.CreatedAt ?? DateTime.UtcNow,
+                                BankCode = "ECB",
+                                Source = "ECB_DATASTORE",
+                                RegulatoryReference = ecb.RegulatoryReference,
+                                SlaDeadline = ecb.SlaDeadline
+                            });
+                        }
+                    }
+
+                    _logger.LogInformation("GLOBAL_RESTRICTION_REMOVAL: Retrieved {Count} restrictions from ECB datastore", restrictions.Count);
+                }
+                else
+                {
+                    _logger.LogWarning("GLOBAL_RESTRICTION_REMOVAL: ECB datastore returned {StatusCode}", response.StatusCode);
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogWarning(ex, "GLOBAL_RESTRICTION_REMOVAL: Failed to connect to ECB datastore at {Endpoint}", _ecbEndpoint);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "GLOBAL_RESTRICTION_REMOVAL: Error querying ECB datastore");
+            }
+
+            return restrictions;
+        }
+
+        private async Task<List<GlobalActiveRestriction>> QueryFedRestrictionsAsync(
+            string? entityId,
+            CancellationToken ct)
+        {
+            var restrictions = new List<GlobalActiveRestriction>();
+
+            try
+            {
+                var queryParams = string.IsNullOrEmpty(entityId) ? "" : $"?entityId={entityId}";
+                var response = await _httpClient.GetAsync($"{_fedEndpoint}/api/v1/restrictions/active{queryParams}", ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var fedRestrictions = await response.Content.ReadFromJsonAsync<List<RegulatoryRestrictionResponse>>(cancellationToken: ct);
+                    if (fedRestrictions != null)
+                    {
+                        foreach (var fed in fedRestrictions)
+                        {
+                            restrictions.Add(new GlobalActiveRestriction
+                            {
+                                Id = Guid.TryParse(fed.RestrictionId, out var id) ? id : Guid.NewGuid(),
+                                EntityId = fed.EntityId ?? "UNKNOWN",
+                                Type = MapRegulatoryRestrictionType(fed.RestrictionType, "FED"),
+                                Reason = fed.Reason ?? "Federal Reserve restriction",
+                                IsActive = true,
+                                CreatedAt = fed.CreatedAt ?? DateTime.UtcNow,
+                                BankCode = "FED",
+                                Source = "FED_DATASTORE",
+                                RegulatoryReference = fed.RegulatoryReference,
+                                FedwireRef = fed.FedwireRef,
+                                SlaDeadline = fed.SlaDeadline
+                            });
+                        }
+                    }
+
+                    _logger.LogInformation("GLOBAL_RESTRICTION_REMOVAL: Retrieved {Count} restrictions from Fed datastore", restrictions.Count);
+                }
+                else
+                {
+                    _logger.LogWarning("GLOBAL_RESTRICTION_REMOVAL: Fed datastore returned {StatusCode}", response.StatusCode);
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogWarning(ex, "GLOBAL_RESTRICTION_REMOVAL: Failed to connect to Fed datastore at {Endpoint}", _fedEndpoint);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "GLOBAL_RESTRICTION_REMOVAL: Error querying Fed datastore");
+            }
+
+            return restrictions;
+        }
+
+        private static GlobalRestrictionType MapRegulatoryRestrictionType(string? regType, string source)
+        {
+            return regType?.ToUpperInvariant() switch
+            {
+                "SANCTIONS_HOLD" or "SANCTIONSHOLD" or "SDN" => GlobalRestrictionType.SanctionsHold,
+                "REGULATORY_HOLD" or "REGULATORYHOLD" => GlobalRestrictionType.RegulatoryHold,
+                "AML_HOLD" or "AMLHOLD" => GlobalRestrictionType.AmlHold,
+                "COMPLIANCE_HOLD" or "COMPLIANCEHOLD" => GlobalRestrictionType.ComplianceHold,
+                "FRAUD_HOLD" or "FRAUDHOLD" => GlobalRestrictionType.FraudHold,
+                "BLANKET_HOLD" or "BLANKETHOLD" => GlobalRestrictionType.BlanketHold,
+                "HARD_LOCK" or "HARDLOCK" => GlobalRestrictionType.HardLock,
+                "SOFT_LOCK" or "SOFTLOCK" => GlobalRestrictionType.SoftLock,
+                "SETTLEMENT_BLOCK" or "SETTLEMENTBLOCK" => GlobalRestrictionType.SettlementBlock,
+                "TREASURY_RESTRICTION" or "TREASURYRESTRICTION" => GlobalRestrictionType.TreasuryRestriction,
+                _ => source switch
+                {
+                    "OFAC" => GlobalRestrictionType.SanctionsHold,
+                    "ECB" => GlobalRestrictionType.RegulatoryHold,
+                    "FED" => GlobalRestrictionType.RegulatoryHold,
+                    _ => GlobalRestrictionType.RegulatoryHold
+                }
+            };
+        }
+
+        private async Task<List<GlobalActiveRestriction>> QueryBankRestrictionsAsync(
+            string bankCode,
+            string? entityId,
+            CancellationToken ct)
+        {
+            var restrictions = new List<GlobalActiveRestriction>();
+
+            try
+            {
+                var queryParams = string.IsNullOrEmpty(entityId) ? "" : $"?entityId={entityId}";
+                var response = await _httpClient.GetAsync(
+                    $"{_fabricDataEndpoint}/api/v1/banks/{bankCode}/restrictions/active{queryParams}", ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var bankRestrictions = await response.Content.ReadFromJsonAsync<List<BankRestrictionResponse>>(cancellationToken: ct);
+                    if (bankRestrictions != null)
+                    {
+                        foreach (var bank in bankRestrictions)
+                        {
+                            restrictions.Add(new GlobalActiveRestriction
+                            {
+                                Id = Guid.TryParse(bank.RestrictionId, out var id) ? id : Guid.NewGuid(),
+                                EntityId = bank.EntityId ?? bank.AccountId ?? "UNKNOWN",
+                                Type = MapBankRestrictionType(bank.RestrictionType),
+                                Reason = bank.Reason ?? $"{bankCode} bank restriction",
+                                IsActive = true,
+                                CreatedAt = bank.CreatedAt ?? DateTime.UtcNow,
+                                BankCode = bankCode,
+                                Source = $"{bankCode}_DATASTORE",
+                                AccountNumber = bank.AccountNumber,
+                                TransactionRef = bank.TransactionRef,
+                                SlaDeadline = bank.SlaDeadline
+                            });
+                        }
+                    }
+
+                    _logger.LogDebug("GLOBAL_RESTRICTION_REMOVAL: Retrieved {Count} restrictions from {BankCode} datastore", 
+                        restrictions.Count, bankCode);
+                }
+                else if (response.StatusCode != System.Net.HttpStatusCode.NotFound)
+                {
+                    _logger.LogWarning("GLOBAL_RESTRICTION_REMOVAL: {BankCode} datastore returned {StatusCode}", 
+                        bankCode, response.StatusCode);
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogDebug(ex, "GLOBAL_RESTRICTION_REMOVAL: Failed to connect to {BankCode} datastore", bankCode);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogDebug(ex, "GLOBAL_RESTRICTION_REMOVAL: Error querying {BankCode} datastore", bankCode);
+            }
+
+            return restrictions;
+        }
+
+        private static GlobalRestrictionType MapSarbRestrictionType(string? sarbType)
+        {
+            return sarbType?.ToUpperInvariant() switch
+            {
+                "REGULATORY_HOLD" => GlobalRestrictionType.RegulatoryHold,
+                "SANCTIONS_HOLD" => GlobalRestrictionType.SanctionsHold,
+                "AML_HOLD" => GlobalRestrictionType.AmlHold,
+                "COMPLIANCE_HOLD" => GlobalRestrictionType.ComplianceHold,
+                "FRAUD_HOLD" => GlobalRestrictionType.FraudHold,
+                "BLANKET_HOLD" => GlobalRestrictionType.BlanketHold,
+                "HARD_LOCK" => GlobalRestrictionType.HardLock,
+                "SOFT_LOCK" => GlobalRestrictionType.SoftLock,
+                _ => GlobalRestrictionType.RegulatoryHold
+            };
+        }
+
+        private static GlobalRestrictionType MapBankRestrictionType(string? bankType)
+        {
+            return bankType?.ToUpperInvariant() switch
+            {
+                "SOFT_LOCK" or "SOFTLOCK" => GlobalRestrictionType.SoftLock,
+                "HARD_LOCK" or "HARDLOCK" => GlobalRestrictionType.HardLock,
+                "BLANKET_HOLD" or "BLANKETHOLD" => GlobalRestrictionType.BlanketHold,
+                "AML_HOLD" or "AMLHOLD" => GlobalRestrictionType.AmlHold,
+                "FRAUD_HOLD" or "FRAUDHOLD" => GlobalRestrictionType.FraudHold,
+                "SETTLEMENT_BLOCK" or "SETTLEMENTBLOCK" => GlobalRestrictionType.SettlementBlock,
+                "TREASURY_RESTRICTION" or "TREASURYRESTRICTION" => GlobalRestrictionType.TreasuryRestriction,
+                "LEDGER_PREMERGE" or "LEDGERPREMERGE" => GlobalRestrictionType.LedgerPremerge,
+                "INTERNAL_REVIEW" or "INTERNALREVIEW" => GlobalRestrictionType.InternalReview,
+                "REGULATORY_HOLD" or "REGULATORYHOLD" => GlobalRestrictionType.RegulatoryHold,
+                "SANCTIONS_HOLD" or "SANCTIONSHOLD" => GlobalRestrictionType.SanctionsHold,
+                "SETTLEMENT_ONLY" or "SETTLEMENTONLY" => GlobalRestrictionType.SettlementOnly,
+                "COMPLIANCE_HOLD" or "COMPLIANCEHOLD" => GlobalRestrictionType.ComplianceHold,
+                "ESCROW_LOCK" or "ESCROWLOCK" => GlobalRestrictionType.EscrowLock,
+                "VISIBILITY_BLOCK" or "VISIBILITYBLOCK" => GlobalRestrictionType.VisibilityBlock,
+                _ => GlobalRestrictionType.SoftLock
+            };
         }
 
         public Task<GlobalRestrictionRemovalResult?> GetOperationStatusAsync(
@@ -1267,6 +1685,48 @@ namespace Common.Fabric.Services
         public string? TransactionRef { get; set; }
         public decimal? Amount { get; set; }
         public string? Currency { get; set; }
+        public string? AccountNumber { get; set; }
+        public string? RegulatoryReference { get; set; }
+        public string? SanctionsProgram { get; set; }
+        public string? FedwireRef { get; set; }
+        public DateTime? SlaDeadline { get; set; }
+    }
+
+    public class SarbRestrictionResponse
+    {
+        public string? RestrictionId { get; set; }
+        public string? EntityId { get; set; }
+        public string? RestrictionType { get; set; }
+        public string? Reason { get; set; }
+        public DateTime? CreatedAt { get; set; }
+        public string? RegulatoryReference { get; set; }
+        public DateTime? SlaDeadline { get; set; }
+    }
+
+    public class BankRestrictionResponse
+    {
+        public string? RestrictionId { get; set; }
+        public string? EntityId { get; set; }
+        public string? AccountId { get; set; }
+        public string? RestrictionType { get; set; }
+        public string? Reason { get; set; }
+        public DateTime? CreatedAt { get; set; }
+        public string? AccountNumber { get; set; }
+        public string? TransactionRef { get; set; }
+        public DateTime? SlaDeadline { get; set; }
+    }
+
+    public class RegulatoryRestrictionResponse
+    {
+        public string? RestrictionId { get; set; }
+        public string? EntityId { get; set; }
+        public string? RestrictionType { get; set; }
+        public string? Reason { get; set; }
+        public DateTime? CreatedAt { get; set; }
+        public string? RegulatoryReference { get; set; }
+        public string? SanctionsProgram { get; set; }
+        public string? FedwireRef { get; set; }
+        public DateTime? SlaDeadline { get; set; }
     }
 
     public class RestrictionRemovalAuditRecord
