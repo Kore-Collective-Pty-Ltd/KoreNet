@@ -98,7 +98,7 @@ public class RegulatoryDataService
                 {
                     restrictions.Add(new RegulatoryRestriction
                     {
-                        RestrictionId = reader.GetString(0),
+                        RestrictionId = reader.GetGuid(0).ToString(),
                         EntityId = reader.IsDBNull(1) ? null : reader.GetString(1),
                         RestrictionType = reader.IsDBNull(2) ? null : reader.GetString(2),
                         Reason = reader.IsDBNull(3) ? null : reader.GetString(3),
