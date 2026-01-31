@@ -1023,12 +1023,13 @@ namespace Common.Fabric.Services
                 VariantResults = new Dictionary<string, bool>()
             };
 
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             foreach (var variant in ALL_LICK_VARIANTS)
             {
                 try
                 {
-                    var signature = await _lickSigner.SignAsync(
-                        $"revocation|{context.Actor}|{variant}|{DateTime.UtcNow:O}");
+                    var signature = _lickSigner.Sign(
+                        $"revocation|{context.Actor}|{variant}|{DateTime.UtcNow:O}", timestamp);
                     result.VariantResults[variant] = !string.IsNullOrEmpty(signature);
                     if (!string.IsNullOrEmpty(signature))
                         result.AuthenticatedVariants++;
@@ -1040,8 +1041,8 @@ namespace Common.Fabric.Services
             }
 
             result.Success = result.AuthenticatedVariants >= ALL_LICK_VARIANTS.Length * 0.8;
-            result.MasterSignature = await _lickSigner.SignAsync(
-                $"revocation-master|{context.Actor}|{result.AuthenticatedVariants}|{DateTime.UtcNow:O}");
+            result.MasterSignature = _lickSigner.Sign(
+                $"revocation-master|{context.Actor}|{result.AuthenticatedVariants}|{DateTime.UtcNow:O}", timestamp);
 
             return result;
         }
@@ -1095,7 +1096,7 @@ namespace Common.Fabric.Services
                 EntityId = entityId,
                 StartedAt = DateTime.UtcNow,
                 RevokedRestrictions = new List<RevokedRestrictionInfo>(),
-                SkippedRestrictions = new List<SkippedRestrictionInfo>(),
+                SkippedRestrictions = new List<RevocationSkippedRestrictionInfo>(),
                 FailedRevocations = 0
             };
 
@@ -1109,7 +1110,7 @@ namespace Common.Fabric.Services
 
                     foreach (var restriction in restrictions)
                     {
-                        result.SkippedRestrictions.Add(new SkippedRestrictionInfo
+                        result.SkippedRestrictions.Add(new RevocationSkippedRestrictionInfo
                         {
                             RestrictionId = restriction.Id,
                             Type = restriction.Type,
@@ -1131,7 +1132,7 @@ namespace Common.Fabric.Services
                             var gbccResult = await CheckGbccAuthorityAsync(restriction.BankCode, restriction.Type, ct);
                             if (!gbccResult.IsAuthorized && !context.ForceRevocation)
                             {
-                                result.SkippedRestrictions.Add(new SkippedRestrictionInfo
+                                result.SkippedRestrictions.Add(new RevocationSkippedRestrictionInfo
                                 {
                                     RestrictionId = restriction.Id,
                                     Type = restriction.Type,
@@ -1160,8 +1161,8 @@ namespace Common.Fabric.Services
                             BankCode = restriction.BankCode,
                             Source = restriction.Source,
                             Timestamp = DateTime.UtcNow,
-                            LickSignature = await _lickSigner.SignAsync(
-                                $"revoke|{entityId}|{restriction.Id}|{DateTime.UtcNow:O}")
+                            LickSignature = _lickSigner.Sign(
+                                $"revoke|{entityId}|{restriction.Id}|{DateTime.UtcNow:O}", DateTimeOffset.UtcNow.ToUnixTimeSeconds())
                         };
 
                         if (!_auditRecords.TryGetValue(entityId, out var records))
@@ -1401,11 +1402,11 @@ namespace Common.Fabric.Services
             return broadcastResult;
         }
 
-        private async Task<BlockchainAnchorResult> AnchorOnBlockchainAsync(
+        private async Task<RevocationBlockchainAnchorResult> AnchorOnBlockchainAsync(
             GlobalRevocationResult result,
             CancellationToken ct)
         {
-            var anchorResult = new BlockchainAnchorResult
+            var anchorResult = new RevocationBlockchainAnchorResult
             {
                 AnchoredAt = DateTime.UtcNow
             };
@@ -1494,26 +1495,26 @@ namespace Common.Fabric.Services
             return escalationResult;
         }
 
-        private async Task<FourSignatoryNotarizationResult> ApplyFourSignatoryNotarizationAsync(
+        private async Task<RevocationFourSignatoryNotarizationResult> ApplyFourSignatoryNotarizationAsync(
             GlobalRevocationResult result,
             CancellationToken ct)
         {
-            var notarizationResult = new FourSignatoryNotarizationResult
+            var notarizationResult = new RevocationFourSignatoryNotarizationResult
             {
                 NotarizedAt = DateTime.UtcNow,
                 TotalSignatories = FOUR_SIGNATORIES.Length,
                 SignaturesCollected = 0,
-                SignatoryResults = new Dictionary<string, SignatoryResult>()
+                SignatoryResults = new Dictionary<string, RevocationSignatoryResult>()
             };
 
             foreach (var signatory in FOUR_SIGNATORIES)
             {
                 try
                 {
-                    var signature = await _lickSigner.SignAsync(
-                        $"notarize|{result.OperationId}|{signatory}|{DateTime.UtcNow:O}");
+                    var signature = _lickSigner.Sign(
+                        $"notarize|{result.OperationId}|{signatory}|{DateTime.UtcNow:O}", DateTimeOffset.UtcNow.ToUnixTimeSeconds());
 
-                    notarizationResult.SignatoryResults[signatory] = new SignatoryResult
+                    notarizationResult.SignatoryResults[signatory] = new RevocationSignatoryResult
                     {
                         Signatory = signatory,
                         Signature = signature,
@@ -1526,7 +1527,7 @@ namespace Common.Fabric.Services
                 }
                 catch (Exception ex)
                 {
-                    notarizationResult.SignatoryResults[signatory] = new SignatoryResult
+                    notarizationResult.SignatoryResults[signatory] = new RevocationSignatoryResult
                     {
                         Signatory = signatory,
                         Success = false,
@@ -1763,10 +1764,10 @@ namespace Common.Fabric.Services
         public List<string> Errors { get; set; } = new();
         public RevocationLickAuthResult? LickAuthentication { get; set; }
         public UllRevocationBroadcastResult? UllBroadcast { get; set; }
-        public BlockchainAnchorResult? BlockchainAnchor { get; set; }
+        public RevocationBlockchainAnchorResult? BlockchainAnchor { get; set; }
         public SentinelRevocationEscalationResult? SentinelEscalation { get; set; }
         public RevocationDocumentationPackage? Documentation { get; set; }
-        public FourSignatoryNotarizationResult? Notarization { get; set; }
+        public RevocationFourSignatoryNotarizationResult? Notarization { get; set; }
     }
 
     public class RevocationStep
@@ -1785,7 +1786,7 @@ namespace Common.Fabric.Services
         public bool Success { get; set; }
         public string? Error { get; set; }
         public List<RevokedRestrictionInfo> RevokedRestrictions { get; set; } = new();
-        public List<SkippedRestrictionInfo> SkippedRestrictions { get; set; } = new();
+        public List<RevocationSkippedRestrictionInfo> SkippedRestrictions { get; set; } = new();
         public int FailedRevocations { get; set; }
     }
 
@@ -1799,7 +1800,7 @@ namespace Common.Fabric.Services
         public Guid AuditRecordId { get; set; }
     }
 
-    public class SkippedRestrictionInfo
+    public class RevocationSkippedRestrictionInfo
     {
         public Guid RestrictionId { get; set; }
         public RevocableRestrictionType Type { get; set; }
@@ -1917,7 +1918,7 @@ namespace Common.Fabric.Services
         public string? TxHash { get; set; }
     }
 
-    public class BlockchainAnchorResult
+    public class RevocationBlockchainAnchorResult
     {
         public DateTime AnchoredAt { get; set; }
         public bool Success { get; set; }
@@ -1944,17 +1945,17 @@ namespace Common.Fabric.Services
         public string? Error { get; set; }
     }
 
-    public class FourSignatoryNotarizationResult
+    public class RevocationFourSignatoryNotarizationResult
     {
         public DateTime NotarizedAt { get; set; }
         public bool Success { get; set; }
         public int TotalSignatories { get; set; }
         public int SignaturesCollected { get; set; }
-        public Dictionary<string, SignatoryResult> SignatoryResults { get; set; } = new();
+        public Dictionary<string, RevocationSignatoryResult> SignatoryResults { get; set; } = new();
         public string? NotarizationHash { get; set; }
     }
 
-    public class SignatoryResult
+    public class RevocationSignatoryResult
     {
         public string Signatory { get; set; } = string.Empty;
         public string? Signature { get; set; }
