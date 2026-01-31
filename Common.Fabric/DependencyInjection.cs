@@ -1192,6 +1192,51 @@ namespace Common.Fabric
                         services.AddHttpClient<ICrossRegionRoutingService, CrossRegionRoutingService>();
                         services.Configure<CrossRegionRoutingConfig>(config.GetSection("CrossRegionRouting"));
 
+            // ============================================================================
+            // AFRICAN PAYMENT RAILS EXPANSION - Version 7.7.8
+            // Extends PASA rails crossing to support African payment infrastructure
+            // ============================================================================
+            // 
+            // PAN-AFRICAN SYSTEMS:
+            // - PAPSS (Pan-African Payment and Settlement System) - Afreximbank, 54 countries
+            // - SADC-RTGS (Southern African Development Community) - 16 SADC member states
+            // 
+            // REGIONAL SYSTEMS:
+            // - EAPS (East African Payment System) - Kenya, Uganda, Tanzania, Rwanda, Burundi
+            // - WAMZ-RTGS (West African Monetary Zone) - Nigeria, Ghana, Sierra Leone, Gambia, Guinea, Liberia
+            // - CEMAC-RTGS (Central African Economic and Monetary Community) - Cameroon, CAR, Chad, Congo, Equatorial Guinea, Gabon
+            // 
+            // NATIONAL RTGS SYSTEMS:
+            // - KEPSS (Kenya), NIBSS (Nigeria), GhIPSS (Ghana), RTGS-EG (Egypt), SRBM (Morocco)
+            // - TISS (Tanzania), UNISS (Uganda), RIPPS (Rwanda), EATS (Ethiopia)
+            // - BISS (Botswana), NISS (Namibia), ZIPSS (Zambia), RTGS-ZW (Zimbabwe), MACSS (Mauritius)
+            // 
+            // CRITICAL ENFORCEMENT:
+            // Funds must NOT be marked as "credited", "posted", or "available" until the African rails
+            // have actually crossed the node desk. These services enforce this requirement.
+            // 
+            // All 21 LICK variants, all 16 UV variants, OmniVision enabled
+            // ============================================================================
+
+            // African Payment Rails Service - Core service for African payment rail crossing
+            // Supports: PAPSS, SADC-RTGS, EAPS, WAMZ-RTGS, CEMAC-RTGS, and 14 national RTGS systems
+            // 10-step crossing flow with node desk verification and hub node broadcasting
+            services.AddScoped<IAfricanPaymentRailsService, AfricanPaymentRailsService>();
+            services.AddHttpClient<IAfricanPaymentRailsService, AfricanPaymentRailsService>();
+            services.Configure<AfricanPaymentRailsConfig>(config.GetSection("AfricanPaymentRails"));
+
+            // African Bank Rails Sync Orchestrator - Comprehensive orchestrator for African bank rails
+            // Regions: SADC (South Africa, Botswana, Namibia, Zimbabwe, Zambia, Mozambique)
+            //          EAC (Kenya, Uganda, Tanzania, Rwanda)
+            //          WAMZ (Nigeria, Ghana)
+            //          NORTH (Egypt, Morocco)
+            //          CEMAC (Cameroon)
+            // Banks: 40+ African banks with GBCC risk classifications
+            // All 21 LICK variants, all 16 UV variants, OmniVision enabled
+            services.AddScoped<IAfricanBankRailsSyncOrchestrator, AfricanBankRailsSyncOrchestrator>();
+            services.AddHttpClient<IAfricanBankRailsSyncOrchestrator, AfricanBankRailsSyncOrchestrator>();
+            services.Configure<AfricanBankRailsConfig>(config.GetSection("AfricanBankRails"));
+
                                     return services;
         }
     }
