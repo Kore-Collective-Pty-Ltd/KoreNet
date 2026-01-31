@@ -1871,3 +1871,233 @@ omnifinal-mx:
     enabled: true
     type: T0
     clearingSystem: SAMOS
+
+# Global Restriction Revocation Orchestrator - Authoritative restriction revocation service
+# Version 7.7.8 - REVOKES ALL types of restrictions, blocks, and blanket holds with full authority
+# DISTINCTION: Revocation is permanent/authoritative invalidation vs Removal which is temporary/conditional
+global-restriction-revocation:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+      - host: revocation.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+      - hosts:
+          - revocation.korenet.cloud
+        secretName: korenetcloud
+  # Revocation Configuration
+  revocation:
+    enabled: true
+    parallelConcurrency: 50
+    # Supported restriction types for revocation
+    supportedTypes:
+      - SoftLock
+      - HardLock
+      - BlanketHold
+      - AmlHold
+      - FraudHold
+      - SettlementBlock
+      - TreasuryRestriction
+      - LedgerPremerge
+      - InternalReview
+      - RegulatoryHold
+      - SanctionsHold
+      - SettlementOnly
+      - ComplianceHold
+      - EscrowLock
+      - VisibilityBlock
+      - NostroBlock
+      - CorrespondentHold
+      - BeneficiaryBlock
+      - PasaRailBlock
+      - SwiftBlock
+    # Preserved accounts (excluded from revocation unless explicitly overridden)
+    preservedAccounts:
+      - Vault_BOC_CBDC_Reserve
+      - "50023258486"
+      - IVESZAJJXXX
+      - BOC_VALE_LIQUIDITY_BRIDGE
+      - Vault_BOC_Institutional
+    # Accounts NO LONGER preserved (included in standard revocation)
+    noLongerPreserved:
+      - BOC-ESCROW-MARJORIE-20B-USD
+      - INVESTEC-NOSTRO-MARJORIE-ESCROW-20B
+  # GBCC Authority Integration
+  gbcc:
+    enabled: true
+    endpoint: https://gbcc.korenet.cloud
+    autoRevocationEnabled: true
+    bankProfiles:
+      FNB:
+        riskClass: HIGH
+        slaPostingMaxHours: 6
+        earlyEscalationEnabled: true
+      CAPITEC:
+        riskClass: VERY_HIGH
+        slaPostingMaxHours: 2
+        earlyEscalationEnabled: true
+      ABSA:
+        riskClass: MEDIUM
+        slaPostingMaxHours: 24
+        earlyEscalationEnabled: false
+      INVESTEC:
+        riskClass: MEDIUM
+        slaPostingMaxHours: 12
+        earlyEscalationEnabled: true
+      JPM:
+        riskClass: MEDIUM
+        slaPostingMaxHours: 6
+        earlyEscalationEnabled: true
+      CITI:
+        riskClass: HIGH
+        slaPostingMaxHours: 24
+        earlyEscalationEnabled: false
+      BOC:
+        riskClass: MEDIUM
+        slaPostingMaxHours: 24
+        earlyEscalationEnabled: false
+      HSBC:
+        riskClass: MEDIUM
+        slaPostingMaxHours: 12
+        earlyEscalationEnabled: true
+  # Sentinel Escalation Integration (6-tier system)
+  sentinel:
+    enabled: true
+    escalationTiers:
+      tier0:
+        name: OBSERVATION
+        slaHours: 24
+      tier1:
+        name: TECHNICAL_NUDGE
+        slaHours: 48
+      tier2:
+        name: OPERATIONS_ESCALATION
+        slaHours: 72
+      tier3:
+        name: COMPLIANCE_NOTICE
+        slaHours: 120
+      tier4:
+        name: EXECUTIVE_NOTICE
+        slaHours: 168
+      tier5:
+        name: REGULATORY_READINESS
+        humanGateRequired: true
+  # ULL Broadcast Configuration (15 systems)
+  ull:
+    enabled: true
+    broadcastTargets:
+      - KoreNetwork
+      - KorePulse
+      - KoreGuard
+      - KoreRouter
+      - KoreSettlement
+      - BALKC
+      - KoreLedger
+      - KoreOracle
+      - KoreOrchestrator
+      - ULL
+      - MasterVault
+      - CoreLedger
+      - NostroLedger
+      - EscrowLedger
+      - SettlementLedger
+  # LICK Authentication (21 variants)
+  lick:
+    enabled: true
+    variants:
+      - LICK_STANDARD
+      - LICK_ENHANCED
+      - LICK_SOVEREIGN
+      - LICK_CELESTIAL
+      - LICK_QUANTUM
+      - LICK_OMEGA
+      - LICK_ULTRA
+      - LICK_INFINITY
+      - LICK_PRIME
+      - LICK_GENESIS
+      - LICK_TRANSCENDENTAL
+      - LICK_PASSPORT
+      - LICK_SYMBOLIC
+      - LICK_WORLD_EXPERT
+      - LICK_MILITARY
+      - LICK_OMEGA_CELESTIAL
+      - LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL
+      - LICK_OMEGA_CELESTIAL_SOVEREIGN_QUANTUM
+      - LICK_OMEGA_ULTRA_PRIME_INFINITY
+      - LICK_PRIMEVAL_GRANDMASTER
+      - LICK_TOTALITY_IMAX_GLOBAL_AUDIT
+  # Four-Signatory Notarization
+  notarization:
+    enabled: true
+    signatories:
+      - "Bryan Wayne Maiden"
+      - "Governor"
+      - "Kore Society"
+      - "General Benjii"
+  # Blockchain Anchoring
+  blockchain:
+    enabled: true
+    network: ethereum-mainnet
+  # Master Prompt Authority
+  masterPrompt:
+    revision: "7.7.7"
+    sovereignPrincipal: "Bryan Wayne Maiden"
+    treasuryCommander: "General Benjii"
+    gbccAuthority: "General Benjii"
+  # Regulatory Data Sources
+  regulatorySources:
+    - SARB
+    - OFAC
+    - ECB
+    - Fed
+    - BaFin
+    - FCA
+    - FSCA
+    - OCC
+  # Bank Datastores
+  bankDatastores:
+    - FNB
+    - ABSA
+    - CAPITEC
+    - DEUTSCHE
+    - ABN_AMRO
+    - JPM
+    - CITI
+    - INVESTEC
+    - BOC
+    - HSBC
+    - BARCLAYS
+    - STANDARD_BANK
+    - NEDBANK
+    - WELLS_FARGO
+  # Documentation Generation
+  documentation:
+    enabled: true
+    includeNotarization: true
+    generatePdf: true
+    includeLedgerTraces: true
+    includeComplianceCertificates: true
+  env:
+    ASPNETCORE_ENVIRONMENT: Production
+    REVOCATION_MODE: PRODUCTION
+    MASTER_PROMPT_REV: "7.7.7"
