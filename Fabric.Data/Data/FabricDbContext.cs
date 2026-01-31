@@ -209,6 +209,11 @@ namespace Fabric.Data.Data
                 public DbSet<EvidenceBundleEntity> RailSyncEvidenceBundles { get; set; }
                 public DbSet<ReversalEntity> RailSyncReversals { get; set; }
 
+                // Regulatory Restriction entities (Version 7.7.8)
+                // Per Global Restriction Removal Orchestrator specification
+                // Sources: SARB, OFAC, ECB, Fed, and 9 bank datastores
+                public DbSet<RegulatoryRestrictionEntity> RegulatoryRestrictions { get; set; }
+
                 protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
