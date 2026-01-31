@@ -103,12 +103,18 @@ namespace Common.Fabric
             services.AddScoped<IGlobalReleaseOrchestrator, GlobalReleaseOrchestrator>();
             
             // Global Restriction Removal Orchestrator - Comprehensive restriction removal orchestration
-            // Version 7.7.7 - Removes ALL types of restrictions, blocks, and blanket holds globally
+            // Version 7.7.8 - Removes ALL types of restrictions, blocks, and blanket holds globally
             // Supported types: Soft Locks, Hard Locks, Blanket Holds, AML Holds, Fraud Holds, Settlement Blocks,
             // Treasury Restrictions, Ledger Premerge Holds, Internal Review Holds, Regulatory Holds, Sanctions Holds,
             // Settlement Only, Compliance Holds, Escrow Locks, Visibility Blocks
             // Features: GBCC Authority integration, Sentinel escalation (6-tier), ULL broadcast, LICK authentication,
             // Four-signatory notarization, Parallel processing (30 concurrency), Comprehensive documentation
+            // Data Sources: SARB, OFAC, ECB, Fed, FNB, ABSA, CAPITEC, DEUTSCHE, ABN_AMRO, JPM, CITI, INVESTEC, BOC
+            services.AddHttpClient("GlobalRestrictionRemoval", client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(30);
+                client.DefaultRequestHeaders.Add("X-KoreNet-Client", "GlobalRestrictionRemoval/7.7.8");
+            });
             services.AddScoped<IGlobalRestrictionRemovalOrchestrator, GlobalRestrictionRemovalOrchestrator>();
             
             // Kore Nation Master Prompt Service - REV 7.7.7
