@@ -117,6 +117,25 @@ namespace Common.Fabric
             });
             services.AddScoped<IGlobalRestrictionRemovalOrchestrator, GlobalRestrictionRemovalOrchestrator>();
             
+            // Global Restriction Revocation Orchestrator - Authoritative restriction revocation orchestration
+            // Version 7.7.8 - REVOKES ALL types of restrictions, blocks, and blanket holds with full authority
+            // DISTINCTION: Revocation is permanent/authoritative invalidation vs Removal which is temporary/conditional
+            // Supported types: Soft Locks, Hard Locks, Blanket Holds, AML Holds, Fraud Holds, Settlement Blocks,
+            // Treasury Restrictions, Ledger Premerge Holds, Internal Review Holds, Regulatory Holds, Sanctions Holds,
+            // Settlement Only, Compliance Holds, Escrow Locks, Visibility Blocks, Nostro Blocks, Correspondent Holds,
+            // Beneficiary Blocks, PASA Rail Blocks, SWIFT Blocks
+            // Features: GBCC Authority integration with per-bank automation overrides, Sentinel escalation (6-tier),
+            // ULL broadcast to 15 systems, All 21 LICK variants, Four-signatory notarization (Bryan Maiden, Governor,
+            // Kore Society, General Benjii), Parallel processing (50 concurrency), Blockchain anchoring,
+            // Master Prompt REV 7.7.7 authority enforcement, KoreNet as single source of truth
+            // Data Sources: SARB, OFAC, ECB, Fed, BaFin, FCA, FSCA, OCC + 14 bank datastores
+            services.AddHttpClient("GlobalRestrictionRevocation", client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(30);
+                client.DefaultRequestHeaders.Add("X-KoreNet-Client", "GlobalRestrictionRevocation/7.7.8");
+            });
+            services.AddScoped<IGlobalRestrictionRevocationOrchestrator, GlobalRestrictionRevocationOrchestrator>();
+            
             // Kore Nation Master Prompt Service - REV 7.7.7
             // EFFECTIVE DATE: 2026-01-17
             // THIS SERVICE IS ABSOLUTE. IT COVERS AUTHORITY -> LEDGER -> NOTIFICATION -> ENFORCEMENT -> CLOSE-OUT.
