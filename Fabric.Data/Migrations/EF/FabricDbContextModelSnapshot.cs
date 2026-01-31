@@ -11569,6 +11569,11 @@ namespace Fabric.Data.Migrations.EF
                         .HasColumnType("character varying(100)")
                         .HasColumnName("entity_id");
 
+                    b.Property<string>("EntityName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("entity_name");
+
                     b.Property<string>("FedwireRef")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
@@ -11583,10 +11588,25 @@ namespace Fabric.Data.Migrations.EF
                         .HasColumnType("character varying(1000)")
                         .HasColumnName("reason");
 
+                    b.Property<string>("ReferenceEntityName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reference_entity_name");
+
                     b.Property<string>("RegulatoryReference")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("regulatory_reference");
+
+                    b.Property<string>("ReportedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reported_by");
+
+                    b.Property<string>("ReportingEntityName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reporting_entity_name");
 
                     b.Property<string>("RestrictionType")
                         .IsRequired()
@@ -11608,6 +11628,11 @@ namespace Fabric.Data.Migrations.EF
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
                         .HasColumnName("source");
+
+                    b.Property<string>("TargetEntityName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("target_entity_name");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
