@@ -291,7 +291,22 @@ namespace Fabric.Data.Services.CardIssuance
 
         public async Task<IssueCardResult> IssueCardAsync(IssueCardRequest request)
         {
-            _logger.LogInformation("Issuing card for KoreID {KoreId}, Type={CardType}", request.CardholderKoreId, request.CardType);
+            _logger.LogInformation("Issuing card for KoreID {KoreId}, Type={CardType}, Scheme={Scheme}, Tier={ProductTier}", 
+                request.CardholderKoreId, request.CardType, request.Scheme, request.ProductTier);
+
+            // Validate scheme
+            var validSchemes = new[] { "MASTERCARD", "VISA" };
+            if (!validSchemes.Contains(request.Scheme.ToUpperInvariant()))
+            {
+                return new IssueCardResult { Success = false, Error = $"Invalid scheme '{request.Scheme}'. Must be MASTERCARD or VISA." };
+            }
+
+            // Validate product tier
+            var validTiers = new[] { "WORLD_ELITE", "INFINITE", "BLACK", "PLATINUM", "SIGNATURE" };
+            if (!validTiers.Contains(request.ProductTier.ToUpperInvariant()))
+            {
+                return new IssueCardResult { Success = false, Error = $"Invalid product tier '{request.ProductTier}'. Must be one of: {string.Join(", ", validTiers)}" };
+            }
 
             if (!await _lickSigning.ValidateSignatureAsync(request.LickSignature, request.LickTimestamp, request.GetPayloadForSigning(), request.LickVariant))
             {
@@ -332,16 +347,19 @@ namespace Fabric.Data.Services.CardIssuance
                 return new IssueCardResult { Success = false, Error = $"Processor issuance failed: {processorResult.Error}" };
             }
 
+            // Determine program code based on scheme and tier
+            var programCode = $"KOREONE_{request.Scheme.ToUpperInvariant()}_{request.ProductTier.ToUpperInvariant()}";
+
             var externalCardId = Guid.NewGuid();
             var issuedCard = new IssuedCardEntity
             {
                 ExternalCardId = externalCardId,
-                ProgramCode = PROGRAM_CODE,
+                ProgramCode = programCode,
                 ProcessorCardRef = processorResult.ProcessorCardRef,
                 MaskedPan = processorResult.MaskedPan,
                 ExpiryMmyy = processorResult.ExpiryMmyy,
-                Scheme = SCHEME,
-                ProductTier = PRODUCT_TIER,
+                Scheme = request.Scheme.ToUpperInvariant(),
+                ProductTier = request.ProductTier.ToUpperInvariant(),
                 CardType = request.CardType,
                 LifecycleStatus = IssuedCardLifecycleStatus.ISSUED,
                 ActivationStatus = IssuedCardActivationStatus.NOT_ACTIVATED,
@@ -373,14 +391,14 @@ namespace Fabric.Data.Services.CardIssuance
             await _eventStore.AppendEventAsync(new CardIssuedEvent
             {
                 AggregateId = issuedCard.Id.ToString(),
-                PartitionKey = PROGRAM_CODE,
+                PartitionKey = programCode,
                 IssuedCardId = issuedCard.Id,
                 ExternalCardId = externalCardId,
                 MaskedPan = issuedCard.MaskedPan,
                 ExpiryMmyy = issuedCard.ExpiryMmyy,
                 ProcessorCardRef = issuedCard.ProcessorCardRef,
-                Scheme = SCHEME,
-                ProductTier = PRODUCT_TIER,
+                Scheme = request.Scheme.ToUpperInvariant(),
+                ProductTier = request.ProductTier.ToUpperInvariant(),
                 LickSignatureHash = issuedCard.LickSignatureHash
             });
 
@@ -394,10 +412,12 @@ namespace Fabric.Data.Services.CardIssuance
                     issuedCard.ExternalCardId,
                     issuedCard.MaskedPan,
                     issuedCard.CardType,
-                    issuedCard.CardholderKoreId
+                    issuedCard.CardholderKoreId,
+                    issuedCard.Scheme,
+                    issuedCard.ProductTier
                 }),
                 LickSignatureHash = issuedCard.LickSignatureHash,
-                ProgramCode = PROGRAM_CODE
+                ProgramCode = programCode
             });
 
             _logger.LogInformation("Card {ExternalCardId} issued successfully with masked PAN {MaskedPan}", externalCardId, issuedCard.MaskedPan);
@@ -1002,6 +1022,14 @@ namespace Fabric.Data.Services.CardIssuance
     {
         public string? CardholderKoreId { get; set; }
         public string CardType { get; set; } = "PHYSICAL";
+        /// <summary>
+        /// Card network/scheme: MASTERCARD or VISA. Defaults to MASTERCARD for backward compatibility.
+        /// </summary>
+        public string Scheme { get; set; } = "MASTERCARD";
+        /// <summary>
+        /// Product tier: WORLD_ELITE, INFINITE, BLACK, etc. Defaults to WORLD_ELITE.
+        /// </summary>
+        public string ProductTier { get; set; } = "WORLD_ELITE";
         public long? CardStockItemId { get; set; }
         public long? LimitsProfileId { get; set; }
         public string? CardholderNameEncrypted { get; set; }
@@ -1011,7 +1039,7 @@ namespace Fabric.Data.Services.CardIssuance
         public long LickTimestamp { get; set; }
         public string? LickVariant { get; set; }
 
-        public string GetPayloadForSigning() => $"{CardholderKoreId}|{CardType}|{CardStockItemId}";
+        public string GetPayloadForSigning() => $"{CardholderKoreId}|{CardType}|{Scheme}|{ProductTier}|{CardStockItemId}";
     }
 
     public class ActivateCardRequest

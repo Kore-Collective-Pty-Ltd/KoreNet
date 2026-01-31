@@ -6,7 +6,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Fabric.Data.Entities.CardIssuance
 {
     /// <summary>
-    /// Represents an issued card in the KoreOne Global Black Mastercard World Elite program.
+    /// Represents an issued card in the KoreOne card program.
+    /// Supports multiple card networks (MASTERCARD, VISA) and product tiers (WORLD_ELITE, INFINITE, etc.).
     /// Tracks the full lifecycle from issuance through activation, suspension, and closure.
     /// </summary>
     [Table("issued_cards")]
