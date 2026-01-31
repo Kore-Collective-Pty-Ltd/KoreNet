@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers.CardIssuance
 {
     /// <summary>
     /// API controller for card issuance and lifecycle management.
-    /// KoreOne Global Black Mastercard World Elite program.
+    /// Supports multiple card networks (MASTERCARD, VISA) and product tiers (WORLD_ELITE, INFINITE, etc.).
     /// </summary>
     [ApiController]
     [Route("api/v1/cards")]
@@ -28,7 +28,7 @@ namespace KoreNet.API.Controllers.CardIssuance
         }
 
         /// <summary>
-        /// Issue a new KoreOne Global Black Mastercard World Elite card.
+        /// Issue a new KoreOne card. Supports MASTERCARD and VISA networks with multiple product tiers.
         /// </summary>
         [HttpPost("issue")]
         [ProducesResponseType(typeof(CardIssuanceSvc.IssueCardResult), 201)]
@@ -47,6 +47,8 @@ namespace KoreNet.API.Controllers.CardIssuance
             {
                 CardholderKoreId = request.CardholderKoreId,
                 CardType = request.CardType,
+                Scheme = request.Scheme,
+                ProductTier = request.ProductTier,
                 CardStockItemId = request.CardStockItemId,
                 LimitsProfileId = request.LimitsProfileId,
                 CardholderNameEncrypted = request.CardholderNameEncrypted,
@@ -349,6 +351,14 @@ namespace KoreNet.API.Controllers.CardIssuance
     {
         public string? CardholderKoreId { get; set; }
         public string CardType { get; set; } = "PHYSICAL";
+        /// <summary>
+        /// Card network/scheme: MASTERCARD or VISA. Defaults to MASTERCARD for backward compatibility.
+        /// </summary>
+        public string Scheme { get; set; } = "MASTERCARD";
+        /// <summary>
+        /// Product tier: WORLD_ELITE, INFINITE, BLACK, PLATINUM, SIGNATURE. Defaults to WORLD_ELITE.
+        /// </summary>
+        public string ProductTier { get; set; } = "WORLD_ELITE";
         public long? CardStockItemId { get; set; }
         public long? LimitsProfileId { get; set; }
         public string? CardholderNameEncrypted { get; set; }
