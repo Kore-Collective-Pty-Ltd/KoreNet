@@ -11544,6 +11544,80 @@ namespace Fabric.Data.Migrations.EF
                     b.ToTable("ProductionUsers");
                 });
 
+            modelBuilder.Entity("Fabric.Data.Entities.RegulatoryRestrictionEntity", b =>
+                {
+                    b.Property<Guid>("RestrictionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("restriction_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime?>("DeactivatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deactivated_at");
+
+                    b.Property<string>("DeactivatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("deactivated_by");
+
+                    b.Property<string>("EntityId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("entity_id");
+
+                    b.Property<string>("FedwireRef")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("fedwire_ref");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("RegulatoryReference")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("regulatory_reference");
+
+                    b.Property<string>("RestrictionType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("restriction_type");
+
+                    b.Property<string>("SanctionsProgram")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("sanctions_program");
+
+                    b.Property<DateTime?>("SlaDeadline")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sla_deadline");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("source");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("RestrictionId");
+
+                    b.ToTable("regulatory_restrictions");
+                });
+
             modelBuilder.Entity("Fabric.Data.Entities.SentinelLiveMonitorAlertEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -14880,6 +14954,499 @@ namespace Fabric.Data.Migrations.EF
                     b.ToTable("TreasuryApprovalRecords");
                 });
 
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoApprovalRecordEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ApprovalType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("ApprovedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ApproverKoreId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ApproverName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Comments")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("LickVariant")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Metadata")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Signature")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<long>("SignatureTimestamp")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("TreasuryCryptoPaymentIntentId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApproverKoreId");
+
+                    b.HasIndex("TreasuryCryptoPaymentIntentId");
+
+                    b.HasIndex("TreasuryCryptoPaymentIntentId", "ApproverKoreId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_treasury_crypto_approval_records_TreasuryCryptoPaymentInte~1");
+
+                    b.ToTable("treasury_crypto_approval_records", "treasury_crypto");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoAuditTrailEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("EntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("PayloadHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PreviousHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("SignedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("SignedHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CorrelationId");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("EntityType");
+
+                    b.HasIndex("EventType");
+
+                    b.ToTable("treasury_crypto_audit_trail", "treasury_crypto");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoFedwireDetailsEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("AckAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(38, 2)
+                        .HasColumnType("decimal(38,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("FedwireId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("IMAD")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("OMAD")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("RawAckMessage")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RawFedwireMessage")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Sender")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("SenderBic")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("SenderRoutingNumber")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("SettledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("TreasuryCryptoPaymentIntentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FedwireId");
+
+                    b.HasIndex("IMAD");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TreasuryCryptoPaymentIntentId")
+                        .IsUnique();
+
+                    b.ToTable("treasury_crypto_fedwire_details", "treasury_crypto");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoLiquidityCreditEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("AmountUsd")
+                        .HasPrecision(38, 2)
+                        .HasColumnType("decimal(38,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreditId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime?>("CreditedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("LiquidityPoolId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Metadata")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("TreasuryCryptoPaymentIntentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreditId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TreasuryCryptoPaymentIntentId")
+                        .IsUnique();
+
+                    b.ToTable("treasury_crypto_liquidity_credits", "treasury_crypto");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoMarketOrderEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Asset")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<decimal?>("AvgPrice")
+                        .HasPrecision(38, 8)
+                        .HasColumnType("decimal(38,8)");
+
+                    b.Property<DateTime?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Exchange")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("ExternalOrderId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal?>("Fee")
+                        .HasPrecision(38, 8)
+                        .HasColumnType("decimal(38,8)");
+
+                    b.Property<string>("FeeCurrency")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<decimal?>("FilledAmount")
+                        .HasPrecision(38, 8)
+                        .HasColumnType("decimal(38,8)");
+
+                    b.Property<DateTime?>("FilledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("OrderId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<decimal>("QuoteAmountUsd")
+                        .HasPrecision(38, 2)
+                        .HasColumnType("decimal(38,2)");
+
+                    b.Property<string>("RawOrderResponse")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Side")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("TradingPair")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("TreasuryCryptoLiquidityCreditId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExternalOrderId");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TreasuryCryptoLiquidityCreditId")
+                        .IsUnique();
+
+                    b.ToTable("treasury_crypto_market_orders", "treasury_crypto");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoPaymentIntentEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("AmountUsd")
+                        .HasPrecision(38, 2)
+                        .HasColumnType("decimal(38,2)");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeadlineUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DestinationWallet")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ErrorCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("KoreId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Memo")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Metadata")
+                        .HasColumnType("text");
+
+                    b.Property<string>("OrderType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Rail")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("RequestedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("SourceBank")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("SourceCurrency")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("TargetAsset")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("WithdrawalNetwork")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CorrelationId")
+                        .IsUnique();
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("KoreId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("treasury_crypto_payment_intents", "treasury_crypto");
+                });
+
             modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoPurchaseAuditTrailEntity", b =>
                 {
                     b.Property<long>("Id")
@@ -14943,7 +15510,7 @@ namespace Fabric.Data.Migrations.EF
                     b.ToTable("TreasuryCryptoPurchaseAuditTrail");
                 });
 
-            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoWithdrawalEntity", b =>
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoPurchaseWithdrawalEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -15029,7 +15596,146 @@ namespace Fabric.Data.Migrations.EF
 
                     b.HasIndex("MarketOrderId");
 
-                    b.ToTable("TreasuryCryptoWithdrawals");
+                    b.ToTable("TreasuryCryptoPurchaseWithdrawals");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoStateTransitionEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FromState")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Metadata")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ToState")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("TransitionedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TransitionedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("TreasuryCryptoPaymentIntentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Trigger")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TransitionedAt");
+
+                    b.HasIndex("TreasuryCryptoPaymentIntentId");
+
+                    b.ToTable("treasury_crypto_state_transitions", "treasury_crypto");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoWithdrawalEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(38, 8)
+                        .HasColumnType("decimal(38,8)");
+
+                    b.Property<string>("Asset")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("Confirmations")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ConfirmedOnChainAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DestinationAddress")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ExternalWithdrawalId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal?>("Fee")
+                        .HasPrecision(38, 8)
+                        .HasColumnType("decimal(38,8)");
+
+                    b.Property<string>("Network")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("RawWithdrawalResponse")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("TreasuryCryptoMarketOrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TxId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("TxIdAssignedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("WithdrawalId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExternalWithdrawalId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TreasuryCryptoMarketOrderId")
+                        .IsUnique();
+
+                    b.HasIndex("TxId");
+
+                    b.HasIndex("WithdrawalId");
+
+                    b.ToTable("treasury_crypto_withdrawals", "treasury_crypto");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.TreasuryLiquidityCreditEntity", b =>
@@ -16098,6 +16804,1258 @@ namespace Fabric.Data.Migrations.EF
                     b.ToTable("TreasuryWhitelistedWallets");
                 });
 
+            modelBuilder.Entity("RailSync.Module.Entities.ArtifactLinkEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal?>("AmountVariance")
+                        .HasPrecision(20, 4)
+                        .HasColumnType("numeric(20,4)")
+                        .HasColumnName("amount_variance");
+
+                    b.Property<decimal>("ConfidenceScore")
+                        .HasPrecision(5, 4)
+                        .HasColumnType("numeric(5,4)")
+                        .HasColumnName("confidence_score");
+
+                    b.Property<Guid?>("CorrelationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("correlation_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DisputeReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("dispute_reason");
+
+                    b.Property<bool>("Disputed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("disputed");
+
+                    b.Property<Guid>("ExternalEventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("external_event_id");
+
+                    b.Property<bool>("IsManual")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_manual");
+
+                    b.Property<string>("ManualLinkReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("manual_link_reason");
+
+                    b.Property<string>("ManualLinkedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("manual_linked_by");
+
+                    b.Property<string>("MatchReason")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("match_reason");
+
+                    b.Property<string>("MatchStrength")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("match_strength");
+
+                    b.Property<string>("MatchedFieldsJson")
+                        .HasColumnType("text")
+                        .HasColumnName("matched_fields_json");
+
+                    b.Property<string>("MatchedValuesJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("matched_values_json");
+
+                    b.Property<int>("MatchingTier")
+                        .HasColumnType("integer")
+                        .HasColumnName("matching_tier");
+
+                    b.Property<string>("MetadataJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("metadata_json");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("bytea")
+                        .HasColumnName("row_version");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("VarianceExplanation")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("variance_explanation");
+
+                    b.Property<bool?>("VarianceWithinTolerance")
+                        .HasColumnType("boolean")
+                        .HasColumnName("variance_within_tolerance");
+
+                    b.Property<bool>("Verified")
+                        .HasColumnType("boolean")
+                        .HasColumnName("verified");
+
+                    b.Property<DateTime?>("VerifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("verified_at");
+
+                    b.Property<string>("VerifiedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("verified_by");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConfidenceScore");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("ExternalEventId");
+
+                    b.HasIndex("MatchStrength");
+
+                    b.HasIndex("PaymentId");
+
+                    b.HasIndex("PaymentId", "ExternalEventId")
+                        .IsUnique();
+
+                    b.ToTable("artifact_link", "railsync");
+                });
+
+            modelBuilder.Entity("RailSync.Module.Entities.CanonicalPaymentEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("BookingInstructionId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("booking_instruction_id");
+
+                    b.Property<string>("Classification")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("classification");
+
+                    b.Property<Guid?>("CorrelationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("correlation_id");
+
+                    b.Property<string>("Corridor")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("corridor");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<string>("Direction")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("direction");
+
+                    b.Property<bool>("EconomicFinality")
+                        .HasColumnType("boolean")
+                        .HasColumnName("economic_finality");
+
+                    b.Property<DateTime?>("EconomicFinalityAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("economic_finality_at");
+
+                    b.Property<decimal>("ExpectedGrossAmount")
+                        .HasPrecision(20, 4)
+                        .HasColumnType("numeric(20,4)")
+                        .HasColumnName("expected_gross_amount");
+
+                    b.Property<decimal>("ExpectedNetAmount")
+                        .HasPrecision(20, 4)
+                        .HasColumnType("numeric(20,4)")
+                        .HasColumnName("expected_net_amount");
+
+                    b.Property<string>("FeeModel")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("fee_model");
+
+                    b.Property<string>("FinalityState")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("finality_state");
+
+                    b.Property<string>("GlAccountRef")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("gl_account_ref");
+
+                    b.Property<string>("KoreId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("kore_id");
+
+                    b.Property<string>("MetadataJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("metadata_json");
+
+                    b.Property<string>("NostroAccountRef")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("nostro_account_ref");
+
+                    b.Property<string>("PayeeBic")
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)")
+                        .HasColumnName("payee_bic");
+
+                    b.Property<string>("PayeeIdentifier")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("payee_identifier");
+
+                    b.Property<string>("PayeeName")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("payee_name");
+
+                    b.Property<string>("PayerBic")
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)")
+                        .HasColumnName("payer_bic");
+
+                    b.Property<string>("PayerIdentifier")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("payer_identifier");
+
+                    b.Property<string>("PayerName")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("payer_name");
+
+                    b.Property<string>("PreviousRailSyncState")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("previous_rail_sync_state");
+
+                    b.Property<string>("Rail")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("rail");
+
+                    b.Property<string>("RailReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("rail_reference");
+
+                    b.Property<string>("RailSyncState")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("rail_sync_state");
+
+                    b.Property<DateTime>("RailSyncStateEnteredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("rail_sync_state_entered_at");
+
+                    b.Property<string>("ReceivingAccount")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("receiving_account");
+
+                    b.Property<string>("RemittanceInfo")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("remittance_info");
+
+                    b.Property<string>("RiskFlagsJson")
+                        .HasColumnType("text")
+                        .HasColumnName("risk_flags_json");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("bytea")
+                        .HasColumnName("row_version");
+
+                    b.Property<string>("SendingAccount")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("sending_account");
+
+                    b.Property<string>("SourceVaultId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("source_vault_id");
+
+                    b.Property<string>("SubledgerAccountRef")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("subledger_account_ref");
+
+                    b.Property<string>("TargetVaultId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("target_vault_id");
+
+                    b.Property<decimal?>("TotalFees")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("total_fees");
+
+                    b.Property<string>("Trn")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("trn");
+
+                    b.Property<Guid?>("Uetr")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uetr");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("updated_by");
+
+                    b.Property<DateTime?>("ValueDateActual")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("value_date_actual");
+
+                    b.Property<DateTime?>("ValueDateExpected")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("value_date_expected");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Classification");
+
+                    b.HasIndex("Corridor");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("Direction");
+
+                    b.HasIndex("EconomicFinality");
+
+                    b.HasIndex("FinalityState");
+
+                    b.HasIndex("KoreId")
+                        .IsUnique();
+
+                    b.HasIndex("RailSyncState");
+
+                    b.HasIndex("Uetr");
+
+                    b.HasIndex("ValueDateExpected");
+
+                    b.ToTable("canonical_payment", "railsync");
+                });
+
+            modelBuilder.Entity("RailSync.Module.Entities.EvidenceBundleEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("ArtifactCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("artifact_count");
+
+                    b.Property<string>("AuditExportRef")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("audit_export_ref");
+
+                    b.Property<string>("BlobPath")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("blob_path");
+
+                    b.Property<long?>("BlobSizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("blob_size_bytes");
+
+                    b.Property<DateTime?>("BlockchainAnchorAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("blockchain_anchor_at");
+
+                    b.Property<string>("BlockchainAnchorTx")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("blockchain_anchor_tx");
+
+                    b.Property<string>("BreakHistoryJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("break_history_json");
+
+                    b.Property<string>("BundleHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("bundle_hash");
+
+                    b.Property<string>("BundleId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("bundle_id");
+
+                    b.Property<string>("BundleType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("bundle_type");
+
+                    b.Property<string>("ComplianceChecksJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("compliance_checks_json");
+
+                    b.Property<Guid?>("CorrelationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("correlation_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("DiscoveryExportRef")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("discovery_export_ref");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("ExportFormat")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("export_format");
+
+                    b.Property<bool>("ExportedForAudit")
+                        .HasColumnType("boolean")
+                        .HasColumnName("exported_for_audit");
+
+                    b.Property<DateTime?>("ExportedForAuditAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("exported_for_audit_at");
+
+                    b.Property<bool>("ExportedForDiscovery")
+                        .HasColumnType("boolean")
+                        .HasColumnName("exported_for_discovery");
+
+                    b.Property<DateTime?>("ExportedForDiscoveryAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("exported_for_discovery_at");
+
+                    b.Property<bool>("ExportedForRegulator")
+                        .HasColumnType("boolean")
+                        .HasColumnName("exported_for_regulator");
+
+                    b.Property<DateTime?>("ExportedForRegulatorAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("exported_for_regulator_at");
+
+                    b.Property<string>("ExternalEventsJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("external_events_json");
+
+                    b.Property<string>("GlPostingsJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("gl_postings_json");
+
+                    b.Property<string>("KoreId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("kore_id");
+
+                    b.Property<bool>("LegalHold")
+                        .HasColumnType("boolean")
+                        .HasColumnName("legal_hold");
+
+                    b.Property<DateTime?>("LegalHoldAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("legal_hold_at");
+
+                    b.Property<string>("LegalHoldReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("legal_hold_reason");
+
+                    b.Property<string>("MatchingDecisionsJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("matching_decisions_json");
+
+                    b.Property<string>("MetadataJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("metadata_json");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<string>("RegulatorExportRef")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("regulator_export_ref");
+
+                    b.Property<int>("RetentionDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("retention_days");
+
+                    b.Property<string>("ReversalsJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("reversals_json");
+
+                    b.Property<string>("RiskAssessmentsJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("risk_assessments_json");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("bytea")
+                        .HasColumnName("row_version");
+
+                    b.Property<string>("SettlementConfirmationsJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("settlement_confirmations_json");
+
+                    b.Property<string>("StateTransitionsJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("state_transitions_json");
+
+                    b.Property<string>("StatementLinesJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("statement_lines_json");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("SubledgerPostingsJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("subledger_postings_json");
+
+                    b.Property<string>("SummaryJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("summary_json");
+
+                    b.Property<string>("TimelineJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("timeline_json");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BundleType");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("ExportedForAudit");
+
+                    b.HasIndex("ExportedForRegulator");
+
+                    b.HasIndex("PaymentId");
+
+                    b.ToTable("evidence_bundle", "railsync");
+                });
+
+            modelBuilder.Entity("RailSync.Module.Entities.ExternalEventEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AccountNumber")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("account_number");
+
+                    b.Property<decimal?>("Amount")
+                        .HasPrecision(20, 4)
+                        .HasColumnType("numeric(20,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<Guid?>("CorrelationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("correlation_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<DateTime?>("EventTimeRaw")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("event_time_raw");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("event_type");
+
+                    b.Property<string>("ExternalEventId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("external_event_id");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<DateTime?>("LastSeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_seen_at");
+
+                    b.Property<string>("MetadataJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("metadata_json");
+
+                    b.Property<string>("NormalizedPayload")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("normalized_payload");
+
+                    b.Property<int>("OccurrenceCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("occurrence_count");
+
+                    b.Property<string>("PayloadHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("payload_hash");
+
+                    b.Property<bool>("Processed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("processed");
+
+                    b.Property<DateTime?>("ProcessedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("processed_at");
+
+                    b.Property<string>("ProcessingError")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("processing_error");
+
+                    b.Property<string>("ProcessingResult")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("processing_result");
+
+                    b.Property<string>("RawPayload")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("raw_payload");
+
+                    b.Property<DateTime>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.Property<string>("ReceiverBic")
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)")
+                        .HasColumnName("receiver_bic");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("bytea")
+                        .HasColumnName("row_version");
+
+                    b.Property<string>("SenderBic")
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)")
+                        .HasColumnName("sender_bic");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("source");
+
+                    b.Property<string>("StatementId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("statement_id");
+
+                    b.Property<int?>("StatementLineIndex")
+                        .HasColumnType("integer")
+                        .HasColumnName("statement_line_index");
+
+                    b.Property<string>("TransactionReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("transaction_reference");
+
+                    b.Property<Guid?>("Uetr")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uetr");
+
+                    b.Property<DateTime?>("ValueDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("value_date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventTimeRaw");
+
+                    b.HasIndex("EventType");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("Processed");
+
+                    b.HasIndex("ReceivedAt");
+
+                    b.HasIndex("Source");
+
+                    b.HasIndex("Source", "EventType");
+
+                    b.HasIndex("Source", "ReceivedAt");
+
+                    b.ToTable("external_event", "railsync");
+                });
+
+            modelBuilder.Entity("RailSync.Module.Entities.IdempotencyKeyEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AllEventIdsJson")
+                        .HasColumnType("text")
+                        .HasColumnName("all_event_ids_json");
+
+                    b.Property<Guid?>("CorrelationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("correlation_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("event_type");
+
+                    b.Property<Guid>("FirstEventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("first_event_id");
+
+                    b.Property<string>("FirstPayloadHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("first_payload_hash");
+
+                    b.Property<DateTime>("FirstSeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_seen_at");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<string>("KeyComponentsJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("key_components_json");
+
+                    b.Property<DateTime>("LastSeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_seen_at");
+
+                    b.Property<int>("OccurrenceCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("occurrence_count");
+
+                    b.Property<Guid?>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<bool>("Processed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("processed");
+
+                    b.Property<DateTime?>("ProcessedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("processed_at");
+
+                    b.Property<string>("ProcessingResult")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("processing_result");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("bytea")
+                        .HasColumnName("row_version");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("source");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventType");
+
+                    b.HasIndex("FirstSeenAt");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("Source");
+
+                    b.HasIndex("Source", "EventType");
+
+                    b.ToTable("idempotency_key", "railsync");
+                });
+
+            modelBuilder.Entity("RailSync.Module.Entities.ReconciliationBreakEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal?>("ActualAmount")
+                        .HasPrecision(20, 4)
+                        .HasColumnType("numeric(20,4)")
+                        .HasColumnName("actual_amount");
+
+                    b.Property<string>("AgeBucket")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("age_bucket");
+
+                    b.Property<decimal?>("AmountVariance")
+                        .HasPrecision(20, 4)
+                        .HasColumnType("numeric(20,4)")
+                        .HasColumnName("amount_variance");
+
+                    b.Property<string>("AssignedTo")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("assigned_to");
+
+                    b.Property<string>("AuditTrailJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("audit_trail_json");
+
+                    b.Property<string>("BreakId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("break_id");
+
+                    b.Property<string>("BreakType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("break_type");
+
+                    b.Property<Guid?>("CorrelationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("correlation_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("description");
+
+                    b.Property<int>("EscalationCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("escalation_count");
+
+                    b.Property<string>("EscalationHistoryJson")
+                        .HasColumnType("text")
+                        .HasColumnName("escalation_history_json");
+
+                    b.Property<string>("EvidenceBundleJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("evidence_bundle_json");
+
+                    b.Property<decimal?>("ExpectedAmount")
+                        .HasPrecision(20, 4)
+                        .HasColumnType("numeric(20,4)")
+                        .HasColumnName("expected_amount");
+
+                    b.Property<string>("ExternalEventIdsJson")
+                        .HasColumnType("text")
+                        .HasColumnName("external_event_ids_json");
+
+                    b.Property<string>("GlAccountRef")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("gl_account_ref");
+
+                    b.Property<string>("KoreId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("kore_id");
+
+                    b.Property<DateTime?>("LastEscalatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_escalated_at");
+
+                    b.Property<string>("MetadataJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("metadata_json");
+
+                    b.Property<string>("NostroAccountRef")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("nostro_account_ref");
+
+                    b.Property<DateTime>("OpenedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("opened_at");
+
+                    b.Property<string>("OwnerQueue")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("owner_queue");
+
+                    b.Property<Guid?>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<string>("PreviousStatus")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("previous_status");
+
+                    b.Property<string>("ResolutionNotes")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("resolution_notes");
+
+                    b.Property<string>("ResolutionReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("resolution_reference");
+
+                    b.Property<string>("ResolutionType")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("resolution_type");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<string>("ResolvedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("resolved_by");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("bytea")
+                        .HasColumnName("row_version");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("severity");
+
+                    b.Property<bool>("SlaBreached")
+                        .HasColumnType("boolean")
+                        .HasColumnName("sla_breached");
+
+                    b.Property<DateTime?>("SlaBreachedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sla_breached_at");
+
+                    b.Property<DateTime>("SlaDeadline")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sla_deadline");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("SubledgerAccountRef")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("subledger_account_ref");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AgeBucket");
+
+                    b.HasIndex("BreakType");
+
+                    b.HasIndex("OpenedAt");
+
+                    b.HasIndex("OwnerQueue");
+
+                    b.HasIndex("PaymentId");
+
+                    b.HasIndex("Severity");
+
+                    b.HasIndex("SlaDeadline");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("OwnerQueue", "Status");
+
+                    b.HasIndex("Status", "Severity");
+
+                    b.HasIndex("Status", "SlaDeadline");
+
+                    b.ToTable("reconciliation_break", "railsync");
+                });
+
+            modelBuilder.Entity("RailSync.Module.Entities.ReversalEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("BreakId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("break_id");
+
+                    b.Property<Guid?>("CorrelationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("correlation_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<string>("InitiatingParty")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("initiating_party");
+
+                    b.Property<bool>("LedgerUpdated")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ledger_updated");
+
+                    b.Property<DateTime?>("LedgerUpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ledger_updated_at");
+
+                    b.Property<string>("MetadataJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("metadata_json");
+
+                    b.Property<decimal>("OriginalAmount")
+                        .HasPrecision(20, 4)
+                        .HasColumnType("numeric(20,4)")
+                        .HasColumnName("original_amount");
+
+                    b.Property<string>("OriginalKoreId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("original_kore_id");
+
+                    b.Property<Guid>("OriginalPaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("original_payment_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("ReasonCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("reason_code");
+
+                    b.Property<decimal?>("RecoveredAmount")
+                        .HasPrecision(20, 4)
+                        .HasColumnType("numeric(20,4)")
+                        .HasColumnName("recovered_amount");
+
+                    b.Property<bool>("RecoveryConfirmed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("recovery_confirmed");
+
+                    b.Property<DateTime?>("RecoveryConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recovery_confirmed_at");
+
+                    b.Property<Guid?>("RecoveryEventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recovery_event_id");
+
+                    b.Property<string>("RecoveryEvidenceJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("recovery_evidence_json");
+
+                    b.Property<string>("ReversalId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("reversal_id");
+
+                    b.Property<string>("ReversalReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("reversal_reference");
+
+                    b.Property<string>("ReversalType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("reversal_type");
+
+                    b.Property<Guid?>("ReversalUetr")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reversal_uetr");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("bytea")
+                        .HasColumnName("row_version");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid?>("TriggerEventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trigger_event_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BreakId");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("OriginalPaymentId");
+
+                    b.HasIndex("RecoveryConfirmed");
+
+                    b.HasIndex("ReversalType");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("reversal", "railsync");
+                });
+
             modelBuilder.Entity("Fabric.Data.Data.Models.BankAccountPairing", b =>
                 {
                     b.HasOne("Fabric.Data.Data.Models.VaultRecord", "Vault")
@@ -16543,11 +18501,77 @@ namespace Fabric.Data.Migrations.EF
                     b.Navigation("TreasuryPaymentIntent");
                 });
 
-            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoWithdrawalEntity", b =>
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoApprovalRecordEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.TreasuryCryptoPaymentIntentEntity", "PaymentIntent")
+                        .WithMany()
+                        .HasForeignKey("TreasuryCryptoPaymentIntentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PaymentIntent");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoFedwireDetailsEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.TreasuryCryptoPaymentIntentEntity", "PaymentIntent")
+                        .WithOne()
+                        .HasForeignKey("Fabric.Data.Entities.TreasuryCryptoFedwireDetailsEntity", "TreasuryCryptoPaymentIntentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PaymentIntent");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoLiquidityCreditEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.TreasuryCryptoPaymentIntentEntity", "PaymentIntent")
+                        .WithOne()
+                        .HasForeignKey("Fabric.Data.Entities.TreasuryCryptoLiquidityCreditEntity", "TreasuryCryptoPaymentIntentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PaymentIntent");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoMarketOrderEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.TreasuryCryptoLiquidityCreditEntity", "LiquidityCredit")
+                        .WithOne()
+                        .HasForeignKey("Fabric.Data.Entities.TreasuryCryptoMarketOrderEntity", "TreasuryCryptoLiquidityCreditId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LiquidityCredit");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoPurchaseWithdrawalEntity", b =>
                 {
                     b.HasOne("Fabric.Data.Entities.MarketOrderEntity", "MarketOrder")
                         .WithMany()
                         .HasForeignKey("MarketOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MarketOrder");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoStateTransitionEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.TreasuryCryptoPaymentIntentEntity", "PaymentIntent")
+                        .WithMany()
+                        .HasForeignKey("TreasuryCryptoPaymentIntentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PaymentIntent");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoWithdrawalEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.TreasuryCryptoMarketOrderEntity", "MarketOrder")
+                        .WithOne()
+                        .HasForeignKey("Fabric.Data.Entities.TreasuryCryptoWithdrawalEntity", "TreasuryCryptoMarketOrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -16565,6 +18589,64 @@ namespace Fabric.Data.Migrations.EF
                     b.Navigation("TreasuryPaymentIntent");
                 });
 
+            modelBuilder.Entity("RailSync.Module.Entities.ArtifactLinkEntity", b =>
+                {
+                    b.HasOne("RailSync.Module.Entities.ExternalEventEntity", "ExternalEvent")
+                        .WithMany("ArtifactLinks")
+                        .HasForeignKey("ExternalEventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RailSync.Module.Entities.CanonicalPaymentEntity", "Payment")
+                        .WithMany("ArtifactLinks")
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ExternalEvent");
+
+                    b.Navigation("Payment");
+                });
+
+            modelBuilder.Entity("RailSync.Module.Entities.EvidenceBundleEntity", b =>
+                {
+                    b.HasOne("RailSync.Module.Entities.CanonicalPaymentEntity", "Payment")
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Payment");
+                });
+
+            modelBuilder.Entity("RailSync.Module.Entities.ReconciliationBreakEntity", b =>
+                {
+                    b.HasOne("RailSync.Module.Entities.CanonicalPaymentEntity", "Payment")
+                        .WithMany("ReconciliationBreaks")
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Payment");
+                });
+
+            modelBuilder.Entity("RailSync.Module.Entities.ReversalEntity", b =>
+                {
+                    b.HasOne("RailSync.Module.Entities.ReconciliationBreakEntity", "Break")
+                        .WithMany()
+                        .HasForeignKey("BreakId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("RailSync.Module.Entities.CanonicalPaymentEntity", "OriginalPayment")
+                        .WithMany()
+                        .HasForeignKey("OriginalPaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Break");
+
+                    b.Navigation("OriginalPayment");
+                });
+
             modelBuilder.Entity("Fabric.Data.Entities.CardIssuance.CardStockBatchEntity", b =>
                 {
                     b.Navigation("Items");
@@ -16577,6 +18659,18 @@ namespace Fabric.Data.Migrations.EF
                     b.Navigation("VaultBindings");
 
                     b.Navigation("VirtualMirrors");
+                });
+
+            modelBuilder.Entity("RailSync.Module.Entities.CanonicalPaymentEntity", b =>
+                {
+                    b.Navigation("ArtifactLinks");
+
+                    b.Navigation("ReconciliationBreaks");
+                });
+
+            modelBuilder.Entity("RailSync.Module.Entities.ExternalEventEntity", b =>
+                {
+                    b.Navigation("ArtifactLinks");
                 });
 #pragma warning restore 612, 618
         }
