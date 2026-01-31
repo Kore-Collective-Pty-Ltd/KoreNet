@@ -1,4 +1,5 @@
-# KoreOne Global Black Mastercard World Elite Card Issuance Service
+# KoreOne Card Issuance Service
+# Supports multiple card networks (MASTERCARD, VISA) and product tiers (WORLD_ELITE, INFINITE, etc.)
 # Production configuration for akskoreneet cluster
 
 replicaCount: 3
@@ -120,9 +121,16 @@ readinessProbe:
 env:
   ASPNETCORE_ENVIRONMENT: "Production"
   ASPNETCORE_URLS: "http://+:8080;http://+:50051"
-  PROGRAM_CODE: "KOREONE_GLOBAL_BLACK_WE"
-  SCHEME: "MASTERCARD"
-  PRODUCT_TIER: "WORLD_ELITE"
+  # Default program code - dynamically generated based on scheme and tier at issuance time
+  DEFAULT_PROGRAM_CODE: "KOREONE_MASTERCARD_WORLD_ELITE"
+  # Supported schemes: MASTERCARD, VISA
+  SUPPORTED_SCHEMES: "MASTERCARD,VISA"
+  # Supported product tiers: WORLD_ELITE, INFINITE, BLACK, PLATINUM, SIGNATURE
+  SUPPORTED_PRODUCT_TIERS: "WORLD_ELITE,INFINITE,BLACK,PLATINUM,SIGNATURE"
+  # Default scheme for backward compatibility
+  DEFAULT_SCHEME: "MASTERCARD"
+  # Default product tier for backward compatibility
+  DEFAULT_PRODUCT_TIER: "WORLD_ELITE"
   DAMPENING_WINDOW_HOURS: "72"
   BLOCKCHAIN_MODE: "PRODUCTION"
 
