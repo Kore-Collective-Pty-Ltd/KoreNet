@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -247,7 +248,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new GlobalBankSyncResult
             {
-                SyncId = Guid.NewGuid().ToString(),
+                SyncId = GenerateKoreId("GBLSYNC"),
                 KoreId = request.KoreId,
                 Uetr = request.Uetr,
                 StartedAt = DateTime.UtcNow,
@@ -416,7 +417,15 @@ namespace Common.Fabric.SettlementTruth
             }
 
             result.AllSynced = result.BankStatuses.Values.All(s => s == "SYNCED");
-            await Task.CompletedTask;
+
+            await _auditTrail.LogAsync("GlobalBankLedger.StatusQuery", new
+            {
+                KoreId = koreId,
+                QueryType = "SYNC_STATUS",
+                AllSynced = result.AllSynced,
+                Timestamp = DateTime.UtcNow
+            });
+
             return result;
         }
 
@@ -679,7 +688,6 @@ namespace Common.Fabric.SettlementTruth
             }
 
             result.AllVariantsAuthenticated = result.VariantResults.Values.All(v => v);
-            await Task.CompletedTask;
             return result;
         }
 
@@ -697,9 +705,29 @@ namespace Common.Fabric.SettlementTruth
             {
                 try
                 {
-                    result.VariantResults[variant] = true;
+                    var endpoint = $"{_config.DefaultApiKey}/api/v1/uv/activate";
+                    var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    var payload = JsonSerializer.Serialize(new
+                    {
+                        variant = variant,
+                        koreId = request.KoreId,
+                        uetr = request.Uetr,
+                        omniVision = true
+                    });
 
-                    _logger.LogDebug("UV variant {Variant} activated with OmniVision", variant);
+                    var signature = _lickSigner.Sign(payload, ts);
+
+                    var httpRequest = new HttpRequestMessage(HttpMethod.Post, endpoint)
+                    {
+                        Content = new StringContent(payload, Encoding.UTF8, "application/json")
+                    };
+                    httpRequest.Headers.Add("x-lick-ts", ts.ToString());
+                    httpRequest.Headers.Add("x-lick-sig", signature);
+
+                    var response = await _httpClient.SendAsync(httpRequest, ct);
+                    result.VariantResults[variant] = response.IsSuccessStatusCode;
+
+                    _logger.LogDebug("UV variant {Variant} activated with OmniVision: {Success}", variant, response.IsSuccessStatusCode);
                 }
                 catch (Exception ex)
                 {
@@ -709,8 +737,18 @@ namespace Common.Fabric.SettlementTruth
             }
 
             result.AllVariantsActivated = result.VariantResults.Values.All(v => v);
-            await Task.CompletedTask;
             return result;
+        }
+
+        private static string GenerateKoreId(string prefix)
+        {
+            var randomBytes = new byte[6];
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(randomBytes);
+            }
+            var randomHex = BitConverter.ToString(randomBytes).Replace("-", "");
+            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{randomHex}";
         }
     }
 
