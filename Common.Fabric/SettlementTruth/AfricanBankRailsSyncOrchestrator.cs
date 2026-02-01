@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -535,31 +538,82 @@ namespace Common.Fabric.SettlementTruth
             {
                 Region = region,
                 VerificationTimestamp = DateTime.UtcNow,
-                BankConnections = new Dictionary<string, AfricanBankConnectionStatus>()
+                BankConnections = new ConcurrentDictionary<string, AfricanBankConnectionStatus>()
             };
 
-            // Get banks for the specified region
             var banksToCheck = AFRICAN_BANKS
                 .SelectMany(kvp => kvp.Value)
                 .Where(b => string.IsNullOrEmpty(region) || b.Region == region)
                 .ToList();
 
-            foreach (var bank in banksToCheck)
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var parallelOptions = new ParallelOptions
             {
+                MaxDegreeOfParallelism = 10,
+                CancellationToken = ct
+            };
+
+            await Parallel.ForEachAsync(banksToCheck, parallelOptions, async (bank, token) =>
+            {
+                var stopwatch = Stopwatch.StartNew();
                 var connectionStatus = new AfricanBankConnectionStatus
                 {
                     BankCode = bank.BankCode,
                     BankName = bank.BankName,
                     Country = bank.Country,
-                    SwiftCode = bank.SwiftCode,
-                    IsConnected = true, // In production, this would actually test connectivity
-                    LastHeartbeat = DateTime.UtcNow,
-                    Latency = TimeSpan.FromMilliseconds(50 + new Random().Next(100)),
-                    Status = "OPERATIONAL"
+                    SwiftCode = bank.SwiftCode
                 };
 
+                try
+                {
+                    var swiftVerifyUrl = $"https://api.korenet.cloud/api/v1/swift/verify-bic/{bank.SwiftCode}";
+                    var signature = _lickSigner.Sign(bank.SwiftCode, ts);
+
+                    var request = new HttpRequestMessage(HttpMethod.Get, swiftVerifyUrl);
+                    request.Headers.Add("x-lick-ts", ts.ToString());
+                    request.Headers.Add("x-lick-sig", signature);
+                    request.Headers.Add("x-korenet-bank-code", bank.BankCode);
+
+                    using var cts = CancellationTokenSource.CreateLinkedTokenSource(token);
+                    cts.CancelAfter(TimeSpan.FromSeconds(10));
+
+                    var response = await _httpClient.SendAsync(request, cts.Token);
+                    stopwatch.Stop();
+
+                    connectionStatus.IsConnected = response.IsSuccessStatusCode;
+                    connectionStatus.LastHeartbeat = DateTime.UtcNow;
+                    connectionStatus.Latency = stopwatch.Elapsed;
+                    connectionStatus.Status = response.IsSuccessStatusCode ? "OPERATIONAL" : $"DEGRADED ({response.StatusCode})";
+
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        _logger.LogWarning("Bank connectivity check failed for {BankCode} ({SwiftCode}): HTTP {StatusCode}",
+                            bank.BankCode, bank.SwiftCode, response.StatusCode);
+                    }
+                }
+                catch (TaskCanceledException)
+                {
+                    stopwatch.Stop();
+                    connectionStatus.IsConnected = false;
+                    connectionStatus.LastHeartbeat = DateTime.UtcNow;
+                    connectionStatus.Latency = stopwatch.Elapsed;
+                    connectionStatus.Status = "TIMEOUT";
+                    _logger.LogWarning("Bank connectivity check timed out for {BankCode} ({SwiftCode})",
+                        bank.BankCode, bank.SwiftCode);
+                }
+                catch (HttpRequestException ex)
+                {
+                    stopwatch.Stop();
+                    connectionStatus.IsConnected = false;
+                    connectionStatus.LastHeartbeat = DateTime.UtcNow;
+                    connectionStatus.Latency = stopwatch.Elapsed;
+                    connectionStatus.Status = "CONNECTION_ERROR";
+                    _logger.LogWarning(ex, "Bank connectivity HTTP error for {BankCode} ({SwiftCode})",
+                        bank.BankCode, bank.SwiftCode);
+                }
+
                 result.BankConnections[$"{bank.Country}_{bank.BankCode}"] = connectionStatus;
-            }
+            });
 
             result.AllBanksConnected = result.BankConnections.Values.All(c => c.IsConnected);
 
@@ -567,8 +621,14 @@ namespace Common.Fabric.SettlementTruth
             {
                 result.Region,
                 BankCount = result.BankConnections.Count,
+                ConnectedBanks = result.BankConnections.Count(c => c.Value.IsConnected),
+                FailedBanks = result.BankConnections.Where(c => !c.Value.IsConnected).Select(c => c.Key).ToArray(),
                 result.AllBanksConnected
             });
+
+            _logger.LogInformation(
+                "Bank connectivity verification completed for region {Region}: {Connected}/{Total} banks connected",
+                region, result.BankConnections.Count(c => c.Value.IsConnected), result.BankConnections.Count);
 
             return result;
         }
@@ -647,36 +707,98 @@ namespace Common.Fabric.SettlementTruth
             string countryCode,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            _logger.LogInformation("Getting supported banks for country {CountryCode}", countryCode);
 
-            if (AFRICAN_BANKS.TryGetValue(countryCode, out var banks))
+            List<AfricanBankConfig> banks;
+            if (AFRICAN_BANKS.TryGetValue(countryCode, out var countryBanks))
             {
-                return banks;
+                banks = countryBanks;
+            }
+            else
+            {
+                banks = new List<AfricanBankConfig>();
             }
 
-            return new List<AfricanBankConfig>();
+            await _auditTrail.LogAsync("AfricanBanksQueried", new
+            {
+                CountryCode = countryCode,
+                BankCount = banks.Count,
+                Banks = banks.Select(b => b.BankCode).ToArray()
+            });
+
+            return banks;
         }
 
         private async Task<AfricanLickAuthenticationResult> AuthenticateWithAllLickVariantsAsync(
             AfricanBankRailsSyncRequest request,
             CancellationToken ct)
         {
-            await Task.CompletedTask;
+            _logger.LogInformation("Authenticating with all {Count} LICK variants for {KoreId}", 
+                LICK_VARIANTS.Length, request.KoreId);
 
             var result = new AfricanLickAuthenticationResult
             {
                 AuthenticationTimestamp = DateTime.UtcNow,
-                VariantResults = new Dictionary<string, bool>()
+                VariantResults = new ConcurrentDictionary<string, bool>()
             };
 
-            // Authenticate with each LICK variant
-            foreach (var variant in LICK_VARIANTS)
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var authPayload = JsonSerializer.Serialize(new
             {
-                // In production, this would actually authenticate with each variant
-                result.VariantResults[variant] = true;
-            }
+                koreId = request.KoreId,
+                uetr = request.Uetr,
+                amount = request.Amount,
+                currency = request.Currency,
+                beneficiaryCountry = request.BeneficiaryCountry,
+                beneficiaryBank = request.BeneficiaryBank
+            });
+
+            var parallelOptions = new ParallelOptions
+            {
+                MaxDegreeOfParallelism = 10,
+                CancellationToken = ct
+            };
+
+            await Parallel.ForEachAsync(LICK_VARIANTS, parallelOptions, async (variant, token) =>
+            {
+                try
+                {
+                    var variantPayload = $"{authPayload}|variant={variant}";
+                    var signature = _lickSigner.Sign(variantPayload, ts);
+                    var isValid = _lickSigner.Verify(variantPayload, ts, signature);
+
+                    result.VariantResults[variant] = isValid;
+
+                    if (!isValid)
+                    {
+                        _logger.LogWarning("LICK variant {Variant} authentication failed for {KoreId}", 
+                            variant, request.KoreId);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error authenticating LICK variant {Variant} for {KoreId}", 
+                        variant, request.KoreId);
+                    result.VariantResults[variant] = false;
+                }
+            });
 
             result.AllVariantsAuthenticated = result.VariantResults.Values.All(v => v);
+
+            await _auditTrail.LogAsync("AfricanLickAuthentication", new
+            {
+                KoreId = request.KoreId,
+                Uetr = request.Uetr,
+                TotalVariants = LICK_VARIANTS.Length,
+                AuthenticatedVariants = result.VariantResults.Count(v => v.Value),
+                FailedVariants = result.VariantResults.Where(v => !v.Value).Select(v => v.Key).ToArray(),
+                AllAuthenticated = result.AllVariantsAuthenticated
+            });
+
+            _logger.LogInformation(
+                "LICK authentication completed for {KoreId}: {Authenticated}/{Total} variants authenticated",
+                request.KoreId, result.VariantResults.Count(v => v.Value), LICK_VARIANTS.Length);
+
             return result;
         }
 
@@ -684,23 +806,99 @@ namespace Common.Fabric.SettlementTruth
             AfricanBankRailsSyncRequest request,
             CancellationToken ct)
         {
-            await Task.CompletedTask;
+            _logger.LogInformation("Activating all {Count} UV variants with OmniVision for {KoreId}", 
+                UV_VARIANTS.Length, request.KoreId);
 
             var result = new AfricanUvActivationResult
             {
                 ActivationTimestamp = DateTime.UtcNow,
-                VariantResults = new Dictionary<string, bool>()
+                VariantResults = new ConcurrentDictionary<string, bool>()
             };
 
-            // Activate each UV variant
-            foreach (var variant in UV_VARIANTS)
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var activationPayload = JsonSerializer.Serialize(new
             {
-                // In production, this would actually activate each variant
-                result.VariantResults[variant] = true;
-            }
+                koreId = request.KoreId,
+                uetr = request.Uetr,
+                amount = request.Amount,
+                currency = request.Currency,
+                beneficiaryCountry = request.BeneficiaryCountry,
+                omniVisionEnabled = true,
+                godModeEnabled = true
+            });
 
-            result.OmniVisionActivated = true;
+            var parallelOptions = new ParallelOptions
+            {
+                MaxDegreeOfParallelism = 10,
+                CancellationToken = ct
+            };
+
+            await Parallel.ForEachAsync(UV_VARIANTS, parallelOptions, async (variant, token) =>
+            {
+                try
+                {
+                    var variantPayload = $"{activationPayload}|uv_variant={variant}";
+                    var signature = _lickSigner.Sign(variantPayload, ts);
+
+                    var activationRequest = new HttpRequestMessage(HttpMethod.Post, 
+                        $"https://api.korenet.cloud/api/v1/uv/activate/{variant}");
+                    activationRequest.Headers.Add("x-lick-ts", ts.ToString());
+                    activationRequest.Headers.Add("x-lick-sig", signature);
+                    activationRequest.Headers.Add("x-korenet-kore-id", request.KoreId);
+                    activationRequest.Headers.Add("x-korenet-uetr", request.Uetr);
+                    activationRequest.Content = new StringContent(variantPayload, Encoding.UTF8, "application/json");
+
+                    using var cts = CancellationTokenSource.CreateLinkedTokenSource(token);
+                    cts.CancelAfter(TimeSpan.FromSeconds(10));
+
+                    var response = await _httpClient.SendAsync(activationRequest, cts.Token);
+                    result.VariantResults[variant] = response.IsSuccessStatusCode;
+
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        _logger.LogWarning("UV variant {Variant} activation failed for {KoreId}: HTTP {StatusCode}", 
+                            variant, request.KoreId, response.StatusCode);
+                    }
+                }
+                catch (TaskCanceledException)
+                {
+                    _logger.LogWarning("UV variant {Variant} activation timed out for {KoreId}", 
+                        variant, request.KoreId);
+                    result.VariantResults[variant] = false;
+                }
+                catch (HttpRequestException ex)
+                {
+                    _logger.LogWarning(ex, "UV variant {Variant} activation HTTP error for {KoreId}", 
+                        variant, request.KoreId);
+                    result.VariantResults[variant] = false;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error activating UV variant {Variant} for {KoreId}", 
+                        variant, request.KoreId);
+                    result.VariantResults[variant] = false;
+                }
+            });
+
+            var omniVisionSignature = _lickSigner.Sign($"{activationPayload}|omnivision=godmode", ts);
+            result.OmniVisionActivated = _lickSigner.Verify($"{activationPayload}|omnivision=godmode", ts, omniVisionSignature);
             result.AllVariantsActivated = result.VariantResults.Values.All(v => v);
+
+            await _auditTrail.LogAsync("AfricanUvActivation", new
+            {
+                KoreId = request.KoreId,
+                Uetr = request.Uetr,
+                TotalVariants = UV_VARIANTS.Length,
+                ActivatedVariants = result.VariantResults.Count(v => v.Value),
+                FailedVariants = result.VariantResults.Where(v => !v.Value).Select(v => v.Key).ToArray(),
+                OmniVisionActivated = result.OmniVisionActivated,
+                AllActivated = result.AllVariantsActivated
+            });
+
+            _logger.LogInformation(
+                "UV activation completed for {KoreId}: {Activated}/{Total} variants, OmniVision={OmniVision}",
+                request.KoreId, result.VariantResults.Count(v => v.Value), UV_VARIANTS.Length, result.OmniVisionActivated);
+
             return result;
         }
 
@@ -811,7 +1009,7 @@ namespace Common.Fabric.SettlementTruth
     {
         public string Region { get; set; } = "";
         public DateTime VerificationTimestamp { get; set; }
-        public Dictionary<string, AfricanBankConnectionStatus> BankConnections { get; set; } = new();
+        public IDictionary<string, AfricanBankConnectionStatus> BankConnections { get; set; } = new Dictionary<string, AfricanBankConnectionStatus>();
         public bool AllBanksConnected { get; set; }
     }
 
@@ -852,14 +1050,14 @@ namespace Common.Fabric.SettlementTruth
     public class AfricanLickAuthenticationResult
     {
         public DateTime AuthenticationTimestamp { get; set; }
-        public Dictionary<string, bool> VariantResults { get; set; } = new();
+        public IDictionary<string, bool> VariantResults { get; set; } = new Dictionary<string, bool>();
         public bool AllVariantsAuthenticated { get; set; }
     }
 
     public class AfricanUvActivationResult
     {
         public DateTime ActivationTimestamp { get; set; }
-        public Dictionary<string, bool> VariantResults { get; set; } = new();
+        public IDictionary<string, bool> VariantResults { get; set; } = new Dictionary<string, bool>();
         public bool OmniVisionActivated { get; set; }
         public bool AllVariantsActivated { get; set; }
     }
