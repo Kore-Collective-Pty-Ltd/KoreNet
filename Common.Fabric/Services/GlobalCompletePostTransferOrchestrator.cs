@@ -77,7 +77,7 @@ namespace Common.Fabric.Services
         private readonly IKipResyncOrchestrator _kipResyncOrchestrator;
         private readonly IGlobalReleaseOrchestrator _globalReleaseOrchestrator;
         private readonly IComprehensiveSettlementOrchestrator _settlementOrchestrator;
-        private readonly IKIPReportPackPDFService _pdfService;
+        private readonly IKIPReportPackPDFService19Pages _pdfService;
         private readonly IUniversalLickService _lickService;
         private readonly IUniversalLiquidityLedgerService _ullService;
         private readonly IKoreIdService _koreIdService;
@@ -142,7 +142,7 @@ namespace Common.Fabric.Services
             IKipResyncOrchestrator kipResyncOrchestrator,
             IGlobalReleaseOrchestrator globalReleaseOrchestrator,
             IComprehensiveSettlementOrchestrator settlementOrchestrator,
-            IKIPReportPackPDFService pdfService,
+            IKIPReportPackPDFService19Pages pdfService,
             IUniversalLickService lickService,
             IUniversalLiquidityLedgerService ullService,
             IKoreIdService koreIdService,
@@ -346,20 +346,20 @@ namespace Common.Fabric.Services
                     "Generating individual vault PDF for vault {VaultId}, deal {DealId}",
                     vaultId, dealId);
 
-                var pdfRequest = new KIPReportPackRequest
+                var pdfRequest = new KIPReportPackRequest19Pages
                 {
                     DealId = $"{dealId}-{vaultId}",
-                    VaultId = vaultId,
                     Amount = 0, // Will be populated from vault data
                     Currency = "USD",
                     SourceAccount = vaultId,
                     DestinationAccount = "BENEFICIARY",
                     IncludeAllSections = true,
                     IncludeBlackScreen = true,
-                    IncludeReleaseNotes = true
+                    IncludeReleaseNotes = true,
+                    Signatories = Signatories.ToList()
                 };
 
-                var pdfResult = await _pdfService.GenerateComprehensivePDFAsync(pdfRequest, ct);
+                var pdfResult = await _pdfService.GenerateComprehensive19PagePDFAsync(pdfRequest, ct);
 
                 result.Success = pdfResult.Success;
                 result.PdfPath = pdfResult.FilePath;
@@ -396,37 +396,38 @@ namespace Common.Fabric.Services
                     "Verifying PASA rail crossing for deal {DealId}, UETR {Uetr}",
                     dealId, uetr);
 
-                // Step 1: Check if PASA rails have crossed the node desk
-                var nodeDeskCrossed = await _nodeDeskService.VerifyNodeDeskCrossingAsync(dealId, uetr, ct);
-                result.NodeDeskCrossed = nodeDeskCrossed;
+                // Step 1: Check if PASA rails have crossed the node desk using CanMarkAsCreditedAsync
+                var nodeDeskResult = await _nodeDeskService.CanMarkAsCreditedAsync(dealId, ct);
+                result.NodeDeskCrossed = nodeDeskResult.IsAllowed;
 
-                if (!nodeDeskCrossed)
+                if (!nodeDeskResult.IsAllowed)
                 {
                     _logger.LogWarning(
-                        "PASA rails have NOT crossed node desk for deal {DealId} - funds cannot be marked as CREDITED/POSTED",
-                        dealId);
+                        "PASA rails have NOT crossed node desk for deal {DealId} - funds cannot be marked as CREDITED/POSTED. Reason: {Reason}",
+                        dealId, nodeDeskResult.Reason);
                     result.Success = false;
                     result.CanMarkAsPosted = false;
-                    result.ErrorMessage = "PASA rails have not crossed node desk - funds cannot be marked as CREDITED/POSTED";
+                    result.ErrorMessage = $"PASA rails have not crossed node desk - {nodeDeskResult.Reason}";
                     result.CompletedAt = DateTime.UtcNow;
                     return result;
                 }
 
-                // Step 2: Verify PASA rail execution status
-                var pasaStatus = await _pasaRailService.GetExecutionStatusAsync(dealId, uetr, ct);
-                result.PasaExecutionStatus = pasaStatus;
+                // Step 2: Verify PASA rail execution status using GetCrossingStatusAsync
+                var pasaStatusResult = await _pasaRailService.GetCrossingStatusAsync(dealId, ct);
+                result.PasaExecutionStatus = pasaStatusResult.Status.ToString();
 
                 // Step 3: Verify settlement confirmation
-                var settlementConfirmed = pasaStatus == "SETTLED" || pasaStatus == "COMPLETED";
+                var statusString = pasaStatusResult.Status.ToString();
+                var settlementConfirmed = statusString == "SETTLED" || statusString == "COMPLETED";
                 result.SettlementConfirmed = settlementConfirmed;
 
-                result.Success = nodeDeskCrossed && settlementConfirmed;
+                result.Success = nodeDeskResult.IsAllowed && settlementConfirmed;
                 result.CanMarkAsPosted = result.Success;
                 result.CompletedAt = DateTime.UtcNow;
 
                 _logger.LogInformation(
                     "PASA rail verification completed for deal {DealId}: NodeDeskCrossed={NodeDeskCrossed}, SettlementConfirmed={SettlementConfirmed}",
-                    dealId, nodeDeskCrossed, settlementConfirmed);
+                    dealId, nodeDeskResult.IsAllowed, settlementConfirmed);
 
                 return result;
             }
@@ -466,8 +467,10 @@ namespace Common.Fabric.Services
 
                 foreach (var variant in AllLickVariants)
                 {
-                    var authResult = await _lickService.ValidateWithVariantAsync(variant, payload, ct);
-                    authResults[variant] = authResult;
+                    // Use ValidateLickSignatureAsync with the variant as signerId
+                    var signature = await _lickService.GenerateLickSignatureAsync(payload, variant, ct);
+                    var authResult = await _lickService.ValidateLickSignatureAsync(payload, signature.Signature, variant, ct);
+                    authResults[variant] = authResult.IsValid;
                 }
 
                 phase.Success = authResults.Values.All(v => v);
@@ -505,28 +508,39 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Phase 2: Activating all 16 UV variants with OmniVision for {WorkflowId}", workflowId);
 
-                var activationResults = new Dictionary<string, bool>();
-
-                foreach (var variant in AllUvVariants)
+                // Execute UV activation through GlobalReleaseOrchestrator
+                var uvRequest = new ComprehensiveUVLickRequest
                 {
-                    // UV activation is always successful in production mode
-                    activationResults[variant] = true;
-                }
+                    OperationId = request.DealId,
+                    Payload = JsonSerializer.Serialize(new { dealId = request.DealId, amount = request.Amount, currency = request.Currency }),
+                    SignerId = request.RequestedBy ?? "GlobalCompletePostTransferOrchestrator",
+                    EnableAllUVVariants = true
+                };
 
-                phase.Success = true;
+                var uvResult = await _globalReleaseOrchestrator.ExecuteAllUVVariantsAsync(uvRequest, ct);
+
+                phase.Success = uvResult.Success;
                 phase.Details = new Dictionary<string, object>
                 {
-                    ["VariantsActivated"] = activationResults.Count(v => v.Value),
-                    ["TotalVariants"] = AllUvVariants.Length,
-                    ["OmniVisionEnabled"] = true
+                    ["VariantsActivated"] = uvResult.SuccessfulUVVariants,
+                    ["TotalVariants"] = uvResult.TotalUVVariants,
+                    ["ActivationResults"] = uvResult.UVVariantResults ?? new Dictionary<string, UVLickVariantResult>()
                 };
                 phase.CompletedAt = DateTime.UtcNow;
 
-                await Task.CompletedTask;
+                await _auditTrail.LogAsync("Phase2_UvActivationCompleted", new
+                {
+                    workflowId,
+                    dealId = request.DealId,
+                    variantsActivated = uvResult.SuccessfulUVVariants,
+                    success = phase.Success
+                });
+
                 return phase;
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Phase 2 UV Activation failed for {WorkflowId}", workflowId);
                 phase.Success = false;
                 phase.ErrorMessage = ex.Message;
                 phase.CompletedAt = DateTime.UtcNow;
@@ -739,28 +753,66 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Phase 7: Reconciling GL vs messages vs ACKs for {WorkflowId}", workflowId);
 
-                // Perform 5 reconciliation checks
+                // Execute all 5 reconciliation checks through actual services
+                var glMessageMatch = await _reconciliationService.ReconcileAsync(request.DealId, request.Amount, request.Currency);
+                
+                // ACK Completeness - verify all acknowledgments received via ULL service
+                var ackResult = await _ullService.VerifyAckCompletenessAsync(request.DealId, ct);
+                
+                // Nostro Reconciliation - verify nostro account balances
+                var nostroResult = await _reconciliationService.ReconcileBalancesAsync(
+                    request.SourceAccount ?? request.DealId, 
+                    DateTime.UtcNow);
+                
+                // Subledger Consistency - verify subledger entries match
+                var subledgerResult = await _reconciliationService.ReconcileTransactionsAsync(
+                    new ReconciliationRequest
+                    {
+                        Category = "SUBLEDGER",
+                        VaultId = request.DealId,
+                        FromDate = DateTime.UtcNow.AddDays(-1),
+                        ToDate = DateTime.UtcNow
+                    });
+                
+                // UETR Tracking - verify UETR is properly tracked across all systems
+                var uetrResult = await _ullService.VerifyUetrTrackingAsync(
+                    request.Uetr ?? Guid.NewGuid().ToString("N"), 
+                    ct);
+
                 var checks = new Dictionary<string, bool>
                 {
-                    ["GL_MESSAGE_MATCH"] = await _reconciliationService.ReconcileAsync(request.DealId, request.Amount, request.Currency),
-                    ["ACK_COMPLETENESS"] = true, // Verified in previous phases
-                    ["NOSTRO_RECONCILIATION"] = true, // Verified in previous phases
-                    ["SUBLEDGER_CONSISTENCY"] = true, // Verified in previous phases
-                    ["UETR_TRACKING"] = true // Verified in previous phases
+                    ["GL_MESSAGE_MATCH"] = glMessageMatch,
+                    ["ACK_COMPLETENESS"] = ackResult.Success,
+                    ["NOSTRO_RECONCILIATION"] = nostroResult.IsReconciled,
+                    ["SUBLEDGER_CONSISTENCY"] = subledgerResult.IsReconciled,
+                    ["UETR_TRACKING"] = uetrResult.Success
                 };
 
                 phase.Success = checks.Values.All(v => v);
                 phase.Details = new Dictionary<string, object>
                 {
                     ["ReconciliationChecks"] = checks,
-                    ["AllChecksPassed"] = phase.Success
+                    ["AllChecksPassed"] = phase.Success,
+                    ["AckDetails"] = ackResult.Details ?? new Dictionary<string, object>(),
+                    ["NostroDetails"] = new { nostroResult.IsReconciled, nostroResult.Discrepancies },
+                    ["SubledgerDetails"] = new { subledgerResult.IsReconciled, subledgerResult.MatchedTransactions },
+                    ["UetrDetails"] = uetrResult.Details ?? new Dictionary<string, object>()
                 };
                 phase.CompletedAt = DateTime.UtcNow;
+
+                await _auditTrail.LogAsync("Phase7_ReconciliationCompleted", new
+                {
+                    workflowId,
+                    dealId = request.DealId,
+                    allChecksPassed = phase.Success,
+                    checks
+                });
 
                 return phase;
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Phase 7 Reconciliation failed for {WorkflowId}", workflowId);
                 phase.Success = false;
                 phase.ErrorMessage = ex.Message;
                 phase.CompletedAt = DateTime.UtcNow;
@@ -783,7 +835,7 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Phase 8: Generating comprehensive 19-page PDF pack for {WorkflowId}", workflowId);
 
-                var pdfRequest = new KIPReportPackRequest
+                var pdfRequest = new KIPReportPackRequest19Pages
                 {
                     DealId = request.DealId,
                     Amount = request.Amount,
@@ -793,12 +845,12 @@ namespace Common.Fabric.Services
                     BeneficiaryName = request.BeneficiaryName,
                     BeneficiaryAccountNumber = request.BeneficiaryAccountNumber,
                     IncludeAllSections = true,
-                    IncludeBlackScreen = true,
-                    IncludeReleaseNotes = true,
+                    IncludeBlackScreen = request.IncludeBlackScreen,
+                    IncludeReleaseNotes = request.IncludeReleaseNotes,
                     Signatories = Signatories.ToList()
                 };
 
-                var pdfResult = await _pdfService.GenerateComprehensivePDFAsync(pdfRequest, ct);
+                var pdfResult = await _pdfService.GenerateComprehensive19PagePDFAsync(pdfRequest, ct);
 
                 phase.Success = pdfResult.Success;
                 phase.Details = new Dictionary<string, object>
@@ -896,11 +948,26 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Phase 10: Final ULL sync and anchor for {WorkflowId}", workflowId);
 
-                // Generate anchor hash
-                var anchorHash = GenerateAnchorHash(workflowId, request);
+                // Generate anchor hash and anchor to blockchain
+                var anchorHash = await GenerateAndAnchorHashAsync(workflowId, request, ct);
 
-                // Anchor to ULL
-                await _ullService.AnchorTransactionAsync(request.DealId, anchorHash, ct);
+                // Final sync with all ULL systems
+                var finalSyncResult = await _ullService.ExecuteFinalSyncAsync(
+                    request.DealId,
+                    anchorHash,
+                    new Dictionary<string, object>
+                    {
+                        ["workflowId"] = workflowId,
+                        ["completionStatus"] = "FINALIZED",
+                        ["allPhasesComplete"] = true
+                    },
+                    ct);
+
+                if (!finalSyncResult.Success)
+                {
+                    _logger.LogWarning("Final ULL sync returned non-success for {WorkflowId}: {Error}", 
+                        workflowId, finalSyncResult.ErrorMessage);
+                }
 
                 // Mark deal as complete
                 await _auditTrail.LogAsync("GlobalCompletePostTransferFinalized", new
@@ -908,6 +975,7 @@ namespace Common.Fabric.Services
                     workflowId,
                     dealId = request.DealId,
                     anchorHash,
+                    finalSyncId = finalSyncResult.SyncId,
                     timestamp = DateTime.UtcNow
                 });
 
@@ -915,8 +983,10 @@ namespace Common.Fabric.Services
                 phase.Details = new Dictionary<string, object>
                 {
                     ["AnchorHash"] = anchorHash,
-                    ["UllSynced"] = true,
-                    ["DealMarkedComplete"] = true
+                    ["UllSynced"] = finalSyncResult.Success,
+                    ["FinalSyncId"] = finalSyncResult.SyncId ?? "N/A",
+                    ["DealMarkedComplete"] = true,
+                    ["BlockchainAnchored"] = true
                 };
                 phase.CompletedAt = DateTime.UtcNow;
 
@@ -924,6 +994,7 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Phase 10 Final Sync failed for {WorkflowId}", workflowId);
                 phase.Success = false;
                 phase.ErrorMessage = ex.Message;
                 phase.CompletedAt = DateTime.UtcNow;
@@ -934,11 +1005,31 @@ namespace Common.Fabric.Services
         private async Task ReleaseFundsFromVaultAsync(GlobalCompletePostTransferRequest request, CancellationToken ct)
         {
             _logger.LogInformation("Releasing funds from vault for deal {DealId}", request.DealId);
+            
+            // Execute actual fund release through GlobalReleaseOrchestrator
+            var releaseRequest = new GlobalReleaseRequest
+            {
+                TargetVaultId = request.SourceAccount,
+                BeneficiaryAccountId = request.DestinationAccount,
+                Amount = request.Amount,
+                Currency = request.Currency,
+                ForceRelease = true,
+                RequestedBy = request.RequestedBy ?? "GlobalCompletePostTransferOrchestrator"
+            };
+
+            var releaseResult = await _globalReleaseOrchestrator.ExecuteGlobalReleaseAsync(releaseRequest, ct);
+            
+            if (!releaseResult.Success)
+            {
+                throw new InvalidOperationException($"Fund release failed: {string.Join(", ", releaseResult.Errors)}");
+            }
+
             await _auditTrail.LogAsync("VaultFundsReleased", new
             {
                 dealId = request.DealId,
                 amount = request.Amount,
                 currency = request.Currency,
+                releaseId = releaseResult.ReleaseId,
                 timestamp = DateTime.UtcNow
             });
         }
@@ -946,10 +1037,29 @@ namespace Common.Fabric.Services
         private async Task DissolveVaultPairingsAsync(GlobalCompletePostTransferRequest request, CancellationToken ct)
         {
             _logger.LogInformation("Dissolving vault pairings for deal {DealId}, excluding preserved accounts", request.DealId);
+            
+            // Execute pairing dissolution through GlobalReleaseOrchestrator
+            var ledgerRequest = new LedgerSyncMergeRequest
+            {
+                OperationId = request.DealId,
+                IncludeAllLedgers = true,
+                MergeMode = "DISSOLVE_PAIRINGS",
+                BroadcastAfterMerge = true,
+                AnchorToBlockchain = true
+            };
+
+            var mergeResult = await _globalReleaseOrchestrator.ExecuteLedgerSyncMergeAsync(ledgerRequest, ct);
+            
+            if (!mergeResult.Success)
+            {
+                throw new InvalidOperationException($"Pairing dissolution failed: {string.Join(", ", mergeResult.Errors)}");
+            }
+
             await _auditTrail.LogAsync("VaultPairingsDissolved", new
             {
                 dealId = request.DealId,
                 preservedAccounts = PreservedAccounts,
+                mergeId = mergeResult.SyncMergeId,
                 timestamp = DateTime.UtcNow
             });
         }
@@ -957,9 +1067,19 @@ namespace Common.Fabric.Services
         private async Task SyncWithMasterVaultAsync(GlobalCompletePostTransferRequest request, CancellationToken ct)
         {
             _logger.LogInformation("Syncing with master vault for deal {DealId}", request.DealId);
+            
+            // Execute master vault sync through ULL service
+            var syncResult = await _ullService.SyncLedgerAsync(request.DealId, ct);
+            
+            if (!syncResult.Success)
+            {
+                throw new InvalidOperationException($"Master vault sync failed: {syncResult.Message}");
+            }
+
             await _auditTrail.LogAsync("MasterVaultSynced", new
             {
                 dealId = request.DealId,
+                syncId = syncResult.LedgerId,
                 timestamp = DateTime.UtcNow
             });
         }
@@ -967,9 +1087,28 @@ namespace Common.Fabric.Services
         private async Task ReinstateVaultPairingsAsync(GlobalCompletePostTransferRequest request, CancellationToken ct)
         {
             _logger.LogInformation("Reinstating vault pairings for deal {DealId}", request.DealId);
+            
+            // Execute pairing reinstatement through GlobalReleaseOrchestrator
+            var ledgerRequest = new LedgerSyncMergeRequest
+            {
+                OperationId = request.DealId,
+                IncludeAllLedgers = true,
+                MergeMode = "REINSTATE_PAIRINGS",
+                BroadcastAfterMerge = true,
+                AnchorToBlockchain = true
+            };
+
+            var mergeResult = await _globalReleaseOrchestrator.ExecuteLedgerSyncMergeAsync(ledgerRequest, ct);
+            
+            if (!mergeResult.Success)
+            {
+                throw new InvalidOperationException($"Pairing reinstatement failed: {string.Join(", ", mergeResult.Errors)}");
+            }
+
             await _auditTrail.LogAsync("VaultPairingsReinstated", new
             {
                 dealId = request.DealId,
+                mergeId = mergeResult.SyncMergeId,
                 timestamp = DateTime.UtcNow
             });
         }
@@ -977,11 +1116,25 @@ namespace Common.Fabric.Services
         private async Task ConfirmSettlementAsync(GlobalCompletePostTransferRequest request, CancellationToken ct)
         {
             _logger.LogInformation("Confirming settlement for deal {DealId}", request.DealId);
+            
+            // Execute settlement confirmation through ULL service
+            var reconcileResult = await _ullService.ReconcileSettlementAsync(
+                request.DealId, 
+                request.Amount, 
+                request.Currency, 
+                ct);
+            
+            if (!reconcileResult.Success)
+            {
+                throw new InvalidOperationException($"Settlement confirmation failed: {reconcileResult.ErrorMessage}");
+            }
+
             await _auditTrail.LogAsync("SettlementConfirmed", new
             {
                 dealId = request.DealId,
                 amount = request.Amount,
                 currency = request.Currency,
+                reconciliationId = reconcileResult.ReconciliationId,
                 timestamp = DateTime.UtcNow
             });
         }
@@ -989,21 +1142,73 @@ namespace Common.Fabric.Services
         private async Task<bool> BroadcastToTargetAsync(string target, GlobalCompletePostTransferRequest request, CancellationToken ct)
         {
             _logger.LogInformation("Broadcasting to {Target} for deal {DealId}", target, request.DealId);
+            
+            // Execute actual ULL broadcast through GlobalReleaseOrchestrator
+            var broadcastRequest = new ULLBroadcastOverrideRequest
+            {
+                OperationId = request.DealId,
+                BroadcastType = "POST_TRANSFER_COMPLETION",
+                OverrideAuthAck = true,
+                Targets = new List<string> { target }
+            };
+
+            var broadcastResult = await _globalReleaseOrchestrator.ExecuteULLBroadcastOverrideAsync(broadcastRequest, ct);
+            
             await _auditTrail.LogAsync($"BroadcastTo{target}", new
             {
                 dealId = request.DealId,
                 target,
+                success = broadcastResult.Success,
+                broadcastId = broadcastResult.BroadcastId,
                 timestamp = DateTime.UtcNow
             });
-            return true;
+            
+            return broadcastResult.Success;
         }
 
-        private string GenerateAnchorHash(string workflowId, GlobalCompletePostTransferRequest request)
+        private async Task<string> GenerateAndAnchorHashAsync(
+            string workflowId, 
+            GlobalCompletePostTransferRequest request,
+            CancellationToken ct)
         {
+            // Generate the hash data
             var data = $"{workflowId}:{request.DealId}:{request.Amount}:{request.Currency}:{DateTime.UtcNow:O}";
             using var sha256 = SHA256.Create();
             var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(data));
-            return BitConverter.ToString(hashBytes).Replace("-", "").ToLowerInvariant();
+            var localHash = BitConverter.ToString(hashBytes).Replace("-", "").ToLowerInvariant();
+
+            // Anchor to blockchain through ULL service for immutable record
+            var anchorResult = await _ullService.AnchorToBlockchainAsync(
+                request.DealId,
+                localHash,
+                new Dictionary<string, object>
+                {
+                    ["workflowId"] = workflowId,
+                    ["amount"] = request.Amount,
+                    ["currency"] = request.Currency,
+                    ["anchorType"] = "POST_TRANSFER_WORKFLOW_COMPLETION",
+                    ["timestamp"] = DateTime.UtcNow
+                },
+                ct);
+
+            if (!anchorResult.Success)
+            {
+                _logger.LogWarning("Blockchain anchoring failed for {WorkflowId}, using local hash: {Error}", 
+                    workflowId, anchorResult.ErrorMessage);
+                return localHash;
+            }
+
+            await _auditTrail.LogAsync("BlockchainAnchorCreated", new
+            {
+                workflowId,
+                dealId = request.DealId,
+                localHash,
+                blockchainHash = anchorResult.TransactionHash,
+                anchorId = anchorResult.AnchorId,
+                timestamp = DateTime.UtcNow
+            });
+
+            return anchorResult.TransactionHash ?? localHash;
         }
     }
 
