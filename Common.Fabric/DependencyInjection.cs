@@ -152,6 +152,19 @@ namespace Common.Fabric
             });
             services.AddScoped<IGlobalRestrictionRevocationOrchestrator, GlobalRestrictionRevocationOrchestrator>();
             
+            // Global KIP Reset, Escrow Settlement Omnifinal-MX, and Complete Post-Transfer Workflow T+0
+            // Version 7.7.7 - Comprehensive financial workflow orchestration
+            // Features:
+            // - Global KIP Reset (7 phases): Resets all KIP states using 21 LICK + 16 UV variants
+            // - Escrow Settlement Omnifinal-MX (9 steps): Pre-validation, escrow generation, treasury reservation,
+            //   bank payment instruction, dual sign-off, confirmation monitoring, multisig release, visibility update
+            // - Complete Post-Transfer T+0 (12 phases): Credit line broadcasting, local book transfer, lift invisibility,
+            //   settlement workflow, vault release, pairing dissolution, master vault sync, ULL broadcast,
+            //   pairing reinstatement, escrow conclusion, comprehensive PDF generation
+            // Signatories: BW Maiden Governor, Kore Society Sovereign DAO Cooperative, General Benjii, Notary Public
+            // Preserved Accounts: Vault_BOC_CBDC_Reserve, INVESTEC-NOSTRO-50023258486, BOC_VALE_LIQUIDITY_BRIDGE, Vault_BOC_Institutional
+            services.AddScoped<IGlobalKIPResetEscrowOmnifinalOrchestrator, GlobalKIPResetEscrowOmnifinalOrchestrator>();
+            
             // Kore Nation Master Prompt Service - REV 7.7.7
             // EFFECTIVE DATE: 2026-01-17
             // THIS SERVICE IS ABSOLUTE. IT COVERS AUTHORITY -> LEDGER -> NOTIFICATION -> ENFORCEMENT -> CLOSE-OUT.
