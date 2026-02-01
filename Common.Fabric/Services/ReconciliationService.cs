@@ -267,13 +267,59 @@ namespace Common.Fabric.Services
 
         private async Task<List<ProductionTransaction>> GetProductionTransactionsAsync(ReconciliationRequest request)
         {
-            // Production implementation: Query Fabric.Data gRPC service for actual transactions
             _logger.LogInformation("Querying production transactions from {FromDate} to {ToDate}", 
                 request.FromDate, request.ToDate);
             
-            // This would call Fabric.Data gRPC service in production
-            // For now, return empty list - actual implementation would query database
-            return new List<ProductionTransaction>();
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = _configuration["FabricData:Endpoint"] 
+                    ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var payload = new
+                {
+                    from_date = request.FromDate.ToString("O"),
+                    to_date = request.ToDate.ToString("O"),
+                    vault_id = request.VaultId,
+                    category = request.Category
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/reconciliation/transactions", content);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    var transactions = System.Text.Json.JsonSerializer.Deserialize<List<ProductionTransaction>>(responseContent, 
+                        new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                    return transactions ?? new List<ProductionTransaction>();
+                }
+                
+                _logger.LogWarning("Fabric.Data returned {StatusCode} for transaction query", response.StatusCode);
+                return new List<ProductionTransaction>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to query production transactions from Fabric.Data");
+                return new List<ProductionTransaction>();
+            }
         }
 
         private async Task<bool> ReconcileProductionTransactionAsync(ProductionTransaction transaction)
@@ -288,43 +334,183 @@ namespace Common.Fabric.Services
 
         private async Task<List<ReconciliationDiscrepancy>> GetProductionUnreconciledItemsAsync(string category)
         {
-            // Production implementation: Query actual unreconciled items from database
             _logger.LogDebug("Querying unreconciled items for category {Category}", category);
             
-            // This would query Fabric.Data for actual unreconciled items
-            // For now, return empty list - actual implementation would query database
-            return new List<ReconciliationDiscrepancy>();
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = _configuration["FabricData:Endpoint"] 
+                    ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = category + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.GetAsync($"{fabricEndpoint}/reconciliation/unreconciled?category={Uri.EscapeDataString(category)}");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    var items = System.Text.Json.JsonSerializer.Deserialize<List<ReconciliationDiscrepancy>>(responseContent, 
+                        new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                    return items ?? new List<ReconciliationDiscrepancy>();
+                }
+                
+                _logger.LogWarning("Fabric.Data returned {StatusCode} for unreconciled items query", response.StatusCode);
+                return new List<ReconciliationDiscrepancy>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to query unreconciled items from Fabric.Data");
+                return new List<ReconciliationDiscrepancy>();
+            }
         }
 
         private async Task<decimal> GetBookBalance(string vaultId, DateTime asOfDate)
         {
-            // Production implementation: Query book balance from ledger
             _logger.LogDebug("Querying book balance for vault {VaultId} as of {AsOfDate}", vaultId, asOfDate);
             
-            // This would query actual ledger balance from Fabric.Data
-            // For now, return 0 - actual implementation would query database
-            return 0m;
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = _configuration["FabricData:Endpoint"] 
+                    ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = vaultId + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.GetAsync($"{fabricEndpoint}/ledger/book-balance?vaultId={Uri.EscapeDataString(vaultId)}&asOfDate={asOfDate:O}");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    var balanceResponse = System.Text.Json.JsonSerializer.Deserialize<BalanceResponse>(responseContent, 
+                        new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                    return balanceResponse?.Balance ?? 0m;
+                }
+                
+                _logger.LogWarning("Fabric.Data returned {StatusCode} for book balance query", response.StatusCode);
+                return 0m;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to query book balance from Fabric.Data");
+                return 0m;
+            }
         }
 
         private async Task<decimal> GetActualBalance(string vaultId, DateTime asOfDate)
         {
-            // Production implementation: Query actual balance from vault service
             _logger.LogDebug("Querying actual balance for vault {VaultId} as of {AsOfDate}", vaultId, asOfDate);
             
-            // This would query actual vault balance from KoreVault.Module
-            // For now, return 0 - actual implementation would call vault service
-            return 0m;
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var vaultEndpoint = _configuration["KoreVault:Endpoint"] 
+                    ?? Environment.GetEnvironmentVariable("KOREVAULT_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/vault";
+
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = vaultId + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.GetAsync($"{vaultEndpoint}/balance?vaultId={Uri.EscapeDataString(vaultId)}&asOfDate={asOfDate:O}");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    var balanceResponse = System.Text.Json.JsonSerializer.Deserialize<BalanceResponse>(responseContent, 
+                        new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                    return balanceResponse?.Balance ?? 0m;
+                }
+                
+                _logger.LogWarning("KoreVault returned {StatusCode} for actual balance query", response.StatusCode);
+                return 0m;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to query actual balance from KoreVault");
+                return 0m;
+            }
         }
 
         private async Task<List<ProductionSettlement>> GetSettlements(string region, DateTime fromDate, DateTime toDate)
         {
-            // Production implementation: Query actual settlements from KoreSettlement.Module
             _logger.LogDebug("Querying settlements for region {Region} from {FromDate} to {ToDate}", 
                 region, fromDate, toDate);
             
-            // This would query actual settlement data from KoreSettlement.Module
-            // For now, return empty list - actual implementation would call settlement service
-            return new List<ProductionSettlement>();
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var settlementEndpoint = _configuration["KoreSettlement:Endpoint"] 
+                    ?? Environment.GetEnvironmentVariable("KORESETTLEMENT_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/settlement";
+
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = region + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.GetAsync($"{settlementEndpoint}/list?region={Uri.EscapeDataString(region)}&fromDate={fromDate:O}&toDate={toDate:O}");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    var settlements = System.Text.Json.JsonSerializer.Deserialize<List<ProductionSettlement>>(responseContent, 
+                        new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                    return settlements ?? new List<ProductionSettlement>();
+                }
+                
+                _logger.LogWarning("KoreSettlement returned {StatusCode} for settlements query", response.StatusCode);
+                return new List<ProductionSettlement>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to query settlements from KoreSettlement");
+                return new List<ProductionSettlement>();
+            }
         }
 
         private DateTime CalculateNextRunTime(string cronExpression)
@@ -504,6 +690,13 @@ namespace Common.Fabric.Services
             public decimal Amount { get; set; }
             public string Currency { get; set; } = string.Empty;
             public DateTime SettlementDate { get; set; }
+        }
+
+        private class BalanceResponse
+        {
+            public decimal Balance { get; set; }
+            public string Currency { get; set; } = string.Empty;
+            public DateTime AsOfDate { get; set; }
         }
     }
 }
