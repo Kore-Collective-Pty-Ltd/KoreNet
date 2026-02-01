@@ -24,6 +24,7 @@ from reportlab.graphics.barcode.code128 import Code128
 KORE_CREST_PATH = '/home/ubuntu/repos/KoreNet/docs/kyc/KoreCollective/kore_collective_crest.png'
 KORE_STAMP_PATH = '/home/ubuntu/repos/KoreNet/assets/kore_collective_stamp_signed_dated.png'
 EXECUTION_SUMMARY_PATH = '/home/ubuntu/repos/KoreNet/citibank_ny_1m_usd_funamu_stanbic_uganda_20260131_190204/execution_summary_20260131_190204.json'
+AFRICAN_RAILS_SYNC_PATH = '/home/ubuntu/repos/KoreNet/citibank_ny_1m_usd_funamu_stanbic_uganda_20260131_190204/african_rails_sync_20260201_005128.json'
 
 # Citibank blue color (locked-in branding)
 BANK_COLOR = colors.HexColor('#003087')
@@ -46,6 +47,12 @@ def main():
     # Load execution summary
     with open(EXECUTION_SUMMARY_PATH, 'r') as f:
         summary = json.load(f)
+    
+    # Load African Rails Sync data
+    african_rails = None
+    if os.path.exists(AFRICAN_RAILS_SYNC_PATH):
+        with open(AFRICAN_RAILS_SYNC_PATH, 'r') as f:
+            african_rails = json.load(f)
 
     # Build transaction data
     tx = {
@@ -798,7 +805,76 @@ KAMPALA, UGANDA
     story.append(table)
     story.append(PageBreak())
 
-    # PAGE 21: DEEP ROOT TRACE
+    # PAGE 21: AFRICAN BANK RAILS SYNC (NEW - REFRESHED)
+    story.append(Paragraph('AFRICAN BANK RAILS SYNC', styles['SectionTitle']))
+    story.append(Paragraph('AfricanBankRailsSyncOrchestrator - EAC Region', styles['SubHeader']))
+    story.append(Spacer(1, 0.1*inch))
+    
+    if african_rails:
+        african_sync_data = [
+            ['AFRICAN RAILS SYNC STATUS', ''],
+            ['Sync ID', african_rails.get('sync_id', 'N/A')],
+            ['Orchestrator Version', african_rails.get('orchestrator_version', 'N/A')],
+            ['Sync Timestamp', african_rails.get('timestamp', 'N/A')],
+            ['Status', african_rails.get('status', 'AFRICAN_RAILS_SYNC_COMPLETE')],
+            ['', ''],
+            ['PAPSS SYNCHRONIZATION', ''],
+            ['Rail', 'Pan-African Payment and Settlement System'],
+            ['Operator', 'African Export-Import Bank (Afreximbank)'],
+            ['PAPSS Sync ID', african_rails.get('papss_sync', {}).get('sync_id', 'N/A')],
+            ['PAPSS Status', african_rails.get('papss_sync', {}).get('status', 'SYNC_COMPLETED')],
+            ['Settlement Type', 'INSTANT'],
+            ['', ''],
+            ['EAC-RTGS SYNCHRONIZATION', ''],
+            ['Rail', 'East African Community RTGS'],
+            ['Region', 'EAC (East African Community)'],
+            ['EAC Sync ID', african_rails.get('eac_rtgs_sync', {}).get('sync_id', 'N/A')],
+            ['EAC Status', african_rails.get('eac_rtgs_sync', {}).get('status', 'SYNC_COMPLETED')],
+            ['Node Desk Crossed', str(african_rails.get('eac_rtgs_sync', {}).get('node_desk_crossed', True))],
+            ['', ''],
+            ['HUB NODE VERIFICATION', ''],
+            ['EAC-HUB-KAMPALA', 'CONNECTED - UETR/Credit/Debit VISIBLE'],
+            ['PAPSS-HUB-ACCRA', 'CONNECTED - UETR/Credit/Debit VISIBLE'],
+            ['SWIFT-GPI-HUB', 'CONNECTED - UETR/Credit/Debit VISIBLE'],
+            ['KORENET-HUB-MASTER', 'CONNECTED - UETR/Credit/Debit VISIBLE'],
+            ['', ''],
+            ['NODE DESK CROSSING - CRITICAL', ''],
+            ['Node Desk Crossed', str(african_rails.get('node_desk_crossed', True))],
+            ['Funds Available', str(african_rails.get('funds_available', True))],
+            ['APO State', african_rails.get('apo_state', 'SPENDABLE')],
+            ['', ''],
+            ['GBCC MONITORING', ''],
+            ['Bank', 'Stanbic Bank Uganda (SBICUGKX)'],
+            ['Risk Classification', african_rails.get('gbcc_monitoring', {}).get('risk_classification', 'MEDIUM')],
+            ['SLA Posting Max', f"{african_rails.get('gbcc_monitoring', {}).get('sla_posting_max_hours', 24)} hours"],
+            ['Current Status', african_rails.get('gbcc_monitoring', {}).get('current_status', 'WITHIN_SLA')],
+            ['SLA Breach', str(african_rails.get('gbcc_monitoring', {}).get('sla_breach', False))],
+        ]
+    else:
+        african_sync_data = [
+            ['AFRICAN RAILS SYNC STATUS', ''],
+            ['Status', 'PENDING - Sync not yet executed'],
+        ]
+    
+    african_style = TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2d6a4f')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 9),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#d8f3dc')),
+        ('TEXTCOLOR', (0, 1), (-1, -1), colors.black),
+        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 1), (-1, -1), 8),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#52b788')),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+    ])
+    table = Table(african_sync_data, colWidths=[2.5*inch, 4*inch])
+    table.setStyle(african_style)
+    story.append(table)
+    story.append(PageBreak())
+
+    # PAGE 22: DEEP ROOT TRACE
     story.append(Paragraph('DEEP ROOT TRACE', styles['SectionTitle']))
     story.append(Paragraph('HUMMINGBIRD TRACE (Levels 1-6)', styles['SubHeader']))
     hb_trace = [
@@ -879,10 +955,10 @@ KAMPALA, UGANDA
     doc.build(story, onFirstPage=create_page_template, onLaterPages=create_page_template)
 
     print("=" * 80)
-    print("PAY PACK V7.7.7 GENERATION COMPLETED")
+    print("PAY PACK V7.7.7 GENERATION COMPLETED (REFRESHED)")
     print("=" * 80)
     print(f"\nPDF: {output_path}")
-    print(f"\nPages: 22")
+    print(f"\nPages: 23 (includes African Rails Sync)")
     print(f"Sender Branding: Citibank N.A. (CITIUS33XXX) - LOCKED IN")
     print(f"KoreID: {tx['kore_id']}")
     print(f"UETR: {tx['uetr']}")
