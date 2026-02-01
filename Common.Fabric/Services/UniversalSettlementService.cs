@@ -857,6 +857,7 @@ namespace Common.Fabric.Services
     {
         public bool IsConfirmed { get; set; }
         public string Status { get; set; } = string.Empty;
+        public int Confirmations { get; set; }
     }
 
     public class ComplianceRecordsResult
