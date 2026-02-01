@@ -35,12 +35,32 @@ ingress:
         - path: /
           pathType: Prefix
   annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
   tls:
     - hosts:
         - ledger-truth.korenet.cloud
+      secretName: korenetcloud
+
+grpcIngress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: ledger-truth-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  tls:
+    - hosts:
+        - ledger-truth-grpc.korenet.cloud
       secretName: korenetcloud
 
 resources:
