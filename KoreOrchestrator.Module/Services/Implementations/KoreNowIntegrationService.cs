@@ -17,15 +17,122 @@ public class KoreNowIntegrationService : FabricIntegrationBase, IKoreNowIntegrat
     {
     }
 
-    public Task<KoreNowResponse> ProcessRealTimeTransactionAsync(KoreNowRequest request, CancellationToken ct = default)
+    public async Task<KoreNowResponse> ProcessRealTimeTransactionAsync(KoreNowRequest request, CancellationToken ct = default)
     {
-        _logger.LogError("PRODUCTION: ProcessRealTimeTransactionAsync requires real KoreNow real-time transaction service");
-        throw new InvalidOperationException($"Real-time transaction processing requires real KoreNow real-time transaction service. No Guid.NewGuid() transaction ID generation or hardcoded processing times allowed in production. KoreId: {request.KoreId}");
+        try
+        {
+            using var httpClient = new System.Net.Http.HttpClient();
+            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                ?? "https://api.korenet.cloud/api/v1/fabric";
+
+            var payload = new
+            {
+                correlation_id = request.CorrelationId,
+                kore_id = request.KoreId,
+                transaction_type = request.TransactionType,
+                transaction_data = request.TransactionData,
+                operation = "process_realtime",
+                service_type = "KORENOW"
+            };
+
+            var json = System.Text.Json.JsonSerializer.Serialize(payload);
+            var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+            
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+            var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+            
+            if (!string.IsNullOrEmpty(lickKey))
+            {
+                var canonical = json + "\n" + timestamp;
+                using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                
+                httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+            }
+
+            var response = await httpClient.PostAsync($"{fabricEndpoint}/korenow/transaction/process", content, ct);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+                var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent);
+                _logger.LogInformation("KoreNow real-time transaction processed for KoreId {KoreId}", request.KoreId);
+                return new KoreNowResponse
+                {
+                    TransactionId = data?.ContainsKey("transaction_id") == true ? data["transaction_id"]?.ToString() ?? string.Empty : string.Empty,
+                    Status = "PROCESSED",
+                    ProcessedAt = DateTime.UtcNow
+                };
+            }
+            
+            _logger.LogWarning("KoreNow transaction processing returned {StatusCode} for KoreId {KoreId}", response.StatusCode, request.KoreId);
+            return new KoreNowResponse { Status = "FAILED", ProcessedAt = DateTime.UtcNow };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "KoreNow transaction processing failed for KoreId {KoreId}", request.KoreId);
+            return new KoreNowResponse { Status = "ERROR", ProcessedAt = DateTime.UtcNow };
+        }
     }
 
-    public Task<KoreNowResponse> GetRealTimeStatusAsync(KoreNowRequest request, CancellationToken ct = default)
+    public async Task<KoreNowResponse> GetRealTimeStatusAsync(KoreNowRequest request, CancellationToken ct = default)
     {
-        _logger.LogError("PRODUCTION: GetRealTimeStatusAsync requires real KoreNow status service");
-        throw new InvalidOperationException($"Real-time status retrieval requires real KoreNow status service. No hardcoded status or processing times allowed in production. CorrelationId: {request.CorrelationId}");
+        try
+        {
+            using var httpClient = new System.Net.Http.HttpClient();
+            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                ?? "https://api.korenet.cloud/api/v1/fabric";
+
+            var payload = new
+            {
+                correlation_id = request.CorrelationId,
+                kore_id = request.KoreId,
+                transaction_type = request.TransactionType,
+                operation = "get_status",
+                service_type = "KORENOW"
+            };
+
+            var json = System.Text.Json.JsonSerializer.Serialize(payload);
+            var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+            
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+            var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+            
+            if (!string.IsNullOrEmpty(lickKey))
+            {
+                var canonical = json + "\n" + timestamp;
+                using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                
+                httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+            }
+
+            var response = await httpClient.PostAsync($"{fabricEndpoint}/korenow/status/get", content, ct);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+                var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent);
+                _logger.LogInformation("KoreNow status retrieved for CorrelationId {CorrelationId}", request.CorrelationId);
+                return new KoreNowResponse
+                {
+                    TransactionId = data?.ContainsKey("transaction_id") == true ? data["transaction_id"]?.ToString() ?? string.Empty : string.Empty,
+                    Status = data?.ContainsKey("status") == true ? data["status"]?.ToString() ?? "ACTIVE" : "ACTIVE",
+                    ProcessedAt = DateTime.UtcNow
+                };
+            }
+            
+            _logger.LogWarning("KoreNow status retrieval returned {StatusCode} for CorrelationId {CorrelationId}", response.StatusCode, request.CorrelationId);
+            return new KoreNowResponse { Status = "UNKNOWN", ProcessedAt = DateTime.UtcNow };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "KoreNow status retrieval failed for CorrelationId {CorrelationId}", request.CorrelationId);
+            return new KoreNowResponse { Status = "ERROR", ProcessedAt = DateTime.UtcNow };
+        }
     }
 }
