@@ -37,6 +37,20 @@ service FabricData {
   rpc GetNostroAccountStatus(GetNostroAccountStatusRequest) returns (GetNostroAccountStatusResponse);
   rpc ExecuteNostroFundingDeposit(ExecuteNostroFundingDepositRequest) returns (ExecuteNostroFundingDepositResponse);
   rpc ActivatePaymentAuthorization(ActivatePaymentAuthorizationRequest) returns (ActivatePaymentAuthorizationResponse);
+  
+  // Universal Liquidity Ledger (ULL) Operations
+  rpc SyncLedger(SyncLedgerRequest) returns (SyncLedgerResponse);
+  rpc MergeLedger(MergeLedgerRequest) returns (MergeLedgerResponse);
+  rpc AnchorToBlockchain(AnchorToBlockchainRequest) returns (AnchorToBlockchainResponse);
+  rpc OverrideAuthAck(OverrideAuthAckRequest) returns (OverrideAuthAckResponse);
+  rpc CreditAccount(CreditAccountRequest) returns (CreditAccountResponse);
+  rpc ReconcileSettlement(ReconcileSettlementRequest) returns (ReconcileSettlementResponse);
+  rpc SyncToSmartContract(SyncToSmartContractRequest) returns (SyncToSmartContractResponse);
+  rpc RecordInGovernanceLedger(RecordInGovernanceLedgerRequest) returns (RecordInGovernanceLedgerResponse);
+  rpc RecordInComplianceLedger(RecordInComplianceLedgerRequest) returns (RecordInComplianceLedgerResponse);
+  rpc GetAvailableBalance(GetAvailableBalanceRequest) returns (GetAvailableBalanceResponse);
+  rpc SyncAllAccounts(SyncAllAccountsRequest) returns (SyncAllAccountsResponse);
+  rpc ExecuteFinalSync(ExecuteFinalSyncRequest) returns (ExecuteFinalSyncResponse);
 }
 
 message GetVaultRequest {
@@ -535,4 +549,216 @@ message ActivatePaymentAuthorizationResponse {
   string expires_at = 13;
   string message = 14;
   string error = 15;
+}
+
+// Universal Liquidity Ledger (ULL) Messages
+
+message SyncLedgerRequest {
+  string ledger_id = 1;
+  string sync_mode = 2;
+  bool force_sync = 3;
+  string requested_by = 4;
+}
+
+message SyncLedgerResponse {
+  bool success = 1;
+  string ledger_id = 2;
+  string synced_at = 3;
+  string message = 4;
+  int32 entries_synced = 5;
+  string sync_hash = 6;
+  string error = 7;
+}
+
+message MergeLedgerRequest {
+  string source_ledger_id = 1;
+  string target_ledger_id = 2;
+  string merge_strategy = 3;
+  bool validate_before_merge = 4;
+  string requested_by = 5;
+}
+
+message MergeLedgerResponse {
+  bool success = 1;
+  string source_ledger_id = 2;
+  string target_ledger_id = 3;
+  string merged_at = 4;
+  string message = 5;
+  int32 entries_merged = 6;
+  string merge_hash = 7;
+  string error = 8;
+}
+
+message AnchorToBlockchainRequest {
+  string operation_id = 1;
+  string chain_id = 2;
+  string data_hash = 3;
+  string anchor_type = 4;
+  string requested_by = 5;
+}
+
+message AnchorToBlockchainResponse {
+  bool success = 1;
+  string operation_id = 2;
+  string transaction_hash = 3;
+  string block_number = 4;
+  string anchored_at = 5;
+  string chain_id = 6;
+  string message = 7;
+  string error = 8;
+}
+
+message OverrideAuthAckRequest {
+  string operation_id = 1;
+  string override_reason = 2;
+  string authorized_by = 3;
+  repeated string signers = 4;
+}
+
+message OverrideAuthAckResponse {
+  bool success = 1;
+  string operation_id = 2;
+  string acknowledged_at = 3;
+  string message = 4;
+  string override_id = 5;
+  string error = 6;
+}
+
+message CreditAccountRequest {
+  string account_id = 1;
+  double amount = 2;
+  string currency = 3;
+  string reference = 4;
+  string source = 5;
+  string requested_by = 6;
+}
+
+message CreditAccountResponse {
+  bool success = 1;
+  string account_id = 2;
+  double amount = 3;
+  string currency = 4;
+  string credited_at = 5;
+  string transaction_id = 6;
+  double new_balance = 7;
+  string message = 8;
+  string error = 9;
+}
+
+message ReconcileSettlementRequest {
+  string release_id = 1;
+  double amount = 2;
+  string currency = 3;
+  string settlement_type = 4;
+  string requested_by = 5;
+}
+
+message ReconcileSettlementResponse {
+  bool success = 1;
+  string release_id = 2;
+  double amount = 3;
+  string currency = 4;
+  string reconciled_at = 5;
+  string reconciliation_id = 6;
+  bool is_matched = 7;
+  double variance = 8;
+  string message = 9;
+  string error = 10;
+}
+
+message SyncToSmartContractRequest {
+  string contract_address = 1;
+  string chain_id = 2;
+  string sync_data = 3;
+  string requested_by = 4;
+}
+
+message SyncToSmartContractResponse {
+  bool success = 1;
+  string contract_address = 2;
+  string synced_at = 3;
+  string transaction_hash = 4;
+  string message = 5;
+  string error = 6;
+}
+
+message RecordInGovernanceLedgerRequest {
+  string operation_id = 1;
+  string operation_type = 2;
+  string data_json = 3;
+  string requested_by = 4;
+}
+
+message RecordInGovernanceLedgerResponse {
+  bool success = 1;
+  string operation_id = 2;
+  string recorded_at = 3;
+  string ledger_entry_id = 4;
+  string message = 5;
+  string error = 6;
+}
+
+message RecordInComplianceLedgerRequest {
+  string operation_id = 1;
+  string compliance_type = 2;
+  string data_json = 3;
+  string requested_by = 4;
+}
+
+message RecordInComplianceLedgerResponse {
+  bool success = 1;
+  string operation_id = 2;
+  string recorded_at = 3;
+  string ledger_entry_id = 4;
+  string message = 5;
+  string error = 6;
+}
+
+message GetAvailableBalanceRequest {
+  string account_id = 1;
+  string currency = 2;
+}
+
+message GetAvailableBalanceResponse {
+  bool success = 1;
+  string account_id = 2;
+  string currency = 3;
+  double available_balance = 4;
+  double pending_balance = 5;
+  double total_balance = 6;
+  string as_of = 7;
+  string error = 8;
+}
+
+message SyncAllAccountsRequest {
+  string sync_scope = 1;
+  bool force_sync = 2;
+  string requested_by = 3;
+}
+
+message SyncAllAccountsResponse {
+  bool success = 1;
+  int32 accounts_synced = 2;
+  int32 accounts_failed = 3;
+  string synced_at = 4;
+  string sync_hash = 5;
+  string message = 6;
+  string error = 7;
+}
+
+message ExecuteFinalSyncRequest {
+  string operation_id = 1;
+  string sync_type = 2;
+  bool include_blockchain_anchor = 3;
+  string requested_by = 4;
+}
+
+message ExecuteFinalSyncResponse {
+  bool success = 1;
+  string operation_id = 2;
+  string finalized_at = 3;
+  string final_sync_hash = 4;
+  string blockchain_anchor_hash = 5;
+  string message = 6;
+  string error = 7;
 }
