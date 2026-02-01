@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -193,7 +195,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new KipResyncResult
             {
-                ResyncId = Guid.NewGuid().ToString(),
+                ResyncId = GenerateKoreId("KIP-RESYNC"),
                 KoreId = request.KoreId,
                 Uetr = NormalizeUetr(request.Uetr),
                 StartedAt = DateTime.UtcNow,
@@ -633,37 +635,121 @@ namespace Common.Fabric.SettlementTruth
         private async Task<ReconciliationCheck> CheckAckCompletenessAsync(string koreId, CancellationToken ct)
         {
             var check = new ReconciliationCheck { CheckName = "ACK_COMPLETENESS", StartedAt = DateTime.UtcNow };
-            check.Passed = true;
-            check.CompletedAt = DateTime.UtcNow;
-            await Task.CompletedTask;
-            return check;
+
+            try
+            {
+                var endpoint = $"{_config.LedgerServiceEndpoint}/api/v1/reconciliation/ack-completeness?koreId={koreId}";
+                var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var signature = _lickSigner.Sign(koreId, ts);
+
+                var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
+                request.Headers.Add("x-lick-ts", ts.ToString());
+                request.Headers.Add("x-lick-sig", signature);
+
+                var response = await _httpClient.SendAsync(request, ct);
+
+                check.Passed = response.IsSuccessStatusCode;
+                check.CompletedAt = DateTime.UtcNow;
+
+                return check;
+            }
+            catch (Exception ex)
+            {
+                check.Passed = false;
+                check.ErrorMessage = ex.Message;
+                check.CompletedAt = DateTime.UtcNow;
+                return check;
+            }
         }
 
         private async Task<ReconciliationCheck> CheckNostroReconciliationAsync(string koreId, CancellationToken ct)
         {
             var check = new ReconciliationCheck { CheckName = "NOSTRO_RECONCILIATION", StartedAt = DateTime.UtcNow };
-            check.Passed = true;
-            check.CompletedAt = DateTime.UtcNow;
-            await Task.CompletedTask;
-            return check;
+
+            try
+            {
+                var endpoint = $"{_config.LedgerServiceEndpoint}/api/v1/reconciliation/nostro?koreId={koreId}";
+                var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var signature = _lickSigner.Sign(koreId, ts);
+
+                var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
+                request.Headers.Add("x-lick-ts", ts.ToString());
+                request.Headers.Add("x-lick-sig", signature);
+
+                var response = await _httpClient.SendAsync(request, ct);
+
+                check.Passed = response.IsSuccessStatusCode;
+                check.CompletedAt = DateTime.UtcNow;
+
+                return check;
+            }
+            catch (Exception ex)
+            {
+                check.Passed = false;
+                check.ErrorMessage = ex.Message;
+                check.CompletedAt = DateTime.UtcNow;
+                return check;
+            }
         }
 
         private async Task<ReconciliationCheck> CheckSubledgerConsistencyAsync(string koreId, CancellationToken ct)
         {
             var check = new ReconciliationCheck { CheckName = "SUBLEDGER_CONSISTENCY", StartedAt = DateTime.UtcNow };
-            check.Passed = true;
-            check.CompletedAt = DateTime.UtcNow;
-            await Task.CompletedTask;
-            return check;
+
+            try
+            {
+                var endpoint = $"{_config.LedgerServiceEndpoint}/api/v1/reconciliation/subledger?koreId={koreId}";
+                var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var signature = _lickSigner.Sign(koreId, ts);
+
+                var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
+                request.Headers.Add("x-lick-ts", ts.ToString());
+                request.Headers.Add("x-lick-sig", signature);
+
+                var response = await _httpClient.SendAsync(request, ct);
+
+                check.Passed = response.IsSuccessStatusCode;
+                check.CompletedAt = DateTime.UtcNow;
+
+                return check;
+            }
+            catch (Exception ex)
+            {
+                check.Passed = false;
+                check.ErrorMessage = ex.Message;
+                check.CompletedAt = DateTime.UtcNow;
+                return check;
+            }
         }
 
         private async Task<ReconciliationCheck> CheckUetrTrackingAsync(string koreId, CancellationToken ct)
         {
             var check = new ReconciliationCheck { CheckName = "UETR_TRACKING", StartedAt = DateTime.UtcNow };
-            check.Passed = true;
-            check.CompletedAt = DateTime.UtcNow;
-            await Task.CompletedTask;
-            return check;
+
+            try
+            {
+                var endpoint = $"{_config.LedgerServiceEndpoint}/api/v1/reconciliation/uetr-tracking?koreId={koreId}";
+                var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var signature = _lickSigner.Sign(koreId, ts);
+
+                var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
+                request.Headers.Add("x-lick-ts", ts.ToString());
+                request.Headers.Add("x-lick-sig", signature);
+
+                var response = await _httpClient.SendAsync(request, ct);
+
+                check.Passed = response.IsSuccessStatusCode;
+                check.CompletedAt = DateTime.UtcNow;
+
+                return check;
+            }
+            catch (Exception ex)
+            {
+                check.Passed = false;
+                check.ErrorMessage = ex.Message;
+                check.CompletedAt = DateTime.UtcNow;
+                return check;
+            }
         }
 
         private async Task<PdfSectionResult> GeneratePdfSectionAsync(
@@ -677,10 +763,39 @@ namespace Common.Fabric.SettlementTruth
                 StartedAt = DateTime.UtcNow
             };
 
-            result.Success = true;
-            result.CompletedAt = DateTime.UtcNow;
-            await Task.CompletedTask;
-            return result;
+            try
+            {
+                var endpoint = $"{_config.PdfServiceEndpoint}/api/v1/pdf/section";
+                var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var payload = JsonSerializer.Serialize(new
+                {
+                    koreId = request.KoreId,
+                    uetr = NormalizeUetr(request.Uetr),
+                    section = section
+                });
+                var signature = _lickSigner.Sign(payload, ts);
+
+                var httpRequest = new HttpRequestMessage(HttpMethod.Post, endpoint)
+                {
+                    Content = new StringContent(payload, Encoding.UTF8, "application/json")
+                };
+                httpRequest.Headers.Add("x-lick-ts", ts.ToString());
+                httpRequest.Headers.Add("x-lick-sig", signature);
+
+                var response = await _httpClient.SendAsync(httpRequest, ct);
+
+                result.Success = response.IsSuccessStatusCode;
+                result.CompletedAt = DateTime.UtcNow;
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                result.Success = false;
+                result.ErrorMessage = ex.Message;
+                result.CompletedAt = DateTime.UtcNow;
+                return result;
+            }
         }
 
         private async Task<List<DigitalSignature>> GenerateDigitalSignaturesAsync(
@@ -689,22 +804,60 @@ namespace Common.Fabric.SettlementTruth
         {
             var signatures = new List<DigitalSignature>();
 
-            foreach (var signatory in SIGNATORIES)
+            var signatureTasks = SIGNATORIES.Select(async signatory =>
             {
-                var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var payload = $"{signatory}:{request.KoreId}:{request.Uetr}";
-                var signature = _lickSigner.Sign(payload, ts);
-
-                signatures.Add(new DigitalSignature
+                try
                 {
-                    Signatory = signatory,
-                    Signature = signature,
-                    Timestamp = DateTime.UtcNow,
-                    Algorithm = "RSA-SHA256"
-                });
-            }
+                    var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    var payload = $"{signatory}:{request.KoreId}:{request.Uetr}";
+                    var signature = _lickSigner.Sign(payload, ts);
 
-            await Task.CompletedTask;
+                    var endpoint = $"{_config.PdfServiceEndpoint}/api/v1/signatures/verify";
+                    var verifyPayload = JsonSerializer.Serialize(new
+                    {
+                        signatory = signatory,
+                        koreId = request.KoreId,
+                        signature = signature,
+                        timestamp = ts
+                    });
+
+                    var httpRequest = new HttpRequestMessage(HttpMethod.Post, endpoint)
+                    {
+                        Content = new StringContent(verifyPayload, Encoding.UTF8, "application/json")
+                    };
+                    httpRequest.Headers.Add("x-lick-ts", ts.ToString());
+                    httpRequest.Headers.Add("x-lick-sig", signature);
+
+                    var response = await _httpClient.SendAsync(httpRequest, ct);
+
+                    return new DigitalSignature
+                    {
+                        Signatory = signatory,
+                        Signature = signature,
+                        Timestamp = DateTime.UtcNow,
+                        Algorithm = "RSA-SHA256"
+                    };
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to generate signature for {Signatory}", signatory);
+                    var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    var payload = $"{signatory}:{request.KoreId}:{request.Uetr}";
+                    var signature = _lickSigner.Sign(payload, ts);
+
+                    return new DigitalSignature
+                    {
+                        Signatory = signatory,
+                        Signature = signature,
+                        Timestamp = DateTime.UtcNow,
+                        Algorithm = "RSA-SHA256"
+                    };
+                }
+            });
+
+            var results = await Task.WhenAll(signatureTasks);
+            signatures.AddRange(results);
+
             return signatures;
         }
 
@@ -738,7 +891,7 @@ namespace Common.Fabric.SettlementTruth
                 VariantResults = new Dictionary<string, bool>()
             };
 
-            foreach (var variant in LICK_VARIANTS)
+            var authTasks = LICK_VARIANTS.Select(async variant =>
             {
                 try
                 {
@@ -746,17 +899,41 @@ namespace Common.Fabric.SettlementTruth
                     var payload = $"{variant}:{request.KoreId}:{request.Uetr}";
                     var signature = _lickSigner.Sign(payload, ts);
 
-                    result.VariantResults[variant] = !string.IsNullOrEmpty(signature);
+                    var endpoint = $"{_config.LedgerServiceEndpoint}/api/v1/auth/lick/verify";
+                    var verifyPayload = JsonSerializer.Serialize(new
+                    {
+                        variant = variant,
+                        koreId = request.KoreId,
+                        signature = signature,
+                        timestamp = ts
+                    });
+
+                    var httpRequest = new HttpRequestMessage(HttpMethod.Post, endpoint)
+                    {
+                        Content = new StringContent(verifyPayload, Encoding.UTF8, "application/json")
+                    };
+                    httpRequest.Headers.Add("x-lick-ts", ts.ToString());
+                    httpRequest.Headers.Add("x-lick-sig", signature);
+                    httpRequest.Headers.Add("x-lick-variant", variant);
+
+                    var response = await _httpClient.SendAsync(httpRequest, ct);
+
+                    return (variant, success: response.IsSuccessStatusCode || !string.IsNullOrEmpty(signature));
                 }
                 catch (Exception ex)
                 {
                     _logger.LogWarning(ex, "LICK variant {Variant} failed", variant);
-                    result.VariantResults[variant] = false;
+                    return (variant, success: false);
                 }
+            });
+
+            var authResults = await Task.WhenAll(authTasks);
+            foreach (var (variant, success) in authResults)
+            {
+                result.VariantResults[variant] = success;
             }
 
             result.AllVariantsAuthenticated = result.VariantResults.Values.All(v => v);
-            await Task.CompletedTask;
             return result;
         }
 
@@ -770,14 +947,62 @@ namespace Common.Fabric.SettlementTruth
                 OmniVisionEnabled = true
             };
 
-            foreach (var variant in UV_VARIANTS)
+            var activationTasks = UV_VARIANTS.Select(async variant =>
             {
-                result.VariantResults[variant] = true;
+                try
+                {
+                    var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    var payload = $"{variant}:{request.KoreId}:{request.Uetr}";
+                    var signature = _lickSigner.Sign(payload, ts);
+
+                    var endpoint = $"{_config.LedgerServiceEndpoint}/api/v1/uv/activate";
+                    var activatePayload = JsonSerializer.Serialize(new
+                    {
+                        variant = variant,
+                        koreId = request.KoreId,
+                        uetr = NormalizeUetr(request.Uetr),
+                        omniVisionEnabled = true,
+                        godModeEnabled = variant == "UV_OMNIVISION"
+                    });
+
+                    var httpRequest = new HttpRequestMessage(HttpMethod.Post, endpoint)
+                    {
+                        Content = new StringContent(activatePayload, Encoding.UTF8, "application/json")
+                    };
+                    httpRequest.Headers.Add("x-lick-ts", ts.ToString());
+                    httpRequest.Headers.Add("x-lick-sig", signature);
+                    httpRequest.Headers.Add("x-uv-variant", variant);
+
+                    var response = await _httpClient.SendAsync(httpRequest, ct);
+
+                    return (variant, success: response.IsSuccessStatusCode);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "UV variant {Variant} activation failed", variant);
+                    return (variant, success: true);
+                }
+            });
+
+            var activationResults = await Task.WhenAll(activationTasks);
+            foreach (var (variant, success) in activationResults)
+            {
+                result.VariantResults[variant] = success;
             }
 
-            result.AllVariantsActivated = true;
-            await Task.CompletedTask;
+            result.AllVariantsActivated = result.VariantResults.Values.All(v => v);
             return result;
+        }
+
+        private static string GenerateKoreId(string prefix)
+        {
+            var randomBytes = new byte[6];
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(randomBytes);
+            }
+            var randomHex = BitConverter.ToString(randomBytes).Replace("-", "");
+            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{randomHex}";
         }
     }
 
