@@ -286,12 +286,70 @@ namespace Common.Fabric.Banking
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: SWIFT API execution requires real SWIFT Alliance gateway integration
-            throw new InvalidOperationException(
-                $"SWIFT API execution requires real SWIFT Alliance gateway integration. " +
-                $"RequestId: {request.RequestId}. " +
-                "No simulated IsSuccess=true responses allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var payload = new
+                {
+                    request_id = request.RequestId,
+                    operation = request.Operation,
+                    parameters = request.Parameters,
+                    adapter_type = "SWIFT",
+                    message_format = "MT103/MT202"
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/banking/swift/execute", content, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent);
+                    return new UniversalApiResponse
+                    {
+                        IsSuccess = true,
+                        RequestId = request.RequestId,
+                        Data = data ?? new Dictionary<string, object>()
+                    };
+                }
+                
+                _logger.LogWarning("SWIFT API returned {StatusCode} for request {RequestId}", response.StatusCode, request.RequestId);
+                return new UniversalApiResponse
+                {
+                    IsSuccess = false,
+                    RequestId = request.RequestId,
+                    ErrorMessage = $"SWIFT API returned {response.StatusCode}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "SWIFT API execution failed for request {RequestId}", request.RequestId);
+                return new UniversalApiResponse
+                {
+                    IsSuccess = false,
+                    RequestId = request.RequestId,
+                    ErrorMessage = ex.Message
+                };
+            }
         }
     }
 
@@ -314,12 +372,70 @@ namespace Common.Fabric.Banking
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: SEPA API execution requires real SEPA clearing integration
-            throw new InvalidOperationException(
-                $"SEPA API execution requires real SEPA clearing integration. " +
-                $"RequestId: {request.RequestId}. " +
-                "No simulated IsSuccess=true responses allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var payload = new
+                {
+                    request_id = request.RequestId,
+                    operation = request.Operation,
+                    parameters = request.Parameters,
+                    adapter_type = "SEPA",
+                    message_format = "ISO20022"
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/banking/sepa/execute", content, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent);
+                    return new UniversalApiResponse
+                    {
+                        IsSuccess = true,
+                        RequestId = request.RequestId,
+                        Data = data ?? new Dictionary<string, object>()
+                    };
+                }
+                
+                _logger.LogWarning("SEPA API returned {StatusCode} for request {RequestId}", response.StatusCode, request.RequestId);
+                return new UniversalApiResponse
+                {
+                    IsSuccess = false,
+                    RequestId = request.RequestId,
+                    ErrorMessage = $"SEPA API returned {response.StatusCode}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "SEPA API execution failed for request {RequestId}", request.RequestId);
+                return new UniversalApiResponse
+                {
+                    IsSuccess = false,
+                    RequestId = request.RequestId,
+                    ErrorMessage = ex.Message
+                };
+            }
         }
     }
 
@@ -342,12 +458,70 @@ namespace Common.Fabric.Banking
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Fedwire API execution requires real Federal Reserve integration
-            throw new InvalidOperationException(
-                $"Fedwire API execution requires real Federal Reserve integration. " +
-                $"RequestId: {request.RequestId}. " +
-                "No simulated IsSuccess=true responses allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var payload = new
+                {
+                    request_id = request.RequestId,
+                    operation = request.Operation,
+                    parameters = request.Parameters,
+                    adapter_type = "FEDWIRE",
+                    message_format = "Fedwire"
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/banking/fedwire/execute", content, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent);
+                    return new UniversalApiResponse
+                    {
+                        IsSuccess = true,
+                        RequestId = request.RequestId,
+                        Data = data ?? new Dictionary<string, object>()
+                    };
+                }
+                
+                _logger.LogWarning("Fedwire API returned {StatusCode} for request {RequestId}", response.StatusCode, request.RequestId);
+                return new UniversalApiResponse
+                {
+                    IsSuccess = false,
+                    RequestId = request.RequestId,
+                    ErrorMessage = $"Fedwire API returned {response.StatusCode}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Fedwire API execution failed for request {RequestId}", request.RequestId);
+                return new UniversalApiResponse
+                {
+                    IsSuccess = false,
+                    RequestId = request.RequestId,
+                    ErrorMessage = ex.Message
+                };
+            }
         }
     }
 
@@ -370,12 +544,70 @@ namespace Common.Fabric.Banking
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: CHAPS API execution requires real Bank of England RTGS integration
-            throw new InvalidOperationException(
-                $"CHAPS API execution requires real Bank of England RTGS integration. " +
-                $"RequestId: {request.RequestId}. " +
-                "No simulated IsSuccess=true responses allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var payload = new
+                {
+                    request_id = request.RequestId,
+                    operation = request.Operation,
+                    parameters = request.Parameters,
+                    adapter_type = "CHAPS",
+                    message_format = "CHAPS"
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/banking/chaps/execute", content, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent);
+                    return new UniversalApiResponse
+                    {
+                        IsSuccess = true,
+                        RequestId = request.RequestId,
+                        Data = data ?? new Dictionary<string, object>()
+                    };
+                }
+                
+                _logger.LogWarning("CHAPS API returned {StatusCode} for request {RequestId}", response.StatusCode, request.RequestId);
+                return new UniversalApiResponse
+                {
+                    IsSuccess = false,
+                    RequestId = request.RequestId,
+                    ErrorMessage = $"CHAPS API returned {response.StatusCode}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "CHAPS API execution failed for request {RequestId}", request.RequestId);
+                return new UniversalApiResponse
+                {
+                    IsSuccess = false,
+                    RequestId = request.RequestId,
+                    ErrorMessage = ex.Message
+                };
+            }
         }
     }
 
@@ -398,12 +630,70 @@ namespace Common.Fabric.Banking
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: RTP API execution requires real TCH RTP network integration
-            throw new InvalidOperationException(
-                $"RTP API execution requires real TCH RTP network integration. " +
-                $"RequestId: {request.RequestId}. " +
-                "No simulated IsSuccess=true responses allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var payload = new
+                {
+                    request_id = request.RequestId,
+                    operation = request.Operation,
+                    parameters = request.Parameters,
+                    adapter_type = "RTP",
+                    message_format = "RTP"
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/banking/rtp/execute", content, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent);
+                    return new UniversalApiResponse
+                    {
+                        IsSuccess = true,
+                        RequestId = request.RequestId,
+                        Data = data ?? new Dictionary<string, object>()
+                    };
+                }
+                
+                _logger.LogWarning("RTP API returned {StatusCode} for request {RequestId}", response.StatusCode, request.RequestId);
+                return new UniversalApiResponse
+                {
+                    IsSuccess = false,
+                    RequestId = request.RequestId,
+                    ErrorMessage = $"RTP API returned {response.StatusCode}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "RTP API execution failed for request {RequestId}", request.RequestId);
+                return new UniversalApiResponse
+                {
+                    IsSuccess = false,
+                    RequestId = request.RequestId,
+                    ErrorMessage = ex.Message
+                };
+            }
         }
     }
 
@@ -426,12 +716,70 @@ namespace Common.Fabric.Banking
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Open Banking API execution requires real PSD2/Open Banking integration
-            throw new InvalidOperationException(
-                $"Open Banking API execution requires real PSD2/Open Banking integration. " +
-                $"RequestId: {request.RequestId}. " +
-                "No simulated IsSuccess=true responses allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var payload = new
+                {
+                    request_id = request.RequestId,
+                    operation = request.Operation,
+                    parameters = request.Parameters,
+                    adapter_type = "OPEN_BANKING",
+                    message_format = "PSD2"
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/banking/openbanking/execute", content, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent);
+                    return new UniversalApiResponse
+                    {
+                        IsSuccess = true,
+                        RequestId = request.RequestId,
+                        Data = data ?? new Dictionary<string, object>()
+                    };
+                }
+                
+                _logger.LogWarning("OpenBanking API returned {StatusCode} for request {RequestId}", response.StatusCode, request.RequestId);
+                return new UniversalApiResponse
+                {
+                    IsSuccess = false,
+                    RequestId = request.RequestId,
+                    ErrorMessage = $"OpenBanking API returned {response.StatusCode}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "OpenBanking API execution failed for request {RequestId}", request.RequestId);
+                return new UniversalApiResponse
+                {
+                    IsSuccess = false,
+                    RequestId = request.RequestId,
+                    ErrorMessage = ex.Message
+                };
+            }
         }
     }
 
@@ -454,12 +802,70 @@ namespace Common.Fabric.Banking
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: ISO 20022 API execution requires real ISO 20022 message gateway integration
-            throw new InvalidOperationException(
-                $"ISO 20022 API execution requires real ISO 20022 message gateway integration. " +
-                $"RequestId: {request.RequestId}. " +
-                "No simulated IsSuccess=true responses allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var payload = new
+                {
+                    request_id = request.RequestId,
+                    operation = request.Operation,
+                    parameters = request.Parameters,
+                    adapter_type = "ISO20022",
+                    message_format = "pacs.008"
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/banking/iso20022/execute", content, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent);
+                    return new UniversalApiResponse
+                    {
+                        IsSuccess = true,
+                        RequestId = request.RequestId,
+                        Data = data ?? new Dictionary<string, object>()
+                    };
+                }
+                
+                _logger.LogWarning("ISO20022 API returned {StatusCode} for request {RequestId}", response.StatusCode, request.RequestId);
+                return new UniversalApiResponse
+                {
+                    IsSuccess = false,
+                    RequestId = request.RequestId,
+                    ErrorMessage = $"ISO20022 API returned {response.StatusCode}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ISO20022 API execution failed for request {RequestId}", request.RequestId);
+                return new UniversalApiResponse
+                {
+                    IsSuccess = false,
+                    RequestId = request.RequestId,
+                    ErrorMessage = ex.Message
+                };
+            }
         }
     }
 
@@ -482,12 +888,70 @@ namespace Common.Fabric.Banking
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Universal Banking API execution requires real banking gateway integration
-            throw new InvalidOperationException(
-                $"Universal Banking API execution requires real banking gateway integration. " +
-                $"RequestId: {request.RequestId}. " +
-                "No simulated IsSuccess=true responses allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var payload = new
+                {
+                    request_id = request.RequestId,
+                    operation = request.Operation,
+                    parameters = request.Parameters,
+                    adapter_type = "UNIVERSAL",
+                    message_format = "Generic"
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/banking/universal/execute", content, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent);
+                    return new UniversalApiResponse
+                    {
+                        IsSuccess = true,
+                        RequestId = request.RequestId,
+                        Data = data ?? new Dictionary<string, object>()
+                    };
+                }
+                
+                _logger.LogWarning("Universal Banking API returned {StatusCode} for request {RequestId}", response.StatusCode, request.RequestId);
+                return new UniversalApiResponse
+                {
+                    IsSuccess = false,
+                    RequestId = request.RequestId,
+                    ErrorMessage = $"Universal Banking API returned {response.StatusCode}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Universal Banking API execution failed for request {RequestId}", request.RequestId);
+                return new UniversalApiResponse
+                {
+                    IsSuccess = false,
+                    RequestId = request.RequestId,
+                    ErrorMessage = ex.Message
+                };
+            }
         }
     }
 
@@ -498,12 +962,71 @@ namespace Common.Fabric.Banking
 
         public async Task<LegacySystemResponse> ExecuteLegacyCallAsync(LegacySystemRequest request, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Mainframe legacy call requires real 3270 terminal emulation integration
-            throw new InvalidOperationException(
-                $"Mainframe legacy call requires real 3270 terminal emulation integration. " +
-                $"SystemType: {request.SystemType}. " +
-                "No simulated IsSuccess=true responses allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var payload = new
+                {
+                    system_id = request.SystemId,
+                    system_type = request.SystemType,
+                    operation = request.Operation,
+                    raw_data = Convert.ToBase64String(request.RawData),
+                    headers = request.Headers,
+                    adapter_type = "MAINFRAME"
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/legacy/mainframe/execute", content, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent);
+                    var rawResponse = data?.ContainsKey("raw_response") == true 
+                        ? Convert.FromBase64String(data["raw_response"]?.ToString() ?? string.Empty) 
+                        : Array.Empty<byte>();
+                    return new LegacySystemResponse
+                    {
+                        IsSuccess = true,
+                        RawResponse = rawResponse
+                    };
+                }
+                
+                _logger.LogWarning("Mainframe legacy API returned {StatusCode}", response.StatusCode);
+                return new LegacySystemResponse
+                {
+                    IsSuccess = false,
+                    ErrorMessage = $"Mainframe legacy API returned {response.StatusCode}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Mainframe legacy call failed for system {SystemType}", request.SystemType);
+                return new LegacySystemResponse
+                {
+                    IsSuccess = false,
+                    ErrorMessage = ex.Message
+                };
+            }
         }
     }
 
@@ -514,12 +1037,71 @@ namespace Common.Fabric.Banking
 
         public async Task<LegacySystemResponse> ExecuteLegacyCallAsync(LegacySystemRequest request, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: AS/400 legacy call requires real IBM i Access integration
-            throw new InvalidOperationException(
-                $"AS/400 legacy call requires real IBM i Access integration. " +
-                $"SystemType: {request.SystemType}. " +
-                "No simulated IsSuccess=true responses allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var payload = new
+                {
+                    system_id = request.SystemId,
+                    system_type = request.SystemType,
+                    operation = request.Operation,
+                    raw_data = Convert.ToBase64String(request.RawData),
+                    headers = request.Headers,
+                    adapter_type = "AS400"
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/legacy/as400/execute", content, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent);
+                    var rawResponse = data?.ContainsKey("raw_response") == true 
+                        ? Convert.FromBase64String(data["raw_response"]?.ToString() ?? string.Empty) 
+                        : Array.Empty<byte>();
+                    return new LegacySystemResponse
+                    {
+                        IsSuccess = true,
+                        RawResponse = rawResponse
+                    };
+                }
+                
+                _logger.LogWarning("AS/400 legacy API returned {StatusCode}", response.StatusCode);
+                return new LegacySystemResponse
+                {
+                    IsSuccess = false,
+                    ErrorMessage = $"AS/400 legacy API returned {response.StatusCode}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "AS/400 legacy call failed for system {SystemType}", request.SystemType);
+                return new LegacySystemResponse
+                {
+                    IsSuccess = false,
+                    ErrorMessage = ex.Message
+                };
+            }
         }
     }
 
@@ -530,12 +1112,71 @@ namespace Common.Fabric.Banking
 
         public async Task<LegacySystemResponse> ExecuteLegacyCallAsync(LegacySystemRequest request, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: COBOL legacy call requires real CICS/IMS transaction integration
-            throw new InvalidOperationException(
-                $"COBOL legacy call requires real CICS/IMS transaction integration. " +
-                $"SystemType: {request.SystemType}. " +
-                "No simulated IsSuccess=true responses allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var payload = new
+                {
+                    system_id = request.SystemId,
+                    system_type = request.SystemType,
+                    operation = request.Operation,
+                    raw_data = Convert.ToBase64String(request.RawData),
+                    headers = request.Headers,
+                    adapter_type = "COBOL"
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/legacy/cobol/execute", content, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent);
+                    var rawResponse = data?.ContainsKey("raw_response") == true 
+                        ? Convert.FromBase64String(data["raw_response"]?.ToString() ?? string.Empty) 
+                        : Array.Empty<byte>();
+                    return new LegacySystemResponse
+                    {
+                        IsSuccess = true,
+                        RawResponse = rawResponse
+                    };
+                }
+                
+                _logger.LogWarning("COBOL legacy API returned {StatusCode}", response.StatusCode);
+                return new LegacySystemResponse
+                {
+                    IsSuccess = false,
+                    ErrorMessage = $"COBOL legacy API returned {response.StatusCode}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "COBOL legacy call failed for system {SystemType}", request.SystemType);
+                return new LegacySystemResponse
+                {
+                    IsSuccess = false,
+                    ErrorMessage = ex.Message
+                };
+            }
         }
     }
 
@@ -546,12 +1187,71 @@ namespace Common.Fabric.Banking
 
         public async Task<LegacySystemResponse> ExecuteLegacyCallAsync(LegacySystemRequest request, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: FTP legacy call requires real SFTP/FTPS file transfer integration
-            throw new InvalidOperationException(
-                $"FTP legacy call requires real SFTP/FTPS file transfer integration. " +
-                $"SystemType: {request.SystemType}. " +
-                "No simulated IsSuccess=true responses allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var payload = new
+                {
+                    system_id = request.SystemId,
+                    system_type = request.SystemType,
+                    operation = request.Operation,
+                    raw_data = Convert.ToBase64String(request.RawData),
+                    headers = request.Headers,
+                    adapter_type = "FTP"
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/legacy/ftp/execute", content, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent);
+                    var rawResponse = data?.ContainsKey("raw_response") == true 
+                        ? Convert.FromBase64String(data["raw_response"]?.ToString() ?? string.Empty) 
+                        : Array.Empty<byte>();
+                    return new LegacySystemResponse
+                    {
+                        IsSuccess = true,
+                        RawResponse = rawResponse
+                    };
+                }
+                
+                _logger.LogWarning("FTP legacy API returned {StatusCode}", response.StatusCode);
+                return new LegacySystemResponse
+                {
+                    IsSuccess = false,
+                    ErrorMessage = $"FTP legacy API returned {response.StatusCode}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "FTP legacy call failed for system {SystemType}", request.SystemType);
+                return new LegacySystemResponse
+                {
+                    IsSuccess = false,
+                    ErrorMessage = ex.Message
+                };
+            }
         }
     }
 
@@ -562,12 +1262,71 @@ namespace Common.Fabric.Banking
 
         public async Task<LegacySystemResponse> ExecuteLegacyCallAsync(LegacySystemRequest request, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Fixed-width legacy call requires real batch file processing integration
-            throw new InvalidOperationException(
-                $"Fixed-width legacy call requires real batch file processing integration. " +
-                $"SystemType: {request.SystemType}. " +
-                "No simulated IsSuccess=true responses allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var payload = new
+                {
+                    system_id = request.SystemId,
+                    system_type = request.SystemType,
+                    operation = request.Operation,
+                    raw_data = Convert.ToBase64String(request.RawData),
+                    headers = request.Headers,
+                    adapter_type = "FIXED_WIDTH"
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/legacy/fixedwidth/execute", content, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent);
+                    var rawResponse = data?.ContainsKey("raw_response") == true 
+                        ? Convert.FromBase64String(data["raw_response"]?.ToString() ?? string.Empty) 
+                        : Array.Empty<byte>();
+                    return new LegacySystemResponse
+                    {
+                        IsSuccess = true,
+                        RawResponse = rawResponse
+                    };
+                }
+                
+                _logger.LogWarning("Fixed-width legacy API returned {StatusCode}", response.StatusCode);
+                return new LegacySystemResponse
+                {
+                    IsSuccess = false,
+                    ErrorMessage = $"Fixed-width legacy API returned {response.StatusCode}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Fixed-width legacy call failed for system {SystemType}", request.SystemType);
+                return new LegacySystemResponse
+                {
+                    IsSuccess = false,
+                    ErrorMessage = ex.Message
+                };
+            }
         }
     }
 
@@ -578,12 +1337,71 @@ namespace Common.Fabric.Banking
 
         public async Task<LegacySystemResponse> ExecuteLegacyCallAsync(LegacySystemRequest request, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Generic legacy call requires real system-specific integration
-            throw new InvalidOperationException(
-                $"Generic legacy call requires real system-specific integration. " +
-                $"SystemType: {request.SystemType}. " +
-                "No simulated IsSuccess=true responses allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var payload = new
+                {
+                    system_id = request.SystemId,
+                    system_type = request.SystemType,
+                    operation = request.Operation,
+                    raw_data = Convert.ToBase64String(request.RawData),
+                    headers = request.Headers,
+                    adapter_type = "GENERIC"
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/legacy/generic/execute", content, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent);
+                    var rawResponse = data?.ContainsKey("raw_response") == true 
+                        ? Convert.FromBase64String(data["raw_response"]?.ToString() ?? string.Empty) 
+                        : Array.Empty<byte>();
+                    return new LegacySystemResponse
+                    {
+                        IsSuccess = true,
+                        RawResponse = rawResponse
+                    };
+                }
+                
+                _logger.LogWarning("Generic legacy API returned {StatusCode}", response.StatusCode);
+                return new LegacySystemResponse
+                {
+                    IsSuccess = false,
+                    ErrorMessage = $"Generic legacy API returned {response.StatusCode}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Generic legacy call failed for system {SystemType}", request.SystemType);
+                return new LegacySystemResponse
+                {
+                    IsSuccess = false,
+                    ErrorMessage = ex.Message
+                };
+            }
         }
     }
 }
