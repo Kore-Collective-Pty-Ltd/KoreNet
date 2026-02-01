@@ -1964,10 +1964,10 @@ namespace Common.Fabric.SettlementTruth
             }
         }
 
-        private async Task<BankLedgerSyncResult> SyncBankLedgerAsync(
+        private async Task<GlobalReleaseBankSyncResult> SyncBankLedgerAsync(
             string bankName, string swiftCode, string endpoint, USBankLedgerSyncRequest request, CancellationToken ct)
         {
-            var result = new BankLedgerSyncResult
+            var result = new GlobalReleaseBankSyncResult
             {
                 BankName = bankName,
                 SwiftCode = swiftCode,
@@ -2015,7 +2015,7 @@ namespace Common.Fabric.SettlementTruth
         }
 
         private async Task<LedgerMergeResult> MergeUSBankLedgersAsync(
-            USBankLedgerSyncRequest request, Dictionary<string, BankLedgerSyncResult> bankResults, CancellationToken ct)
+            USBankLedgerSyncRequest request, Dictionary<string, GlobalReleaseBankSyncResult> bankResults, CancellationToken ct)
         {
             var result = new LedgerMergeResult { StartedAt = DateTime.UtcNow };
 
@@ -2409,7 +2409,7 @@ namespace Common.Fabric.SettlementTruth
         public bool PasaRailCrossed { get; set; }
         public BeneficiaryCreditResult? CreditResult { get; set; }
         public LedgerUpdateResult? LedgerUpdateResult { get; set; }
-        public ReconciliationResult? ReconciliationResult { get; set; }
+        public GlobalReleaseReconciliationResult? ReconciliationResult { get; set; }
         public UllSmartContractSyncResult? UllSyncResult { get; set; }
         public GovernanceLedgerResult? GovernanceRecordResult { get; set; }
         public ComplianceLedgerResult? ComplianceRecordResult { get; set; }
@@ -2433,7 +2433,7 @@ namespace Common.Fabric.SettlementTruth
         public int ResponseCode { get; set; }
     }
 
-    public class ReconciliationResult
+    public class GlobalReleaseReconciliationResult
     {
         public DateTime StartedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
@@ -2529,11 +2529,11 @@ namespace Common.Fabric.SettlementTruth
         public DateTime? CompletedAt { get; set; }
         public bool Success { get; set; }
         public string? ErrorMessage { get; set; }
-        public Dictionary<string, BankLedgerSyncResult> BankSyncResults { get; set; } = new();
+        public Dictionary<string, GlobalReleaseBankSyncResult> BankSyncResults { get; set; } = new();
         public LedgerMergeResult? MergeResult { get; set; }
     }
 
-    public class BankLedgerSyncResult
+    public class GlobalReleaseBankSyncResult
     {
         public string BankName { get; set; } = "";
         public string SwiftCode { get; set; } = "";
