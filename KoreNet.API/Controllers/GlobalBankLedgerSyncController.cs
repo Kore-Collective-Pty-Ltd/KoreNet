@@ -51,7 +51,7 @@ namespace KoreNet.API.Controllers
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
-        public async Task<ActionResult<GlobalBankLedgerSyncResult>> SyncWithAllBanks(
+        public async Task<ActionResult<GlobalBankSyncResult>> SyncWithAllBanks(
             [FromBody] GlobalBankLedgerSyncApiRequest request,
             CancellationToken ct)
         {
@@ -74,18 +74,12 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                var serviceRequest = new GlobalBankLedgerSyncRequest
+                var serviceRequest = new GlobalBankSyncRequest
                 {
-                    OperationId = operationId,
                     KoreId = request.KoreId ?? operationId,
                     Uetr = request.Uetr ?? Guid.NewGuid().ToString().ToUpper(),
-                    RequestedBy = request.RequestedBy ?? "API_REQUEST",
-                    TargetBanks = request.TargetBanks,
-                    SyncMode = request.SyncMode ?? "FULL",
-                    IncludeOmniVision = request.IncludeOmniVision,
-                    EnforceGbccRiskClass = request.EnforceGbccRiskClass,
-                    LickVariants = request.LickVariants,
-                    UvVariants = request.UvVariants
+                    Amount = 0,
+                    Currency = "USD"
                 };
 
                 var result = await _orchestrator.SyncWithAllBanksAsync(serviceRequest, ct);
@@ -124,7 +118,7 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpPost("sync-all-auto")]
         [AllowAnonymous]
-        [ProducesResponseType(typeof(GlobalBankLedgerSyncResult), 200)]
+        [ProducesResponseType(typeof(GlobalBankSyncResult), 200)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> SyncWithAllBanksAuto(CancellationToken ct = default)
         {
@@ -134,15 +128,12 @@ namespace KoreNet.API.Controllers
 
                 var operationId = $"GBS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
 
-                var request = new GlobalBankLedgerSyncRequest
+                var request = new GlobalBankSyncRequest
                 {
-                    OperationId = operationId,
                     KoreId = operationId,
                     Uetr = Guid.NewGuid().ToString().ToUpper(),
-                    RequestedBy = "AutoScheduler",
-                    SyncMode = "FULL",
-                    IncludeOmniVision = true,
-                    EnforceGbccRiskClass = true
+                    Amount = 0,
+                    Currency = "USD"
                 };
 
                 var result = await _orchestrator.SyncWithAllBanksAsync(request, ct);
@@ -168,7 +159,7 @@ namespace KoreNet.API.Controllers
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
-        public async Task<ActionResult<BankSyncResult>> SyncWithBank(
+        public async Task<ActionResult<GlobalBankSyncResult>> SyncWithBank(
             string bankCode,
             [FromBody] BankSyncApiRequest request,
             CancellationToken ct)
@@ -181,11 +172,14 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                var result = await _orchestrator.SyncWithBankAsync(
-                    bankCode,
-                    request.KoreId ?? operationId,
-                    request.SyncMode ?? "FULL",
-                    ct);
+                var syncRequest = new GlobalBankSyncRequest
+                {
+                    KoreId = request.KoreId ?? operationId,
+                    Uetr = Guid.NewGuid().ToString().ToUpper(),
+                    Amount = 0,
+                    Currency = "USD"
+                };
+                var result = await _orchestrator.SyncWithBankAsync(bankCode, syncRequest, ct);
                 return Ok(result);
             }
             catch (Exception ex)
@@ -201,7 +195,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("verify-connectivity")]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
-        public async Task<ActionResult<BankConnectivityResult>> VerifyAllBankConnectivity(
+        public async Task<ActionResult<GlobalBankConnectivityResult>> VerifyAllBankConnectivity(
             CancellationToken ct)
         {
             try
@@ -222,11 +216,11 @@ namespace KoreNet.API.Controllers
         [HttpGet("status/{operationId}")]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
-        public async Task<ActionResult<GlobalBankLedgerSyncResult>> GetSyncStatus(
+        public async Task<ActionResult<GlobalBankSyncStatusResult>> GetSyncStatus(
             string operationId,
             CancellationToken ct)
         {
-            var result = await _orchestrator.GetSyncStatusAsync(operationId, ct);
+            var result = await _orchestrator.GetGlobalSyncStatusAsync(operationId, ct);
 
             if (result == null)
             {
