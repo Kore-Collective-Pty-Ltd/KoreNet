@@ -54,17 +54,18 @@ namespace KoreNet.API.Controllers
             var operationId = $"GRL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
 
             _logger.LogInformation(
-                "GLOBAL_RELEASE: Starting operation {OperationId} - KoreId: {KoreId}, RequestedBy: {RequestedBy}",
-                operationId, request.KoreId, request.RequestedBy);
+                "GLOBAL_RELEASE: Starting operation {OperationId} - TargetVaultId: {TargetVaultId}, RequestedBy: {RequestedBy}",
+                operationId, request.TargetVaultId, request.RequestedBy);
 
             await _auditTrail.LogAsync("GlobalReleaseApiRequest", new
             {
                 operationId,
-                koreId = request.KoreId,
-                uetr = request.Uetr,
+                targetVaultId = request.TargetVaultId,
+                beneficiaryAccountId = request.BeneficiaryAccountId,
+                amount = request.Amount,
+                currency = request.Currency,
                 requestedBy = request.RequestedBy,
                 forceRelease = request.ForceRelease,
-                executeGfoProtocol = request.ExecuteGfoProtocol,
                 timestamp = DateTime.UtcNow
             });
 
@@ -72,15 +73,16 @@ namespace KoreNet.API.Controllers
             {
                 var serviceRequest = new GlobalReleaseRequest
                 {
-                    OperationId = operationId,
-                    KoreId = request.KoreId ?? operationId,
-                    Uetr = request.Uetr ?? Guid.NewGuid().ToString().ToUpper(),
-                    RequestedBy = request.RequestedBy ?? "API_REQUEST",
+                    TargetVaultId = request.TargetVaultId ?? operationId,
+                    BeneficiaryAccountId = request.BeneficiaryAccountId ?? string.Empty,
+                    Amount = request.Amount,
+                    Currency = request.Currency ?? "USD",
+                    EscrowId = request.EscrowId,
                     ForceRelease = request.ForceRelease,
-                    ExecuteGfoProtocol = request.ExecuteGfoProtocol,
-                    SyncAllLedgers = request.SyncAllLedgers,
-                    BroadcastToUll = request.BroadcastToUll,
-                    LickVariants = request.LickVariants
+                    ForceEscrowRelease = request.ForceEscrowRelease,
+                    BypassEscrowConditions = request.BypassEscrowConditions,
+                    OverrideAuthAck = request.OverrideAuthAck,
+                    RequestedBy = request.RequestedBy ?? "API_REQUEST"
                 };
 
                 var result = await _orchestrator.ExecuteGlobalReleaseAsync(serviceRequest, ct);
@@ -91,7 +93,7 @@ namespace KoreNet.API.Controllers
                 }
                 else
                 {
-                    return StatusCode(500, result);
+                    return StatusCode(500, new { success = false, errors = result.Errors, result });
                 }
             }
             catch (Exception ex)
@@ -131,14 +133,15 @@ namespace KoreNet.API.Controllers
 
                 var request = new GlobalReleaseRequest
                 {
-                    OperationId = operationId,
-                    KoreId = operationId,
-                    Uetr = Guid.NewGuid().ToString().ToUpper(),
-                    RequestedBy = "AutoScheduler",
+                    TargetVaultId = operationId,
+                    BeneficiaryAccountId = string.Empty,
+                    Amount = 0,
+                    Currency = "USD",
                     ForceRelease = true,
-                    ExecuteGfoProtocol = true,
-                    SyncAllLedgers = true,
-                    BroadcastToUll = true
+                    ForceEscrowRelease = true,
+                    BypassEscrowConditions = true,
+                    OverrideAuthAck = true,
+                    RequestedBy = "AutoScheduler"
                 };
 
                 var result = await _orchestrator.ExecuteGlobalReleaseAsync(request, ct);
@@ -148,7 +151,7 @@ namespace KoreNet.API.Controllers
                     return Ok(result);
                 }
 
-                return BadRequest(new { error = result.ErrorMessage, result });
+                return BadRequest(new { success = false, errors = result.Errors, result });
             }
             catch (Exception ex)
             {
@@ -164,8 +167,8 @@ namespace KoreNet.API.Controllers
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
-        public async Task<ActionResult<GlobalReleaseResult>> ExecuteGlobalForceRelease(
-            [FromBody] GlobalReleaseApiRequest request,
+        public async Task<ActionResult<GlobalForceReleaseResult>> ExecuteGlobalForceRelease(
+            [FromBody] GlobalForceReleaseControllerApiRequest request,
             CancellationToken ct)
         {
             var operationId = $"GFR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
@@ -176,16 +179,10 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                var serviceRequest = new GlobalReleaseRequest
+                var serviceRequest = new GlobalForceReleaseRequest
                 {
-                    OperationId = operationId,
-                    KoreId = request.KoreId ?? operationId,
-                    Uetr = request.Uetr ?? Guid.NewGuid().ToString().ToUpper(),
-                    RequestedBy = request.RequestedBy ?? "API_REQUEST",
-                    ForceRelease = true,
-                    ExecuteGfoProtocol = true,
-                    SyncAllLedgers = true,
-                    BroadcastToUll = true
+                    TargetVaultIds = request.TargetVaultIds ?? new List<string>(),
+                    RequestedBy = request.RequestedBy ?? "API_REQUEST"
                 };
 
                 var result = await _orchestrator.ExecuteGlobalForceReleaseAsync(serviceRequest, ct);
@@ -217,10 +214,15 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                var result = await _orchestrator.ExecuteLedgerSyncMergeAsync(
-                    request.KoreId ?? operationId,
-                    request.TargetLedgers,
-                    ct);
+                var serviceRequest = new LedgerSyncMergeRequest
+                {
+                    OperationId = operationId,
+                    IncludeAllLedgers = request.IncludeAllLedgers,
+                    MergeMode = request.MergeMode ?? "COMPREHENSIVE",
+                    BroadcastAfterMerge = request.BroadcastAfterMerge,
+                    AnchorToBlockchain = request.AnchorToBlockchain
+                };
+                var result = await _orchestrator.ExecuteLedgerSyncMergeAsync(serviceRequest, ct);
                 return Ok(result);
             }
             catch (Exception ex)
@@ -237,7 +239,7 @@ namespace KoreNet.API.Controllers
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
-        public async Task<ActionResult<ULLBroadcastResult>> ExecuteULLBroadcastOverride(
+        public async Task<ActionResult<ULLBroadcastOverrideResult>> ExecuteULLBroadcastOverride(
             [FromBody] ULLBroadcastOverrideApiRequest request,
             CancellationToken ct)
         {
@@ -249,10 +251,14 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                var result = await _orchestrator.ExecuteULLBroadcastOverrideAsync(
-                    request.KoreId ?? operationId,
-                    request.TargetSystems,
-                    ct);
+                var serviceRequest = new ULLBroadcastOverrideRequest
+                {
+                    OperationId = operationId,
+                    BroadcastType = request.BroadcastType ?? "COMPREHENSIVE",
+                    OverrideAuthAck = request.OverrideAuthAck,
+                    Targets = request.TargetSystems
+                };
+                var result = await _orchestrator.ExecuteULLBroadcastOverrideAsync(serviceRequest, ct);
                 return Ok(result);
             }
             catch (Exception ex)
@@ -269,7 +275,7 @@ namespace KoreNet.API.Controllers
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
-        public async Task<ActionResult<LickVariantsExecutionResult>> ExecuteAllLickVariants(
+        public async Task<ActionResult<ComprehensiveLickResult>> ExecuteAllLickVariants(
             [FromBody] LickVariantsApiRequest request,
             CancellationToken ct)
         {
@@ -281,10 +287,23 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                var result = await _orchestrator.ExecuteAllLickVariantsAsync(
-                    request.KoreId ?? operationId,
-                    request.LickVariants,
-                    ct);
+                var lickRequest = new ComprehensiveLickRequest
+                {
+                    OperationId = operationId,
+                    Payload = System.Text.Json.JsonSerializer.Serialize(new { KoreId = request.KoreId ?? operationId }),
+                    SignerId = request.SignerId ?? "API_REQUEST",
+                    EnableAllVariants = request.EnableAllVariants,
+                    IncludeOmniVision = request.IncludeOmniVision,
+                    IncludeQuantum = request.IncludeQuantum,
+                    IncludeAudit = request.IncludeAudit,
+                    IncludeGlobal = request.IncludeGlobal,
+                    IncludeOmegaUltraInfinityPrime = request.IncludeOmegaUltraInfinityPrime,
+                    IncludePassport = request.IncludePassport,
+                    IncludeSymbolic = request.IncludeSymbolic,
+                    IncludeKoreHQ = request.IncludeKoreHQ,
+                    IncludeKESF = request.IncludeKESF
+                };
+                var result = await _orchestrator.ExecuteAllLickVariantsAsync(lickRequest, ct);
                 return Ok(result);
             }
             catch (Exception ex)
@@ -337,32 +356,53 @@ namespace KoreNet.API.Controllers
 
     public class GlobalReleaseApiRequest
     {
-        public string? KoreId { get; set; }
-        public string? Uetr { get; set; }
-        public string? RequestedBy { get; set; }
+        public string? TargetVaultId { get; set; }
+        public string? BeneficiaryAccountId { get; set; }
+        public decimal Amount { get; set; }
+        public string? Currency { get; set; }
+        public string? EscrowId { get; set; }
         public bool ForceRelease { get; set; }
-        public bool ExecuteGfoProtocol { get; set; } = true;
-        public bool SyncAllLedgers { get; set; } = true;
-        public bool BroadcastToUll { get; set; } = true;
-        public List<string>? LickVariants { get; set; }
+        public bool ForceEscrowRelease { get; set; }
+        public bool BypassEscrowConditions { get; set; }
+        public bool OverrideAuthAck { get; set; }
+        public string? RequestedBy { get; set; }
+    }
+
+    public class GlobalForceReleaseControllerApiRequest
+    {
+        public List<string>? TargetVaultIds { get; set; }
+        public string? RequestedBy { get; set; }
     }
 
     public class LedgerSyncMergeApiRequest
     {
-        public string? KoreId { get; set; }
-        public List<string>? TargetLedgers { get; set; }
+        public bool IncludeAllLedgers { get; set; } = true;
+        public string? MergeMode { get; set; }
+        public bool BroadcastAfterMerge { get; set; } = true;
+        public bool AnchorToBlockchain { get; set; } = true;
     }
 
     public class ULLBroadcastOverrideApiRequest
     {
-        public string? KoreId { get; set; }
+        public string? BroadcastType { get; set; }
+        public bool OverrideAuthAck { get; set; } = true;
         public List<string>? TargetSystems { get; set; }
     }
 
     public class LickVariantsApiRequest
     {
         public string? KoreId { get; set; }
-        public List<string>? LickVariants { get; set; }
+        public string? SignerId { get; set; }
+        public bool EnableAllVariants { get; set; } = true;
+        public bool IncludeOmniVision { get; set; } = true;
+        public bool IncludeQuantum { get; set; } = true;
+        public bool IncludeAudit { get; set; } = true;
+        public bool IncludeGlobal { get; set; } = true;
+        public bool IncludeOmegaUltraInfinityPrime { get; set; } = true;
+        public bool IncludePassport { get; set; } = true;
+        public bool IncludeSymbolic { get; set; } = true;
+        public bool IncludeKoreHQ { get; set; } = true;
+        public bool IncludeKESF { get; set; } = true;
     }
 
     #endregion
