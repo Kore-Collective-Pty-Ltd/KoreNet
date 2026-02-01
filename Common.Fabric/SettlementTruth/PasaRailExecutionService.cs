@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -218,7 +219,7 @@ namespace Common.Fabric.SettlementTruth
             // Create crossing state
             var crossingState = new PasaRailCrossingState
             {
-                CrossingId = Guid.NewGuid().ToString(),
+                CrossingId = GenerateKoreId("PASA-CROSS"),
                 KoreId = request.KoreId,
                 Uetr = request.Uetr,
                 Rail = request.Rail,
@@ -368,7 +369,7 @@ namespace Common.Fabric.SettlementTruth
                     request.KoreId,
                     NodeDeskStatus.VERIFIED,
                     railSubmissionResult.RailReference ?? "",
-                    $"CLR-{Guid.NewGuid():N}"[..16], ct);
+                    $"CLR-{GenerateRandomHex(12)}", ct);
 
                 // Step 7: Settlement
                 _logger.LogInformation("Step 7: Settlement");
@@ -387,7 +388,7 @@ namespace Common.Fabric.SettlementTruth
                     request.KoreId,
                     NodeDeskStatus.SETTLED,
                     railSubmissionResult.RailReference ?? "",
-                    $"STL-{Guid.NewGuid():N}"[..16], ct);
+                    $"STL-{GenerateRandomHex(12)}", ct);
 
                 // Step 8: Node desk crossing confirmed
                 _logger.LogInformation("Step 8: Node desk crossing confirmed");
@@ -407,7 +408,7 @@ namespace Common.Fabric.SettlementTruth
                     request.KoreId,
                     NodeDeskStatus.FINAL,
                     railSubmissionResult.RailReference ?? "",
-                    $"FNL-{Guid.NewGuid():N}"[..16], ct);
+                    $"FNL-{GenerateRandomHex(12)}", ct);
 
                 // Step 9: Broadcast to ULL hub nodes
                 _logger.LogInformation("Step 9: Broadcasting to ULL hub nodes");
@@ -504,7 +505,12 @@ namespace Common.Fabric.SettlementTruth
             string koreId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await _auditTrail.LogAsync("PasaRail.StatusQuery", new
+            {
+                KoreId = koreId,
+                QueryType = "CROSSING_STATUS",
+                Timestamp = DateTime.UtcNow
+            });
 
             lock (_lock)
             {
@@ -709,7 +715,7 @@ namespace Common.Fabric.SettlementTruth
                 // For now, we simulate a successful submission
                 await Task.Delay(100, ct); // Simulate network latency
 
-                var railReference = $"{gateway.Rail}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+                var railReference = $"{gateway.Rail}-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}";
 
                 _logger.LogInformation(
                     "Submitted to {Gateway}: RailReference={Reference}",
@@ -738,6 +744,27 @@ namespace Common.Fabric.SettlementTruth
             {
                 _crossingStates[state.KoreId] = state;
             }
+        }
+
+        private static string GenerateKoreId(string prefix)
+        {
+            var randomBytes = new byte[6];
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(randomBytes);
+            }
+            var randomHex = BitConverter.ToString(randomBytes).Replace("-", "");
+            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{randomHex}";
+        }
+
+        private static string GenerateRandomHex(int length)
+        {
+            var bytes = new byte[(length + 1) / 2];
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(bytes);
+            }
+            return BitConverter.ToString(bytes).Replace("-", "")[..length].ToUpper();
         }
     }
 
