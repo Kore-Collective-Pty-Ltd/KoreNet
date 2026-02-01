@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -390,7 +391,7 @@ namespace Common.Fabric.GBCC
                     request.Scope, request.TriggerCondition);
 
                 var now = DateTime.UtcNow;
-                var decisionId = $"GBCC-DEC-{now:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                var decisionId = $"GBCC-DEC-{now:yyyyMMddHHmmss}-{GenerateRandomHex(8)}";
 
                 // Generate LICK signature
                 var payload = $"{decisionId}|{request.Scope}|{request.TriggerCondition}|{now:O}";
@@ -513,7 +514,7 @@ namespace Common.Fabric.GBCC
         {
             var result = new SentinelCommandResult
             {
-                CommandId = $"GBCC-CMD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
+                CommandId = $"GBCC-CMD-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}",
                 IssuedAt = DateTime.UtcNow,
                 Success = false
             };
@@ -737,7 +738,7 @@ namespace Common.Fabric.GBCC
                 "GBCC_AUTHORITY: EXECUTING GENERATE_REGULATOR_PACK for KoreId {KoreId}",
                 command.KoreId);
 
-            var packId = $"REG-PACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var packId = $"REG-PACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}";
 
             result.ExecutionDetails = new Dictionary<string, object>
             {
@@ -775,7 +776,7 @@ namespace Common.Fabric.GBCC
                 "GBCC_AUTHORITY: EXECUTING SEND_REGULATOR_PACK for KoreId {KoreId} to {Regulator}",
                 command.KoreId, command.TargetRegulator);
 
-            var sendId = $"REG-SEND-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var sendId = $"REG-SEND-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}";
 
             result.ExecutionDetails = new Dictionary<string, object>
             {
@@ -849,7 +850,7 @@ namespace Common.Fabric.GBCC
                 var record = await GetBankAccountabilityAsync(accountabilityEvent.BankSwift, ct);
 
                 // Add event
-                accountabilityEvent.EventId = $"ACC-EVT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                accountabilityEvent.EventId = $"ACC-EVT-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}";
                 record.Events.Add(accountabilityEvent);
 
                 // Update counters
@@ -969,7 +970,7 @@ namespace Common.Fabric.GBCC
         {
             var result = new LiveWithdrawalResult
             {
-                WithdrawalId = $"LIVE-WD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
+                WithdrawalId = $"LIVE-WD-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}",
                 RequestedAt = DateTime.UtcNow,
                 Success = false,
                 Mode = "LIVE" // Default mode: LIVE, not DRY
@@ -1137,7 +1138,7 @@ namespace Common.Fabric.GBCC
         {
             var result = new RegulatorDispatchResult
             {
-                DispatchId = $"REG-DISP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
+                DispatchId = $"REG-DISP-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}",
                 RequestedAt = DateTime.UtcNow,
                 Success = false
             };
@@ -1292,7 +1293,7 @@ namespace Common.Fabric.GBCC
             var result = new CorridorHealingResult
             {
                 CorridorId = corridorId,
-                HealingId = $"HEAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
+                HealingId = $"HEAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}",
                 StartedAt = DateTime.UtcNow,
                 Success = false
             };
@@ -1399,7 +1400,7 @@ namespace Common.Fabric.GBCC
         {
             var result = new EmergencyHoldResult
             {
-                HoldId = $"EMRG-HOLD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
+                HoldId = $"EMRG-HOLD-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}",
                 ActivatedAt = DateTime.UtcNow,
                 Success = false
             };
@@ -1670,6 +1671,16 @@ namespace Common.Fabric.GBCC
             using var sha256 = SHA256.Create();
             var bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(input));
             return Convert.ToHexString(bytes).ToLower();
+        }
+
+        private static string GenerateRandomHex(int length)
+        {
+            var bytes = new byte[(length + 1) / 2];
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(bytes);
+            }
+            return BitConverter.ToString(bytes).Replace("-", "")[..length].ToUpper();
         }
 
         #endregion
