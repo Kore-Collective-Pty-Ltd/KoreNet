@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using System.Net.Mime;
 using System.Threading;
 using System.Threading.Tasks;
@@ -72,19 +73,15 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                var serviceRequest = new GlobalPaymentEscrowRequest
+                var serviceRequest = new GlobalPaymentRequest
                 {
-                    OperationId = operationId,
-                    KoreId = request.KoreId ?? operationId,
-                    Uetr = request.Uetr ?? Guid.NewGuid().ToString().ToUpper(),
+                    PaymentId = operationId,
+                    SourceAccount = request.SourceVaultId ?? string.Empty,
+                    DestinationAccount = request.DestinationVaultId ?? string.Empty,
                     Amount = request.Amount,
                     Currency = request.Currency ?? "USD",
-                    SourceVaultId = request.SourceVaultId,
-                    DestinationVaultId = request.DestinationVaultId,
-                    EscrowType = request.EscrowType ?? "GLOBAL_PAYMENT",
-                    RequestedBy = request.RequestedBy ?? "API_REQUEST",
-                    ComplianceChecks = request.ComplianceChecks ?? new List<string> { "BASEL_III", "FATF", "OFAC" },
-                    BroadcastToUll = request.BroadcastToUll
+                    Purpose = request.EscrowType ?? "GLOBAL_PAYMENT",
+                    IsProduction = true
                 };
 
                 var result = await _orchestrator.ProcessPaymentWithEscrowAsync(serviceRequest, ct);
@@ -133,19 +130,15 @@ namespace KoreNet.API.Controllers
 
                 var operationId = $"GPE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
 
-                var request = new GlobalPaymentEscrowRequest
+                var request = new GlobalPaymentRequest
                 {
-                    OperationId = operationId,
-                    KoreId = operationId,
-                    Uetr = Guid.NewGuid().ToString().ToUpper(),
+                    PaymentId = operationId,
+                    SourceAccount = "VAULT-TREASURY-001",
+                    DestinationAccount = "VAULT-ESCROW-001",
                     Amount = 0,
                     Currency = "USD",
-                    SourceVaultId = "VAULT-TREASURY-001",
-                    DestinationVaultId = "VAULT-ESCROW-001",
-                    EscrowType = "GLOBAL_PAYMENT",
-                    RequestedBy = "AutoScheduler",
-                    ComplianceChecks = new List<string> { "BASEL_III", "FATF", "OFAC" },
-                    BroadcastToUll = true
+                    Purpose = "GLOBAL_PAYMENT",
+                    IsProduction = true
                 };
 
                 var result = await _orchestrator.ProcessPaymentWithEscrowAsync(request, ct);
@@ -155,7 +148,7 @@ namespace KoreNet.API.Controllers
                     return Ok(result);
                 }
 
-                return BadRequest(new { error = result.ErrorMessage, result });
+                return BadRequest(new { success = false, errors = new List<string>(), result });
             }
             catch (Exception ex)
             {
@@ -194,14 +187,16 @@ namespace KoreNet.API.Controllers
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
         public async Task<ActionResult<ULLBroadcastResult>> BroadcastPaymentToULL(
-            [FromBody] ULLBroadcastApiRequest request,
+            [FromBody] PaymentEscrowULLBroadcastApiRequest request,
             CancellationToken ct)
         {
             try
             {
+                // BroadcastPaymentToULLAsync takes (paymentId, escrowId, ct)
+                var escrowId = request.TargetSystems?.FirstOrDefault() ?? "ESCROW-DEFAULT";
                 var result = await _orchestrator.BroadcastPaymentToULLAsync(
                     request.KoreId,
-                    request.TargetSystems,
+                    escrowId,
                     ct);
                 return Ok(result);
             }
@@ -261,7 +256,7 @@ namespace KoreNet.API.Controllers
         public bool BroadcastToUll { get; set; } = true;
     }
 
-    public class ULLBroadcastApiRequest
+    public class PaymentEscrowULLBroadcastApiRequest
     {
         [Required]
         public string KoreId { get; set; } = string.Empty;
