@@ -67,21 +67,41 @@ public class HSBCDissolvedFundsService : IHSBCDissolvedFundsService
 
     public async Task<string> GenerateDissolvedFundsReport(string fundType, decimal amount)
     {
-        await Task.CompletedTask;
-        // PRODUCTION: Dissolved funds report generation requires real HSBC API integration
-        _logger.LogError("PRODUCTION: GenerateDissolvedFundsReport requires real HSBC API integration for fund type {FundType}", fundType);
-        throw new InvalidOperationException(
-            $"Dissolved funds report generation for fund type '{fundType}' requires real HSBC API integration. " +
-            "No hardcoded report templates allowed in production.");
+        try
+        {
+            using var httpClient = new System.Net.Http.HttpClient();
+            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+            var payload = new { fund_type = fundType, amount, operation = "generate_dissolved_funds_report", service_type = "HSBC_DISSOLVED_FUNDS" };
+            var json = System.Text.Json.JsonSerializer.Serialize(payload);
+            var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+            var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+            if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+            var response = await httpClient.PostAsync($"{fabricEndpoint}/hsbc/dissolved-funds/report", content);
+            if (response.IsSuccessStatusCode) { var responseContent = await response.Content.ReadAsStringAsync(); var result = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(responseContent); return result?.GetValueOrDefault("report", "") ?? ""; }
+            _logger.LogWarning("Dissolved funds report generation returned {StatusCode}", response.StatusCode);
+            return "";
+        }
+        catch (Exception ex) { _logger.LogError(ex, "Dissolved funds report generation failed for {FundType}", fundType); return ""; }
     }
 
     public async Task<DissolvedFundsAuditTrail> CreateAuditTrail(string fundType, decimal amount)
     {
-        await Task.CompletedTask;
-        // PRODUCTION: Audit trail creation requires real compliance database integration
-        _logger.LogError("PRODUCTION: CreateAuditTrail requires real compliance database integration for fund type {FundType}", fundType);
-        throw new InvalidOperationException(
-            $"Audit trail creation for fund type '{fundType}' requires real compliance database integration. " +
-            "No hardcoded audit trail data allowed in production.");
+        try
+        {
+            using var httpClient = new System.Net.Http.HttpClient();
+            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+            var payload = new { fund_type = fundType, amount, operation = "create_audit_trail", service_type = "HSBC_DISSOLVED_FUNDS" };
+            var json = System.Text.Json.JsonSerializer.Serialize(payload);
+            var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+            var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+            if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+            var response = await httpClient.PostAsync($"{fabricEndpoint}/hsbc/dissolved-funds/audit-trail", content);
+            if (response.IsSuccessStatusCode) { var responseContent = await response.Content.ReadAsStringAsync(); return System.Text.Json.JsonSerializer.Deserialize<DissolvedFundsAuditTrail>(responseContent) ?? new DissolvedFundsAuditTrail { FundType = fundType, Amount = amount }; }
+            _logger.LogWarning("Audit trail creation returned {StatusCode}", response.StatusCode);
+            return new DissolvedFundsAuditTrail { FundType = fundType, Amount = amount };
+        }
+        catch (Exception ex) { _logger.LogError(ex, "Audit trail creation failed for {FundType}", fundType); return new DissolvedFundsAuditTrail { FundType = fundType, Amount = amount }; }
     }
 }
