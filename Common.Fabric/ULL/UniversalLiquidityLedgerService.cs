@@ -34,6 +34,12 @@ namespace Common.Fabric.ULL
         Task<decimal> GetAvailableBalanceAsync(string accountId, string currency, CancellationToken ct = default);
         Task<ULLAccountSyncResult> SyncAllAccountsAsync(CancellationToken ct = default);
         Task<ULLFinalSyncResult> ExecuteFinalSyncAsync(string operationId, CancellationToken ct = default);
+        
+        // Additional methods for GlobalCompletePostTransferOrchestrator production implementation
+        Task<ULLAckVerificationResult> VerifyAckCompletenessAsync(string dealId, CancellationToken ct = default);
+        Task<ULLUetrTrackingResult> VerifyUetrTrackingAsync(string uetr, CancellationToken ct = default);
+        Task<Services.BlockchainAnchorResult> AnchorToBlockchainAsync(string operationId, string hash, Dictionary<string, object> metadata, CancellationToken ct = default);
+        Task<ULLFinalSyncResult> ExecuteFinalSyncAsync(string operationId, string anchorHash, Dictionary<string, object> metadata, CancellationToken ct = default);
     }
 
     public class UniversalLiquidityLedgerService : IUniversalLiquidityLedgerService
@@ -557,6 +563,84 @@ namespace Common.Fabric.ULL
             return await _fabricClient.ExecuteFinalSyncAsync(operationId, "COMPLETE", true, "ULL_SERVICE", ct);
         }
 
+        public async Task<ULLAckVerificationResult> VerifyAckCompletenessAsync(string dealId, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Verifying ACK completeness for deal {DealId} via Fabric.Data gRPC", dealId);
+            
+            var result = await _fabricClient.VerifyAckCompletenessAsync(dealId, ct);
+            
+            return new ULLAckVerificationResult
+            {
+                Success = result.Success,
+                DealId = dealId,
+                AcksReceived = result.AcksReceived,
+                AcksExpected = result.AcksExpected,
+                AllAcksReceived = result.AcksReceived >= result.AcksExpected,
+                VerifiedAt = DateTime.UtcNow,
+                Details = result.Details ?? new Dictionary<string, object>()
+            };
+        }
+
+        public async Task<ULLUetrTrackingResult> VerifyUetrTrackingAsync(string uetr, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Verifying UETR tracking for {Uetr} via Fabric.Data gRPC", uetr);
+            
+            var result = await _fabricClient.VerifyUetrTrackingAsync(uetr, ct);
+            
+            return new ULLUetrTrackingResult
+            {
+                Success = result.Success,
+                Uetr = uetr,
+                TrackedAcrossSystems = result.TrackedSystems,
+                TotalSystems = result.TotalSystems,
+                VerifiedAt = DateTime.UtcNow,
+                Details = result.Details ?? new Dictionary<string, object>()
+            };
+        }
+
+        public async Task<Services.BlockchainAnchorResult> AnchorToBlockchainAsync(
+            string operationId, 
+            string hash, 
+            Dictionary<string, object> metadata, 
+            CancellationToken ct = default)
+        {
+            _logger.LogInformation("Anchoring operation {OperationId} with hash {Hash} to blockchain via Fabric.Data gRPC", operationId, hash);
+            
+            var result = await _fabricClient.AnchorToBlockchainWithMetadataAsync(operationId, hash, metadata, ct);
+            
+            return new Services.BlockchainAnchorResult
+            {
+                Success = result.Success,
+                TransactionHash = result.TransactionHash,
+                AnchorId = result.AnchorId,
+                BlockNumber = result.BlockNumber,
+                AnchoredAt = DateTime.UtcNow,
+                ErrorMessage = result.ErrorMessage
+            };
+        }
+
+        public async Task<ULLFinalSyncResult> ExecuteFinalSyncAsync(
+            string operationId, 
+            string anchorHash, 
+            Dictionary<string, object> metadata, 
+            CancellationToken ct = default)
+        {
+            _logger.LogInformation("Executing final sync for operation {OperationId} with anchor hash {AnchorHash} via Fabric.Data gRPC", operationId, anchorHash);
+            
+            var result = await _fabricClient.ExecuteFinalSyncWithMetadataAsync(operationId, anchorHash, metadata, ct);
+            
+            return new ULLFinalSyncResult
+            {
+                Success = result.Success,
+                OperationId = operationId,
+                SyncId = result.SyncId,
+                FinalizedAt = DateTime.UtcNow,
+                Message = result.Message ?? "Final sync completed",
+                FinalSyncHash = anchorHash,
+                ErrorMessage = result.ErrorMessage
+            };
+        }
+
         private static string ComputeOperationHash(string operationId)
         {
             using var sha256 = System.Security.Cryptography.SHA256.Create();
@@ -802,8 +886,31 @@ namespace Common.Fabric.ULL
     {
         public bool Success { get; set; }
         public string OperationId { get; set; } = string.Empty;
+        public string? SyncId { get; set; }
         public DateTime FinalizedAt { get; set; }
         public string Message { get; set; } = string.Empty;
         public string FinalSyncHash { get; set; } = string.Empty;
+        public string? ErrorMessage { get; set; }
+    }
+
+    public class ULLAckVerificationResult
+    {
+        public bool Success { get; set; }
+        public string DealId { get; set; } = string.Empty;
+        public int AcksReceived { get; set; }
+        public int AcksExpected { get; set; }
+        public bool AllAcksReceived { get; set; }
+        public DateTime VerifiedAt { get; set; }
+        public Dictionary<string, object> Details { get; set; } = new();
+    }
+
+    public class ULLUetrTrackingResult
+    {
+        public bool Success { get; set; }
+        public string Uetr { get; set; } = string.Empty;
+        public int TrackedAcrossSystems { get; set; }
+        public int TotalSystems { get; set; }
+        public DateTime VerifiedAt { get; set; }
+        public Dictionary<string, object> Details { get; set; } = new();
     }
 }
