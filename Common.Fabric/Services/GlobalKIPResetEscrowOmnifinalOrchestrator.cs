@@ -783,11 +783,16 @@ namespace Common.Fabric.Services
                         FuzzyMatchThreshold = 0.8
                     }, ct);
 
-                // Use existing compliance validation
-                var complianceResult = await _complianceEngine.ValidateGlobalComplianceAsync(ct);
+                // Use existing comprehensive compliance validation
+                var complianceResult = await _complianceEngine.ValidateComprehensiveComplianceAsync(
+                    new Compliance.ComprehensiveComplianceRequest
+                    {
+                        RequestId = workflowId,
+                        RequestType = "ESCROW_SETTLEMENT"
+                    }, ct);
 
-                phase.Success = sanctionsResult.IsCompliant && complianceResult.IsCompliant;
-                phase.Details = $"Sanctions: {sanctionsResult.IsCompliant}, Compliance: {complianceResult.IsCompliant}";
+                phase.Success = sanctionsResult.IsCompliant && complianceResult.IsOverallCompliant;
+                phase.Details = $"Sanctions: {sanctionsResult.IsCompliant}, Compliance: {complianceResult.IsOverallCompliant}";
                 phase.CompletedAt = DateTime.UtcNow;
                 return phase;
             }
@@ -976,9 +981,12 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Omnifinal Step 6: Attaching UETR to escrow contract");
 
-                // Update escrow with UETR using UpdateEscrowStatusAsync
-                var attachResult = await _escrowContractService.UpdateEscrowStatusAsync(
-                    escrowId, $"UETR_ATTACHED:{uetr}", ct);
+                // Verify condition to attach UETR to escrow
+                var conditionHash = Convert.ToHexString(
+                    System.Security.Cryptography.SHA256.HashData(
+                        System.Text.Encoding.UTF8.GetBytes($"UETR_ATTACHED:{uetr}")));
+                var attachResult = await _escrowContractService.VerifyConditionAsync(
+                    escrowId, conditionHash, ct);
 
                 phase.Success = attachResult.Success;
                 phase.Details = $"UETR {uetr} attached to escrow {escrowId}";
@@ -1408,10 +1416,9 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("T+0 Phase 10: Concluding escrow smart contract");
 
-                // Use UpdateEscrowStatusAsync to conclude the escrow
-                var concludeResult = await _escrowContractService.UpdateEscrowStatusAsync(
+                // Release escrow to conclude the settlement
+                var concludeResult = await _escrowContractService.ReleaseEscrowAsync(
                     request.EscrowId ?? request.DealId,
-                    "SETTLEMENT_COMPLETED",
                     ct);
 
                 phase.Success = concludeResult.Success;
