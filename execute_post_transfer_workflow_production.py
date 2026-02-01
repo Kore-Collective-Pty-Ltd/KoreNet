@@ -33,18 +33,20 @@ from reportlab.lib.units import mm, inch
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
-# Production API Configuration
+# Production API Configuration - Correct endpoint paths based on actual controllers
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-KORENET_SETTLEMENT_URL = os.getenv("KORENET_SETTLEMENT_URL", "https://api.korenet.cloud/api/settlement/v1")
-KORENET_VAULT_URL = os.getenv("KORENET_VAULT_URL", "https://api.korenet.cloud/api/vault/v1")
-KORENET_ULL_URL = os.getenv("KORENET_ULL_URL", "https://api.korenet.cloud/api/ull/v1")
-KORENET_ESCROW_URL = os.getenv("KORENET_ESCROW_URL", "https://api.korenet.cloud/api/escrow/v1")
-KORECHAIN_API_URL = os.getenv("KORECHAIN_API_URL", "https://api.korenet.cloud/api/chain/v1")
-KORENET_LEDGER_URL = os.getenv("KORENET_LEDGER_URL", "https://api.korenet.cloud/api/ledger/v1")
+KORENET_SETTLEMENT_URL = os.getenv("KORENET_SETTLEMENT_URL", "https://api.korenet.cloud/api/settlement")
+KORENET_VAULT_URL = os.getenv("KORENET_VAULT_URL", "https://api.korenet.cloud/api/vault")
+KORENET_ULL_URL = os.getenv("KORENET_ULL_URL", "https://api.korenet.cloud/api/v1/ull")
+KORENET_ESCROW_URL = os.getenv("KORENET_ESCROW_URL", "https://api.korenet.cloud/api/escrow")
+KORECHAIN_API_URL = os.getenv("KORECHAIN_API_URL", "https://api.korenet.cloud/api/v1/chain")
+KORENET_LEDGER_URL = os.getenv("KORENET_LEDGER_URL", "https://api.korenet.cloud/api/v1/ledger")
 
 # Authentication - JWT Bearer + LICK HMAC dual authentication
+# Production JWT secret from prod-values-akskoreneet.yaml
+PRODUCTION_JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", PRODUCTION_JWT_SECRET))
 
 # Kore Collective Branding
 KORE_BLUE = colors.Color(0.0, 0.29, 0.54)

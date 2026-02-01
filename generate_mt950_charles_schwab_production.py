@@ -34,12 +34,14 @@ from reportlab.lib.units import mm, inch
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
-# Production API Configuration
+# Production API Configuration - Correct endpoint paths based on actual controllers
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-KORENET_LEDGER_URL = os.getenv("KORENET_LEDGER_URL", "https://api.korenet.cloud/ledger/v1")
+KORENET_LEDGER_URL = os.getenv("KORENET_LEDGER_URL", "https://api.korenet.cloud/api/v1/ledger")
 
-# LICK Authentication
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-hmac-production-key-2024")
+# LICK Authentication - Production JWT secret from prod-values-akskoreneet.yaml
+PRODUCTION_JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", PRODUCTION_JWT_SECRET))
+JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
 
 # Kore Collective Branding
 KORE_BLUE = colors.Color(0.0, 0.29, 0.54)
