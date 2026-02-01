@@ -1529,9 +1529,9 @@ namespace Common.Fabric.SettlementTruth
             }
         }
 
-        private async Task<ReconciliationResult> ReconcileSettlementAsync(BeneficiaryLedgerReleaseRequest request, CancellationToken ct)
+        private async Task<GlobalReleaseReconciliationResult> ReconcileSettlementAsync(BeneficiaryLedgerReleaseRequest request, CancellationToken ct)
         {
-            var result = new ReconciliationResult { StartedAt = DateTime.UtcNow };
+            var result = new GlobalReleaseReconciliationResult { StartedAt = DateTime.UtcNow };
 
             try
             {
@@ -1883,7 +1883,7 @@ namespace Common.Fabric.SettlementTruth
                 KoreId = request.KoreId,
                 Uetr = request.Uetr,
                 StartedAt = DateTime.UtcNow,
-                BankSyncResults = new Dictionary<string, BankLedgerSyncResult>()
+                BankSyncResults = new Dictionary<string, GlobalReleaseBankSyncResult>()
             };
 
             // US Banks configuration
