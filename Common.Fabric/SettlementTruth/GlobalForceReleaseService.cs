@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -158,7 +159,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new GlobalForceReleaseResult
             {
-                ReleaseId = Guid.NewGuid().ToString(),
+                ReleaseId = GenerateKoreId("GFR"),
                 KoreId = request.KoreId,
                 Uetr = request.Uetr,
                 ReleaseType = "GLOBAL_FORCE_RELEASE",
@@ -363,7 +364,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new MasterVaultSyncResult
             {
-                SyncId = Guid.NewGuid().ToString(),
+                SyncId = GenerateKoreId("SYNC"),
                 KoreId = koreId,
                 StartedAt = DateTime.UtcNow,
                 LedgersSynced = new List<string>()
@@ -425,7 +426,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new UllBroadcastResult
             {
-                BroadcastId = Guid.NewGuid().ToString(),
+                BroadcastId = GenerateKoreId("BCAST"),
                 KoreId = koreId,
                 Uetr = uetr,
                 StartedAt = DateTime.UtcNow,
@@ -719,7 +720,7 @@ namespace Common.Fabric.SettlementTruth
 
                 result.Success = response.IsSuccessStatusCode;
                 result.ResponseCode = (int)response.StatusCode;
-                result.SettlementTransactionId = $"KESF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+                result.SettlementTransactionId = $"KESF-{DateTime.UtcNow:yyyyMMdd}-{GenerateRandomHex(32)}";
                 result.CompletedAt = DateTime.UtcNow;
 
                 return result;
@@ -886,11 +887,11 @@ namespace Common.Fabric.SettlementTruth
             return new ReleaseCodes
             {
                 CertificateHash = ComputeHash($"CERT-{result.ReleaseId}-{result.KoreId}"),
-                SettlementTransactionId = $"KESF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}",
-                ReleaseId = $"REL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}",
-                ComplianceCertificateNumber = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}",
-                PrimaryPidCode = $"PID-P-{Guid.NewGuid().ToString()[..12].ToUpperInvariant()}",
-                SecondaryPidCode = $"PID-S-{Guid.NewGuid().ToString()[..12].ToUpperInvariant()}",
+                SettlementTransactionId = $"KESF-{DateTime.UtcNow:yyyyMMdd}-{GenerateRandomHex(32)}",
+                ReleaseId = $"REL-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}",
+                ComplianceCertificateNumber = $"CC-{DateTime.UtcNow:yyyyMMdd}-{GenerateRandomHex(32)}",
+                PrimaryPidCode = $"PID-P-{GenerateRandomHex(12)}",
+                SecondaryPidCode = $"PID-S-{GenerateRandomHex(12)}",
                 VerificationHash = ComputeHash($"VERIFY-{result.ReleaseId}-{result.Uetr}")
             };
         }
@@ -929,7 +930,6 @@ namespace Common.Fabric.SettlementTruth
             }
 
             result.AllVariantsAuthenticated = result.VariantResults.Values.All(v => v);
-            await Task.CompletedTask;
             return result;
         }
 
@@ -945,12 +945,60 @@ namespace Common.Fabric.SettlementTruth
 
             foreach (var variant in UV_VARIANTS)
             {
-                result.VariantResults[variant] = true;
+                try
+                {
+                    var endpoint = $"{_config.UllServiceEndpoint}/api/v1/uv/activate";
+                    var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    var payload = JsonSerializer.Serialize(new
+                    {
+                        variant = variant,
+                        koreId = request.KoreId,
+                        uetr = request.Uetr,
+                        omniVision = true
+                    });
+
+                    var signature = _lickSigner.Sign(payload, ts);
+
+                    var httpRequest = new HttpRequestMessage(HttpMethod.Post, endpoint)
+                    {
+                        Content = new StringContent(payload, Encoding.UTF8, "application/json")
+                    };
+                    httpRequest.Headers.Add("x-lick-ts", ts.ToString());
+                    httpRequest.Headers.Add("x-lick-sig", signature);
+
+                    var response = await _httpClient.SendAsync(httpRequest, ct);
+                    result.VariantResults[variant] = response.IsSuccessStatusCode;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "UV variant {Variant} activation failed", variant);
+                    result.VariantResults[variant] = false;
+                }
             }
 
-            result.AllVariantsActivated = true;
-            await Task.CompletedTask;
+            result.AllVariantsActivated = result.VariantResults.Values.All(v => v);
             return result;
+        }
+
+        private static string GenerateKoreId(string prefix)
+        {
+            var randomBytes = new byte[6];
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(randomBytes);
+            }
+            var randomHex = BitConverter.ToString(randomBytes).Replace("-", "");
+            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{randomHex}";
+        }
+
+        private static string GenerateRandomHex(int length)
+        {
+            var bytes = new byte[(length + 1) / 2];
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(bytes);
+            }
+            return BitConverter.ToString(bytes).Replace("-", "")[..length].ToUpper();
         }
     }
 
