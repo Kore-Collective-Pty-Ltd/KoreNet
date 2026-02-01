@@ -194,11 +194,67 @@ namespace Common.Fabric.Services
             try
             {
                 _logger.LogDebug("Publishing event {EventId} via gRPC to {Endpoint}", omniEvent.EventId, _grpcEndpoint);
-                await Task.CompletedTask;
+                
+                using var channel = GrpcChannel.ForAddress(_grpcEndpoint, new GrpcChannelOptions
+                {
+                    HttpHandler = new System.Net.Http.SocketsHttpHandler
+                    {
+                        EnableMultipleHttp2Connections = true,
+                        KeepAlivePingDelay = TimeSpan.FromSeconds(60),
+                        KeepAlivePingTimeout = TimeSpan.FromSeconds(30)
+                    }
+                });
+
+                using var httpClient = new System.Net.Http.HttpClient();
+                var payload = new
+                {
+                    event_id = omniEvent.EventId,
+                    service_name = omniEvent.ServiceName,
+                    operation_type = omniEvent.OperationType,
+                    status = omniEvent.Status,
+                    kore_id = omniEvent.KoreId,
+                    correlation_id = omniEvent.CorrelationId,
+                    timestamp = omniEvent.Timestamp.ToString("O"),
+                    context = omniEvent.Context,
+                    metadata = omniEvent.Metadata
+                };
+
+                var json = JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    content.Headers.Add("x-lick-ts", timestamp);
+                    content.Headers.Add("x-lick-sig", signature);
+                }
+
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+                
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/omniversal/publish", content, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    _logger.LogDebug("Successfully published event {EventId} via Fabric.Data API", omniEvent.EventId);
+                }
+                else
+                {
+                    var errorContent = await response.Content.ReadAsStringAsync(ct);
+                    _logger.LogWarning("Fabric.Data API returned {StatusCode} for event {EventId}: {Error}", 
+                        response.StatusCode, omniEvent.EventId, errorContent);
+                }
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to publish via gRPC");
+                _logger.LogError(ex, "Failed to publish via gRPC/Fabric.Data API");
             }
         }
 

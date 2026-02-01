@@ -28,15 +28,19 @@ service:
   http:
     port: 8080
     targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
 ingress:
   enabled: true
   className: nginx
-  host: treasury.korenet.cloud
   annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
   hosts:
   - host: treasury.korenet.cloud
     paths:
@@ -51,11 +55,29 @@ ingress:
     hosts:
     - treasury.korenet.cloud
     - koretreasury.korenet.cloud
-  backend:
-    service:
-      name: '{{ include "treasury.fullname" . }}'
-      port:
-        number: 8080
+
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+  - host: treasury-grpc.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: koretreasury-grpc.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: korenetcloud
+    hosts:
+    - treasury-grpc.korenet.cloud
+    - koretreasury-grpc.korenet.cloud
+
 resources:
   limits:
     cpu: 500m
