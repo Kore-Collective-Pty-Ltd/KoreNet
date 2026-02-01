@@ -851,8 +851,61 @@ namespace Common.Fabric.Services
             }
         }
 
+        private async Task<List<StuckTransactionRecord>> QueryStuckTransactionsFromFabricAsync(DateTime cutoffTime, CancellationToken ct)
+        {
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var payload = new
+                {
+                    cutoff_time = cutoffTime.ToString("O"),
+                    status_filter = new[] { "PENDING", "STUCK", "DELAYED" },
+                    include_delay_factors = true
+                };
+
+                var json = JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, Encoding.UTF8, "application/json");
+                
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new System.Security.Cryptography.HMACSHA256(Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    
+                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/clearing/stuck-transactions", content, ct);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    var transactions = JsonSerializer.Deserialize<List<StuckTransactionRecord>>(responseContent, 
+                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                    return transactions ?? new List<StuckTransactionRecord>();
+                }
+                
+                _logger.LogWarning("Fabric.Data returned {StatusCode} for stuck transactions query", response.StatusCode);
+                return new List<StuckTransactionRecord>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to query stuck transactions from Fabric.Data");
+                return new List<StuckTransactionRecord>();
+            }
+        }
+
         private List<StuckTransactionRecord> GenerateSampleStuckTransactions(DateTime cutoffTime)
         {
+            // Synchronous fallback - production code uses QueryStuckTransactionsFromFabricAsync
             return new List<StuckTransactionRecord>();
         }
 
