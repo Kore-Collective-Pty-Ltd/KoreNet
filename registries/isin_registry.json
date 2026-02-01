@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-02-01T19:26:15.385524+00:00",
-    "total_isins": 92
+    "last_updated": "2026-02-01T23:49:59.757493+00:00",
+    "total_isins": 93
   },
   "isins": {
     "GB9BAFA78579": {
@@ -3237,6 +3237,41 @@
         "ncd_type": "CORPORATE_BALANCE_SHEET",
         "sector": "Artificial Intelligence",
         "website": "https://kore.ai"
+      }
+    },
+    "KE92F3E1CA67": {
+      "isin": "KE92F3E1CA67",
+      "coreledger_isin": "CLBK20260201C1CCDD",
+      "registration_id": "ISIN-REG-05B02E063B4B",
+      "instrument_type": "NCD",
+      "issuer": "ABSA Bank Kenya Plc",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 38000000,
+      "currency": "USD",
+      "issue_date": "2026-02-01",
+      "maturity_date": "2027-02-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260201C1CCDD",
+      "deposit_reference": "CLR-ABSA-KE-38M-USD-20260201",
+      "registration_timestamp": "2026-02-01T23:49:59.757437+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "7",
+        "country_code": "KE"
+      },
+      "blockchain_anchor": "5006792db20b78dfd20ff25dc364f5d15d52344ea26f7a8c26fc8857d154b4b2",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_days": 365,
+        "interest_rate": 0.0,
+        "payment_frequency": "ZERO_COUPON",
+        "immediately_callable": true,
+        "regulatory_authority": "Central Bank of Kenya"
       }
     }
   }
