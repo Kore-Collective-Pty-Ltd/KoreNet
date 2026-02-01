@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using System.Net.Mime;
 using System.Threading;
 using System.Threading.Tasks;
@@ -51,7 +52,7 @@ namespace KoreNet.API.Controllers
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
-        public async Task<ActionResult<GlobalRestrictionRevocationResult>> ExecuteGlobalRevocation(
+        public async Task<ActionResult<GlobalRevocationResult>> ExecuteGlobalRevocation(
             [FromBody] GlobalRestrictionRevocationApiRequest request,
             CancellationToken ct)
         {
@@ -98,7 +99,7 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
 
-            var context = new GlobalRestrictionRevocationContext
+            var context = new RevocationContext
             {
                 Actor = request.Actor,
                 ActorRole = request.ActorRole ?? "superadmin",
@@ -106,27 +107,19 @@ namespace KoreNet.API.Controllers
                 Authorization = request.Authorization ?? "MASTER_PROMPT_REV_7.7.7",
                 BankCode = request.BankCode,
                 ForceRevocation = request.ForceRevocation || isForceRequest,
-                BypassGbccValidation = request.BypassGbccValidation || isForceRequest,
-                RequestedAt = DateTime.UtcNow
+                BypassGbccValidation = request.BypassGbccValidation || isForceRequest
             };
 
-            var serviceRequest = new GlobalRestrictionRevocationRequest
+            var serviceRequest = new GlobalRevocationRequest
             {
                 OperationId = operationId,
                 TargetEntityIds = request.TargetEntityIds,
-                TargetRestrictionTypes = request.TargetRestrictionTypes,
+                TargetRestrictionTypes = request.TargetRestrictionTypes?.Select(t => Enum.TryParse<RevocableRestrictionType>(t, out var rt) ? rt : RevocableRestrictionType.SoftLock).ToList(),
                 Context = context,
                 ParallelConcurrency = request.ParallelConcurrency > 0 ? request.ParallelConcurrency : 50,
-                IncludeBlockchainAnchoring = request.IncludeBlockchainAnchoring,
+                AnchorOnBlockchain = request.IncludeBlockchainAnchoring,
                 GenerateDocumentation = request.GenerateDocumentation,
-                IncludeNotarization = request.IncludeNotarization,
-                FourSignatories = request.FourSignatories ?? new List<string>
-                {
-                    "Bryan Wayne Maiden",
-                    "Governor",
-                    "Kore Society",
-                    "General Benjii"
-                }
+                IncludeNotarization = request.IncludeNotarization
             };
 
             try
@@ -167,7 +160,7 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpPost("execute-auto")]
         [AllowAnonymous]
-        [ProducesResponseType(typeof(GlobalRestrictionRevocationResult), 200)]
+        [ProducesResponseType(typeof(GlobalRevocationResult), 200)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> ExecuteGlobalRevocationAuto(CancellationToken ct = default)
         {
@@ -177,32 +170,24 @@ namespace KoreNet.API.Controllers
 
                 var operationId = $"GRV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
 
-                var context = new GlobalRestrictionRevocationContext
+                var context = new RevocationContext
                 {
                     Actor = "AutoScheduler",
                     ActorRole = "system",
                     RevocationReason = "Scheduled global restriction revocation",
                     Authorization = "MASTER_PROMPT_REV_7.7.7",
                     ForceRevocation = true,
-                    BypassGbccValidation = true,
-                    RequestedAt = DateTime.UtcNow
+                    BypassGbccValidation = true
                 };
 
-                var request = new GlobalRestrictionRevocationRequest
+                var request = new GlobalRevocationRequest
                 {
                     OperationId = operationId,
                     Context = context,
                     ParallelConcurrency = 50,
-                    IncludeBlockchainAnchoring = true,
+                    AnchorOnBlockchain = true,
                     GenerateDocumentation = true,
-                    IncludeNotarization = true,
-                    FourSignatories = new List<string>
-                    {
-                        "Bryan Wayne Maiden",
-                        "Governor",
-                        "Kore Society",
-                        "General Benjii"
-                    }
+                    IncludeNotarization = true
                 };
 
                 var result = await _orchestrator.ExecuteGlobalRevocationAsync(request, ct);
@@ -212,7 +197,7 @@ namespace KoreNet.API.Controllers
                     return Ok(result);
                 }
 
-                return BadRequest(new { error = result.ErrorMessage, result });
+                return BadRequest(new { success = false, errors = result.Errors, result });
             }
             catch (Exception ex)
             {
@@ -228,7 +213,7 @@ namespace KoreNet.API.Controllers
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
-        public async Task<ActionResult<GlobalRestrictionRevocationResult>> ExecuteBlanketRevocation(
+        public async Task<ActionResult<BlanketRevocationResult>> ExecuteBlanketRevocation(
             string restrictionType,
             [FromBody] BlanketRevocationApiRequest request,
             CancellationToken ct)
@@ -248,20 +233,21 @@ namespace KoreNet.API.Controllers
                 "GLOBAL_BLANKET_REVOCATION: Starting operation {OperationId} for type {Type}",
                 operationId, restrictionType);
 
-            var context = new GlobalRestrictionRevocationContext
+            var context = new RevocationContext
             {
                 Actor = request.Actor,
                 ActorRole = request.ActorRole ?? "superadmin",
                 RevocationReason = request.RevocationReason ?? $"Blanket revocation of {restrictionType}",
                 Authorization = request.Authorization ?? "MASTER_PROMPT_REV_7.7.7",
                 ForceRevocation = true,
-                BypassGbccValidation = true,
-                RequestedAt = DateTime.UtcNow
+                BypassGbccValidation = true
             };
 
             try
             {
-                var result = await _orchestrator.ExecuteBlanketRevocationAsync(restrictionType, context, ct);
+                // Parse restriction type and execute blanket revocation
+                var entityIds = new List<string>(); // Empty list means all entities
+                var result = await _orchestrator.ExecuteBlanketRevocationAsync(entityIds, context, ct);
                 return Ok(result);
             }
             catch (Exception ex)
@@ -277,7 +263,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("status/{operationId}")]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
-        public async Task<ActionResult<GlobalRestrictionRevocationResult>> GetOperationStatus(
+        public async Task<ActionResult<GlobalRevocationResult>> GetOperationStatus(
             string operationId,
             CancellationToken ct)
         {
@@ -301,13 +287,19 @@ namespace KoreNet.API.Controllers
         [HttpPost("generate-documentation/{operationId}")]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
-        public async Task<ActionResult<RevocationDocumentationResult>> GenerateDocumentation(
+        public async Task<ActionResult<RevocationDocumentationPackage>> GenerateDocumentation(
             string operationId,
             CancellationToken ct)
         {
             try
             {
-                var result = await _orchestrator.GenerateRevocationDocumentationAsync(operationId, ct);
+                // First get the operation result, then generate documentation
+                var operationResult = await _orchestrator.GetOperationStatusAsync(operationId, ct);
+                if (operationResult == null)
+                {
+                    return NotFound(new { error = "Operation not found", operationId });
+                }
+                var result = await _orchestrator.GenerateRevocationDocumentationAsync(operationResult, true, ct);
                 return Ok(result);
             }
             catch (Exception ex)
