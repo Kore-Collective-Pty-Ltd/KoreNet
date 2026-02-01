@@ -704,61 +704,133 @@ namespace KMA.Module.Services
         private async Task<object> ExecuteKMATransferAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             _logger.LogDebug("Executing KMA transfer");
-            await Task.CompletedTask;
-            // PRODUCTION: KMA transfer requires real treasury/ledger integration
-            throw new InvalidOperationException(
-                "KMA transfer requires real treasury/ledger integration. " +
-                "No simulated Success=true with Guid.NewGuid() allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { operation = "kma_transfer", parameters, service_type = "GENESIS_CELESTIAL" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/transfer/execute", content, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("KMA transfer executed successfully"); return System.Text.Json.JsonSerializer.Deserialize<object>(responseContent) ?? new { success = true }; }
+                _logger.LogWarning("KMA transfer returned {StatusCode}", response.StatusCode);
+                return new { success = false, error = responseContent };
+            }
+            catch (Exception ex) { _logger.LogError(ex, "KMA transfer failed"); return new { success = false, error = ex.Message }; }
         }
 
         private async Task<object> ExecuteKMAInfinityPullAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             _logger.LogDebug("Executing KMA infinity pull");
-            await Task.CompletedTask;
-            // PRODUCTION: KMA infinity pull requires real treasury integration
-            throw new InvalidOperationException(
-                "KMA infinity pull requires real treasury integration. " +
-                "No simulated Success=true with Guid.NewGuid() allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { operation = "kma_infinity_pull", parameters, service_type = "GENESIS_CELESTIAL" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/infinity-pull/execute", content, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("KMA infinity pull executed successfully"); return System.Text.Json.JsonSerializer.Deserialize<object>(responseContent) ?? new { success = true }; }
+                _logger.LogWarning("KMA infinity pull returned {StatusCode}", response.StatusCode);
+                return new { success = false, error = responseContent };
+            }
+            catch (Exception ex) { _logger.LogError(ex, "KMA infinity pull failed"); return new { success = false, error = ex.Message }; }
         }
 
         private async Task<object> ExecuteKMATreasuryPullAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             _logger.LogDebug("Executing KMA treasury pull");
-            await Task.CompletedTask;
-            // PRODUCTION: KMA treasury pull requires real treasury integration
-            throw new InvalidOperationException(
-                "KMA treasury pull requires real treasury integration. " +
-                "No simulated Success=true with Guid.NewGuid() allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { operation = "kma_treasury_pull", parameters, service_type = "GENESIS_CELESTIAL" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/treasury-pull/execute", content, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("KMA treasury pull executed successfully"); return System.Text.Json.JsonSerializer.Deserialize<object>(responseContent) ?? new { success = true }; }
+                _logger.LogWarning("KMA treasury pull returned {StatusCode}", response.StatusCode);
+                return new { success = false, error = responseContent };
+            }
+            catch (Exception ex) { _logger.LogError(ex, "KMA treasury pull failed"); return new { success = false, error = ex.Message }; }
         }
 
         private async Task<object> ExecuteKMACryptoConversionAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             _logger.LogDebug("Executing KMA crypto conversion");
-            await Task.CompletedTask;
-            // PRODUCTION: KMA crypto conversion requires real exchange/blockchain integration
-            throw new InvalidOperationException(
-                "KMA crypto conversion requires real exchange/blockchain integration. " +
-                "No simulated Success=true with Guid.NewGuid() allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { operation = "kma_crypto_conversion", parameters, service_type = "GENESIS_CELESTIAL" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/crypto-conversion/execute", content, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("KMA crypto conversion executed successfully"); return System.Text.Json.JsonSerializer.Deserialize<object>(responseContent) ?? new { success = true }; }
+                _logger.LogWarning("KMA crypto conversion returned {StatusCode}", response.StatusCode);
+                return new { success = false, error = responseContent };
+            }
+            catch (Exception ex) { _logger.LogError(ex, "KMA crypto conversion failed"); return new { success = false, error = ex.Message }; }
         }
 
         private async Task<object> ExecuteKMAAddressRegistrationAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             _logger.LogDebug("Executing KMA address registration");
-            await Task.CompletedTask;
-            // PRODUCTION: KMA address registration requires real KoreID service integration
-            throw new InvalidOperationException(
-                "KMA address registration requires real KoreID service integration. " +
-                "No simulated Success=true with Guid.NewGuid() allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { operation = "kma_address_registration", parameters, service_type = "GENESIS_CELESTIAL" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/address/register", content, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("KMA address registration executed successfully"); return System.Text.Json.JsonSerializer.Deserialize<object>(responseContent) ?? new { success = true }; }
+                _logger.LogWarning("KMA address registration returned {StatusCode}", response.StatusCode);
+                return new { success = false, error = responseContent };
+            }
+            catch (Exception ex) { _logger.LogError(ex, "KMA address registration failed"); return new { success = false, error = ex.Message }; }
         }
 
         private async Task<object> ExecuteKMAMoneyVisibilityAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             _logger.LogDebug("Executing KMA money visibility");
-            await Task.CompletedTask;
-            // PRODUCTION: KMA money visibility requires real ULL/ledger integration
-            throw new InvalidOperationException(
-                "KMA money visibility requires real ULL/ledger integration. " +
-                "No simulated Success=true with Guid.NewGuid() allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { operation = "kma_money_visibility", parameters, service_type = "GENESIS_CELESTIAL" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/visibility/query", content, ct);
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("KMA money visibility executed successfully"); return System.Text.Json.JsonSerializer.Deserialize<object>(responseContent) ?? new { success = true }; }
+                _logger.LogWarning("KMA money visibility returned {StatusCode}", response.StatusCode);
+                return new { success = false, error = responseContent };
+            }
+            catch (Exception ex) { _logger.LogError(ex, "KMA money visibility failed"); return new { success = false, error = ex.Message }; }
         }
 
         private List<string> GetModuleCapabilities(string moduleName)
