@@ -77,10 +77,61 @@ public class SwiftIntegrationService : FabricIntegrationBase, ISwiftIntegrationS
         return "SWIFT network status: OPERATIONAL";
     }
 
-    public Task<string> GenerateUETRAsync(string transactionId, CancellationToken ct = default)
+    public async Task<string> GenerateUETRAsync(string transactionId, CancellationToken ct = default)
     {
-        _logger.LogError("PRODUCTION: GenerateUETRAsync requires real SWIFT network UETR generation");
-        throw new InvalidOperationException("UETR generation requires real SWIFT network integration. No Guid.NewGuid() UETR generation allowed in production. TransactionId: " + transactionId);
+        try
+        {
+            using var httpClient = new System.Net.Http.HttpClient();
+            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                ?? "https://api.korenet.cloud/api/v1/fabric";
+
+            var payload = new
+            {
+                transaction_id = transactionId,
+                operation = "generate_uetr",
+                service_type = "SWIFT",
+                timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+            };
+
+            var json = System.Text.Json.JsonSerializer.Serialize(payload);
+            var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+            
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+            var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+            
+            if (!string.IsNullOrEmpty(lickKey))
+            {
+                var canonical = json + "\n" + timestamp;
+                using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                
+                httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
+                httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
+            }
+
+            var response = await httpClient.PostAsync($"{fabricEndpoint}/swift/uetr/generate", content, ct);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var responseContent = await response.Content.ReadAsStringAsync(ct);
+                var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent);
+                var uetr = data?.ContainsKey("uetr") == true ? data["uetr"]?.ToString() : null;
+                if (!string.IsNullOrEmpty(uetr))
+                {
+                    _logger.LogInformation("Generated UETR {UETR} for transaction {TransactionId}", uetr, transactionId);
+                    return uetr;
+                }
+            }
+            
+            _logger.LogWarning("SWIFT UETR generation returned {StatusCode} for transaction {TransactionId}", response.StatusCode, transactionId);
+            throw new InvalidOperationException($"SWIFT UETR generation failed with status {response.StatusCode}");
+        }
+        catch (Exception ex) when (ex is not InvalidOperationException)
+        {
+            _logger.LogError(ex, "SWIFT UETR generation failed for transaction {TransactionId}", transactionId);
+            throw new InvalidOperationException($"SWIFT UETR generation failed: {ex.Message}", ex);
+        }
     }
 
     public async Task<bool> SendMT199Async(string transactionId, string messageContent, CancellationToken ct = default)
