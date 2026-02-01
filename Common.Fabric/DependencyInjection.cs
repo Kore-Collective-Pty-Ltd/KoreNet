@@ -91,6 +91,22 @@ namespace Common.Fabric
             services.AddScoped<IComprehensiveSettlementOrchestrator, ComprehensiveSettlementOrchestrator>();
             services.AddScoped<IKIPReportPackPDFService, KIPReportPackPDFService>();
             
+            // KIP Report Pack PDF Service - Enhanced 19-Page Version
+            // Version 2.0.0 - Generates comprehensive 19-page PDF documentation for KoreNet financial transfers
+            // Pages: Transaction Details, Instructions, Audit Log, MT910, Payment Slip, Deposit Slip, OTT,
+            // Remittance Advice, Release Notes, Settlement Info, Escrow Info, MT103 (with barcode),
+            // Black Screen SWIFT Terminal, PACS.008, Debit/Credit Ledger, Nostro Reconciliation,
+            // GPI Tracker, Deep Root Trace (Hummingbird/SniffSniff/Deep Ledger), Compliance & Signatures
+            services.AddScoped<IKIPReportPackPDFService19Pages, KIPReportPackPDFService19Pages>();
+            
+            // Global Complete Post-Transfer Orchestrator - Unified post-transfer workflow orchestration
+            // Version 1.0.0 - Ties together all post-transfer operations into a single cohesive workflow
+            // Features: KIP Resync (detect-and-complete), Global Release Workflow, 19-page PDF Pack Generation,
+            // ULL Synchronization, PASA Rail Crossing Verification, Individual PDF per vault/wallet
+            // Authentication: All 21 LICK variants, All 16 UV variants, OmniVision integration
+            // Signatories: BW Maiden Governor, Kore Society Sovereign DAO Cooperative, General Benjii, Notary Public
+            services.AddScoped<IGlobalCompletePostTransferOrchestrator, GlobalCompletePostTransferOrchestrator>();
+            
             // Ledger Sync Orchestrator - Comprehensive ledger synchronization, merging, and broadcasting
             // Syncs KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain with OmniVision GodMode and gBCC launch
             services.AddScoped<ILedgerSyncOrchestrator, LedgerSyncOrchestrator>();
@@ -116,6 +132,25 @@ namespace Common.Fabric
                 client.DefaultRequestHeaders.Add("X-KoreNet-Client", "GlobalRestrictionRemoval/7.7.8");
             });
             services.AddScoped<IGlobalRestrictionRemovalOrchestrator, GlobalRestrictionRemovalOrchestrator>();
+            
+            // Global Restriction Revocation Orchestrator - Authoritative restriction revocation orchestration
+            // Version 7.7.8 - REVOKES ALL types of restrictions, blocks, and blanket holds with full authority
+            // DISTINCTION: Revocation is permanent/authoritative invalidation vs Removal which is temporary/conditional
+            // Supported types: Soft Locks, Hard Locks, Blanket Holds, AML Holds, Fraud Holds, Settlement Blocks,
+            // Treasury Restrictions, Ledger Premerge Holds, Internal Review Holds, Regulatory Holds, Sanctions Holds,
+            // Settlement Only, Compliance Holds, Escrow Locks, Visibility Blocks, Nostro Blocks, Correspondent Holds,
+            // Beneficiary Blocks, PASA Rail Blocks, SWIFT Blocks
+            // Features: GBCC Authority integration with per-bank automation overrides, Sentinel escalation (6-tier),
+            // ULL broadcast to 15 systems, All 21 LICK variants, Four-signatory notarization (Bryan Maiden, Governor,
+            // Kore Society, General Benjii), Parallel processing (50 concurrency), Blockchain anchoring,
+            // Master Prompt REV 7.7.7 authority enforcement, KoreNet as single source of truth
+            // Data Sources: SARB, OFAC, ECB, Fed, BaFin, FCA, FSCA, OCC + 14 bank datastores
+            services.AddHttpClient("GlobalRestrictionRevocation", client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(30);
+                client.DefaultRequestHeaders.Add("X-KoreNet-Client", "GlobalRestrictionRevocation/7.7.8");
+            });
+            services.AddScoped<IGlobalRestrictionRevocationOrchestrator, GlobalRestrictionRevocationOrchestrator>();
             
             // Kore Nation Master Prompt Service - REV 7.7.7
             // EFFECTIVE DATE: 2026-01-17
@@ -1172,6 +1207,51 @@ namespace Common.Fabric
                         services.AddScoped<ICrossRegionRoutingService, CrossRegionRoutingService>();
                         services.AddHttpClient<ICrossRegionRoutingService, CrossRegionRoutingService>();
                         services.Configure<CrossRegionRoutingConfig>(config.GetSection("CrossRegionRouting"));
+
+            // ============================================================================
+            // AFRICAN PAYMENT RAILS EXPANSION - Version 7.7.8
+            // Extends PASA rails crossing to support African payment infrastructure
+            // ============================================================================
+            // 
+            // PAN-AFRICAN SYSTEMS:
+            // - PAPSS (Pan-African Payment and Settlement System) - Afreximbank, 54 countries
+            // - SADC-RTGS (Southern African Development Community) - 16 SADC member states
+            // 
+            // REGIONAL SYSTEMS:
+            // - EAPS (East African Payment System) - Kenya, Uganda, Tanzania, Rwanda, Burundi
+            // - WAMZ-RTGS (West African Monetary Zone) - Nigeria, Ghana, Sierra Leone, Gambia, Guinea, Liberia
+            // - CEMAC-RTGS (Central African Economic and Monetary Community) - Cameroon, CAR, Chad, Congo, Equatorial Guinea, Gabon
+            // 
+            // NATIONAL RTGS SYSTEMS:
+            // - KEPSS (Kenya), NIBSS (Nigeria), GhIPSS (Ghana), RTGS-EG (Egypt), SRBM (Morocco)
+            // - TISS (Tanzania), UNISS (Uganda), RIPPS (Rwanda), EATS (Ethiopia)
+            // - BISS (Botswana), NISS (Namibia), ZIPSS (Zambia), RTGS-ZW (Zimbabwe), MACSS (Mauritius)
+            // 
+            // CRITICAL ENFORCEMENT:
+            // Funds must NOT be marked as "credited", "posted", or "available" until the African rails
+            // have actually crossed the node desk. These services enforce this requirement.
+            // 
+            // All 21 LICK variants, all 16 UV variants, OmniVision enabled
+            // ============================================================================
+
+            // African Payment Rails Service - Core service for African payment rail crossing
+            // Supports: PAPSS, SADC-RTGS, EAPS, WAMZ-RTGS, CEMAC-RTGS, and 14 national RTGS systems
+            // 10-step crossing flow with node desk verification and hub node broadcasting
+            services.AddScoped<IAfricanPaymentRailsService, AfricanPaymentRailsService>();
+            services.AddHttpClient<IAfricanPaymentRailsService, AfricanPaymentRailsService>();
+            services.Configure<AfricanPaymentRailsConfig>(config.GetSection("AfricanPaymentRails"));
+
+            // African Bank Rails Sync Orchestrator - Comprehensive orchestrator for African bank rails
+            // Regions: SADC (South Africa, Botswana, Namibia, Zimbabwe, Zambia, Mozambique)
+            //          EAC (Kenya, Uganda, Tanzania, Rwanda)
+            //          WAMZ (Nigeria, Ghana)
+            //          NORTH (Egypt, Morocco)
+            //          CEMAC (Cameroon)
+            // Banks: 40+ African banks with GBCC risk classifications
+            // All 21 LICK variants, all 16 UV variants, OmniVision enabled
+            services.AddScoped<IAfricanBankRailsSyncOrchestrator, AfricanBankRailsSyncOrchestrator>();
+            services.AddHttpClient<IAfricanBankRailsSyncOrchestrator, AfricanBankRailsSyncOrchestrator>();
+            services.Configure<AfricanBankRailsConfig>(config.GetSection("AfricanBankRails"));
 
                                     return services;
         }
