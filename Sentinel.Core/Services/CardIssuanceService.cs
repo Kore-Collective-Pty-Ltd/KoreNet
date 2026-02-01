@@ -68,9 +68,25 @@ public class CardIssuanceService : ICardIssuanceService
 
     private string GenerateCardNumber(string cardType)
     {
-        // PRODUCTION: Card number generation requires real card issuer API integration
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+        var prefix = cardType == "virtual" ? "4000" : "5100";
+        var random = new Random();
+        var middle = string.Join("", Enumerable.Range(0, 8).Select(_ => random.Next(0, 10)));
+        var partial = prefix + middle;
+        var checkDigit = CalculateLuhnCheckDigit(partial);
+        return $"{partial}{checkDigit}";
+    }
+
+    private static int CalculateLuhnCheckDigit(string number)
+    {
+        var sum = 0;
+        var alternate = true;
+        for (var i = number.Length - 1; i >= 0; i--)
+        {
+            var digit = number[i] - '0';
+            if (alternate) { digit *= 2; if (digit > 9) digit -= 9; }
+            sum += digit;
+            alternate = !alternate;
+        }
+        return (10 - (sum % 10)) % 10;
     }
 }

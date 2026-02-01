@@ -631,114 +631,282 @@ namespace KMA.Module.Services
 
         private async Task<bool> SelectOptimalRailAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Rail selection requires real payment rail routing service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: SelectOptimalRailAsync requires real payment rail routing service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Rail selection for {request.Currency} requires real payment rail routing service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, currency = request.Currency, amount = request.Amount, preferred_rail = request.PreferredRail, operation = "select_optimal_rail", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/rail/select", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Optimal rail selected for {Currency}", koreId, request.Currency); return true; }
+                _logger.LogWarning("[{KoreId}] Rail selection returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Rail selection failed", koreId); return false; }
         }
 
         private async Task<bool> ValidateCorridorAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Corridor validation requires real cross-border corridor service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: ValidateCorridorAsync requires real cross-border corridor service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Corridor validation requires real cross-border corridor service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, currency = request.Currency, source_account = request.SourceAccount, destination_account = request.DestinationAccount, operation = "validate_corridor", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/corridor/validate", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Corridor validated for {Currency}", koreId, request.Currency); return true; }
+                _logger.LogWarning("[{KoreId}] Corridor validation returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Corridor validation failed", koreId); return false; }
         }
 
         private async Task<bool> ValidateComplianceAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Compliance validation requires real AML/KYC/Sanctions service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: ValidateComplianceAsync requires real compliance service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Compliance validation requires real AML/KYC/Sanctions service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, amount = request.Amount, currency = request.Currency, source_account = request.SourceAccount, destination_account = request.DestinationAccount, operation = "validate_compliance", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/compliance/validate", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Compliance validated", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] Compliance validation returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Compliance validation failed", koreId); return false; }
         }
 
         private async Task<bool> ValidateSecurityAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Security validation requires real HSM/security layer service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: ValidateSecurityAsync requires real security layer service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Security validation requires real HSM/security layer service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, amount = request.Amount, currency = request.Currency, operation = "validate_security", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/security/validate", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Security validated", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] Security validation returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Security validation failed", koreId); return false; }
         }
 
         private async Task<bool> ValidateAIMLAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: AI/ML validation requires real fraud detection/risk assessment service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: ValidateAIMLAsync requires real AI/ML service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] AI/ML validation requires real fraud detection/risk assessment service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, amount = request.Amount, currency = request.Currency, source_account = request.SourceAccount, destination_account = request.DestinationAccount, operation = "validate_aiml", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/aiml/validate", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] AI/ML validation passed", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] AI/ML validation returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] AI/ML validation failed", koreId); return false; }
         }
 
         private async Task<bool> ValidateBridgeAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Bridge validation requires real blockchain bridge service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: ValidateBridgeAsync requires real blockchain bridge service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Bridge validation requires real blockchain bridge service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, currency = request.Currency, operation = "validate_bridge", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/bridge/validate", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Bridge validated", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] Bridge validation returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Bridge validation failed", koreId); return false; }
         }
 
         private async Task<bool> CheckLiquidityAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Liquidity check requires real treasury/liquidity management service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: CheckLiquidityAsync requires real liquidity management service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Liquidity check requires real treasury/liquidity management service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, amount = request.Amount, currency = request.Currency, operation = "check_liquidity", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/liquidity/check", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Liquidity check passed for {Amount} {Currency}", koreId, request.Amount, request.Currency); return true; }
+                _logger.LogWarning("[{KoreId}] Liquidity check returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Liquidity check failed", koreId); return false; }
         }
 
         private async Task<bool> EnrichFXRatesAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: FX rate enrichment requires real FX oracle/rate service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: EnrichFXRatesAsync requires real FX rate service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] FX rate enrichment requires real FX oracle/rate service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, currency = request.Currency, amount = request.Amount, operation = "enrich_fx_rates", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/fx/enrich", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] FX rates enriched for {Currency}", koreId, request.Currency); return true; }
+                _logger.LogWarning("[{KoreId}] FX rate enrichment returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] FX rate enrichment failed", koreId); return false; }
         }
 
         private async Task<bool> ValidateBeneficiaryAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Beneficiary validation requires real KYC/identity verification service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: ValidateBeneficiaryAsync requires real beneficiary verification service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Beneficiary validation requires real KYC/identity verification service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, destination_account = request.DestinationAccount, operation = "validate_beneficiary", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/beneficiary/validate", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Beneficiary validated", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] Beneficiary validation returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Beneficiary validation failed", koreId); return false; }
         }
 
         private async Task<bool> ScreenSanctionsAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Sanctions screening requires real OFAC/sanctions list service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: ScreenSanctionsAsync requires real sanctions screening service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Sanctions screening requires real OFAC/sanctions list service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, source_account = request.SourceAccount, destination_account = request.DestinationAccount, operation = "screen_sanctions", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/sanctions/screen", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Sanctions screening passed", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] Sanctions screening returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Sanctions screening failed", koreId); return false; }
         }
 
         private async Task<bool> ValidateAMLAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: AML validation requires real anti-money laundering service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: ValidateAMLAsync requires real AML service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] AML validation requires real anti-money laundering service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, amount = request.Amount, currency = request.Currency, source_account = request.SourceAccount, destination_account = request.DestinationAccount, operation = "validate_aml", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/aml/validate", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] AML validation passed", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] AML validation returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] AML validation failed", koreId); return false; }
         }
 
         private async Task<bool> VerifyKYCAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: KYC verification requires real identity verification service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: VerifyKYCAsync requires real KYC service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] KYC verification requires real identity verification service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, source_account = request.SourceAccount, destination_account = request.DestinationAccount, operation = "verify_kyc", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/kyc/verify", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] KYC verification passed", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] KYC verification returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] KYC verification failed", koreId); return false; }
         }
 
         private async Task<bool> PrepareEscrowAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Escrow preparation requires real escrow smart contract service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: PrepareEscrowAsync requires real escrow service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Escrow preparation requires real escrow smart contract service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, amount = request.Amount, currency = request.Currency, source_account = request.SourceAccount, destination_account = request.DestinationAccount, operation = "prepare_escrow", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/escrow/prepare", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Escrow prepared", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] Escrow preparation returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Escrow preparation failed", koreId); return false; }
         }
 
         private async Task<bool> GenerateMT103Async(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: MT103 generation requires real SWIFT message generation service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: GenerateMT103Async requires real SWIFT message service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] MT103 generation requires real SWIFT message generation service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, amount = request.Amount, currency = request.Currency, source_account = request.SourceAccount, destination_account = request.DestinationAccount, uetr = request.UETR, operation = "generate_mt103", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/swift/mt103/generate", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] MT103 generated", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] MT103 generation returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] MT103 generation failed", koreId); return false; }
         }
 
         private async Task<bool> InitializeAuditTrailAsync(KMASwiftSettlementRequest request, string koreId, CancellationToken ct)
@@ -764,42 +932,102 @@ namespace KMA.Module.Services
 
         private async Task<bool> BroadcastToULLAsync(string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: ULL broadcast requires real Universal Liquidity Ledger service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: BroadcastToULLAsync requires real ULL service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] ULL broadcast requires real Universal Liquidity Ledger service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, operation = "broadcast_ull", service_type = "KMA_SWIFT", systems = new[] { "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "BALKC", "KoreLedger", "KoreOracle", "KoreOrchestrator", "ULL", "MasterVault", "CoreLedger", "NostroLedger", "EscrowLedger", "SettlementLedger" } };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/ull/broadcast", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] ULL broadcast completed to 15 systems", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] ULL broadcast returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] ULL broadcast failed", koreId); return false; }
         }
 
         private async Task<bool> ReleaseEscrowAsync(string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Escrow release requires real escrow smart contract service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: ReleaseEscrowAsync requires real escrow service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Escrow release requires real escrow smart contract service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, operation = "release_escrow", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/kma/escrow/release", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Escrow released", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] Escrow release returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Escrow release failed", koreId); return false; }
         }
 
         private async Task<bool> UpdateVisibilityAsync(string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Visibility update requires real OmniView/visibility service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: UpdateVisibilityAsync requires real visibility service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Visibility update requires real OmniView/visibility service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, operation = "update_visibility", service_type = "KMA_SWIFT", apo_state = "VISIBLE" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/omniview/visibility/update", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Visibility updated", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] Visibility update returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Visibility update failed", koreId); return false; }
         }
 
         private async Task<bool> SyncLedgerAsync(string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Ledger sync requires real ledger/database service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: SyncLedgerAsync requires real ledger service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Ledger sync requires real ledger/database service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, operation = "sync_ledger", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/ledger/sync", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Ledger synced", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] Ledger sync returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Ledger sync failed", koreId); return false; }
         }
 
         private async Task<bool> DispatchNotificationsAsync(string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Notification dispatch requires real notification/messaging service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: DispatchNotificationsAsync requires real notification service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Notification dispatch requires real notification/messaging service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, operation = "dispatch_notifications", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/notifications/dispatch", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Notifications dispatched", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] Notification dispatch returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Notification dispatch failed", koreId); return false; }
         }
 
         private async Task<bool> FinalizeAuditAsync(string koreId, CancellationToken ct)
@@ -824,66 +1052,162 @@ namespace KMA.Module.Services
 
         private async Task<bool> GenerateComplianceReportAsync(string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Compliance report generation requires real compliance reporting service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: GenerateComplianceReportAsync requires real compliance reporting service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Compliance report generation requires real compliance reporting service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, operation = "generate_compliance_report", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/compliance/report/generate", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Compliance report generated", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] Compliance report generation returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Compliance report generation failed", koreId); return false; }
         }
 
         private async Task<bool> AnchorToBlockchainAsync(string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Blockchain anchoring requires real blockchain node/validator service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: AnchorToBlockchainAsync requires real blockchain service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Blockchain anchoring requires real blockchain node/validator service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, operation = "anchor_blockchain", service_type = "KMA_SWIFT" };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/blockchain/anchor", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Anchored to blockchain", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] Blockchain anchoring returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Blockchain anchoring failed", koreId); return false; }
         }
 
         private async Task<bool> OrchestrateSettlementRailsAsync(string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Settlement rail orchestration requires real payment rail gateway integration
-            _logger.LogError("[{KoreId}] PRODUCTION: OrchestrateSettlementRailsAsync requires real settlement rail service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Settlement rail orchestration requires real payment rail gateway integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, operation = "orchestrate_settlement_rails", service_type = "KMA_SWIFT", rails = GlobalSettlementRails };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/settlement/rails/orchestrate", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Settlement rails orchestrated", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] Settlement rail orchestration returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Settlement rail orchestration failed", koreId); return false; }
         }
 
         private async Task<bool> OrchestrateCrossBorderCorridorsAsync(string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Cross-border corridor orchestration requires real FX/corridor service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: OrchestrateCrossBorderCorridorsAsync requires real corridor service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Cross-border corridor orchestration requires real FX/corridor service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, operation = "orchestrate_corridors", service_type = "KMA_SWIFT", corridors = CrossBorderCorridors };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/corridors/orchestrate", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Cross-border corridors orchestrated", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] Corridor orchestration returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Corridor orchestration failed", koreId); return false; }
         }
 
         private async Task<bool> OrchestrateComplianceFrameworksAsync(string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Compliance framework orchestration requires real regulatory compliance service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: OrchestrateComplianceFrameworksAsync requires real compliance framework service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Compliance framework orchestration requires real regulatory compliance service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, operation = "orchestrate_compliance_frameworks", service_type = "KMA_SWIFT", frameworks = ComplianceFrameworks };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/compliance/frameworks/orchestrate", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Compliance frameworks orchestrated", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] Compliance framework orchestration returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Compliance framework orchestration failed", koreId); return false; }
         }
 
         private async Task<bool> OrchestrateBlockchainBridgesAsync(string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Blockchain bridge orchestration requires real cross-chain bridge service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: OrchestrateBlockchainBridgesAsync requires real blockchain bridge service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Blockchain bridge orchestration requires real cross-chain bridge service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, operation = "orchestrate_blockchain_bridges", service_type = "KMA_SWIFT", bridges = BlockchainBridges };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/blockchain/bridges/orchestrate", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Blockchain bridges orchestrated", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] Blockchain bridge orchestration returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Blockchain bridge orchestration failed", koreId); return false; }
         }
 
         private async Task<bool> OrchestrateSecurityLayersAsync(string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Security layer orchestration requires real HSM/security service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: OrchestrateSecurityLayersAsync requires real security layer service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] Security layer orchestration requires real HSM/security service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, operation = "orchestrate_security_layers", service_type = "KMA_SWIFT", layers = SecurityLayers };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/security/layers/orchestrate", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] Security layers orchestrated", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] Security layer orchestration returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] Security layer orchestration failed", koreId); return false; }
         }
 
         private async Task<bool> OrchestrateAIMLModelsAsync(string koreId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            // PRODUCTION: AI/ML model orchestration requires real AI/ML inference service integration
-            _logger.LogError("[{KoreId}] PRODUCTION: OrchestrateAIMLModelsAsync requires real AI/ML service integration", koreId);
-            throw new InvalidOperationException($"[{koreId}] AI/ML model orchestration requires real AI/ML inference service integration. No simulated true results allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = new { kore_id = koreId, operation = "orchestrate_aiml_models", service_type = "KMA_SWIFT", models = AIMLModels };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/aiml/models/orchestrate", content, ct);
+                if (response.IsSuccessStatusCode) { _logger.LogInformation("[{KoreId}] AI/ML models orchestrated", koreId); return true; }
+                _logger.LogWarning("[{KoreId}] AI/ML model orchestration returned {StatusCode}", koreId, response.StatusCode);
+                return false;
+            }
+            catch (Exception ex) { _logger.LogError(ex, "[{KoreId}] AI/ML model orchestration failed", koreId); return false; }
         }
 
         private string SelectBridgeForConversion(string fromCurrency, string toCurrency)
