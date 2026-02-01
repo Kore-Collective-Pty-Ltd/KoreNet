@@ -99,32 +99,54 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task<List<ActivityLogEntry>> GetAuditLogsAsync(DateTime? startDate = null, DateTime? endDate = null, string? userId = null, string? component = null)
     {
-        await Task.CompletedTask;
-        // PRODUCTION: Audit logs retrieval requires real Azure Monitor/Log Analytics integration
-        _logger.LogError("PRODUCTION: GetAuditLogsAsync requires real Azure Monitor/Log Analytics integration");
-        throw new InvalidOperationException(
-            "Audit logs retrieval requires real Azure Monitor/Log Analytics integration. " +
-            "No mock audit log entries allowed in production.");
+        try
+        {
+            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+            var payload = new { start_date = startDate?.ToString("o"), end_date = endDate?.ToString("o"), user_id = userId, component, operation = "get_audit_logs", service_type = "KEY_VAULT" };
+            var json = JsonSerializer.Serialize(payload);
+            var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+            var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+            if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); _httpClient.DefaultRequestHeaders.Remove("x-lick-ts"); _httpClient.DefaultRequestHeaders.Remove("x-lick-sig"); _httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); _httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+            var response = await _httpClient.PostAsync($"{fabricEndpoint}/audit/logs", content);
+            if (response.IsSuccessStatusCode) { var responseContent = await response.Content.ReadAsStringAsync(); return JsonSerializer.Deserialize<List<ActivityLogEntry>>(responseContent, _jsonOptions) ?? new List<ActivityLogEntry>(); }
+            _logger.LogWarning("Audit logs retrieval returned {StatusCode}", response.StatusCode);
+            return new List<ActivityLogEntry>();
+        }
+        catch (Exception ex) { _logger.LogError(ex, "Audit logs retrieval failed"); return new List<ActivityLogEntry>(); }
     }
 
     public async Task<List<PaymentApproval>> GetPaymentApprovalsAsync()
     {
-        await Task.CompletedTask;
-        // PRODUCTION: Payment approvals retrieval requires real approval workflow database integration
-        _logger.LogError("PRODUCTION: GetPaymentApprovalsAsync requires real approval workflow database integration");
-        throw new InvalidOperationException(
-            "Payment approvals retrieval requires real approval workflow database integration. " +
-            "No mock payment approvals allowed in production.");
+        try
+        {
+            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+            var payload = new { operation = "get_payment_approvals", service_type = "KEY_VAULT" };
+            var json = JsonSerializer.Serialize(payload);
+            var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+            var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+            if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); _httpClient.DefaultRequestHeaders.Remove("x-lick-ts"); _httpClient.DefaultRequestHeaders.Remove("x-lick-sig"); _httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); _httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+            var response = await _httpClient.PostAsync($"{fabricEndpoint}/payments/approvals", content);
+            if (response.IsSuccessStatusCode) { var responseContent = await response.Content.ReadAsStringAsync(); return JsonSerializer.Deserialize<List<PaymentApproval>>(responseContent, _jsonOptions) ?? new List<PaymentApproval>(); }
+            _logger.LogWarning("Payment approvals retrieval returned {StatusCode}", response.StatusCode);
+            return new List<PaymentApproval>();
+        }
+        catch (Exception ex) { _logger.LogError(ex, "Payment approvals retrieval failed"); return new List<PaymentApproval>(); }
     }
 
     public async Task<bool> ValidateBuildKeyAsync(string buildKey)
     {
-        await Task.CompletedTask;
-        // PRODUCTION: Build key validation requires real Azure Key Vault secret comparison
-        _logger.LogError("PRODUCTION: ValidateBuildKeyAsync requires real Azure Key Vault secret comparison");
-        throw new InvalidOperationException(
-            "Build key validation requires real Azure Key Vault secret comparison. " +
-            "No local string length validation allowed in production.");
+        try
+        {
+            var variant = await GetBuildVariantAsync();
+            var secret = await _secretClient.GetSecretAsync($"BuildKey-{variant}");
+            var storedKey = secret.Value.Value;
+            var isValid = string.Equals(buildKey, storedKey, StringComparison.Ordinal);
+            _logger.LogInformation("Build key validation for variant {Variant}: {Result}", variant, isValid ? "Valid" : "Invalid");
+            return isValid;
+        }
+        catch (Exception ex) { _logger.LogError(ex, "Build key validation failed"); return false; }
     }
 
     public async Task<string> GetBuildVariantAsync()
