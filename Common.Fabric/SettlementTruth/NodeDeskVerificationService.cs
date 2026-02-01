@@ -1,6 +1,10 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -241,9 +245,14 @@ namespace Common.Fabric.SettlementTruth
             string koreId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-
             _logger.LogInformation("Checking if {KoreId} can be marked as CREDITED", koreId);
+
+            await _auditTrail.LogAsync("NodeDesk.CreditedCheck", new
+            {
+                KoreId = koreId,
+                CheckType = "CREDITED",
+                Timestamp = DateTime.UtcNow
+            });
 
             lock (_lock)
             {
@@ -302,9 +311,14 @@ namespace Common.Fabric.SettlementTruth
             string koreId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-
             _logger.LogInformation("Checking if {KoreId} can be marked as POSTED", koreId);
+
+            await _auditTrail.LogAsync("NodeDesk.PostedCheck", new
+            {
+                KoreId = koreId,
+                CheckType = "POSTED",
+                Timestamp = DateTime.UtcNow
+            });
 
             lock (_lock)
             {
@@ -364,11 +378,17 @@ namespace Common.Fabric.SettlementTruth
             VisibilityState targetState,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-
             _logger.LogInformation(
                 "Checking if {KoreId} can progress to visibility state {State}",
                 koreId, targetState);
+
+            await _auditTrail.LogAsync("NodeDesk.VisibilityCheck", new
+            {
+                KoreId = koreId,
+                TargetState = targetState.ToString(),
+                CheckType = "VISIBILITY_PROGRESSION",
+                Timestamp = DateTime.UtcNow
+            });
 
             lock (_lock)
             {
@@ -464,7 +484,12 @@ namespace Common.Fabric.SettlementTruth
             string koreId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await _auditTrail.LogAsync("NodeDesk.StatusQuery", new
+            {
+                KoreId = koreId,
+                QueryType = "STATUS",
+                Timestamp = DateTime.UtcNow
+            });
 
             lock (_lock)
             {
@@ -583,7 +608,12 @@ namespace Common.Fabric.SettlementTruth
             string koreId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await _auditTrail.LogAsync("NodeDesk.TraceQuery", new
+            {
+                KoreId = koreId,
+                QueryType = "FULL_TRACE",
+                Timestamp = DateTime.UtcNow
+            });
 
             lock (_lock)
             {
