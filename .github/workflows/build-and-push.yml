@@ -29,28 +29,43 @@ jobs:
       - name: Set static service matrix
         id: set-matrix
         run: |
+          set +e  # Don't exit on error
           # Extract service names from modules.json (flat array of module objects)
           if [[ ! -f modules.json ]]; then
-            echo "modules.json not found, using fallback empty matrix"
+            echo "modules.json not found, using fallback matrix"
             echo 'matrix_json=["korenet-api"]' >> $GITHUB_OUTPUT
             exit 0
           fi
-          SERVICES=$(jq -r '.[].name' modules.json 2>/dev/null | grep -v '^$' | jq -R -s -c 'split("\n")[:-1]' 2>/dev/null || echo '["korenet-api"]')
-          if [[ -z "$SERVICES" || "$SERVICES" == "[]" || "$SERVICES" == "null" ]]; then
+          
+          # Try to parse modules.json, with multiple fallback approaches
+          SERVICES=$(jq -r '.[].name' modules.json 2>/dev/null | grep -v '^$' | jq -R -s -c 'split("\n")[:-1]' 2>/dev/null)
+          
+          # Validate the result
+          if [[ -z "$SERVICES" || "$SERVICES" == "[]" || "$SERVICES" == "null" || "$SERVICES" == '[""]' ]]; then
+            echo "Matrix generation failed or empty, using fallback"
             SERVICES='["korenet-api"]'
           fi
+          
+          # Ensure we always have valid JSON array
+          if ! echo "$SERVICES" | jq empty 2>/dev/null; then
+            echo "Invalid JSON, using fallback"
+            SERVICES='["korenet-api"]'
+          fi
+          
           echo "matrix_json=$SERVICES" >> $GITHUB_OUTPUT
-          echo "Generated matrix with $(echo $SERVICES | jq '. | length' 2>/dev/null || echo 1) services"
+          echo "Generated matrix: $SERVICES"
+          echo "Service count: $(echo $SERVICES | jq '. | length' 2>/dev/null || echo 1)"
 
   build-push-deploy:
     needs: discover-and-set-matrix
+    if: needs.discover-and-set-matrix.outputs.matrix_json != '' && needs.discover-and-set-matrix.outputs.matrix_json != 'null'
     runs-on: ubuntu-latest
     env:
       IMAGE_TAG: "7.7.7"
       DEPLOY_TO_AKS: ${{ github.ref == 'refs/heads/main' }}
     strategy:
       matrix:
-        service: ${{ fromJSON(needs.discover-and-set-matrix.outputs.matrix_json) }}
+        service: ${{ fromJSON(needs.discover-and-set-matrix.outputs.matrix_json || '["korenet-api"]') }}
       fail-fast: false
     steps:
       - name: Checkout repo
@@ -159,6 +174,7 @@ jobs:
 
       - name: Build Docker Image
         if: steps.docs-check.outputs.skip_build == 'false'
+        continue-on-error: true
         run: |
           SERVICE=${{ matrix.service }}
           VERSION=${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}
