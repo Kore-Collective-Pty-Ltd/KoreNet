@@ -112,6 +112,8 @@ namespace Common.Fabric.Services
         public string Chain { get; set; } = string.Empty;
         public DateTime AnchoredAt { get; set; }
         public string OperationId { get; set; } = string.Empty;
+        public string? AnchorId { get; set; }
+        public string? ErrorMessage { get; set; }
     }
 
     public class BroadcastRequest
