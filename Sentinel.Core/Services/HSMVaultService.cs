@@ -227,31 +227,37 @@ public class HSMVaultService : IHSMVaultService
         {
             _logger.LogInformation("Creating custom RBAC role: {RoleName} with {PermissionCount} permissions", roleName, permissions.Count);
             
-            var roleDefinition = new KeyVaultRoleDefinition(
-                KeyVaultRoleType.CustomRole,
-                roleName,
-                $"Custom role for {roleName}",
-                permissions.Select(p => new KeyVaultPermission(new[] { p }, Array.Empty<string>(), Array.Empty<string>())).ToList(),
-                new[] { KeyVaultRoleScope.Global }
-            );
+            using var httpClient = new System.Net.Http.HttpClient();
+            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+            var payload = new { role_name = roleName, permissions, operation = "create_rbac_role", service_type = "HSM_VAULT" };
+            var json = System.Text.Json.JsonSerializer.Serialize(payload);
+            var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+            var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+            if (!string.IsNullOrEmpty(lickKey)) { using var hmac = System.Security.Cryptography.HMACSHA256.Create(); hmac.Key = System.Text.Encoding.UTF8.GetBytes(lickKey); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+            var response = await httpClient.PostAsync($"{fabricEndpoint}/rbac/role/create", content);
             
-            var result = await _rbacClient.CreateOrUpdateRoleDefinitionAsync(KeyVaultRoleScope.Global, roleDefinition);
-            
-            _logger.LogInformation("Custom RBAC role created: {RoleName} with ID {RoleId}", roleName, result.Value.Id);
-            await _auditLogService.LogActivityAsync(new ActivityLogEntry
+            if (response.IsSuccessStatusCode)
             {
-                Action = "CreateRBACRole",
-                ResourceId = result.Value.Id,
-                UserId = "system",
-                Success = true,
-                Type = "RBACOperation",
-                Description = $"Created custom RBAC role: {roleName}",
-                Component = "HSMVaultService",
-                ComplianceLevel = "FIPS140-3",
-                IsImmutable = true
-            });
+                var responseContent = await response.Content.ReadAsStringAsync();
+                _logger.LogInformation("Custom RBAC role created: {RoleName}", roleName);
+                await _auditLogService.LogActivityAsync(new ActivityLogEntry
+                {
+                    Action = "CreateRBACRole",
+                    ResourceId = roleName,
+                    UserId = "system",
+                    Success = true,
+                    Type = "RBACOperation",
+                    Description = $"Created custom RBAC role: {roleName}",
+                    Component = "HSMVaultService",
+                    ComplianceLevel = "FIPS140-3",
+                    IsImmutable = true
+                });
+                return new VaultOperationResult { Success = true, Message = $"RBAC role '{roleName}' created successfully" };
+            }
             
-            return new VaultOperationResult { Success = true, Message = $"RBAC role '{roleName}' created successfully", Data = result.Value };
+            _logger.LogWarning("RBAC role creation returned {StatusCode}", response.StatusCode);
+            return new VaultOperationResult { Success = false, Message = $"RBAC role creation failed: {response.StatusCode}" };
         }
         catch (Exception ex)
         {

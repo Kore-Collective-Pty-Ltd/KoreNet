@@ -68,6 +68,7 @@ public class CallableVault : VaultAccount
     public bool MultiSignatureRequired { get; set; } = true;
     public bool ExternalOwnership { get; set; } = true;
     public string WalletAddress { get; set; } = string.Empty;
+    public string VaultId { get; set; } = string.Empty;
 }
 
 public class CallableInsuranceBond
@@ -148,6 +149,8 @@ public class SecureTransferRequest
     public decimal Amount { get; set; }
     public string Currency { get; set; } = "USD";
     public string Direction { get; set; } = string.Empty;
+    public string FromVaultId { get; set; } = string.Empty;
+    public string ToAccountId { get; set; } = string.Empty;
 }
 
 public class CardIssuanceRequest
@@ -212,6 +215,8 @@ public class BridgeTransactionRequest
     public string ToAddress { get; set; } = string.Empty;
     public decimal Amount { get; set; }
     public string Token { get; set; } = string.Empty;
+    public string SourceChain { get; set; } = string.Empty;
+    public string TargetChain { get; set; } = string.Empty;
 }
 
 public class BondCallRequest
@@ -499,6 +504,8 @@ public class BalanceVerification
     public string MerkleRoot { get; set; } = string.Empty;
     public string BalanceFormula { get; set; } = string.Empty;
     public string ComplianceStatus { get; set; } = string.Empty;
+    public bool IsVerified { get; set; }
+    public decimal VerifiedAmount { get; set; }
 }
 
 public class ComplianceVerification
@@ -512,6 +519,7 @@ public class ComplianceVerification
     public string RiskRating { get; set; } = string.Empty;
     public string ComplianceOfficer { get; set; } = string.Empty;
     public string DigitalCertificate { get; set; } = string.Empty;
+    public bool IsCompliant { get; set; }
 }
 
 public class VaultAuditTrail
