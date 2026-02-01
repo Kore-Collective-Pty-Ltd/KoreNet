@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-01-28T00:45:11.919932+00:00",
-    "total_isins": 88
+    "last_updated": "2026-02-01T19:26:15.385524+00:00",
+    "total_isins": 92
   },
   "isins": {
     "GB9BAFA78579": {
@@ -3093,6 +3093,150 @@
         "zero_coupon": true,
         "purpose": "Repaying and securing Vandal Enterprises loan",
         "enterprise": "Vandal Enterprises"
+      }
+    },
+    "KYA7A49F6703": {
+      "isin": "KYA7A49F6703",
+      "coreledger_isin": "CLBK2026020161C4F9",
+      "registration_id": "ISIN-REG-7791E182B916",
+      "instrument_type": "NCD",
+      "issuer": "KoreChain.io Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 500000000,
+      "currency": "USD",
+      "issue_date": "2026-02-01T19:26:15.265788+00:00",
+      "maturity_date": "2026-03-03T19:26:15.265788+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK2026020161C4F9",
+      "deposit_reference": "CLR-KORECHAINIO-20260201",
+      "registration_timestamp": "2026-02-01T19:26:15.265882+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "3",
+        "country_code": "KY"
+      },
+      "blockchain_anchor": "889fdec05dec98e33a45a0ac93dd7ea180af2f3e1e0715f8ad5ee16e6777b391",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_days": 30,
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE",
+        "ncd_type": "CORPORATE_BALANCE_SHEET",
+        "sector": "Blockchain Technology",
+        "website": "https://korechain.io"
+      }
+    },
+    "US1E83F97EB9": {
+      "isin": "US1E83F97EB9",
+      "coreledger_isin": "CLBK202602014CFFC5",
+      "registration_id": "ISIN-REG-F0CDF69F1A47",
+      "instrument_type": "NCD",
+      "issuer": "KoreConX Inc.",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 500000000,
+      "currency": "USD",
+      "issue_date": "2026-02-01T19:26:15.307083+00:00",
+      "maturity_date": "2026-03-03T19:26:15.307083+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202602014CFFC5",
+      "deposit_reference": "CLR-KORECONX-20260201",
+      "registration_timestamp": "2026-02-01T19:26:15.307157+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "1aba56331475f8e7f0d8cc2ed75c770475b5f9659be6563ae9dee57e11357977",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_days": 30,
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE",
+        "ncd_type": "CORPORATE_BALANCE_SHEET",
+        "sector": "Financial Technology",
+        "website": "https://koreconx.com"
+      }
+    },
+    "GB85D31A0714": {
+      "isin": "GB85D31A0714",
+      "coreledger_isin": "CLBK20260201906938",
+      "registration_id": "ISIN-REG-BB226B034D03",
+      "instrument_type": "NCD",
+      "issuer": "KoreLynx Technologies Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 500000000,
+      "currency": "USD",
+      "issue_date": "2026-02-01T19:26:15.345930+00:00",
+      "maturity_date": "2026-03-03T19:26:15.345930+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260201906938",
+      "deposit_reference": "CLR-KORELYNX-20260201",
+      "registration_timestamp": "2026-02-01T19:26:15.345999+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "4",
+        "country_code": "GB"
+      },
+      "blockchain_anchor": "283740e773c4994254ea20a12344bc34e0050c142af2210b5984342fcff35272",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_days": 30,
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE",
+        "ncd_type": "CORPORATE_BALANCE_SHEET",
+        "sector": "Financial Technology",
+        "website": "https://korelynx.com"
+      }
+    },
+    "USE6E5C02445": {
+      "isin": "USE6E5C02445",
+      "coreledger_isin": "CLBK20260201D35869",
+      "registration_id": "ISIN-REG-EFADE8E75EED",
+      "instrument_type": "NCD",
+      "issuer": "Kore.ai Inc.",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 2500000000,
+      "currency": "USD",
+      "issue_date": "2026-02-01T19:26:15.385435+00:00",
+      "maturity_date": "2026-03-03T19:26:15.385435+00:00",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260201D35869",
+      "deposit_reference": "CLR-KOREAI-20260201",
+      "registration_timestamp": "2026-02-01T19:26:15.385504+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "5",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "411fb69121e1bb4dfb8cb472c229f07c3b073fd33900f10f2c3f22d3542bdfcd",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_days": 30,
+        "interest_rate": 0.0,
+        "payment_frequency": "IMMEDIATELY_CALLABLE",
+        "ncd_type": "CORPORATE_BALANCE_SHEET",
+        "sector": "Artificial Intelligence",
+        "website": "https://kore.ai"
       }
     }
   }
