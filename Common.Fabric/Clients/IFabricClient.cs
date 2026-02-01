@@ -20,5 +20,35 @@ namespace Common.Fabric.Clients
         Task<decimal> GetAvailableBalanceAsync(string accountId, string currency, CancellationToken ct = default);
         Task<ULL.ULLAccountSyncResult> SyncAllAccountsAsync(string syncScope, bool forceSync, string requestedBy, CancellationToken ct = default);
         Task<ULL.ULLFinalSyncResult> ExecuteFinalSyncAsync(string operationId, string syncType, bool includeBlockchainAnchor, string requestedBy, CancellationToken ct = default);
+        
+        // Additional methods for GlobalCompletePostTransferOrchestrator production implementation
+        Task<AckVerificationResult> VerifyAckCompletenessAsync(string dealId, CancellationToken ct = default);
+        Task<UetrTrackingResult> VerifyUetrTrackingAsync(string uetr, CancellationToken ct = default);
+        Task<Services.BlockchainAnchorResult> AnchorToBlockchainWithMetadataAsync(string operationId, string hash, System.Collections.Generic.Dictionary<string, object> metadata, CancellationToken ct = default);
+        Task<FinalSyncWithMetadataResult> ExecuteFinalSyncWithMetadataAsync(string operationId, string anchorHash, System.Collections.Generic.Dictionary<string, object> metadata, CancellationToken ct = default);
+    }
+
+    public class AckVerificationResult
+    {
+        public bool Success { get; set; }
+        public int AcksReceived { get; set; }
+        public int AcksExpected { get; set; }
+        public System.Collections.Generic.Dictionary<string, object>? Details { get; set; }
+    }
+
+    public class UetrTrackingResult
+    {
+        public bool Success { get; set; }
+        public int TrackedSystems { get; set; }
+        public int TotalSystems { get; set; }
+        public System.Collections.Generic.Dictionary<string, object>? Details { get; set; }
+    }
+
+    public class FinalSyncWithMetadataResult
+    {
+        public bool Success { get; set; }
+        public string? SyncId { get; set; }
+        public string? Message { get; set; }
+        public string? ErrorMessage { get; set; }
     }
 }
