@@ -61,5 +61,25 @@ namespace Fabric.Data.Entities
         [Column("deactivated_by")]
         [MaxLength(100)]
         public string? DeactivatedBy { get; set; }
+
+        [Column("entity_name")]
+        [MaxLength(200)]
+        public string? EntityName { get; set; }
+
+        [Column("reporting_entity_name")]
+        [MaxLength(200)]
+        public string? ReportingEntityName { get; set; }
+
+        [Column("target_entity_name")]
+        [MaxLength(200)]
+        public string? TargetEntityName { get; set; }
+
+        [Column("reference_entity_name")]
+        [MaxLength(200)]
+        public string? ReferenceEntityName { get; set; }
+
+        [Column("reported_by")]
+        [MaxLength(200)]
+        public string? ReportedBy { get; set; }
     }
 }

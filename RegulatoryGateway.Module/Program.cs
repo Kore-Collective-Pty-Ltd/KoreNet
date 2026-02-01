@@ -52,7 +52,21 @@ app.MapGet("/api/v1/restrictions/active", async (
     HttpContext context) =>
 {
     var host = context.Request.Host.Host;
-    var source = host.Split('.')[0].ToUpperInvariant();
+    var subdomain = host.Split('.')[0].ToUpperInvariant();
+    
+    // Map hostnames to database source names
+    var source = subdomain switch
+    {
+        "PBOC" => "PBOC_DATASTORE",
+        "CBUAE" => "CBUAE_DATASTORE",
+        "DEUTSCHEBANK" => "DEUTSCHE_DATASTORE",
+        "BUNDESBANK" => "BUNDESBANK_DATASTORE",
+        "BOE" => "BOE_DATASTORE",
+        "BARCLAYS" => "BARCLAYS_DATASTORE",
+        "ECB" => "ECB_DATASTORE",
+        "FED" => "FED_DATASTORE",
+        _ => subdomain
+    };
     
     var restrictions = await service.GetRestrictionsAsync(source, entityId);
     return Results.Ok(restrictions);
@@ -651,6 +665,7 @@ public class RegulatoryRestriction
 {
     public string RestrictionId { get; set; } = Guid.NewGuid().ToString();
     public string? EntityId { get; set; }
+    public string? EntityName { get; set; }
     public string? RestrictionType { get; set; }
     public string? Reason { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -659,6 +674,10 @@ public class RegulatoryRestriction
     public string? FedwireRef { get; set; }
     public DateTime? SlaDeadline { get; set; }
     public string? Source { get; set; }
+    public string? ReportingEntityName { get; set; }
+    public string? TargetEntityName { get; set; }
+    public string? ReferenceEntityName { get; set; }
+    public string? ReportedBy { get; set; }
 }
 
 public class RegulatoryDataService
@@ -688,7 +707,8 @@ public class RegulatoryDataService
                 
                 var query = @"
                     SELECT restriction_id, entity_id, restriction_type, reason, created_at, 
-                           regulatory_reference, sanctions_program, fedwire_ref, sla_deadline, source
+                           regulatory_reference, sanctions_program, fedwire_ref, sla_deadline, source,
+                           entity_name, reporting_entity_name, target_entity_name, reference_entity_name, reported_by
                     FROM regulatory_restrictions 
                     WHERE source = @source AND is_active = true";
                 
@@ -718,7 +738,12 @@ public class RegulatoryDataService
                         SanctionsProgram = reader.IsDBNull(6) ? null : reader.GetString(6),
                         FedwireRef = reader.IsDBNull(7) ? null : reader.GetString(7),
                         SlaDeadline = reader.IsDBNull(8) ? null : reader.GetDateTime(8),
-                        Source = source
+                        Source = source,
+                        EntityName = reader.IsDBNull(10) ? null : reader.GetString(10),
+                        ReportingEntityName = reader.IsDBNull(11) ? null : reader.GetString(11),
+                        TargetEntityName = reader.IsDBNull(12) ? null : reader.GetString(12),
+                        ReferenceEntityName = reader.IsDBNull(13) ? null : reader.GetString(13),
+                        ReportedBy = reader.IsDBNull(14) ? null : reader.GetString(14)
                     });
                 }
                 
