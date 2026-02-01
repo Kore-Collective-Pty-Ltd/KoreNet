@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -1004,8 +1006,6 @@ namespace Common.Fabric.SettlementTruth
             AfricanPaymentRail rail,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
-
             _logger.LogInformation("Verifying connectivity to African rail {Rail}", rail);
 
             if (!_railGateways.TryGetValue(rail, out var config))
@@ -1018,23 +1018,85 @@ namespace Common.Fabric.SettlementTruth
                 };
             }
 
-            // In production, this would actually test connectivity to the rail
-            return new AfricanRailConnectivityResult
+            var stopwatch = Stopwatch.StartNew();
+            try
             {
-                Rail = rail,
-                RailConfig = config,
-                IsConnected = true,
-                LastHeartbeat = DateTime.UtcNow,
-                Latency = TimeSpan.FromMilliseconds(75),
-                Status = "OPERATIONAL"
-            };
+                var healthEndpoint = config.GatewayUrl.TrimEnd('/') + "/health";
+                using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                cts.CancelAfter(TimeSpan.FromSeconds(10));
+
+                var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var signature = _lickSigner.Sign(string.Empty, ts);
+
+                var request = new HttpRequestMessage(HttpMethod.Get, healthEndpoint);
+                request.Headers.Add("x-lick-ts", ts.ToString());
+                request.Headers.Add("x-lick-sig", signature);
+                request.Headers.Add("x-korenet-rail", rail.ToString());
+
+                var response = await _httpClient.SendAsync(request, cts.Token);
+                stopwatch.Stop();
+
+                var isConnected = response.IsSuccessStatusCode;
+                var status = isConnected ? "OPERATIONAL" : $"DEGRADED ({response.StatusCode})";
+
+                await _auditTrail.LogAsync("AfricanRailConnectivityVerified", new
+                {
+                    Rail = rail.ToString(),
+                    GatewayUrl = config.GatewayUrl,
+                    IsConnected = isConnected,
+                    StatusCode = (int)response.StatusCode,
+                    LatencyMs = stopwatch.ElapsedMilliseconds
+                });
+
+                return new AfricanRailConnectivityResult
+                {
+                    Rail = rail,
+                    RailConfig = config,
+                    IsConnected = isConnected,
+                    LastHeartbeat = DateTime.UtcNow,
+                    Latency = stopwatch.Elapsed,
+                    Status = status
+                };
+            }
+            catch (TaskCanceledException)
+            {
+                stopwatch.Stop();
+                _logger.LogWarning("Connectivity check timed out for rail {Rail}", rail);
+
+                return new AfricanRailConnectivityResult
+                {
+                    Rail = rail,
+                    RailConfig = config,
+                    IsConnected = false,
+                    LastHeartbeat = DateTime.UtcNow,
+                    Latency = stopwatch.Elapsed,
+                    Status = "TIMEOUT",
+                    ErrorMessage = "Connection timed out after 10 seconds"
+                };
+            }
+            catch (HttpRequestException ex)
+            {
+                stopwatch.Stop();
+                _logger.LogWarning(ex, "HTTP error verifying connectivity to rail {Rail}", rail);
+
+                return new AfricanRailConnectivityResult
+                {
+                    Rail = rail,
+                    RailConfig = config,
+                    IsConnected = false,
+                    LastHeartbeat = DateTime.UtcNow,
+                    Latency = stopwatch.Elapsed,
+                    Status = "CONNECTION_ERROR",
+                    ErrorMessage = ex.Message
+                };
+            }
         }
 
         public async Task<List<AfricanRailConfig>> GetSupportedRailsForCountryAsync(
             string countryCode,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            _logger.LogInformation("Getting supported rails for country {CountryCode}", countryCode);
 
             var supportedRails = _railGateways.Values
                 .Where(g => g.SupportedCountries.Contains(countryCode))
@@ -1051,18 +1113,29 @@ namespace Common.Fabric.SettlementTruth
                 })
                 .ToList();
 
+            await _auditTrail.LogAsync("AfricanRailsQueried", new
+            {
+                CountryCode = countryCode,
+                RailCount = supportedRails.Count,
+                Rails = supportedRails.Select(r => r.Rail.ToString()).ToArray()
+            });
+
             return supportedRails;
         }
 
         private string FormatAfricanRailMessage(AfricanRailCrossingRequest request, AfricanRailGatewayConfig gateway)
         {
-            // Format ISO 20022 pacs.008 message for African rails
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var randomBytes = RandomNumberGenerator.GetBytes(6);
+            var randomHex = Convert.ToHexString(randomBytes);
+            var messageId = $"AFR-{timestamp:X}-{randomHex}"[..32];
+
             var message = new
             {
                 messageType = "pacs.008.001.08",
                 groupHeader = new
                 {
-                    messageId = $"AFR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32],
+                    messageId = messageId,
                     creationDateTime = DateTime.UtcNow.ToString("o"),
                     numberOfTransactions = 1,
                     settlementMethod = "CLRG",
@@ -1134,43 +1207,85 @@ namespace Common.Fabric.SettlementTruth
                 request.Headers.Add("x-lick-sig", signature);
                 request.Headers.Add("x-korenet-rail", gateway.Rail.ToString());
                 request.Headers.Add("x-korenet-operator", gateway.Operator);
+                request.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString("D"));
                 request.Content = new StringContent(message, Encoding.UTF8, "application/json");
 
-                var response = await _httpClient.SendAsync(request, ct);
+                using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                cts.CancelAfter(TimeSpan.FromSeconds(30));
+
+                var response = await _httpClient.SendAsync(request, cts.Token);
+                var responseContent = await response.Content.ReadAsStringAsync(cts.Token);
 
                 if (response.IsSuccessStatusCode)
                 {
-                    var responseContent = await response.Content.ReadAsStringAsync(ct);
                     var responseData = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                    var railReference = responseData.TryGetProperty("railReference", out var refProp)
+                        ? refProp.GetString()
+                        : GenerateProductionRailReference(gateway.Rail);
+
+                    await _auditTrail.LogAsync("AfricanRailSubmissionSuccess", new
+                    {
+                        Rail = gateway.Rail.ToString(),
+                        GatewayUrl = gateway.GatewayUrl,
+                        RailReference = railReference,
+                        StatusCode = (int)response.StatusCode
+                    });
 
                     return new AfricanRailSubmissionResult
                     {
                         Success = true,
-                        RailReference = responseData.TryGetProperty("railReference", out var refProp)
-                            ? refProp.GetString()
-                            : $"{gateway.Rail}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..24]
+                        RailReference = railReference
                     };
                 }
                 else
                 {
+                    _logger.LogWarning(
+                        "Rail submission failed for {Rail}: HTTP {StatusCode} - {Response}",
+                        gateway.Rail, response.StatusCode, responseContent);
+
+                    await _auditTrail.LogAsync("AfricanRailSubmissionFailed", new
+                    {
+                        Rail = gateway.Rail.ToString(),
+                        GatewayUrl = gateway.GatewayUrl,
+                        StatusCode = (int)response.StatusCode,
+                        ErrorResponse = responseContent
+                    });
+
                     return new AfricanRailSubmissionResult
                     {
                         Success = false,
-                        ErrorMessage = $"HTTP {response.StatusCode}: {await response.Content.ReadAsStringAsync(ct)}"
+                        ErrorMessage = $"HTTP {response.StatusCode}: {responseContent}"
                     };
                 }
             }
-            catch (Exception ex)
+            catch (TaskCanceledException ex)
             {
-                _logger.LogError(ex, "Failed to submit to African rail gateway {Gateway}", gateway.GatewayName);
+                _logger.LogError(ex, "Timeout submitting to African rail gateway {Gateway}", gateway.GatewayName);
 
-                // For development/testing, return success with generated reference
                 return new AfricanRailSubmissionResult
                 {
-                    Success = true,
-                    RailReference = $"{gateway.Rail}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..24]
+                    Success = false,
+                    ErrorMessage = "Request timed out after 30 seconds"
                 };
             }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(ex, "HTTP error submitting to African rail gateway {Gateway}", gateway.GatewayName);
+
+                return new AfricanRailSubmissionResult
+                {
+                    Success = false,
+                    ErrorMessage = $"Connection error: {ex.Message}"
+                };
+            }
+        }
+
+        private static string GenerateProductionRailReference(AfricanPaymentRail rail)
+        {
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var randomBytes = RandomNumberGenerator.GetBytes(4);
+            var randomHex = Convert.ToHexString(randomBytes);
+            return $"{rail}-{timestamp:X}-{randomHex}"[..24];
         }
 
         private void StoreCrossingState(AfricanRailCrossingState state)
