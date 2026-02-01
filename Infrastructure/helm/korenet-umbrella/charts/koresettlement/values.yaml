@@ -16,11 +16,18 @@ ingress:
   enabled: true
   className: nginx
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
   hosts:
   - host: koresettlement.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: settlement.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
@@ -28,11 +35,30 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - koresettlement.korenet.cloud
-  backend:
-    service:
-      name: '{{ include "koresettlement.fullname" . }}'
-      port:
-        number: 8080
+    - settlement.korenet.cloud
+
+grpcIngress:
+  enabled: true
+  className: nginx
+  hosts:
+  - host: koresettlement-grpc.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: settlement-grpc.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  tls:
+  - secretName: korenetcloud
+    hosts:
+    - koresettlement-grpc.korenet.cloud
+    - settlement-grpc.korenet.cloud
+
 env:
 - name: ASPNETCORE_ENVIRONMENT
   value: Production

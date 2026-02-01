@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -155,7 +156,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new GlobalUetrSyncResult
             {
-                SyncId = Guid.NewGuid().ToString(),
+                SyncId = GenerateKoreId("UETR-SYNC"),
                 Uetr = normalizedUetr,
                 KoreId = koreId,
                 StartedAt = DateTime.UtcNow,
@@ -374,7 +375,6 @@ namespace Common.Fabric.SettlementTruth
                 }
             }
 
-            await Task.CompletedTask;
             return result;
         }
 
@@ -628,7 +628,6 @@ namespace Common.Fabric.SettlementTruth
             }
 
             result.AllVariantsAuthenticated = result.VariantResults.Values.All(v => v);
-            await Task.CompletedTask;
             return result;
         }
 
@@ -644,12 +643,49 @@ namespace Common.Fabric.SettlementTruth
 
             foreach (var variant in UV_VARIANTS)
             {
-                result.VariantResults[variant] = true;
+                try
+                {
+                    var endpoint = $"https://uv.korenet.cloud/api/v1/activate";
+                    var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    var payload = JsonSerializer.Serialize(new
+                    {
+                        variant = variant,
+                        uetr = uetr,
+                        omniVision = true
+                    });
+
+                    var signature = _lickSigner.Sign(payload, ts);
+
+                    var httpRequest = new HttpRequestMessage(HttpMethod.Post, endpoint)
+                    {
+                        Content = new StringContent(payload, Encoding.UTF8, "application/json")
+                    };
+                    httpRequest.Headers.Add("x-lick-ts", ts.ToString());
+                    httpRequest.Headers.Add("x-lick-sig", signature);
+
+                    var response = await _httpClient.SendAsync(httpRequest, ct);
+                    result.VariantResults[variant] = response.IsSuccessStatusCode;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "UV variant {Variant} activation failed", variant);
+                    result.VariantResults[variant] = false;
+                }
             }
 
-            result.AllVariantsActivated = true;
-            await Task.CompletedTask;
+            result.AllVariantsActivated = result.VariantResults.Values.All(v => v);
             return result;
+        }
+
+        private static string GenerateKoreId(string prefix)
+        {
+            var randomBytes = new byte[6];
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(randomBytes);
+            }
+            var randomHex = BitConverter.ToString(randomBytes).Replace("-", "");
+            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{randomHex}";
         }
 
         private async Task BroadcastUetrSyncCompletionAsync(
