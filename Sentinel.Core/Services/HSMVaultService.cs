@@ -223,12 +223,41 @@ public class HSMVaultService : IHSMVaultService
 
     public async Task<VaultOperationResult> CreateCustomRBACRoleAsync(string roleName, List<string> permissions)
     {
-        await Task.CompletedTask;
-        // PRODUCTION: RBAC role creation requires real Azure Key Vault RBAC API integration
-        _logger.LogError("PRODUCTION: CreateCustomRBACRoleAsync requires real Azure Key Vault RBAC API integration");
-        throw new InvalidOperationException(
-            $"RBAC role creation for '{roleName}' requires real Azure Key Vault RBAC API integration. " +
-            "No simulated Success=true RBAC operations allowed in production.");
+        try
+        {
+            _logger.LogInformation("Creating custom RBAC role: {RoleName} with {PermissionCount} permissions", roleName, permissions.Count);
+            
+            var roleDefinition = new KeyVaultRoleDefinition(
+                KeyVaultRoleType.CustomRole,
+                roleName,
+                $"Custom role for {roleName}",
+                permissions.Select(p => new KeyVaultPermission(new[] { p }, Array.Empty<string>(), Array.Empty<string>())).ToList(),
+                new[] { KeyVaultRoleScope.Global }
+            );
+            
+            var result = await _rbacClient.CreateOrUpdateRoleDefinitionAsync(KeyVaultRoleScope.Global, roleDefinition);
+            
+            _logger.LogInformation("Custom RBAC role created: {RoleName} with ID {RoleId}", roleName, result.Value.Id);
+            await _auditLogService.LogActivityAsync(new ActivityLogEntry
+            {
+                Action = "CreateRBACRole",
+                ResourceId = result.Value.Id,
+                UserId = "system",
+                Success = true,
+                Type = "RBACOperation",
+                Description = $"Created custom RBAC role: {roleName}",
+                Component = "HSMVaultService",
+                ComplianceLevel = "FIPS140-3",
+                IsImmutable = true
+            });
+            
+            return new VaultOperationResult { Success = true, Message = $"RBAC role '{roleName}' created successfully", Data = result.Value };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to create custom RBAC role: {RoleName}", roleName);
+            return new VaultOperationResult { Success = false, Message = ex.Message };
+        }
     }
 
     public async Task<List<ActivityLogEntry>> GetAuditTrailAsync(DateTime fromDate, DateTime toDate)
