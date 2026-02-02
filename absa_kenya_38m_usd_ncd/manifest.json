@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-02-01T23:49:59.757334+00:00",
-  "ncd_id": "NCD-ABSA-KENYA-20260201234959-3C346E5B",
-  "isin": "KE92F3E1CA67",
+  "generated_at": "2026-02-02T00:09:25.318466+00:00",
+  "ncd_id": "NCD-ABSA-KENYA-20260202000925-4380357B",
+  "isin": "KEB9181CAFE8",
   "issuer": "ABSA Bank Kenya Plc",
   "holder": "Kore Collective Pty Ltd",
   "principal": {
@@ -11,8 +11,8 @@
   },
   "term": {
     "days": 365,
-    "issue_date": "2026-02-01",
-    "maturity_date": "2027-02-01"
+    "issue_date": "2026-02-02",
+    "maturity_date": "2027-02-02"
   },
   "interest_rate": 0.0,
   "immediately_callable": true,
@@ -29,5 +29,5 @@
     "absa_kenya_fund_location_instructions.pdf"
   ],
   "consolidated_pdf": "absa_kenya_38m_usd_ncd_complete_pack.pdf",
-  "output_directory": "/home/ubuntu/repos/KoreNet/absa_kenya_ncd_20260201_234959"
+  "output_directory": "/home/ubuntu/repos/KoreNet/absa_kenya_38m_usd_ncd"
 }
