@@ -2,8 +2,12 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace Common.Fabric.Services;
@@ -29,7 +33,9 @@ public interface IOmegaCelestialOrchestrator
 public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
 {
     private readonly ILogger<OmegaCelestialOrchestrator> _logger;
-    private const int PARALLEL_CONCURRENCY = 20;
+    private readonly IConfiguration _configuration;
+    private readonly HttpClient _httpClient;
+    private const int PARALLEL_CONCURRENCY = 50;
 
     #region QU.E.S.T. Quantum-Secured Infrastructure
 
@@ -149,9 +155,20 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
 
     #endregion
 
-    public OmegaCelestialOrchestrator(ILogger<OmegaCelestialOrchestrator> logger)
+    private string QuantumServiceEndpoint => _configuration?.GetValue<string>("KORENET_QUANTUM_ENDPOINT", "https://api.korenet.cloud/api/quantum") ?? "https://api.korenet.cloud/api/quantum";
+    private string SettlementServiceEndpoint => _configuration?.GetValue<string>("KORENET_SETTLEMENT_ENDPOINT", "https://api.korenet.cloud/api/settlement") ?? "https://api.korenet.cloud/api/settlement";
+    private string BridgeServiceEndpoint => _configuration?.GetValue<string>("KORENET_BRIDGE_ENDPOINT", "https://api.korenet.cloud/api/bridge") ?? "https://api.korenet.cloud/api/bridge";
+    private string ComplianceServiceEndpoint => _configuration?.GetValue<string>("KORENET_COMPLIANCE_ENDPOINT", "https://api.korenet.cloud/api/compliance") ?? "https://api.korenet.cloud/api/compliance";
+    private string GenesisServiceEndpoint => _configuration?.GetValue<string>("KORENET_GENESIS_ENDPOINT", "https://api.korenet.cloud/api/genesis") ?? "https://api.korenet.cloud/api/genesis";
+
+    public OmegaCelestialOrchestrator(
+        ILogger<OmegaCelestialOrchestrator> logger,
+        IConfiguration? configuration = null,
+        IHttpClientFactory? httpClientFactory = null)
     {
         _logger = logger;
+        _configuration = configuration!;
+        _httpClient = httpClientFactory?.CreateClient("OmegaCelestialOrchestrator") ?? new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
     }
 
     public async Task<QuantumSecuredResult> OrchestrateQuantumSecuredInfrastructureAsync(CancellationToken cancellationToken = default)

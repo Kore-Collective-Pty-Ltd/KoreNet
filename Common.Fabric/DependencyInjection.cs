@@ -56,6 +56,11 @@ namespace Common.Fabric
     {
         public static IServiceCollection AddCommonFabric(this IServiceCollection services, IConfiguration config)
         {
+            // SIMULATION GUARD - PRODUCTION ENFORCEMENT (MUST BE FIRST)
+            // This service blocks ALL simulation, mock, stub, dry-run, and fake operations
+            // KoreNet operates in PRODUCTION MODE ONLY - no simulations permitted
+            services.AddSimulationGuard();
+            
             services.AddScoped<IEncryptionService, EncryptionService>();
             services.AddScoped<ILickKeyService, LickKeyService>();
             services.AddScoped<ILickSigner, LickSigner>();
