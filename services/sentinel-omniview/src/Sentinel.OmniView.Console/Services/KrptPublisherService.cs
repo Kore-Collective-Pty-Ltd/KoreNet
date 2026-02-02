@@ -173,9 +173,10 @@ public sealed class KrptPublisherService : IKrptPublisherService, IAsyncDisposab
 
     private string GenerateLickSignature(string payload)
     {
+        // PRODUCTION ENFORCEMENT: LICK HMAC key must be configured
         var lickKey = _configuration["LickService:HmacKey"]
             ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
-            ?? "default-development-key";
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: LickService:HmacKey or KORE_LICK_HMAC_KEY must be configured.");
 
         var timestamp = DateTime.UtcNow.ToString("O");
         var message = $"{payload}\n{timestamp}";
