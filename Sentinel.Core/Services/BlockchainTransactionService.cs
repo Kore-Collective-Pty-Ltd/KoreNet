@@ -31,12 +31,14 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         _logger.LogInformation("Generating transaction hash in {Mode} mode for {Currency} {Amount} to {Address}", 
             mode, currency, amount, toAddress);
 
-        return mode switch
+        // PRODUCTION ENFORCEMENT: Only PRODUCTION mode allowed
+        if (mode != "PRODUCTION")
         {
-            "PRODUCTION" => await ExecuteRealBlockchainTransactionAsync(currency, amount, toAddress),
-            "TESTNET" => await ExecuteTestnetTransactionAsync(currency, amount, toAddress),
-            _ => throw new InvalidOperationException($"Invalid BLOCKCHAIN_MODE: {mode}. Valid values: PRODUCTION, TESTNET. Simulation mode is NOT allowed in production.")
-        };
+            _logger.LogError("PRODUCTION ENFORCEMENT: BLOCKCHAIN_MODE={Mode} is not allowed. Only PRODUCTION mode is permitted.", mode);
+            throw new InvalidOperationException($"BLOCKCHAIN_MODE={mode} is not allowed in production. Only PRODUCTION mode is permitted. TESTNET and simulation modes are permanently disabled.");
+        }
+        
+        return await ExecuteRealBlockchainTransactionAsync(currency, amount, toAddress);
     }
 
     public async Task<string> ExecuteRealBlockchainTransactionAsync(string currency, decimal amount, string toAddress)
