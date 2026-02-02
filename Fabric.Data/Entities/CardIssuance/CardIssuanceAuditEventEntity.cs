@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Security.Cryptography;
 
 namespace Fabric.Data.Entities.CardIssuance
 {
@@ -18,7 +19,7 @@ namespace Fabric.Data.Entities.CardIssuance
 
         [Required]
         [Column("event_id")]
-        public Guid EventId { get; set; } = Guid.NewGuid();
+        public Guid EventId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
 
         [Required]
         [Column("event_type")]

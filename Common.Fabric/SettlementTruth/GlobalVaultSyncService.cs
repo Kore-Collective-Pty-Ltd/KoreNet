@@ -11,6 +11,7 @@ using Common.Fabric.Security;
 using Common.Fabric.Messaging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.SettlementTruth
 {
@@ -182,7 +183,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new GlobalVaultSyncResult
             {
-                SyncId = Guid.NewGuid().ToString(),
+                SyncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 KoreId = koreId,
                 MasterVaultId = MASTER_VAULT_ID,
                 StartedAt = DateTime.UtcNow,
@@ -287,7 +288,7 @@ namespace Common.Fabric.SettlementTruth
         {
             var result = new GlobalVaultSyncResult
             {
-                SyncId = Guid.NewGuid().ToString(),
+                SyncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 KoreId = koreId,
                 MasterVaultId = MASTER_VAULT_ID,
                 StartedAt = DateTime.UtcNow,
@@ -311,7 +312,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new LedgerSyncResult
             {
-                SyncId = Guid.NewGuid().ToString(),
+                SyncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 KoreId = koreId,
                 StartedAt = DateTime.UtcNow,
                 LedgerStatuses = new Dictionary<string, LedgerSyncStatus>()

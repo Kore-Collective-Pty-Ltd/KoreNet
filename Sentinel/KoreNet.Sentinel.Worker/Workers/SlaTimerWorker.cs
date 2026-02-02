@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using KoreNet.Sentinel.Worker.Services;
+using System.Security.Cryptography;
 
 namespace KoreNet.Sentinel.Worker;
 
@@ -115,7 +116,7 @@ public class SlaTimerWorker : BackgroundService
             }
 
             // Generate event ID for the SLA breach
-            var eventId = Guid.NewGuid().ToString();
+            var eventId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
             // Transition to ESCALATED state
             var transitionResult = await _opsClient.TransitionStateAsync(

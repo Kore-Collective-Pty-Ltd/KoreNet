@@ -15,6 +15,7 @@ using Common.Fabric.CapitalLiquidityGovernance.Interfaces;
 using Common.Fabric.CapitalLiquidityGovernance.Models;
 using Common.Fabric.Audit;
 using Common.Fabric.SurvivableFinancialOS.Data;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.CapitalLiquidityGovernance.Services;
 
@@ -52,7 +53,7 @@ public class CapitalLiquidityGovernanceService : ICapitalLiquidityGovernanceServ
 
     public async Task<CapitalLiquidityGovernanceState> AssessGovernanceStateAsync(CancellationToken ct = default)
     {
-        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{StateId}] Starting capital & liquidity governance assessment", stateId);
 
         var state = new CapitalLiquidityGovernanceState

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using KMA.Module.Services;
+using System.Security.Cryptography;
 
 namespace KMA.Module.Controllers
 {
@@ -129,7 +130,7 @@ namespace KMA.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _orchestrator.EnhanceKMAIntegrationAsync(
-                request.KoreId ?? Guid.NewGuid().ToString(),
+                request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 request.ParallelConcurrency,
                 ct);
 
@@ -149,7 +150,7 @@ namespace KMA.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _orchestrator.EnhanceCardsIntegrationAsync(
-                request.KoreId ?? Guid.NewGuid().ToString(),
+                request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 request.ParallelConcurrency,
                 ct);
 
@@ -190,7 +191,7 @@ namespace KMA.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _orchestrator.ValidateAllLickVariantsAsync(
-                request.KoreId ?? Guid.NewGuid().ToString(),
+                request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 request.ParallelConcurrency,
                 ct);
 
@@ -210,7 +211,7 @@ namespace KMA.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _orchestrator.ValidateAllUVVariantsAsync(
-                request.KoreId ?? Guid.NewGuid().ToString(),
+                request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 request.ParallelConcurrency,
                 ct);
 
@@ -230,7 +231,7 @@ namespace KMA.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _orchestrator.CrossIntegrateAllModulesAsync(
-                request.KoreId ?? Guid.NewGuid().ToString(),
+                request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 request.ParallelConcurrency,
                 ct);
 
@@ -250,7 +251,7 @@ namespace KMA.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _orchestrator.MonitorAllComponentsAsync(
-                request.KoreId ?? Guid.NewGuid().ToString(),
+                request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 request.ParallelConcurrency,
                 ct);
 

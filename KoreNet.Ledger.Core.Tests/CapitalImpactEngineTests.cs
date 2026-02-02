@@ -6,6 +6,7 @@ using KoreNet.Ledger.Core.Enums;
 using KoreNet.Ledger.Core.Interfaces;
 using KoreNet.Ledger.Core.Services;
 using Xunit;
+using System.Security.Cryptography;
 
 namespace KoreNet.Ledger.Core.Tests;
 
@@ -150,9 +151,9 @@ public class CapitalImpactEngineTests
     {
         return new LedgerEntry
         {
-            Id = Guid.NewGuid(),
-            KoreId = $"TEST-{Guid.NewGuid():N}",
-            CorrelationId = Guid.NewGuid().ToString(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            KoreId = $"TEST-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             Layer = LedgerLayer.OPERATIONAL,
             EntryType = "CREDIT",
             PromotionState = PromotionState.RECOGNIZED,

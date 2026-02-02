@@ -50,7 +50,7 @@ namespace PaymentFinality.Module.Services
 
         public async Task<PaymentFinalityResult> InitiatePaymentAsync(InitiatePaymentRequest request, CancellationToken cancellationToken = default)
         {
-            var correlationId = Guid.NewGuid();
+            var correlationId = new Guid(RandomNumberGenerator.GetBytes(16));
             var koreId = request.KoreId ?? GenerateKoreId();
             var now = DateTime.UtcNow;
 
@@ -58,10 +58,10 @@ namespace PaymentFinality.Module.Services
 
             var entity = new PaymentFinalityEntity
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                 KoreId = koreId,
                 CorrelationId = correlationId,
-                UETR = request.UETR ?? Guid.NewGuid(),
+                UETR = request.UETR ?? new Guid(RandomNumberGenerator.GetBytes(16)),
                 TRN = request.TRN,
                 Rail = request.Rail,
                 Amount = request.Amount,
@@ -349,7 +349,7 @@ namespace PaymentFinality.Module.Services
         public async Task<BookingInstructionEntity> CreateBookingInstructionAsync(CreateBookingInstructionRequest request, CancellationToken cancellationToken = default)
         {
             var now = DateTime.UtcNow;
-            var correlationId = Guid.NewGuid();
+            var correlationId = new Guid(RandomNumberGenerator.GetBytes(16));
 
             // Validate booking class - no silent suspense allowed
             if (request.BookingClass == BookingClassification.UNKNOWN)
@@ -359,7 +359,7 @@ namespace PaymentFinality.Module.Services
 
             var entity = new BookingInstructionEntity
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                 PaymentFinalityId = request.PaymentFinalityId,
                 KoreId = request.KoreId,
                 CorrelationId = correlationId,
@@ -731,7 +731,7 @@ namespace PaymentFinality.Module.Services
             var now = DateTime.UtcNow;
             var transition = new PaymentFinalityTransitionEntity
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                 PaymentFinalityId = entity.Id,
                 KoreId = entity.KoreId,
                 CorrelationId = correlationId,
@@ -847,7 +847,7 @@ namespace PaymentFinality.Module.Services
 
         private static string GenerateKoreId()
         {
-            return $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            return $"KORE-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..12].ToUpperInvariant()}";
         }
 
         #endregion

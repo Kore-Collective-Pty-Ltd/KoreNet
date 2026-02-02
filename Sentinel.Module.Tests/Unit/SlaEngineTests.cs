@@ -8,6 +8,7 @@ using Sentinel.Module.Enums;
 using Sentinel.Module.Models;
 using Sentinel.Module.Services;
 using Xunit;
+using System.Security.Cryptography;
 
 namespace Sentinel.Module.Tests.Unit;
 
@@ -24,7 +25,7 @@ public class SlaEngineTests
     public SlaEngineTests()
     {
         var options = new DbContextOptionsBuilder<SentinelDbContext>()
-            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .UseInMemoryDatabase(databaseName: new Guid(RandomNumberGenerator.GetBytes(16)).ToString())
             .Options;
 
         _dbContext = new SentinelDbContext(options);
@@ -59,7 +60,7 @@ public class SlaEngineTests
         // Arrange
         var transaction = new SentinelTransaction
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             KoreId = "KORE-SLA-001",
             Amount = 1000m,
             Currency = "USD",
@@ -67,7 +68,7 @@ public class SlaEngineTests
             Direction = TransactionDirection.OUT,
             CurrentState = TransactionState.SUBMITTED,
             StateVersion = 1,
-            CorrelationId = Guid.NewGuid(),
+            CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)),
             CreatedAt = DateTime.UtcNow
         };
 
@@ -91,7 +92,7 @@ public class SlaEngineTests
         // Arrange
         var transaction = new SentinelTransaction
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             KoreId = "KORE-SLA-002",
             Amount = 1000m,
             Currency = "USD",
@@ -99,7 +100,7 @@ public class SlaEngineTests
             Direction = TransactionDirection.OUT,
             CurrentState = TransactionState.SUBMITTED,
             StateVersion = 1,
-            CorrelationId = Guid.NewGuid(),
+            CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)),
             CreatedAt = DateTime.UtcNow.AddDays(-2) // Created 2 days ago
         };
 
@@ -108,7 +109,7 @@ public class SlaEngineTests
         // Add overdue expected evidence
         var expectedEvidence = new ExpectedEvidence
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             TransactionId = transaction.Id,
             EvidenceType = EvidenceType.MT910,
             Status = ExpectedEvidenceStatus.PENDING,
@@ -154,7 +155,7 @@ public class SlaEngineTests
         // Arrange
         var transaction = new SentinelTransaction
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             KoreId = "KORE-SLA-003",
             Amount = 1000m,
             Currency = "USD",
@@ -162,7 +163,7 @@ public class SlaEngineTests
             Direction = TransactionDirection.OUT,
             CurrentState = TransactionState.SUBMITTED,
             StateVersion = 1,
-            CorrelationId = Guid.NewGuid(),
+            CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)),
             CreatedAt = DateTime.UtcNow
         };
 
@@ -170,7 +171,7 @@ public class SlaEngineTests
 
         var expectedEvidence = new ExpectedEvidence
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             TransactionId = transaction.Id,
             EvidenceType = EvidenceType.MT910,
             Status = ExpectedEvidenceStatus.PENDING,
@@ -185,7 +186,7 @@ public class SlaEngineTests
         _dbContext.ExpectedEvidences.Add(expectedEvidence);
         await _dbContext.SaveChangesAsync();
 
-        var observedEvidenceId = Guid.NewGuid();
+        var observedEvidenceId = new Guid(RandomNumberGenerator.GetBytes(16));
 
         // Act
         var result = await _slaEngine.MarkEvidenceObservedAsync(
@@ -206,7 +207,7 @@ public class SlaEngineTests
         // Arrange
         var transaction = new SentinelTransaction
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             KoreId = "KORE-SLA-004",
             Amount = 1000m,
             Currency = "USD",
@@ -214,7 +215,7 @@ public class SlaEngineTests
             Direction = TransactionDirection.OUT,
             CurrentState = TransactionState.SUBMITTED,
             StateVersion = 1,
-            CorrelationId = Guid.NewGuid(),
+            CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)),
             CreatedAt = DateTime.UtcNow
         };
 
@@ -223,7 +224,7 @@ public class SlaEngineTests
         // Add pending evidence
         _dbContext.ExpectedEvidences.Add(new ExpectedEvidence
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             TransactionId = transaction.Id,
             EvidenceType = EvidenceType.MT910,
             Status = ExpectedEvidenceStatus.PENDING,
@@ -236,7 +237,7 @@ public class SlaEngineTests
         // Add observed evidence
         _dbContext.ExpectedEvidences.Add(new ExpectedEvidence
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             TransactionId = transaction.Id,
             EvidenceType = EvidenceType.MT950,
             Status = ExpectedEvidenceStatus.OBSERVED,
