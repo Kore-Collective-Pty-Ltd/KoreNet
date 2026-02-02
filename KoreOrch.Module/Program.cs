@@ -21,18 +21,21 @@ builder.Services.AddSwaggerGen();
 // Add module services
 builder.Services.AddScoped<IKoreOrchService, KoreOrchService>();
 
-// Add HttpClient for service communication
+// PRODUCTION ENFORCEMENT: All service endpoints must be explicitly configured
 builder.Services.AddHttpClient("KoreQuantum", client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["KQ_SVC"] ?? "http://korequantum:8080");
+    client.BaseAddress = new Uri(builder.Configuration["KQ_SVC"] 
+        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KQ_SVC must be configured."));
 });
 builder.Services.AddHttpClient("KoreGlobal", client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["KG_SVC"] ?? "http://koreglobal:8081");
+    client.BaseAddress = new Uri(builder.Configuration["KG_SVC"] 
+        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KG_SVC must be configured."));
 });
 builder.Services.AddHttpClient("KoreAudit", client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["KA_SVC"] ?? "http://koreaudit:8082");
+    client.BaseAddress = new Uri(builder.Configuration["KA_SVC"] 
+        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KA_SVC must be configured."));
 });
 
 // Add OpenTelemetry

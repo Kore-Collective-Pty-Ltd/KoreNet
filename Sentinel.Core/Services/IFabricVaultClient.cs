@@ -32,9 +32,10 @@ public class FabricVaultClient : IFabricVaultClient
         _logger = logger;
         _auditLogService = auditLogService;
         _httpClient = httpClientFactory.CreateClient("FabricData");
+        // PRODUCTION ENFORCEMENT: FabricData API endpoint must be explicitly configured
         _fabricApiEndpoint = configuration["FabricData:ApiEndpoint"] 
             ?? configuration["GrpcServices:FabricDataHttp"]
-            ?? "http://fabric-data.korenet-prod.svc.cluster.local:8080";
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FabricData:ApiEndpoint or GrpcServices:FabricDataHttp must be configured.");
     }
 
     public async Task<VaultBalanceResult> GetVaultBalanceAsync(string vaultId)
