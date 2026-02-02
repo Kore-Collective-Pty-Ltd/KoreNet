@@ -30,29 +30,28 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
     {
         _logger = logger;
 
-        try
+        // PRODUCTION ENFORCEMENT: PostgreSQL connection is required
+        _connectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? "";
+
+        if (string.IsNullOrEmpty(_connectionString))
         {
-            _connectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? "";
-
-            if (string.IsNullOrEmpty(_connectionString))
+            var host = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? DefaultHost;
+            var database = Environment.GetEnvironmentVariable("POSTGRES_DATABASE") ?? DefaultDatabase;
+            var user = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? DefaultUser;
+            var password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD");
+            
+            // PRODUCTION ENFORCEMENT: Password is required - no in-memory fallback allowed
+            if (string.IsNullOrEmpty(password))
             {
-                var host = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? DefaultHost;
-                var database = Environment.GetEnvironmentVariable("POSTGRES_DATABASE") ?? DefaultDatabase;
-                var user = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? DefaultUser;
-                var password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "";
-
-                _connectionString = $"Host={host};Database={database};Username={user};Password={password};SSL Mode=Require;Trust Server Certificate=true";
+                _logger?.LogError("PRODUCTION ENFORCEMENT: POSTGRES_PASSWORD must be configured. In-memory fallback is not allowed in production.");
+                throw new InvalidOperationException("POSTGRES_PASSWORD environment variable must be configured. In-memory fallback storage is not allowed in production systems.");
             }
 
-            _isConfigured = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("POSTGRES_PASSWORD"));
-            _logger?.LogInformation("PostgresEscalationCaseStore initialized. Configured: {IsConfigured}", _isConfigured);
+            _connectionString = $"Host={host};Database={database};Username={user};Password={password};SSL Mode=Require;Trust Server Certificate=true";
         }
-        catch (Exception ex)
-        {
-            _logger?.LogWarning(ex, "Failed to initialize PostgreSQL connection - using in-memory fallback");
-            _isConfigured = false;
-            _connectionString = "";
-        }
+
+        _isConfigured = true;
+        _logger?.LogInformation("PostgresEscalationCaseStore initialized with PostgreSQL connection. In-memory fallback disabled.");
     }
 
     public async Task<EscalationCase?> GetByKoreIdAsync(string koreId, CancellationToken ct = default)
