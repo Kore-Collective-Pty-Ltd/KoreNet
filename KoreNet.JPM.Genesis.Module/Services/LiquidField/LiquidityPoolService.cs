@@ -13,8 +13,8 @@ public class LiquidityPoolService : ILiquidityPoolService
 
     public async Task<PoolResult> CreateLiquidityPoolAsync(LiquidityPoolRequest request)
     {
-        _logger.LogInformation("Creating liquidity pool: {PoolName}, currency={Currency}",
-            request.PoolName, request.Currency);
+        _logger.LogInformation("Creating liquidity pool: {PoolName}, currencies={CurrencyCount}",
+            request.PoolName, request.Currencies.Length);
 
         var idBytes = new byte[16];
         System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
@@ -24,7 +24,8 @@ public class LiquidityPoolService : ILiquidityPoolService
         using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json");
         var response = await httpClient.PostAsync($"{endpoint}/create", content);
-        return new PoolResult(response.IsSuccessStatusCode, generatedId, request.InitialBalance, response.IsSuccessStatusCode ? "Pool created" : "Creation failed");
+        var initialBalance = request.InitialAmounts.Length > 0 ? request.InitialAmounts[0] : 0m;
+        return new PoolResult(response.IsSuccessStatusCode, generatedId, initialBalance, response.IsSuccessStatusCode ? "Pool created" : "Creation failed");
     }
 
     public async Task<PoolResult> AddLiquidityAsync(string poolId, decimal amount, string currency)
