@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Sentinel.LedgerFinality.Data;
 using Sentinel.LedgerFinality.Services;
+using System.Security.Cryptography;
 
 namespace Sentinel.LedgerFinality.Tests;
 
@@ -16,7 +17,7 @@ public class TestFixture : IDisposable
     public TestFixture()
     {
         var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
-            .UseInMemoryDatabase(databaseName: $"LedgerFinality_Test_{Guid.NewGuid()}")
+            .UseInMemoryDatabase(databaseName: $"LedgerFinality_Test_{new Guid(RandomNumberGenerator.GetBytes(16))}")
             .Options;
 
         DbContext = new LedgerFinalityDbContext(options);

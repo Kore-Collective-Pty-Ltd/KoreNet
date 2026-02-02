@@ -42,7 +42,7 @@ namespace Common.Fabric.Services
         {
             var result = new LedgerEntryResult
             {
-                EntryId = Guid.NewGuid(),
+                EntryId = new Guid(RandomNumberGenerator.GetBytes(16)),
                 KoreId = request.KoreId,
                 VaultId = request.VaultId,
                 EntryType = request.EntryType,

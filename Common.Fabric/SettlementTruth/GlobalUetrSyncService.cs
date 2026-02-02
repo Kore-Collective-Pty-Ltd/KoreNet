@@ -11,6 +11,7 @@ using Common.Fabric.Security;
 using Common.Fabric.Messaging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.SettlementTruth
 {
@@ -155,7 +156,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new GlobalUetrSyncResult
             {
-                SyncId = Guid.NewGuid().ToString(),
+                SyncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 Uetr = normalizedUetr,
                 KoreId = koreId,
                 StartedAt = DateTime.UtcNow,
@@ -249,7 +250,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new GlobalUetrSyncResult
             {
-                SyncId = Guid.NewGuid().ToString(),
+                SyncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 Uetr = normalizedUetr,
                 KoreId = koreId,
                 StartedAt = DateTime.UtcNow,

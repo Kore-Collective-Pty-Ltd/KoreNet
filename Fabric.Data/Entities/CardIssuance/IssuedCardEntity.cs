@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Security.Cryptography;
 
 namespace Fabric.Data.Entities.CardIssuance
 {
@@ -19,7 +20,7 @@ namespace Fabric.Data.Entities.CardIssuance
 
         [Required]
         [Column("external_card_id")]
-        public Guid ExternalCardId { get; set; } = Guid.NewGuid();
+        public Guid ExternalCardId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
 
         [Required]
         [Column("program_code")]

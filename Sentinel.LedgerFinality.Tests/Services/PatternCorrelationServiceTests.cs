@@ -7,6 +7,7 @@ using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Services;
 using Xunit;
+using System.Security.Cryptography;
 
 namespace Sentinel.LedgerFinality.Tests.Services;
 
@@ -22,7 +23,7 @@ public class PatternCorrelationServiceTests : IDisposable
     public PatternCorrelationServiceTests()
     {
         var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
-            .UseInMemoryDatabase(databaseName: $"LedgerFinality_Pattern_{Guid.NewGuid()}")
+            .UseInMemoryDatabase(databaseName: $"LedgerFinality_Pattern_{new Guid(RandomNumberGenerator.GetBytes(16))}")
             .Options;
 
         _dbContext = new LedgerFinalityDbContext(options);
@@ -174,7 +175,7 @@ public class PatternCorrelationServiceTests : IDisposable
     [Fact]
     public async Task AnalyzeTransactionAsync_ShouldThrowForNonExistentTransaction()
     {
-        var nonExistentId = Guid.NewGuid();
+        var nonExistentId = new Guid(RandomNumberGenerator.GetBytes(16));
 
         var act = async () => await _service.AnalyzeTransactionAsync(nonExistentId);
 
@@ -185,8 +186,8 @@ public class PatternCorrelationServiceTests : IDisposable
     {
         return await _stateMachineService.CreateTransactionAsync(new CreateTransactionRequest
         {
-            KoreId = $"KORE-{Guid.NewGuid():N}",
-            Uetr = Guid.NewGuid().ToString(),
+            KoreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             AmountMinorUnits = 100000,
             Currency = "USD",
             SenderBankCode = "SENDER001",

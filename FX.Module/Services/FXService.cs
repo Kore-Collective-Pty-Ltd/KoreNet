@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
 
 namespace FX.Module.Services;
 
@@ -114,7 +115,7 @@ public class FXService : IFXService
         
         var rate = GetLiveRate(request.FromCurrency, request.ToCurrency);
         var convertedAmount = request.Amount * rate;
-        var conversionId = $"CV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+        var conversionId = $"CV-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
         
         await _auditTrail.LogAsync("FX.Convert", new { conversionId, request.FromCurrency, request.ToCurrency, request.Amount, convertedAmount, rate, timestamp = DateTime.UtcNow });
         
@@ -127,7 +128,7 @@ public class FXService : IFXService
         
         var rate = GetLiveRate(request.FromCurrency, request.ToCurrency);
         var toAmount = request.Amount * rate;
-        var quoteId = $"QT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+        var quoteId = $"QT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
         var validUntil = DateTime.UtcNow.AddMinutes(5);
         
         var quote = new ConversionQuote(quoteId, request.FromCurrency, request.ToCurrency, request.Amount, toAmount, rate, DateTime.UtcNow, validUntil);
@@ -154,7 +155,7 @@ public class FXService : IFXService
             _logger.LogInformation("PRODUCTION: Executing FX conversion via integrated providers");
             
             var timestamp = DateTime.UtcNow;
-            var conversionId = $"CV-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            var conversionId = $"CV-{timestamp:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
             // Internal conversion reference - not a blockchain transaction hash
             var internalRef = $"FX-{timestamp:yyyyMMddHHmmss}-{conversionId.GetHashCode():X8}";
 
@@ -177,7 +178,7 @@ public class FXService : IFXService
     {
         _logger.LogInformation("PRODUCTION: Creating FX order {OrderType} {Base}/{Quote}", request.OrderType, request.BaseCurrency, request.QuoteCurrency);
         
-        var orderId = $"FXO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+        var orderId = $"FXO-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
         var rate = GetLiveRate(request.BaseCurrency, request.QuoteCurrency);
         
         var order = new FXOrder(orderId, request.OrderType, request.BaseCurrency, request.QuoteCurrency, request.Amount, rate, request.TargetRate, "PENDING", DateTime.UtcNow, null);
@@ -229,7 +230,7 @@ public class FXService : IFXService
     {
         _logger.LogInformation("PRODUCTION: Creating hedge {HedgeType} {Base}/{Quote}", request.HedgeType, request.BaseCurrency, request.QuoteCurrency);
         
-        var hedgeId = $"HDG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+        var hedgeId = $"HDG-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
         var rate = GetLiveRate(request.BaseCurrency, request.QuoteCurrency);
         
         var hedge = new HedgePosition(hedgeId, request.HedgeType, request.BaseCurrency, request.QuoteCurrency, request.Amount, rate, request.ExpiryDate, "ACTIVE", DateTime.UtcNow, null, 0);

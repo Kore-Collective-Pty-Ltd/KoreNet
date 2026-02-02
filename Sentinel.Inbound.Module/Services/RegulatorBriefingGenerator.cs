@@ -185,7 +185,7 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
 
             var evidence = new SentinelInboundEvidenceEntity
             {
-                EvidenceId = Guid.NewGuid().ToString(),
+                EvidenceId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 IncidentId = incidentId,
                 EvidenceType = $"REGULATOR_BRIEFING_{bankBrand}",
                 Description = $"Regulator briefing generated for {bankBrand}",
@@ -367,7 +367,7 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
 
         var briefing = new RegulatorBriefing
         {
-            BriefingId = Guid.NewGuid().ToString(),
+            BriefingId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             GeneratedAtUtc = DateTime.UtcNow,
             Identification = new BriefingIdentification
             {

@@ -130,7 +130,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<QuantumStateResult> AggregateQuantumStateAsync(CancellationToken ct = default)
         {
-            var koreId = $"QUANTUM-STATE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            var koreId = $"QUANTUM-STATE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             _logger.LogInformation("[{KoreId}] Starting quantum state aggregation across {Count} dimensions with parallel {Concurrency} concurrency",
                 koreId, QuantumDimensions.Length, PARALLEL_CONCURRENCY);
 
@@ -242,7 +242,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<AtomicSwapOrchestrationResult> OrchestrateAtomicSwapsAsync(CancellationToken ct = default)
         {
-            var koreId = $"ATOMIC-SWAP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            var koreId = $"ATOMIC-SWAP-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             _logger.LogInformation("[{KoreId}] Starting atomic swap orchestration across {Count} networks with parallel {Concurrency} concurrency",
                 koreId, CrossChainNetworks.Length, PARALLEL_CONCURRENCY);
 
@@ -434,7 +434,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<AiMlPredictionResult> ExecuteAiMlPredictionsAsync(CancellationToken ct = default)
         {
-            var koreId = $"AIML-PREDICT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            var koreId = $"AIML-PREDICT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             _logger.LogInformation("[{KoreId}] Starting AI/ML predictions across {Count} models with parallel {Concurrency} concurrency",
                 koreId, AiMlModels.Length, PARALLEL_CONCURRENCY);
 
@@ -548,7 +548,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<GrandmasterExecutionResult> ExecuteGrandmasterOperationsAsync(GrandmasterRequest request, CancellationToken ct = default)
         {
-            var koreId = request.KoreId ?? $"GRANDMASTER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            var koreId = request.KoreId ?? $"GRANDMASTER-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             _logger.LogInformation("[{KoreId}] Starting grandmaster operations execution with parallel {Concurrency} concurrency",
                 koreId, PARALLEL_CONCURRENCY);
 
@@ -664,7 +664,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<GenesisPhase7Result> ExecuteGenesisPhase7Async(CancellationToken ct = default)
         {
-            var koreId = $"GENESIS-PHASE7-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            var koreId = $"GENESIS-PHASE7-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             _logger.LogInformation("[{KoreId}] Starting Genesis Phase 7 execution with parallel {Concurrency} concurrency",
                 koreId, PARALLEL_CONCURRENCY);
 

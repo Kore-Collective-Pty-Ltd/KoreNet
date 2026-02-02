@@ -119,7 +119,7 @@ namespace Common.Fabric.Services
         {
             var result = new TriggerAResult
             {
-                TriggerId = $"TRIGGER-A-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                TriggerId = $"TRIGGER-A-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 TriggerType = "ACKNOWLEDGED_NOT_POSTED",
                 StartedAt = DateTime.UtcNow
             };
@@ -243,7 +243,7 @@ namespace Common.Fabric.Services
         {
             var result = new TriggerBResult
             {
-                TriggerId = $"TRIGGER-B-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                TriggerId = $"TRIGGER-B-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 TriggerType = "VISIBILITY_MISMATCH",
                 StartedAt = DateTime.UtcNow
             };
@@ -357,7 +357,7 @@ namespace Common.Fabric.Services
         {
             var result = new TriggerCResult
             {
-                TriggerId = $"TRIGGER-C-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                TriggerId = $"TRIGGER-C-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 TriggerType = "SPENDABILITY_BLOCK_NO_LEGAL_HOLD",
                 StartedAt = DateTime.UtcNow
             };
@@ -470,7 +470,7 @@ namespace Common.Fabric.Services
         {
             var result = new TriggerDResult
             {
-                TriggerId = $"TRIGGER-D-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                TriggerId = $"TRIGGER-D-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 TriggerType = "TIME_DOMAIN_VIOLATION",
                 StartedAt = DateTime.UtcNow
             };
@@ -587,7 +587,7 @@ namespace Common.Fabric.Services
         {
             var result = new AllTriggersEvaluationResult
             {
-                EvaluationId = $"EVAL-ALL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                EvaluationId = $"EVAL-ALL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -679,7 +679,7 @@ namespace Common.Fabric.Services
         {
             var result = new MonitoringResult
             {
-                MonitoringId = $"MONITOR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                MonitoringId = $"MONITOR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -760,7 +760,7 @@ namespace Common.Fabric.Services
             object evidence,
             CancellationToken ct)
         {
-            var evidencePackId = Guid.NewGuid();
+            var evidencePackId = new Guid(RandomNumberGenerator.GetBytes(16));
             var evidenceHash = ComputeEvidenceHash(evidence);
 
             await _auditTrail.LogAsync("EvidencePackGenerated", new
@@ -800,7 +800,7 @@ namespace Common.Fabric.Services
         {
             var reconciliationResult = new SentinelReconciliationResult
             {
-                ReconciliationId = $"RECON-{Guid.NewGuid():N}",
+                ReconciliationId = $"RECON-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 KoreId = koreId,
                 InternalAmount = internalAmount,
                 AcknowledgedAmount = acknowledgedAmount,
@@ -820,7 +820,7 @@ namespace Common.Fabric.Services
             object proofData,
             CancellationToken ct)
         {
-            var proofId = Guid.NewGuid();
+            var proofId = new Guid(RandomNumberGenerator.GetBytes(16));
             var proofHash = ComputeEvidenceHash(proofData);
 
             await _auditTrail.LogAsync("RegulatorGradeProofEmitted", new
@@ -846,7 +846,7 @@ namespace Common.Fabric.Services
         {
             var escalationResult = new TreasuryEscalationResult
             {
-                EscalationId = $"TREAS-ESC-{Guid.NewGuid():N}",
+                EscalationId = $"TREAS-ESC-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 TriggerId = triggerId,
                 KoreId = koreId,
                 VaultId = vaultId,
@@ -939,7 +939,7 @@ namespace Common.Fabric.Services
         {
             var escalationResult = new GovernanceEscalationResult
             {
-                EscalationId = $"GOV-ESC-{Guid.NewGuid():N}",
+                EscalationId = $"GOV-ESC-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 TriggerId = triggerId,
                 KoreId = koreId,
                 ViolationType = violationType,

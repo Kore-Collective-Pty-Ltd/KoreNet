@@ -63,7 +63,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
                 httpRequest.Headers.Add("X-LICK-TS", timestamp.ToString());
                 httpRequest.Headers.Add("X-LICK-SIG", _lickSigner.Sign($"balance:{currency}", timestamp));
-                httpRequest.Headers.Add("X-Sentinel-Trace", $"LIQUIDITY-BAL-{Guid.NewGuid():N}");
+                httpRequest.Headers.Add("X-Sentinel-Trace", $"LIQUIDITY-BAL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}");
 
                 var response = await _httpClient.SendAsync(httpRequest, ct);
                 var responseContent = await response.Content.ReadAsStringAsync(ct);
@@ -291,7 +291,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     ? orderIdProp.GetString()
                     : responseJson.TryGetProperty("id", out var idProp)
                         ? idProp.GetString()
-                        : Guid.NewGuid().ToString("N");
+                        : new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
 
                 var filledAmount = responseJson.TryGetProperty("filledAmount", out var filledProp)
                     ? filledProp.GetDecimal()
