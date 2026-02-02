@@ -65,7 +65,10 @@ public class KoreAuditService : IKoreAuditService
 
     private Task<string> SignAuditAsync(string auditId, string token, string profile)
     {
-        var signingKey = _configuration["AUDIT_SIGNING_KEY"] ?? "default-audit-key";
+        // PRODUCTION ENFORCEMENT: Audit signing key must be configured - no default key allowed
+        var signingKey = _configuration["AUDIT_SIGNING_KEY"] 
+            ?? Environment.GetEnvironmentVariable("AUDIT_SIGNING_KEY")
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: AUDIT_SIGNING_KEY must be configured. No default key allowed.");
         var payload = $"{auditId}:{token}:{profile}:{DateTime.UtcNow:O}";
         
         using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(signingKey));
