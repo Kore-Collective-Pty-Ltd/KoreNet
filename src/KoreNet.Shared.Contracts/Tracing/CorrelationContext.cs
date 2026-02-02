@@ -73,7 +73,7 @@ public class CorrelationContext
     public static string GenerateCorrelationId()
     {
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        var guid = Guid.NewGuid().ToString("N")[..12].ToUpper();
+        var guid = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..12].ToUpper();
         return $"KORE-{timestamp}-{guid}";
     }
 
@@ -82,7 +82,7 @@ public class CorrelationContext
     /// </summary>
     public static string GenerateSpanId()
     {
-        return Guid.NewGuid().ToString("N")[..16];
+        return new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16];
     }
 
     /// <summary>
@@ -90,7 +90,7 @@ public class CorrelationContext
     /// </summary>
     public static string GenerateTraceId()
     {
-        return Guid.NewGuid().ToString("N");
+        return new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
     }
 
     /// <summary>

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using Sentinel.Core.Models;
+using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services.Blockchain;
 
@@ -46,7 +47,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
-        var txHash = $"0x{Guid.NewGuid().ToString("N")}";
+        var txHash = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}";
         
         return new BlockchainTransferResult
         {
@@ -70,7 +71,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
-        var txHash = $"0x{Guid.NewGuid().ToString("N")}";
+        var txHash = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}";
         
         return new BlockchainTransferResult
         {
@@ -96,7 +97,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
-        var txHash = $"0x{Guid.NewGuid().ToString("N")}";
+        var txHash = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}";
         
         return new BlockchainTransferResult
         {
@@ -122,7 +123,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
-        var txHash = Guid.NewGuid().ToString("N");
+        var txHash = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
         
         return new BlockchainTransferResult
         {
@@ -146,7 +147,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
-        var txHash = Guid.NewGuid().ToString("N").ToUpper();
+        var txHash = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").ToUpper();
         
         return new BlockchainTransferResult
         {
@@ -171,7 +172,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
-        var txHash = Guid.NewGuid().ToString("N");
+        var txHash = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
         
         return new BlockchainTransferResult
         {
@@ -195,7 +196,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
-        var txHash = $"0x{Guid.NewGuid().ToString("N")}";
+        var txHash = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}";
         
         return new BlockchainTransferResult
         {
@@ -219,7 +220,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
-        var txHash = $"0x{Guid.NewGuid().ToString("N")}";
+        var txHash = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}";
         
         return new BlockchainTransferResult
         {
@@ -245,7 +246,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
-        var txHash = $"0x{Guid.NewGuid().ToString("N")}";
+        var txHash = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}";
         
         return new StablecoinTransferResult
         {
@@ -267,7 +268,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
-        var txHash = $"0x{Guid.NewGuid().ToString("N")}";
+        var txHash = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}";
         
         return new StablecoinTransferResult
         {
@@ -289,7 +290,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
-        var txHash = $"0x{Guid.NewGuid().ToString("N")}";
+        var txHash = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}";
         
         return new StablecoinTransferResult
         {
@@ -311,7 +312,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
-        var txHash = $"CBDC-{Guid.NewGuid().ToString()[..12].ToUpper()}";
+        var txHash = $"CBDC-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..12].ToUpper()}";
         
         return new CBDCTransferResult
         {

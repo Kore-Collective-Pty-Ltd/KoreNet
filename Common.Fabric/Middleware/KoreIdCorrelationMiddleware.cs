@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Middleware
 {
@@ -147,7 +148,7 @@ namespace Common.Fabric.Middleware
                 return correlationHeader.ToString();
             }
 
-            return $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid():N}".Substring(0, 48);
+            return $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 48);
         }
 
         private string ExtractTraceId(HttpContext context)

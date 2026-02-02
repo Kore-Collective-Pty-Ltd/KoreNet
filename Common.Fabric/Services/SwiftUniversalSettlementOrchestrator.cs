@@ -16,6 +16,7 @@ using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Models;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services;
 
@@ -293,7 +294,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
                 {
                     ["koreId"] = koreId,
                     ["rail"] = request.PreferredRail,
-                    ["uetr"] = request.UETR ?? Guid.NewGuid().ToString(),
+                    ["uetr"] = request.UETR ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                     ["settlementType"] = "SWIFT_UNIVERSAL"
                 }
             }, ct);
@@ -320,7 +321,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
             result.Success = settlementResult.Success;
             result.SettlementId = settlementResult.SettlementId;
             result.TransactionHash = settlementResult.TransactionHash;
-            result.UETR = request.UETR ?? Guid.NewGuid().ToString();
+            result.UETR = request.UETR ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
             result.SettledAmount = settlementResult.SettledAmount;
             result.SettledCurrency = settlementResult.SettledCurrency;
             result.SettledAt = settlementResult.SettledAt;
@@ -1327,7 +1328,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
 
     private string GenerateKoreId(string prefix)
     {
-        return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+        return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
     }
 
     private string GenerateQuantumSignature(string koreId)

@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.FinancialTruthEnforcement.Interfaces;
 using Common.Fabric.FinancialTruthEnforcement.Models;
 using Common.Fabric.Audit;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.FinancialTruthEnforcement.Services;
 
@@ -31,7 +32,7 @@ public class SettlementVerificationService : ISettlementVerificationService
 
     public async Task<SettlementVerification> VerifySettlementAsync(string transactionId, CancellationToken ct = default)
     {
-        var verificationId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+        var verificationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{VerificationId}] Starting settlement verification for transaction {TransactionId}", verificationId, transactionId);
 
         var verification = new SettlementVerification
@@ -114,7 +115,7 @@ public class SettlementVerificationService : ISettlementVerificationService
 
     public async Task<SettlementBatch> ProcessSettlementBatchAsync(List<string> transactionIds, SettlementRail rail, CancellationToken ct = default)
     {
-        var batchId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+        var batchId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{BatchId}] Processing settlement batch with {Count} transactions on {Rail}", batchId, transactionIds.Count, rail);
 
         var batch = new SettlementBatch

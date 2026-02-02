@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Sentinel.Module.Enums;
 using Sentinel.Module.Models;
 using Sentinel.Module.Services;
+using System.Security.Cryptography;
 
 namespace Sentinel.Module.Controllers;
 
@@ -124,7 +125,7 @@ public class SentinelObservationsController : ControllerBase
             return koreId;
         }
 
-        return Guid.NewGuid();
+        return new Guid(RandomNumberGenerator.GetBytes(16));
     }
 }
 

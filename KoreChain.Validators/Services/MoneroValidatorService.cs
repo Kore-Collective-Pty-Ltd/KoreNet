@@ -74,7 +74,9 @@ namespace KoreChain.Validators.Services
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
             
-            var moneroRpcUrl = Environment.GetEnvironmentVariable("MONERO_RPC_URL") ?? "http://localhost:18081/json_rpc";
+            // PRODUCTION ENFORCEMENT: Monero RPC URL required - no localhost fallback
+            var moneroRpcUrl = Environment.GetEnvironmentVariable("MONERO_RPC_URL") 
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: MONERO_RPC_URL must be configured. No localhost fallback allowed.");
             
             try
             {
@@ -104,7 +106,9 @@ namespace KoreChain.Validators.Services
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            var moneroRpcUrl = Environment.GetEnvironmentVariable("MONERO_RPC_URL") ?? "http://localhost:18081/json_rpc";
+            // PRODUCTION ENFORCEMENT: Monero RPC URL required - no localhost fallback
+            var moneroRpcUrl = Environment.GetEnvironmentVariable("MONERO_RPC_URL") 
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: MONERO_RPC_URL must be configured. No localhost fallback allowed.");
             
             try
             {

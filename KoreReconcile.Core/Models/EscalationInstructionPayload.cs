@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using KoreReconcile.Core.Domain;
+using System.Security.Cryptography;
 
 namespace KoreReconcile.Core.Models
 {
@@ -20,7 +21,7 @@ namespace KoreReconcile.Core.Models
         {
             var payload = new EscalationInstructionPayload
             {
-                PayloadId = $"ESC-INST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                PayloadId = $"ESC-INST-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 GeneratedAt = DateTime.UtcNow,
                 Version = "1.0.0",
                 IncidentId = context.IncidentId,

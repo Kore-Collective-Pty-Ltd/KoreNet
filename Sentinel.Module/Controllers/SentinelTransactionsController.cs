@@ -5,6 +5,7 @@ using Sentinel.Module.Data;
 using Sentinel.Module.Entities;
 using Sentinel.Module.Enums;
 using Sentinel.Module.Services;
+using System.Security.Cryptography;
 
 namespace Sentinel.Module.Controllers;
 
@@ -70,7 +71,7 @@ public class SentinelTransactionsController : ControllerBase
 
         var transaction = new SentinelTransaction
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             KoreId = request.KoreId,
             Amount = request.Amount,
             Currency = request.Currency,
@@ -91,7 +92,7 @@ public class SentinelTransactionsController : ControllerBase
         // Create initial state transition
         var initialTransition = new TransactionStateTransition
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             TransactionId = transaction.Id,
             FromState = TransactionState.CREATED,
             ToState = TransactionState.CREATED,
@@ -109,7 +110,7 @@ public class SentinelTransactionsController : ControllerBase
         // Create TRANSACTION_CREATED event
         var createdEvent = new SentinelEvent
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             TransactionId = transaction.Id,
             EventType = SentinelEventType.TRANSACTION_CREATED,
             Severity = Severity.INFO,
@@ -336,7 +337,7 @@ public class SentinelTransactionsController : ControllerBase
             return koreId;
         }
 
-        return Guid.NewGuid();
+        return new Guid(RandomNumberGenerator.GetBytes(16));
     }
 
     private string ComputeHash(string data)

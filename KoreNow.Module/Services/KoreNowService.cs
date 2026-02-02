@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using System.Security.Cryptography;
 
 namespace KoreNow.Module.Services;
 
@@ -710,42 +711,42 @@ public class KoreNowService : IKoreNowService
 
     private string GenerateTraceId(string prefix)
     {
-        return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
     }
 
     private string GeneratePaymentId()
     {
-        return $"PAY-{Guid.NewGuid().ToString("N")[..16].ToUpper()}";
+        return $"PAY-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}";
     }
 
     private string GenerateTransactionRef()
     {
-        return $"TXN-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        return $"TXN-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
     }
 
     private string GenerateSettlementId()
     {
-        return $"STL-{Guid.NewGuid().ToString("N")[..16].ToUpper()}";
+        return $"STL-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}";
     }
 
     private string GenerateNotificationId()
     {
-        return $"NTF-{Guid.NewGuid().ToString("N")[..16].ToUpper()}";
+        return $"NTF-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}";
     }
 
     private string GenerateReserveId()
     {
-        return $"RSV-{Guid.NewGuid().ToString("N")[..16].ToUpper()}";
+        return $"RSV-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}";
     }
 
     private string GenerateRequestId()
     {
-        return $"REQ-{Guid.NewGuid().ToString("N")[..16].ToUpper()}";
+        return $"REQ-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}";
     }
 
     private string GenerateRecurringId()
     {
-        return $"REC-{Guid.NewGuid().ToString("N")[..16].ToUpper()}";
+        return $"REC-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}";
     }
 
     private decimal CalculateFee(decimal amount, string currency)
@@ -763,7 +764,7 @@ public class KoreNowService : IKoreNowService
 
     private string GenerateQRCode(QRPaymentRequest request)
     {
-        return $"KORENOW:{request.PayeeWalletId}:{request.Amount}:{request.Currency}:{Guid.NewGuid().ToString("N")[..8]}";
+        return $"KORENOW:{request.PayeeWalletId}:{request.Amount}:{request.Currency}:{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
     }
 
     private string GenerateQRImageBase64(string qrCode)

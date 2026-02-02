@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Messaging;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services.LedgerAssertion
 {
@@ -113,7 +114,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             ShadowLedgerDetectionRequest request,
             CancellationToken ct = default)
         {
-            var mappingId = Guid.NewGuid();
+            var mappingId = new Guid(RandomNumberGenerator.GetBytes(16));
             var result = new ShadowLedgerDetectionResult
             {
                 MappingId = mappingId,
@@ -593,7 +594,7 @@ namespace Common.Fabric.Services.LedgerAssertion
         {
             var result = new ShadowLedgerBatchResult
             {
-                BatchId = Guid.NewGuid(),
+                BatchId = new Guid(RandomNumberGenerator.GetBytes(16)),
                 StartedAt = DateTime.UtcNow,
                 TotalRequests = requests.Count,
                 Results = new List<ShadowLedgerDetectionResult>()

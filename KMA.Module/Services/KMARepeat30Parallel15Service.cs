@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using KMA.Module.Models;
+using System.Security.Cryptography;
 
 namespace KMA.Module.Services
 {
@@ -310,7 +311,7 @@ namespace KMA.Module.Services
 
         private string GenerateKoreId(string prefix)
         {
-            return $"KORE-{prefix}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            return $"KORE-{prefix}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
 
         private string GenerateQuantumSignature(string koreId)

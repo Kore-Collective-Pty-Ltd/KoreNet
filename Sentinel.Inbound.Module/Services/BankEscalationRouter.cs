@@ -154,7 +154,7 @@ public class BankEscalationRouter : IBankEscalationRouter
 
             var escalation = new SentinelInboundEscalationEntity
             {
-                EscalationId = Guid.NewGuid().ToString(),
+                EscalationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 IncidentId = incidentId,
                 Level = level,
                 TriggerReason = triggerReason,
@@ -378,7 +378,7 @@ public class BankEscalationRouter : IBankEscalationRouter
 
         return new SentinelInboundEvidenceEntity
         {
-            EvidenceId = Guid.NewGuid().ToString(),
+            EvidenceId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             IncidentId = incident.Id,
             EvidenceType = $"ESCALATION_L{escalation.Level}",
             Description = $"Escalation L{escalation.Level}: {escalation.TriggerReason}",

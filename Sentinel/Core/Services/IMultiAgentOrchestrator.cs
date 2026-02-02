@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
+using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services;
 
@@ -28,7 +29,7 @@ public class MultiAgentOrchestrator : IMultiAgentOrchestrator
         {
             var agent = new SubAgent
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                 Specialization = specialization,
                 Status = "Deployed",
                 DeployedAt = DateTime.UtcNow

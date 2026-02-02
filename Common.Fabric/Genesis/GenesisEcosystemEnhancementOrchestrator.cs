@@ -186,7 +186,7 @@ namespace Common.Fabric.Genesis
         {
             var result = new EcosystemEnhancementResult
             {
-                ExecutionId = $"ECOSYSTEM-ENH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                ExecutionId = $"ECOSYSTEM-ENH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -2004,7 +2004,7 @@ namespace Common.Fabric.Genesis
 
                 if (!result.HasBlock3 || !result.HasUetr)
                 {
-                    result.GeneratedUetr = Guid.NewGuid().ToString("N").ToUpperInvariant();
+                    result.GeneratedUetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").ToUpperInvariant();
                     result.Block3Content = $"{{3:{{108:{result.GeneratedUetr}}}}}";
                     result.PatchedMessage = result.Block3Content + messageContent;
                     result.WasPatched = true;
@@ -2185,7 +2185,7 @@ namespace Common.Fabric.Genesis
 
             try
             {
-                result.DisbursementId = $"GBCC-EMG-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 32);
+                result.DisbursementId = $"GBCC-EMG-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32);
 
                 decimal amountUsd = currency == "USD" ? amount : await ConvertToUsdAsync(amount, currency, ct);
                 result.AmountUsd = amountUsd;
@@ -2567,7 +2567,7 @@ namespace Common.Fabric.Genesis
 
             try
             {
-                result.MonitoringId = $"ACK-MON-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 36);
+                result.MonitoringId = $"ACK-MON-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 36);
 
                 if (config.EnablePolling)
                 {
@@ -2581,7 +2581,10 @@ namespace Common.Fabric.Genesis
                     result.WebhookEnabled = true;
                     result.WebhookPort = config.WebhookPort;
                     result.WebhookPath = config.WebhookPath;
-                    result.WebhookUrl = $"http://localhost:{config.WebhookPort}{config.WebhookPath}";
+                    // PRODUCTION ENFORCEMENT: Webhook URL must use production host - no localhost allowed
+                    var webhookHost = Environment.GetEnvironmentVariable("WEBHOOK_HOST") 
+                        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: WEBHOOK_HOST environment variable must be configured for webhook URLs. No localhost allowed.");
+                    result.WebhookUrl = $"https://{webhookHost}:{config.WebhookPort}{config.WebhookPath}";
                 }
 
                 var lickPayload = $"ACK_MONITORING|{result.MonitoringId}|{uetr}|{trn}|{DateTime.UtcNow:O}";
@@ -2637,7 +2640,7 @@ namespace Common.Fabric.Genesis
 
             try
             {
-                result.EscrowId = $"ESC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 28);
+                result.EscrowId = $"ESC-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 28);
 
                 result.Step1PreValidation = await ExecutePreValidationAsync(amount, currency, beneficiaryKoreId, ct);
                 result.Step2EscrowContract = await GenerateEscrowContractAsync(result.EscrowId, amount, currency, ct);
@@ -2705,7 +2708,7 @@ namespace Common.Fabric.Genesis
             {
                 StepName = "ESCROW_CONTRACT",
                 Success = true,
-                EscrowAddress = $"0x{Guid.NewGuid():N}",
+                EscrowAddress = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 ContractHash = Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(
                     System.Text.Encoding.UTF8.GetBytes($"{escrowId}|{amount}|{currency}"))),
                 Platform = "KoreNet Escrow Framework",
@@ -2722,7 +2725,7 @@ namespace Common.Fabric.Genesis
             {
                 StepName = "TREASURY_RESERVE",
                 Success = true,
-                TreasuryHoldId = $"TH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 28),
+                TreasuryHoldId = $"TH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 28),
                 Status = "Escrow-Pending"
             };
         }
@@ -2734,7 +2737,7 @@ namespace Common.Fabric.Genesis
             {
                 StepName = "BANK_INSTRUCTION",
                 Success = true,
-                UETR = Guid.NewGuid().ToString("N").ToUpperInvariant(),
+                UETR = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").ToUpperInvariant(),
                 InstructionType = "RTGS/Wire",
                 BankInstructionRef = $"BI-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };

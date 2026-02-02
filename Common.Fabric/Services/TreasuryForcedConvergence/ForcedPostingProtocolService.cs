@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Messaging;
 using Common.Fabric.Security;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services.TreasuryForcedConvergence
 {
@@ -201,7 +202,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
                     var fppRecord = _fppRecordsByKoreId.GetOrAdd(request.KoreId, _ => new FppRecord
                     {
-                        Id = Guid.NewGuid(),
+                        Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                         KoreId = request.KoreId,
                         Uetr = stateRecord.Uetr,
                         BankSwift = stateRecord.BankSwift,
@@ -444,7 +445,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
                 var withdrawalInstruction = new WithdrawalInstruction
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                     KoreId = koreId,
                     Amount = fppRecord.Amount,
                     Currency = fppRecord.Currency,
@@ -543,7 +544,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
                 var rerouteInstruction = new RerouteInstruction
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                     KoreId = koreId,
                     Amount = fppRecord.Amount,
                     Currency = fppRecord.Currency,
@@ -649,7 +650,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
                 var legalNotice = new LegalNotice
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                     KoreId = koreId,
                     Uetr = stateRecord.Uetr,
                     BankSwift = stateRecord.BankSwift,

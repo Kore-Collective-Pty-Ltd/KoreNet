@@ -3,6 +3,7 @@ using KoreNet.Sovereign.Core.Domain;
 using KoreNet.Sovereign.Core.Enums;
 using KoreNet.Sovereign.Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
 
 namespace KoreNet.Sovereign.Core.Services;
 
@@ -27,7 +28,7 @@ public class CommonwealthReserveService : ICommonwealthReserveService
 
     public async Task<CommonwealthReserve> CreateReserveAsync(CommonwealthReserve reserve, CancellationToken ct = default)
     {
-        reserve.Id = reserve.Id == Guid.Empty ? Guid.NewGuid() : reserve.Id;
+        reserve.Id = reserve.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : reserve.Id;
         reserve.CreatedAtUtc = DateTime.UtcNow;
         reserve.ModifiedAtUtc = DateTime.UtcNow;
         reserve.IsActive = true;
@@ -44,7 +45,7 @@ public class CommonwealthReserveService : ICommonwealthReserveService
 
     public async Task<ReserveAsset> AddAssetAsync(ReserveAsset asset, CancellationToken ct = default)
     {
-        asset.Id = asset.Id == Guid.Empty ? Guid.NewGuid() : asset.Id;
+        asset.Id = asset.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : asset.Id;
         asset.AcquiredAtUtc = DateTime.UtcNow;
         asset.CreatedAtUtc = DateTime.UtcNow;
         asset.ModifiedAtUtc = DateTime.UtcNow;
@@ -92,7 +93,7 @@ public class CommonwealthReserveService : ICommonwealthReserveService
         var reserve = await GetReserveAsync(reserveId, ct);
         var proof = new ProofOfReserves
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             ReserveId = reserveId,
             AttestationDateUtc = DateTime.UtcNow,
             TotalAssetsValue = reserve.TotalReserveValue,
@@ -134,7 +135,7 @@ public class CommonwealthReserveService : ICommonwealthReserveService
     {
         var drawdown = new LiquidityBackstopDrawdown
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             ReserveId = reserveId,
             RequestedAmount = amount,
             Purpose = purpose,
@@ -172,7 +173,7 @@ public class CommonwealthReserveService : ICommonwealthReserveService
     {
         var rebalancing = new ReserveRebalancing
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             ReserveId = reserveId,
             Reason = reason,
             CreatedAtUtc = DateTime.UtcNow

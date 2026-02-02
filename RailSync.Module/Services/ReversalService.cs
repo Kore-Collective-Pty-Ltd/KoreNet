@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using RailSync.Module.Entities;
 using RailSync.Module.Matching;
 using RailSync.Module.Reconciliation;
+using System.Security.Cryptography;
 
 namespace RailSync.Module.Services
 {
@@ -245,7 +246,7 @@ namespace RailSync.Module.Services
 
             var reversal = new ReversalEntity
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                 ReversalId = GenerateReversalId(now),
                 OriginalPaymentId = request.OriginalPaymentId,
                 OriginalKoreId = request.OriginalKoreId,
@@ -461,7 +462,7 @@ namespace RailSync.Module.Services
 
         private static string GenerateReversalId(DateTime timestamp)
         {
-            return $"REV-{timestamp:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            return $"REV-{timestamp:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
         }
 
         private static string DetermineInitialStatus(string reversalType)
