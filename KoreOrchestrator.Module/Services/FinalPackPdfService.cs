@@ -1,5 +1,6 @@
 using Common.Fabric.SettlementTruth;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
@@ -84,7 +85,7 @@ public class FinalPackPdfService : IFinalPackPdfService
                 // Transaction Core
                 KoreId = request.KoreId,
                 Uetr = request.Uetr,
-                Trn = request.Trn ?? $"MX-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..4].ToUpper()}",
+                Trn = request.Trn ?? GenerateSecureId("MX", 4),
                 MessageFormat = request.MessageFormat ?? MessageFormat.MX_PACS008,
                 
                 // Amount
@@ -136,7 +137,7 @@ public class FinalPackPdfService : IFinalPackPdfService
                 },
                 
                 // Escrow
-                EscrowId = request.EscrowId ?? $"ESC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
+                EscrowId = request.EscrowId ?? GenerateSecureId("ESC", 12),
                 EscrowStatus = nodeDeskStatus.Status >= NodeDeskStatus.FINAL ? "RELEASED" : "PENDING",
                 
                 // Ledger Status
@@ -148,7 +149,7 @@ public class FinalPackPdfService : IFinalPackPdfService
                 ReleaseCodes = GenerateReleaseCodes(request.KoreId, request.Uetr),
                 
                 // Compliance
-                ComplianceCertNumber = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12]}",
+                ComplianceCertNumber = GenerateSecureId("CC", 12),
                 
                 // Blockchain Anchor
                 BlockchainAnchorHash = GenerateBlockchainAnchor(request.KoreId, request.Uetr)
@@ -270,19 +271,36 @@ public class FinalPackPdfService : IFinalPackPdfService
         return new ReleaseCodes
         {
             CertificateHash = ComputeHash($"{koreId}-{uetr}")[..32],
-            SettlementTransactionId = $"KESF-{timestamp:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12]}",
-            ReleaseId = $"REL-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
-            ComplianceCertificateNumber = $"CC-{timestamp:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12]}",
-            PrimaryPid = $"PID-P-{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
-            SecondaryPid = $"PID-S-{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
+            SettlementTransactionId = GenerateSecureId("KESF", 12),
+            ReleaseId = GenerateSecureId("REL", 8),
+            ComplianceCertificateNumber = GenerateSecureId("CC", 12),
+            PrimaryPid = GenerateSecureId("PID-P", 12),
+            SecondaryPid = GenerateSecureId("PID-S", 12),
             VerificationHash = ComputeHash($"{uetr}-{koreId}-{timestamp:O}"),
-            EscrowContractAddress = $"0x{Guid.NewGuid().ToString("N")[..40]}",
+            EscrowContractAddress = GenerateSecureContractAddress(),
             BlockchainAnchorHash = ComputeHash($"ANCHOR-{koreId}-{timestamp.Ticks}"),
-            TreasuryAuthCode = $"GBCC-AUTH-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
-            SarbTrackerId = $"SARB-{Guid.NewGuid().ToString("N")[..16].ToUpper()}",
-            NostroReconciliationId = $"NOSTRO-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
-            MxMessageId = $"MX-MSG-{Guid.NewGuid().ToString("N")[..12].ToUpper()}"
+            TreasuryAuthCode = GenerateSecureId("GBCC-AUTH", 8),
+            SarbTrackerId = GenerateSecureId("SARB", 16),
+            NostroReconciliationId = GenerateSecureId("NOSTRO", 8),
+            MxMessageId = GenerateSecureId("MX-MSG", 12)
         };
+    }
+
+    private static string GenerateSecureId(string prefix, int randomLength)
+    {
+        using var rng = RandomNumberGenerator.Create();
+        var bytes = new byte[(randomLength + 1) / 2];
+        rng.GetBytes(bytes);
+        var hex = BitConverter.ToString(bytes).Replace("-", "").ToUpperInvariant();
+        return $"{prefix}-{DateTime.UtcNow:yyyyMMdd}-{hex[..randomLength]}";
+    }
+
+    private static string GenerateSecureContractAddress()
+    {
+        using var rng = RandomNumberGenerator.Create();
+        var bytes = new byte[20];
+        rng.GetBytes(bytes);
+        return $"0x{BitConverter.ToString(bytes).Replace("-", "").ToLowerInvariant()}";
     }
 
     private string GenerateBlockchainAnchor(string koreId, string uetr)
