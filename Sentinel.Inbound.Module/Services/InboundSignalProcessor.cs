@@ -191,7 +191,7 @@ public class InboundSignalProcessor : IInboundSignalProcessor
 
         var incident = new SentinelInboundIncidentEntity
         {
-            IncidentId = Guid.NewGuid().ToString(),
+            IncidentId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             KoreId = signal.KoreId,
             Uetr = signal.Uetr,
             Trn = signal.Trn,

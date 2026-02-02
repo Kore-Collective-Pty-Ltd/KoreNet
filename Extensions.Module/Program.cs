@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using System.Security.Cryptography;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -147,7 +148,7 @@ app.MapGet("/health/payments", () => Results.Ok(new {
 app.MapGet("/health/lick", async (HttpContext context) => {
     var lickSigner = context.RequestServices.GetService<ILickSigner>();
     var auditTrail = context.RequestServices.GetService<IAuditTrail>();
-    var traceId = context.Request.Headers["x-sentinel-trace"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+    var traceId = context.Request.Headers["x-sentinel-trace"].FirstOrDefault() ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
     var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "standard";

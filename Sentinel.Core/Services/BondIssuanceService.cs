@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
+using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services;
 
@@ -35,7 +36,7 @@ public class BondIssuanceService : IBondIssuanceService
             
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             
-            var bondId = Guid.NewGuid();
+            var bondId = new Guid(RandomNumberGenerator.GetBytes(16));
             _logger.LogInformation("Bond issued successfully: {BondId}", bondId);
             return $"BOND-{request.BondType.ToUpper()}-{DateTime.UtcNow:yyyyMMdd}-{bondId.ToString("N")[..8].ToUpper()}";
         }
@@ -51,9 +52,9 @@ public class BondIssuanceService : IBondIssuanceService
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return new List<Bond>
         {
-            new() { Id = Guid.NewGuid(), Type = "issued", Value = 1000000, IsActive = true, MaturityDate = DateTime.UtcNow.AddYears(5) },
-            new() { Id = Guid.NewGuid(), Type = "autobot", Value = 500000, IsActive = true, MaturityDate = DateTime.UtcNow.AddYears(3) },
-            new() { Id = Guid.NewGuid(), Type = "unicorn", Value = 2000000, IsActive = true, MaturityDate = DateTime.UtcNow.AddYears(10) }
+            new() { Id = new Guid(RandomNumberGenerator.GetBytes(16)), Type = "issued", Value = 1000000, IsActive = true, MaturityDate = DateTime.UtcNow.AddYears(5) },
+            new() { Id = new Guid(RandomNumberGenerator.GetBytes(16)), Type = "autobot", Value = 500000, IsActive = true, MaturityDate = DateTime.UtcNow.AddYears(3) },
+            new() { Id = new Guid(RandomNumberGenerator.GetBytes(16)), Type = "unicorn", Value = 2000000, IsActive = true, MaturityDate = DateTime.UtcNow.AddYears(10) }
         };
     }
 

@@ -170,7 +170,7 @@ namespace Common.Fabric.Services
             GlobalCompletePostTransferRequest request,
             CancellationToken ct = default)
         {
-            var workflowId = $"GCPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            var workflowId = $"GCPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             var result = new GlobalCompletePostTransferResult
             {
                 WorkflowId = workflowId,
@@ -287,7 +287,7 @@ namespace Common.Fabric.Services
             List<GlobalCompletePostTransferRequest> requests,
             CancellationToken ct = default)
         {
-            var batchId = $"GCPT-BATCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            var batchId = $"GCPT-BATCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             var result = new GlobalCompletePostTransferResult
             {
                 WorkflowId = batchId,
@@ -566,7 +566,7 @@ namespace Common.Fabric.Services
                 var kipRequest = new KipResyncRequest
                 {
                     KoreId = request.DealId,
-                    Uetr = request.Uetr ?? Guid.NewGuid().ToString(),
+                    Uetr = request.Uetr ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                     ResyncMode = "FULL",
                     Amount = request.Amount,
                     Currency = request.Currency
@@ -714,7 +714,7 @@ namespace Common.Fabric.Services
 
                 var pasaResult = await VerifyPasaRailCrossingAsync(
                     request.DealId,
-                    request.Uetr ?? Guid.NewGuid().ToString(),
+                    request.Uetr ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                     ct);
 
                 phase.Success = pasaResult.Success;
@@ -776,7 +776,7 @@ namespace Common.Fabric.Services
                 
                 // UETR Tracking - verify UETR is properly tracked across all systems
                 var uetrResult = await _ullService.VerifyUetrTrackingAsync(
-                    request.Uetr ?? Guid.NewGuid().ToString("N"), 
+                    request.Uetr ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N"), 
                     ct);
 
                 var checks = new Dictionary<string, bool>

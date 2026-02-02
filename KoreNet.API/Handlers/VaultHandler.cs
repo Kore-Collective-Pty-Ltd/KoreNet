@@ -6,6 +6,7 @@ using global::Common.Fabric.Utilities;
 using global::Common.Fabric.ULL;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
+using System.Security.Cryptography;
 
 namespace KoreNet.API.Handlers
 {
@@ -1990,7 +1991,7 @@ namespace KoreNet.API.Handlers
 #pragma warning disable CS0162 // Unreachable code detected
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var vaultId = $"VAULT-JPMC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var localBankId = $"JPMC-COLOGNE-{Guid.NewGuid():N}".Substring(0, 20);
+                var localBankId = $"JPMC-COLOGNE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20);
                 var accountNumber = $"DE{DateTime.UtcNow:yyyyMMdd}{new Random().Next(100000, 999999)}";
                 
                 await _auditTrail.LogAsync("CreateJPMorganCologneVault", new
@@ -2117,7 +2118,7 @@ namespace KoreNet.API.Handlers
             {
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var vaultId = $"VAULT-HSBC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var localBankId = $"HSBC-UK-{Guid.NewGuid():N}".Substring(0, 20);
+                var localBankId = $"HSBC-UK-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20);
                 
                 var (vaultSortCode, vaultAccountNum, vaultIBAN) = GenerateValidUKAccountNumber("HBUK");
                 var (premiereSortCode, premiereAccountNum, premiereIBAN) = GenerateValidUKAccountNumber("HBUK");
@@ -2330,7 +2331,7 @@ namespace KoreNet.API.Handlers
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var vaultId = $"VAULT-5BZAR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var operationId = $"OP-{Guid.NewGuid():N}".Substring(0, 20);
+                var operationId = $"OP-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20);
                 var vaultAccountNumber = accountNumber;
 
                 await _auditTrail.LogAsync("5BZARInstitutionalVaultCreationStarted", new
@@ -2643,7 +2644,7 @@ namespace KoreNet.API.Handlers
             {
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var vaultId = $"VAULT-SOV-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var localBankId = $"{swiftCode}-{Guid.NewGuid():N}".Substring(0, 20);
+                var localBankId = $"{swiftCode}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20);
                 
                 await _auditTrail.LogAsync("CreateSovereignPerpetualVault", new
                 {

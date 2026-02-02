@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data;
 using Fabric.Data.Entities;
 using Korenet.Database;
+using System.Security.Cryptography;
 
 namespace Fabric.Data.Services
 {
@@ -308,12 +309,12 @@ namespace Fabric.Data.Services
                     throw new RpcException(new Status(StatusCode.InvalidArgument, "Currency is required"));
                 }
 
-                var transactionId = $"TX-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpperInvariant()}";
+                var transactionId = $"TX-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 12).ToUpperInvariant()}";
                 var now = DateTime.UtcNow;
 
                 var transaction = new SettlementTransactionEntity
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                     PaymentId = transactionId,
                     Status = "PENDING",
                     Amount = amount,
@@ -397,7 +398,7 @@ namespace Fabric.Data.Services
 
                 var auditEvent = new AuditEventEntity
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                     EventType = request.EventType,
                     EntityId = request.EntityId,
                     EntityType = request.EntityType,
@@ -547,7 +548,7 @@ namespace Fabric.Data.Services
                     throw new RpcException(new Status(StatusCode.NotFound, "No transactions found for the provided IDs"));
                 }
 
-                var settlementId = $"STL-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpperInvariant()}";
+                var settlementId = $"STL-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 12).ToUpperInvariant()}";
                 var totalAmount = transactions.Sum(t => t.Amount);
 
                 foreach (var transaction in transactions)
@@ -717,12 +718,12 @@ namespace Fabric.Data.Services
                     throw new RpcException(new Status(StatusCode.InvalidArgument, "Entity ID is required"));
                 }
 
-                var checkId = $"CHK-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpperInvariant()}";
+                var checkId = $"CHK-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 12).ToUpperInvariant()}";
                 var now = DateTime.UtcNow;
 
                 var auditEvent = new AuditEventEntity
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                     EventType = "COMPLIANCE_CHECK",
                     EntityId = request.EntityId,
                     EntityType = request.EntityType,
@@ -774,7 +775,7 @@ namespace Fabric.Data.Services
                     "GetComplianceReport called: dateFrom={DateFrom}, dateTo={DateTo}, format={Format}",
                     request.DateFrom, request.DateTo, request.Format);
 
-                var reportId = $"RPT-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpperInvariant()}";
+                var reportId = $"RPT-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 12).ToUpperInvariant()}";
                 var now = DateTime.UtcNow;
 
                 var query = _dbContext.AuditEvents
@@ -828,12 +829,12 @@ namespace Fabric.Data.Services
                     throw new RpcException(new Status(StatusCode.InvalidArgument, "Entity ID is required"));
                 }
 
-                var triggerId = $"KRPT-{Guid.NewGuid().ToString("N").Substring(0, 12).ToUpperInvariant()}";
+                var triggerId = $"KRPT-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 12).ToUpperInvariant()}";
                 var now = DateTime.UtcNow;
 
                 var auditEvent = new AuditEventEntity
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                     EventType = "KRPT_TRIGGER",
                     EntityId = request.EntityId,
                     EntityType = "KRPT",

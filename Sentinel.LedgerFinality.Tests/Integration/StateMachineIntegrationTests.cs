@@ -7,6 +7,7 @@ using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Services;
 using Xunit;
+using System.Security.Cryptography;
 
 namespace Sentinel.LedgerFinality.Tests.Integration;
 
@@ -29,7 +30,7 @@ public class StateMachineIntegrationTests : IDisposable
     public StateMachineIntegrationTests()
     {
         var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
-            .UseInMemoryDatabase(databaseName: $"LedgerFinality_Integration_{Guid.NewGuid()}")
+            .UseInMemoryDatabase(databaseName: $"LedgerFinality_Integration_{new Guid(RandomNumberGenerator.GetBytes(16))}")
             .Options;
 
         _dbContext = new LedgerFinalityDbContext(options);
@@ -107,8 +108,8 @@ public class StateMachineIntegrationTests : IDisposable
     {
         var transaction = await _stateMachineService.CreateTransactionAsync(new CreateTransactionRequest
         {
-            KoreId = $"KORE-{Guid.NewGuid():N}",
-            Uetr = Guid.NewGuid().ToString(),
+            KoreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             AmountMinorUnits = 1000000,
             Currency = "USD",
             SenderBankCode = "JPMORGAN",
@@ -155,8 +156,8 @@ public class StateMachineIntegrationTests : IDisposable
     {
         var transaction = await _stateMachineService.CreateTransactionAsync(new CreateTransactionRequest
         {
-            KoreId = $"KORE-{Guid.NewGuid():N}",
-            Uetr = Guid.NewGuid().ToString(),
+            KoreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             AmountMinorUnits = 5000000,
             Currency = "EUR",
             SenderBankCode = "DEUTSCHE",
@@ -192,8 +193,8 @@ public class StateMachineIntegrationTests : IDisposable
     {
         var transaction = await _stateMachineService.CreateTransactionAsync(new CreateTransactionRequest
         {
-            KoreId = $"KORE-{Guid.NewGuid():N}",
-            Uetr = Guid.NewGuid().ToString(),
+            KoreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             AmountMinorUnits = 2500000,
             Currency = "ZAR",
             SenderBankCode = "FNB",
@@ -231,8 +232,8 @@ public class StateMachineIntegrationTests : IDisposable
     {
         var transaction = await _stateMachineService.CreateTransactionAsync(new CreateTransactionRequest
         {
-            KoreId = $"KORE-{Guid.NewGuid():N}",
-            Uetr = Guid.NewGuid().ToString(),
+            KoreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             AmountMinorUnits = 750000,
             Currency = "GBP",
             SenderBankCode = "BARCLAYS",
@@ -269,10 +270,10 @@ public class StateMachineIntegrationTests : IDisposable
     {
         var transaction = await _stateMachineService.CreateTransactionAsync(new CreateTransactionRequest
         {
-            KoreId = $"KORE-{Guid.NewGuid():N}",
-            Uetr = Guid.NewGuid().ToString(),
-            Imad = $"IMAD-{Guid.NewGuid():N}",
-            Omad = $"OMAD-{Guid.NewGuid():N}",
+            KoreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+            Imad = $"IMAD-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            Omad = $"OMAD-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
             AmountMinorUnits = 10000000,
             Currency = "USD",
             SenderBankCode = "WELLSFARGO",
@@ -304,8 +305,8 @@ public class StateMachineIntegrationTests : IDisposable
     {
         var transaction = await _stateMachineService.CreateTransactionAsync(new CreateTransactionRequest
         {
-            KoreId = $"KORE-{Guid.NewGuid():N}",
-            Uetr = Guid.NewGuid().ToString(),
+            KoreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             AmountMinorUnits = 25000000,
             Currency = "USD",
             SenderBankCode = "GOLDMAN",
@@ -338,8 +339,8 @@ public class StateMachineIntegrationTests : IDisposable
         {
             var transaction = await _stateMachineService.CreateTransactionAsync(new CreateTransactionRequest
             {
-                KoreId = $"KORE-{Guid.NewGuid():N}",
-                Uetr = Guid.NewGuid().ToString(),
+                KoreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 AmountMinorUnits = 100000 * (i + 1),
                 Currency = "ZAR",
                 SenderBankCode = "STANDARDBANK",
@@ -368,8 +369,8 @@ public class StateMachineIntegrationTests : IDisposable
     {
         var transaction = await _stateMachineService.CreateTransactionAsync(new CreateTransactionRequest
         {
-            KoreId = $"KORE-{Guid.NewGuid():N}",
-            Uetr = Guid.NewGuid().ToString(),
+            KoreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             AmountMinorUnits = 50000000,
             Currency = "EUR",
             SenderBankCode = "BNPPARIBAS",
@@ -394,7 +395,7 @@ public class StateMachineIntegrationTests : IDisposable
             Severity = 4,
             ResponsibleBankCode = "SOCIETEGENERALE",
             HasTriggeredAutoEscalation = false,
-            RecordHash = Guid.NewGuid().ToString()
+            RecordHash = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
         };
         _dbContext.ViolationEvents.Add(violation);
         await _dbContext.SaveChangesAsync();
@@ -410,10 +411,10 @@ public class StateMachineIntegrationTests : IDisposable
     {
         var transaction = await _stateMachineService.CreateTransactionAsync(new CreateTransactionRequest
         {
-            KoreId = $"KORE-{Guid.NewGuid():N}",
-            Uetr = Guid.NewGuid().ToString(),
-            Imad = $"IMAD-{Guid.NewGuid():N}",
-            Omad = $"OMAD-{Guid.NewGuid():N}",
+            KoreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+            Imad = $"IMAD-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            Omad = $"OMAD-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
             AmountMinorUnits = 100000000,
             Currency = "USD",
             SenderBankCode = "JPMORGAN",

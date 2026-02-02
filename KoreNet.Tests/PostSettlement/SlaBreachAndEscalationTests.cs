@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 using KoreNet.Common.Enums;
+using System.Security.Cryptography;
 
 namespace KoreNet.Tests.PostSettlement
 {
@@ -12,8 +13,8 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void SlaBreach_Creates_OpsEscalation_And_Fires_SentinelTrigger()
         {
-            var paymentId = Guid.NewGuid();
-            var triggerId = Guid.NewGuid();
+            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var triggerId = new Guid(RandomNumberGenerator.GetBytes(16));
             var triggerType = SentinelTriggerType.POST_CREDIT_VISIBILITY_MONITOR;
             var slaDeadline = DateTime.UtcNow.AddHours(-1);
             var currentTime = DateTime.UtcNow;
@@ -35,8 +36,8 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void SlaBreach_T2h_Creates_BranchEscalation()
         {
-            var paymentId = Guid.NewGuid();
-            var triggerId = Guid.NewGuid();
+            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var triggerId = new Guid(RandomNumberGenerator.GetBytes(16));
             var settledAt = DateTime.UtcNow.AddHours(-3);
             var t2hDeadline = settledAt.AddHours(2);
             var currentTime = DateTime.UtcNow;
@@ -51,8 +52,8 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void SlaBreach_TEOD_Creates_RegionalOpsEscalation()
         {
-            var paymentId = Guid.NewGuid();
-            var triggerId = Guid.NewGuid();
+            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var triggerId = new Guid(RandomNumberGenerator.GetBytes(16));
             var settledAt = DateTime.UtcNow.Date.AddHours(-6);
             var eodDeadline = settledAt.Date.AddHours(21);
             var currentTime = DateTime.UtcNow.Date.AddHours(22);
@@ -67,7 +68,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void MultipleSlaBreach_Escalates_To_CentralOps()
         {
-            var paymentId = Guid.NewGuid();
+            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
             var existingEscalations = new List<EscalationInfo>
             {
                 new EscalationInfo { Level = EscalationLevel.BRANCH, Status = OpsEscalationStatus.OPEN },
@@ -81,7 +82,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void MaxEscalation_Reaches_Compliance()
         {
-            var paymentId = Guid.NewGuid();
+            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
             var existingEscalations = new List<EscalationInfo>
             {
                 new EscalationInfo { Level = EscalationLevel.BRANCH, Status = OpsEscalationStatus.OPEN },
@@ -96,7 +97,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void ResolveTrigger_Requires_LICK_Verification()
         {
-            var triggerId = Guid.NewGuid();
+            var triggerId = new Guid(RandomNumberGenerator.GetBytes(16));
             var lickSignatureToken = "";
             var actor = "ops_user";
 
@@ -109,7 +110,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void ResolveTrigger_With_Valid_LICK_Succeeds()
         {
-            var triggerId = Guid.NewGuid();
+            var triggerId = new Guid(RandomNumberGenerator.GetBytes(16));
             var lickSignatureToken = "valid-lick-signature-token";
             var actor = "ops_user";
 
@@ -123,7 +124,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void ResolveTrigger_With_Invalid_LICK_Fails()
         {
-            var triggerId = Guid.NewGuid();
+            var triggerId = new Guid(RandomNumberGenerator.GetBytes(16));
             var lickSignatureToken = "invalid-lick-signature-token";
             var actor = "ops_user";
 
@@ -137,7 +138,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void AcknowledgeEscalation_Updates_Status_To_ACKED()
         {
-            var escalationId = Guid.NewGuid();
+            var escalationId = new Guid(RandomNumberGenerator.GetBytes(16));
             var actor = "ops_supervisor";
             var notes = "Acknowledged and investigating";
 
@@ -158,7 +159,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void CloseEscalation_Updates_Status_To_CLOSED()
         {
-            var escalationId = Guid.NewGuid();
+            var escalationId = new Guid(RandomNumberGenerator.GetBytes(16));
             var actor = "ops_supervisor";
             var resolution = "Issue resolved - funds now visible";
 
@@ -178,7 +179,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void NoAckSla_Trigger_Armed_When_State_EXECUTED_NO_ACK()
         {
-            var paymentId = Guid.NewGuid();
+            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
             var newState = PaymentState.EXECUTED_NO_ACK;
 
             var triggersToArm = DetermineTriggersToArm(newState);
@@ -189,7 +190,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void PostCreditVisibilityMonitor_Trigger_Armed_When_State_SETTLED_POST_CREDIT_PENDING()
         {
-            var paymentId = Guid.NewGuid();
+            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
             var newState = PaymentState.SETTLED_POST_CREDIT_PENDING;
 
             var triggersToArm = DetermineTriggersToArm(newState);
@@ -201,7 +202,7 @@ namespace KoreNet.Tests.PostSettlement
         {
             return new EscalationInfo
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                 PaymentId = paymentId,
                 TriggerId = triggerId,
                 Level = level,
@@ -270,7 +271,7 @@ namespace KoreNet.Tests.PostSettlement
             {
                 IsAllowed = true,
                 LickVerified = true,
-                LickSignatureId = Guid.NewGuid()
+                LickSignatureId = new Guid(RandomNumberGenerator.GetBytes(16))
             };
         }
 
@@ -302,7 +303,7 @@ namespace KoreNet.Tests.PostSettlement
             {
                 IsAllowed = true,
                 LickVerified = true,
-                LickSignatureId = Guid.NewGuid()
+                LickSignatureId = new Guid(RandomNumberGenerator.GetBytes(16))
             };
         }
 

@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Security.Cryptography;
 
 namespace Kore.ISO20022.Services;
 
@@ -29,7 +30,7 @@ public class UetrService : IUetrService
     {
         // PRODUCTION: Generate UETR according to ISO 20022 standard (UUID v4 format)
         // UETRs must be globally unique and follow the format specified in SWIFT gpi
-        return Guid.NewGuid();
+        return new Guid(RandomNumberGenerator.GetBytes(16));
     }
     
     public async Task<string> TrackUetrAsync(Guid uetr)

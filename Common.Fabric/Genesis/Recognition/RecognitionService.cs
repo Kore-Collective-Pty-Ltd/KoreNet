@@ -176,7 +176,7 @@ namespace Common.Fabric.Genesis.Recognition
         private string GenerateMappingId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
+            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
             return $"MAP-{timestamp}-{random}";
         }
     }
@@ -291,7 +291,7 @@ namespace Common.Fabric.Genesis.Recognition
 
             var approval = new PostingApproval
             {
-                ApprovalId = Guid.NewGuid().ToString("N")[..16].ToUpper(),
+                ApprovalId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper(),
                 ApproverId = approverId,
                 ApproverName = approverName,
                 ApproverRole = approverRole,
@@ -350,7 +350,7 @@ namespace Common.Fabric.Genesis.Recognition
         private string GenerateInstructionId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
+            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
             return $"INST-{timestamp}-{random}";
         }
 
@@ -444,13 +444,13 @@ namespace Common.Fabric.Genesis.Recognition
         private string GenerateNarrativeId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
+            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
             return $"NAR-{timestamp}-{random}";
         }
 
         private string GenerateUETR()
         {
-            return Guid.NewGuid().ToString().ToLowerInvariant();
+            return new Guid(RandomNumberGenerator.GetBytes(16)).ToString().ToLowerInvariant();
         }
     }
 
@@ -703,7 +703,7 @@ namespace Common.Fabric.Genesis.Recognition
         private string GeneratePackId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
+            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
             return $"PACK-{timestamp}-{random}";
         }
 

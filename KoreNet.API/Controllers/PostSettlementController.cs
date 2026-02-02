@@ -50,7 +50,7 @@ namespace KoreNet.API.Controllers
 
                 var payloadHash = ComputePayloadHash(request.RawPayload);
 
-                var ackId = Guid.NewGuid();
+                var ackId = new Guid(RandomNumberGenerator.GetBytes(16));
                 var now = DateTime.UtcNow;
 
                 var classificationResult = await ClassifyPaymentAsync(request.PaymentId ?? request.KoreId, ct);
@@ -91,7 +91,7 @@ namespace KoreNet.API.Controllers
 
                 var payloadHash = ComputePayloadHash(request.RawPayload);
 
-                var confirmationId = Guid.NewGuid();
+                var confirmationId = new Guid(RandomNumberGenerator.GetBytes(16));
                 var now = DateTime.UtcNow;
 
                 var classificationResult = await ClassifyPaymentAsync(request.PaymentId ?? request.KoreId, ct);
@@ -131,12 +131,12 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "Either PaymentId or KoreId is required" });
                 }
 
-                var visibilityId = Guid.NewGuid();
+                var visibilityId = new Guid(RandomNumberGenerator.GetBytes(16));
                 var now = DateTime.UtcNow;
 
                 var visibilityState = DetermineVisibilityState(request);
                 var triggerArmed = !request.IsCustomerVisible;
-                var triggerId = triggerArmed ? Guid.NewGuid() : (Guid?)null;
+                var triggerId = triggerArmed ? new Guid(RandomNumberGenerator.GetBytes(16)) : (Guid?)null;
 
                 _logger.LogInformation("Posting visibility {VisibilityId} ingested for payment {PaymentId}",
                     visibilityId, request.PaymentId);
@@ -175,7 +175,7 @@ namespace KoreNet.API.Controllers
                 return Ok(new
                 {
                     success = true,
-                    paymentId = Guid.NewGuid().ToString(),
+                    paymentId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                     koreId = koreId,
                     currentState = "INITIATED",
                     visibilityState = "UNKNOWN",
@@ -298,7 +298,7 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                var rerunRequestId = Guid.NewGuid();
+                var rerunRequestId = new Guid(RandomNumberGenerator.GetBytes(16));
 
                 _logger.LogInformation("Rerun request {RerunRequestId} approved for payment {KoreId}",
                     rerunRequestId, koreId);
@@ -347,7 +347,7 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                var lickSignatureId = Guid.NewGuid();
+                var lickSignatureId = new Guid(RandomNumberGenerator.GetBytes(16));
                 var resolvedAt = DateTime.UtcNow;
 
                 _logger.LogInformation("Trigger {TriggerId} resolved by actor {Actor}", triggerId, request.Actor);
@@ -384,7 +384,7 @@ namespace KoreNet.API.Controllers
                 return Ok(new
                 {
                     success = true,
-                    paymentId = Guid.NewGuid().ToString(),
+                    paymentId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                     koreId = koreId,
                     transitions = new List<object>()
                 });
@@ -412,7 +412,7 @@ namespace KoreNet.API.Controllers
                 return Ok(new
                 {
                     success = true,
-                    paymentId = Guid.NewGuid().ToString(),
+                    paymentId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                     bankAcks = new List<object>(),
                     settlements = new List<object>(),
                     visibilities = new List<object>()
@@ -544,7 +544,7 @@ namespace KoreNet.API.Controllers
         {
             if (string.IsNullOrEmpty(rawPayload))
             {
-                return $"EMPTY-{Guid.NewGuid():N}";
+                return $"EMPTY-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             }
 
             using var sha256 = SHA256.Create();

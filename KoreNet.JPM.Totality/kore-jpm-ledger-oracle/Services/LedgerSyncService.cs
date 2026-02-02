@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
+using System.Security.Cryptography;
 
 namespace KoreNet.JPM.LedgerOracle.Services
 {
@@ -35,7 +36,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             {
                 _logger.LogInformation("Syncing ledger {LedgerId}", ledgerId);
                 
-                var syncId = Guid.NewGuid().ToString();
+                var syncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
                 var key = $"ledger:sync:{ledgerId}:{syncId}";
                 
                 var result = new SyncResult

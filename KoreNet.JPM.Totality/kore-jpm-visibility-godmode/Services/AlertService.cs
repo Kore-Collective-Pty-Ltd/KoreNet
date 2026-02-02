@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
+using System.Security.Cryptography;
 
 namespace KoreNet.JPM.VisibilityGodMode.Services
 {
@@ -34,7 +35,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
         {
             try
             {
-                var alertId = Guid.NewGuid().ToString();
+                var alertId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
                 _logger.LogInformation("Creating alert {AlertId} of type {AlertType}", alertId, request.AlertType);
                 
                 var alert = new Alert
