@@ -1,4 +1,5 @@
 using KoreNet.Sovereign.Core.Enums;
+using System.Security.Cryptography;
 
 namespace KoreNet.Sovereign.Core.Domain;
 
@@ -8,7 +9,7 @@ namespace KoreNet.Sovereign.Core.Domain;
 /// </summary>
 public class CommonwealthReserve
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public string Name { get; set; } = "Kore Nation Commonwealth Sovereign Reserve";
     public string Code { get; set; } = "KNCSR";
     public string LegalEntityId { get; set; } = string.Empty;
@@ -40,7 +41,7 @@ public class CommonwealthReserve
 /// </summary>
 public class ReserveAsset
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid ReserveId { get; set; }
     public string AssetCode { get; set; } = string.Empty;
     public string AssetName { get; set; } = string.Empty;
@@ -94,7 +95,7 @@ public class ReserveAsset
 /// </summary>
 public class AssetValuation
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid AssetId { get; set; }
     public decimal UnitValue { get; set; }
     public decimal TotalValue { get; set; }
@@ -111,7 +112,7 @@ public class AssetValuation
 /// </summary>
 public class ProofOfReserves
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid ReserveId { get; set; }
     public string AttestationNumber { get; set; } = string.Empty;
     
@@ -152,7 +153,7 @@ public class ProofOfReserves
 /// </summary>
 public class ProofOfReservesAssetLine
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid ProofOfReservesId { get; set; }
     public Guid AssetId { get; set; }
     public string AssetCode { get; set; } = string.Empty;
@@ -171,7 +172,7 @@ public class ProofOfReservesAssetLine
 /// </summary>
 public class LiquidityBackstopDrawdown
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid ReserveId { get; set; }
     public string DrawdownNumber { get; set; } = string.Empty;
     
@@ -213,7 +214,7 @@ public class LiquidityBackstopDrawdown
 /// </summary>
 public class ReserveRebalancing
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid ReserveId { get; set; }
     public string RebalancingNumber { get; set; } = string.Empty;
     
@@ -243,7 +244,7 @@ public class ReserveRebalancing
 /// </summary>
 public class RebalancingTrade
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid RebalancingId { get; set; }
     public string TradeType { get; set; } = string.Empty;
     public Guid? SellAssetId { get; set; }

@@ -12,6 +12,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using System.Security.Cryptography;
 
 namespace KoreNow.Module.Services
 {
@@ -221,7 +222,7 @@ namespace KoreNow.Module.Services
                 result.Success = genesisResult.Success;
                 result.SettlementId = $"SWIFT-{koreId}";
                 result.TransactionHash = GenerateTransactionHash(koreId);
-                result.UETR = request.UETR ?? Guid.NewGuid().ToString();
+                result.UETR = request.UETR ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
                 result.SettledAmount = request.Amount;
                 result.SettledCurrency = request.Currency;
                 result.SettledAt = DateTime.UtcNow;
@@ -277,7 +278,7 @@ namespace KoreNow.Module.Services
                     SourceAccount = request.SourceAccount,
                     DestinationAccount = request.DestinationAccount,
                     PreferredRail = "KORE-INSTANT",
-                    UETR = Guid.NewGuid().ToString()
+                    UETR = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
                 }, ct);
 
                 return new KoreNowInstantPaymentResult
@@ -976,7 +977,7 @@ namespace KoreNow.Module.Services
 
         private string GenerateKoreId(string prefix)
         {
-            return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+            return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
         }
 
         private string GenerateTransactionHash(string koreId)

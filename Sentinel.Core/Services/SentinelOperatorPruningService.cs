@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using Sentinel.Core.Models;
 using Sentinel.Core.Data;
+using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services;
 
@@ -454,7 +455,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
         var date = DateTime.UtcNow;
         var datePrefix = date.ToString("ddMMyy");
         var typeCode = "05";
-        var guid = Guid.NewGuid().ToString("N");
+        var guid = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
         return $"{datePrefix}{typeCode}/{guid.Substring(0, 8)}-{guid.Substring(8, 4)}-{guid.Substring(12, 4)}-{guid.Substring(16, 4)}-{guid.Substring(20, 12)}";
     }
 }

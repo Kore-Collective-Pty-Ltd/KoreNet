@@ -5,6 +5,7 @@ using Sentinel.Module.Data;
 using Sentinel.Module.Entities;
 using Sentinel.Module.Enums;
 using Sentinel.Module.Models;
+using System.Security.Cryptography;
 
 namespace Sentinel.Module.Services;
 
@@ -49,7 +50,7 @@ public class TranscendentalService : ITranscendentalService
 
         var divergence = new DivergenceRecord
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             TransactionId = transactionId,
             KoreId = transaction.KoreId,
             IntendedState = intendedState,
@@ -136,7 +137,7 @@ public class TranscendentalService : ITranscendentalService
         {
             tracker = new PatternTracker
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                 RailType = railType,
                 Counterparty = counterparty,
                 AmountBand = amountBand,

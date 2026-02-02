@@ -93,7 +93,7 @@ namespace Common.Fabric.Services
         {
             var result = new CoherenceActivationResult
             {
-                ActivationId = $"COH-ACT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                ActivationId = $"COH-ACT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -166,7 +166,7 @@ namespace Common.Fabric.Services
         {
             var result = new CoherenceStateResult
             {
-                QueryId = $"COH-STATE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                QueryId = $"COH-STATE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 QueriedAt = DateTime.UtcNow
             };
 
@@ -204,7 +204,7 @@ namespace Common.Fabric.Services
         {
             var result = new CryptographicProofResult
             {
-                ProofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                ProofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 GeneratedAt = DateTime.UtcNow
             };
 
@@ -274,7 +274,7 @@ namespace Common.Fabric.Services
         {
             var result = new ProofVerificationResult
             {
-                VerificationId = $"VERIFY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                VerificationId = $"VERIFY-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 VerifiedAt = DateTime.UtcNow
             };
 
@@ -316,7 +316,7 @@ namespace Common.Fabric.Services
         {
             var result = new IncoherenceSimulationResult
             {
-                SimulationId = $"SIM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                SimulationId = $"SIM-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -397,7 +397,7 @@ namespace Common.Fabric.Services
         {
             var result = new RegulatorViewResult
             {
-                ViewId = $"REG-VIEW-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                ViewId = $"REG-VIEW-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 GeneratedAt = DateTime.UtcNow
             };
 
@@ -485,7 +485,7 @@ namespace Common.Fabric.Services
         {
             var result = new AutoCorrectionResult
             {
-                CorrectionId = $"AUTO-CORR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                CorrectionId = $"AUTO-CORR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 StartedAt = DateTime.UtcNow
             };
 

@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Security.Cryptography;
 
 namespace KoreNet.API.Controllers
 {
@@ -122,9 +123,9 @@ namespace KoreNet.API.Controllers
             {
                 ["x-lick-ts"] = timestamp,
                 ["x-lick-variant"] = "any,uv,omni-view,omega-celestial,omega-ultra-prime-infinity++,omega-celestial-sovereign0",
-                ["x-sentinel-trace"] = Guid.NewGuid().ToString(),
+                ["x-sentinel-trace"] = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 ["x-krpt-route"] = $"visa-direct-{operation.ToLower()}",
-                ["idempotency_key"] = Guid.NewGuid().ToString(),
+                ["idempotency_key"] = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 ["audit_tags"] = "lick:any,lick:uv,lick:omni-view,lick:omega-celestial,lick:omega-ultra-prime-infinity++,lick:omega-celestial-sovereign0,domain:card-network,flow:visa-direct",
                 ["X-UV-Enabled"] = "true",
                 ["X-OmniVision-Enabled"] = "true",

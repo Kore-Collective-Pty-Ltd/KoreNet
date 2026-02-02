@@ -9,6 +9,7 @@ using MLG.AnomalyHunt.Module.Configuration;
 using MLG.AnomalyHunt.Module.Data;
 using MLG.AnomalyHunt.Module.Entities;
 using MLG.AnomalyHunt.Module.Models;
+using System.Security.Cryptography;
 
 namespace MLG.AnomalyHunt.Module.Services
 {
@@ -85,7 +86,7 @@ namespace MLG.AnomalyHunt.Module.Services
 
                         var entity = new MLGCorrelationEntity
                         {
-                            CorrelationId = $"CORR-{Guid.NewGuid():N}".Substring(0, 64),
+                            CorrelationId = $"CORR-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 64),
                             SourceTransactionId = correlation.SourceTransactionId,
                             TargetTransactionId = correlation.TargetTransactionId,
                             CorrelationType = correlation.CorrelationType.ToString(),

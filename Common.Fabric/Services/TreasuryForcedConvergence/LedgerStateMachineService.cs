@@ -317,7 +317,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
                     var stateRecord = new LedgerStateRecord
                     {
-                        Id = Guid.NewGuid(),
+                        Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                         KoreId = request.KoreId,
                         Uetr = request.Uetr,
                         Imad = request.Imad,

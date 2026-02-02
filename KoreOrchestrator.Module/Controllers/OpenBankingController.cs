@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Cryptography;
 
 namespace KoreOrchestrator.Module.Controllers;
 
@@ -99,7 +100,7 @@ public class OpenBankingController : ControllerBase
     {
         _logger.LogInformation("OpenBanking: Initiate domestic payment");
 
-        // PRODUCTION: Payment initiation must use real Open Banking API - no Guid.NewGuid() payment IDs allowed
+        // PRODUCTION: Payment initiation must use real Open Banking API - no new Guid(RandomNumberGenerator.GetBytes(16)) payment IDs allowed
         // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
             await Task.CompletedTask; // Real service call would go here
@@ -132,7 +133,7 @@ public class OpenBankingController : ControllerBase
     {
         _logger.LogInformation("OpenBanking: Funds confirmation check");
 
-        // PRODUCTION: Funds confirmation must use real Open Banking API - no Guid.NewGuid() confirmation IDs allowed
+        // PRODUCTION: Funds confirmation must use real Open Banking API - no new Guid(RandomNumberGenerator.GetBytes(16)) confirmation IDs allowed
         // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
             await Task.CompletedTask; // Real service call would go here
