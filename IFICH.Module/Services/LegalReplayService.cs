@@ -59,9 +59,13 @@ namespace IFICH.Module.Services
             var requestHash = GenerateRequestHash(request, now, sequence);
             var lickSignature = GenerateLickSignature($"REQ-{sequence}", requestHash, now);
 
+            using var rng = RandomNumberGenerator.Create();
+            var idBytes = new byte[16];
+            rng.GetBytes(idBytes);
+
             var legalRequest = new LegalReplayRequest
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(idBytes),
                 RequestId = $"IFICH-LRQ-{sequence:D12}",
                 RequestorId = request.RequestorId,
                 RequestorType = request.RequestorType,
@@ -208,9 +212,13 @@ namespace IFICH.Module.Services
             var exportHash = GenerateExportHash(exportContent, now);
             var lickSignature = GenerateLickSignature($"EXP-{sequence}", exportHash, now);
 
+            using var expRng = RandomNumberGenerator.Create();
+            var expIdBytes = new byte[16];
+            expRng.GetBytes(expIdBytes);
+
             var export = new CourtAdmissibleExport
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(expIdBytes),
                 ExportId = $"IFICH-EXP-{sequence:D12}",
                 LegalReplayRequestId = legalRequest.Id,
                 CourtReference = exportRequest.CourtReference,
