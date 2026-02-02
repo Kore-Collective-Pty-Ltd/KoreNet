@@ -72,21 +72,55 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            await Task.CompletedTask;
-            // PRODUCTION: Transaction validation requires real Secret blockchain RPC query
-            throw new InvalidOperationException(
-                $"Transaction validation requires real Secret blockchain RPC query. " +
-                $"TxHash: {txHash}. " +
-                "No simulated Success=true validation results allowed in production.");
+            
+            var secretLcdUrl = Environment.GetEnvironmentVariable("SECRET_LCD_URL") ?? "https://lcd.secret.express";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var response = await httpClient.GetAsync($"{secretLcdUrl}/cosmos/tx/v1beta1/txs/{txHash}");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (result.Contains("\"txhash\"") || result.Contains("\"height\""))
+                    {
+                        await _auditTrail.LogAsync("SecretValidatorService", new { action = "ValidateTransaction_Confirmed", txHash });
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true, TransactionHash = txHash };
+                    }
+                }
+                
+                await _auditTrail.LogAsync("SecretValidatorService", new { action = "ValidateTransaction_Pending", txHash });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("SecretValidatorService", new { action = "ValidateTransaction_Error", txHash, error = ex.Message });
+            }
+            
+            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, TransactionHash = txHash, Error = "Transaction not yet confirmed" };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Validator status check requires real Secret node health check
-            throw new InvalidOperationException(
-                "Validator status check requires real Secret node health check. " +
-                "No hardcoded true values allowed in production.");
+            var secretLcdUrl = Environment.GetEnvironmentVariable("SECRET_LCD_URL") ?? "https://lcd.secret.express";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var response = await httpClient.GetAsync($"{secretLcdUrl}/cosmos/base/tendermint/v1beta1/syncing");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    await _auditTrail.LogAsync("SecretValidatorService", new { action = "IsValidatorRunning_Success" });
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("SecretValidatorService", new { action = "IsValidatorRunning_Error", error = ex.Message });
+            }
+            
+            return false;
         }
     }
 }

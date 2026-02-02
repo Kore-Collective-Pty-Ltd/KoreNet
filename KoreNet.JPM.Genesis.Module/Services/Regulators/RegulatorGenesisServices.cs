@@ -26,7 +26,7 @@ public class SARBGenesisService : ISARBGenesisService
         using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json");
         var response = await httpClient.PostAsync($"{endpoint}/genesis/initialize", content);
-        return new SARBGenesisResult(response.IsSuccessStatusCode, generatedId, response.IsSuccessStatusCode ? "SARB Genesis initialized" : "Initialization failed");
+        return new SARBGenesisResult(response.IsSuccessStatusCode, generatedId, new { }, response.IsSuccessStatusCode ? "SARB Genesis initialized" : "Initialization failed");
     }
 
     public async Task<SARBGenesisResult> ValidateSARBComplianceAsync(string transactionId, SARBComplianceRequest compliance)
@@ -40,7 +40,7 @@ public class SARBGenesisService : ISARBGenesisService
         using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(compliance), System.Text.Encoding.UTF8, "application/json");
         var response = await httpClient.PostAsync($"{endpoint}/compliance/validate/{transactionId}", content);
-        return new SARBGenesisResult(response.IsSuccessStatusCode, generatedId, response.IsSuccessStatusCode ? "SARB compliance validated" : "Compliance validation failed");
+        return new SARBGenesisResult(response.IsSuccessStatusCode, generatedId, new { }, response.IsSuccessStatusCode ? "SARB compliance validated" : "Compliance validation failed");
     }
 
     public async Task<SARBGenesisResult> GenerateSARBReportAsync(string genesisId, SARBReportType reportType)
@@ -53,7 +53,7 @@ public class SARBGenesisService : ISARBGenesisService
         var endpoint = Environment.GetEnvironmentVariable("SARB_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/sarb";
         using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         var response = await httpClient.PostAsync($"{endpoint}/report/generate/{genesisId}?type={reportType}", null);
-        return new SARBGenesisResult(response.IsSuccessStatusCode, generatedId, response.IsSuccessStatusCode ? "SARB report generated" : "Report generation failed");
+        return new SARBGenesisResult(response.IsSuccessStatusCode, generatedId, new { }, response.IsSuccessStatusCode ? "SARB report generated" : "Report generation failed");
     }
 
     public async Task<SARBGenesisResult> SubmitSARBFilingAsync(string genesisId, SARBFilingRequest filing)
@@ -67,7 +67,7 @@ public class SARBGenesisService : ISARBGenesisService
         using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(filing), System.Text.Encoding.UTF8, "application/json");
         var response = await httpClient.PostAsync($"{endpoint}/filing/submit/{genesisId}", content);
-        return new SARBGenesisResult(response.IsSuccessStatusCode, generatedId, response.IsSuccessStatusCode ? "SARB filing submitted" : "Filing submission failed");
+        return new SARBGenesisResult(response.IsSuccessStatusCode, generatedId, new { }, response.IsSuccessStatusCode ? "SARB filing submitted" : "Filing submission failed");
     }
 
     public async Task<SARBGenesisResult> GetSARBApprovalStatusAsync(string filingId)
@@ -80,7 +80,7 @@ public class SARBGenesisService : ISARBGenesisService
         var endpoint = Environment.GetEnvironmentVariable("SARB_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/sarb";
         using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         var response = await httpClient.GetAsync($"{endpoint}/filing/status/{filingId}");
-        return new SARBGenesisResult(response.IsSuccessStatusCode, generatedId, response.IsSuccessStatusCode ? "SARB approval status retrieved" : "Status retrieval failed");
+        return new SARBGenesisResult(response.IsSuccessStatusCode, generatedId, new { }, response.IsSuccessStatusCode ? "SARB approval status retrieved" : "Status retrieval failed");
     }
 
     public async Task<SARBGenesisResult> GenerateBOPReportAsync(string genesisId)
@@ -93,7 +93,7 @@ public class SARBGenesisService : ISARBGenesisService
         var endpoint = Environment.GetEnvironmentVariable("SARB_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/sarb";
         using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         var response = await httpClient.PostAsync($"{endpoint}/bop/generate/{genesisId}", null);
-        return new SARBGenesisResult(response.IsSuccessStatusCode, generatedId, response.IsSuccessStatusCode ? "BOP report generated" : "BOP report generation failed");
+        return new SARBGenesisResult(response.IsSuccessStatusCode, generatedId, new { }, response.IsSuccessStatusCode ? "BOP report generated" : "BOP report generation failed");
     }
 
     public async Task<SARBGenesisResult> ValidatePrudentialRequirementsAsync(string entityId)
@@ -106,7 +106,7 @@ public class SARBGenesisService : ISARBGenesisService
         var endpoint = Environment.GetEnvironmentVariable("SARB_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/sarb";
         using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         var response = await httpClient.GetAsync($"{endpoint}/prudential/validate/{entityId}");
-        return new SARBGenesisResult(response.IsSuccessStatusCode, generatedId, response.IsSuccessStatusCode ? "Prudential requirements validated" : "Validation failed");
+        return new SARBGenesisResult(response.IsSuccessStatusCode, generatedId, new { }, response.IsSuccessStatusCode ? "Prudential requirements validated" : "Validation failed");
     }
 
     public async Task<SARBGenesisResult> ValidateExchangeControlAsync(string transactionId, decimal amount, string currency)
@@ -121,7 +121,7 @@ public class SARBGenesisService : ISARBGenesisService
         var request = new { transactionId, amount, currency };
         var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json");
         var response = await httpClient.PostAsync($"{endpoint}/exchange-control/validate", content);
-        return new SARBGenesisResult(response.IsSuccessStatusCode, generatedId, response.IsSuccessStatusCode ? "Exchange control validated" : "Exchange control validation failed");
+        return new SARBGenesisResult(response.IsSuccessStatusCode, generatedId, new { }, response.IsSuccessStatusCode ? "Exchange control validated" : "Exchange control validation failed");
     }
 }
 
@@ -146,7 +146,7 @@ public class BoARegGenesisService : IBoARegGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new BoARegGenesisResult(true, generatedId, "Operation completed successfully");
+        return new BoARegGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<BoARegGenesisResult> ValidateBoAComplianceAsync(string transactionId, BoAComplianceRequest compliance)
@@ -157,7 +157,7 @@ public class BoARegGenesisService : IBoARegGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new BoARegGenesisResult(true, generatedId, "Operation completed successfully");
+        return new BoARegGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<BoARegGenesisResult> GenerateBoAReportAsync(string genesisId, BoAReportType reportType)
@@ -168,7 +168,7 @@ public class BoARegGenesisService : IBoARegGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new BoARegGenesisResult(true, generatedId, "Operation completed successfully");
+        return new BoARegGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<BoARegGenesisResult> SubmitBoAFilingAsync(string genesisId, BoAFilingRequest filing)
@@ -179,7 +179,7 @@ public class BoARegGenesisService : IBoARegGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new BoARegGenesisResult(true, generatedId, "Operation completed successfully");
+        return new BoARegGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<BoARegGenesisResult> ValidateDoddFrankComplianceAsync(string transactionId)
@@ -190,7 +190,7 @@ public class BoARegGenesisService : IBoARegGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new BoARegGenesisResult(true, generatedId, "Operation completed successfully");
+        return new BoARegGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<BoARegGenesisResult> ValidateVolckerRuleAsync(string transactionId)
@@ -201,7 +201,7 @@ public class BoARegGenesisService : IBoARegGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new BoARegGenesisResult(true, generatedId, "Operation completed successfully");
+        return new BoARegGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<BoARegGenesisResult> GenerateCCARReportAsync(string genesisId)
@@ -212,7 +212,7 @@ public class BoARegGenesisService : IBoARegGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new BoARegGenesisResult(true, generatedId, "Operation completed successfully");
+        return new BoARegGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<BoARegGenesisResult> ValidateBSAComplianceAsync(string transactionId)
@@ -223,7 +223,7 @@ public class BoARegGenesisService : IBoARegGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new BoARegGenesisResult(true, generatedId, "Operation completed successfully");
+        return new BoARegGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 }
 

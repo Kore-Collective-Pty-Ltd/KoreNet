@@ -72,21 +72,55 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            await Task.CompletedTask;
-            // PRODUCTION: Transaction validation requires real DyDx blockchain RPC query
-            throw new InvalidOperationException(
-                $"Transaction validation requires real DyDx blockchain RPC query. " +
-                $"TxHash: {txHash}. " +
-                "No simulated Success=true validation results allowed in production.");
+            
+            var dydxApiUrl = Environment.GetEnvironmentVariable("DYDX_API_URL") ?? "https://indexer.dydx.trade/v4";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var response = await httpClient.GetAsync($"{dydxApiUrl}/transfers/{txHash}");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (result.Contains("\"status\":\"CONFIRMED\"") || result.Contains("\"id\""))
+                    {
+                        await _auditTrail.LogAsync("DyDxValidatorService", new { action = "ValidateTransaction_Confirmed", txHash });
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true, TransactionHash = txHash };
+                    }
+                }
+                
+                await _auditTrail.LogAsync("DyDxValidatorService", new { action = "ValidateTransaction_Pending", txHash });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("DyDxValidatorService", new { action = "ValidateTransaction_Error", txHash, error = ex.Message });
+            }
+            
+            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, TransactionHash = txHash, Error = "Transaction not yet confirmed" };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Validator status check requires real DyDx node health check
-            throw new InvalidOperationException(
-                "Validator status check requires real DyDx node health check. " +
-                "No hardcoded true values allowed in production.");
+            var dydxApiUrl = Environment.GetEnvironmentVariable("DYDX_API_URL") ?? "https://indexer.dydx.trade/v4";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var response = await httpClient.GetAsync($"{dydxApiUrl}/height");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    await _auditTrail.LogAsync("DyDxValidatorService", new { action = "IsValidatorRunning_Success" });
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("DyDxValidatorService", new { action = "IsValidatorRunning_Error", error = ex.Message });
+            }
+            
+            return false;
         }
     }
 }

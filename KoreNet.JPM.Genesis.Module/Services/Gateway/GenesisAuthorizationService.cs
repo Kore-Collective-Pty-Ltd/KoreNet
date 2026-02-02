@@ -13,8 +13,8 @@ public class GenesisAuthorizationService : IGenesisAuthorizationService
 
     public async Task<AuthorizationResult> AuthorizeGenesisOperationAsync(GenesisAuthorizationRequest request)
     {
-        _logger.LogInformation("Authorizing genesis operation: {OperationType}, requestor={RequestorId}",
-            request.OperationType, request.RequestorId);
+        _logger.LogInformation("Authorizing genesis operation: {OperationType}, genesis={GenesisId}",
+            request.OperationType, request.GenesisId);
 
         var idBytes = new byte[16];
         System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
