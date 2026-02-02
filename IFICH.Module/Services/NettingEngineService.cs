@@ -62,9 +62,13 @@ namespace IFICH.Module.Services
             var batchHash = GenerateBatchHash(request, now, sequence);
             var lickSignature = GenerateLickSignature($"BATCH-{sequence}", batchHash, now);
 
+            using var rng = RandomNumberGenerator.Create();
+            var batchIdBytes = new byte[16];
+            rng.GetBytes(batchIdBytes);
+
             var batch = new NettingBatch
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(batchIdBytes),
                 BatchId = $"IFICH-NET-{sequence:D12}",
                 NettingType = request.NettingType,
                 Currency = request.Currency,
@@ -346,9 +350,13 @@ namespace IFICH.Module.Services
                 var positionHash = GeneratePositionHash(batch.BatchId, participantId, balance.Debit, balance.Credit, now);
                 var lickSignature = GenerateLickSignature(participantId, positionHash, now);
 
+                using var posRng = RandomNumberGenerator.Create();
+                var posIdBytes = new byte[16];
+                posRng.GetBytes(posIdBytes);
+
                 positions.Add(new NettingPosition
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid(posIdBytes),
                     NettingBatchId = batch.Id,
                     ParticipantId = participantId,
                     ParticipantType = balance.Type,

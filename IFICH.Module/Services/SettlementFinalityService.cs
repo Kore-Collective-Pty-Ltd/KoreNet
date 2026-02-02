@@ -60,9 +60,14 @@ namespace IFICH.Module.Services
             var finalityHash = GenerateFinalityHash(request, now, sequence);
             var lickSignature = GenerateLickSignature(request.KoreId, finalityHash, now);
 
+            using var rng = RandomNumberGenerator.Create();
+            var idBytes = new byte[16];
+            rng.GetBytes(idBytes);
+            var recordId = new Guid(idBytes);
+
             var record = new SettlementFinalityRecord
             {
-                Id = Guid.NewGuid(),
+                Id = recordId,
                 FinalityId = $"IFICH-FIN-{sequence:D12}",
                 KoreId = request.KoreId,
                 Uetr = request.Uetr,
