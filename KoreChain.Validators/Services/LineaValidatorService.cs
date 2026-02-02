@@ -1,4 +1,5 @@
 using System;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -40,11 +41,17 @@ namespace KoreChain.Validators.Services
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Validator status check requires real Linea node health check
-            throw new InvalidOperationException(
-                "Validator status check requires real Linea node health check. " +
-                "No hardcoded true values allowed in production.");
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var rpcPayload = new { jsonrpc = "2.0", method = "eth_blockNumber", @params = Array.Empty<object>(), id = 1 };
+                var response = await httpClient.PostAsJsonAsync(_nodeUrl, rpcPayload);
+                return response.IsSuccessStatusCode;
+            }
+            catch
+            {
+                return false;
+            }
         }
     }
 }
