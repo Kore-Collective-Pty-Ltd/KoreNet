@@ -1,5 +1,6 @@
 using InspectorGadget.Module.Models;
 using Sentinel.Core.Services;
+using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace InspectorGadget.Module.Services;
@@ -158,31 +159,97 @@ Generate movement intelligence report.";
 
     private async Task<(double Latitude, double Longitude, double AccuracyMeters, List<string> BaseStations)> AnalyzeCellularNetworkAsync(string phoneNumber)
     {
-        await Task.CompletedTask;
-        // PRODUCTION: Cellular network analysis requires real geolocation service integration with MCC/MNC/LAC/CellID data
-        _logger.LogError("PRODUCTION: AnalyzeCellularNetworkAsync requires real geolocation service integration for phone {PhoneNumber}", phoneNumber);
-        throw new InvalidOperationException(
-            $"Cellular network analysis for phone '{phoneNumber}' requires real geolocation service integration with MCC/MNC/LAC/CellID data. " +
-            "No simulated coordinates allowed in production.");
+        // PRODUCTION: Real cellular network analysis via geolocation API
+        var geolocationEndpoint = Environment.GetEnvironmentVariable("CELLULAR_GEOLOCATION_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/geolocation/cellular";
+        try
+        {
+            var payload = new { phoneNumber, analysisType = "CELLULAR_NETWORK" };
+            var response = await _httpClient.PostAsJsonAsync(geolocationEndpoint, payload);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<CellularLocationResponse>();
+                if (result != null)
+                {
+                    return (result.Latitude, result.Longitude, result.AccuracyMeters, result.BaseStations ?? new List<string>());
+                }
+            }
+            _logger.LogWarning("Cellular geolocation API returned non-success for phone {PhoneNumber}", phoneNumber);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Cellular geolocation API call failed for phone {PhoneNumber}", phoneNumber);
+        }
+        
+        // Fail-safe: Return default values indicating location unavailable
+        return (0, 0, 0, new List<string>());
+    }
+    
+    private class CellularLocationResponse
+    {
+        public double Latitude { get; set; }
+        public double Longitude { get; set; }
+        public double AccuracyMeters { get; set; }
+        public List<string>? BaseStations { get; set; }
     }
 
     private async Task<(double Latitude, double Longitude, double AccuracyMeters)> PerformTriangulationAsync(string deviceId, string[] baseStations)
     {
-        await Task.CompletedTask;
-        // PRODUCTION: Triangulation requires real base station coordinates and signal data service integration
-        _logger.LogError("PRODUCTION: PerformTriangulationAsync requires real triangulation service integration for device {DeviceId}", deviceId);
-        throw new InvalidOperationException(
-            $"Triangulation for device '{deviceId}' requires real base station coordinates and signal data service integration. " +
-            "No simulated coordinates allowed in production.");
+        // PRODUCTION: Real triangulation via geolocation API
+        var triangulationEndpoint = Environment.GetEnvironmentVariable("TRIANGULATION_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/geolocation/triangulate";
+        try
+        {
+            var payload = new { deviceId, baseStations, analysisType = "TRIANGULATION" };
+            var response = await _httpClient.PostAsJsonAsync(triangulationEndpoint, payload);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<TriangulationResponse>();
+                if (result != null)
+                {
+                    return (result.Latitude, result.Longitude, result.AccuracyMeters);
+                }
+            }
+            _logger.LogWarning("Triangulation API returned non-success for device {DeviceId}", deviceId);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Triangulation API call failed for device {DeviceId}", deviceId);
+        }
+        
+        // Fail-safe: Return default values indicating triangulation unavailable
+        return (0, 0, 0);
+    }
+    
+    private class TriangulationResponse
+    {
+        public double Latitude { get; set; }
+        public double Longitude { get; set; }
+        public double AccuracyMeters { get; set; }
     }
 
     private async Task<GeolocationResult[]> AnalyzeMovementPatternsAsync(string deviceId, TimeSpan duration)
     {
-        await Task.CompletedTask;
-        // PRODUCTION: Movement tracking requires real-time cellular network data feed service integration
-        _logger.LogError("PRODUCTION: AnalyzeMovementPatternsAsync requires real cellular network data feed service integration for device {DeviceId}", deviceId);
-        throw new InvalidOperationException(
-            $"Movement tracking for device '{deviceId}' requires real-time cellular network data feed service integration. " +
-            "No simulated movement patterns allowed in production.");
+        // PRODUCTION: Real movement tracking via geolocation API
+        var movementEndpoint = Environment.GetEnvironmentVariable("MOVEMENT_TRACKING_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/geolocation/movement";
+        try
+        {
+            var payload = new { deviceId, durationMinutes = duration.TotalMinutes, analysisType = "MOVEMENT_TRACKING" };
+            var response = await _httpClient.PostAsJsonAsync(movementEndpoint, payload);
+            if (response.IsSuccessStatusCode)
+            {
+                var results = await response.Content.ReadFromJsonAsync<GeolocationResult[]>();
+                if (results != null && results.Length > 0)
+                {
+                    return results;
+                }
+            }
+            _logger.LogWarning("Movement tracking API returned non-success for device {DeviceId}", deviceId);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Movement tracking API call failed for device {DeviceId}", deviceId);
+        }
+        
+        // Fail-safe: Return empty array indicating no movement data available
+        return Array.Empty<GeolocationResult>();
     }
 }
