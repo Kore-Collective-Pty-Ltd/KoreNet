@@ -21,7 +21,9 @@ namespace KoreNet.API.Controllers
         {
             _logger = logger;
             _configuration = configuration;
-            _fabricGrpcEndpoint = configuration["FabricGrpc:Endpoint"] ?? "http://fabric-grpc.korenet-prod.svc.cluster.local:50051";
+            // PRODUCTION ENFORCEMENT: FabricGrpc endpoint must be explicitly configured
+            _fabricGrpcEndpoint = configuration["FabricGrpc:Endpoint"] 
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FabricGrpc:Endpoint must be configured.");
         }
 
         /// <summary>

@@ -334,7 +334,9 @@ namespace KoreNet.API.Services
             using var httpClient = new System.Net.Http.HttpClient();
             httpClient.Timeout = TimeSpan.FromMinutes(2);
 
-            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") ?? "http://korenet-microsoftfabric-integration.korenet.svc:50051";
+            // PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be explicitly configured
+            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") 
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be configured.");
 
             try
             {
@@ -418,7 +420,9 @@ namespace KoreNet.API.Services
             using var httpClient = new System.Net.Http.HttpClient();
             httpClient.Timeout = TimeSpan.FromMinutes(2);
 
-            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") ?? "http://korenet-microsoftfabric-integration.korenet.svc:50051";
+            // PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be explicitly configured
+            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") 
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be configured.");
 
             try
             {
@@ -494,9 +498,11 @@ namespace KoreNet.API.Services
             using var httpClient = new System.Net.Http.HttpClient();
             httpClient.Timeout = TimeSpan.FromMinutes(2);
 
-            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") ?? "http://korenet-microsoftfabric-integration.korenet.svc:50051";
+            // PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be explicitly configured
+            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") 
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be configured.");
 
-            // Determine network type for USDT (TRC20, ERC20, BEP20)
+            // Determine network type for USDT(TRC20, ERC20, BEP20)
             var networkType = network?.ToUpperInvariant() switch
             {
                 "TRON" or "TRC20" => "tron",
@@ -582,9 +588,11 @@ namespace KoreNet.API.Services
             using var httpClient = new System.Net.Http.HttpClient();
             httpClient.Timeout = TimeSpan.FromMinutes(2);
 
-            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") ?? "http://korenet-microsoftfabric-integration.korenet.svc:50051";
+            // PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be explicitly configured
+            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") 
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be configured.");
 
-            // Determine network type for USDC (ERC20, Polygon, Solana, etc.)
+            // Determine network type for USDC(ERC20, Polygon, Solana, etc.)
             var networkType = network?.ToUpperInvariant() switch
             {
                 "ETHEREUM" or "ERC20" => "ethereum",
