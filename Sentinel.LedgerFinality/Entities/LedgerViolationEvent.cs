@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Sentinel.LedgerFinality.Enums;
 
 namespace Sentinel.LedgerFinality.Entities;
@@ -8,7 +9,8 @@ namespace Sentinel.LedgerFinality.Entities;
 /// </summary>
 public class LedgerViolationEvent
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = CreateSecureGuid();
+    private static Guid CreateSecureGuid() { var b = new byte[16]; RandomNumberGenerator.Fill(b); return new Guid(b); }
     
     public Guid TransactionId { get; set; }
     
@@ -101,7 +103,8 @@ public class LedgerViolationEvent
 /// </summary>
 public class RegulatorBundle
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = CreateSecureGuid();
+    private static Guid CreateSecureGuid() { var b = new byte[16]; RandomNumberGenerator.Fill(b); return new Guid(b); }
     
     public Guid TransactionId { get; set; }
     
@@ -209,7 +212,8 @@ public class RegulatorBundle
 /// </summary>
 public class SentinelAutoActionLog
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = CreateSecureGuid();
+    private static Guid CreateSecureGuid() { var b = new byte[16]; RandomNumberGenerator.Fill(b); return new Guid(b); }
     
     public Guid TransactionId { get; set; }
     

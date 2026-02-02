@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using Common.Fabric.Services;
 using Common.Fabric.Messaging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -103,6 +105,7 @@ namespace Common.Fabric.SettlementTruth
         private readonly IAuditTrail _auditTrail;
         private readonly ILickSigner _lickSigner;
         private readonly IMessageBus _messageBus;
+        private readonly IKoreIdService _koreIdService;
 
         // In-memory storage for demonstration - in production this would be database-backed
         private static readonly Dictionary<string, LedgerTransaction> _transactions = new();
@@ -112,12 +115,14 @@ namespace Common.Fabric.SettlementTruth
             ILogger<CreditDebitLedgerService> logger,
             IAuditTrail auditTrail,
             ILickSigner lickSigner,
-            IMessageBus messageBus)
+            IMessageBus messageBus,
+            IKoreIdService koreIdService)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _lickSigner = lickSigner;
             _messageBus = messageBus;
+            _koreIdService = koreIdService;
         }
 
         public async Task<LedgerTransactionResult> CreateLedgerTransactionAsync(
@@ -130,7 +135,7 @@ namespace Common.Fabric.SettlementTruth
 
             var transaction = new LedgerTransaction
             {
-                TransactionId = Guid.NewGuid().ToString(),
+                TransactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction),
                 KoreId = request.KoreId,
                 Uetr = request.Uetr,
                 Amount = request.Amount,
@@ -473,7 +478,7 @@ namespace Common.Fabric.SettlementTruth
             // Create DEBIT entry
             var debitEntry = new LedgerEntry
             {
-                EntryId = $"DEBIT-{layer}-{Guid.NewGuid():N}",
+                EntryId = _koreIdService.GenerateSpecialKoreId("DBT", layer.ToString()[^4..]),
                 TransactionId = transaction.TransactionId,
                 KoreId = transaction.KoreId,
                 Uetr = transaction.Uetr,
@@ -492,7 +497,7 @@ namespace Common.Fabric.SettlementTruth
             // Create CREDIT entry
             var creditEntry = new LedgerEntry
             {
-                EntryId = $"CREDIT-{layer}-{Guid.NewGuid():N}",
+                EntryId = _koreIdService.GenerateSpecialKoreId("CRD", layer.ToString()[^4..]),
                 TransactionId = transaction.TransactionId,
                 KoreId = transaction.KoreId,
                 Uetr = transaction.Uetr,

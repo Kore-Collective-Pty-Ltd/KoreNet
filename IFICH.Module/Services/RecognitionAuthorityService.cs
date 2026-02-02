@@ -124,9 +124,16 @@ namespace IFICH.Module.Services
                     var stateChainHash = GenerateStateChainHash(request.KoreId, RecognitionState.SUBMITTED, null, now);
                     var lickSignature = await GenerateLickSignatureAsync(request.KoreId, RecognitionState.SUBMITTED, now, ct);
 
+                    using var rng = RandomNumberGenerator.Create();
+                    var eventIdBytes = new byte[16];
+                    rng.GetBytes(eventIdBytes);
+
+                    var histIdBytes = new byte[16];
+                    rng.GetBytes(histIdBytes);
+
                     var recognitionEvent = new RecognitionEvent
                     {
-                        Id = Guid.NewGuid(),
+                        Id = new Guid(eventIdBytes),
                         KoreId = request.KoreId,
                         Uetr = request.Uetr,
                         Imad = request.Imad,
@@ -153,7 +160,7 @@ namespace IFICH.Module.Services
                         {
                             new()
                             {
-                                Id = Guid.NewGuid(),
+                                Id = new Guid(histIdBytes),
                                 RecognitionEventId = Guid.Empty,
                                 FromState = RecognitionState.SUBMITTED,
                                 ToState = RecognitionState.SUBMITTED,
@@ -295,9 +302,13 @@ namespace IFICH.Module.Services
 
                     UpdateStateTimestamps(recognitionEvent, targetState, now);
 
+                    using var transRng = RandomNumberGenerator.Create();
+                    var transIdBytes = new byte[16];
+                    transRng.GetBytes(transIdBytes);
+
                     var transition = new RecognitionStateTransition
                     {
-                        Id = Guid.NewGuid(),
+                        Id = new Guid(transIdBytes),
                         RecognitionEventId = recognitionEvent.Id,
                         FromState = previousState,
                         ToState = targetState,
