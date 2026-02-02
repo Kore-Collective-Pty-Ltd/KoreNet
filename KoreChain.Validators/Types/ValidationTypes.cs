@@ -208,14 +208,11 @@ namespace KoreChain.Validators.Types
             
             if (string.IsNullOrEmpty(configuredEndpoint) || configuredEndpoint.Contains("localhost"))
             {
-                if (isProduction)
-                {
-                    throw new InvalidOperationException(
-                        $"Production {networkId} validator requires a real node endpoint. " +
-                        $"Configure KoreChain:Validators:{networkId}:NodeUrl with a production endpoint. " +
-                        "Localhost endpoints are not allowed in production.");
-                }
-                _nodeEndpoint = configuredEndpoint ?? "http://localhost:8545";
+                    // PRODUCTION ENFORCEMENT: Always require configured node endpoint - no localhost fallback
+                throw new InvalidOperationException(
+                    $"PRODUCTION ENFORCEMENT: {networkId} validator requires a real node endpoint. " +
+                    $"Configure KoreChain:Validators:{networkId}:NodeUrl with a production endpoint. " +
+                    "No localhost fallback allowed.");
             }
             else
             {
