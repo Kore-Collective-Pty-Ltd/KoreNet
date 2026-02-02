@@ -1127,6 +1127,13 @@ namespace Common.Fabric
             services.AddHttpClient<IUetrHubNodeCommunicationService, UetrHubNodeCommunicationService>();
             services.Configure<UetrHubNodeConfig>(config.GetSection("UetrHubNode"));
 
+            // PASA Rail Execution Service - CRITICAL for PASA rail crossing execution
+            // Executes PASA rail crossings for South African payment infrastructure
+            // Integrates with: SAMOS, EFT, RTC, PayShap, SIRESS
+            // All 21 LICK variants, all 16 UV variants, OmniVision enabled
+            services.AddScoped<IPasaRailExecutionService, PasaRailExecutionService>();
+            services.AddHttpClient<IPasaRailExecutionService, PasaRailExecutionService>();
+            
             // Node Desk Verification Service - CRITICAL enforcement service
             // Ensures NO transaction can be marked as CREDITED/POSTED/VISIBLE until PASA Rails cross the Node Desk
             // Enforcement Rules:
