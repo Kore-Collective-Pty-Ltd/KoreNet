@@ -69,19 +69,33 @@ public class UniversalCardOrchestrator : IUniversalCardOrchestrator
         _lickSigner = lickSigner;
         _httpClient = httpClientFactory.CreateClient();
 
-        _fabricDataChannel = GrpcChannel.ForAddress(configuration["GrpcServices:FabricData"] ?? "http://fabric-data.korenet.svc:50051");
-        _korePulseChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KorePulse"] ?? "http://korepulse.korenet.svc:50051");
-        _koreRouterChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreRouter"] ?? "http://korerouter.korenet.svc:50051");
-        _koreGuardChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreGuard"] ?? "http://koreguard.korenet.svc:50051");
-        _koreVaultChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreVault"] ?? "http://korevault.korenet.svc:50051");
-        _koreSettlementChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreSettlement"] ?? "http://koresettlement.korenet.svc:50051");
-        _koreChainChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreChain"] ?? "http://korechain.korenet.svc:50051");
-        _koreNationChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreNation"] ?? "http://korenation.korenet.svc:50051");
-        _koreOrchestratorChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreOrchestrator"] ?? "http://koreorchestrator.korenet.svc:50051");
-        _koreIdChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreID"] ?? "http://koreid.korenet.svc:50051");
-        _escrowChannel = GrpcChannel.ForAddress(configuration["GrpcServices:Escrow"] ?? "http://escrow.korenet.svc:50051");
-        _complianceChannel = GrpcChannel.ForAddress(configuration["GrpcServices:Compliance"] ?? "http://compliance.korenet.svc:50051");
-        _governanceChannel = GrpcChannel.ForAddress(configuration["GrpcServices:Governance"] ?? "http://governance.korenet.svc:50051");
+        // PRODUCTION ENFORCEMENT: All gRPC service endpoints must be explicitly configured
+        _fabricDataChannel = GrpcChannel.ForAddress(configuration["GrpcServices:FabricData"] 
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:FabricData must be configured."));
+        _korePulseChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KorePulse"] 
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:KorePulse must be configured."));
+        _koreRouterChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreRouter"] 
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:KoreRouter must be configured."));
+        _koreGuardChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreGuard"] 
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:KoreGuard must be configured."));
+        _koreVaultChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreVault"] 
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:KoreVault must be configured."));
+        _koreSettlementChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreSettlement"] 
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:KoreSettlement must be configured."));
+        _koreChainChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreChain"] 
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:KoreChain must be configured."));
+        _koreNationChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreNation"] 
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:KoreNation must be configured."));
+        _koreOrchestratorChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreOrchestrator"] 
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:KoreOrchestrator must be configured."));
+        _koreIdChannel = GrpcChannel.ForAddress(configuration["GrpcServices:KoreID"] 
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:KoreID must be configured."));
+        _escrowChannel = GrpcChannel.ForAddress(configuration["GrpcServices:Escrow"] 
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:Escrow must be configured."));
+        _complianceChannel = GrpcChannel.ForAddress(configuration["GrpcServices:Compliance"] 
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:Compliance must be configured."));
+        _governanceChannel = GrpcChannel.ForAddress(configuration["GrpcServices:Governance"] 
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:Governance must be configured."));
     }
 
     public async Task<UniversalCardResponse> ProcessCardOperationAsync(UniversalCardRequest request, CancellationToken cancellationToken = default)

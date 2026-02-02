@@ -44,8 +44,9 @@ public class SentinelGrpcClient : ISentinelGrpcClient, IDisposable
     {
         _logger = logger;
         _configuration = configuration;
+        // PRODUCTION ENFORCEMENT: Sentinel gRPC endpoint must be explicitly configured
         _sentinelServiceEndpoint = configuration["Sentinel:GrpcEndpoint"] 
-            ?? "http://sentinel-service.sentinel.svc.cluster.local:8443";
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Sentinel:GrpcEndpoint must be configured.");
         
         // Create gRPC channel with HTTP/2 configuration
         var httpHandler = new SocketsHttpHandler
