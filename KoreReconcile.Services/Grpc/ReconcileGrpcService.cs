@@ -633,7 +633,7 @@ namespace KoreReconcile.Services.Grpc
                     TransactionId = request.TransactionId,
                     CurrentState = transaction.State,
                     EventType = request.EventType,
-                    CorrelationId = Guid.NewGuid(),
+                    CorrelationId = GenerateSecureCorrelationId(),
                     OperatorId = string.IsNullOrEmpty(request.OperatorId) ? "GRPC_OPERATOR" : request.OperatorId,
                     Timestamp = DateTime.UtcNow,
                     Notes = request.Notes
