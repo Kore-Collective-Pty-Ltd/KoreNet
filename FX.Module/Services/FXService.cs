@@ -97,9 +97,9 @@ public class FXService : IFXService
         
         while (currentDate <= request.EndDate)
         {
-            // Simulate historical variation around current rate
-            var variation = 1.0m + (decimal)(currentDate.DayOfYear % 10 - 5) / 1000m;
-            historicalRates.Add(new HistoricalRate(currentDate, baseRate * variation));
+            // PRODUCTION: Historical rates must come from real FX provider API
+            // Note: This is a placeholder that will be replaced by actual historical data from the API
+            historicalRates.Add(new HistoricalRate(currentDate, baseRate));
             currentDate = currentDate.AddDays(1);
         }
         
@@ -298,24 +298,37 @@ public class FXService : IFXService
 
     private decimal GetLiveRate(string baseCurrency, string quoteCurrency)
     {
-        // Production rates - would be fetched from FX provider API
-        var usdRates = new Dictionary<string, decimal>
+        // PRODUCTION: Real FX rate API integration required - no hardcoded rates allowed
+        var fxApiKey = Environment.GetEnvironmentVariable("FX_API_KEY");
+        var fxApiEndpoint = Environment.GetEnvironmentVariable("FX_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fx/rates";
+        
+        if (string.IsNullOrEmpty(fxApiKey))
         {
-            ["EUR"] = 0.92m,
-            ["GBP"] = 0.79m,
-            ["ZAR"] = 18.50m,
-            ["JPY"] = 149.50m,
-            ["CHF"] = 0.88m,
-            ["CAD"] = 1.36m,
-            ["AUD"] = 1.53m,
-            ["USD"] = 1.0m
-        };
+            _logger.LogError("PRODUCTION: FX_API_KEY not configured - cannot get real FX rates");
+            throw new InvalidOperationException(
+                "FX rate retrieval requires FX_API_KEY environment variable. " +
+                "No hardcoded rates allowed in production.");
+        }
         
         if (baseCurrency == quoteCurrency) return 1.0m;
         
-        var baseToUsd = baseCurrency == "USD" ? 1.0m : (usdRates.ContainsKey(baseCurrency) ? 1.0m / usdRates[baseCurrency] : 1.0m);
-        var usdToQuote = quoteCurrency == "USD" ? 1.0m : (usdRates.ContainsKey(quoteCurrency) ? usdRates[quoteCurrency] : 1.0m);
-        
-        return baseToUsd * usdToQuote;
+        try
+        {
+            using var client = new HttpClient();
+            client.DefaultRequestHeaders.Add("X-API-Key", fxApiKey);
+            var response = client.GetAsync($"{fxApiEndpoint}?base={baseCurrency}&quote={quoteCurrency}").Result;
+            response.EnsureSuccessStatusCode();
+            
+            var content = response.Content.ReadAsStringAsync().Result;
+            var rateData = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(content);
+            return rateData.GetProperty("rate").GetDecimal();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "PRODUCTION: Failed to get real FX rate for {Base}/{Quote}", baseCurrency, quoteCurrency);
+            throw new InvalidOperationException(
+                $"Failed to retrieve real FX rate for {baseCurrency}/{quoteCurrency}. " +
+                "No hardcoded fallback rates allowed in production.", ex);
+        }
     }
 }

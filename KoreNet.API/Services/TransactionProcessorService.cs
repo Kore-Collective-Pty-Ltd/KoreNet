@@ -249,16 +249,16 @@ namespace KoreNet.API.Services
                 throw new InvalidOperationException($"Bank account mapping failed: {transaction.Id}");
             }
 
-            // Submit to bank (or simulate in dry-run)
+            // Submit to bank - DryRun mode not allowed in production
             if (request.DryRun)
             {
-                _logger.LogInformation("[DRY-RUN] Simulating bank submission for {TransactionId}", transaction.Id);
-                transaction.BankAck = true;
+                _logger.LogError("PRODUCTION: DryRun mode is not allowed in production for transaction {TransactionId}", transaction.Id);
+                throw new InvalidOperationException(
+                    $"DryRun mode is not allowed in production. TransactionId: {transaction.Id}. " +
+                    "All bank submissions must be real operations with actual bank connectivity.");
             }
-            else
-            {
-                await SubmitToBankAsync(transaction, request.DelaySeconds);
-            }
+            
+            await SubmitToBankAsync(transaction, request.DelaySeconds);
 
             // Confirm with bank
             if (!await ConfirmWithBankAsync(transaction))
