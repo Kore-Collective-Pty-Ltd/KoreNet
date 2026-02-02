@@ -2581,7 +2581,10 @@ namespace Common.Fabric.Genesis
                     result.WebhookEnabled = true;
                     result.WebhookPort = config.WebhookPort;
                     result.WebhookPath = config.WebhookPath;
-                    result.WebhookUrl = $"http://localhost:{config.WebhookPort}{config.WebhookPath}";
+                    // PRODUCTION ENFORCEMENT: Webhook URL must use production host - no localhost allowed
+                    var webhookHost = Environment.GetEnvironmentVariable("WEBHOOK_HOST") 
+                        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: WEBHOOK_HOST environment variable must be configured for webhook URLs. No localhost allowed.");
+                    result.WebhookUrl = $"https://{webhookHost}:{config.WebhookPort}{config.WebhookPath}";
                 }
 
                 var lickPayload = $"ACK_MONITORING|{result.MonitoringId}|{uetr}|{trn}|{DateTime.UtcNow:O}";
