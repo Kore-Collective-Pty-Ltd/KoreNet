@@ -18,6 +18,9 @@ public class KorePulseIntegrationService : IKorePulseIntegration
     {
         try
         {
+            var korePulseEndpoint = Environment.GetEnvironmentVariable("KOREPULSE_API_ENDPOINT") 
+                ?? "https://pulse.korenet.cloud/api/v1";
+            
             var monitoringPayload = new
             {
                 orchestrationId = request.OrchestrationId,
@@ -29,10 +32,26 @@ public class KorePulseIntegrationService : IKorePulseIntegration
                 comprehensiveLogging = true
             };
 
-            _logger.LogInformation("Started KorePulse monitoring for {OrchestrationId} with level {Level}",
+            _logger.LogInformation("Starting KorePulse monitoring for {OrchestrationId} with level {Level}",
                 request.OrchestrationId, request.MonitoringLevel);
 
-            await Task.CompletedTask;
+            // PRODUCTION: Real KorePulse API call
+            var content = new StringContent(
+                JsonSerializer.Serialize(monitoringPayload),
+                System.Text.Encoding.UTF8,
+                "application/json");
+            
+            var response = await _httpClient.PostAsync($"{korePulseEndpoint}/monitoring/start", content);
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("KorePulse API returned non-success: {StatusCode}", response.StatusCode);
+            }
+            else
+            {
+                _logger.LogInformation("KorePulse monitoring started successfully for {OrchestrationId}", 
+                    request.OrchestrationId);
+            }
         }
         catch (Exception ex)
         {
