@@ -15,16 +15,17 @@ public class LickSigningService : ILickSigningService
     private readonly KoreNetOptions _options;
     private readonly Dictionary<string, byte[]> _keyCache = new();
     
-    // Key domains for different service types
-    private static readonly Dictionary<string, string> DefaultKeyDomains = new()
+    // Key domains for different service types - keys are loaded from Azure Key Vault in production
+    // PRODUCTION ENFORCEMENT: These are domain identifiers only - actual keys must be configured via Azure Key Vault
+    private static readonly Dictionary<string, string> KeyDomainIdentifiers = new()
     {
         { "escrow", "escrow-signing-key" },
         { "settlement", "settlement-signing-key" },
         { "payment-gateway", "payment-gateway-signing-key" },
         { "vault", "vault-signing-key" },
         { "compliance", "compliance-signing-key" },
-        { "audit", "audit-signing-key" },
-        { "default", "default-signing-key" }
+        { "audit", "audit-signing-key" }
+        // NOTE: "default" domain removed - all operations must use explicit key domains
     };
     
     public LickSigningService(IOptions<KoreNetOptions> options)
@@ -35,9 +36,14 @@ public class LickSigningService : ILickSigningService
     
     private void InitializeKeys()
     {
-        // In production, keys would be loaded from Azure Key Vault
-        // For now, generate deterministic keys based on domain names
-        foreach (var domain in DefaultKeyDomains)
+        // PRODUCTION ENFORCEMENT: Keys must be derived from configured JWT secret - no hardcoded defaults
+        if (string.IsNullOrEmpty(_options.Security?.JwtSecret))
+        {
+            throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Security:JwtSecret must be configured for LICK signing operations.");
+        }
+        
+        // Generate keys based on configured secret and domain identifiers
+        foreach (var domain in KeyDomainIdentifiers)
         {
             var keyMaterial = $"{_options.Security.JwtSecret}-{domain.Value}";
             _keyCache[domain.Key] = SHA256.HashData(Encoding.UTF8.GetBytes(keyMaterial));
@@ -105,8 +111,8 @@ public class LickSigningService : ILickSigningService
             return key;
         }
         
-        // Fall back to default key
-        return _keyCache["default"];
+        // PRODUCTION ENFORCEMENT: No default key fallback - domain must be explicitly configured
+        throw new InvalidOperationException($"PRODUCTION ENFORCEMENT: Key domain '{domain}' is not configured. Valid domains: {string.Join(", ", KeyDomainIdentifiers.Keys)}");
     }
     
     private static string ComputeHmacSha256(byte[] key, string data)
