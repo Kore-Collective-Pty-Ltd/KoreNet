@@ -1506,17 +1506,32 @@ app.MapGet("/api/info", () => Results.Ok(new
     timestamp = DateTime.UtcNow
 }));
 
-app.MapGet("/api/test-auth", () => Results.Ok(new
-{
-    message = "Test endpoint - no auth required",
-    timestamp = DateTime.UtcNow,
-    jwtConfig = new
+app.MapGet("/api/test-auth", () => {
+    // PRODUCTION ENFORCEMENT: Test endpoints are blocked in production
+    var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+    if (isProduction)
     {
-        issuer = "korenet.cloud",
-        audience = "api.korenet.cloud",
-        secretKeyLength = "KoreNet-Default-Secret-Key-2024-Enterprise".Length
+        return Results.BadRequest(new
+        {
+            success = false,
+            error = "PRODUCTION ENFORCEMENT: Test endpoints are not allowed in production.",
+            timestamp = DateTime.UtcNow
+        });
     }
-}));
+    
+    return Results.Ok(new
+    {
+        message = "Test endpoint - no auth required",
+        timestamp = DateTime.UtcNow,
+        jwtConfig = new
+        {
+            issuer = "korenet.cloud",
+            audience = "api.korenet.cloud",
+            secretKeyLength = 64 // Length only, no actual key exposed
+        },
+        warning = "TEST ENDPOINT - Blocked in production"
+    });
+});
 
 app.MapGet("/docs/openapi", () => Results.Redirect("/docs/openapi/index.html"));
 app.MapGet("/docs31", () => Results.Redirect("/docs/openapi/index.html"));
