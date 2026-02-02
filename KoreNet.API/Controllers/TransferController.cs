@@ -587,12 +587,25 @@ namespace KoreNet.API.Controllers
         [HttpGet("test-auth")]
         public async Task<IActionResult> TestAuth()
         {
+            // PRODUCTION ENFORCEMENT: Test endpoints are blocked in production
+            var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+            if (isProduction)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    error = "PRODUCTION ENFORCEMENT: Test endpoints are not allowed in production. Use the real authentication endpoints.",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            
             return Ok(new
             {
                 message = "JWT authentication working",
                 user = User.Identity?.Name ?? "anonymous",
                 timestamp = DateTime.UtcNow,
-                claims = User.Claims.Select(c => new { c.Type, c.Value }).ToArray()
+                claims = User.Claims.Select(c => new { c.Type, c.Value }).ToArray(),
+                warning = "TEST ENDPOINT - Blocked in production"
             });
         }
 
@@ -1657,6 +1670,18 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> TestVaultTransfer([FromBody] VaultTransferRequest request)
         {
+            // PRODUCTION ENFORCEMENT: Test endpoints are blocked in production
+            var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+            if (isProduction)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    error = "PRODUCTION ENFORCEMENT: Test endpoints are not allowed in production. Use the real vault-to-vault transfer endpoint.",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            
             try
             {
                 var result = await _transferHandler.ProcessVaultTransferAsync(
@@ -1669,7 +1694,8 @@ namespace KoreNet.API.Controllers
                     success = true,
                     result = result,
                     message = "Test endpoint - authentication bypassed for debugging",
-                    timestamp = DateTime.UtcNow
+                    timestamp = DateTime.UtcNow,
+                    warning = "TEST ENDPOINT - Blocked in production"
                 });
             }
             catch (Exception ex)
@@ -1738,6 +1764,18 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> TestHamiltonReserveTransfer([FromBody] HighValueTransferRequest request)
         {
+            // PRODUCTION ENFORCEMENT: Test endpoints are blocked in production
+            var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+            if (isProduction)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    error = "PRODUCTION ENFORCEMENT: Test endpoints are not allowed in production. Use the real hamilton-reserve transfer endpoint.",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            
             try
             {
                 if (request.Amount < 150000000m)
@@ -1771,7 +1809,8 @@ namespace KoreNet.API.Controllers
                         routingBank = "New York Mellon",
                         complianceReference = request.ComplianceReference,
                         message = "Test endpoint - authentication bypassed for debugging",
-                        timestamp = DateTime.UtcNow
+                        timestamp = DateTime.UtcNow,
+                        warning = "TEST ENDPOINT - Blocked in production"
                     });
                 }
 
@@ -1976,6 +2015,18 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> TestCapitecTransfer([FromBody] CapitecTransferRequest request)
         {
+            // PRODUCTION ENFORCEMENT: Test endpoints are blocked in production
+            var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+            if (isProduction)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    error = "PRODUCTION ENFORCEMENT: Test endpoints are not allowed in production. Use the real capitec-transfer endpoint.",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            
             try
             {
                 var bankTransferRequest = new VaultToBankTransferRequest
@@ -1998,7 +2049,8 @@ namespace KoreNet.API.Controllers
                     result = result,
                     message = "Test endpoint - authentication bypassed for debugging",
                     timestamp = DateTime.UtcNow,
-                    mt103Generated = result.Success
+                    mt103Generated = result.Success,
+                    warning = "TEST ENDPOINT - Blocked in production"
                 });
             }
             catch (Exception ex)
