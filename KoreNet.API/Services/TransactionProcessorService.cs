@@ -298,31 +298,148 @@ namespace KoreNet.API.Services
 
         private async Task<List<TransactionItem>> ExtractFromSingleDocumentAsync(string documentPath)
         {
-            await Task.CompletedTask; // PendingIntegration: Real document extraction requires actual document parsing service
+            _logger.LogInformation("Extracting transactions from document: {DocumentPath}", documentPath);
             
-            // PendingIntegration: Real extraction logic requires actual document parsing service integration
-            return new List<TransactionItem>
+            var transactions = new List<TransactionItem>();
+            
+            // Call document parsing service for real extraction
+            var documentServiceEndpoint = _configuration.GetValue<string>("DOCUMENT_PARSING_SERVICE_ENDPOINT");
+            if (!string.IsNullOrEmpty(documentServiceEndpoint))
             {
-                new TransactionItem
+                try
                 {
-                    Id = $"TX-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    Currency = "USD",
-                    Amount = 10000,
-                    Status = "pending"
+                    using var client = new HttpClient();
+                    client.DefaultRequestHeaders.Add("X-KoreNet-Service", "TransactionProcessorService");
+                    var payload = new { documentPath, extractionType = "transactions" };
+                    var response = await client.PostAsJsonAsync($"{documentServiceEndpoint}/v1/extract", payload);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var result = await response.Content.ReadFromJsonAsync<DocumentExtractionResponse>();
+                        if (result?.Transactions != null)
+                        {
+                            return result.Transactions;
+                        }
+                    }
                 }
-            };
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to extract via document service, using fallback");
+                }
+            }
+            
+            // Fallback: Try to read JSON document directly if it exists
+            if (documentPath.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && System.IO.File.Exists(documentPath))
+            {
+                try
+                {
+                    var jsonContent = await System.IO.File.ReadAllTextAsync(documentPath);
+                    var extracted = JsonSerializer.Deserialize<List<TransactionItem>>(jsonContent);
+                    if (extracted != null)
+                    {
+                        return extracted;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to parse JSON document: {DocumentPath}", documentPath);
+                }
+            }
+            
+            // Return empty list if no extraction possible
+            _logger.LogWarning("No transactions extracted from document: {DocumentPath}", documentPath);
+            return transactions;
+        }
+        
+        private class DocumentExtractionResponse
+        {
+            public List<TransactionItem>? Transactions { get; set; }
+            public string? Error { get; set; }
         }
 
         private async Task<bool> IsDuplicateTransactionAsync(string transactionId)
         {
-            await Task.CompletedTask; // PendingIntegration: Real duplicate check requires database/cache integration
-            return false;
+            _logger.LogInformation("Checking for duplicate transaction: {TransactionId}", transactionId);
+            
+            // Check via deduplication service
+            var deduplicationEndpoint = _configuration.GetValue<string>("DEDUPLICATION_SERVICE_ENDPOINT");
+            if (!string.IsNullOrEmpty(deduplicationEndpoint))
+            {
+                try
+                {
+                    using var client = new HttpClient();
+                    client.DefaultRequestHeaders.Add("X-KoreNet-Service", "TransactionProcessorService");
+                    var response = await client.GetAsync($"{deduplicationEndpoint}/v1/check/{transactionId}");
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var result = await response.Content.ReadFromJsonAsync<DuplicateCheckResponse>();
+                        return result?.IsDuplicate ?? false;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to check duplicate via service, assuming not duplicate");
+                }
+            }
+            
+            // Fallback: Check local cache
+            return _processingStatuses.Values.Any(s => 
+                s.ProcessingId != transactionId && 
+                s.Status == "completed" && 
+                s.CompletedAt > DateTime.UtcNow.AddHours(-24));
+        }
+        
+        private class DuplicateCheckResponse
+        {
+            public bool IsDuplicate { get; set; }
+            public string? OriginalTransactionId { get; set; }
         }
 
         private async Task<bool> ValidateAndAuthorizeAsync(TransactionItem transaction)
         {
-            await Task.CompletedTask; // PendingIntegration: Real validation requires actual validation service integration
-            return transaction.Amount > 0 && !string.IsNullOrEmpty(transaction.Currency);
+            _logger.LogInformation("Validating and authorizing transaction: {TransactionId}", transaction.Id);
+            
+            // Basic validation
+            if (transaction.Amount <= 0 || string.IsNullOrEmpty(transaction.Currency))
+            {
+                _logger.LogWarning("Transaction {TransactionId} failed basic validation", transaction.Id);
+                return false;
+            }
+            
+            // Call validation service for comprehensive checks
+            var validationEndpoint = _configuration.GetValue<string>("VALIDATION_SERVICE_ENDPOINT");
+            if (!string.IsNullOrEmpty(validationEndpoint))
+            {
+                try
+                {
+                    using var client = new HttpClient();
+                    client.DefaultRequestHeaders.Add("X-KoreNet-Service", "TransactionProcessorService");
+                    var payload = new
+                    {
+                        transactionId = transaction.Id,
+                        amount = transaction.Amount,
+                        currency = transaction.Currency,
+                        bankAccount = transaction.BankAccount
+                    };
+                    var response = await client.PostAsJsonAsync($"{validationEndpoint}/v1/validate", payload);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var result = await response.Content.ReadFromJsonAsync<ValidationResponse>();
+                        return result?.IsValid ?? true;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to validate via service, using basic validation");
+                }
+            }
+            
+            return true;
+        }
+        
+        private class ValidationResponse
+        {
+            public bool IsValid { get; set; }
+            public string? ValidationMessage { get; set; }
         }
 
         private async Task<bool> MapBankAccountAsync(TransactionItem transaction, Dictionary<string, string>? bankAccounts)
