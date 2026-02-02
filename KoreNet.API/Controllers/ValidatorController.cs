@@ -25,13 +25,16 @@ namespace KoreNet.API.Controllers
             {
                 var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
                 
-                // Get configured node URLs from configuration
-                var ethereumNode = _configuration["KoreChain:Validators:Ethereum:NodeUrl"] ?? 
-                    (isProduction ? throw new InvalidOperationException("KoreChain:Validators:Ethereum:NodeUrl must be configured in production") : "http://localhost:8545");
-                var bitcoinNode = _configuration["KoreChain:Validators:Bitcoin:NodeUrl"] ?? 
-                    (isProduction ? throw new InvalidOperationException("KoreChain:Validators:Bitcoin:NodeUrl must be configured in production") : "http://localhost:8332");
-                var tronNode = _configuration["KoreChain:Validators:Tron:NodeUrl"] ?? 
-                    (isProduction ? throw new InvalidOperationException("KoreChain:Validators:Tron:NodeUrl must be configured in production") : "http://localhost:8090");
+                // PRODUCTION ENFORCEMENT: All validator node URLs must be configured - no localhost fallback
+                var ethereumNode = _configuration["KoreChain:Validators:Ethereum:NodeUrl"] 
+                    ?? Environment.GetEnvironmentVariable("ETHEREUM_NODE_URL")
+                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:Ethereum:NodeUrl or ETHEREUM_NODE_URL must be configured. No localhost fallback allowed.");
+                var bitcoinNode = _configuration["KoreChain:Validators:Bitcoin:NodeUrl"] 
+                    ?? Environment.GetEnvironmentVariable("BITCOIN_NODE_URL")
+                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:Bitcoin:NodeUrl or BITCOIN_NODE_URL must be configured. No localhost fallback allowed.");
+                var tronNode = _configuration["KoreChain:Validators:Tron:NodeUrl"] 
+                    ?? Environment.GetEnvironmentVariable("TRON_NODE_URL")
+                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:Tron:NodeUrl or TRON_NODE_URL must be configured. No localhost fallback allowed.");
                 
                 return Ok(new
                 {
@@ -120,7 +123,10 @@ namespace KoreNet.API.Controllers
                     }
                     
                     var ethereumConfig = _configuration.GetSection("KoreChain:Validators:Ethereum");
-                    var nodeUrl = ethereumConfig["NodeUrl"] ?? "http://localhost:8545";
+                    // PRODUCTION ENFORCEMENT: Node URL must be configured - no localhost fallback
+                    var nodeUrl = ethereumConfig["NodeUrl"] 
+                        ?? Environment.GetEnvironmentVariable("ETHEREUM_NODE_URL")
+                        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Ethereum NodeUrl must be configured. No localhost fallback allowed.");
                     var privateKey = ethereumConfig["PrivateKey"];
 
                     // TEST TRANSACTION: Generate test hash only in non-production
