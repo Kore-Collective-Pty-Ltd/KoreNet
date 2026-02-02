@@ -359,9 +359,11 @@ namespace Common.Fabric
             // Provides: Address resolution, payment processing, compliance verification, Travel Rule,
             // cross-module event broadcasting, LICK-authenticated inter-service communication,
             // integration with Treasury, Settlement, Escrow, and all KoreNet modules
+            // PRODUCTION ENFORCEMENT: UMA endpoint must be explicitly configured
             services.AddHttpClient("UMA", client =>
             {
-                client.BaseAddress = new Uri(config["UMA:Endpoint"] ?? "http://uma.default.svc.cluster.local:8080");
+                client.BaseAddress = new Uri(config["UMA:Endpoint"] 
+                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: UMA:Endpoint must be configured."));
                 client.Timeout = TimeSpan.FromSeconds(30);
             });
             services.AddScoped<IUMAIntegrationService, UMAIntegrationService>();
