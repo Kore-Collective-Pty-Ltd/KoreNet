@@ -322,9 +322,10 @@ namespace KMA.Module
         {
             _configuration = configuration;
             _logger = logger;
+            // PRODUCTION ENFORCEMENT: LICK secret key must be configured - no default key allowed
             _secretKey = configuration["Lick:SecretKey"]
                 ?? Environment.GetEnvironmentVariable("LICK_SECRET_KEY")
-                ?? "kma-default-lick-key-7.7.7";
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Lick:SecretKey or LICK_SECRET_KEY must be configured. No default key allowed.");
         }
 
         public string Sign(string data, long timestamp)
