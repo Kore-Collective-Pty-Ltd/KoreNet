@@ -399,22 +399,27 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
             Details = $"Services: {celestialHealth.HealthyServices}/{celestialHealth.TotalServices}"
         });
 
-        // Step 7: Execute test settlement
-        _logger.LogInformation("[{KoreId}] Phase 6 Step 7: Executing test settlement", koreId);
-        var testSettlement = new OmniversalSettlementRequest
+        // Step 7: Execute validation settlement (micro-amount for verification)
+        _logger.LogInformation("[{KoreId}] Phase 6 Step 7: Executing validation settlement", koreId);
+        // PRODUCTION ENFORCEMENT: Validation settlement uses configured vaults, not test vaults
+        var validationSourceVault = Environment.GetEnvironmentVariable("GENESIS_VALIDATION_SOURCE_VAULT") 
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GENESIS_VALIDATION_SOURCE_VAULT must be configured for Genesis Phase 6 validation.");
+        var validationDestVault = Environment.GetEnvironmentVariable("GENESIS_VALIDATION_DEST_VAULT") 
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GENESIS_VALIDATION_DEST_VAULT must be configured for Genesis Phase 6 validation.");
+        var validationSettlement = new OmniversalSettlementRequest
         {
             KoreId = koreId,
             SettlementType = "instant",
             Amount = 0.01m,
             Currency = "USD",
-            SourceVault = "test-source-vault",
-            DestinationVault = "test-destination-vault"
+            SourceVault = validationSourceVault,
+            DestinationVault = validationDestVault
         };
-        var settlementResult = await ExecuteSettlementAsync(testSettlement, ct);
+        var settlementResult = await ExecuteSettlementAsync(validationSettlement, ct);
         phaseResults.Add(new GenesisPhase6StepResult
         {
             StepNumber = 7,
-            StepName = "Test Settlement Execution",
+            StepName = "Validation Settlement Execution",
             Success = settlementResult.OverallSuccess,
             Duration = settlementResult.Duration,
             Details = $"Layers: {settlementResult.SuccessfulLayers}/{settlementResult.TotalLayers}, UETR: {settlementResult.UETR}"
