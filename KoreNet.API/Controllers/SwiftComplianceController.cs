@@ -162,38 +162,8 @@ namespace KoreNet.API.Controllers
             return Ok(status);
         }
 
-        [HttpPost("demo/validate")]
-        [AllowAnonymous]
-        [ProducesResponseType(typeof(SwiftComplianceResult), 200)]
-        public async Task<IActionResult> DemoValidation()
-        {
-            try
-            {
-                _logger.LogInformation("Demo SWIFT compliance validation requested");
-
-                var demoRequest = new SwiftComplianceRequest
-                {
-                    RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    MessageType = "pacs.008.001.08",
-                    InstitutionId = "KORENETVXXX",
-                    MessageData = new System.Collections.Generic.Dictionary<string, object>
-                    {
-                        { "amount", 1000000.00 },
-                        { "currency", "USD" },
-                        { "debtorBIC", "KORENETVXXX" },
-                        { "creditorBIC", "CITIUS33XXX" }
-                    }
-                };
-
-                var result = await _swiftComplianceService.ValidateComprehensiveComplianceAsync(demoRequest);
-
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error in demo validation");
-                return StatusCode(500, new { error = "Internal server error", message = ex.Message });
-            }
-        }
+        // PRODUCTION ENFORCEMENT: Demo endpoint permanently disabled
+        // Demo/test endpoints are not allowed in production systems
+        // Use the authenticated /validate endpoint with real transaction data
     }
 }
