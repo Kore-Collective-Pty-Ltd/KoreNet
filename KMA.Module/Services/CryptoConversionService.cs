@@ -80,13 +80,17 @@ namespace KMA.Module.Services
 
             _exchangeConfigs = new Dictionary<string, ExchangeConfig>
             {
+                // PRODUCTION ENFORCEMENT: All crypto exchange API credentials must be explicitly configured
                 ["OKX"] = new ExchangeConfig
                 {
                     Name = "OKX",
                     BaseUrl = configuration["CryptoExchanges:OKX:BaseUrl"] ?? "https://www.okx.com",
-                    ApiKey = configuration["CryptoExchanges:OKX:ApiKey"] ?? Environment.GetEnvironmentVariable("OKX_API_KEY") ?? "",
-                    ApiSecret = configuration["CryptoExchanges:OKX:ApiSecret"] ?? Environment.GetEnvironmentVariable("OKX_API_SECRET") ?? "",
-                    Passphrase = configuration["CryptoExchanges:OKX:Passphrase"] ?? Environment.GetEnvironmentVariable("OKX_PASSPHRASE") ?? "",
+                    ApiKey = configuration["CryptoExchanges:OKX:ApiKey"] ?? Environment.GetEnvironmentVariable("OKX_API_KEY") 
+                        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: OKX_API_KEY must be configured."),
+                    ApiSecret = configuration["CryptoExchanges:OKX:ApiSecret"] ?? Environment.GetEnvironmentVariable("OKX_API_SECRET") 
+                        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: OKX_API_SECRET must be configured."),
+                    Passphrase = configuration["CryptoExchanges:OKX:Passphrase"] ?? Environment.GetEnvironmentVariable("OKX_PASSPHRASE") 
+                        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: OKX_PASSPHRASE must be configured."),
                     Enabled = true,
                     FeePercent = 0.001m
                 },
@@ -94,8 +98,10 @@ namespace KMA.Module.Services
                 {
                     Name = "Binance",
                     BaseUrl = configuration["CryptoExchanges:Binance:BaseUrl"] ?? "https://api.binance.com",
-                    ApiKey = configuration["CryptoExchanges:Binance:ApiKey"] ?? Environment.GetEnvironmentVariable("BINANCE_API_KEY") ?? "",
-                    ApiSecret = configuration["CryptoExchanges:Binance:ApiSecret"] ?? Environment.GetEnvironmentVariable("BINANCE_API_SECRET") ?? "",
+                    ApiKey = configuration["CryptoExchanges:Binance:ApiKey"] ?? Environment.GetEnvironmentVariable("BINANCE_API_KEY") 
+                        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: BINANCE_API_KEY must be configured."),
+                    ApiSecret = configuration["CryptoExchanges:Binance:ApiSecret"] ?? Environment.GetEnvironmentVariable("BINANCE_API_SECRET") 
+                        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: BINANCE_API_SECRET must be configured."),
                     Enabled = true,
                     FeePercent = 0.001m
                 },
@@ -103,8 +109,10 @@ namespace KMA.Module.Services
                 {
                     Name = "OVEX",
                     BaseUrl = configuration["CryptoExchanges:OVEX:BaseUrl"] ?? "https://api.ovex.io",
-                    ApiKey = configuration["CryptoExchanges:OVEX:ApiKey"] ?? Environment.GetEnvironmentVariable("OVEX_API_KEY") ?? "",
-                    ApiSecret = configuration["CryptoExchanges:OVEX:ApiSecret"] ?? Environment.GetEnvironmentVariable("OVEX_API_SECRET") ?? "",
+                    ApiKey = configuration["CryptoExchanges:OVEX:ApiKey"] ?? Environment.GetEnvironmentVariable("OVEX_API_KEY") 
+                        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: OVEX_API_KEY must be configured."),
+                    ApiSecret = configuration["CryptoExchanges:OVEX:ApiSecret"] ?? Environment.GetEnvironmentVariable("OVEX_API_SECRET") 
+                        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: OVEX_API_SECRET must be configured."),
                     Enabled = true,
                     FeePercent = 0.0015m
                 },
@@ -112,8 +120,10 @@ namespace KMA.Module.Services
                 {
                     Name = "Coinbase",
                     BaseUrl = configuration["CryptoExchanges:Coinbase:BaseUrl"] ?? "https://api.coinbase.com",
-                    ApiKey = configuration["CryptoExchanges:Coinbase:ApiKey"] ?? Environment.GetEnvironmentVariable("COINBASE_API_KEY") ?? "",
-                    ApiSecret = configuration["CryptoExchanges:Coinbase:ApiSecret"] ?? Environment.GetEnvironmentVariable("COINBASE_API_SECRET") ?? "",
+                    ApiKey = configuration["CryptoExchanges:Coinbase:ApiKey"] ?? Environment.GetEnvironmentVariable("COINBASE_API_KEY") 
+                        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: COINBASE_API_KEY must be configured."),
+                    ApiSecret = configuration["CryptoExchanges:Coinbase:ApiSecret"] ?? Environment.GetEnvironmentVariable("COINBASE_API_SECRET") 
+                        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: COINBASE_API_SECRET must be configured."),
                     Enabled = true,
                     FeePercent = 0.0015m
                 },
@@ -121,8 +131,10 @@ namespace KMA.Module.Services
                 {
                     Name = "Kraken",
                     BaseUrl = configuration["CryptoExchanges:Kraken:BaseUrl"] ?? "https://api.kraken.com",
-                    ApiKey = configuration["CryptoExchanges:Kraken:ApiKey"] ?? Environment.GetEnvironmentVariable("KRAKEN_API_KEY") ?? "",
-                    ApiSecret = configuration["CryptoExchanges:Kraken:ApiSecret"] ?? Environment.GetEnvironmentVariable("KRAKEN_API_SECRET") ?? "",
+                    ApiKey = configuration["CryptoExchanges:Kraken:ApiKey"] ?? Environment.GetEnvironmentVariable("KRAKEN_API_KEY") 
+                        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KRAKEN_API_KEY must be configured."),
+                    ApiSecret = configuration["CryptoExchanges:Kraken:ApiSecret"] ?? Environment.GetEnvironmentVariable("KRAKEN_API_SECRET") 
+                        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KRAKEN_API_SECRET must be configured."),
                     Enabled = true,
                     FeePercent = 0.0016m
                 }

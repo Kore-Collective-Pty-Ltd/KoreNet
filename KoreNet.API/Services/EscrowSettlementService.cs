@@ -137,7 +137,9 @@ namespace KoreNet.API.Services
                     AuthorizedSigners = request.EscrowContract.Multisig.SignerRoles
                 };
 
-                var orchestratorEndpoint = _configuration["KoreOrchestrator:BaseUrl"] ?? "http://koreorchestrator.default.svc.cluster.local:8080";
+                // PRODUCTION ENFORCEMENT: KoreOrchestrator endpoint must be explicitly configured
+                var orchestratorEndpoint = _configuration["KoreOrchestrator:BaseUrl"] 
+                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreOrchestrator:BaseUrl must be configured.");
                 
                 // Generate a valid Ethereum address (40 hex chars = 20 bytes) from escrowId hash
                 using var sha256 = System.Security.Cryptography.SHA256.Create();
