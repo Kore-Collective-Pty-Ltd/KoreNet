@@ -36,7 +36,10 @@ public class KoreQuantumService : IKoreQuantumService
 
     private Task<string> SignTokenAsync(string tokenId, string valuationId, string requestedBy)
     {
-        var signingKey = _configuration["POST_SIGNING_KEY"] ?? "default-signing-key";
+        // PRODUCTION ENFORCEMENT: Signing key must be configured - no default key allowed
+        var signingKey = _configuration["POST_SIGNING_KEY"] 
+            ?? Environment.GetEnvironmentVariable("POST_SIGNING_KEY")
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: POST_SIGNING_KEY must be configured. No default key allowed.");
         var payload = $"{tokenId}:{valuationId}:{requestedBy}:{DateTime.UtcNow:O}";
         
         using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(signingKey));
