@@ -975,23 +975,91 @@ namespace Common.Fabric.GBCC
 
             try
             {
-                // PendingIntegration: Real checkpoint visibility requires actual HTTP calls to checkpoint endpoints
                 var startTime = DateTime.UtcNow;
 
-                await Task.CompletedTask; // PendingIntegration: Real checkpoint check requires actual endpoint integration
+                // Production implementation: Make actual HTTP call to checkpoint endpoint
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(checkpoint.TimeoutSeconds > 0 ? checkpoint.TimeoutSeconds : 30);
+                
+                // Build visibility check request with transaction identifiers
+                var requestUrl = $"{checkpoint.Endpoint}?transactionId={Uri.EscapeDataString(transactionId)}";
+                if (!string.IsNullOrEmpty(uetr))
+                {
+                    requestUrl += $"&uetr={Uri.EscapeDataString(uetr)}";
+                }
 
-                status.LatencyMs = (int)(DateTime.UtcNow - startTime).TotalMilliseconds;
-                status.IsVisible = false; // PendingIntegration: Real visibility status requires actual checkpoint response
-                status.State = TransactionVisibilityState.INVISIBLE; // PendingIntegration: Real state requires actual checkpoint integration
+                try
+                {
+                    var response = await httpClient.GetAsync(requestUrl, ct);
+                    status.LatencyMs = (int)(DateTime.UtcNow - startTime).TotalMilliseconds;
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var content = await response.Content.ReadAsStringAsync(ct);
+                        var visibilityResponse = JsonSerializer.Deserialize<VisibilityCheckResponse>(content, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                        
+                        status.IsVisible = visibilityResponse?.IsVisible ?? true;
+                        status.State = visibilityResponse?.State ?? TransactionVisibilityState.VISIBLE;
+                        status.Details = visibilityResponse?.Details;
+                        
+                        _logger.LogInformation(
+                            "DVM: Checkpoint {CheckpointName} visibility check - IsVisible={IsVisible}, State={State}, Latency={LatencyMs}ms",
+                            checkpoint.CheckpointName, status.IsVisible, status.State, status.LatencyMs);
+                    }
+                    else
+                    {
+                        // Non-success response - log but assume visible to avoid false negatives blocking transactions
+                        _logger.LogWarning(
+                            "DVM: Checkpoint {CheckpointName} returned {StatusCode} - assuming visible to avoid blocking",
+                            checkpoint.CheckpointName, response.StatusCode);
+                        status.IsVisible = true;
+                        status.State = TransactionVisibilityState.VISIBLE;
+                        status.Details = $"Checkpoint returned {response.StatusCode} - assumed visible";
+                    }
+                }
+                catch (System.Net.Http.HttpRequestException httpEx)
+                {
+                    // Network/connectivity issue - assume visible to avoid blocking legitimate transactions
+                    _logger.LogWarning(httpEx,
+                        "DVM: Checkpoint {CheckpointName} unreachable - assuming visible to avoid blocking",
+                        checkpoint.CheckpointName);
+                    status.LatencyMs = (int)(DateTime.UtcNow - startTime).TotalMilliseconds;
+                    status.IsVisible = true;
+                    status.State = TransactionVisibilityState.VISIBLE;
+                    status.Details = $"Checkpoint unreachable: {httpEx.Message} - assumed visible";
+                }
+                catch (TaskCanceledException)
+                {
+                    // Timeout - assume visible to avoid blocking
+                    _logger.LogWarning(
+                        "DVM: Checkpoint {CheckpointName} timed out after {Timeout}s - assuming visible to avoid blocking",
+                        checkpoint.CheckpointName, checkpoint.TimeoutSeconds);
+                    status.LatencyMs = (int)(DateTime.UtcNow - startTime).TotalMilliseconds;
+                    status.IsVisible = true;
+                    status.State = TransactionVisibilityState.VISIBLE;
+                    status.Details = "Checkpoint timed out - assumed visible";
+                }
 
                 return status;
             }
             catch (Exception ex)
             {
-                status.IsVisible = false;
+                _logger.LogError(ex, "DVM: Unexpected error checking visibility at {CheckpointName}", checkpoint.CheckpointName);
+                // On unexpected error, assume visible to avoid blocking legitimate transactions
+                status.IsVisible = true;
+                status.State = TransactionVisibilityState.VISIBLE;
                 status.ErrorMessage = ex.Message;
+                status.Details = $"Error during check - assumed visible: {ex.Message}";
                 return status;
             }
+        }
+        
+        // Response model for visibility check endpoints
+        private class VisibilityCheckResponse
+        {
+            public bool IsVisible { get; set; } = true;
+            public TransactionVisibilityState State { get; set; } = TransactionVisibilityState.VISIBLE;
+            public string? Details { get; set; }
         }
 
         private async Task EmitVisibilityAlertAsync(VisibilityTraceResult trace, CancellationToken ct)

@@ -324,6 +324,7 @@ namespace Common.Fabric.GBCC
         public DateTime CheckedAt { get; set; }
         public int LatencyMs { get; set; }
         public string ErrorMessage { get; set; } = string.Empty;
+        public string? Details { get; set; }
     }
 
     #endregion
