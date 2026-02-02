@@ -2,6 +2,7 @@ using FluentAssertions;
 using KoreNet.Sovereign.Core.Domain;
 using KoreNet.Sovereign.Core.Enums;
 using Xunit;
+using System.Security.Cryptography;
 
 namespace KoreNet.Sovereign.Core.Tests;
 
@@ -76,7 +77,7 @@ public class ArbitrationCourtTests
         var ruling = new ArbitrationRuling
         {
             RulingNumber = "RUL-2026-001",
-            DisputeId = Guid.NewGuid(),
+            DisputeId = new Guid(RandomNumberGenerator.GetBytes(16)),
             RulingType = "FINAL_JUDGMENT",
             IsBinding = true,
             Decision = "The respondent shall pay damages of EUR 1,000,000"
@@ -93,7 +94,7 @@ public class ArbitrationCourtTests
         var action = new EnforcementAction
         {
             ActionNumber = "ENF-2026-001",
-            RulingId = Guid.NewGuid(),
+            RulingId = new Guid(RandomNumberGenerator.GetBytes(16)),
             ActionType = "ASSET_FREEZE",
             TargetEntityId = "ENTITY-001",
             TargetEntityName = "Test Entity"
@@ -125,7 +126,7 @@ public class ArbitrationCourtTests
         var hearing = new DisputeHearing
         {
             HearingNumber = "HRG-2026-001",
-            DisputeId = Guid.NewGuid(),
+            DisputeId = new Guid(RandomNumberGenerator.GetBytes(16)),
             ScheduledAtUtc = DateTime.UtcNow.AddDays(30),
             HearingType = "ORAL_ARGUMENT",
             IsVirtual = true

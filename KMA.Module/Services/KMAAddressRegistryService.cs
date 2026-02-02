@@ -13,6 +13,7 @@ using Microsoft.Extensions.Logging;
 using KMA.Module.Models;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using System.Security.Cryptography;
 
 namespace KMA.Module.Services
 {
@@ -517,13 +518,13 @@ namespace KMA.Module.Services
         private string GenerateKoreId(string typeCode)
         {
             var date = DateTime.UtcNow.ToString("ddMMyy");
-            var guid = Guid.NewGuid().ToString("N").ToUpper();
+            var guid = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").ToUpper();
             return $"{date}{typeCode}/{guid[..8]}-{guid[8..12]}-{guid[12..16]}-{guid[16..20]}-{guid[20..32]}";
         }
 
         private string GenerateTraceId(string prefix)
         {
-            return $"KMA-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40].ToUpper();
+            return $"KMA-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..40].ToUpper();
         }
 
         #endregion

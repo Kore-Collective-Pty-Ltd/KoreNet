@@ -7,6 +7,7 @@ using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Services;
 using Xunit;
+using System.Security.Cryptography;
 
 namespace Sentinel.LedgerFinality.Tests.Services;
 
@@ -22,7 +23,7 @@ public class ReplaySettlementServiceTests : IDisposable
     public ReplaySettlementServiceTests()
     {
         var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
-            .UseInMemoryDatabase(databaseName: $"LedgerFinality_Replay_{Guid.NewGuid()}")
+            .UseInMemoryDatabase(databaseName: $"LedgerFinality_Replay_{new Guid(RandomNumberGenerator.GetBytes(16))}")
             .Options;
 
         _dbContext = new LedgerFinalityDbContext(options);
@@ -286,10 +287,10 @@ public class ReplaySettlementServiceTests : IDisposable
     {
         return await _stateMachineService.CreateTransactionAsync(new CreateTransactionRequest
         {
-            KoreId = $"KORE-{Guid.NewGuid():N}",
-            Uetr = Guid.NewGuid().ToString(),
-            Imad = $"IMAD-{Guid.NewGuid():N}",
-            Omad = $"OMAD-{Guid.NewGuid():N}",
+            KoreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+            Imad = $"IMAD-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            Omad = $"OMAD-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
             AmountMinorUnits = 100000,
             Currency = "USD",
             SenderBankCode = "SENDER001",

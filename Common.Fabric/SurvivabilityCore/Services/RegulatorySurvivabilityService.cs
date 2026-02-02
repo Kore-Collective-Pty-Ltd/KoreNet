@@ -14,6 +14,7 @@ using Common.Fabric.SurvivabilityCore.Interfaces;
 using Common.Fabric.SurvivabilityCore.Models;
 using Common.Fabric.Audit;
 using Common.Fabric.SurvivableFinancialOS.Data;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.SurvivabilityCore.Services;
 
@@ -54,7 +55,7 @@ public class RegulatorySurvivabilityService : IRegulatorySurvivabilityService
 
     public async Task<RegulatorySurvivabilityState> AssessRegulatorySurvivabilityAsync(CancellationToken ct = default)
     {
-        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{StateId}] Starting regulatory survivability assessment", stateId);
 
         var state = new RegulatorySurvivabilityState

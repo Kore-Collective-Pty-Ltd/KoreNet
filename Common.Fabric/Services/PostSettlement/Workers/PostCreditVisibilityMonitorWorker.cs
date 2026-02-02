@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using KoreNet.Common.Enums;
 using Common.Fabric.Audit;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services.PostSettlement.Workers
 {
@@ -169,7 +170,7 @@ namespace Common.Fabric.Services.PostSettlement.Workers
 
             var krptEvent = new KrptEventPayload
             {
-                EventId = Guid.NewGuid(),
+                EventId = new Guid(RandomNumberGenerator.GetBytes(16)),
                 PaymentId = trigger.PaymentId,
                 KoreId = trigger.KoreId,
                 TriggerId = trigger.TriggerId,
@@ -202,7 +203,7 @@ namespace Common.Fabric.Services.PostSettlement.Workers
 
             var escalation = new EscalationPayload
             {
-                EscalationId = Guid.NewGuid(),
+                EscalationId = new Guid(RandomNumberGenerator.GetBytes(16)),
                 PaymentId = trigger.PaymentId,
                 KoreId = trigger.KoreId,
                 TriggerId = trigger.TriggerId,

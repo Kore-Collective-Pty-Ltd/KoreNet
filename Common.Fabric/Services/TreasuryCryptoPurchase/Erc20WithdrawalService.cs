@@ -323,7 +323,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     ? wdIdProp.GetString()
                     : responseJson.TryGetProperty("wdId", out var wdProp)
                         ? wdProp.GetString()
-                        : Guid.NewGuid().ToString("N");
+                        : new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
 
                 var txId = responseJson.TryGetProperty("txId", out var txIdProp)
                     ? txIdProp.GetString()

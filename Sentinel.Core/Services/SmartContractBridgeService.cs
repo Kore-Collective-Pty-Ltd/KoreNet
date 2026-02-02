@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using System.Net.Http.Json;
 using Sentinel.Core.Models;
+using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services;
 
@@ -60,7 +61,7 @@ public class SmartContractBridgeService : ISmartContractBridgeService
                 Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "Production")
             {
                 _logger.LogInformation("Test mode: Simulating bridge deployment");
-                var testAddress = $"0x{Guid.NewGuid().ToString("N")}12345678";
+                var testAddress = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}12345678";
                 
                 // PRODUCTION: Real smart contract bridge operation via service
                 await Task.CompletedTask;

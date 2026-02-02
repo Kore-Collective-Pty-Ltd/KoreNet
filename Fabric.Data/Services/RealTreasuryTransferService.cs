@@ -39,7 +39,7 @@ namespace Fabric.Data.Services
             var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var koreId = GenerateKoreId();
             var providerReference = $"PROV-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            var uetr = Guid.NewGuid().ToString();
+            var uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
             _logger.LogInformation("REAL TRANSFER: Executing R{Amount} ZAR to {Beneficiary} at {Bank} (Account: {Account})",
                 request.Amount, request.AccountHolder, request.BankName, request.AccountNumber);

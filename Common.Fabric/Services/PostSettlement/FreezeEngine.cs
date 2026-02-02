@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using KoreNet.Common.Enums;
 using Common.Fabric.Audit;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services.PostSettlement
 {
@@ -78,7 +79,7 @@ namespace Common.Fabric.Services.PostSettlement
                     };
                 }
 
-                var transitionId = Guid.NewGuid();
+                var transitionId = new Guid(RandomNumberGenerator.GetBytes(16));
                 var frozenAt = DateTime.UtcNow;
 
                 await _auditTrail.LogAsync("PaymentFrozen", new

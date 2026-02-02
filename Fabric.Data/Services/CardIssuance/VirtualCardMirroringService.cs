@@ -9,6 +9,7 @@ using Fabric.Data.Data;
 using Fabric.Data.Entities.CardIssuance;
 using Common.Fabric.CardIssuance.Cosmos;
 using Common.Fabric.CardIssuance.Sentinel;
+using System.Security.Cryptography;
 
 namespace Fabric.Data.Services.CardIssuance
 {
@@ -92,7 +93,7 @@ namespace Fabric.Data.Services.CardIssuance
                 return new CreateVirtualCardResult { Success = false, Error = "Virtual card creation blocked by Sentinel" };
             }
 
-            var mirrorGroupId = physicalCard.MirrorGroupId ?? Guid.NewGuid();
+            var mirrorGroupId = physicalCard.MirrorGroupId ?? new Guid(RandomNumberGenerator.GetBytes(16));
 
             if (!physicalCard.MirrorGroupId.HasValue)
             {

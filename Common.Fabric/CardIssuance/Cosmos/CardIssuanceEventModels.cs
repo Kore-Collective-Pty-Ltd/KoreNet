@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.CardIssuance.Cosmos
 {
@@ -12,7 +13,7 @@ namespace Common.Fabric.CardIssuance.Cosmos
     public abstract class CardIssuanceEventBase
     {
         [JsonPropertyName("id")]
-        public string Id { get; set; } = Guid.NewGuid().ToString();
+        public string Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
         [JsonPropertyName("partitionKey")]
         public string PartitionKey { get; set; } = string.Empty;

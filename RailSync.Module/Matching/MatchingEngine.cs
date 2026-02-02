@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using RailSync.Module.Entities;
+using System.Security.Cryptography;
 
 namespace RailSync.Module.Matching
 {
@@ -594,7 +595,7 @@ namespace RailSync.Module.Matching
             var now = DateTime.UtcNow;
             var link = new ArtifactLinkEntity
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                 PaymentId = paymentId,
                 ExternalEventId = externalEventId,
                 MatchStrength = MatchStrengthLevel.MANUAL,

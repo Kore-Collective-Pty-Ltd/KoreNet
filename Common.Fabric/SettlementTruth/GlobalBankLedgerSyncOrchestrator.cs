@@ -354,7 +354,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new GlobalBankSyncResult
             {
-                SyncId = Guid.NewGuid().ToString(),
+                SyncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 KoreId = request.KoreId,
                 Uetr = request.Uetr,
                 StartedAt = DateTime.UtcNow,

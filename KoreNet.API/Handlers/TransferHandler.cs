@@ -20,6 +20,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
 
 namespace KoreNet.API.Handlers
 {
@@ -2881,7 +2882,7 @@ namespace KoreNet.API.Handlers
                 var koreId = _koreIdService.GenerateTransactionKoreId();
                 var anchorTransferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var pid = $"PID-{DateTime.UtcNow:yyyyMMdd}-{anchorTransferId.Substring(0, 8)}";
-                var uetr = Guid.NewGuid().ToString();
+                var uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
                 var bankConfig = _saBankRegistry.GetBankBySwiftCode(bankSwiftCode);
                 if (bankConfig == null)

@@ -2,6 +2,7 @@ using FluentAssertions;
 using KoreNet.Sovereign.Core.Domain;
 using KoreNet.Sovereign.Core.Enums;
 using Xunit;
+using System.Security.Cryptography;
 
 namespace KoreNet.Sovereign.Core.Tests;
 
@@ -62,7 +63,7 @@ public class StandardsAuthorityTests
         var certification = new Certification
         {
             CertificationNumber = "CERT-2026-001",
-            StandardId = Guid.NewGuid(),
+            StandardId = new Guid(RandomNumberGenerator.GetBytes(16)),
             CertifiedEntityId = "ENTITY-001",
             CertifiedEntityName = "Test Entity",
             Status = CertificationStatus.CERTIFIED,
@@ -113,7 +114,7 @@ public class StandardsAuthorityTests
         var assessment = new ConformityAssessment
         {
             AssessmentNumber = "CA-2026-001",
-            StandardId = Guid.NewGuid(),
+            StandardId = new Guid(RandomNumberGenerator.GetBytes(16)),
             AssessedEntityId = "ENTITY-001",
             AssessedEntityName = "Test Entity",
             OverallConclusion = "CONFORMANT",

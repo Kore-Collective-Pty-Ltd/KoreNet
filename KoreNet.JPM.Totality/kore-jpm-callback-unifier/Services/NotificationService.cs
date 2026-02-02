@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
 using KoreNet.JPM.CallbackUnifier.Models;
+using System.Security.Cryptography;
 
 namespace KoreNet.JPM.CallbackUnifier.Services
 {
@@ -33,7 +34,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
 
         public async Task<NotificationResult> SendNotificationAsync(NotificationRequest request, CancellationToken ct = default)
         {
-            var notificationId = $"NOTIF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            var notificationId = $"NOTIF-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             _logger.LogInformation("Sending notification {NotificationId}: {Type} for {TransactionId}",
                 notificationId, request.NotificationType, request.TransactionId);
 

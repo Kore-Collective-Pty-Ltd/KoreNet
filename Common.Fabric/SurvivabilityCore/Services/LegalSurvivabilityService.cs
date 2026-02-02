@@ -15,6 +15,7 @@ using Common.Fabric.SurvivabilityCore.Interfaces;
 using Common.Fabric.SurvivabilityCore.Models;
 using Common.Fabric.Audit;
 using Common.Fabric.SurvivableFinancialOS.Data;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.SurvivabilityCore.Services;
 
@@ -51,7 +52,7 @@ public class LegalSurvivabilityService : ILegalSurvivabilityService
 
     public async Task<LegalSurvivabilityState> AssessLegalSurvivabilityAsync(CancellationToken ct = default)
     {
-        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
         var startTime = DateTime.UtcNow;
         _logger.LogInformation("[{StateId}] Starting legal survivability assessment", stateId);
 
@@ -108,7 +109,7 @@ public class LegalSurvivabilityService : ILegalSurvivabilityService
         {
             violations.Add(new SegregationViolation
             {
-                ViolationId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
+                ViolationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant(),
                 Description = "Client asset segregation deficit detected",
                 Amount = deficit,
                 DetectedAt = DateTime.UtcNow,
@@ -142,7 +143,7 @@ public class LegalSurvivabilityService : ILegalSurvivabilityService
         {
             risks.Add(new BankruptcyRisk
             {
-                RiskId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
+                RiskId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant(),
                 Description = "Significant non-remote assets exposed to bankruptcy estate",
                 AffectedStructure = "House Assets",
                 ExposureAmount = nonRemoteAssets,
