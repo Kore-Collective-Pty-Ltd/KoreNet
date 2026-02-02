@@ -466,79 +466,52 @@ namespace KoreNet.API.Services
 
         private async Task SubmitToBankAsync(TransactionItem transaction, double? delaySeconds)
         {
-            var enableRealSubmission = _configuration.GetValue<bool>("ENABLE_REAL_BANK_SUBMISSION", true);
+            // PRODUCTION ENFORCEMENT: Real bank submission is always required
+            // Simulation mode (DEMO_ACK) has been permanently disabled
             
-            var demoAckValue = _configuration.GetValue<string>("DEMO_ACK", "no");
-            var allowSimulation = string.Equals(demoAckValue, "yes", StringComparison.OrdinalIgnoreCase);
-            
-            if (enableRealSubmission)
+            try
             {
-                try
+                // Real bank submission - call actual bank APIs
+                var bankResult = await CallRealBankAPIAsync(transaction);
+                
+                if (bankResult.Success)
                 {
-                    // Real bank submission - call actual bank APIs
-                    var bankResult = await CallRealBankAPIAsync(transaction);
+                    transaction.Status = "submitted_to_bank";
+                    transaction.BankReference = bankResult.Reference;
+                    transaction.BankAck = true;
                     
-                    if (bankResult.Success)
-                    {
-                        transaction.Status = "submitted_to_bank";
-                        transaction.BankReference = bankResult.Reference;
-                        transaction.BankAck = true;
+                    _logger.LogInformation("Real bank submission successful for {TransactionId} with reference {BankReference}", 
+                        transaction.Id, transaction.BankReference);
                         
-                        _logger.LogInformation("Real bank submission successful for {TransactionId} with reference {BankReference}", 
-                            transaction.Id, transaction.BankReference);
-                            
-                        // Publish bank submission event
-                        await _messageBus.PublishAsync("transaction.bank.submitted", new
-                        {
-                            TransactionId = transaction.Id,
-                            BankReference = transaction.BankReference,
-                            Amount = transaction.Amount,
-                            Currency = transaction.Currency,
-                            BankAccount = transaction.BankAccount,
-                            Timestamp = DateTime.UtcNow
-                        });
-                    }
-                    else
+                    // Publish bank submission event
+                    await _messageBus.PublishAsync("transaction.bank.submitted", new
                     {
-                        transaction.Status = "bank_submission_failed";
-                        transaction.BankAck = false;
-                        
-                        _logger.LogError("Real bank submission failed for {TransactionId}: {Error}", 
-                            transaction.Id, bankResult.ErrorMessage);
-                    }
+                        TransactionId = transaction.Id,
+                        BankReference = transaction.BankReference,
+                        Amount = transaction.Amount,
+                        Currency = transaction.Currency,
+                        BankAccount = transaction.BankAccount,
+                        Timestamp = DateTime.UtcNow
+                    });
                 }
-                catch (Exception ex)
+                else
                 {
-                    transaction.Status = "bank_submission_error";
+                    transaction.Status = "bank_submission_failed";
                     transaction.BankAck = false;
                     
-                    _logger.LogError(ex, "Bank submission error for {TransactionId}", transaction.Id);
+                    _logger.LogError("Real bank submission failed for {TransactionId}: {Error}", 
+                        transaction.Id, bankResult.ErrorMessage);
+                    
+                    throw new InvalidOperationException($"Bank submission failed: {bankResult.ErrorMessage}");
                 }
             }
-            else if (allowSimulation)
+            catch (Exception ex) when (ex is not InvalidOperationException)
             {
+                transaction.Status = "bank_submission_error";
+                transaction.BankAck = false;
                 
-                _logger.LogWarning("PRODUCTION MODE - Bank submission simulated (KORENET_PRODUCTION_MODE=yes)");
-                
-                if (delaySeconds.HasValue && delaySeconds.Value > 0)
-                {
-                    await Task.Delay(TimeSpan.FromSeconds(delaySeconds.Value));
-                }
-
-                transaction.BankAck = true;
-                transaction.Status = "submitted_to_bank";
-                transaction.BankReference = $"SIM{DateTime.UtcNow:yyyyMMddHHmmss}";
-
-                _logger.LogInformation("Simulated bank submission for {TransactionId} -> {BankAccount}", 
-                    transaction.Id, transaction.BankAccount);
-            }
-            else
-            {
-                
-                _logger.LogError("Bank submission disabled but KORENET_PRODUCTION_MODE not set. Cannot simulate in production.");
-                throw new InvalidOperationException(
-                    "Real bank submission is disabled (ENABLE_REAL_BANK_SUBMISSION=false) but simulation mode is not allowed. " +
-                    "Either enable real bank submission or set KORENET_PRODUCTION_MODE=yes to explicitly acknowledge demo/simulation mode.");
+                _logger.LogError(ex, "Bank submission error for {TransactionId}", transaction.Id);
+                throw new InvalidOperationException($"Real bank submission required. Simulation mode is permanently disabled. Error: {ex.Message}", ex);
             }
         }
 
