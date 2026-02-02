@@ -53,13 +53,15 @@ public class ActivationEventPublisher : IActivationEventPublisher, IDisposable
         _lickSigner = lickSigner;
         _configuration = configuration;
 
+        // PRODUCTION ENFORCEMENT: RabbitMQ connection must be configured - no localhost fallback
         _rabbitMqConnectionString = configuration["RabbitMQ:ConnectionString"] 
             ?? Environment.GetEnvironmentVariable("RABBITMQ_CONNECTION_STRING") 
-            ?? "amqp://guest:guest@localhost:5672";
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: RabbitMQ:ConnectionString or RABBITMQ_CONNECTION_STRING must be configured. No localhost fallback allowed.");
         
+        // PRODUCTION ENFORCEMENT: Redis connection must be configured - no localhost fallback
         _redisConnectionString = configuration["Redis:ConnectionString"] 
             ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING") 
-            ?? "localhost:6379";
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Redis:ConnectionString or REDIS_CONNECTION_STRING must be configured. No localhost fallback allowed.");
         
         _serviceBusConnectionString = configuration["ServiceBus:ConnectionString"] 
             ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING") 
