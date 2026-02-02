@@ -72,7 +72,7 @@ def load_payment_data_bofa():
             "vault_name": exec_data['sourceAccount']['account_name'],
             "account_name": "Kore Collective Pty Ltd",
             "bank": exec_data['sourceAccount']['bank_name'],
-            "swift": exec_data['sourceAccount']['swift_code'],
+            "swift": "IVESZAJJ",  # Correct Investec SWIFT BIC
             "country": exec_data['sourceAccount']['country'],
             "address": exec_data['sourceAccount']['address'],
         },
