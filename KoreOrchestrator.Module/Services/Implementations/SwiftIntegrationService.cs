@@ -11,9 +11,16 @@ public class SwiftIntegrationService : FabricIntegrationBase, ISwiftIntegrationS
         ILogger<SwiftIntegrationService> logger)
         : base(
             serviceName: "SWIFT",
-            fabricGrpcEndpoint: configuration["Fabric:GrpcEndpoint"] ?? "http://fabric-grpc.korenet-prod.svc.cluster.local:50051",
-            rabbitMqHost: configuration["ServiceBus:Endpoint"] ?? "korenet-servicebus.servicebus.windows.net",
-            redisConnectionString: configuration["Redis:ConnectionString"] ?? "redis.korenet-prod.svc.cluster.local:6379",
+            // PRODUCTION ENFORCEMENT: All endpoints must be explicitly configured - no hardcoded fallbacks
+            fabricGrpcEndpoint: configuration["Fabric:GrpcEndpoint"] 
+                ?? Environment.GetEnvironmentVariable("FABRIC_GRPC_ENDPOINT")
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Fabric:GrpcEndpoint or FABRIC_GRPC_ENDPOINT must be configured."),
+            rabbitMqHost: configuration["ServiceBus:Endpoint"] 
+                ?? Environment.GetEnvironmentVariable("SERVICEBUS_ENDPOINT")
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ServiceBus:Endpoint or SERVICEBUS_ENDPOINT must be configured."),
+            redisConnectionString: configuration["Redis:ConnectionString"] 
+                ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING")
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Redis:ConnectionString or REDIS_CONNECTION_STRING must be configured."),
             logger: logger)
     {
     }
