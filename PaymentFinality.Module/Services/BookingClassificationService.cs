@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using PaymentFinality.Module.Entities;
 using PaymentFinality.Module.Models;
+using System.Security.Cryptography;
 
 namespace PaymentFinality.Module.Services
 {
@@ -169,7 +170,7 @@ namespace PaymentFinality.Module.Services
             {
                 instruction = new BookingInstructionEntity
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                     PaymentFinalityId = payment.Id,
                     KoreId = koreId,
                     CorrelationId = payment.CorrelationId,

@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
+using System.Security.Cryptography;
 
 namespace KoreNet.API.Controllers
 {
@@ -38,7 +39,7 @@ namespace KoreNet.API.Controllers
             [FromBody] GlobalPaymentEscrowApiRequest request,
             CancellationToken ct)
         {
-            var operationId = $"GPE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+            var operationId = $"GPE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
             _logger.LogInformation("GLOBAL_PAYMENT_ESCROW: Starting operation {OperationId}", operationId);
 
             try
@@ -72,7 +73,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("API: Executing auto-configured global payment escrow");
-                var operationId = $"GPE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+                var operationId = $"GPE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
 
                 var request = new GlobalPaymentRequest
                 {

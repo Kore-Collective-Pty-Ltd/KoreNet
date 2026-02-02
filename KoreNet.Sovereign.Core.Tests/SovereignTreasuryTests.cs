@@ -2,6 +2,7 @@ using FluentAssertions;
 using KoreNet.Sovereign.Core.Domain;
 using KoreNet.Sovereign.Core.Enums;
 using Xunit;
+using System.Security.Cryptography;
 
 namespace KoreNet.Sovereign.Core.Tests;
 
@@ -161,8 +162,8 @@ public class SovereignTreasuryTests
     {
         var transfer = new BudgetTransfer
         {
-            SourceBudgetId = Guid.NewGuid(),
-            DestinationBudgetId = Guid.NewGuid(),
+            SourceBudgetId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            DestinationBudgetId = new Guid(RandomNumberGenerator.GetBytes(16)),
             Amount = 100000m,
             Justification = "Emergency reallocation for disaster response",
             ApprovedBy = "Treasury Secretary"

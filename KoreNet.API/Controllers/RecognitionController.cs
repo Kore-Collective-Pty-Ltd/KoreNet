@@ -50,7 +50,7 @@ namespace KoreNet.API.Controllers
                 }
 
                 // Generate pack ID
-                var packId = $"PACK-{request.BankProfile?.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+                var packId = $"PACK-{request.BankProfile?.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
                 
                 // Generate pack hash for verification
                 var packData = $"{packId}|{request.BankProfile}|{request.PackType}|{DateTime.UtcNow:O}";

@@ -5,6 +5,7 @@ using Sentinel.Krpt.Api.Config;
 using Sentinel.Krpt.Api.Models;
 using Sentinel.Krpt.Api.Services;
 using Xunit;
+using System.Security.Cryptography;
 
 namespace Sentinel.Krpt.Api.Tests;
 
@@ -91,8 +92,8 @@ public class EscalationStateMachineTests
     {
         return new EscalationCase
         {
-            KoreId = $"KORE-TEST-{Guid.NewGuid():N}",
-            CorrelationId = Guid.NewGuid().ToString(),
+            KoreId = $"KORE-TEST-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             Bank = "TestBank",
             Channel = "SWIFT",
             Amount = 500000,

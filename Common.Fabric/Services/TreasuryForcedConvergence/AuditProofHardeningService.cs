@@ -151,7 +151,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
                     request.EventType, request.KoreId);
 
                 var now = DateTime.UtcNow;
-                var recordId = Guid.NewGuid();
+                var recordId = new Guid(RandomNumberGenerator.GetBytes(16));
 
                 var previousHash = GetPreviousHash(request.KoreId);
 
@@ -296,7 +296,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
                 var auditChain = await GetAuditChainAsync(koreId, ct);
 
                 var now = DateTime.UtcNow;
-                var exportId = Guid.NewGuid();
+                var exportId = new Guid(RandomNumberGenerator.GetBytes(16));
 
                 var forensicExport = new ForensicExport
                 {
@@ -415,7 +415,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
                 }
 
                 var now = DateTime.UtcNow;
-                var packId = Guid.NewGuid();
+                var packId = new Guid(RandomNumberGenerator.GetBytes(16));
 
                 var reconciliationPack = new ReconciliationPack
                 {
@@ -538,7 +538,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
                 }, ct);
 
                 var now = DateTime.UtcNow;
-                var packId = Guid.NewGuid();
+                var packId = new Guid(RandomNumberGenerator.GetBytes(16));
 
                 var compliancePack = new CompliancePack
                 {

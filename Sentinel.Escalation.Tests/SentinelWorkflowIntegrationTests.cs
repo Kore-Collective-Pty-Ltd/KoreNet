@@ -11,6 +11,7 @@ using Sentinel.Escalation.Module.Data;
 using Sentinel.Escalation.Module.Services;
 using Sentinel.Escalation.Module.StateMachine;
 using Xunit;
+using System.Security.Cryptography;
 
 namespace Sentinel.Escalation.Tests;
 
@@ -24,7 +25,7 @@ public class SentinelWorkflowIntegrationTests : IDisposable
     public SentinelWorkflowIntegrationTests()
     {
         var options = new DbContextOptionsBuilder<SentinelDbContext>()
-            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .UseInMemoryDatabase(databaseName: new Guid(RandomNumberGenerator.GetBytes(16)).ToString())
             .Options;
 
         _dbContext = new SentinelDbContext(options);
@@ -128,7 +129,7 @@ public class SentinelWorkflowIntegrationTests : IDisposable
     {
         return new SentinelCaseActionRequestDto
         {
-            RequestId = Guid.NewGuid().ToString(),
+            RequestId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             TimestampUtc = DateTimeOffset.UtcNow,
             Actor = new ActorDto { Type = ActorType.SYSTEM },
             HumanGate = new HumanGateDto
@@ -141,7 +142,7 @@ public class SentinelWorkflowIntegrationTests : IDisposable
             Case = new CaseDto
             {
                 KoreId = koreId,
-                CorrelationId = Guid.NewGuid().ToString(),
+                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 Bank = "Test Bank",
                 Channel = "SWIFT",
                 Amount = 100000,
@@ -172,7 +173,7 @@ public class SentinelWorkflowIntegrationTests : IDisposable
     [Fact]
     public async Task Test1_TierProgressionViaSLABreach()
     {
-        var koreId = $"KORE-{Guid.NewGuid():N}";
+        var koreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
 
         var request0 = CreateBaseRequest(koreId, -1, SentinelState.CASE_OPEN);
         request0.Case!.CurrentTier = 0;
@@ -207,7 +208,7 @@ public class SentinelWorkflowIntegrationTests : IDisposable
     [Fact]
     public async Task Test2_ACKAutoClose()
     {
-        var koreId = $"KORE-{Guid.NewGuid():N}";
+        var koreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
 
         var createRequest = CreateBaseRequest(koreId, -1, SentinelState.CASE_OPEN);
         createRequest.Case!.CurrentTier = 0;
@@ -231,7 +232,7 @@ public class SentinelWorkflowIntegrationTests : IDisposable
     [Fact]
     public async Task Test3_MissingEvidenceRejection()
     {
-        var koreId = $"KORE-{Guid.NewGuid():N}";
+        var koreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
 
         var request = CreateBaseRequest(koreId, 0, SentinelState.TIER_0_OBSERVATION);
         request.Action!.TargetTier = 1;
@@ -245,7 +246,7 @@ public class SentinelWorkflowIntegrationTests : IDisposable
     [Fact]
     public async Task Test4_TierDowngradeRejection()
     {
-        var koreId = $"KORE-{Guid.NewGuid():N}";
+        var koreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
 
         var createRequest = CreateBaseRequest(koreId, -1, SentinelState.CASE_OPEN);
         createRequest.Case!.CurrentTier = 0;
@@ -270,7 +271,7 @@ public class SentinelWorkflowIntegrationTests : IDisposable
     [Fact]
     public async Task Test5_Tier5PrepOnlyEnforcement()
     {
-        var koreId = $"KORE-{Guid.NewGuid():N}";
+        var koreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
 
         var createRequest = CreateBaseRequest(koreId, 4, SentinelState.TIER_4_EXEC_NOTICE);
         createRequest.Action!.Type = TierActionType.PREP_TIER5_REGULATORY_PACK;
@@ -286,7 +287,7 @@ public class SentinelWorkflowIntegrationTests : IDisposable
     [Fact]
     public async Task Test6_HumanGateActorMismatchFailure()
     {
-        var koreId = $"KORE-{Guid.NewGuid():N}";
+        var koreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
 
         var request = CreateBaseRequest(koreId, 5, SentinelState.TIER_5_REGULATORY_READY_DRAFT);
         request.Action!.Type = TierActionType.MARK_READY_FOR_SUBMISSION;
@@ -320,7 +321,7 @@ public class SentinelWorkflowIntegrationTests : IDisposable
     [Fact]
     public async Task Test7_RestartResilience_TimersPersist()
     {
-        var koreId = $"KORE-{Guid.NewGuid():N}";
+        var koreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
 
         var createRequest = CreateBaseRequest(koreId, -1, SentinelState.CASE_OPEN);
         createRequest.Case!.CurrentTier = 0;
@@ -341,7 +342,7 @@ public class SentinelWorkflowIntegrationTests : IDisposable
     [Fact]
     public async Task Test8_PDFHashReproducibility()
     {
-        var koreId = $"KORE-{Guid.NewGuid():N}";
+        var koreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
 
         var request1 = CreateBaseRequest(koreId, 1, SentinelState.TIER_1_TECH_NUDGE);
         request1.Action!.TargetTier = 2;
@@ -370,7 +371,7 @@ public class SentinelWorkflowIntegrationTests : IDisposable
     [Fact]
     public async Task Test9_RegulatorViewExportOnlyEnforcement()
     {
-        var koreId = $"KORE-{Guid.NewGuid():N}";
+        var koreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
 
         var createRequest = CreateBaseRequest(koreId, 2, SentinelState.TIER_2_OPS_ESCALATION);
         createRequest.Action!.TargetTier = 3;

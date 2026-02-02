@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Audit;
+using System.Security.Cryptography;
 
 namespace KoreNet.API.Controllers
 {
@@ -660,7 +661,7 @@ namespace KoreNet.API.Controllers
 
         private static string GenerateTraceId()
         {
-            return $"API-UMA-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid():N}".Substring(0, 48).ToUpper();
+            return $"API-UMA-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 48).ToUpper();
         }
 
         #endregion

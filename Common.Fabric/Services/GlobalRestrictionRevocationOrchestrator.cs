@@ -473,7 +473,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var operationId = string.IsNullOrEmpty(request.OperationId)
-                ? $"GRV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32]
+                ? $"GRV-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32]
                 : request.OperationId;
 
             _logger.LogInformation(
@@ -719,7 +719,7 @@ namespace Common.Fabric.Services
         {
             var batchResult = new BlanketRevocationResult
             {
-                BatchId = $"BLANKET-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40],
+                BatchId = $"BLANKET-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..40],
                 StartedAt = DateTime.UtcNow,
                 TotalEntities = entityIds.Count,
                 EntityResults = new Dictionary<string, EntityRevocationResult>()
@@ -985,8 +985,8 @@ namespace Common.Fabric.Services
 
             package.ReleaseCode = $"REV-{result.OperationId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
             package.CertificateHash = ComputeHash($"{result.OperationId}|{result.ConfirmationHash}|{package.GeneratedAt:O}");
-            package.SettlementTransactionId = $"KREV-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..32];
-            package.ComplianceCertificateNumber = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..28];
+            package.SettlementTransactionId = $"KREV-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            package.ComplianceCertificateNumber = $"CC-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..28];
 
             _logger.LogInformation(
                 "GLOBAL_RESTRICTION_REVOCATION_V{Version}: Generated documentation package with {Count} documents",
@@ -1150,7 +1150,7 @@ namespace Common.Fabric.Services
 
                         var auditRecord = new RevocationAuditRecord
                         {
-                            Id = Guid.NewGuid(),
+                            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                             EntityId = entityId,
                             RestrictionId = restriction.Id,
                             Action = "REVOKE",
@@ -1249,7 +1249,7 @@ namespace Common.Fabric.Services
                         {
                             restrictions.Add(new RevocableRestriction
                             {
-                                Id = Guid.TryParse(reg.RestrictionId, out var id) ? id : Guid.NewGuid(),
+                                Id = Guid.TryParse(reg.RestrictionId, out var id) ? id : new Guid(RandomNumberGenerator.GetBytes(16)),
                                 EntityId = reg.EntityId ?? "UNKNOWN",
                                 Type = MapRestrictionType(reg.RestrictionType),
                                 Reason = reg.Reason ?? $"{source} regulatory restriction",
@@ -1297,7 +1297,7 @@ namespace Common.Fabric.Services
                         {
                             restrictions.Add(new RevocableRestriction
                             {
-                                Id = Guid.TryParse(bank.RestrictionId, out var id) ? id : Guid.NewGuid(),
+                                Id = Guid.TryParse(bank.RestrictionId, out var id) ? id : new Guid(RandomNumberGenerator.GetBytes(16)),
                                 EntityId = bank.EntityId ?? "UNKNOWN",
                                 Type = MapRestrictionType(bank.RestrictionType),
                                 Reason = bank.Reason ?? $"{bankCode} bank restriction",

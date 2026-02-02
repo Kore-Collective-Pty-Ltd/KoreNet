@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using JPM.Module.Models;
+using System.Security.Cryptography;
 
 namespace JPM.Module.Services
 {
@@ -61,7 +62,7 @@ namespace JPM.Module.Services
             string currency,
             CancellationToken ct = default)
         {
-            var screeningReference = $"SCR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
+            var screeningReference = $"SCR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35);
             var complianceFlags = new List<string>();
 
             try

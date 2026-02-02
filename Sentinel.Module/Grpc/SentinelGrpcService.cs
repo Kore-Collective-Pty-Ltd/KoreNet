@@ -4,6 +4,7 @@ using Sentinel.Module.Data;
 using Sentinel.Module.Enums;
 using Sentinel.Module.Models;
 using Sentinel.Module.Services;
+using System.Security.Cryptography;
 
 namespace Sentinel.Module.Grpc;
 
@@ -52,7 +53,7 @@ public class SentinelGrpcService : SentinelService.SentinelServiceBase
                 };
             }
 
-            var correlationId = Guid.TryParse(request.CorrelationId, out var cid) ? cid : Guid.NewGuid();
+            var correlationId = Guid.TryParse(request.CorrelationId, out var cid) ? cid : new Guid(RandomNumberGenerator.GetBytes(16));
 
             var ingestionRequest = new EvidenceIngestionRequest
             {

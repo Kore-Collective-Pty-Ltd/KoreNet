@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using System.Security.Cryptography;
 
 namespace KoreNow.Module.Services
 {
@@ -402,7 +403,7 @@ namespace KoreNow.Module.Services
                 }
 
                 // Execute cross-chain transfer
-                var transferId = Guid.NewGuid().ToString();
+                var transferId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
                 var sourceHash = GenerateTransactionHash(transferId, request.SourceChain);
                 var destHash = GenerateTransactionHash(transferId, request.DestinationChain);
 
@@ -858,7 +859,7 @@ namespace KoreNow.Module.Services
 
         private string GenerateTraceId(string prefix)
         {
-            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
         }
 
         private string GenerateQuantumSignature(string traceId)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.SettlementTruth
 {
@@ -138,7 +139,7 @@ namespace Common.Fabric.SettlementTruth
 
     public class ProofOfCredit
     {
-        public string ProofId { get; set; } = $"POC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
+        public string ProofId { get; set; } = $"POC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
         public ProofSource Source { get; set; }
         public DateTime Timestamp { get; set; }
         public decimal BalanceDelta { get; set; }
@@ -156,7 +157,7 @@ namespace Common.Fabric.SettlementTruth
 
     public class ProofOfLiquidityUse
     {
-        public string ProofId { get; set; } = $"POLU-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
+        public string ProofId { get; set; } = $"POLU-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
         public ProofSource Source { get; set; }
         public DateTime Timestamp { get; set; }
         public LiquidityUseType UseType { get; set; }
@@ -180,7 +181,7 @@ namespace Common.Fabric.SettlementTruth
 
     public class ProofCorrelation
     {
-        public string CorrelationId { get; set; } = $"CORR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
+        public string CorrelationId { get; set; } = $"CORR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
         public string ProofOfCreditId { get; set; } = string.Empty;
         public string ProofOfLiquidityUseId { get; set; } = string.Empty;
         public int CorrelationScore { get; set; } // Minimum 2 required
@@ -200,7 +201,7 @@ namespace Common.Fabric.SettlementTruth
 
     public class ProofAcceptanceResult
     {
-        public string ResultId { get; set; } = $"PAR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
+        public string ResultId { get; set; } = $"PAR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
         public string KoreId { get; set; } = string.Empty;
         public ProofOfCredit? CreditProof { get; set; }
         public ProofOfLiquidityUse? LiquidityProof { get; set; }
@@ -218,7 +219,7 @@ namespace Common.Fabric.SettlementTruth
 
     public class SentinelEnforcementAction
     {
-        public string ActionId { get; set; } = $"SEA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
+        public string ActionId { get; set; } = $"SEA-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
         public string KoreId { get; set; } = string.Empty;
         public string BankCode { get; set; } = string.Empty;
         public SettlementStatus PreviousStatus { get; set; }
@@ -234,7 +235,7 @@ namespace Common.Fabric.SettlementTruth
 
     public class LedgerStateTransition
     {
-        public string TransitionId { get; set; } = $"LST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
+        public string TransitionId { get; set; } = $"LST-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
         public string KoreId { get; set; } = string.Empty;
         public LedgerState FromState { get; set; }
         public LedgerState ToState { get; set; }
@@ -251,7 +252,7 @@ namespace Common.Fabric.SettlementTruth
 
     public class SettlementTruthOrchestratorEvent
     {
-        public string EventId { get; set; } = $"STO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
+        public string EventId { get; set; } = $"STO-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
         public string EventType { get; set; } = string.Empty; // OPEN_BANKING_DELTA, BANK_RAIL_CONFIRMATION, SETTLEMENT_EVENT
         public string KoreId { get; set; } = string.Empty;
         public string BankCode { get; set; } = string.Empty;
@@ -268,7 +269,7 @@ namespace Common.Fabric.SettlementTruth
 
     public class ForcedAccelerationFlowEvent
     {
-        public string EventId { get; set; } = $"FAF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
+        public string EventId { get; set; } = $"FAF-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
         public string KoreId { get; set; } = string.Empty;
         public string BankCode { get; set; } = string.Empty;
         public LedgerState EnforcedState { get; set; }
@@ -282,7 +283,7 @@ namespace Common.Fabric.SettlementTruth
 
     public class RegulatorRoutingEvent
     {
-        public string EventId { get; set; } = $"RRE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
+        public string EventId { get; set; } = $"RRE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
         public string KoreId { get; set; } = string.Empty;
         public string BankCode { get; set; } = string.Empty;
         public bool LedgerImpairment { get; set; }
@@ -295,7 +296,7 @@ namespace Common.Fabric.SettlementTruth
 
     public class RegulatorIncidentPayload
     {
-        public string IncidentId { get; set; } = $"INC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
+        public string IncidentId { get; set; } = $"INC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
         public string SignedTimeline { get; set; } = string.Empty;
         public string UETR { get; set; } = string.Empty;
         public string IMAD { get; set; } = string.Empty;
@@ -314,7 +315,7 @@ namespace Common.Fabric.SettlementTruth
 
     public class LegalNotice
     {
-        public string NoticeId { get; set; } = $"LN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
+        public string NoticeId { get; set; } = $"LN-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
         public LegalNoticeType NoticeType { get; set; }
         public string KoreId { get; set; } = string.Empty;
         public string BankCode { get; set; } = string.Empty;
@@ -344,7 +345,7 @@ namespace Common.Fabric.SettlementTruth
 
     public class BankCommunication
     {
-        public string CommunicationId { get; set; } = $"BC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
+        public string CommunicationId { get; set; } = $"BC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
         public string KoreId { get; set; } = string.Empty;
         public string BankCode { get; set; } = string.Empty;
         public BankCommunicationType CommunicationType { get; set; }
@@ -420,7 +421,7 @@ namespace Common.Fabric.SettlementTruth
 
     public class TreasuryBypassRequest
     {
-        public string RequestId { get; set; } = $"TBR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
+        public string RequestId { get; set; } = $"TBR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
         public string KoreId { get; set; } = string.Empty;
         public string BankCode { get; set; } = string.Empty;
         public string SourceVaultId { get; set; } = string.Empty;
@@ -436,7 +437,7 @@ namespace Common.Fabric.SettlementTruth
 
     public class TreasuryBypassResult
     {
-        public string ResultId { get; set; } = $"TBRES-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
+        public string ResultId { get; set; } = $"TBRES-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
         public string RequestId { get; set; } = string.Empty;
         public bool Success { get; set; }
         public TreasuryBypassMode ExecutedMode { get; set; }
@@ -456,7 +457,7 @@ namespace Common.Fabric.SettlementTruth
 
     public class CreditLineGovernanceRule
     {
-        public string RuleId { get; set; } = $"CLG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
+        public string RuleId { get; set; } = $"CLG-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
         public SettlementStatus RequiredSettlementStatus { get; set; } = SettlementStatus.SETTLEMENT_PROVEN;
         public int AccelerationWindowHours { get; set; } = 48;
         public CreditLineGovernanceAction Action { get; set; }
@@ -472,7 +473,7 @@ namespace Common.Fabric.SettlementTruth
 
     public class CreditLineEvaluationResult
     {
-        public string EvaluationId { get; set; } = $"CLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
+        public string EvaluationId { get; set; } = $"CLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
         public string KoreId { get; set; } = string.Empty;
         public SettlementStatus SettlementStatus { get; set; }
         public int HoursSinceSettlement { get; set; }

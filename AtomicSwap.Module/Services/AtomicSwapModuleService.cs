@@ -560,13 +560,13 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
     private static string GenerateSwapId()
     {
         // PRODUCTION: Swap ID generation requires real KoreID service integration
-        throw new InvalidOperationException("Atomic swap ID generation requires real KoreID service integration. No Guid.NewGuid() swap IDs allowed in production.");
+        throw new InvalidOperationException("Atomic swap ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) swap IDs allowed in production.");
     }
 
     private static string GenerateHTLCId(string chain)
     {
         // PRODUCTION: HTLC ID generation requires real KoreID service integration
-        throw new InvalidOperationException($"HTLC ID generation requires real KoreID service integration. No Guid.NewGuid() HTLC IDs allowed in production. Chain: {chain}");
+        throw new InvalidOperationException($"HTLC ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) HTLC IDs allowed in production. Chain: {chain}");
     }
 
     private static (string Secret, string SecretHash) GenerateSecretPair()
