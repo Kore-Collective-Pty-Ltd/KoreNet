@@ -118,9 +118,13 @@ namespace IFICH.Module.Services
             var violationHash = GenerateViolationHash(request, now, sequence);
             var lickSignature = GenerateLickSignature(request.KoreId, violationHash, now);
 
+            using var rng = RandomNumberGenerator.Create();
+            var idBytes = new byte[16];
+            rng.GetBytes(idBytes);
+
             var violation = new IFICHViolation
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(idBytes),
                 ViolationId = $"IFICH-VIO-{sequence:D12}",
                 KoreId = request.KoreId,
                 ViolationType = request.ViolationType,
@@ -133,11 +137,28 @@ namespace IFICH.Module.Services
                 Status = "OPEN",
                 ViolationHash = violationHash,
                 LickSignature = lickSignature,
-                Escalations = new List<ViolationEscalation>
+            using var escRng = RandomNumberGenerator.Create();
+            var escIdBytes = new byte[16];
+            escRng.GetBytes(escIdBytes);
+
+            var initialEscalation = new ViolationEscalation
+            {
+                Id = new Guid(escIdBytes),
+                ViolationId = Guid.Empty,
+                FromTier = EscalationTier.OBSERVATION,
+                ToTier = effectiveTier,
+                EscalatedAt = now,
+                Reason = $"Initial escalation based on violation type: {request.ViolationType}",
+                EscalatedBy = "IFICH_VIOLATION_DETECTION",
+                RequiresHumanGate = effectiveTier >= EscalationTier.REGULATORY_READINESS,
+                EscalationHash = violationHash,
+                LickSignature = lickSignature
+            };
+
+            violation.Escalations = new List<ViolationEscalation>
                 {
-                    new()
-                    {
-                        Id = Guid.NewGuid(),
+                    initialEscalation
+                };
                         ViolationId = Guid.Empty,
                         FromTier = EscalationTier.OBSERVATION,
                         ToTier = effectiveTier,
@@ -243,9 +264,13 @@ namespace IFICH.Module.Services
             var escalationHash = GenerateEscalationHash(violationId, violation.EscalationTier, targetTier, now);
             var lickSignature = GenerateLickSignature(violation.KoreId, escalationHash, now);
 
+            using var escRng2 = RandomNumberGenerator.Create();
+            var escIdBytes2 = new byte[16];
+            escRng2.GetBytes(escIdBytes2);
+
             var escalation = new ViolationEscalation
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(escIdBytes2),
                 ViolationId = violation.Id,
                 FromTier = violation.EscalationTier,
                 ToTier = targetTier,

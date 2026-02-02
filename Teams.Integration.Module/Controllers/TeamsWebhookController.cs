@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.Security.Cryptography;
 using System.Text.Json;
 using KoreNet.Config.Options;
 using KoreNet.Shared.Teams.DTOs;
@@ -66,7 +67,7 @@ public class TeamsWebhookController : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> HandleWebhook([FromBody] JsonElement activity)
     {
-        var correlationId = Guid.NewGuid();
+        var correlationId = GenerateSecureGuid();
         
         try
         {
@@ -99,7 +100,7 @@ public class TeamsWebhookController : ControllerBase
     [Authorize]
     public async Task<IActionResult> HandleCardAction([FromBody] TeamsCardActionDto action)
     {
-        var correlationId = action.CorrelationId != Guid.Empty ? action.CorrelationId : Guid.NewGuid();
+        var correlationId = action.CorrelationId != Guid.Empty ? action.CorrelationId : GenerateSecureGuid();
         
         _logger.LogInformation("Processing card action {Action} for case {CaseId}, correlation: {CorrelationId}",
             action.Action, action.CaseId, correlationId);
@@ -148,7 +149,7 @@ public class TeamsWebhookController : ControllerBase
     [Authorize]
     public async Task<IActionResult> ProcessEvent([FromBody] KoreNetEventDto eventDto)
     {
-        var correlationId = eventDto.CorrelationId != Guid.Empty ? eventDto.CorrelationId : Guid.NewGuid();
+        var correlationId = eventDto.CorrelationId != Guid.Empty ? eventDto.CorrelationId : GenerateSecureGuid();
         
         _logger.LogInformation("Processing event {EventType} for KoreId {KoreId}, correlation: {CorrelationId}",
             eventDto.EventType, eventDto.KoreId, correlationId);
@@ -771,6 +772,14 @@ public class TeamsWebhookController : ControllerBase
             message = helpText,
             correlationId
         }));
+    }
+
+    private static Guid GenerateSecureGuid()
+    {
+        using var rng = RandomNumberGenerator.Create();
+        var bytes = new byte[16];
+        rng.GetBytes(bytes);
+        return new Guid(bytes);
     }
 
     private static BotCommand? ParseCommand(string text)

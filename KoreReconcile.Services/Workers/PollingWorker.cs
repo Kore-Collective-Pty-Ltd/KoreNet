@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -22,6 +23,13 @@ namespace KoreReconcile.Services.Workers
         private readonly IServiceProvider _serviceProvider;
         private readonly ILogger<PollingWorker> _logger;
         private readonly PollingWorkerConfiguration _config;
+
+        private static string GenerateSecureCorrelationId()
+        {
+            var bytes = new byte[16];
+            RandomNumberGenerator.Fill(bytes);
+            return BitConverter.ToString(bytes).Replace("-", "").ToLowerInvariant();
+        }
 
         public PollingWorker(
             IServiceProvider serviceProvider,
@@ -100,7 +108,7 @@ namespace KoreReconcile.Services.Workers
             IServiceProvider serviceProvider,
             CancellationToken cancellationToken)
         {
-            var correlationId = Guid.NewGuid();
+            var correlationId = GenerateSecureCorrelationId();
             using var logScope = _logger.BeginScope(new Dictionary<string, object>
             {
                 ["TransactionId"] = transaction.Id,

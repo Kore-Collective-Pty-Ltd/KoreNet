@@ -56,9 +56,13 @@ namespace IFICH.Module.Services
 
             if (!_positionsByParticipant.TryGetValue(participantId, out var existingPosition))
             {
+                using var rng = RandomNumberGenerator.Create();
+                var idBytes = new byte[16];
+                rng.GetBytes(idBytes);
+
                 existingPosition = new CapitalPosition
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid(idBytes),
                     ParticipantId = participantId,
                     ParticipantType = ParticipantType.COMMERCIAL_BANK,
                     TotalCapital = 1000000000m,
