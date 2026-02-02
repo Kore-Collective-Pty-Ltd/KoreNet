@@ -13,8 +13,8 @@ public class OracleConsensusService : IOracleConsensusService
 
     public async Task<ConsensusResult> InitiateConsensusAsync(ConsensusRequest request)
     {
-        _logger.LogInformation("Initiating consensus: {ConsensusType}, participants={ParticipantCount}",
-            request.ConsensusType, request.ParticipantIds.Length);
+        _logger.LogInformation("Initiating consensus: {ConsensusType}, confirmations={RequiredConfirmations}",
+            request.ConsensusType, request.RequiredConfirmations);
 
         var idBytes = new byte[16];
         System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
@@ -24,7 +24,7 @@ public class OracleConsensusService : IOracleConsensusService
         using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json");
         var response = await httpClient.PostAsync($"{endpoint}/consensus/initiate", content);
-        return new ConsensusResult(response.IsSuccessStatusCode, generatedId, response.IsSuccessStatusCode ? request.ParticipantIds.Length : 0, response.IsSuccessStatusCode ? "Consensus initiated" : "Initiation failed");
+        return new ConsensusResult(response.IsSuccessStatusCode, generatedId, response.IsSuccessStatusCode ? request.RequiredConfirmations : 0, response.IsSuccessStatusCode ? "Consensus initiated" : "Initiation failed");
     }
 
     public async Task<ConsensusResult> ValidateConsensusAsync(string consensusId)
