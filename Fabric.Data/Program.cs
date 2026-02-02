@@ -11,6 +11,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Common.Fabric;
+using Common.Fabric.Middleware;
+using Common.Fabric.Services;
 using Common.Fabric.Security;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using System;

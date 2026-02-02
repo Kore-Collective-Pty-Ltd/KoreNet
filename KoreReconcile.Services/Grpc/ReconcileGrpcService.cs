@@ -1,5 +1,6 @@
 using Grpc.Core;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Google.Protobuf.WellKnownTypes;
 using KoreReconcile.Core.Domain;
@@ -58,6 +59,23 @@ namespace KoreReconcile.Services.Grpc
             _duplicateGuard = duplicateGuard;
             _escalationGenerator = escalationGenerator;
             _logger = logger;
+        }
+
+        private static string GenerateSecureCorrelationId()
+        {
+            using var rng = RandomNumberGenerator.Create();
+            var bytes = new byte[16];
+            rng.GetBytes(bytes);
+            return BitConverter.ToString(bytes).Replace("-", "").ToLowerInvariant();
+        }
+
+        private static string GenerateSecureKoreId(string prefix)
+        {
+            using var rng = RandomNumberGenerator.Create();
+            var bytes = new byte[8];
+            rng.GetBytes(bytes);
+            var hex = BitConverter.ToString(bytes).Replace("-", "").ToUpperInvariant();
+            return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{hex[..8]}";
         }
 
         public override async Task<GetTransactionResponse> GetTransaction(
@@ -364,7 +382,7 @@ namespace KoreReconcile.Services.Grpc
         public override async Task<CreateTransactionResponse> CreateTransaction(
             CreateTransactionRequest request, ServerCallContext context)
         {
-            var correlationId = Guid.NewGuid();
+            var correlationId = GenerateSecureCorrelationId();
 
             try
             {
@@ -419,8 +437,8 @@ namespace KoreReconcile.Services.Grpc
                 {
                     Uetr = normalizedUetr,
                     IdempotencyKey = idempotencyKey,
-                    KoreId = request.KoreId ?? $"KORE-RECON-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}",
-                    CorrelationId = correlationId,
+                    KoreId = request.KoreId ?? GenerateSecureKoreId("RECON"),
+                    CorrelationId = Guid.Parse(correlationId.PadRight(32, '0').Insert(8, "-").Insert(13, "-").Insert(18, "-").Insert(23, "-")),
                     Amount = (decimal)request.Amount,
                     Currency = request.Currency,
                     ValueDate = valueDate,
@@ -615,7 +633,7 @@ namespace KoreReconcile.Services.Grpc
                     TransactionId = request.TransactionId,
                     CurrentState = transaction.State,
                     EventType = request.EventType,
-                    CorrelationId = Guid.NewGuid(),
+                    CorrelationId = GenerateSecureCorrelationId(),
                     OperatorId = string.IsNullOrEmpty(request.OperatorId) ? "GRPC_OPERATOR" : request.OperatorId,
                     Timestamp = DateTime.UtcNow,
                     Notes = request.Notes

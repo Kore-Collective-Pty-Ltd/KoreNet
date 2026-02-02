@@ -63,9 +63,13 @@ namespace IFICH.Module.Services
                 var chainHash = GenerateChainHash(evidenceHash, _lastEntryHash, sequence);
                 var lickSignature = GenerateLickSignature(request.KoreId, evidenceHash, now);
 
+                using var rng = RandomNumberGenerator.Create();
+                var idBytes = new byte[16];
+                rng.GetBytes(idBytes);
+
                 entry = new EvidenceRegistryEntry
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid(idBytes),
                     EntryId = $"IFICH-EVD-{sequence:D12}",
                     SequenceNumber = sequence,
                     EvidenceType = request.EvidenceType,
@@ -259,7 +263,10 @@ namespace IFICH.Module.Services
                 result.Success = true;
                 result.AnchorHash = anchorHash;
                 result.EntriesAnchored = entries.Count;
-                result.TransactionId = $"KORECHAIN-{Guid.NewGuid():N}";
+                using var txRng = RandomNumberGenerator.Create();
+                var txBytes = new byte[16];
+                txRng.GetBytes(txBytes);
+                result.TransactionId = $"KORECHAIN-{BitConverter.ToString(txBytes).Replace("-", "").ToLowerInvariant()}";
 
                 _logger.LogInformation(
                     "IFICH_EVIDENCE: Successfully anchored {Count} entries. Anchor hash: {Hash}, Transaction: {TxId}",
