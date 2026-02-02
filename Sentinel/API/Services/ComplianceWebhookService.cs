@@ -33,9 +33,10 @@ public class ComplianceWebhookService
         _koreIdService = koreIdService;
         _approvalStates = new Dictionary<string, ApprovalState>();
         _incidentLog = new List<ComplianceIncident>();
+        // PRODUCTION ENFORCEMENT: Webhook signing secret must be configured - no default allowed
         _webhookSecret = configuration["Compliance:WebhookSigningSecret"] 
             ?? Environment.GetEnvironmentVariable("WEBHOOK_SIGNING_SECRET") 
-            ?? "default-webhook-secret-change-in-production";
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Compliance:WebhookSigningSecret or WEBHOOK_SIGNING_SECRET must be configured. No default secret allowed.");
     }
 
     public bool VerifyWebhookSignature(string payload, string signature)
