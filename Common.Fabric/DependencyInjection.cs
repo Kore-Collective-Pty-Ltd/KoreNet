@@ -91,6 +91,22 @@ namespace Common.Fabric
             services.AddScoped<IComprehensiveSettlementOrchestrator, ComprehensiveSettlementOrchestrator>();
             services.AddScoped<IKIPReportPackPDFService, KIPReportPackPDFService>();
             
+            // KIP Report Pack PDF Service - Enhanced 19-Page Version
+            // Version 2.0.0 - Generates comprehensive 19-page PDF documentation for KoreNet financial transfers
+            // Pages: Transaction Details, Instructions, Audit Log, MT910, Payment Slip, Deposit Slip, OTT,
+            // Remittance Advice, Release Notes, Settlement Info, Escrow Info, MT103 (with barcode),
+            // Black Screen SWIFT Terminal, PACS.008, Debit/Credit Ledger, Nostro Reconciliation,
+            // GPI Tracker, Deep Root Trace (Hummingbird/SniffSniff/Deep Ledger), Compliance & Signatures
+            services.AddScoped<IKIPReportPackPDFService19Pages, KIPReportPackPDFService19Pages>();
+            
+            // Global Complete Post-Transfer Orchestrator - Unified post-transfer workflow orchestration
+            // Version 1.0.0 - Ties together all post-transfer operations into a single cohesive workflow
+            // Features: KIP Resync (detect-and-complete), Global Release Workflow, 19-page PDF Pack Generation,
+            // ULL Synchronization, PASA Rail Crossing Verification, Individual PDF per vault/wallet
+            // Authentication: All 21 LICK variants, All 16 UV variants, OmniVision integration
+            // Signatories: BW Maiden Governor, Kore Society Sovereign DAO Cooperative, General Benjii, Notary Public
+            services.AddScoped<IGlobalCompletePostTransferOrchestrator, GlobalCompletePostTransferOrchestrator>();
+            
             // Ledger Sync Orchestrator - Comprehensive ledger synchronization, merging, and broadcasting
             // Syncs KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain with OmniVision GodMode and gBCC launch
             services.AddScoped<ILedgerSyncOrchestrator, LedgerSyncOrchestrator>();
@@ -135,6 +151,19 @@ namespace Common.Fabric
                 client.DefaultRequestHeaders.Add("X-KoreNet-Client", "GlobalRestrictionRevocation/7.7.8");
             });
             services.AddScoped<IGlobalRestrictionRevocationOrchestrator, GlobalRestrictionRevocationOrchestrator>();
+            
+            // Global KIP Reset, Escrow Settlement Omnifinal-MX, and Complete Post-Transfer Workflow T+0
+            // Version 7.7.7 - Comprehensive financial workflow orchestration
+            // Features:
+            // - Global KIP Reset (7 phases): Resets all KIP states using 21 LICK + 16 UV variants
+            // - Escrow Settlement Omnifinal-MX (9 steps): Pre-validation, escrow generation, treasury reservation,
+            //   bank payment instruction, dual sign-off, confirmation monitoring, multisig release, visibility update
+            // - Complete Post-Transfer T+0 (12 phases): Credit line broadcasting, local book transfer, lift invisibility,
+            //   settlement workflow, vault release, pairing dissolution, master vault sync, ULL broadcast,
+            //   pairing reinstatement, escrow conclusion, comprehensive PDF generation
+            // Signatories: BW Maiden Governor, Kore Society Sovereign DAO Cooperative, General Benjii, Notary Public
+            // Preserved Accounts: Vault_BOC_CBDC_Reserve, INVESTEC-NOSTRO-50023258486, BOC_VALE_LIQUIDITY_BRIDGE, Vault_BOC_Institutional
+            services.AddScoped<IGlobalKIPResetEscrowOmnifinalOrchestrator, GlobalKIPResetEscrowOmnifinalOrchestrator>();
             
             // Kore Nation Master Prompt Service - REV 7.7.7
             // EFFECTIVE DATE: 2026-01-17
