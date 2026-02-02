@@ -85,11 +85,25 @@ namespace KoreChain.Validators.Services
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Validator status check requires real Aztec node health check
-            throw new InvalidOperationException(
-                "Validator status check requires real Aztec node health check. " +
-                "No hardcoded true values allowed in production.");
+            var aztecRpcUrl = Environment.GetEnvironmentVariable("AZTEC_RPC_URL") ?? "https://aztec-connect-prod-alb-mainnet.aztec.network";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var response = await httpClient.GetAsync($"{aztecRpcUrl}/status");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    await _auditTrail.LogAsync("AztecValidatorService", new { action = "IsValidatorRunning_Success" });
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("AztecValidatorService", new { action = "IsValidatorRunning_Error", error = ex.Message });
+            }
+            
+            return false;
         }
     }
 }

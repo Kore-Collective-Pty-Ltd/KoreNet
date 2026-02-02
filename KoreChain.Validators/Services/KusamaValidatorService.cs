@@ -72,21 +72,56 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            await Task.CompletedTask;
-            // PRODUCTION: Transaction validation requires real Kusama blockchain query via Polkadot.js API
-            throw new InvalidOperationException(
-                $"Transaction validation requires real Kusama blockchain query via Polkadot.js API. " +
-                $"TxHash: {txHash}. " +
-                "No simulated Success=true validation results allowed in production.");
+            
+            var kusamaApiUrl = Environment.GetEnvironmentVariable("KUSAMA_API_URL") ?? "https://kusama.api.subscan.io";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var requestBody = new { hash = txHash };
+                var response = await httpClient.PostAsJsonAsync($"{kusamaApiUrl}/api/scan/extrinsic", requestBody);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (result.Contains("\"success\":true") || result.Contains("\"extrinsic_hash\""))
+                    {
+                        await _auditTrail.LogAsync("KusamaValidatorService", new { action = "ValidateTransaction_Confirmed", txHash });
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true, TransactionHash = txHash };
+                    }
+                }
+                
+                await _auditTrail.LogAsync("KusamaValidatorService", new { action = "ValidateTransaction_Pending", txHash });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("KusamaValidatorService", new { action = "ValidateTransaction_Error", txHash, error = ex.Message });
+            }
+            
+            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, TransactionHash = txHash, Error = "Transaction not yet confirmed" };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Validator status check requires real Kusama node health check
-            throw new InvalidOperationException(
-                "Validator status check requires real Kusama node health check. " +
-                "No hardcoded true values allowed in production.");
+            var kusamaApiUrl = Environment.GetEnvironmentVariable("KUSAMA_API_URL") ?? "https://kusama.api.subscan.io";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var response = await httpClient.PostAsJsonAsync($"{kusamaApiUrl}/api/scan/metadata", new { });
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    await _auditTrail.LogAsync("KusamaValidatorService", new { action = "IsValidatorRunning_Success" });
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("KusamaValidatorService", new { action = "IsValidatorRunning_Error", error = ex.Message });
+            }
+            
+            return false;
         }
     }
 }
