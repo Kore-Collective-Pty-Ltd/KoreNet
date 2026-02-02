@@ -35,20 +35,21 @@ public class RabbitMQEventBus : IEventBus
         _options = new RabbitMQOptions();
         configuration.GetSection("Messaging:RabbitMQ").Bind(_options);
 
+        // PRODUCTION ENFORCEMENT: RabbitMQ credentials must be explicitly configured
         var hostName = _options.HostName
             ?? configuration["RabbitMQ:HostName"]
             ?? Environment.GetEnvironmentVariable("RABBITMQ_HOST")
-            ?? "localhost";
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: RABBITMQ_HOST must be configured.");
 
         var userName = _options.UserName
             ?? configuration["RabbitMQ:UserName"]
             ?? Environment.GetEnvironmentVariable("RABBITMQ_USER")
-            ?? "guest";
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: RABBITMQ_USER must be configured.");
 
         var password = _options.Password
             ?? configuration["RabbitMQ:Password"]
             ?? Environment.GetEnvironmentVariable("RABBITMQ_PASSWORD")
-            ?? "guest";
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: RABBITMQ_PASSWORD must be configured.");
 
         try
         {
