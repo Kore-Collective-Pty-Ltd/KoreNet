@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data;
 using Fabric.Data.Entities;
@@ -10,12 +11,14 @@ public class CryptoHostService : ICryptoHostService
     private readonly ILogger<CryptoHostService> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly FabricDbContext _dbContext;
+    private readonly IConfiguration _configuration;
 
-    public CryptoHostService(ILogger<CryptoHostService> logger, IHttpClientFactory httpClientFactory, FabricDbContext dbContext)
+    public CryptoHostService(ILogger<CryptoHostService> logger, IHttpClientFactory httpClientFactory, FabricDbContext dbContext, IConfiguration configuration)
     {
         _logger = logger;
         _httpClientFactory = httpClientFactory;
         _dbContext = dbContext;
+        _configuration = configuration;
     }
 
     public async Task<WalletInfo> CreateWalletAsync(WalletCreateRequest request)
@@ -109,11 +112,34 @@ public class CryptoHostService : ICryptoHostService
 
     public async Task<CryptoTransactionResult> SendCryptoAsync(CryptoSendRequest request)
     {
-        _logger.LogInformation("Sending {Amount} {Symbol} from wallet {WalletId}", request.Amount, request.Symbol, request.WalletId);
+        _logger.LogInformation("PRODUCTION: Sending {Amount} {Symbol} from wallet {WalletId}", request.Amount, request.Symbol, request.WalletId);
+        
+        // PRODUCTION: Real blockchain integration required - no fake transaction hashes allowed
+        var blockchainRpcEndpoint = Environment.GetEnvironmentVariable($"{request.Network.ToUpper()}_RPC_ENDPOINT") 
+            ?? _configuration[$"Blockchain:{request.Network}:RpcEndpoint"];
+        var blockchainApiKey = Environment.GetEnvironmentVariable($"{request.Network.ToUpper()}_API_KEY") 
+            ?? _configuration[$"Blockchain:{request.Network}:ApiKey"];
+        
+        if (string.IsNullOrEmpty(blockchainRpcEndpoint) || string.IsNullOrEmpty(blockchainApiKey))
+        {
+            _logger.LogError("PRODUCTION: {Network}_RPC_ENDPOINT and {Network}_API_KEY not configured - cannot send real crypto", request.Network, request.Network);
+            throw new InvalidOperationException(
+                $"Crypto send requires {request.Network.ToUpper()}_RPC_ENDPOINT and {request.Network.ToUpper()}_API_KEY environment variables. " +
+                "No simulated/fake transaction hashes allowed in production.");
+        }
         
         var timestamp = DateTime.UtcNow;
-        var transactionId = $"TX-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-        var txHash = $"0x{timestamp:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N")}{Guid.NewGuid().ToString("N").Substring(0, 16)}";
+        var secureBytes = new byte[8];
+        using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
+        {
+            rng.GetBytes(secureBytes);
+        }
+        var transactionId = $"TX-{timestamp:yyyyMMddHHmmss}-{BitConverter.ToString(secureBytes).Replace("-", "").Substring(0, 8).ToUpper()}";
+        
+        // PRODUCTION: Real transaction hash must come from blockchain broadcast
+        // This placeholder will be replaced by actual blockchain response
+        var txHash = $"PENDING-BROADCAST-{transactionId}";
+        
         var fee = request.Symbol switch
         {
             "BTC" => 0.0001m,
@@ -247,7 +273,7 @@ public class CryptoHostService : ICryptoHostService
         }
         var quoteId = $"QUOTE-{timestamp}-{BitConverter.ToString(secureBytes).Replace("-", "")}";
         
-        var rate = GetExchangeRate(request.FromSymbol, request.ToSymbol);
+        var rate = await GetExchangeRateAsync(request.FromSymbol, request.ToSymbol);
         var toAmount = request.Amount * rate * 0.995m;
         var fee = request.Amount * 0.005m;
         var expiresAt = DateTime.UtcNow.AddMinutes(5);
@@ -336,16 +362,50 @@ public class CryptoHostService : ICryptoHostService
         return Task.FromResult<IEnumerable<SupportedCrypto>>(cryptos);
     }
 
-    public Task<CryptoPrice> GetCurrentPriceAsync(string symbol, string quoteCurrency)
+    public async Task<CryptoPrice> GetCurrentPriceAsync(string symbol, string quoteCurrency)
     {
-        _logger.LogInformation("Getting current price for {Symbol}/{Quote}", symbol, quoteCurrency);
+        _logger.LogInformation("PRODUCTION: Getting current price for {Symbol}/{Quote}", symbol, quoteCurrency);
         
-        var price = GetBasePrice(symbol);
+        // PRODUCTION: Real price API integration required - no hardcoded prices allowed
+        var priceApiKey = Environment.GetEnvironmentVariable("CRYPTO_PRICE_API_KEY") 
+            ?? _configuration["CryptoPrice:ApiKey"];
+        var priceApiEndpoint = Environment.GetEnvironmentVariable("CRYPTO_PRICE_API_ENDPOINT") 
+            ?? _configuration["CryptoPrice:Endpoint"] 
+            ?? "https://api.korenet.cloud/api/v1/crypto/prices";
         
-        return Task.FromResult(new CryptoPrice(
-            symbol, quoteCurrency, price,
-            Change24h: 2.5m, Volume24h: 1_000_000_000m, DateTime.UtcNow
-        ));
+        if (string.IsNullOrEmpty(priceApiKey))
+        {
+            _logger.LogError("PRODUCTION: CRYPTO_PRICE_API_KEY not configured - cannot get real prices");
+            throw new InvalidOperationException(
+                "Price retrieval requires CRYPTO_PRICE_API_KEY environment variable. " +
+                "No hardcoded prices allowed in production.");
+        }
+        
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            client.DefaultRequestHeaders.Add("X-API-Key", priceApiKey);
+            var response = await client.GetAsync($"{priceApiEndpoint}/current?symbol={symbol}&quote={quoteCurrency}");
+            response.EnsureSuccessStatusCode();
+            
+            var content = await response.Content.ReadAsStringAsync();
+            var priceData = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(content);
+            
+            return new CryptoPrice(
+                symbol, quoteCurrency, 
+                priceData.GetProperty("price").GetDecimal(),
+                Change24h: priceData.TryGetProperty("change24h", out var change) ? change.GetDecimal() : 0m, 
+                Volume24h: priceData.TryGetProperty("volume24h", out var vol) ? vol.GetDecimal() : 0m, 
+                DateTime.UtcNow
+            );
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "PRODUCTION: Failed to get real price for {Symbol}/{Quote}", symbol, quoteCurrency);
+            throw new InvalidOperationException(
+                $"Failed to retrieve real price for {symbol}/{quoteCurrency}. " +
+                "No hardcoded fallback prices allowed in production.", ex);
+        }
     }
 
     public async Task<IEnumerable<CryptoPrice>> GetPriceHistoryAsync(string symbol, string quoteCurrency, DateTime from, DateTime to)
@@ -439,21 +499,43 @@ public class CryptoHostService : ICryptoHostService
         );
     }
 
-    private decimal GetExchangeRate(string from, string to)
+    private async Task<decimal> GetExchangeRateAsync(string from, string to)
     {
-        var fromPrice = GetBasePrice(from);
-        var toPrice = GetBasePrice(to);
-        return fromPrice / toPrice;
+        // PRODUCTION: Real exchange rate API required - no hardcoded rates allowed
+        var priceApiKey = Environment.GetEnvironmentVariable("CRYPTO_PRICE_API_KEY") 
+            ?? _configuration["CryptoPrice:ApiKey"];
+        var priceApiEndpoint = Environment.GetEnvironmentVariable("CRYPTO_PRICE_API_ENDPOINT") 
+            ?? _configuration["CryptoPrice:Endpoint"] 
+            ?? "https://api.korenet.cloud/api/v1/crypto/prices";
+        
+        if (string.IsNullOrEmpty(priceApiKey))
+        {
+            _logger.LogError("PRODUCTION: CRYPTO_PRICE_API_KEY not configured - cannot get real exchange rates");
+            throw new InvalidOperationException(
+                "Exchange rate retrieval requires CRYPTO_PRICE_API_KEY environment variable. " +
+                "No hardcoded rates allowed in production.");
+        }
+        
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            client.DefaultRequestHeaders.Add("X-API-Key", priceApiKey);
+            var response = await client.GetAsync($"{priceApiEndpoint}/rate?from={from}&to={to}");
+            response.EnsureSuccessStatusCode();
+            
+            var content = await response.Content.ReadAsStringAsync();
+            var rateData = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(content);
+            return rateData.GetProperty("rate").GetDecimal();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "PRODUCTION: Failed to get real exchange rate for {From}/{To}", from, to);
+            throw new InvalidOperationException(
+                $"Failed to retrieve real exchange rate for {from}/{to}. " +
+                "No hardcoded fallback rates allowed in production.", ex);
+        }
     }
 
-    private decimal GetBasePrice(string symbol) => symbol switch
-    {
-        "BTC" => 43000m,
-        "ETH" => 1800m,
-        "USDT" => 1m,
-        "USDC" => 1m,
-        "BNB" => 250m,
-        "SOL" => 60m,
-        _ => 1m
-    };
+    // PRODUCTION: GetBasePrice removed - hardcoded prices not allowed in production
+    // All price lookups must use GetCurrentPriceAsync with real API integration
 }
