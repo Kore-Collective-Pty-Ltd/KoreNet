@@ -42,9 +42,13 @@ public class UCCDeedService : IUCCDeedService
             AssignorLei = "98450070C57395F6B906",
             EntityCreatedDate = new DateTime(2024, 5, 15),
             AssigneeName = "Kore Collective Pty Ltd",
-            AssigneeContact = Environment.GetEnvironmentVariable("UCC_ASSIGNEE_CONTACT") ?? "Assignee Contact",
-            AssigneeEmail = Environment.GetEnvironmentVariable("UCC_ASSIGNEE_EMAIL") ?? "assignee@example.com",
-            AssigneePhone = Environment.GetEnvironmentVariable("UCC_ASSIGNEE_PHONE") ?? "REDACTED",
+            // PRODUCTION ENFORCEMENT: UCC assignee details must be explicitly configured
+            AssigneeContact = Environment.GetEnvironmentVariable("UCC_ASSIGNEE_CONTACT") 
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: UCC_ASSIGNEE_CONTACT must be configured."),
+            AssigneeEmail = Environment.GetEnvironmentVariable("UCC_ASSIGNEE_EMAIL") 
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: UCC_ASSIGNEE_EMAIL must be configured."),
+            AssigneePhone = Environment.GetEnvironmentVariable("UCC_ASSIGNEE_PHONE") 
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: UCC_ASSIGNEE_PHONE must be configured."),
             Purpose = "ANY AND ALL LAWFUL PURPOSES TOWARDS EPTE",
             Beneficiary = "Multiple Payees",
             CollateralDescription = "Assignment No. DA-LPBC-000019. The financing statement covers the following collateral: Assignee(s) Payee Kore Collective Pty Ltd Purpose (Not Specifically Limited To) ANY AND ALL LAWFUL PURPOSES TOWARDS EPTE Beneficiary Multiple Payees",
