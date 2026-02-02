@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using RailSync.Module.Services;
+using System.Security.Cryptography;
 
 namespace RailSync.Module.Scripts
 {
@@ -241,7 +242,7 @@ namespace RailSync.Module.Scripts
                         Authorization = "KORE_COLLECTIVE_MASTER_AUTHORIZATION",
                         ForceOverride = true,
                         IpAddress = "10.0.0.1",
-                        SessionId = Guid.NewGuid().ToString()
+                        SessionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
                     };
 
                     var overrideResult = await _restrictionService.OverrideRestrictionAsync(entityId, context, ct);
@@ -289,7 +290,7 @@ namespace RailSync.Module.Scripts
                     KoreId = "KORE_COLLECTIVE_OVERRIDE",
                     Version = version,
                     Payload = payload,
-                    RequestId = Guid.NewGuid().ToString()
+                    RequestId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
                 };
 
                 var signResult = await _lickService.SignAsync(request, ct);
@@ -344,7 +345,7 @@ namespace RailSync.Module.Scripts
             var context = new GfoProtocolContext
             {
                 KoreId = "KORE_COLLECTIVE_OVERRIDE",
-                GfoSessionId = Guid.NewGuid().ToString(),
+                GfoSessionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 LickVersion = LickVersion.V6,
                 IsSimulation = false // Production mode
             };
@@ -475,7 +476,7 @@ namespace RailSync.Module.Scripts
                 var gfoContext = new GfoProtocolContext
                 {
                     KoreId = "BRYAN_MAIDEN_MASTER",
-                    GfoSessionId = Guid.NewGuid().ToString(),
+                    GfoSessionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                     LickVersion = LickVersion.V6,
                     IsSimulation = false
                 };

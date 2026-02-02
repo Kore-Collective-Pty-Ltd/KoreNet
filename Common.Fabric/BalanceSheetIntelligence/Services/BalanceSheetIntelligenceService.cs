@@ -15,6 +15,7 @@ using Common.Fabric.BalanceSheetIntelligence.Interfaces;
 using Common.Fabric.BalanceSheetIntelligence.Models;
 using Common.Fabric.Audit;
 using Common.Fabric.SurvivableFinancialOS.Data;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.BalanceSheetIntelligence.Services;
 
@@ -49,7 +50,7 @@ public class BalanceSheetIntelligenceService : IBalanceSheetIntelligenceService
 
     public async Task<BalanceSheetIntelligenceState> AssessBalanceSheetAsync(CancellationToken ct = default)
     {
-        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{StateId}] Starting balance sheet intelligence assessment", stateId);
 
         var state = new BalanceSheetIntelligenceState

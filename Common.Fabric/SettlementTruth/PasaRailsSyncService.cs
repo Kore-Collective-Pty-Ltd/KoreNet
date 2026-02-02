@@ -11,6 +11,7 @@ using Common.Fabric.DLT;
 using Common.Fabric.DLT.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.SettlementTruth
 {
@@ -235,7 +236,7 @@ namespace Common.Fabric.SettlementTruth
             // Create sync state
             var syncState = new PasaRailSyncState
             {
-                SyncId = Guid.NewGuid().ToString(),
+                SyncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 KoreId = request.KoreId,
                 Uetr = request.Uetr,
                 Rail = request.Rail,
@@ -270,7 +271,7 @@ namespace Common.Fabric.SettlementTruth
                 Description = $"Acknowledgment from {railConfig.RailName}",
                 Status = "COMPLETED",
                 Timestamp = DateTime.UtcNow,
-                RailReference = $"{request.Rail}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32]
+                RailReference = $"{request.Rail}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32]
             });
             syncState.Status = PasaRailSyncStatus.ACKNOWLEDGED;
 

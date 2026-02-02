@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using FabricKoreIdService = Common.Fabric.Services.IKoreIdService;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services.TreasuryCryptoPurchase
 {
@@ -62,7 +63,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate KoreId with prefix {Prefix}", prefix);
-                var fallbackId = $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                var fallbackId = $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
                 return Task.FromResult(fallbackId);
             }
         }

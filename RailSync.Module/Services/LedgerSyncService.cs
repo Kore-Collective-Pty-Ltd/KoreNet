@@ -76,7 +76,7 @@ namespace RailSync.Module.Services
                 {
                     record = new LedgerStateRecord
                     {
-                        Id = Guid.NewGuid(),
+                        Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                         KoreId = koreId,
                         Uetr = context.Uetr,
                         CreatedAt = DateTime.UtcNow,

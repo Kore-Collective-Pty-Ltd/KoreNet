@@ -154,7 +154,7 @@ namespace RailSync.Module.Services
             var now = DateTime.UtcNow;
             var entity = new IdempotencyKeyEntity
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                 IdempotencyKey = idempotencyKey,
                 Source = source,
                 EventType = eventType,

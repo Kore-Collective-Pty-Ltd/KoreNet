@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Orchestration.Interfaces;
 using global::Common.Fabric.Audit;
+using System.Security.Cryptography;
 
 namespace KoreNet.API.Orchestration.Adapters
 {
@@ -62,7 +63,7 @@ namespace KoreNet.API.Orchestration.Adapters
                 });
                 
                 // PRODUCTION: UETR generation requires real SWIFT message service integration
-                throw new InvalidOperationException("UETR generation requires real SWIFT message service integration. No Guid.NewGuid() UETR generation allowed in production.");
+                throw new InvalidOperationException("UETR generation requires real SWIFT message service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) UETR generation allowed in production.");
                 
                 var mt103Message = new
                 {

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
 using System.Text.Json;
+using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services;
 
@@ -50,7 +51,7 @@ public class BlockchainFundingService : IBlockchainFundingService
     {
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
-        var transactionHash = $"0x{Guid.NewGuid().ToString("N")}{Guid.NewGuid().ToString("N")}";
+        var transactionHash = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}";
         _logger.LogInformation("Simulated USDT transfer: {Amount} to {Address}, TxHash: {Hash}", 
             amount, toAddress, transactionHash);
         

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Audit;
+using System.Security.Cryptography;
 
 namespace KoreNet.API.Services
 {
@@ -61,7 +62,7 @@ namespace KoreNet.API.Services
             IntegratedPaymentRequest request, 
             CancellationToken ct = default)
         {
-            var integrationId = $"UAL-INT-PAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            var integrationId = $"UAL-INT-PAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             
             try
             {
@@ -159,7 +160,7 @@ namespace KoreNet.API.Services
             IntegratedSettlementRequest request, 
             CancellationToken ct = default)
         {
-            var integrationId = $"UAL-INT-SET-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            var integrationId = $"UAL-INT-SET-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             
             try
             {
@@ -260,7 +261,7 @@ namespace KoreNet.API.Services
             IntegratedEscrowRequest request, 
             CancellationToken ct = default)
         {
-            var integrationId = $"UAL-INT-ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            var integrationId = $"UAL-INT-ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             
             try
             {
@@ -337,7 +338,7 @@ namespace KoreNet.API.Services
             ComprehensiveComplianceRequest request, 
             CancellationToken ct = default)
         {
-            var integrationId = $"UAL-INT-COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            var integrationId = $"UAL-INT-COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             
             try
             {
@@ -376,7 +377,7 @@ namespace KoreNet.API.Services
             ModuleOrchestrationRequest request, 
             CancellationToken ct = default)
         {
-            var orchestrationId = $"UAL-ORCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            var orchestrationId = $"UAL-ORCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             
             try
             {

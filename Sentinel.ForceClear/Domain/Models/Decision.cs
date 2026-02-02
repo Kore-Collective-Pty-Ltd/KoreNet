@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Security.Cryptography;
 
 namespace Sentinel.ForceClear.Domain.Models;
 
@@ -73,7 +74,7 @@ public enum ClearanceAction
 public class Decision
 {
     [JsonPropertyName("id")]
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    public string Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
     [JsonPropertyName("eventId")]
     public string EventId { get; set; } = string.Empty;
@@ -159,7 +160,7 @@ public class Decision
 public class RefusalRecord
 {
     [JsonPropertyName("refusalId")]
-    public string RefusalId { get; set; } = Guid.NewGuid().ToString();
+    public string RefusalId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
     [JsonPropertyName("decisionMaker")]
     public string DecisionMaker { get; set; } = string.Empty;
@@ -189,7 +190,7 @@ public class RefusalRecord
 public class FundEvent
 {
     [JsonPropertyName("eventId")]
-    public string EventId { get; set; } = Guid.NewGuid().ToString();
+    public string EventId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
     [JsonPropertyName("bankName")]
     public string BankName { get; set; } = string.Empty;
@@ -270,7 +271,7 @@ public class FundEvent
 public class LedgerSignal
 {
     [JsonPropertyName("signalId")]
-    public string SignalId { get; set; } = Guid.NewGuid().ToString();
+    public string SignalId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
     [JsonPropertyName("bankName")]
     public string BankName { get; set; } = string.Empty;
@@ -312,7 +313,7 @@ public class LedgerSignal
 public class ClearanceCommand
 {
     [JsonPropertyName("commandId")]
-    public string CommandId { get; set; } = Guid.NewGuid().ToString();
+    public string CommandId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
     [JsonPropertyName("decisionId")]
     public string DecisionId { get; set; } = string.Empty;

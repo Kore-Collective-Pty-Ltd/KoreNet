@@ -13,6 +13,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.FinancialTruthEnforcement.Interfaces;
 using Common.Fabric.FinancialTruthEnforcement.Models;
 using Common.Fabric.Audit;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.FinancialTruthEnforcement.Services;
 
@@ -132,7 +133,7 @@ public class APOStateService : IAPOStateService
 
     public async Task<APOStateTransition> TransitionStateAsync(string transactionId, APOState targetState, CancellationToken ct = default)
     {
-        var transitionId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+        var transitionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
         var currentState = await GetCurrentStateAsync(transactionId, ct);
 
         _logger.LogInformation("[{TransitionId}] Attempting APO state transition for {TransactionId}: {From} → {To}",

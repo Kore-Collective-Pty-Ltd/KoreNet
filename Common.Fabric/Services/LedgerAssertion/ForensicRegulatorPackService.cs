@@ -135,7 +135,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             ForensicPackRequest request,
             CancellationToken ct = default)
         {
-            var packId = Guid.NewGuid();
+            var packId = new Guid(RandomNumberGenerator.GetBytes(16));
             var result = new ForensicPackGenerationResult
             {
                 PackId = packId,
@@ -415,7 +415,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     "FORENSIC_PACK_GENERATOR: Generating bank briefing for KoreId {KoreId}",
                     request.KoreId);
 
-                var briefingReference = $"KORE-BANK-BRIEF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var briefingReference = $"KORE-BANK-BRIEF-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 var bankBriefing = new BankBriefingContent
                 {
@@ -505,7 +505,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     "FORENSIC_PACK_GENERATOR: Generating executive summary for KoreId {KoreId}",
                     request.KoreId);
 
-                var summaryReference = $"KORE-EXEC-SUM-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var summaryReference = $"KORE-EXEC-SUM-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 var executiveSummary = new ExecutiveSummaryContent
                 {
@@ -713,7 +713,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     return result;
                 }
 
-                var submissionReference = $"KORE-REG-SUB-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var submissionReference = $"KORE-REG-SUB-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 packRecord.PackStatus = "SUBMITTED";
                 packRecord.SubmittedAt = DateTime.UtcNow;
@@ -791,7 +791,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     return result;
                 }
 
-                var consolidatedReference = $"KORE-CONSOL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var consolidatedReference = $"KORE-CONSOL-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 var consolidatedPack = new ConsolidatedPackContent
                 {
@@ -847,7 +847,7 @@ namespace Common.Fabric.Services.LedgerAssertion
         {
             var result = new ForensicPackBatchResult
             {
-                BatchId = Guid.NewGuid(),
+                BatchId = new Guid(RandomNumberGenerator.GetBytes(16)),
                 StartedAt = DateTime.UtcNow,
                 TotalRequests = requests.Count,
                 Results = new List<ForensicPackGenerationResult>()
@@ -1260,7 +1260,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                 Hash = anchorHash,
                 Timestamp = DateTime.UtcNow,
                 Network = "KoreChain",
-                TransactionId = Guid.NewGuid().ToString("N")
+                TransactionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")
             };
         }
 

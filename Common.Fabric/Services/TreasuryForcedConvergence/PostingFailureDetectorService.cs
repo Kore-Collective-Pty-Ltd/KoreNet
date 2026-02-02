@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Messaging;
 using Common.Fabric.Security;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services.TreasuryForcedConvergence
 {
@@ -297,7 +298,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
                     var failureRecord = new PostingFailureRecord
                     {
-                        Id = Guid.NewGuid(),
+                        Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                         KoreId = stateRecord.KoreId,
                         Uetr = stateRecord.Uetr,
                         BankSwift = stateRecord.BankSwift,

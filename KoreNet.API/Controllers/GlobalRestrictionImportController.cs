@@ -105,7 +105,7 @@ namespace KoreNet.API.Controllers
             [FromBody] GlobalRestrictionImportRequest? request,
             CancellationToken ct)
         {
-            var operationId = request?.OperationId ?? $"GRI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+            var operationId = request?.OperationId ?? $"GRI-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
             var requestedBy = request?.RequestedBy ?? "system";
 
             _logger.LogInformation(
@@ -197,7 +197,7 @@ namespace KoreNet.API.Controllers
             [FromBody] SourceImportRequest? request,
             CancellationToken ct)
         {
-            var operationId = request?.OperationId ?? $"SRI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+            var operationId = request?.OperationId ?? $"SRI-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
 
             _logger.LogInformation(
                 "SOURCE_RESTRICTION_IMPORT: Starting import from {Source} - OperationId: {OperationId}",

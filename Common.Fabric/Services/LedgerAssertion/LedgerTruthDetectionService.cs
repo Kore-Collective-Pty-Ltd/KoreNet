@@ -133,7 +133,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             LedgerTruthMessageRequest request,
             CancellationToken ct = default)
         {
-            var eventId = Guid.NewGuid();
+            var eventId = new Guid(RandomNumberGenerator.GetBytes(16));
             var result = new LedgerTruthDetectionResult
             {
                 EventId = eventId,
@@ -629,7 +629,7 @@ namespace Common.Fabric.Services.LedgerAssertion
         {
             var result = new LedgerTruthBatchResult
             {
-                BatchId = Guid.NewGuid(),
+                BatchId = new Guid(RandomNumberGenerator.GetBytes(16)),
                 StartedAt = DateTime.UtcNow,
                 TotalRequests = requests.Count,
                 Results = new List<LedgerTruthDetectionResult>()

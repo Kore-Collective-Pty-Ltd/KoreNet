@@ -1,11 +1,12 @@
 using System.Text.Json.Serialization;
+using System.Security.Cryptography;
 
 namespace KoreNet.Messaging.Models;
 
 public class KoreNetEvent
 {
     [JsonPropertyName("eventId")]
-    public string EventId { get; set; } = Guid.NewGuid().ToString();
+    public string EventId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
     [JsonPropertyName("eventType")]
     public string EventType { get; set; } = string.Empty;
@@ -74,7 +75,7 @@ public class SentinelAlert : KoreNetEvent
     }
 
     [JsonPropertyName("alertId")]
-    public string AlertId { get; set; } = Guid.NewGuid().ToString();
+    public string AlertId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
     [JsonPropertyName("severity")]
     public AlertSeverity Severity { get; set; } = AlertSeverity.Info;
@@ -107,7 +108,7 @@ public class ArtifactGeneratedEvent : KoreNetEvent
     }
 
     [JsonPropertyName("artifactId")]
-    public string ArtifactId { get; set; } = Guid.NewGuid().ToString();
+    public string ArtifactId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
     [JsonPropertyName("artifactType")]
     public string ArtifactType { get; set; } = string.Empty;
@@ -137,7 +138,7 @@ public class ForensicEvent : KoreNetEvent
     }
 
     [JsonPropertyName("forensicId")]
-    public string ForensicId { get; set; } = Guid.NewGuid().ToString();
+    public string ForensicId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
     [JsonPropertyName("action")]
     public string Action { get; set; } = string.Empty;
