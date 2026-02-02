@@ -47,11 +47,17 @@ namespace KoreNet.API.Services
             _logger = logger;
             _httpClient = new HttpClient();
 
-            _bitcoinRpcUrl = _configuration["Bitcoin:RpcUrl"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_URL") ?? "http://bitcoin-supersonic-0.bitcoin-supersonic.svc.cluster.local:8332";
-            _bitcoinRpcUser = _configuration["Bitcoin:RpcUser"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_USERNAME") ?? "bitcoinrpc";
-            _bitcoinRpcPassword = _configuration["Bitcoin:RpcPassword"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_PASSWORD") ?? "";
-            _ledgerApiUrl = _configuration["Bitcoin:LedgerApiUrl"] ?? "https://api.ledger.com/v1";
-            _exodusApiUrl = _configuration["Bitcoin:ExodusApiUrl"] ?? "https://api.exodus.com/v1";
+            // PRODUCTION ENFORCEMENT: Bitcoin RPC credentials must be explicitly configured
+            _bitcoinRpcUrl = _configuration["Bitcoin:RpcUrl"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_URL") 
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:RpcUrl or BITCOIN_RPC_URL must be configured.");
+            _bitcoinRpcUser = _configuration["Bitcoin:RpcUser"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_USERNAME") 
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:RpcUser or BITCOIN_RPC_USERNAME must be configured.");
+            _bitcoinRpcPassword = _configuration["Bitcoin:RpcPassword"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_PASSWORD") 
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:RpcPassword or BITCOIN_RPC_PASSWORD must be configured.");
+            _ledgerApiUrl = _configuration["Bitcoin:LedgerApiUrl"] 
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:LedgerApiUrl must be configured.");
+            _exodusApiUrl = _configuration["Bitcoin:ExodusApiUrl"] 
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:ExodusApiUrl must be configured.");
         }
 
         public async Task<BitcoinWalletSyncResult> PairBitcoinWalletAsync(string vaultId, string bitcoinAddress, WalletSyncType syncType)
