@@ -28,7 +28,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "korenet.cloud",
             ValidAudience = builder.Configuration["Jwt:Audience"] ?? "api.korenet.cloud",
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"] ?? "KoreNet-Default-JWT-Key-7.7.7-Production"))
+            // PRODUCTION ENFORCEMENT: JWT key must be configured - no default key allowed
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"] 
+                ?? Environment.GetEnvironmentVariable("JWT_SIGNING_KEY")
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Jwt:Key or JWT_SIGNING_KEY must be configured. No default key allowed.")))
         };
     });
 

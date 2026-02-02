@@ -12,9 +12,10 @@ public class DefaultMessageEncryptor : IMessageEncryptor
 
     public DefaultMessageEncryptor(IConfiguration configuration)
     {
+        // PRODUCTION ENFORCEMENT: Encryption key must be configured - no default key allowed
         var keyString = configuration["Messaging:EncryptionKey"]
             ?? Environment.GetEnvironmentVariable("MESSAGING_ENCRYPTION_KEY")
-            ?? "KoreNet-Default-Encryption-Key-32B";
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Messaging:EncryptionKey or MESSAGING_ENCRYPTION_KEY must be configured. No default key allowed.");
 
         _key = DeriveKey(keyString, 32);
         _iv = DeriveKey(keyString + "-IV", 16);
