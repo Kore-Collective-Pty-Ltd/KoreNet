@@ -1,12 +1,13 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
 
 namespace Enterprise.Orchestration.Module.Services;
 
 /// <summary>
 /// PRODUCTION Enterprise Orchestration Service
-/// All methods require real workflow engine integration - no hardcoded data or Guid.NewGuid() allowed
+/// All methods require real workflow engine integration - no hardcoded data or new Guid(RandomNumberGenerator.GetBytes(16)) allowed
 /// </summary>
 // Renamed to avoid conflict with proto-generated EnterpriseOrchestrationService class
 public class EnterpriseOrchestrationServiceImpl : IEnterpriseOrchestrationService

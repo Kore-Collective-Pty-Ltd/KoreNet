@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Models;
 using Common.Fabric.ULL;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services
 {
@@ -1766,7 +1767,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialSentinelResult
             {
-                SentinelId = $"CELESTIAL-SENTINEL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                SentinelId = $"CELESTIAL-SENTINEL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -1968,7 +1969,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialGodModeResult
             {
-                GodModeId = $"CELESTIAL-GODMODE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                GodModeId = $"CELESTIAL-GODMODE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 StartedAt = DateTime.UtcNow
             };
 

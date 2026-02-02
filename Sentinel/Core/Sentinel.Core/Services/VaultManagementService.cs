@@ -435,7 +435,7 @@ public class VaultManagementService : IVaultManagementService
             var userVaults = new List<VaultAccount>
             {
                 new() { 
-                    Id = Guid.NewGuid(), 
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)), 
                     Name = "Personal Treasury", 
                     Type = "personal", 
                     Address = "0x1234...abcd", 
@@ -446,7 +446,7 @@ public class VaultManagementService : IVaultManagementService
                     WhitelistedRoutes = new() { "ovex", "capitec" }
                 },
                 new() { 
-                    Id = Guid.NewGuid(), 
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)), 
                     Name = "Business Operations", 
                     Type = "business", 
                     Address = "0x5678...efgh", 
@@ -477,7 +477,7 @@ public class VaultManagementService : IVaultManagementService
             var allVaults = new List<VaultAccount>
             {
                 new() { 
-                    Id = Guid.NewGuid(), 
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)), 
                     Name = "Corporate Treasury", 
                     Type = "corporate", 
                     Address = "0xabcd...1234", 
@@ -488,7 +488,7 @@ public class VaultManagementService : IVaultManagementService
                     WhitelistedRoutes = new() { "swift", "sepa", "faster_payments" }
                 },
                 new() { 
-                    Id = Guid.NewGuid(), 
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)), 
                     Name = "Operations Fund", 
                     Type = "operational", 
                     Address = "0xefgh...5678", 
@@ -499,7 +499,7 @@ public class VaultManagementService : IVaultManagementService
                     WhitelistedRoutes = new() { "ovex", "capitec", "barclays" }
                 },
                 new() { 
-                    Id = Guid.NewGuid(), 
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)), 
                     Name = "Emergency Reserves", 
                     Type = "reserve", 
                     Address = "0x9876...dcba", 
@@ -510,7 +510,7 @@ public class VaultManagementService : IVaultManagementService
                     WhitelistedRoutes = new() { "swift", "chaps", "rtgs" }
                 },
                 new() { 
-                    Id = Guid.NewGuid(), 
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)), 
                     Name = "Institutional Banking", 
                     Type = "institutional", 
                     Address = "0x4321...fedc", 
@@ -570,7 +570,7 @@ public class VaultManagementService : IVaultManagementService
 
             return new CallableVault
             {
-                Id = Guid.TryParse(vaultId, out var parsedId) ? parsedId : Guid.NewGuid(),
+                Id = Guid.TryParse(vaultId, out var parsedId) ? parsedId : new Guid(RandomNumberGenerator.GetBytes(16)),
                 Name = "Mock Callable Vault",
                 Owner = "mock@korenet.vip",
                 Balance = 1000000m,
@@ -624,7 +624,7 @@ public class VaultManagementService : IVaultManagementService
            
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             
-            var overrideId = $"OVERRIDE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            var overrideId = $"OVERRIDE-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             
             await _auditLogService.LogActivityAsync(new ActivityLogEntry
             {
@@ -663,7 +663,7 @@ public class VaultManagementService : IVaultManagementService
             
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             
-            var paymentId = $"EMERGENCY-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            var paymentId = $"EMERGENCY-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             
             await _auditLogService.LogActivityAsync(new ActivityLogEntry
             {

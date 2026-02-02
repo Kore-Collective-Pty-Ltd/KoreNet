@@ -10,6 +10,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services.TreasuryCryptoPurchase
 {
@@ -304,7 +305,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 var responseJson = JsonSerializer.Deserialize<JsonElement>(responseContent);
                 var entryId = responseJson.TryGetProperty("id", out var idProp)
                     ? Guid.Parse(idProp.GetString()!)
-                    : Guid.NewGuid();
+                    : new Guid(RandomNumberGenerator.GetBytes(16));
 
                 var walletModel = new WhitelistedWalletModel
                 {

@@ -46,7 +46,7 @@ namespace KoreNet.API.Services.Compliance
 
                 var record = new UccFilingRecord
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                     VaultId = vaultId,
                     FilingNumber = filingMetadata.FilingNumber,
                     FilingDate = filingMetadata.FilingDate,

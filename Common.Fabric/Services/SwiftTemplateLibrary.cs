@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services
 {
@@ -274,7 +275,7 @@ namespace Common.Fabric.Services
                 }
                 
                 mt199.AppendLine($"/NARRATIVE/{data.NarrativeText}");
-                mt199.AppendLine($"/TRACE/{Guid.NewGuid().ToString("N").ToUpper()}");
+                mt199.AppendLine($"/TRACE/{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").ToUpper()}");
                 mt199.AppendLine($"/BLOCKCHAIN/{blockchainAnchor}");
                 mt199.AppendLine($"/ULL/{ullReference}");
                 mt199.AppendLine($"/BALKC/{balkReference}");

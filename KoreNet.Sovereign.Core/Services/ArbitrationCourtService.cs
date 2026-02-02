@@ -3,6 +3,7 @@ using KoreNet.Sovereign.Core.Domain;
 using KoreNet.Sovereign.Core.Enums;
 using KoreNet.Sovereign.Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
 
 namespace KoreNet.Sovereign.Core.Services;
 
@@ -25,7 +26,7 @@ public class ArbitrationCourtService : IArbitrationCourtService
 
     public async Task<ArbitrationCourt> CreateCourtAsync(ArbitrationCourt court, CancellationToken ct = default)
     {
-        court.Id = court.Id == Guid.Empty ? Guid.NewGuid() : court.Id;
+        court.Id = court.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : court.Id;
         court.CreatedAtUtc = DateTime.UtcNow;
         court.ModifiedAtUtc = DateTime.UtcNow;
         court.IsActive = true;
@@ -42,7 +43,7 @@ public class ArbitrationCourtService : IArbitrationCourtService
 
     public async Task<Arbitrator> AppointArbitratorAsync(Arbitrator arbitrator, CancellationToken ct = default)
     {
-        arbitrator.Id = arbitrator.Id == Guid.Empty ? Guid.NewGuid() : arbitrator.Id;
+        arbitrator.Id = arbitrator.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : arbitrator.Id;
         arbitrator.AppointedAtUtc = DateTime.UtcNow;
         arbitrator.CreatedAtUtc = DateTime.UtcNow;
         arbitrator.ModifiedAtUtc = DateTime.UtcNow;
@@ -86,7 +87,7 @@ public class ArbitrationCourtService : IArbitrationCourtService
 
     public async Task<Dispute> FileDisputeAsync(Dispute dispute, CancellationToken ct = default)
     {
-        dispute.Id = dispute.Id == Guid.Empty ? Guid.NewGuid() : dispute.Id;
+        dispute.Id = dispute.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : dispute.Id;
         dispute.FiledAtUtc = DateTime.UtcNow;
         dispute.CreatedAtUtc = DateTime.UtcNow;
         dispute.ModifiedAtUtc = DateTime.UtcNow;
@@ -144,7 +145,7 @@ public class ArbitrationCourtService : IArbitrationCourtService
 
     public async Task<ArbitrationRuling> IssueRulingAsync(ArbitrationRuling ruling, CancellationToken ct = default)
     {
-        ruling.Id = ruling.Id == Guid.Empty ? Guid.NewGuid() : ruling.Id;
+        ruling.Id = ruling.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : ruling.Id;
         ruling.IssuedAtUtc = DateTime.UtcNow;
         ruling.CreatedAtUtc = DateTime.UtcNow;
         ruling.ModifiedAtUtc = DateTime.UtcNow;
@@ -185,7 +186,7 @@ public class ArbitrationCourtService : IArbitrationCourtService
 
     public async Task<EnforcementAction> InitiateEnforcementAsync(EnforcementAction enforcement, CancellationToken ct = default)
     {
-        enforcement.Id = enforcement.Id == Guid.Empty ? Guid.NewGuid() : enforcement.Id;
+        enforcement.Id = enforcement.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : enforcement.Id;
         enforcement.InitiatedAtUtc = DateTime.UtcNow;
         enforcement.CreatedAtUtc = DateTime.UtcNow;
         enforcement.ModifiedAtUtc = DateTime.UtcNow;

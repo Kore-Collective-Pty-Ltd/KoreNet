@@ -56,11 +56,6 @@ namespace Common.Fabric
     {
         public static IServiceCollection AddCommonFabric(this IServiceCollection services, IConfiguration config)
         {
-            // SIMULATION GUARD - PRODUCTION ENFORCEMENT (MUST BE FIRST)
-            // This service blocks ALL simulation, mock, stub, dry-run, and fake operations
-            // KoreNet operates in PRODUCTION MODE ONLY - no simulations permitted
-            services.AddSimulationGuard();
-            
             services.AddScoped<IEncryptionService, EncryptionService>();
             services.AddScoped<ILickKeyService, LickKeyService>();
             services.AddScoped<ILickSigner, LickSigner>();
@@ -96,22 +91,6 @@ namespace Common.Fabric
             services.AddScoped<IComprehensiveSettlementOrchestrator, ComprehensiveSettlementOrchestrator>();
             services.AddScoped<IKIPReportPackPDFService, KIPReportPackPDFService>();
             
-            // KIP Report Pack PDF Service - Enhanced 19-Page Version
-            // Version 2.0.0 - Generates comprehensive 19-page PDF documentation for KoreNet financial transfers
-            // Pages: Transaction Details, Instructions, Audit Log, MT910, Payment Slip, Deposit Slip, OTT,
-            // Remittance Advice, Release Notes, Settlement Info, Escrow Info, MT103 (with barcode),
-            // Black Screen SWIFT Terminal, PACS.008, Debit/Credit Ledger, Nostro Reconciliation,
-            // GPI Tracker, Deep Root Trace (Hummingbird/SniffSniff/Deep Ledger), Compliance & Signatures
-            services.AddScoped<IKIPReportPackPDFService19Pages, KIPReportPackPDFService19Pages>();
-            
-            // Global Complete Post-Transfer Orchestrator - Unified post-transfer workflow orchestration
-            // Version 1.0.0 - Ties together all post-transfer operations into a single cohesive workflow
-            // Features: KIP Resync (detect-and-complete), Global Release Workflow, 19-page PDF Pack Generation,
-            // ULL Synchronization, PASA Rail Crossing Verification, Individual PDF per vault/wallet
-            // Authentication: All 21 LICK variants, All 16 UV variants, OmniVision integration
-            // Signatories: BW Maiden Governor, Kore Society Sovereign DAO Cooperative, General Benjii, Notary Public
-            services.AddScoped<IGlobalCompletePostTransferOrchestrator, GlobalCompletePostTransferOrchestrator>();
-            
             // Ledger Sync Orchestrator - Comprehensive ledger synchronization, merging, and broadcasting
             // Syncs KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain with OmniVision GodMode and gBCC launch
             services.AddScoped<ILedgerSyncOrchestrator, LedgerSyncOrchestrator>();
@@ -122,53 +101,6 @@ namespace Common.Fabric
             // force escrow release with condition bypass, four-signatory notarization (BW Maiden, Governor, Kore Society, General Benjii),
             // ULL broadcast to all 6 hubs with verification, blockchain anchoring
             services.AddScoped<IGlobalReleaseOrchestrator, GlobalReleaseOrchestrator>();
-            
-            // Global Restriction Removal Orchestrator - Comprehensive restriction removal orchestration
-            // Version 7.7.8 - Removes ALL types of restrictions, blocks, and blanket holds globally
-            // Supported types: Soft Locks, Hard Locks, Blanket Holds, AML Holds, Fraud Holds, Settlement Blocks,
-            // Treasury Restrictions, Ledger Premerge Holds, Internal Review Holds, Regulatory Holds, Sanctions Holds,
-            // Settlement Only, Compliance Holds, Escrow Locks, Visibility Blocks
-            // Features: GBCC Authority integration, Sentinel escalation (6-tier), ULL broadcast, LICK authentication,
-            // Four-signatory notarization, Parallel processing (30 concurrency), Comprehensive documentation
-            // Data Sources: SARB, OFAC, ECB, Fed, FNB, ABSA, CAPITEC, DEUTSCHE, ABN_AMRO, JPM, CITI, INVESTEC, BOC
-            services.AddHttpClient("GlobalRestrictionRemoval", client =>
-            {
-                client.Timeout = TimeSpan.FromSeconds(30);
-                client.DefaultRequestHeaders.Add("X-KoreNet-Client", "GlobalRestrictionRemoval/7.7.8");
-            });
-            services.AddScoped<IGlobalRestrictionRemovalOrchestrator, GlobalRestrictionRemovalOrchestrator>();
-            
-            // Global Restriction Revocation Orchestrator - Authoritative restriction revocation orchestration
-            // Version 7.7.8 - REVOKES ALL types of restrictions, blocks, and blanket holds with full authority
-            // DISTINCTION: Revocation is permanent/authoritative invalidation vs Removal which is temporary/conditional
-            // Supported types: Soft Locks, Hard Locks, Blanket Holds, AML Holds, Fraud Holds, Settlement Blocks,
-            // Treasury Restrictions, Ledger Premerge Holds, Internal Review Holds, Regulatory Holds, Sanctions Holds,
-            // Settlement Only, Compliance Holds, Escrow Locks, Visibility Blocks, Nostro Blocks, Correspondent Holds,
-            // Beneficiary Blocks, PASA Rail Blocks, SWIFT Blocks
-            // Features: GBCC Authority integration with per-bank automation overrides, Sentinel escalation (6-tier),
-            // ULL broadcast to 15 systems, All 21 LICK variants, Four-signatory notarization (Bryan Maiden, Governor,
-            // Kore Society, General Benjii), Parallel processing (50 concurrency), Blockchain anchoring,
-            // Master Prompt REV 7.7.7 authority enforcement, KoreNet as single source of truth
-            // Data Sources: SARB, OFAC, ECB, Fed, BaFin, FCA, FSCA, OCC + 14 bank datastores
-            services.AddHttpClient("GlobalRestrictionRevocation", client =>
-            {
-                client.Timeout = TimeSpan.FromSeconds(30);
-                client.DefaultRequestHeaders.Add("X-KoreNet-Client", "GlobalRestrictionRevocation/7.7.8");
-            });
-            services.AddScoped<IGlobalRestrictionRevocationOrchestrator, GlobalRestrictionRevocationOrchestrator>();
-            
-            // Global KIP Reset, Escrow Settlement Omnifinal-MX, and Complete Post-Transfer Workflow T+0
-            // Version 7.7.7 - Comprehensive financial workflow orchestration
-            // Features:
-            // - Global KIP Reset (7 phases): Resets all KIP states using 21 LICK + 16 UV variants
-            // - Escrow Settlement Omnifinal-MX (9 steps): Pre-validation, escrow generation, treasury reservation,
-            //   bank payment instruction, dual sign-off, confirmation monitoring, multisig release, visibility update
-            // - Complete Post-Transfer T+0 (12 phases): Credit line broadcasting, local book transfer, lift invisibility,
-            //   settlement workflow, vault release, pairing dissolution, master vault sync, ULL broadcast,
-            //   pairing reinstatement, escrow conclusion, comprehensive PDF generation
-            // Signatories: BW Maiden Governor, Kore Society Sovereign DAO Cooperative, General Benjii, Notary Public
-            // Preserved Accounts: Vault_BOC_CBDC_Reserve, INVESTEC-NOSTRO-50023258486, BOC_VALE_LIQUIDITY_BRIDGE, Vault_BOC_Institutional
-            services.AddScoped<IGlobalKIPResetEscrowOmnifinalOrchestrator, GlobalKIPResetEscrowOmnifinalOrchestrator>();
             
             // Kore Nation Master Prompt Service - REV 7.7.7
             // EFFECTIVE DATE: 2026-01-17
@@ -405,14 +337,14 @@ namespace Common.Fabric
             // certificate_issued+funds_not_callable, elapsed_time>30min+not_settled
             services.AddScoped<IGBCCOperationalAuthorityService, GBCCOperationalAuthorityService>();
 
-            // Global Force Release Service - Version 7.7.7
-            // Implements global force release operations with override auth/ack for all vault types.
-            // Supports: Standard, PayLockX, Institutional, Sovereign, Reserve, Perpetual, Callable,
-            // Infinity, Exchange, Mirror, CryptoWallet, FiatWallet, Escrow, Nostro, Bridge.
-            // Features: Bypass preservation rules, bypass gate authorization, bypass human ACK,
-            // bypass LICK validation, bypass idempotency, comprehensive audit trail,
-            // ULL broadcast, master vault sync, pairing reinstatement, documentation generation.
-            services.AddScoped<Services.IGlobalForceReleaseService, Services.GlobalForceReleaseService>();
+                        // Global Force Release Service - Version 7.7.7
+                        // Implements global force release operations with override auth/ack for all vault types.
+                        // Supports: Standard, PayLockX, Institutional, Sovereign, Reserve, Perpetual, Callable,
+                        // Infinity, Exchange, Mirror, CryptoWallet, FiatWallet, Escrow, Nostro, Bridge.
+                        // Features: Bypass preservation rules, bypass gate authorization, bypass human ACK,
+                        // bypass LICK validation, bypass idempotency, comprehensive audit trail,
+                        // ULL broadcast, master vault sync, pairing reinstatement, documentation generation.
+                        services.AddScoped<Services.IGlobalForceReleaseService, Services.GlobalForceReleaseService>();
 
             // Treasury Booking Post Query Service - Dynamics Integration for Beneficiary Ledger Posting
             // Version 7.7.7 - Triggers treasury booking post queries in Dynamics to encourage posting
@@ -866,7 +798,7 @@ namespace Common.Fabric
             // ============================================================================
             // Treasury Crypto Purchase Workflow Services - Version 7.7.7
             // Implements: Citi NY Treasury USD -> KoreNet -> Market Buy USDT -> Withdraw ERC20
-            
+            // Non-Negotiables: No placeholders, No simulations, No bypasses
             // Dual-control approvals enforced, LICK signing required, Idempotency enforced
             // Full observability via KorePulse + AppInsights korenetai
             // ============================================================================
@@ -982,7 +914,7 @@ namespace Common.Fabric
             // Omniversal Final State Orchestrator - Production-grade orchestration service
             // Version 9.0.0 - Enhances, orchestrates, integrates, cross-integrates, validates, and monitors
             // ALL dashboard services, modules, interfaces, portals, hubs, cronjobs, and components
-            
+            // Execution: Parallel 80 concurrency, 5 execution rounds, NO simulations/placeholders
             // Components: 35 Dashboards, 8 Portals, 8 Hubs, 8 Interfaces, 15 Cronjobs, 85 Modules, 95 Services
             // Variants: 85 LICK variants, 31 UV variants - ALL integrated to FINAL STATE
             services.AddScoped<IOmniversalFinalStateOrchestrator, OmniversalFinalStateOrchestrator>();
@@ -1142,7 +1074,15 @@ namespace Common.Fabric
             // - VISIBLE/DEPENDABLE/AVAILABLE/SPENDABLE requires NodeDeskStatus >= FINAL
             services.AddScoped<INodeDeskVerificationService, NodeDeskVerificationService>();
 
-            // SA Bank Rails Sync Orchestrator - Comprehensive orchestrator for SA bank rails
+            // PASA Rail Execution Service - CRITICAL service for executing PASA rail crossings
+            // Connects to PASA clearing infrastructure (SAMOS, EFT, RTC, PayShap, SASWITCH)
+            // 9-step crossing flow: Node desk submission, message formatting, LICK signing, rail submission,
+            // acknowledgment, clearing, settlement, node desk crossing confirmation, hub node broadcast
+            // All 21 LICK variants, all 16 UV variants, OmniVision enabled
+            services.AddScoped<IPasaRailExecutionService, PasaRailExecutionService>();
+            services.AddHttpClient<IPasaRailExecutionService, PasaRailExecutionService>();
+
+            // SA Bank Rails Sync Orchestrator- Comprehensive orchestrator for SA bank rails
             // Integrates: PASA rails, hub node communication, node desk verification
             // SA Banks: FNB, ABSA, CAPITEC, STANDARD, NEDBANK, INVESTEC
             // GBCC Risk Classes: HIGH (FNB), MEDIUM (ABSA, STANDARD, NEDBANK), VERY_HIGH (CAPITEC), LOW (INVESTEC)
@@ -1171,7 +1111,7 @@ namespace Common.Fabric
                         // All 21 LICK variants, all 16 UV variants, OmniVision enabled
                         services.AddScoped<IGlobalBankLedgerSyncOrchestrator, GlobalBankLedgerSyncOrchestrator>();
                         services.AddHttpClient<IGlobalBankLedgerSyncOrchestrator, GlobalBankLedgerSyncOrchestrator>();
-                        services.Configure<SettlementTruth.GlobalBankConfig>(config.GetSection("GlobalBankLedgerSync"));
+                        services.Configure<GlobalBankLedgerSyncConfig>(config.GetSection("GlobalBankLedgerSync"));
 
                         // Global UETR Sync Service - UETR sync across ALL banks globally
                         // Hub Nodes: ull-hub-1 through ull-hub-6.korenet.cloud
@@ -1190,14 +1130,14 @@ namespace Common.Fabric
                         services.AddHttpClient<IGlobalVaultSyncService, GlobalVaultSyncService>();
                         services.Configure<GlobalVaultSyncConfig>(config.GetSection("GlobalVaultSync"));
 
-                        // Global Force Release Service (SettlementTruth) - Global force release and final release
-                        // Vault Types: STANDARD, INSTITUTIONAL, SOVEREIGN, INFINITY, EXCHANGE, MIRROR, CRYPTO, FIAT
-                        // Preserved Accounts: Investec Nostro 50023258486, BOC_VALE_LIQUIDITY_BRIDGE
-                        // ULL Broadcast: KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, MasterVault, CoreLedger, KoreLedger, BALKC, NostroLedger, EscrowLedger, SettlementLedger
-                        // All 21 LICK variants, all 16 UV variants, OmniVision enabled
-                        services.AddScoped<SettlementTruth.IGlobalForceReleaseService, SettlementTruth.GlobalForceReleaseService>();
-                        services.AddHttpClient<SettlementTruth.IGlobalForceReleaseService, SettlementTruth.GlobalForceReleaseService>();
-                        services.Configure<SettlementTruth.GlobalForceReleaseConfig>(config.GetSection("GlobalForceRelease"));
+                                                // Global Force Release Service - Global force release and final release
+                                                // Vault Types: STANDARD, INSTITUTIONAL, SOVEREIGN, INFINITY, EXCHANGE, MIRROR, CRYPTO, FIAT
+                                                // Preserved Accounts: Investec Nostro 50023258486, BOC_VALE_LIQUIDITY_BRIDGE
+                                                // ULL Broadcast: KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, MasterVault, CoreLedger, KoreLedger, BALKC, NostroLedger, EscrowLedger, SettlementLedger
+                                                // All 21 LICK variants, all 16 UV variants, OmniVision enabled
+                                                services.AddScoped<SettlementTruth.IGlobalForceReleaseService, SettlementTruth.GlobalForceReleaseService>();
+                                                services.AddHttpClient<SettlementTruth.IGlobalForceReleaseService, SettlementTruth.GlobalForceReleaseService>();
+                                                services.Configure<SettlementTruth.GlobalForceReleaseConfig>(config.GetSection("GlobalForceRelease"));
 
                         // KIP Resync Orchestrator - KIP resync workflow with detect-and-complete strategy
                         // Artifacts: MT103, MT202, MT910, MT950, PACS008, PACS002, CAMT053, CAMT054, VAULT_CERT, ESCROW_CERT, COMPLIANCE_CERT, LEDGER_ENTRY, ACK_RECORD
@@ -1217,66 +1157,6 @@ namespace Common.Fabric
                         services.AddScoped<IOmnifinalMxGlobalService, OmnifinalMxGlobalService>();
                         services.AddHttpClient<IOmnifinalMxGlobalService, OmnifinalMxGlobalService>();
                         services.Configure<OmnifinalMxConfig>(config.GetSection("OmnifinalMx"));
-
-                        // ============================================================================
-                        // CROSS-REGION ROUTING SERVICE - Version 7.7.8
-                        // Optimized routing for UAE→EU UETR broadcast and ledger sync
-                        // ============================================================================
-                        
-                        // Cross-Region Routing Service - Handles optimized cross-region routing
-                        // Regions: EU-WEST, EU-EAST, US-EAST, US-WEST, APAC, MENA, AFRICA
-                        // UAE Banks (MENA): MEBLAEAD, DUIBAEAD, EBILAEAD, NBADAEAA
-                        // Priority Routing: UAE→EU via direct MENA→EU-WEST link (80ms latency)
-                        // Ledger Sync: Optimized paths for Emirates Islamic Bank and Dubai Islamic Bank
-                        // Fixes: UETR broadcast delay to EU hubs, 3500ms ledger sync lag
-                        services.AddScoped<ICrossRegionRoutingService, CrossRegionRoutingService>();
-                        services.AddHttpClient<ICrossRegionRoutingService, CrossRegionRoutingService>();
-                        services.Configure<CrossRegionRoutingConfig>(config.GetSection("CrossRegionRouting"));
-
-            // ============================================================================
-            // AFRICAN PAYMENT RAILS EXPANSION - Version 7.7.8
-            // Extends PASA rails crossing to support African payment infrastructure
-            // ============================================================================
-            // 
-            // PAN-AFRICAN SYSTEMS:
-            // - PAPSS (Pan-African Payment and Settlement System) - Afreximbank, 54 countries
-            // - SADC-RTGS (Southern African Development Community) - 16 SADC member states
-            // 
-            // REGIONAL SYSTEMS:
-            // - EAPS (East African Payment System) - Kenya, Uganda, Tanzania, Rwanda, Burundi
-            // - WAMZ-RTGS (West African Monetary Zone) - Nigeria, Ghana, Sierra Leone, Gambia, Guinea, Liberia
-            // - CEMAC-RTGS (Central African Economic and Monetary Community) - Cameroon, CAR, Chad, Congo, Equatorial Guinea, Gabon
-            // 
-            // NATIONAL RTGS SYSTEMS:
-            // - KEPSS (Kenya), NIBSS (Nigeria), GhIPSS (Ghana), RTGS-EG (Egypt), SRBM (Morocco)
-            // - TISS (Tanzania), UNISS (Uganda), RIPPS (Rwanda), EATS (Ethiopia)
-            // - BISS (Botswana), NISS (Namibia), ZIPSS (Zambia), RTGS-ZW (Zimbabwe), MACSS (Mauritius)
-            // 
-            // CRITICAL ENFORCEMENT:
-            // Funds must NOT be marked as "credited", "posted", or "available" until the African rails
-            // have actually crossed the node desk. These services enforce this requirement.
-            // 
-            // All 21 LICK variants, all 16 UV variants, OmniVision enabled
-            // ============================================================================
-
-            // African Payment Rails Service - Core service for African payment rail crossing
-            // Supports: PAPSS, SADC-RTGS, EAPS, WAMZ-RTGS, CEMAC-RTGS, and 14 national RTGS systems
-            // 10-step crossing flow with node desk verification and hub node broadcasting
-            services.AddScoped<IAfricanPaymentRailsService, AfricanPaymentRailsService>();
-            services.AddHttpClient<IAfricanPaymentRailsService, AfricanPaymentRailsService>();
-            services.Configure<AfricanPaymentRailsConfig>(config.GetSection("AfricanPaymentRails"));
-
-            // African Bank Rails Sync Orchestrator - Comprehensive orchestrator for African bank rails
-            // Regions: SADC (South Africa, Botswana, Namibia, Zimbabwe, Zambia, Mozambique)
-            //          EAC (Kenya, Uganda, Tanzania, Rwanda)
-            //          WAMZ (Nigeria, Ghana)
-            //          NORTH (Egypt, Morocco)
-            //          CEMAC (Cameroon)
-            // Banks: 40+ African banks with GBCC risk classifications
-            // All 21 LICK variants, all 16 UV variants, OmniVision enabled
-            services.AddScoped<IAfricanBankRailsSyncOrchestrator, AfricanBankRailsSyncOrchestrator>();
-            services.AddHttpClient<IAfricanBankRailsSyncOrchestrator, AfricanBankRailsSyncOrchestrator>();
-            services.Configure<AfricanBankRailsConfig>(config.GetSection("AfricanBankRails"));
 
                                     return services;
         }

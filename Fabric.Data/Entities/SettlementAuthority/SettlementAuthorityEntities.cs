@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Security.Cryptography;
 
 namespace Fabric.Data.Entities.SettlementAuthority
 {
@@ -17,7 +18,7 @@ namespace Fabric.Data.Entities.SettlementAuthority
 
         [Required]
         [MaxLength(36)]
-        public string EventId { get; set; } = Guid.NewGuid().ToString();
+        public string EventId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
         [Required]
         [MaxLength(34)]
@@ -143,7 +144,7 @@ namespace Fabric.Data.Entities.SettlementAuthority
 
         [Required]
         [MaxLength(36)]
-        public string AckId { get; set; } = Guid.NewGuid().ToString();
+        public string AckId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
         [Required]
         [MaxLength(36)]
@@ -232,7 +233,7 @@ namespace Fabric.Data.Entities.SettlementAuthority
 
         [Required]
         [MaxLength(36)]
-        public string ExposureId { get; set; } = Guid.NewGuid().ToString();
+        public string ExposureId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
         [Required]
         [MaxLength(36)]
@@ -322,7 +323,7 @@ namespace Fabric.Data.Entities.SettlementAuthority
 
         [Required]
         [MaxLength(36)]
-        public string AssertionId { get; set; } = Guid.NewGuid().ToString();
+        public string AssertionId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
         [Required]
         [MaxLength(36)]
@@ -418,7 +419,7 @@ namespace Fabric.Data.Entities.SettlementAuthority
 
         [Required]
         [MaxLength(36)]
-        public string PackId { get; set; } = Guid.NewGuid().ToString();
+        public string PackId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
         [Required]
         [MaxLength(36)]
@@ -522,7 +523,7 @@ namespace Fabric.Data.Entities.SettlementAuthority
 
         [Required]
         [MaxLength(36)]
-        public string CaseId { get; set; } = Guid.NewGuid().ToString();
+        public string CaseId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
         [Required]
         [MaxLength(36)]
@@ -625,7 +626,7 @@ namespace Fabric.Data.Entities.SettlementAuthority
 
         [Required]
         [MaxLength(36)]
-        public string EscalationId { get; set; } = Guid.NewGuid().ToString();
+        public string EscalationId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
         [Required]
         [MaxLength(36)]
@@ -739,7 +740,7 @@ namespace Fabric.Data.Entities.SettlementAuthority
 
         [Required]
         [MaxLength(36)]
-        public string NoticeId { get; set; } = Guid.NewGuid().ToString();
+        public string NoticeId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
         [Required]
         [MaxLength(36)]
@@ -845,7 +846,7 @@ namespace Fabric.Data.Entities.SettlementAuthority
 
         [Required]
         [MaxLength(36)]
-        public string PlanId { get; set; } = Guid.NewGuid().ToString();
+        public string PlanId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
         [Required]
         [MaxLength(34)]
@@ -933,7 +934,7 @@ namespace Fabric.Data.Entities.SettlementAuthority
 
         [Required]
         [MaxLength(36)]
-        public string StepId { get; set; } = Guid.NewGuid().ToString();
+        public string StepId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
         [Required]
         [MaxLength(36)]
@@ -1010,7 +1011,7 @@ namespace Fabric.Data.Entities.SettlementAuthority
 
         [Required]
         [MaxLength(36)]
-        public string HashId { get; set; } = Guid.NewGuid().ToString();
+        public string HashId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
         [Required]
         [MaxLength(50)]

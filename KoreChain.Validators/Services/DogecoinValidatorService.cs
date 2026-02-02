@@ -30,9 +30,10 @@ namespace KoreChain.Validators.Services
             : base(auditTrail, configuration, encryption, "Dogecoin")
         {
             _httpClient = new HttpClient();
+            // PRODUCTION ENFORCEMENT: Dogecoin RPC URL must be configured - no localhost fallback
             _rpcUrl = configuration["KoreChain:Validators:Dogecoin:RpcUrl"] 
                 ?? Environment.GetEnvironmentVariable("DOGECOIN_RPC_URL") 
-                ?? "http://localhost:22555";
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:Dogecoin:RpcUrl or DOGECOIN_RPC_URL must be configured. No localhost fallback allowed.");
             _rpcUser = configuration["KoreChain:Validators:Dogecoin:RpcUser"] 
                 ?? Environment.GetEnvironmentVariable("DOGECOIN_RPC_USER");
             _rpcPassword = configuration["KoreChain:Validators:Dogecoin:RpcPassword"] 

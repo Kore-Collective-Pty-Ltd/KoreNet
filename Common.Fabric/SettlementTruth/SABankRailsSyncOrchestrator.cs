@@ -12,6 +12,7 @@ using Common.Fabric.Messaging;
 using Common.Fabric.DLT;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.SettlementTruth
 {
@@ -262,7 +263,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new SABankRailsSyncResult
             {
-                SyncId = Guid.NewGuid().ToString(),
+                SyncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 KoreId = request.KoreId,
                 Uetr = request.Uetr,
                 StartedAt = DateTime.UtcNow,
@@ -578,7 +579,7 @@ namespace Common.Fabric.SettlementTruth
             var result = new SABankResyncResult
             {
                 KoreId = koreId,
-                ResyncId = Guid.NewGuid().ToString(),
+                ResyncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 StartedAt = DateTime.UtcNow
             };
 

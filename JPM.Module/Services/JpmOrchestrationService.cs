@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using Microsoft.Extensions.Logging;
 using JPM.Module.Models;
+using System.Security.Cryptography;
 
 namespace JPM.Module.Services
 {
@@ -53,9 +54,9 @@ namespace JPM.Module.Services
         public async Task<JpmPaymentResponse> ProcessPaymentAsync(JpmPaymentRequest request, CancellationToken ct = default)
         {
             // Generate unique identifiers for this payment
-            var instructionId = $"JPM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
-            var uetr = Guid.NewGuid().ToString();
-            var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
+            var instructionId = $"JPM-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35);
+            var uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+            var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35);
 
             try
             {
@@ -238,8 +239,8 @@ namespace JPM.Module.Services
 
             var messageId = $"JPM{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var instructionId = $"{messageId}-001";
-            var endToEndId = $"E2E-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
-            var uetr = Guid.NewGuid().ToString();
+            var endToEndId = $"E2E-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35);
+            var uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
             return new Pacs008Message
             {
@@ -635,7 +636,7 @@ namespace JPM.Module.Services
 
         private async Task<string> BroadcastToULLAsync(string instructionId, string uetr, JpmPaymentRequest request, CancellationToken ct)
         {
-            var broadcastId = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
+            var broadcastId = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35);
             
             _logger.LogInformation("[JPM-ORCHESTRATION] Broadcasting to ULL: {BroadcastId}", broadcastId);
             
@@ -680,7 +681,7 @@ namespace JPM.Module.Services
 
         private async Task<string> CreateEscrowAsync(string instructionId, JpmPaymentRequest request, CancellationToken ct)
         {
-            var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
+            var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35);
             
             _logger.LogInformation("[JPM-ORCHESTRATION] Creating escrow {EscrowId} for high-value payment {InstructionId}", 
                 escrowId, instructionId);

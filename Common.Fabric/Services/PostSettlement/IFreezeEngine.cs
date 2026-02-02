@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.Common.Enums;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services.PostSettlement
 {
@@ -22,7 +23,7 @@ namespace Common.Fabric.Services.PostSettlement
         public PaymentState NewState { get; set; }
         public FreezeReason Reason { get; set; }
         public string Actor { get; set; } = "SYSTEM";
-        public Guid CorrelationId { get; set; } = Guid.NewGuid();
+        public Guid CorrelationId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
         public List<Guid> EvidenceIds { get; set; } = new();
         public string? Notes { get; set; }
     }
@@ -59,7 +60,7 @@ namespace Common.Fabric.Services.PostSettlement
         public string LickSignatureToken { get; set; } = string.Empty;
         public Guid? LickSignatureId { get; set; }
         public string Justification { get; set; } = string.Empty;
-        public Guid CorrelationId { get; set; } = Guid.NewGuid();
+        public Guid CorrelationId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
         public bool SupervisorOverride { get; set; } = false;
     }
 

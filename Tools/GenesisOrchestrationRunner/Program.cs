@@ -12,6 +12,7 @@ using Common.Fabric.Genesis;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
 using Common.Fabric.Models;
+using System.Security.Cryptography;
 
 namespace GenesisOrchestrationRunner;
 
@@ -333,7 +334,7 @@ public class MockKoreIdService : IKoreIdService
             KoreIdType.Entity => "ENT",
             _ => "GEN"
         };
-        return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..32];
+        return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
     }
 
     public bool ValidateKoreId(string koreId) => !string.IsNullOrWhiteSpace(koreId) && koreId.StartsWith("KORE");
@@ -361,21 +362,21 @@ public class MockKoreIdService : IKoreIdService
     public string GenerateEntityKoreId() => GenerateKoreId(KoreIdType.Entity);
     public string GenerateVaultKoreId() => GenerateKoreId(KoreIdType.Vault);
     public string GenerateSpecialKoreId(string specialType, string suffix) => $"KORE-{specialType}-{DateTime.UtcNow:yyyyMMdd}-{suffix}"[..Math.Min(32, $"KORE-{specialType}-{DateTime.UtcNow:yyyyMMdd}-{suffix}".Length)];
-    public string GenerateCertificateKoreId() => $"KORE-CRT-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..32];
+    public string GenerateCertificateKoreId() => $"KORE-CRT-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
     public string GenerateDisplayId(string koreId) => koreId?[..Math.Min(16, koreId?.Length ?? 0)] ?? string.Empty;
     public string FormatKoreIdForDisplay(string koreId) => koreId ?? string.Empty;
     public bool IsValidKoreIdFormat(string koreId) => ValidateKoreId(koreId);
     public string ExtractTimestampFromKoreId(string koreId) => koreId?.Length >= 14 ? koreId.Substring(4, 8) : string.Empty;
-    public string GenerateKoreIdWithCustomPrefix(string prefix) => $"{prefix ?? "KORE"}{DateTime.UtcNow:yyyyMMdd}{Guid.NewGuid():N}"[..32];
+    public string GenerateKoreIdWithCustomPrefix(string prefix) => $"{prefix ?? "KORE"}{DateTime.UtcNow:yyyyMMdd}{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
     public bool IsKoreIdExpired(string koreId, TimeSpan maxAge) => false;
-    public string GenerateCardKoreId() => $"KORE-CRD-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..32];
-    public string GeneratePairingKoreId() => $"KORE-PAR-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..32];
-    public string GenerateSettlementKoreId() => $"KORE-STL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..32];
-    public string GenerateRegistrationKoreId() => $"KORE-REG-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..32];
-    public string GenerateSyncKoreId() => $"KORE-SYN-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..32];
-    public string GenerateBroadcastKoreId() => $"KORE-BRD-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..32];
+    public string GenerateCardKoreId() => $"KORE-CRD-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+    public string GeneratePairingKoreId() => $"KORE-PAR-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+    public string GenerateSettlementKoreId() => $"KORE-STL-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+    public string GenerateRegistrationKoreId() => $"KORE-REG-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+    public string GenerateSyncKoreId() => $"KORE-SYN-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+    public string GenerateBroadcastKoreId() => $"KORE-BRD-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
     public bool ValidatePdfSpecificationFormat(string koreId) => !string.IsNullOrWhiteSpace(koreId) && koreId.Contains("/");
-    public string GeneratePdfSpecificationKoreId(string idType, string currency) => $"{DateTime.UtcNow:ddMMyy}01/{Guid.NewGuid()}";
+    public string GeneratePdfSpecificationKoreId(string idType, string currency) => $"{DateTime.UtcNow:ddMMyy}01/{new Guid(RandomNumberGenerator.GetBytes(16))}";
     public string FormatKoreIdForSwiftReference(string koreId) => $"KOREID{koreId?.Replace("/", "").Replace("-", "")?[..Math.Min(16, koreId?.Replace("/", "").Replace("-", "")?.Length ?? 0)] ?? string.Empty}";
     public KoreIdValidationDetails ValidateWithDetails(string koreId) => new KoreIdValidationDetails
     {

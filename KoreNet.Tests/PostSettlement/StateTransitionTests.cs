@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 using KoreNet.Common.Enums;
+using System.Security.Cryptography;
 
 namespace KoreNet.Tests.PostSettlement
 {
@@ -12,7 +13,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void IngestBeneficiaryCredited_And_SettlementProcessed_TransitionsTo_SETTLED_CONFIRMED_And_Freezes()
         {
-            var paymentId = Guid.NewGuid();
+            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
             var currentState = PaymentState.PENDING_CLEARING;
             var isFrozen = false;
 
@@ -52,7 +53,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void IngestBeneficiaryCredited_And_SettlementFinal_TransitionsTo_SETTLED_CONFIRMED_And_Freezes()
         {
-            var paymentId = Guid.NewGuid();
+            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
             var currentState = PaymentState.PENDING_CLEARING;
             var isFrozen = false;
 
@@ -91,7 +92,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void SettledConfirmed_But_VisibilityFalse_TransitionsTo_SETTLED_POST_CREDIT_PENDING_And_ArmsMonitor()
         {
-            var paymentId = Guid.NewGuid();
+            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
             var currentState = PaymentState.PENDING_CLEARING;
 
             var bankAcks = new List<BankAckInfo>
@@ -130,7 +131,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void SettledConfirmed_But_HoldPresent_TransitionsTo_SETTLED_POST_CREDIT_PENDING_And_ArmsMonitor()
         {
-            var paymentId = Guid.NewGuid();
+            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
             var currentState = PaymentState.PENDING_CLEARING;
 
             var bankAcks = new List<BankAckInfo>
@@ -170,7 +171,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void Submitted_NoAck_BeyondSla_TransitionsTo_EXECUTED_NO_ACK_And_ArmsTrigger()
         {
-            var paymentId = Guid.NewGuid();
+            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
             var currentState = PaymentState.SUBMITTED;
             var submittedAt = DateTime.UtcNow.AddHours(-2);
             var slaMinutes = 60;
@@ -189,7 +190,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void Submitted_NoAck_WithinSla_RemainsSubmitted()
         {
-            var paymentId = Guid.NewGuid();
+            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
             var currentState = PaymentState.SUBMITTED;
             var submittedAt = DateTime.UtcNow.AddMinutes(-30);
             var slaMinutes = 60;
@@ -207,7 +208,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void ExplicitRejection_TransitionsTo_REJECTED()
         {
-            var paymentId = Guid.NewGuid();
+            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
             var currentState = PaymentState.PENDING_CLEARING;
 
             var bankAcks = new List<BankAckInfo>
@@ -232,7 +233,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void ExplicitReturn_TransitionsTo_RETURNED()
         {
-            var paymentId = Guid.NewGuid();
+            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
             var currentState = PaymentState.PENDING_CLEARING;
 
             var bankAcks = new List<BankAckInfo>
@@ -257,7 +258,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void SettlementConfirmation_Without_BeneficiaryCredited_TransitionsTo_PENDING_CLEARING()
         {
-            var paymentId = Guid.NewGuid();
+            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
             var currentState = PaymentState.SUBMITTED;
 
             var bankAcks = new List<BankAckInfo>

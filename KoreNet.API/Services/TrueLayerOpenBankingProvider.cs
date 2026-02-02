@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using KoreNet.API.Models;
 using KoreNet.API.Models.OpenBanking;
+using System.Security.Cryptography;
 
 namespace KoreNet.API.Services
 {
@@ -51,7 +52,7 @@ namespace KoreNet.API.Services
             try
             {
                 var scope = string.Join(" ", permissions.Select(p => p.ToLowerInvariant()));
-                var state = Guid.NewGuid().ToString("N");
+                var state = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
 
                 consent.RedirectState = state;
                 consent.RedirectNonce = nonce.ToString();

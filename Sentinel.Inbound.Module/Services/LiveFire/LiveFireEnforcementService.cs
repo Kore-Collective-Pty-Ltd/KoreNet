@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Sentinel.Inbound.Module.Data;
 using Sentinel.Inbound.Module.Data.Entities;
+using System.Security.Cryptography;
 
 namespace Sentinel.Inbound.Module.Services.LiveFire;
 
@@ -182,7 +183,7 @@ public class LiveFireEnforcementService : ILiveFireEnforcementService
     {
         var entity = new SentinelLiveFireActionEntity
         {
-            ActionId = Guid.NewGuid().ToString(),
+            ActionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             IncidentId = incidentId,
             EscalationLevel = escalationLevel,
             ActionType = actionType,

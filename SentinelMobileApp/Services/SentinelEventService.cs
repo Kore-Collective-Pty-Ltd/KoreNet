@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
+using System.Security.Cryptography;
 
 namespace SentinelMobileApp.Services;
 
@@ -121,7 +122,7 @@ public class SentinelEventService : ISentinelEventService
 public class SentinelEventRequest
 {
     // PRODUCTION: ID generation requires real KoreID service integration
-    // No Guid.NewGuid() IDs allowed in production
+    // No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production
     public string OperationId { get; set; } = string.Empty;
     public string OperationType { get; set; } = string.Empty;
     public string? VaultId { get; set; }

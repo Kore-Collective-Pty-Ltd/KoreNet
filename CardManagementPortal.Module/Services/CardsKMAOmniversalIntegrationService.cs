@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using System.Security.Cryptography;
 
 namespace CardManagementPortal.Module.Services
 {
@@ -167,9 +168,9 @@ namespace CardManagementPortal.Module.Services
             CardsIntegrationRequest request,
             CancellationToken ct = default)
         {
-            var traceId = Guid.NewGuid().ToString();
+            var traceId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
             var startTime = DateTime.UtcNow;
-            var koreId = request.KoreId ?? Guid.NewGuid().ToString();
+            var koreId = request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
             var parallelConcurrency = request.ParallelConcurrency > 0 ? request.ParallelConcurrency : DEFAULT_PARALLEL_CONCURRENCY;
             var executionRounds = request.ExecutionRounds > 0 ? request.ExecutionRounds : DEFAULT_EXECUTION_ROUNDS;
 
@@ -197,7 +198,7 @@ namespace CardManagementPortal.Module.Services
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var lickSignature = _lickSigner.Sign($"cards-kma-omniversal-{traceId}-{koreId}-{result.TotalOperations}", timestamp);
             result.LickSignature = lickSignature;
-            result.QuantumSignature = $"QS-CARDS-KMA-{Guid.NewGuid():N}";
+            result.QuantumSignature = $"QS-CARDS-KMA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
 
             _logger.LogInformation(
                 "Completed Cards-KMA Omniversal Integration: TraceId={TraceId}, Success={Success}, Operations={Operations}, Duration={Duration}ms",
@@ -212,8 +213,8 @@ namespace CardManagementPortal.Module.Services
             int parallelConcurrency,
             CancellationToken ct = default)
         {
-            var traceId = Guid.NewGuid().ToString();
-            var koreId = request.KoreId ?? Guid.NewGuid().ToString();
+            var traceId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+            var koreId = request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
             var roundResults = new ConcurrentBag<CardsRoundResult>();
             var totalOperations = 0;
             var successfulOperations = 0;
@@ -256,7 +257,7 @@ namespace CardManagementPortal.Module.Services
             string traceId,
             CancellationToken ct)
         {
-            var koreId = request.KoreId ?? Guid.NewGuid().ToString();
+            var koreId = request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
             var startTime = DateTime.UtcNow;
             var phaseResults = new ConcurrentDictionary<string, CardsPhaseResult>();
 

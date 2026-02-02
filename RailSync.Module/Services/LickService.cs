@@ -165,7 +165,7 @@ namespace RailSync.Module.Services
         {
             var result = new LickSignatureResult
             {
-                RequestId = request.RequestId ?? Guid.NewGuid().ToString(),
+                RequestId = request.RequestId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 SignedAt = DateTime.UtcNow,
                 Success = false
             };
@@ -214,7 +214,7 @@ namespace RailSync.Module.Services
         {
             var result = new LickVerifyResult
             {
-                RequestId = request.RequestId ?? Guid.NewGuid().ToString(),
+                RequestId = request.RequestId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 VerifiedAt = DateTime.UtcNow,
                 IsValid = false
             };
@@ -288,6 +288,15 @@ namespace RailSync.Module.Services
 
             try
             {
+                // PRODUCTION ENFORCEMENT: Block simulation mode
+                if (context.IsSimulation)
+                {
+                    result.ErrorCode = "SIMULATION_BLOCKED";
+                    result.ErrorMessage = "Simulation mode is permanently disabled in production. All GFO operations must execute against live systems.";
+                    _logger.LogWarning("LICK: Blocked simulation mode attempt for GFO operation {Number}", operationNumber);
+                    return Task.FromResult(result);
+                }
+
                 if (operationNumber < 1 || operationNumber > 16)
                 {
                     result.ErrorCode = "INVALID_OPERATION";
@@ -350,7 +359,7 @@ namespace RailSync.Module.Services
         {
             var result = new GfoProtocolResult
             {
-                GfoSessionId = context.GfoSessionId ?? Guid.NewGuid().ToString(),
+                GfoSessionId = context.GfoSessionId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 StartedAt = DateTime.UtcNow,
                 Success = false,
                 Operations = new List<GfoOperationResult>()
@@ -358,6 +367,15 @@ namespace RailSync.Module.Services
 
             try
             {
+                // PRODUCTION ENFORCEMENT: Block simulation mode at protocol level
+                if (context.IsSimulation)
+                {
+                    result.ErrorCode = "SIMULATION_BLOCKED";
+                    result.ErrorMessage = "Simulation mode is permanently disabled in production. All GFO protocols must execute against live systems.";
+                    _logger.LogWarning("LICK: Blocked simulation mode attempt for full GFO protocol");
+                    return result;
+                }
+
                 _logger.LogInformation(
                     "LICK: Starting full GFO protocol for KoreId {KoreId}, Session {SessionId}",
                     context.KoreId, result.GfoSessionId);
@@ -367,7 +385,7 @@ namespace RailSync.Module.Services
                     KoreId = context.KoreId,
                     GfoSessionId = result.GfoSessionId,
                     LickVersion = context.LickVersion,
-                    IsSimulation = context.IsSimulation
+                    IsSimulation = false // PRODUCTION: Always false - simulation blocked above
                 };
 
                 for (int i = 1; i <= 16; i++)
@@ -431,7 +449,7 @@ namespace RailSync.Module.Services
         {
             var result = new MultiPartySignatureResult
             {
-                RequestId = request.RequestId ?? Guid.NewGuid().ToString(),
+                RequestId = request.RequestId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 CreatedAt = DateTime.UtcNow,
                 Success = false
             };
@@ -488,7 +506,7 @@ namespace RailSync.Module.Services
         {
             var result = new ThresholdSignatureResult
             {
-                RequestId = request.RequestId ?? Guid.NewGuid().ToString(),
+                RequestId = request.RequestId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 CreatedAt = DateTime.UtcNow,
                 Success = false
             };
@@ -619,7 +637,7 @@ namespace RailSync.Module.Services
         {
             var record = new LickAuditRecord
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                 KoreId = koreId,
                 Action = action,
                 Version = version,

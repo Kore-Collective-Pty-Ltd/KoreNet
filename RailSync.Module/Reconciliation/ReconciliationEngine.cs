@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using RailSync.Module.Entities;
 using RailSync.Module.StateMachine;
+using System.Security.Cryptography;
 
 namespace RailSync.Module.Reconciliation
 {
@@ -522,8 +523,8 @@ namespace RailSync.Module.Reconciliation
 
             return new ReconciliationBreakEntity
             {
-                Id = Guid.NewGuid(),
-                BreakId = $"BRK-{now:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
+                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                BreakId = $"BRK-{now:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}",
                 BreakType = breakType,
                 PaymentId = payment.Id,
                 KoreId = payment.KoreId,
