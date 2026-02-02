@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text.Json;
 using KoreReconcile.Core.Domain;
 using Microsoft.Extensions.Logging;
@@ -28,11 +29,20 @@ namespace KoreReconcile.Core.StateMachine
             _transitionRules = BuildTransitionRules();
         }
 
+        private static string GenerateSecureKoreId(string prefix)
+        {
+            using var rng = RandomNumberGenerator.Create();
+            var bytes = new byte[8];
+            rng.GetBytes(bytes);
+            var hex = BitConverter.ToString(bytes).Replace("-", "").ToUpperInvariant();
+            return $"KORE-{prefix}-{hex[..8]}-{hex[8..12]}";
+        }
+
         public StateTransitionResult ProcessEvent(StateTransitionRequest request)
         {
             var result = new StateTransitionResult
             {
-                TransitionId = Guid.NewGuid().ToString(),
+                TransitionId = GenerateSecureKoreId("TRN"),
                 TransactionId = request.TransactionId,
                 PreviousState = request.CurrentState,
                 EventType = request.EventType,
@@ -72,7 +82,7 @@ namespace KoreReconcile.Core.StateMachine
 
             result.Evidence = new TransitionEvidence
             {
-                EvidenceId = Guid.NewGuid().ToString(),
+                EvidenceId = GenerateSecureKoreId("EVD"),
                 TransitionId = result.TransitionId,
                 EventType = request.EventType,
                 EventPayload = request.EventPayload,
@@ -302,7 +312,14 @@ namespace KoreReconcile.Core.StateMachine
         public string? OperatorId { get; set; }
         public string? OperatorReason { get; set; }
         public string? Notes { get; set; }
-        public Guid CorrelationId { get; set; } = Guid.NewGuid();
+        public string CorrelationId { get; set; } = GenerateCorrelationId();
+        private static string GenerateCorrelationId()
+        {
+            using var rng = System.Security.Cryptography.RandomNumberGenerator.Create();
+            var bytes = new byte[16];
+            rng.GetBytes(bytes);
+            return BitConverter.ToString(bytes).Replace("-", "").ToLowerInvariant();
+        }
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     }
 
