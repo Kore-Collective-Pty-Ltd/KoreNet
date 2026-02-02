@@ -288,7 +288,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
                     var regulatorConfig = GetRegulatorConfigurationInternal(request.TargetRegulator);
                     var now = DateTime.UtcNow;
-                    var dossierId = Guid.NewGuid();
+                    var dossierId = new Guid(RandomNumberGenerator.GetBytes(16));
 
                     var lickSignature = await GenerateLickSignatureAsync(request.KoreId, dossierId, now, ct);
 

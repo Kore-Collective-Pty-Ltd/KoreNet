@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using KoreNet.Ledger.Core.Domain;
 using KoreNet.Ledger.Core.Enums;
 using KoreNet.Ledger.Core.Interfaces;
+using System.Security.Cryptography;
 
 namespace KoreNet.Ledger.Core.Data.Repositories;
 
@@ -192,7 +193,7 @@ public class LedgerRepository : ILedgerRepository
             
             var historyEntry = new PromotionHistoryEntry
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                 EntryId = entry.Id,
                 PreviousState = previousState,
                 NewState = newState,

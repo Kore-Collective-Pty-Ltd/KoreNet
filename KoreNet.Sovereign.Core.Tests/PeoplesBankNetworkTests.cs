@@ -2,6 +2,7 @@ using FluentAssertions;
 using KoreNet.Sovereign.Core.Domain;
 using KoreNet.Sovereign.Core.Enums;
 using Xunit;
+using System.Security.Cryptography;
 
 namespace KoreNet.Sovereign.Core.Tests;
 
@@ -75,8 +76,8 @@ public class PeoplesBankNetworkTests
         var instruction = new SettlementInstruction
         {
             InstructionNumber = "SI-2026-001",
-            PayerMemberId = Guid.NewGuid(),
-            PayeeMemberId = Guid.NewGuid(),
+            PayerMemberId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            PayeeMemberId = new Guid(RandomNumberGenerator.GetBytes(16)),
             Amount = 1000000m,
             Currency = "EUR",
             PaymentMethod = "RTGS"
@@ -91,8 +92,8 @@ public class PeoplesBankNetworkTests
         var relationship = new CorrespondentRelationship
         {
             RelationshipCode = "CR-001",
-            PrincipalMemberId = Guid.NewGuid(),
-            CorrespondentMemberId = Guid.NewGuid(),
+            PrincipalMemberId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            CorrespondentMemberId = new Guid(RandomNumberGenerator.GetBytes(16)),
             RelationshipType = "NOSTRO_VOSTRO"
         };
 
@@ -122,7 +123,7 @@ public class PeoplesBankNetworkTests
     {
         var position = new SettlementPosition
         {
-            MemberId = Guid.NewGuid(),
+            MemberId = new Guid(RandomNumberGenerator.GetBytes(16)),
             MemberCode = "BANK-001",
             GrossPayable = 5000000m,
             GrossReceivable = 4500000m,

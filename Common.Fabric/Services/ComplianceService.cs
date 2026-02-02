@@ -40,7 +40,7 @@ namespace Common.Fabric.Services
         {
             var result = new ComplianceCheckResult
             {
-                CheckId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                CheckId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 KoreId = request.KoreId,
                 CheckType = request.CheckType,
                 CheckedAt = DateTime.UtcNow
@@ -122,7 +122,7 @@ namespace Common.Fabric.Services
         {
             var result = new LegalHoldResult
             {
-                HoldId = $"HOLD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                HoldId = $"HOLD-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 KoreId = request.KoreId,
                 VaultId = request.VaultId,
                 HoldType = request.HoldType,
@@ -243,7 +243,7 @@ namespace Common.Fabric.Services
         {
             var result = new ComplianceReportResult
             {
-                ReportId = $"REPORT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                ReportId = $"REPORT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 ReportType = request.ReportType,
                 StartDate = request.StartDate,
                 EndDate = request.EndDate,

@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Logging;
 using Sentinel.ForceClear.Domain.Models;
+using System.Security.Cryptography;
 
 namespace Sentinel.ForceClear.Infrastructure.ServiceBus;
 
@@ -169,7 +170,7 @@ public class AzureServiceBusPublisher : IServiceBusPublisher, IAsyncDisposable
         var message = new ServiceBusMessage(json)
         {
             ContentType = "application/json",
-            MessageId = Guid.NewGuid().ToString()
+            MessageId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
         };
 
         // Add application properties for filtering

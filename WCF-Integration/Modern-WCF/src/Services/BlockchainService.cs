@@ -1,6 +1,7 @@
 using CoreWCF;
 using KoreNet.WCF.Infrastructure;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
 
 namespace KoreNet.WCF.Services;
 
@@ -105,7 +106,7 @@ public class BlockchainService : IBlockchainService
                 Success = true,
                 Status = "Confirmed",
                 Confirmations = 6,
-                BlockHash = "0x" + Guid.NewGuid().ToString("N"),
+                BlockHash = "0x" + new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N"),
                 Message = "Transaction confirmed"
             };
         }

@@ -3,6 +3,7 @@ using KoreNet.Sovereign.Core.Domain;
 using KoreNet.Sovereign.Core.Enums;
 using KoreNet.Sovereign.Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
 
 namespace KoreNet.Sovereign.Core.Services;
 
@@ -25,7 +26,7 @@ public class AuditAuthorityService : IAuditAuthorityService
 
     public async Task<AuditAuthority> CreateAuthorityAsync(AuditAuthority authority, CancellationToken ct = default)
     {
-        authority.Id = authority.Id == Guid.Empty ? Guid.NewGuid() : authority.Id;
+        authority.Id = authority.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : authority.Id;
         authority.CreatedAtUtc = DateTime.UtcNow;
         authority.ModifiedAtUtc = DateTime.UtcNow;
         authority.IsActive = true;
@@ -42,7 +43,7 @@ public class AuditAuthorityService : IAuditAuthorityService
 
     public async Task<AuditEngagement> CreateEngagementAsync(AuditEngagement engagement, CancellationToken ct = default)
     {
-        engagement.Id = engagement.Id == Guid.Empty ? Guid.NewGuid() : engagement.Id;
+        engagement.Id = engagement.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : engagement.Id;
         engagement.CreatedAtUtc = DateTime.UtcNow;
         engagement.ModifiedAtUtc = DateTime.UtcNow;
         _context.AuditEngagements.Add(engagement);
@@ -82,7 +83,7 @@ public class AuditAuthorityService : IAuditAuthorityService
 
     public async Task<AuditFinding> RecordFindingAsync(AuditFinding finding, CancellationToken ct = default)
     {
-        finding.Id = finding.Id == Guid.Empty ? Guid.NewGuid() : finding.Id;
+        finding.Id = finding.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : finding.Id;
         finding.CreatedAtUtc = DateTime.UtcNow;
         finding.ModifiedAtUtc = DateTime.UtcNow;
         _context.AuditFindings.Add(finding);
@@ -125,7 +126,7 @@ public class AuditAuthorityService : IAuditAuthorityService
 
     public async Task<AuditReport> CreateReportAsync(AuditReport report, CancellationToken ct = default)
     {
-        report.Id = report.Id == Guid.Empty ? Guid.NewGuid() : report.Id;
+        report.Id = report.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : report.Id;
         report.CreatedAtUtc = DateTime.UtcNow;
         report.ModifiedAtUtc = DateTime.UtcNow;
         _context.AuditReports.Add(report);
@@ -159,7 +160,7 @@ public class AuditAuthorityService : IAuditAuthorityService
 
     public async Task<ForensicInvestigation> InitiateInvestigationAsync(ForensicInvestigation investigation, CancellationToken ct = default)
     {
-        investigation.Id = investigation.Id == Guid.Empty ? Guid.NewGuid() : investigation.Id;
+        investigation.Id = investigation.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : investigation.Id;
         investigation.InitiatedAtUtc = DateTime.UtcNow;
         investigation.CreatedAtUtc = DateTime.UtcNow;
         investigation.ModifiedAtUtc = DateTime.UtcNow;
@@ -204,7 +205,7 @@ public class AuditAuthorityService : IAuditAuthorityService
 
     public async Task<GovernanceAudit> InitiateGovernanceAuditAsync(GovernanceAudit audit, CancellationToken ct = default)
     {
-        audit.Id = audit.Id == Guid.Empty ? Guid.NewGuid() : audit.Id;
+        audit.Id = audit.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : audit.Id;
         audit.AuditPeriodStart = DateTime.UtcNow;
         audit.CreatedAtUtc = DateTime.UtcNow;
         audit.ModifiedAtUtc = DateTime.UtcNow;

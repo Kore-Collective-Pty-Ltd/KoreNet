@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
+using System.Security.Cryptography;
 
 namespace KoreNet.JPM.LedgerOracle.Services
 {
@@ -38,7 +39,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                 var key = $"reconciliation:tx:{transactionId}";
                 var result = new ReconciliationResult
                 {
-                    ReconciliationId = Guid.NewGuid().ToString(),
+                    ReconciliationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                     TransactionId = transactionId,
                     Status = "RECONCILED",
                     ReconciledAt = DateTime.UtcNow,
@@ -72,7 +73,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                 var key = $"reconciliation:account:{accountId}:{fromDate:yyyyMMdd}:{toDate:yyyyMMdd}";
                 var result = new ReconciliationResult
                 {
-                    ReconciliationId = Guid.NewGuid().ToString(),
+                    ReconciliationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                     AccountId = accountId,
                     Status = "RECONCILED",
                     ReconciledAt = DateTime.UtcNow,

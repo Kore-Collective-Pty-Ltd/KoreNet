@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Security.Cryptography;
 
 namespace KoreNet.API.Controllers
 {
@@ -109,7 +110,7 @@ namespace KoreNet.API.Controllers
         private string GenerateTraceSignature(string layer)
         {
             var bytes = System.Security.Cryptography.SHA256.HashData(
-                System.Text.Encoding.UTF8.GetBytes($"{layer}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid()}")
+                System.Text.Encoding.UTF8.GetBytes($"{layer}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16))}")
             );
             return Convert.ToHexString(bytes).ToUpperInvariant();
         }

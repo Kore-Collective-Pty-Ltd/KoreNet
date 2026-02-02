@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using KMA.Module.Models;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using System.Security.Cryptography;
 
 namespace KMA.Module.Services
 {
@@ -823,7 +824,7 @@ namespace KMA.Module.Services
 
         private static string GenerateParallel20Repeat5TraceId(string prefix)
         {
-            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40];
+            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..40];
         }
 
         private static string GenerateQuantumSignature(string traceId)

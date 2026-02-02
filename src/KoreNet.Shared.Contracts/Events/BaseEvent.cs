@@ -1,4 +1,5 @@
 using KoreNet.Shared.Contracts.Tracing;
+using System.Security.Cryptography;
 
 namespace KoreNet.Shared.Contracts.Events;
 
@@ -11,7 +12,7 @@ public abstract class BaseEvent
     /// <summary>
     /// Unique event ID.
     /// </summary>
-    public string EventId { get; set; } = Guid.NewGuid().ToString("N");
+    public string EventId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
 
     /// <summary>
     /// Event type name (derived from class name).

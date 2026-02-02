@@ -9,6 +9,7 @@ using Sentinel.Escalation.Module.Config;
 using Sentinel.Escalation.Module.Data;
 using Sentinel.Escalation.Module.Data.Entities;
 using Sentinel.Escalation.Module.StateMachine;
+using System.Security.Cryptography;
 
 namespace Sentinel.Escalation.Module.Services;
 
@@ -521,7 +522,7 @@ public sealed class SentinelWorkflowService
         var now = DateTimeOffset.UtcNow;
         var newCase = new SentinelCaseEntity
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             KoreId = request.Case.KoreId,
             CorrelationId = request.Case.CorrelationId,
             Uetr = request.Case.Uetr,
@@ -579,7 +580,7 @@ public sealed class SentinelWorkflowService
         // Create new SLA breach timer
         var timer = new SentinelTimerEntity
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             CaseId = caseEntity.Id,
             KoreId = caseEntity.KoreId,
             TimerType = SentinelTimerTypes.SLA_BREACH,
@@ -624,8 +625,8 @@ public sealed class SentinelWorkflowService
     {
         return new SentinelEscalationEventEntity
         {
-            Id = Guid.NewGuid(),
-            EventId = $"EVT-{Guid.NewGuid():N}",
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            EventId = $"EVT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
             CaseId = caseEntity.Id,
             KoreId = caseEntity.KoreId,
             CorrelationId = request.Case.CorrelationId,

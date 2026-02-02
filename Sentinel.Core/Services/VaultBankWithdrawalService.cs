@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
 using System;
 using System.Threading.Tasks;
+using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services;
 
@@ -99,21 +100,21 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
     public async Task<string> PairVaultWithBankAccount(string vaultId, string bankAccountId)
     {
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-        var pairingId = $"VAULT-BANK-PAIR-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        var pairingId = $"VAULT-BANK-PAIR-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
         _logger.LogInformation("Vault {VaultId} paired with bank account {BankAccountId}: {PairingId}", vaultId, bankAccountId, pairingId);
         return pairingId;
     }
 
     public async Task<bool> ValidateWithdrawalSignature(byte[] signature, string vaultId)
     {
-        var vaultGuid = Guid.TryParse(vaultId, out var guid) ? guid : Guid.NewGuid();
+        var vaultGuid = Guid.TryParse(vaultId, out var guid) ? guid : new Guid(RandomNumberGenerator.GetBytes(16));
         return await _lickValidation.ValidateSignatureAsync(signature, vaultGuid);
     }
 
     private async Task<string> ProcessCapitecWithdrawal(string vaultId, string bankAccountId, decimal amount)
     {
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-        var withdrawalId = $"CAPITEC-WITHDRAWAL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+        var withdrawalId = $"CAPITEC-WITHDRAWAL-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
         _logger.LogInformation("Capitec EFT processed: {Amount} ZAR to account {BankAccountId}", amount, bankAccountId);
         return withdrawalId;
     }
@@ -153,7 +154,7 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
     private async Task<string> ProcessPhilippineTransfer(PhilippineBankTransferRequest request, decimal usdAmount)
     {
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-        var transferId = $"PH-TRANSFER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+        var transferId = $"PH-TRANSFER-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
         _logger.LogInformation("Philippine SWIFT transfer processed: {Amount} USD to {BankName} account {AccountNumber}", 
             usdAmount, request.BankName, request.AccountNumber);
         return transferId;
@@ -162,7 +163,7 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
     private async Task<string> ProcessSouthAfricanTransfer(SouthAfricanBankTransferRequest request, decimal zarAmount)
     {
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-        var transferId = $"SA-TRANSFER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+        var transferId = $"SA-TRANSFER-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
         _logger.LogInformation("South African EFT processed: {Amount} ZAR to {BankName} account {AccountNumber} with reference {Reference}", 
             zarAmount, request.BankName, request.AccountNumber, request.Reference);
         return transferId;
@@ -203,7 +204,7 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
     private async Task<string> ProcessABNAMROTransfer(ABNAMROTransferRequest request, decimal eurAmount)
     {
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-        var transferId = $"ABNAMRO-TRANSFER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+        var transferId = $"ABNAMRO-TRANSFER-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
         _logger.LogInformation("ABN AMRO SEPA transfer processed: {Amount} EUR to {AccountHolder} for {Purpose}", 
             eurAmount, request.AccountHolder, request.Purpose);
         return transferId;

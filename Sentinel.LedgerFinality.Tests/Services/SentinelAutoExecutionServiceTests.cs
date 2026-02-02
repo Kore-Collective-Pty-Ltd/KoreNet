@@ -7,6 +7,7 @@ using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Services;
 using Xunit;
+using System.Security.Cryptography;
 
 namespace Sentinel.LedgerFinality.Tests.Services;
 
@@ -24,7 +25,7 @@ public class SentinelAutoExecutionServiceTests : IDisposable
     public SentinelAutoExecutionServiceTests()
     {
         var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
-            .UseInMemoryDatabase(databaseName: $"LedgerFinality_Sentinel_{Guid.NewGuid()}")
+            .UseInMemoryDatabase(databaseName: $"LedgerFinality_Sentinel_{new Guid(RandomNumberGenerator.GetBytes(16))}")
             .Options;
 
         _dbContext = new LedgerFinalityDbContext(options);
@@ -185,7 +186,7 @@ public class SentinelAutoExecutionServiceTests : IDisposable
     [Fact]
     public async Task ExecuteActionAsync_ShouldThrowForNonExistentTransaction()
     {
-        var nonExistentId = Guid.NewGuid();
+        var nonExistentId = new Guid(RandomNumberGenerator.GetBytes(16));
 
         var act = async () => await _service.ExecuteActionAsync(
             nonExistentId,
@@ -199,8 +200,8 @@ public class SentinelAutoExecutionServiceTests : IDisposable
     {
         return await _stateMachineService.CreateTransactionAsync(new CreateTransactionRequest
         {
-            KoreId = $"KORE-{Guid.NewGuid():N}",
-            Uetr = Guid.NewGuid().ToString(),
+            KoreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             AmountMinorUnits = 100000,
             Currency = "USD",
             SenderBankCode = "SENDER001",
@@ -233,7 +234,7 @@ public class SentinelAutoExecutionServiceTests : IDisposable
             Severity = 4,
             ResponsibleBankCode = "RECEIVER001",
             HasTriggeredAutoEscalation = autoEscalationTriggered,
-            RecordHash = Guid.NewGuid().ToString()
+            RecordHash = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
         };
 
         _dbContext.ViolationEvents.Add(violation);

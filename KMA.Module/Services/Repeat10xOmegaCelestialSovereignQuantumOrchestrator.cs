@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using KMA.Module.Models;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using System.Security.Cryptography;
 
 namespace KMA.Module.Services
 {
@@ -951,7 +952,7 @@ namespace KMA.Module.Services
         private Task<bool> InitializeRailAsync(string rail, int cycle, CancellationToken ct) => Task.FromResult(true);
         private Task<bool> InitializeComplianceAsync(string framework, int cycle, CancellationToken ct) => Task.FromResult(true);
 
-        private string GenerateRepeat10xTraceId(string prefix) => $"{prefix}-{Guid.NewGuid():N}";
+        private string GenerateRepeat10xTraceId(string prefix) => $"{prefix}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
         private string GenerateQuantumSignature(string traceId) => $"QS-{Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(traceId))}";
         private string GenerateAuditSignature(string traceId) => $"AS-{Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(traceId))}";
         private string GenerateSovereignSignature(string traceId) => $"SS-{Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(traceId))}";

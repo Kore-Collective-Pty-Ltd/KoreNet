@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using MLG.AnomalyHunt.Module.Configuration;
 using MLG.AnomalyHunt.Module.Entities;
 using MLG.AnomalyHunt.Module.Models;
+using System.Security.Cryptography;
 
 namespace MLG.AnomalyHunt.Module.Services
 {
@@ -46,7 +47,7 @@ namespace MLG.AnomalyHunt.Module.Services
         {
             var evt = new PaymentAnomalyDetectedEvent
             {
-                EventId = $"PAD-{Guid.NewGuid():N}".Substring(0, 32),
+                EventId = $"PAD-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
                 EventType = "PaymentAnomalyDetected",
                 Timestamp = DateTime.UtcNow,
                 CaseId = caseEntity.CaseId,
@@ -106,7 +107,7 @@ namespace MLG.AnomalyHunt.Module.Services
         {
             var evt = new EvidencePackCreatedEvent
             {
-                EventId = $"EPC-{Guid.NewGuid():N}".Substring(0, 32),
+                EventId = $"EPC-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
                 EventType = "EvidencePackCreated",
                 Timestamp = DateTime.UtcNow,
                 CaseId = caseEntity.CaseId,
@@ -162,7 +163,7 @@ namespace MLG.AnomalyHunt.Module.Services
         {
             var evt = new
             {
-                EventId = $"CSC-{Guid.NewGuid():N}".Substring(0, 32),
+                EventId = $"CSC-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
                 EventType = "CaseStatusChanged",
                 Timestamp = DateTime.UtcNow,
                 CaseId = caseEntity.CaseId,
