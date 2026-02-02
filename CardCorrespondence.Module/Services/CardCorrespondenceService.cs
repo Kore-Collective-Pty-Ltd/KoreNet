@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 
@@ -23,12 +24,20 @@ public class CardCorrespondenceService : ICardCorrespondenceService
         _httpClientFactory = httpClientFactory;
     }
 
+    private static string GenerateSecureCorrespondenceId()
+    {
+        using var rng = RandomNumberGenerator.Create();
+        var bytes = new byte[16];
+        rng.GetBytes(bytes);
+        return BitConverter.ToString(bytes).Replace("-", "").ToLowerInvariant();
+    }
+
     public Task<CorrespondenceResult> SendCardStatementAsync(StatementRequest request)
     {
         _logger.LogInformation("PRODUCTION: Sending card statement to {Email} for card {CardId}", request.Email, request.CardId);
         
         var history = new CorrespondenceHistory(
-            Guid.NewGuid().ToString(),
+            GenerateSecureCorrespondenceId(),
             request.CardId,
             "STATEMENT",
             request.Email,
@@ -48,7 +57,7 @@ public class CardCorrespondenceService : ICardCorrespondenceService
         _logger.LogInformation("PRODUCTION: Sending transaction alert for card {CardId}, amount {Amount}", request.CardId, request.Amount);
         
         var history = new CorrespondenceHistory(
-            Guid.NewGuid().ToString(),
+            GenerateSecureCorrespondenceId(),
             request.CardId,
             "TRANSACTION_ALERT",
             request.PhoneNumber ?? request.Email ?? "",
@@ -68,7 +77,7 @@ public class CardCorrespondenceService : ICardCorrespondenceService
         _logger.LogInformation("PRODUCTION: Sending card activation notice for card {CardId}", request.CardId);
         
         var history = new CorrespondenceHistory(
-            Guid.NewGuid().ToString(),
+            GenerateSecureCorrespondenceId(),
             request.CardId,
             "ACTIVATION_NOTICE",
             request.Email,
@@ -88,7 +97,7 @@ public class CardCorrespondenceService : ICardCorrespondenceService
         _logger.LogInformation("PRODUCTION: Sending PIN reminder for card {CardId}", request.CardId);
         
         var history = new CorrespondenceHistory(
-            Guid.NewGuid().ToString(),
+            GenerateSecureCorrespondenceId(),
             request.CardId,
             "PIN_REMINDER",
             request.PhoneNumber ?? request.Email ?? "",
@@ -108,7 +117,7 @@ public class CardCorrespondenceService : ICardCorrespondenceService
         _logger.LogInformation("PRODUCTION: Sending fraud alert for card {CardId}", request.CardId);
         
         var history = new CorrespondenceHistory(
-            Guid.NewGuid().ToString(),
+            GenerateSecureCorrespondenceId(),
             request.CardId,
             "FRAUD_ALERT",
             request.PhoneNumber ?? request.Email ?? "",
@@ -128,7 +137,7 @@ public class CardCorrespondenceService : ICardCorrespondenceService
         _logger.LogInformation("PRODUCTION: Sending limit change notification for card {CardId}", request.CardId);
         
         var history = new CorrespondenceHistory(
-            Guid.NewGuid().ToString(),
+            GenerateSecureCorrespondenceId(),
             request.CardId,
             "LIMIT_CHANGE",
             request.Email,
@@ -148,7 +157,7 @@ public class CardCorrespondenceService : ICardCorrespondenceService
         _logger.LogInformation("PRODUCTION: Sending card expiry reminder for card {CardId}", request.CardId);
         
         var history = new CorrespondenceHistory(
-            Guid.NewGuid().ToString(),
+            GenerateSecureCorrespondenceId(),
             request.CardId,
             "EXPIRY_REMINDER",
             request.Email,
@@ -168,7 +177,7 @@ public class CardCorrespondenceService : ICardCorrespondenceService
         _logger.LogInformation("PRODUCTION: Sending replacement card notice for card {CardId}", request.CardId);
         
         var history = new CorrespondenceHistory(
-            Guid.NewGuid().ToString(),
+            GenerateSecureCorrespondenceId(),
             request.CardId,
             "REPLACEMENT_NOTICE",
             request.Email,
@@ -188,7 +197,7 @@ public class CardCorrespondenceService : ICardCorrespondenceService
         _logger.LogInformation("PRODUCTION: Sending dispute update for card {CardId}, dispute {DisputeId}", request.CardId, request.DisputeId);
         
         var history = new CorrespondenceHistory(
-            Guid.NewGuid().ToString(),
+            GenerateSecureCorrespondenceId(),
             request.CardId,
             "DISPUTE_UPDATE",
             request.Email,
@@ -208,7 +217,7 @@ public class CardCorrespondenceService : ICardCorrespondenceService
         _logger.LogInformation("PRODUCTION: Sending rewards summary for card {CardId}", request.CardId);
         
         var history = new CorrespondenceHistory(
-            Guid.NewGuid().ToString(),
+            GenerateSecureCorrespondenceId(),
             request.CardId,
             "REWARDS_SUMMARY",
             request.Email,

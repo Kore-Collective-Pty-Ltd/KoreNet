@@ -207,8 +207,8 @@ public class CardNetworkLickAuthenticationService : ICardNetworkLickAuthenticati
             operation, cardNetwork);
         
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-        var sentinelTrace = Guid.NewGuid().ToString();
-        var idempotencyKey = Guid.NewGuid().ToString();
+        var sentinelTrace = GenerateSecureId();
+        var idempotencyKey = GenerateSecureId();
         
         // Generate signatures for all LICK variants
         var signatures = new List<CardNetworkLickSignature>();
@@ -269,7 +269,7 @@ public class CardNetworkLickAuthenticationService : ICardNetworkLickAuthenticati
     {
         var variantName = LickVariantNames[level];
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        var nonce = Guid.NewGuid().ToString("N");
+        var nonce = GenerateSecureNonce();
         var signerId = $"korenet-{variantName}-{operation.ToLower().Replace("_", "-")}";
         
         // Canonicalize the payload
@@ -361,5 +361,19 @@ public class CardNetworkLickAuthenticationService : ICardNetworkLickAuthenticati
         using var hmac = new HMACSHA256(_lickKeyBytes);
         var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
         return Convert.ToBase64String(hash);
+    }
+
+    private static string GenerateSecureId()
+    {
+        var bytes = new byte[16];
+        RandomNumberGenerator.Fill(bytes);
+        return new Guid(bytes).ToString();
+    }
+
+    private static string GenerateSecureNonce()
+    {
+        var bytes = new byte[16];
+        RandomNumberGenerator.Fill(bytes);
+        return Convert.ToHexString(bytes).ToLowerInvariant();
     }
 }

@@ -1,5 +1,6 @@
 using Grpc.Core;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
 using KoreNet.Shared.Teams.DTOs;
 using KoreNet.Shared.Teams.Interfaces;
 using Teams.Integration.Module.Services;
@@ -42,7 +43,7 @@ public class TeamsGrpcService
         SendAlertRequest request,
         CancellationToken cancellationToken = default)
     {
-        var correlationId = request.CorrelationId != Guid.Empty ? request.CorrelationId : Guid.NewGuid();
+        var correlationId = request.CorrelationId != Guid.Empty ? request.CorrelationId : GenerateSecureGuid();
         
         _logger.LogInformation(
             "gRPC: SendSentinelAlert for KoreId {KoreId}, tier {Tier}, correlation: {CorrelationId}",
@@ -96,7 +97,7 @@ public class TeamsGrpcService
         ProcessEventRequest request,
         CancellationToken cancellationToken = default)
     {
-        var correlationId = request.CorrelationId != Guid.Empty ? request.CorrelationId : Guid.NewGuid();
+        var correlationId = request.CorrelationId != Guid.Empty ? request.CorrelationId : GenerateSecureGuid();
         
         _logger.LogInformation(
             "gRPC: ProcessEvent {EventType} for KoreId {KoreId}, correlation: {CorrelationId}",
@@ -215,7 +216,7 @@ public class TeamsGrpcService
         SendUpdateRequest request,
         CancellationToken cancellationToken = default)
     {
-        var correlationId = request.CorrelationId != Guid.Empty ? request.CorrelationId : Guid.NewGuid();
+        var correlationId = request.CorrelationId != Guid.Empty ? request.CorrelationId : GenerateSecureGuid();
         
         _logger.LogInformation(
             "gRPC: SendCaseUpdate for case {CaseId}, correlation: {CorrelationId}",
@@ -266,7 +267,7 @@ public class TeamsGrpcService
         RequestApprovalRequest request,
         CancellationToken cancellationToken = default)
     {
-        var correlationId = request.CorrelationId != Guid.Empty ? request.CorrelationId : Guid.NewGuid();
+        var correlationId = request.CorrelationId != Guid.Empty ? request.CorrelationId : GenerateSecureGuid();
         
         _logger.LogInformation(
             "gRPC: RequestApproval for case {CaseId}, action {ActionName}, correlation: {CorrelationId}",
@@ -317,6 +318,14 @@ public class TeamsGrpcService
                 CorrelationId = correlationId
             };
         }
+    }
+
+    private static Guid GenerateSecureGuid()
+    {
+        using var rng = RandomNumberGenerator.Create();
+        var bytes = new byte[16];
+        rng.GetBytes(bytes);
+        return new Guid(bytes);
     }
 
     /// <summary>
