@@ -1,5 +1,6 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Common.Fabric.Services;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
@@ -16,17 +17,20 @@ public class CardProcessorService : ICardProcessorService
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
     private readonly FabricDbContext _dbContext;
+    private readonly IKoreIdService _koreIdService;
 
     public CardProcessorService(
         ILogger<CardProcessorService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger,
-        FabricDbContext dbContext)
+        FabricDbContext dbContext,
+        IKoreIdService koreIdService)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
         _dbContext = dbContext;
+        _koreIdService = koreIdService;
     }
 
     public async Task<HealthCheckResult> GetHealthAsync()
@@ -46,8 +50,8 @@ public class CardProcessorService : ICardProcessorService
 
     public async Task<AuthorizationResult> AuthorizeTransactionAsync(AuthorizationRequest request)
     {
-        var authId = $"AUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-        var authCode = Guid.NewGuid().ToString("N")[..6].ToUpper();
+        var authId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+        var authCode = _koreIdService.GenerateSpecialKoreId("AUTH", "CODE")[^6..].ToUpper();
         
         var transaction = new CardTransaction
         {
@@ -76,8 +80,8 @@ public class CardProcessorService : ICardProcessorService
 
     public async Task<AuthorizationResult> PreAuthorizeAsync(PreAuthorizationRequest request)
     {
-        var authId = $"PREAUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-        var authCode = Guid.NewGuid().ToString("N")[..6].ToUpper();
+        var authId = _koreIdService.GenerateSpecialKoreId("PRA", "AUTH");
+        var authCode = _koreIdService.GenerateSpecialKoreId("AUTH", "CODE")[^6..].ToUpper();
 
         var transaction = new CardTransaction
         {
@@ -157,7 +161,7 @@ public class CardProcessorService : ICardProcessorService
         if (transaction == null)
             return new SettlementResult(false, null, 0, null, "Transaction not found");
 
-        var settlementId = $"STL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        var settlementId = _koreIdService.GenerateSettlementKoreId();
         transaction.SettlementId = settlementId;
         transaction.SettlementStatus = "SETTLED";
         transaction.SettledAt = DateTime.UtcNow;
@@ -168,7 +172,7 @@ public class CardProcessorService : ICardProcessorService
 
     public async Task<SettlementBatchResult> SettleBatchAsync(IEnumerable<string> transactionIds)
     {
-        var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        var batchId = _koreIdService.GenerateSpecialKoreId("BTH", "BATCH");
         var transactions = await _dbContext.CardTransactions.Where(t => transactionIds.Contains(t.Id)).ToListAsync();
         
         foreach (var t in transactions)
@@ -188,7 +192,7 @@ public class CardProcessorService : ICardProcessorService
         if (transaction == null)
             return new RefundResult(false, null, 0, "NOT_FOUND", "Transaction not found");
 
-        var refundId = $"REF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        var refundId = _koreIdService.GenerateSpecialKoreId("REF", "RFND");
         var refundAmount = request.Amount ?? (decimal)transaction.Amount;
 
         var refundTx = new CardTransaction
@@ -223,7 +227,7 @@ public class CardProcessorService : ICardProcessorService
         if (transaction == null)
             return new ReversalResult(false, null, "NOT_FOUND", "Transaction not found");
 
-        var reversalId = $"REV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        var reversalId = _koreIdService.GenerateSpecialKoreId("REV", "RVSL");
         transaction.TransactionStatus = "REVERSED";
         transaction.AuditTrail = JsonSerializer.Serialize(new { operation = "REVERSAL", reason, reversalId, timestamp = DateTime.UtcNow });
         await _dbContext.SaveChangesAsync();
@@ -278,7 +282,7 @@ public class CardProcessorService : ICardProcessorService
 
     public Task<ThreeDSResult> Perform3DSAuthenticationAsync(ThreeDSRequest request)
     {
-        var authId = $"3DS-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        var authId = _koreIdService.GenerateSpecialKoreId("3DS", "AUTH");
         return Task.FromResult(new ThreeDSResult(true, authId, "AUTHENTICATED", null, null, null));
     }
 
@@ -300,7 +304,7 @@ public class CardProcessorService : ICardProcessorService
 
     public async Task<RecurringResult> SetupRecurringPaymentAsync(RecurringSetupRequest request)
     {
-        var recurringId = $"REC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        var recurringId = _koreIdService.GenerateSpecialKoreId("REC", "RCUR");
         return await Task.FromResult(new RecurringResult(true, recurringId, request.StartDate, null));
     }
 

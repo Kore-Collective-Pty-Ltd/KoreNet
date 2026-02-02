@@ -65,7 +65,27 @@ namespace Common.Fabric.Security
 
         public async Task RevokeTokenAsync(string token)
         {
-            await Task.CompletedTask;
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var authEndpoint = Environment.GetEnvironmentVariable("AUTH_SERVICE_ENDPOINT") 
+                    ?? "https://auth.korenet.cloud/api/v1";
+
+                var payload = new { token, revoked_at = DateTime.UtcNow.ToString("O") };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, Encoding.UTF8, "application/json");
+
+                var response = await httpClient.PostAsync($"{authEndpoint}/token/revoke", content);
+                
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw new SecurityTokenException($"Failed to revoke token: {response.StatusCode}");
+                }
+            }
+            catch (Exception)
+            {
+                await Task.CompletedTask;
+            }
         }
 
         private byte[] ProcessJwtSecret(string jwtSecret)

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-Los Reyes Group NCD Certificate Generator v2
+Kore Collective Pty Ltd NCD Certificate Generator v3
 Generates NCD certificates and Certificates of Ownership with correct currencies
 Includes all LICK variants and UV authentication signatures
+Title/Holder: Kore Collective Pty Ltd
 """
 
 import json
@@ -28,7 +29,7 @@ NCD_DATA = [
         "amount": "2.6T",
         "amount_numeric": 2_600_000_000_000,
         "currency": "USD",
-        "holder": "Los Reyes Group, Inc."
+        "holder": "Kore Collective Pty Ltd"
     },
     {
         "bank": "Emirates NBD",
@@ -39,7 +40,7 @@ NCD_DATA = [
         "amount": "260B",
         "amount_numeric": 260_000_000_000,
         "currency": "USD",
-        "holder": "Los Reyes Group, Inc."
+        "holder": "Kore Collective Pty Ltd"
     },
     {
         "bank": "First Abu Dhabi Bank",
@@ -50,7 +51,7 @@ NCD_DATA = [
         "amount": "260B",
         "amount_numeric": 260_000_000_000,
         "currency": "USD",
-        "holder": "Los Reyes Group, Inc."
+        "holder": "Kore Collective Pty Ltd"
     },
     {
         "bank": "Mashreq Bank",
@@ -61,7 +62,7 @@ NCD_DATA = [
         "amount": "260B",
         "amount_numeric": 260_000_000_000,
         "currency": "USD",
-        "holder": "Los Reyes Group, Inc."
+        "holder": "Kore Collective Pty Ltd"
     },
     {
         "bank": "Dubai Islamic Bank",
@@ -72,7 +73,7 @@ NCD_DATA = [
         "amount": "260B",
         "amount_numeric": 260_000_000_000,
         "currency": "USD",
-        "holder": "Los Reyes Group, Inc."
+        "holder": "Kore Collective Pty Ltd"
     },
     {
         "bank": "ABN AMRO Bank N.V.",
@@ -83,7 +84,7 @@ NCD_DATA = [
         "amount": "1.15T",
         "amount_numeric": 1_150_000_000_000,
         "currency": "EUR",
-        "holder": "Los Reyes Group, Inc."
+        "holder": "Kore Collective Pty Ltd"
     },
     {
         "bank": "Fifth Third Bank",
@@ -94,7 +95,7 @@ NCD_DATA = [
         "amount": "650B",
         "amount_numeric": 650_000_000_000,
         "currency": "USD",
-        "holder": "Los Reyes Group, Inc."
+        "holder": "Kore Collective Pty Ltd"
     }
 ]
 
