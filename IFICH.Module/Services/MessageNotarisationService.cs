@@ -72,9 +72,13 @@ namespace IFICH.Module.Services
             var chainHash = GenerateChainHash(request.KoreId, messageHash, sequence);
             var lickSignature = GenerateLickSignature(request.KoreId, messageHash, now);
 
+            using var rng = RandomNumberGenerator.Create();
+            var idBytes = new byte[16];
+            rng.GetBytes(idBytes);
+
             var message = new NotarisedMessage
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(idBytes),
                 MessageId = $"IFICH-MSG-{sequence:D12}",
                 KoreId = request.KoreId,
                 MessageType = request.MessageType,

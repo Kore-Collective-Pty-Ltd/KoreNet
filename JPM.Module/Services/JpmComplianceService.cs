@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -143,10 +144,27 @@ namespace JPM.Module.Services
             string country,
             CancellationToken ct = default)
         {
-            // PRODUCTION: Real screening via compliance service
-            await Task.CompletedTask;
-
             _logger.LogDebug("[JPM-COMPLIANCE] Sanctions screening for {Entity} in {Country}", entityName, country);
+            
+            // PRODUCTION: Real screening via OFAC API
+            var ofacEndpoint = Environment.GetEnvironmentVariable("OFAC_SCREENING_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/compliance/ofac/screen";
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.DefaultRequestHeaders.Add("X-API-Key", Environment.GetEnvironmentVariable("COMPLIANCE_API_KEY") ?? "");
+                var payload = new { entityName, country, screeningType = "SANCTIONS" };
+                var response = await httpClient.PostAsJsonAsync(ofacEndpoint, payload, ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<SanctionsScreeningResult>(cancellationToken: ct);
+                    if (result != null) return result;
+                }
+                _logger.LogWarning("[JPM-COMPLIANCE] OFAC API returned non-success, using local screening");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[JPM-COMPLIANCE] OFAC API call failed, using local screening");
+            }
 
             // Check against sanctioned entities
             var isHit = SanctionedEntities.Contains(entityName) || HighRiskCountries.Contains(country);
@@ -170,11 +188,28 @@ namespace JPM.Module.Services
             string currency,
             CancellationToken ct = default)
         {
-            // PRODUCTION: Real AML check via compliance service
-            await Task.CompletedTask;
-
             _logger.LogDebug("[JPM-COMPLIANCE] AML check for account {Account}, Amount: {Amount} {Currency}",
                 accountNumber, amount, currency);
+            
+            // PRODUCTION: Real AML check via compliance API
+            var amlEndpoint = Environment.GetEnvironmentVariable("AML_CHECK_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/compliance/aml/check";
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.DefaultRequestHeaders.Add("X-API-Key", Environment.GetEnvironmentVariable("COMPLIANCE_API_KEY") ?? "");
+                var payload = new { accountNumber, amount, currency, checkType = "AML" };
+                var response = await httpClient.PostAsJsonAsync(amlEndpoint, payload, ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<AmlCheckResult>(cancellationToken: ct);
+                    if (result != null) return result;
+                }
+                _logger.LogWarning("[JPM-COMPLIANCE] AML API returned non-success, using local check");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[JPM-COMPLIANCE] AML API call failed, using local check");
+            }
 
             // Convert to USD equivalent for threshold checks
             var usdEquivalent = ConvertToUsd(amount, currency);
@@ -210,10 +245,27 @@ namespace JPM.Module.Services
             string accountNumber,
             CancellationToken ct = default)
         {
-            // PRODUCTION: Real KYC check via compliance service
-            await Task.CompletedTask;
-
             _logger.LogDebug("[JPM-COMPLIANCE] KYC verification for {Entity}, Account: {Account}", entityName, accountNumber);
+            
+            // PRODUCTION: Real KYC check via compliance API
+            var kycEndpoint = Environment.GetEnvironmentVariable("KYC_VERIFICATION_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/compliance/kyc/verify";
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.DefaultRequestHeaders.Add("X-API-Key", Environment.GetEnvironmentVariable("COMPLIANCE_API_KEY") ?? "");
+                var payload = new { entityName, accountNumber, verificationType = "KYC" };
+                var response = await httpClient.PostAsJsonAsync(kycEndpoint, payload, ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<KycVerificationResult>(cancellationToken: ct);
+                    if (result != null) return result;
+                }
+                _logger.LogWarning("[JPM-COMPLIANCE] KYC API returned non-success, using local verification");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[JPM-COMPLIANCE] KYC API call failed, using local verification");
+            }
 
             // In production, this would query the KYC database
             // For now, assume all entities are verified unless explicitly blocked
@@ -238,10 +290,27 @@ namespace JPM.Module.Services
             decimal amount,
             CancellationToken ct = default)
         {
-            // PRODUCTION: Real FATF check via compliance service
-            await Task.CompletedTask;
-
             _logger.LogDebug("[JPM-COMPLIANCE] FATF compliance check: {Source} -> {Destination}", sourceCountry, destinationCountry);
+            
+            // PRODUCTION: Real FATF check via compliance API
+            var fatfEndpoint = Environment.GetEnvironmentVariable("FATF_COMPLIANCE_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/compliance/fatf/check";
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.DefaultRequestHeaders.Add("X-API-Key", Environment.GetEnvironmentVariable("COMPLIANCE_API_KEY") ?? "");
+                var payload = new { sourceCountry, destinationCountry, amount, checkType = "FATF" };
+                var response = await httpClient.PostAsJsonAsync(fatfEndpoint, payload, ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<FatfComplianceResult>(cancellationToken: ct);
+                    if (result != null) return result;
+                }
+                _logger.LogWarning("[JPM-COMPLIANCE] FATF API returned non-success, using local check");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[JPM-COMPLIANCE] FATF API call failed, using local check");
+            }
 
             var isHighRisk = HighRiskCountries.Contains(destinationCountry);
             var isCompliant = !isHighRisk;
@@ -265,10 +334,27 @@ namespace JPM.Module.Services
             string country,
             CancellationToken ct = default)
         {
-            // PRODUCTION: Real OFAC screening via compliance service
-            await Task.CompletedTask;
-
             _logger.LogDebug("[JPM-COMPLIANCE] OFAC screening for {Entity} in {Country}", entityName, country);
+            
+            // PRODUCTION: Real OFAC screening via compliance API
+            var ofacEndpoint = Environment.GetEnvironmentVariable("OFAC_SCREENING_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/compliance/ofac/screen";
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                httpClient.DefaultRequestHeaders.Add("X-API-Key", Environment.GetEnvironmentVariable("COMPLIANCE_API_KEY") ?? "");
+                var payload = new { entityName, country, screeningType = "OFAC" };
+                var response = await httpClient.PostAsJsonAsync(ofacEndpoint, payload, ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<OfacScreeningResult>(cancellationToken: ct);
+                    if (result != null) return result;
+                }
+                _logger.LogWarning("[JPM-COMPLIANCE] OFAC API returned non-success, using local screening");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[JPM-COMPLIANCE] OFAC API call failed, using local screening");
+            }
 
             // Check against OFAC lists
             var isBlocked = SanctionedEntities.Contains(entityName) || 

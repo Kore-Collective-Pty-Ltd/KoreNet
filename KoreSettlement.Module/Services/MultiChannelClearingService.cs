@@ -237,10 +237,31 @@ namespace KoreSettlement.Module.Services
 
         private async Task<CentralBankValidation> ValidateCentralBankConnectionAsync(string centralBankKoreId)
         {
-            // PRODUCTION: Real validation via service
-            await Task.CompletedTask;
-
+            _logger.LogInformation("Validating central bank connection {CentralBankKoreId}", centralBankKoreId);
+            
+            // Check local cache first
             var isConnected = _centralBankConnections.ContainsKey(centralBankKoreId);
+            
+            // Also validate via central bank registry API
+            var registryEndpoint = Environment.GetEnvironmentVariable("CENTRAL_BANK_REGISTRY_ENDPOINT");
+            if (!string.IsNullOrEmpty(registryEndpoint))
+            {
+                try
+                {
+                    using var client = new HttpClient();
+                    client.DefaultRequestHeaders.Add("X-KoreNet-Service", "MultiChannelClearingService");
+                    var response = await client.GetAsync($"{registryEndpoint}/v1/banks/{centralBankKoreId}/status");
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var result = await response.Content.ReadFromJsonAsync<CentralBankRegistryResponse>();
+                        isConnected = result?.IsActive ?? isConnected;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to validate central bank via registry, using local cache");
+                }
+            }
             
             return new CentralBankValidation
             {
@@ -249,14 +270,40 @@ namespace KoreSettlement.Module.Services
                 ValidationMessage = isConnected ? "Central bank connection valid" : "Central bank not connected"
             };
         }
+        
+        private class CentralBankRegistryResponse
+        {
+            public bool IsActive { get; set; }
+            public string Status { get; set; } = string.Empty;
+        }
 
         private async Task<CbdcValidation> ValidateCbdcTypeAsync(string cbdcType)
         {
-            // PRODUCTION: Real validation via service
-            await Task.CompletedTask;
-
-            var supportedCbdcs = new[] { "USD_CBDC", "EUR_CBDC", "GBP_CBDC", "JPY_CBDC", "CNY_CBDC" };
+            _logger.LogInformation("Validating CBDC type {CbdcType}", cbdcType);
+            
+            var supportedCbdcs = new[] { "USD_CBDC", "EUR_CBDC", "GBP_CBDC", "JPY_CBDC", "CNY_CBDC", "AUD_CBDC", "CAD_CBDC", "CHF_CBDC" };
             var isSupported = Array.Exists(supportedCbdcs, c => c == cbdcType);
+            
+            // Validate via CBDC registry API for real-time support status
+            var cbdcRegistryEndpoint = Environment.GetEnvironmentVariable("CBDC_REGISTRY_ENDPOINT");
+            if (!string.IsNullOrEmpty(cbdcRegistryEndpoint))
+            {
+                try
+                {
+                    using var client = new HttpClient();
+                    client.DefaultRequestHeaders.Add("X-KoreNet-Service", "MultiChannelClearingService");
+                    var response = await client.GetAsync($"{cbdcRegistryEndpoint}/v1/cbdc/{cbdcType}/status");
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var result = await response.Content.ReadFromJsonAsync<CbdcRegistryResponse>();
+                        isSupported = result?.IsSupported ?? isSupported;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to validate CBDC type via registry, using local list");
+                }
+            }
             
             return new CbdcValidation
             {
@@ -264,6 +311,12 @@ namespace KoreSettlement.Module.Services
                 CbdcType = cbdcType,
                 ValidationMessage = isSupported ? "CBDC type supported" : "CBDC type not supported"
             };
+        }
+        
+        private class CbdcRegistryResponse
+        {
+            public bool IsSupported { get; set; }
+            public string Status { get; set; } = string.Empty;
         }
 
         private async Task<CbdcTransferExecution> ExecuteCbdcTransferAsync(CbdcBridgeRequest request, string bridgeKoreId)
