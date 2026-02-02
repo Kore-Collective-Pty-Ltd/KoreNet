@@ -41,14 +41,20 @@ namespace KoreNet.API.Services
             _encryption = encryption;
             _logger = logger;
 
-            _valeEndpoint = _configuration["Vale:Endpoint"] ?? "http://vale.korenet.svc:50051";
+            // PRODUCTION ENFORCEMENT: All Vale endpoints must be explicitly configured
+            _valeEndpoint = _configuration["Vale:Endpoint"] 
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Vale:Endpoint must be configured.");
             
             _bankEndpoints = new Dictionary<string, string>
             {
-                ["citibank"] = _configuration["Vale:CitibankEndpoint"] ?? "http://citibank-bridge.korenet.svc:8080",
-                ["capitec"] = _configuration["Vale:CapitecEndpoint"] ?? "http://capitec-bridge.korenet.svc:8080",
-                ["jpmorgan"] = _configuration["Vale:JPMorganEndpoint"] ?? "http://jpmorgan-bridge.korenet.svc:8080",
-                ["boc"] = _configuration["Vale:BOCEndpoint"] ?? "http://boc-bridge.korenet.svc:8080"
+                ["citibank"] = _configuration["Vale:CitibankEndpoint"] 
+                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Vale:CitibankEndpoint must be configured."),
+                ["capitec"] = _configuration["Vale:CapitecEndpoint"] 
+                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Vale:CapitecEndpoint must be configured."),
+                ["jpmorgan"] = _configuration["Vale:JPMorganEndpoint"] 
+                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Vale:JPMorganEndpoint must be configured."),
+                ["boc"] = _configuration["Vale:BOCEndpoint"] 
+                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Vale:BOCEndpoint must be configured.")
             };
         }
 
