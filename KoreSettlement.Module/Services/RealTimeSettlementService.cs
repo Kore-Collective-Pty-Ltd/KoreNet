@@ -3,12 +3,14 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using KoreSettlement.Module.Protos;
 // using KoreRouter.Module.Protos;  // Commented out - proto generation issues
 // using KoreGuard.Module.Protos;   // Commented out - proto generation issues
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
 using Nethereum.Web3;
 using Nethereum.Web3.Accounts;
@@ -35,6 +37,7 @@ namespace KoreSettlement.Module.Services
         private readonly IEncryptionService _encryption;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
+        private readonly IKoreIdService _koreIdService;
         private readonly Dictionary<string, SettlementStatusInfo> _settlementStatuses = new();
 
         public RealTimeSettlementService(
@@ -42,20 +45,22 @@ namespace KoreSettlement.Module.Services
             IAuditTrail auditTrail,
             IEncryptionService encryption,
             IHttpClientFactory httpClientFactory,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IKoreIdService koreIdService)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _encryption = encryption;
             _httpClientFactory = httpClientFactory;
             _configuration = configuration;
+            _koreIdService = koreIdService;
         }
 
         public async Task<SettlementResponse> ProcessSettlementAsync(SettlementRequest request)
         {
             _logger.LogInformation("Processing settlement for transaction {TransactionKoreId} via {SettlementRail}", request.TransactionKoreId, request.SettlementRail);
             
-            var settlementId = $"KORE-STL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
+            var settlementId = _koreIdService.GenerateSettlementKoreId();
             
             await _auditTrail.LogAsync("SettlementInitiated", new
             {
@@ -247,7 +252,7 @@ namespace KoreSettlement.Module.Services
         {
             var step1 = new SettlementStep
             {
-                StepKoreId = Guid.NewGuid().ToString(),
+                StepKoreId = _koreIdService.GenerateSpecialKoreId("STP", "BLK1"),
                 Description = "Blockchain transaction preparation",
                 Status = "PROCESSING",
                 Timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
@@ -264,7 +269,7 @@ namespace KoreSettlement.Module.Services
 
             var step2 = new SettlementStep
             {
-                StepKoreId = Guid.NewGuid().ToString(),
+                StepKoreId = _koreIdService.GenerateSpecialKoreId("STP", "BLK2"),
                 Description = "Blockchain confirmation",
                 Status = "COMPLETED",
                 Timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
@@ -407,8 +412,11 @@ namespace KoreSettlement.Module.Services
             httpClient.DefaultRequestHeaders.Add("X-KoreNet-Service", "RealTimeSettlementService");
             httpClient.DefaultRequestHeaders.Add("X-Transaction-KoreId", request.TransactionKoreId);
 
-            // Generate UETR (36 chars, no hyphens per KoreNet requirements)
-            var uetr = Guid.NewGuid().ToString("N").ToUpperInvariant() + DateTime.UtcNow.ToString("HHmm");
+            // Generate UETR (36 chars, no hyphens per KoreNet requirements) using cryptographically secure random
+            using var rng = RandomNumberGenerator.Create();
+            var uetrBytes = new byte[18];
+            rng.GetBytes(uetrBytes);
+            var uetr = BitConverter.ToString(uetrBytes).Replace("-", "").ToUpperInvariant();
 
             var swiftPayload = new
             {
