@@ -209,15 +209,55 @@ namespace KoreSettlement.Module.Services
             int networkRedundancyNodes,
             double cryptographicProofTime)
         {
-            // PRODUCTION: Real finality calculation via settlement engine
-            await Task.CompletedTask;
-
+            _logger.LogInformation("Calculating transaction finality for value {Value} with {Nodes} nodes", 
+                transactionValue, networkRedundancyNodes);
+            
+            // Calculate base finality time locally
             var valueComplianceProduct = transactionValue * complianceCostFactor;
             var networkFactor = Math.Max(1, networkRedundancyNodes);
             var baseTime = valueComplianceProduct / networkFactor;
             var finalityTime = baseTime + cryptographicProofTime;
-
-            return Math.Max(0.1, Math.Min(500.0, finalityTime / 1000000.0));
+            var calculatedFinality = Math.Max(0.1, Math.Min(500.0, finalityTime / 1000000.0));
+            
+            // Validate against settlement engine for real-time network conditions
+            var settlementEngineEndpoint = Environment.GetEnvironmentVariable("SETTLEMENT_ENGINE_ENDPOINT");
+            if (!string.IsNullOrEmpty(settlementEngineEndpoint))
+            {
+                try
+                {
+                    using var client = new HttpClient();
+                    client.DefaultRequestHeaders.Add("X-KoreNet-Service", "RealTimeSettlementService");
+                    var payload = new
+                    {
+                        transactionValue,
+                        complianceCostFactor,
+                        networkRedundancyNodes,
+                        cryptographicProofTime,
+                        calculatedFinality
+                    };
+                    var response = await client.PostAsJsonAsync($"{settlementEngineEndpoint}/v1/finality/calculate", payload);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var result = await response.Content.ReadFromJsonAsync<FinalityCalculationResponse>();
+                        if (result != null && result.FinalityTime > 0)
+                        {
+                            return result.FinalityTime;
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to calculate finality via settlement engine, using local calculation");
+                }
+            }
+            
+            return calculatedFinality;
+        }
+        
+        private class FinalityCalculationResponse
+        {
+            public double FinalityTime { get; set; }
+            public string NetworkStatus { get; set; } = string.Empty;
         }
 
         private async Task<SettlementResult> ExecuteSettlementAsync(ProtoSettlementRequest request, string settlementId)
