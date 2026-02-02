@@ -547,7 +547,11 @@ namespace KoreNet.JPM.Gateway.Services
 
         private string GenerateHMACSHA512Signature(string data)
         {
-            var key = Encoding.UTF8.GetBytes(_config.HMACKey ?? "KoreNet-UVLICK-Default-HMAC-Key-2024");
+            // PRODUCTION ENFORCEMENT: HMAC key must be configured - no default key allowed
+            var hmacKey = _config.HMACKey 
+                ?? Environment.GetEnvironmentVariable("UVLICK_HMAC_KEY")
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: UVLICKConfig.HMACKey or UVLICK_HMAC_KEY must be configured. No default key allowed.");
+            var key = Encoding.UTF8.GetBytes(hmacKey);
             using var hmac = new HMACSHA512(key);
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(data));
             return Convert.ToBase64String(hash);
