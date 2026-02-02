@@ -103,9 +103,15 @@ namespace SentinelCLI
             {
                 var payloadObj = JsonSerializer.Deserialize<object>(payload);
                 
-                // Generate LICK signatures
-                var keyBwm = Environment.GetEnvironmentVariable("LICK_KEY_BWM") ?? "default-bwm-key";
-                var keyBenjii = Environment.GetEnvironmentVariable("LICK_KEY_BENJII") ?? "default-benjii-key";
+                // PRODUCTION ENFORCEMENT: LICK signing keys must be configured
+                var keyBwm = Environment.GetEnvironmentVariable("LICK_KEY_BWM");
+                var keyBenjii = Environment.GetEnvironmentVariable("LICK_KEY_BENJII");
+                
+                if (string.IsNullOrEmpty(keyBwm) || string.IsNullOrEmpty(keyBenjii))
+                {
+                    Console.WriteLine("❌ PRODUCTION ENFORCEMENT: LICK_KEY_BWM and LICK_KEY_BENJII environment variables must be configured.");
+                    return;
+                }
                 
                 var sigBwm = SignPayload(payload, keyBwm);
                 var sigBenjii = SignPayload(payload, keyBenjii);
