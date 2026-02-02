@@ -288,6 +288,15 @@ namespace RailSync.Module.Services
 
             try
             {
+                // PRODUCTION ENFORCEMENT: Block simulation mode
+                if (context.IsSimulation)
+                {
+                    result.ErrorCode = "SIMULATION_BLOCKED";
+                    result.ErrorMessage = "Simulation mode is permanently disabled in production. All GFO operations must execute against live systems.";
+                    _logger.LogWarning("LICK: Blocked simulation mode attempt for GFO operation {Number}", operationNumber);
+                    return Task.FromResult(result);
+                }
+
                 if (operationNumber < 1 || operationNumber > 16)
                 {
                     result.ErrorCode = "INVALID_OPERATION";
@@ -358,6 +367,15 @@ namespace RailSync.Module.Services
 
             try
             {
+                // PRODUCTION ENFORCEMENT: Block simulation mode at protocol level
+                if (context.IsSimulation)
+                {
+                    result.ErrorCode = "SIMULATION_BLOCKED";
+                    result.ErrorMessage = "Simulation mode is permanently disabled in production. All GFO protocols must execute against live systems.";
+                    _logger.LogWarning("LICK: Blocked simulation mode attempt for full GFO protocol");
+                    return result;
+                }
+
                 _logger.LogInformation(
                     "LICK: Starting full GFO protocol for KoreId {KoreId}, Session {SessionId}",
                     context.KoreId, result.GfoSessionId);
@@ -367,7 +385,7 @@ namespace RailSync.Module.Services
                     KoreId = context.KoreId,
                     GfoSessionId = result.GfoSessionId,
                     LickVersion = context.LickVersion,
-                    IsSimulation = context.IsSimulation
+                    IsSimulation = false // PRODUCTION: Always false - simulation blocked above
                 };
 
                 for (int i = 1; i <= 16; i++)
