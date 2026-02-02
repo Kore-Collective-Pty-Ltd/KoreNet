@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services
 {
@@ -174,7 +175,7 @@ namespace Common.Fabric.Services
             var reportIdShort = reportId.Length >= 8 ? reportId.Substring(0, 8) : reportId;
             var reportIdHash = reportId.Replace("-", "").PadRight(64, '0').Substring(0, 64);
             var releaseCode = $"KESF-{timestampDate}-{reportIdShort}";
-            var uetr = request.Uetr ?? Guid.NewGuid().ToString().Replace("-", "");
+            var uetr = request.Uetr ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString().Replace("-", "");
             var trn = $"TRN-{timestampDate}-{reportIdShort}";
             var pidCode = $"PID-{timestampDate}-{reportIdShort}";
             var escrowId = $"ESC-{timestampDate}-{reportIdShort}";

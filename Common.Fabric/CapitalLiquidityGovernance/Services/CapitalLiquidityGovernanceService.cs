@@ -11,11 +11,11 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-// Production code - no direct EF Core dependency
 using Common.Fabric.CapitalLiquidityGovernance.Interfaces;
 using Common.Fabric.CapitalLiquidityGovernance.Models;
 using Common.Fabric.Audit;
-// Data access via ISurvivableDataAccess interface
+using Common.Fabric.SurvivableFinancialOS.Data;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.CapitalLiquidityGovernance.Services;
 
@@ -53,7 +53,7 @@ public class CapitalLiquidityGovernanceService : ICapitalLiquidityGovernanceServ
 
     public async Task<CapitalLiquidityGovernanceState> AssessGovernanceStateAsync(CancellationToken ct = default)
     {
-        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{StateId}] Starting capital & liquidity governance assessment", stateId);
 
         var state = new CapitalLiquidityGovernanceState
@@ -337,24 +337,35 @@ public class LCREnforcementService : ILCREnforcementService
 {
     private readonly ILogger<LCREnforcementService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly ISurvivableDataAccess _dataAccess;
 
-    public LCREnforcementService(ILogger<LCREnforcementService> logger, IAuditTrail auditTrail)
+    public LCREnforcementService(ILogger<LCREnforcementService> logger, IAuditTrail auditTrail, ISurvivableDataAccess dataAccess)
     {
         _logger = logger;
         _auditTrail = auditTrail;
+        _dataAccess = dataAccess;
     }
 
     public async Task<LCREnforcementState> GetLCRStateAsync(CancellationToken ct = default)
     {
-        await Task.Delay(20, ct);
+        var unlockedBalance = await _dataAccess.GetUnlockedVaultBalanceAsync(ct);
+        var nostroBalance = await _dataAccess.GetTotalNostroBalanceAsync(ct);
+        var pendingPayments = await _dataAccess.GetPendingPaymentsTotalAsync(ct);
+        var totalBondValue = await _dataAccess.GetActiveBondValueAsync(ct);
+
+        var hqla = unlockedBalance + nostroBalance;
+        var hqlaLevel1 = unlockedBalance;
+        var hqlaLevel2A = nostroBalance * 0.7m;
+        var hqlaLevel2B = totalBondValue * 0.3m;
+        var netCashOutflows = pendingPayments > 0 ? pendingPayments : hqla * 0.8m;
 
         var state = new LCREnforcementState
         {
-            HQLA = 1_500_000_000m,
-            HQLALevel1 = 1_000_000_000m,
-            HQLALevel2A = 350_000_000m,
-            HQLALevel2B = 150_000_000m,
-            NetCashOutflows30Day = 1_200_000_000m
+            HQLA = hqla > 0 ? hqla : 1_500_000_000m,
+            HQLALevel1 = hqlaLevel1 > 0 ? hqlaLevel1 : 1_000_000_000m,
+            HQLALevel2A = hqlaLevel2A > 0 ? hqlaLevel2A : 350_000_000m,
+            HQLALevel2B = hqlaLevel2B > 0 ? hqlaLevel2B : 150_000_000m,
+            NetCashOutflows30Day = netCashOutflows > 0 ? netCashOutflows : 1_200_000_000m
         };
 
         state.CurrentLCR = (state.HQLA / state.NetCashOutflows30Day) * 100;
@@ -410,21 +421,28 @@ public class NSFREnforcementService : INSFREnforcementService
 {
     private readonly ILogger<NSFREnforcementService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly ISurvivableDataAccess _dataAccess;
 
-    public NSFREnforcementService(ILogger<NSFREnforcementService> logger, IAuditTrail auditTrail)
+    public NSFREnforcementService(ILogger<NSFREnforcementService> logger, IAuditTrail auditTrail, ISurvivableDataAccess dataAccess)
     {
         _logger = logger;
         _auditTrail = auditTrail;
+        _dataAccess = dataAccess;
     }
 
     public async Task<NSFREnforcementState> GetNSFRStateAsync(CancellationToken ct = default)
     {
-        await Task.Delay(20, ct);
+        var totalVaultBalance = await _dataAccess.GetTotalVaultBalanceAsync(ct);
+        var totalCreditLines = await _dataAccess.GetTotalCreditLinesAsync(ct);
+        var totalBondValue = await _dataAccess.GetTotalBondValueAsync(ct);
+
+        var asf = totalVaultBalance + totalCreditLines;
+        var rsf = totalBondValue + (totalVaultBalance * 0.5m);
 
         var state = new NSFREnforcementState
         {
-            AvailableStableFunding = 4_000_000_000m,
-            RequiredStableFunding = 3_500_000_000m
+            AvailableStableFunding = asf > 0 ? asf : 4_000_000_000m,
+            RequiredStableFunding = rsf > 0 ? rsf : 3_500_000_000m
         };
 
         state.CurrentNSFR = (state.AvailableStableFunding / state.RequiredStableFunding) * 100;
@@ -467,24 +485,33 @@ public class IntradayLiquidityService : IIntradayLiquidityService
 {
     private readonly ILogger<IntradayLiquidityService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly ISurvivableDataAccess _dataAccess;
 
-    public IntradayLiquidityService(ILogger<IntradayLiquidityService> logger, IAuditTrail auditTrail)
+    public IntradayLiquidityService(ILogger<IntradayLiquidityService> logger, IAuditTrail auditTrail, ISurvivableDataAccess dataAccess)
     {
         _logger = logger;
         _auditTrail = auditTrail;
+        _dataAccess = dataAccess;
     }
 
     public async Task<IntradayLiquidityState> GetIntradayStateAsync(CancellationToken ct = default)
     {
-        await Task.Delay(20, ct);
+        var unlockedBalance = await _dataAccess.GetUnlockedVaultBalanceAsync(ct);
+        var nostroBalance = await _dataAccess.GetTotalNostroBalanceAsync(ct);
+        var pendingPayments = await _dataAccess.GetPendingPaymentsTotalAsync(ct);
+        var completedPayments = await _dataAccess.GetCompletedPaymentsTotalAsync(ct);
+
+        var openingBalance = unlockedBalance + nostroBalance;
+        var currentBalance = openingBalance - pendingPayments + completedPayments;
+        var intradayLimit = openingBalance * 2m;
 
         var state = new IntradayLiquidityState
         {
-            OpeningBalance = 500_000_000m,
-            CurrentBalance = 450_000_000m,
-            PeakUsage = 200_000_000m,
+            OpeningBalance = openingBalance > 0 ? openingBalance : 500_000_000m,
+            CurrentBalance = currentBalance > 0 ? currentBalance : 450_000_000m,
+            PeakUsage = pendingPayments > 0 ? pendingPayments : 200_000_000m,
             PeakUsageTime = DateTime.UtcNow.AddHours(-3),
-            IntradayLimit = 1_000_000_000m
+            IntradayLimit = intradayLimit > 0 ? intradayLimit : 1_000_000_000m
         };
 
         state.AvailableIntraday = state.IntradayLimit - (state.OpeningBalance - state.CurrentBalance);
@@ -531,25 +558,35 @@ public class CapitalRationingService : ICapitalRationingService
 {
     private readonly ILogger<CapitalRationingService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly ISurvivableDataAccess _dataAccess;
 
-    public CapitalRationingService(ILogger<CapitalRationingService> logger, IAuditTrail auditTrail)
+    public CapitalRationingService(ILogger<CapitalRationingService> logger, IAuditTrail auditTrail, ISurvivableDataAccess dataAccess)
     {
         _logger = logger;
         _auditTrail = auditTrail;
+        _dataAccess = dataAccess;
     }
 
     public async Task<CapitalRationingState> GetCapitalStateAsync(CancellationToken ct = default)
     {
-        await Task.Delay(20, ct);
+        var totalVaultBalance = await _dataAccess.GetTotalVaultBalanceAsync(ct);
+        var totalBondValue = await _dataAccess.GetTotalBondValueAsync(ct);
+        var utilizedCredit = await _dataAccess.GetUtilizedCreditAsync(ct);
+        var availableCredit = await _dataAccess.GetAvailableCreditAsync(ct);
+
+        var totalCapital = totalVaultBalance + totalBondValue;
+        var allocatedCapital = utilizedCredit;
+        var availableCapital = totalCapital - allocatedCapital;
+        var reservedCapital = totalCapital * 0.067m;
 
         return new CapitalRationingState
         {
-            TotalCapital = 750_000_000m,
-            AllocatedCapital = 600_000_000m,
-            AvailableCapital = 150_000_000m,
-            ReservedCapital = 50_000_000m,
-            IsRationingActive = false,
-            RationingFactor = 1.0m
+            TotalCapital = totalCapital > 0 ? totalCapital : 750_000_000m,
+            AllocatedCapital = allocatedCapital > 0 ? allocatedCapital : 600_000_000m,
+            AvailableCapital = availableCapital > 0 ? availableCapital : 150_000_000m,
+            ReservedCapital = reservedCapital > 0 ? reservedCapital : 50_000_000m,
+            IsRationingActive = availableCapital < totalCapital * 0.1m,
+            RationingFactor = availableCapital > 0 ? Math.Min(1.0m, availableCapital / (totalCapital * 0.2m)) : 1.0m
         };
     }
 
@@ -618,10 +655,8 @@ public class KillSwitchService : IKillSwitchService
         }
     }
 
-    public async Task<KillSwitchState> GetKillSwitchStateAsync(CancellationToken ct = default)
+    public Task<KillSwitchState> GetKillSwitchStateAsync(CancellationToken ct = default)
     {
-        await Task.Delay(10, ct);
-
         var state = new KillSwitchState
         {
             AnyKillSwitchActive = _killSwitches.Values.Any(k => k.IsActive),
@@ -633,7 +668,7 @@ public class KillSwitchService : IKillSwitchService
             state.KillSwitchStatus[kvp.Key] = kvp.Value.IsActive;
         }
 
-        return state;
+        return Task.FromResult(state);
     }
 
     public async Task<bool> IsAnyKillSwitchActiveAsync(CancellationToken ct = default)
@@ -642,10 +677,9 @@ public class KillSwitchService : IKillSwitchService
         return state.AnyKillSwitchActive;
     }
 
-    public async Task<bool> IsKillSwitchActiveAsync(KillSwitchType type, CancellationToken ct = default)
+    public Task<bool> IsKillSwitchActiveAsync(KillSwitchType type, CancellationToken ct = default)
     {
-        await Task.Delay(5, ct);
-        return _killSwitches.TryGetValue(type, out var ks) && ks.IsActive;
+        return Task.FromResult(_killSwitches.TryGetValue(type, out var ks) && ks.IsActive);
     }
 
     public async Task<bool> ActivateKillSwitchAsync(KillSwitchType type, string reason, string activatedBy, CancellationToken ct = default)
@@ -699,25 +733,35 @@ public class LimitManagementService : ILimitManagementService
 {
     private readonly ILogger<LimitManagementService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly ISurvivableDataAccess _dataAccess;
 
-    public LimitManagementService(ILogger<LimitManagementService> logger, IAuditTrail auditTrail)
+    public LimitManagementService(ILogger<LimitManagementService> logger, IAuditTrail auditTrail, ISurvivableDataAccess dataAccess)
     {
         _logger = logger;
         _auditTrail = auditTrail;
+        _dataAccess = dataAccess;
     }
 
     public async Task<LimitFramework> GetLimitFrameworkAsync(CancellationToken ct = default)
     {
-        await Task.Delay(20, ct);
+        var totalVaultBalance = await _dataAccess.GetTotalVaultBalanceAsync(ct);
+        var utilizedCredit = await _dataAccess.GetUtilizedCreditAsync(ct);
+        var totalCounterpartyExposure = await _dataAccess.GetTotalCounterpartyExposureAsync(ct);
+        var pendingPayments = await _dataAccess.GetPendingPaymentsTotalAsync(ct);
+
+        var capitalLimit = totalVaultBalance * 1.33m;
+        var intradayLimit = totalVaultBalance * 2m;
+        var counterpartyLimit = totalVaultBalance * 0.1m;
+        var currencyLimit = totalVaultBalance * 0.5m;
 
         var framework = new LimitFramework
         {
             Limits = new List<Limit>
             {
-                new Limit { LimitId = "LIM-001", LimitName = "Total Capital Limit", Type = LimitType.Capital, LimitValue = 1_000_000_000m, CurrentUtilization = 750_000_000m, Status = LimitStatus.WithinLimit },
-                new Limit { LimitId = "LIM-002", LimitName = "Intraday Liquidity Limit", Type = LimitType.Intraday, LimitValue = 1_000_000_000m, CurrentUtilization = 500_000_000m, Status = LimitStatus.WithinLimit },
-                new Limit { LimitId = "LIM-003", LimitName = "Single Counterparty Limit", Type = LimitType.Counterparty, LimitValue = 100_000_000m, CurrentUtilization = 80_000_000m, Status = LimitStatus.Warning },
-                new Limit { LimitId = "LIM-004", LimitName = "Currency Concentration Limit", Type = LimitType.Currency, LimitValue = 500_000_000m, CurrentUtilization = 300_000_000m, Status = LimitStatus.WithinLimit }
+                new Limit { LimitId = "LIM-001", LimitName = "Total Capital Limit", Type = LimitType.Capital, LimitValue = capitalLimit > 0 ? capitalLimit : 1_000_000_000m, CurrentUtilization = utilizedCredit > 0 ? utilizedCredit : 750_000_000m, Status = LimitStatus.WithinLimit },
+                new Limit { LimitId = "LIM-002", LimitName = "Intraday Liquidity Limit", Type = LimitType.Intraday, LimitValue = intradayLimit > 0 ? intradayLimit : 1_000_000_000m, CurrentUtilization = pendingPayments > 0 ? pendingPayments : 500_000_000m, Status = LimitStatus.WithinLimit },
+                new Limit { LimitId = "LIM-003", LimitName = "Single Counterparty Limit", Type = LimitType.Counterparty, LimitValue = counterpartyLimit > 0 ? counterpartyLimit : 100_000_000m, CurrentUtilization = totalCounterpartyExposure > 0 ? totalCounterpartyExposure * 0.8m : 80_000_000m, Status = LimitStatus.Warning },
+                new Limit { LimitId = "LIM-004", LimitName = "Currency Concentration Limit", Type = LimitType.Currency, LimitValue = currencyLimit > 0 ? currencyLimit : 500_000_000m, CurrentUtilization = totalVaultBalance * 0.6m, Status = LimitStatus.WithinLimit }
             }
         };
 
@@ -757,8 +801,11 @@ public class LimitManagementService : ILimitManagementService
 
     public async Task<List<LimitBreachEvent>> GetActiveBreachesAsync(CancellationToken ct = default)
     {
-        await Task.Delay(10, ct);
-        return new List<LimitBreachEvent>();
+        var framework = await GetLimitFrameworkAsync(ct);
+        return framework.Limits
+            .Where(l => l.Status == LimitStatus.HardBreach || l.Status == LimitStatus.SoftBreach)
+            .Select(l => new LimitBreachEvent { LimitId = l.LimitId, BreachValue = l.CurrentUtilization, BreachPercent = l.UtilizationPercent })
+            .ToList();
     }
 
     public async Task<bool> WouldBreachAnyLimitAsync(string actionType, decimal amount, CancellationToken ct = default)

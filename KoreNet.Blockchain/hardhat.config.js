@@ -21,6 +21,18 @@ module.exports = {
     localhost: {
       url: "http://127.0.0.1:8545"
     },
+    korechain: {
+      url: process.env.KORECHAIN_RPC_URL || "https://rpc.korechain.io",
+      accounts: process.env.KORECHAIN_DEPLOYER_KEY ? [process.env.KORECHAIN_DEPLOYER_KEY] : [],
+      chainId: parseInt(process.env.KORECHAIN_CHAIN_ID || "7777"),
+      gasPrice: "auto",
+    },
+    korechain_testnet: {
+      url: process.env.KORECHAIN_TESTNET_RPC_URL || "https://testnet-rpc.korechain.io",
+      accounts: process.env.KORECHAIN_DEPLOYER_KEY ? [process.env.KORECHAIN_DEPLOYER_KEY] : [],
+      chainId: parseInt(process.env.KORECHAIN_TESTNET_CHAIN_ID || "7778"),
+      gasPrice: "auto",
+    },
     ethereum: {
       url: process.env.ETHEREUM_RPC_URL || "https://eth-mainnet.alchemyapi.io/v2/YOUR-API-KEY",
       accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],

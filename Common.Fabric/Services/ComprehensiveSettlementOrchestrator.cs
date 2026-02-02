@@ -8,6 +8,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
 using Common.Fabric.Security;
 using Common.Fabric.Extensions;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services
 {
@@ -764,13 +765,13 @@ namespace Common.Fabric.Services
         private async Task<LedgerPosting> PostToSenderLedgerAsync(string dealId, CancellationToken ct)
         {
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-            return new LedgerPosting { PostingId = $"SENDER-POST-{Guid.NewGuid():N}" };
+            return new LedgerPosting { PostingId = $"SENDER-POST-{new Guid(RandomNumberGenerator.GetBytes(16)):N}" };
         }
 
         private async Task<LedgerPosting> PostToReceiverLedgerAsync(string dealId, CancellationToken ct)
         {
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-            return new LedgerPosting { PostingId = $"RECEIVER-POST-{Guid.NewGuid():N}" };
+            return new LedgerPosting { PostingId = $"RECEIVER-POST-{new Guid(RandomNumberGenerator.GetBytes(16)):N}" };
         }
 
         private async Task<LedgerReconciliation> ReconcileLedgerEntriesAsync(

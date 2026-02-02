@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Messaging;
 using Common.Fabric.Security;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services.LedgerAssertion
 {
@@ -233,7 +234,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             SentinelEnforcementRequest request,
             CancellationToken ct = default)
         {
-            var actionId = Guid.NewGuid();
+            var actionId = new Guid(RandomNumberGenerator.GetBytes(16));
             var result = new SentinelEnforcementResult
             {
                 ActionId = actionId,
@@ -610,7 +611,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     "SENTINEL_ENFORCEMENT: Issuing posting demand for KoreId {KoreId}",
                     request.KoreId);
 
-                var demandReference = $"KORE-DEMAND-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var demandReference = $"KORE-DEMAND-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 var demandNotice = new PostingDemandNotice
                 {
@@ -701,7 +702,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     "SENTINEL_ENFORCEMENT: Preparing withdrawal for KoreId {KoreId}",
                     request.KoreId);
 
-                var withdrawalReference = $"KORE-WDL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var withdrawalReference = $"KORE-WDL-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 var withdrawalInstruction = new SentinelWithdrawalInstruction
                 {
@@ -793,7 +794,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     "SENTINEL_ENFORCEMENT: Escalating to treasury for KoreId {KoreId}",
                     request.KoreId);
 
-                var escalationReference = $"KORE-TREAS-ESC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var escalationReference = $"KORE-TREAS-ESC-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 var escalationNotice = new TreasuryEscalationNotice
                 {
@@ -885,7 +886,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     "SENTINEL_ENFORCEMENT: Preparing regulator brief for KoreId {KoreId}",
                     request.KoreId);
 
-                var briefReference = $"KORE-REG-BRIEF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var briefReference = $"KORE-REG-BRIEF-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 var regulatorBrief = new RegulatorBriefDocument
                 {
@@ -1025,7 +1026,7 @@ namespace Common.Fabric.Services.LedgerAssertion
         {
             var result = new SentinelBatchResult
             {
-                BatchId = Guid.NewGuid(),
+                BatchId = new Guid(RandomNumberGenerator.GetBytes(16)),
                 StartedAt = DateTime.UtcNow,
                 TotalRequests = requests.Count,
                 Results = new List<SentinelEnforcementResult>()
@@ -1473,7 +1474,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     break;
 
                 case "FORENSIC_PACK":
-                    result.Reference = $"FORENSIC-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                    result.Reference = $"FORENSIC-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
                     break;
 
                 case "REGULATOR_BRIEF":
@@ -1490,7 +1491,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     break;
 
                 default:
-                    result.Reference = $"ACTION-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                    result.Reference = $"ACTION-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
                     break;
             }
 

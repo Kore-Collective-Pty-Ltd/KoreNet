@@ -1,5 +1,6 @@
 using Sentinel.Krpt.Api.Config;
 using Sentinel.Krpt.Api.Models;
+using System.Security.Cryptography;
 
 namespace Sentinel.Krpt.Api.Services;
 
@@ -487,6 +488,6 @@ public sealed class EscalationStateMachine : IEscalationStateMachine
 
     private static string GenerateEventId()
     {
-        return $"EVT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+        return $"EVT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
     }
 }

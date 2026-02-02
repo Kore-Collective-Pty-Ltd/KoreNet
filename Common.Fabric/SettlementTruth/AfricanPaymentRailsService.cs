@@ -499,7 +499,7 @@ namespace Common.Fabric.SettlementTruth
             // Create crossing state
             var crossingState = new AfricanRailCrossingState
             {
-                CrossingId = Guid.NewGuid().ToString(),
+                CrossingId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 KoreId = request.KoreId,
                 Uetr = request.Uetr,
                 Rail = request.Rail,
@@ -675,7 +675,7 @@ namespace Common.Fabric.SettlementTruth
                     request.KoreId,
                     NodeDeskStatus.VERIFIED,
                     railSubmissionResult.RailReference ?? "",
-                    $"AFR-CLR-{Guid.NewGuid():N}"[..16], ct);
+                    $"AFR-CLR-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..16], ct);
 
                 // Step 8: Settlement
                 _logger.LogInformation("Step 8: Settlement");
@@ -694,7 +694,7 @@ namespace Common.Fabric.SettlementTruth
                     request.KoreId,
                     NodeDeskStatus.SETTLED,
                     railSubmissionResult.RailReference ?? "",
-                    $"AFR-STL-{Guid.NewGuid():N}"[..16], ct);
+                    $"AFR-STL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..16], ct);
 
                 // Step 9: Node desk crossing confirmed
                 _logger.LogInformation("Step 9: Node desk crossing confirmed");
@@ -714,7 +714,7 @@ namespace Common.Fabric.SettlementTruth
                     request.KoreId,
                     NodeDeskStatus.FINAL,
                     railSubmissionResult.RailReference ?? "",
-                    $"AFR-FNL-{Guid.NewGuid():N}"[..16], ct);
+                    $"AFR-FNL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..16], ct);
 
                 // Step 10: Broadcast to ULL hub nodes
                 _logger.LogInformation("Step 10: Broadcasting to ULL hub nodes");
@@ -1207,7 +1207,7 @@ namespace Common.Fabric.SettlementTruth
                 request.Headers.Add("x-lick-sig", signature);
                 request.Headers.Add("x-korenet-rail", gateway.Rail.ToString());
                 request.Headers.Add("x-korenet-operator", gateway.Operator);
-                request.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString("D"));
+                request.Headers.Add("x-sentinel-trace", new Guid(RandomNumberGenerator.GetBytes(16)).ToString("D"));
                 request.Content = new StringContent(message, Encoding.UTF8, "application/json");
 
                 using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);

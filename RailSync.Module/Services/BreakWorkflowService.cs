@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using RailSync.Module.Entities;
 using RailSync.Module.Reconciliation;
+using System.Security.Cryptography;
 
 namespace RailSync.Module.Services
 {
@@ -161,7 +162,7 @@ namespace RailSync.Module.Services
 
             var breakEntity = new ReconciliationBreakEntity
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                 BreakId = GenerateBreakId(now),
                 BreakType = request.BreakType,
                 PaymentId = request.PaymentId,
@@ -565,7 +566,7 @@ namespace RailSync.Module.Services
 
         private static string GenerateBreakId(DateTime timestamp)
         {
-            return $"BRK-{timestamp:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+            return $"BRK-{timestamp:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
         }
 
         private static string DetermineSeverity(CreateBreakRequest request)

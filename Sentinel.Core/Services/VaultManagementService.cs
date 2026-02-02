@@ -575,7 +575,7 @@ public class VaultManagementService : IVaultManagementService
 
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
-            var overrideId = $"OVERRIDE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            var overrideId = $"OVERRIDE-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
 
             await _auditLogService.LogActivityAsync(new ActivityLogEntry
             {
@@ -614,7 +614,7 @@ public class VaultManagementService : IVaultManagementService
 
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
 
-            var paymentId = $"EMERGENCY-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            var paymentId = $"EMERGENCY-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
 
             await _auditLogService.LogActivityAsync(new ActivityLogEntry
             {

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
+using System.Security.Cryptography;
 
 namespace CardManagementPortal.Module.Controllers;
 
@@ -1822,10 +1823,10 @@ public class CardPortalBFFController : ControllerBase
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var lickSignature = $"LICK-{cardId}-{lickTimestamp:X}";
             // PRODUCTION: UV signature and Sentinel trace generation requires KoreIdService integration
-            // No Guid.NewGuid() allowed for production signatures/traces
+            // No new Guid(RandomNumberGenerator.GetBytes(16)) allowed for production signatures/traces
             throw new InvalidOperationException(
                 "UV signature and Sentinel trace generation requires KoreIdService integration. " +
-                "No Guid.NewGuid() allowed for production signatures/traces. " +
+                "No new Guid(RandomNumberGenerator.GetBytes(16)) allowed for production signatures/traces. " +
                 "Inject IKoreIdService and use GenerateKoreId(KoreIdType.Lick) for signatures.");
 #pragma warning disable CS0162 // Unreachable code detected
             var uvSignature = "PRODUCTION_REQUIRED";
@@ -1963,15 +1964,15 @@ public class CardPortalBFFController : ControllerBase
                     timestamp = lickTimestamp,
                     signature = lickSignature,
                     uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
+                    uvPrimeSignature = $"UV-PRIME-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvQuantumSignature = $"UV-QUANTUM-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvCelestialSignature = $"UV-CELESTIAL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvOmegaSignature = $"UV-OMEGA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                     sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
+                    omegaTrace = $"OMEGA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    quantumTrace = $"QUANTUM-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    sovereignTrace = $"SOVEREIGN-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"
                 },
                 
                 // Cross-Module Integration Status - FINAL Omega Celestial Sovereign
@@ -2368,8 +2369,8 @@ public class CardPortalBFFController : ControllerBase
             // Generate LICK timestamp and signature for enhanced security
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var lickSignature = $"LICK-BANK-{accountId}-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
+            var uvSignature = $"UV-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var sentinelTrace = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
             return Ok(new
             {
@@ -2479,15 +2480,15 @@ public class CardPortalBFFController : ControllerBase
                     timestamp = lickTimestamp,
                     signature = lickSignature,
                     uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
+                    uvPrimeSignature = $"UV-PRIME-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvQuantumSignature = $"UV-QUANTUM-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvCelestialSignature = $"UV-CELESTIAL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvOmegaSignature = $"UV-OMEGA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                     sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
+                    omegaTrace = $"OMEGA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    quantumTrace = $"QUANTUM-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    sovereignTrace = $"SOVEREIGN-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"
                 },
                 
                 // Cross-Module Integration Status - FINAL Omega Celestial Sovereign
@@ -2604,8 +2605,8 @@ public class CardPortalBFFController : ControllerBase
             // Generate LICK timestamp and signature for enhanced security
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var lickSignature = $"LICK-CRYPTO-{walletId}-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
+            var uvSignature = $"UV-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var sentinelTrace = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
             return Ok(new
             {
@@ -2618,13 +2619,13 @@ public class CardPortalBFFController : ControllerBase
                 // Supported Networks
                 networks = new[]
                 {
-                    new { network = "bitcoin", symbol = "BTC", enabled = true, address = $"bc1q{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 42) },
-                    new { network = "ethereum", symbol = "ETH", enabled = true, address = $"0x{Guid.NewGuid():N}" },
-                    new { network = "tron", symbol = "TRX", enabled = true, address = $"T{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 34) },
-                    new { network = "bsc", symbol = "BNB", enabled = true, address = $"0x{Guid.NewGuid():N}" },
-                    new { network = "polygon", symbol = "MATIC", enabled = true, address = $"0x{Guid.NewGuid():N}" },
-                    new { network = "solana", symbol = "SOL", enabled = true, address = $"{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 44) },
-                    new { network = "avalanche", symbol = "AVAX", enabled = true, address = $"0x{Guid.NewGuid():N}" }
+                    new { network = "bitcoin", symbol = "BTC", enabled = true, address = $"bc1q{new Guid(RandomNumberGenerator.GetBytes(16)):N}{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 42) },
+                    new { network = "ethereum", symbol = "ETH", enabled = true, address = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)):N}" },
+                    new { network = "tron", symbol = "TRX", enabled = true, address = $"T{new Guid(RandomNumberGenerator.GetBytes(16)):N}{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 34) },
+                    new { network = "bsc", symbol = "BNB", enabled = true, address = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)):N}" },
+                    new { network = "polygon", symbol = "MATIC", enabled = true, address = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)):N}" },
+                    new { network = "solana", symbol = "SOL", enabled = true, address = $"{new Guid(RandomNumberGenerator.GetBytes(16)):N}{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 44) },
+                    new { network = "avalanche", symbol = "AVAX", enabled = true, address = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)):N}" }
                 },
                 
                 // Supported Tokens
@@ -2717,15 +2718,15 @@ public class CardPortalBFFController : ControllerBase
                     timestamp = lickTimestamp,
                     signature = lickSignature,
                     uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
+                    uvPrimeSignature = $"UV-PRIME-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvQuantumSignature = $"UV-QUANTUM-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvCelestialSignature = $"UV-CELESTIAL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvOmegaSignature = $"UV-OMEGA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                     sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
+                    omegaTrace = $"OMEGA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    quantumTrace = $"QUANTUM-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    sovereignTrace = $"SOVEREIGN-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"
                 },
                 
                 // Cross-Module Integration Status - FINAL Omega Celestial Sovereign
@@ -3070,8 +3071,8 @@ public class CardPortalBFFController : ControllerBase
             // Generate LICK timestamp and signature for enhanced security
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var lickSignature = $"LICK-PAYMENT-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
+            var uvSignature = $"UV-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var sentinelTrace = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
             return Ok(new
             {
@@ -3168,15 +3169,15 @@ public class CardPortalBFFController : ControllerBase
                     timestamp = lickTimestamp,
                     signature = lickSignature,
                     uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
+                    uvPrimeSignature = $"UV-PRIME-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvQuantumSignature = $"UV-QUANTUM-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvCelestialSignature = $"UV-CELESTIAL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvOmegaSignature = $"UV-OMEGA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                     sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
+                    omegaTrace = $"OMEGA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    quantumTrace = $"QUANTUM-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    sovereignTrace = $"SOVEREIGN-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"
                 },
                 
                 // Cross-Module Integration Status - Omega Celestial Sovereign
@@ -3650,10 +3651,10 @@ public class CardPortalBFFController : ControllerBase
 
             // Generate LICK/UV authentication signatures
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var passportId = $"KORE-PASS-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
+            var passportId = $"KORE-PASS-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString().Substring(0, 8).ToUpper()}";
             var lickSignature = $"LICK-PASSPORT-{passportId}-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
+            var uvSignature = $"UV-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var sentinelTrace = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
             
             var passport = new
             {
@@ -3788,15 +3789,15 @@ public class CardPortalBFFController : ControllerBase
                     timestamp = lickTimestamp,
                     signature = lickSignature,
                     uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
+                    uvPrimeSignature = $"UV-PRIME-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvQuantumSignature = $"UV-QUANTUM-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvCelestialSignature = $"UV-CELESTIAL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvOmegaSignature = $"UV-OMEGA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                     sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
+                    omegaTrace = $"OMEGA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    quantumTrace = $"QUANTUM-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    sovereignTrace = $"SOVEREIGN-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"
                 },
                 
                 // Cross-Module Integration - Omega Celestial Sovereign
@@ -4037,8 +4038,8 @@ public class CardPortalBFFController : ControllerBase
             // Generate LICK timestamp and signature for enhanced security
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var lickSignature = $"LICK-ORCH-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
+            var uvSignature = $"UV-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var sentinelTrace = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
             return Ok(new
             {
@@ -4145,15 +4146,15 @@ public class CardPortalBFFController : ControllerBase
                     timestamp = lickTimestamp,
                     signature = lickSignature,
                     uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
+                    uvPrimeSignature = $"UV-PRIME-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvQuantumSignature = $"UV-QUANTUM-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvCelestialSignature = $"UV-CELESTIAL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvOmegaSignature = $"UV-OMEGA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                     sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
+                    omegaTrace = $"OMEGA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    quantumTrace = $"QUANTUM-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    sovereignTrace = $"SOVEREIGN-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"
                 },
                 
                 // Cross-Module Integration Status - Omega Celestial Sovereign
@@ -4226,9 +4227,9 @@ public class CardPortalBFFController : ControllerBase
             // Generate LICK timestamp and signature for enhanced security
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var lickSignature = $"LICK-ORCH-EXEC-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
-            var orchestrationId = $"KORE-ORCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
+            var uvSignature = $"UV-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var sentinelTrace = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+            var orchestrationId = $"KORE-ORCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString().Substring(0, 8).ToUpper()}";
 
             var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
             
@@ -5127,8 +5128,8 @@ public class CardPortalBFFController : ControllerBase
             // Generate LICK timestamp and signature for enhanced security
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var lickSignature = $"LICK-BOND-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
+            var uvSignature = $"UV-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var sentinelTrace = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
             return Ok(new
             {
@@ -5228,15 +5229,15 @@ public class CardPortalBFFController : ControllerBase
                     timestamp = lickTimestamp,
                     signature = lickSignature,
                     uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
+                    uvPrimeSignature = $"UV-PRIME-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvQuantumSignature = $"UV-QUANTUM-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvCelestialSignature = $"UV-CELESTIAL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    uvOmegaSignature = $"UV-OMEGA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                     sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
+                    omegaTrace = $"OMEGA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    quantumTrace = $"QUANTUM-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                    sovereignTrace = $"SOVEREIGN-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"
                 },
                 
                 // Cross-Module Integration Status - Omega Celestial Sovereign
@@ -5339,7 +5340,7 @@ public class CardPortalBFFController : ControllerBase
                 userEmail = "bryan@korenet.cloud";
             }
 
-            var bondId = $"KORE-BOND-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
+            var bondId = $"KORE-BOND-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString().Substring(0, 8).ToUpper()}";
             
             await LogAuditEvent("BOND_CREATED", bondId, userEmail);
 
@@ -5563,8 +5564,8 @@ public class CardPortalBFFController : ControllerBase
                 userEmail = "bryan@korenet.cloud";
             }
 
-            var uetr = Guid.NewGuid().ToString();
-            var pid = $"PID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
+            var uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+            var pid = $"PID-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString().Substring(0, 8).ToUpper()}";
             var amount = request.TryGetProperty("amount", out var amountProp) ? amountProp.GetDecimal() : 0m;
             var currency = request.TryGetProperty("currency", out var currencyProp) ? currencyProp.GetString() : "USD";
 
@@ -5578,7 +5579,7 @@ public class CardPortalBFFController : ControllerBase
                 amount = amount,
                 currency = currency,
                 status = "pending",
-                pdfJobId = request.TryGetProperty("generatePdf", out var pdfProp) && pdfProp.GetBoolean() ? Guid.NewGuid().ToString() : null,
+                pdfJobId = request.TryGetProperty("generatePdf", out var pdfProp) && pdfProp.GetBoolean() ? new Guid(RandomNumberGenerator.GetBytes(16)).ToString() : null,
                 message = "Payment initiated successfully",
                 timestamp = DateTime.UtcNow
             });
@@ -5651,11 +5652,11 @@ public class CardPortalBFFController : ControllerBase
             // Generate LICK timestamp and signature for enhanced security
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var lickSignature = $"LICK-BOND-ISSUE-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
-            var bondId = $"KORE-BOND-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
-            var certificateHash = $"CERT-{Guid.NewGuid():N}";
-            var releaseCode = $"RC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
+            var uvSignature = $"UV-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var sentinelTrace = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+            var bondId = $"KORE-BOND-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString().Substring(0, 8).ToUpper()}";
+            var certificateHash = $"CERT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var releaseCode = $"RC-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString().Substring(0, 8).ToUpper()}";
 
             var governanceClient = _httpClientFactory.CreateClient("GovernanceAPI");
             

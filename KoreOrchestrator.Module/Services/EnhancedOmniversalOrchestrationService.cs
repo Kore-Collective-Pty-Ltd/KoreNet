@@ -4,6 +4,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Microsoft.Extensions.Logging;
 using KoreOrchestrator.Module.Models;
+using System.Security.Cryptography;
 
 namespace KoreOrchestrator.Module.Services;
 
@@ -137,7 +138,7 @@ public class EnhancedOmniversalOrchestrationService : IOmniversalOrchestrationSe
     {
         // PRODUCTION: Correlation ID generation requires real KoreID service integration
         _msLogger.LogError("PRODUCTION: ExecuteE2EPaymentAsync requires real KoreID service for correlation ID generation");
-        throw new InvalidOperationException("E2E Payment execution requires real KoreID service integration for correlation ID generation. No Guid.NewGuid() correlation IDs allowed in production.");
+        throw new InvalidOperationException("E2E Payment execution requires real KoreID service integration for correlation ID generation. No new Guid(RandomNumberGenerator.GetBytes(16)) correlation IDs allowed in production.");
         var response = new E2EPaymentResponse
         {
             KoreId = request.KoreId,

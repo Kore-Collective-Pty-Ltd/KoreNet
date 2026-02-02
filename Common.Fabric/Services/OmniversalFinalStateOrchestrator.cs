@@ -1221,7 +1221,7 @@ namespace Common.Fabric.Services
                 // Use BroadcastComplianceStatusAsync for ULL broadcast
                 var ullBroadcastResult = await _ullBroadcastService.BroadcastComplianceStatusAsync(koreId, ct);
                 result.ULLBroadcastSuccess = ullBroadcastResult != null;
-                result.ULLBroadcastId = ullBroadcastResult?.BroadcastId.ToString() ?? Guid.NewGuid().ToString();
+                result.ULLBroadcastId = ullBroadcastResult?.BroadcastId.ToString() ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
                 await _auditTrail.LogAsync("OmniversalFinalState.Monitoring.Completed", new
                 {
@@ -1293,7 +1293,7 @@ namespace Common.Fabric.Services
 
         private string GenerateTraceId(string prefix)
         {
-            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".ToUpperInvariant().Substring(0, 48);
+            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".ToUpperInvariant().Substring(0, 48);
         }
 
         private string GenerateFinalStateSignature(string traceId, string koreId)

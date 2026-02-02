@@ -1204,7 +1204,7 @@ namespace Common.Fabric.Services
             var crossingRequest = new PasaRailCrossingRequest
             {
                 KoreId = request.KoreId,
-                Uetr = $"VARIANT-{Guid.NewGuid():N}".ToUpperInvariant(),
+                Uetr = $"VARIANT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".ToUpperInvariant(),
                 Amount = request.Amount,
                 Currency = request.Currency ?? "ZAR",
                 SourceBank = "IVESZAJJ",
@@ -1319,7 +1319,7 @@ namespace Common.Fabric.Services
             var result = new VariantULLBroadcastResult
             {
                 Success = true,
-                BroadcastId = $"ULL-{Guid.NewGuid():N}".ToUpperInvariant(),
+                BroadcastId = $"ULL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".ToUpperInvariant(),
                 Timestamp = DateTime.UtcNow
             };
             await Task.Delay(1, ct);
@@ -1368,7 +1368,7 @@ namespace Common.Fabric.Services
 
         private string GenerateTraceId(string prefix)
         {
-            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".ToUpperInvariant().Substring(0, 48);
+            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".ToUpperInvariant().Substring(0, 48);
         }
 
         private string GenerateCombinedSignature(string traceId, string koreId)
@@ -1495,7 +1495,7 @@ namespace Common.Fabric.Services
                     var gfoRequest = new GFOVariantRequest
                     {
                         KoreId = request.KoreId,
-                        ForceReleaseId = request.ForceReleaseId ?? $"GFO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 32),
+                        ForceReleaseId = request.ForceReleaseId ?? $"GFO-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
                         Amount = request.Amount,
                         Currency = request.Currency,
                         ExecutePasaRailCrossing = request.ExecutePasaRailCrossing

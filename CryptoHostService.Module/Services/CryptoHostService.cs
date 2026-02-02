@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data;
 using Fabric.Data.Entities;
+using System.Security.Cryptography;
 
 namespace CryptoHostService.Module.Services;
 
@@ -34,7 +35,7 @@ public class CryptoHostService : ICryptoHostService
         var walletId = $"WALLET-{timestamp}-{BitConverter.ToString(secureBytes).Replace("-", "").Substring(0, 8)}";
         var walletRecord = new CryptoWalletRecord
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             WalletId = walletId,
             UserId = request.UserId,
             WalletName = request.WalletName,
@@ -150,7 +151,7 @@ public class CryptoHostService : ICryptoHostService
 
         var transactionRecord = new CryptoTransactionRecord
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             TransactionId = transactionId,
             TxHash = txHash,
             WalletId = request.WalletId,
@@ -200,7 +201,7 @@ public class CryptoHostService : ICryptoHostService
 
         var depositAddressRecord = new CryptoDepositAddressRecord
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             WalletId = walletId,
             Address = address,
             Network = network,
@@ -280,7 +281,7 @@ public class CryptoHostService : ICryptoHostService
 
         var quoteRecord = new CryptoExchangeQuoteRecord
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             QuoteId = quoteId,
             FromSymbol = request.FromSymbol,
             ToSymbol = request.ToSymbol,
@@ -333,7 +334,7 @@ public class CryptoHostService : ICryptoHostService
         quote.ExecutedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
 
-        var exchangeId = $"EX-{Guid.NewGuid():N}".Substring(0, 16);
+        var exchangeId = $"EX-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 16);
 
         _logger.LogInformation("Exchange {ExchangeId} executed for quote {QuoteId}", exchangeId, request.QuoteId);
 
@@ -452,12 +453,12 @@ public class CryptoHostService : ICryptoHostService
     {
         _logger.LogInformation("Staking {Amount} {Symbol} from wallet {WalletId}", request.Amount, request.Symbol, request.WalletId);
         
-        var stakingId = $"STAKE-{Guid.NewGuid():N}".Substring(0, 16);
+        var stakingId = $"STAKE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 16);
         var unlockAt = DateTime.UtcNow.AddDays(request.LockDays);
 
         var stakingRecord = new CryptoStakingRecord
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             StakingId = stakingId,
             WalletId = request.WalletId,
             Symbol = request.Symbol,

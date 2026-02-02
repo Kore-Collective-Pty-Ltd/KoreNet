@@ -33,11 +33,11 @@ spec:
               containerPort: {{ .Values.service.grpc.targetPort }}
               protocol: TCP
           env:
-            {{- if .Values.env }}
-            {{- toYaml .Values.env | nindent 12 }}
-            {{- end }}
             - name: ENFORCEMENT_MODE
               value: {{ .Values.defaultMode | quote }}
+            {{- if .Values.extraEnv }}
+            {{- toYaml .Values.extraEnv | nindent 12 }}
+            {{- end }}
           livenessProbe:
             {{- toYaml .Values.probes.liveness | nindent 12 }}
           readinessProbe:

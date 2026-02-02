@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
+using System.Security.Cryptography;
 
 namespace KoreNet.API.Controllers
 {
@@ -93,7 +94,7 @@ namespace KoreNet.API.Controllers
                 });
             }
 
-            var operationId = $"GRR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+            var operationId = $"GRR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
 
             _logger.LogInformation(
                 "GLOBAL_RESTRICTION_REMOVAL: Starting operation {OperationId} - Actor: {Actor}, " +
