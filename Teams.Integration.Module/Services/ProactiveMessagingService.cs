@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.Security.Cryptography;
 using KoreNet.Config.Options;
 using KoreNet.Shared.Teams.DTOs;
 using KoreNet.Shared.Teams.Interfaces;
@@ -73,7 +74,7 @@ public sealed class ProactiveMessagingService : IProactiveMessagingService
         SentinelAlertDto alert,
         CancellationToken cancellationToken = default)
     {
-        var correlationId = alert.CorrelationId != Guid.Empty ? alert.CorrelationId : Guid.NewGuid();
+        var correlationId = alert.CorrelationId != Guid.Empty ? alert.CorrelationId : GenerateSecureGuid();
         
         _logger.LogInformation(
             "Sending Sentinel alert for tier {Tier}, KoreId {KoreId}, correlation: {CorrelationId}",
@@ -134,7 +135,7 @@ public sealed class ProactiveMessagingService : IProactiveMessagingService
         EscalationNotificationDto notification,
         CancellationToken cancellationToken = default)
     {
-        var correlationId = notification.CorrelationId != Guid.Empty ? notification.CorrelationId : Guid.NewGuid();
+        var correlationId = notification.CorrelationId != Guid.Empty ? notification.CorrelationId : GenerateSecureGuid();
         
         _logger.LogInformation(
             "Sending escalation notification for case {CaseId}, bank {Bank}, correlation: {CorrelationId}",
@@ -196,7 +197,7 @@ public sealed class ProactiveMessagingService : IProactiveMessagingService
         string updateMessage,
         CancellationToken cancellationToken = default)
     {
-        var correlationId = Guid.NewGuid();
+        var correlationId = GenerateSecureGuid();
         
         _logger.LogInformation(
             "Sending case update for case {CaseId}, correlation: {CorrelationId}",
@@ -264,7 +265,7 @@ public sealed class ProactiveMessagingService : IProactiveMessagingService
         TeamsApprovalDto approvalDto,
         CancellationToken cancellationToken = default)
     {
-        var correlationId = Guid.NewGuid();
+        var correlationId = GenerateSecureGuid();
         
         _logger.LogInformation(
             "Sending approval request for case {CaseId}, approval {ApprovalId}, correlation: {CorrelationId}",
@@ -332,7 +333,7 @@ public sealed class ProactiveMessagingService : IProactiveMessagingService
         string? errorMessage = null,
         CancellationToken cancellationToken = default)
     {
-        var correlationId = Guid.NewGuid();
+        var correlationId = GenerateSecureGuid();
         
         _logger.LogInformation(
             "Sending execution result for case {CaseId}, success: {Success}, correlation: {CorrelationId}",
@@ -383,6 +384,14 @@ public sealed class ProactiveMessagingService : IProactiveMessagingService
                 CorrelationId = correlationId
             };
         }
+    }
+
+    private static Guid GenerateSecureGuid()
+    {
+        using var rng = RandomNumberGenerator.Create();
+        var bytes = new byte[16];
+        rng.GetBytes(bytes);
+        return new Guid(bytes);
     }
 
     private string GetChannelForSeverity(int severity)
