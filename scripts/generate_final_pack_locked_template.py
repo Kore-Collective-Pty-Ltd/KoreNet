@@ -41,8 +41,9 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.graphics.barcode.code128 import Code128
 import os
 
-# Asset paths for stamps and crests
-KORE_CREST_PATH = '/home/ubuntu/repos/KoreNet/docs/kyc/KoreCollective/kore_collective_crest.png'
+# Asset paths for stamps and crests - OFFICIAL KORENATION BRANDING
+KORENATION_CREST_PATH = '/home/ubuntu/repos/KoreNet/assets/korenation_crest.png'
+KORENATION_SEAL_PATH = '/home/ubuntu/repos/KoreNet/assets/korenation_seal.png'
 KORE_STAMP_PATH = '/home/ubuntu/repos/KoreNet/assets/kore_collective_stamp_signed_dated.png'
 
 
@@ -73,30 +74,19 @@ class FinalPackPDFGenerator:
         # Originator bank color (locked-in branding)
         self.bank_color = colors.HexColor(self.tx.get('originator_color', '#003087'))
         
-        # Sender crest path (locked-in sender branding with crest)
-        self.sender_crest_path = self.tx.get('sender_crest_path', None)
-        
     def _create_page_template(self, canvas, doc):
-        """Add originator branding, sender crest, Kore Collective stamp, and KoreNation crest to every page"""
+        """Add originator branding, Kore Collective stamp, and KoreNation crest to every page"""
         canvas.saveState()
         
         # Originator Header (Sender Branding - LOCKED IN)
         canvas.setFillColor(self.bank_color)
         canvas.rect(0, A4[1] - 0.55*inch, A4[0], 0.55*inch, fill=1, stroke=0)
         
-        # SENDER CREST - LOCKED IN (top left corner, in header) - PROMINENT SENDER BRANDING
-        header_text_x = 0.5*inch
-        if self.sender_crest_path and os.path.exists(self.sender_crest_path):
-            # Draw sender crest in header (left side)
-            canvas.drawImage(self.sender_crest_path, 0.3*inch, A4[1] - 0.52*inch, 
-                           width=0.45*inch, height=0.45*inch, preserveAspectRatio=True, mask='auto')
-            header_text_x = 0.85*inch  # Shift text right to accommodate crest
-        
         canvas.setFont('Helvetica-Bold', 11)
         canvas.setFillColor(colors.white)
-        canvas.drawString(header_text_x, A4[1] - 0.3*inch, self.tx['originator_bank'].upper())
+        canvas.drawString(0.5*inch, A4[1] - 0.3*inch, self.tx['originator_bank'].upper())
         canvas.setFont('Helvetica', 8)
-        canvas.drawString(header_text_x, A4[1] - 0.45*inch, f"TREASURY SERVICES | SWIFT: {self.tx['originator_swift']}")
+        canvas.drawString(0.5*inch, A4[1] - 0.45*inch, f"TREASURY SERVICES | SWIFT: {self.tx['originator_swift']}")
         
         # Kore Collective text on right of header
         canvas.setFont('Helvetica-Bold', 8)
@@ -104,28 +94,17 @@ class FinalPackPDFGenerator:
         canvas.setFont('Helvetica', 7)
         canvas.drawRightString(A4[0] - 0.5*inch, A4[1] - 0.43*inch, 'Reg: 2020/118214/07')
         
-        # SENDER CREST - LARGE WATERMARK (top left corner, below header) - LOCKED IN SENDER BRANDING
-        if self.sender_crest_path and os.path.exists(self.sender_crest_path):
-            # Draw larger sender crest below header as prominent branding
-            canvas.saveState()
-            canvas.setFillAlpha(0.15)  # Semi-transparent watermark effect
-            canvas.drawImage(self.sender_crest_path, 0.4*inch, A4[1] - 2.0*inch, 
+        # KoreNation Crest - OFFICIAL (top right corner, below header) - PAY PACK V3.0 LOCKED
+        if os.path.exists(KORENATION_CREST_PATH):
+            # Draw official KoreNation Crest (gold/blue heraldic crest with eagles)
+            canvas.drawImage(KORENATION_CREST_PATH, A4[0] - 1.4*inch, A4[1] - 1.9*inch, 
                            width=1.2*inch, height=1.2*inch, preserveAspectRatio=True, mask='auto')
-            canvas.restoreState()
-            # Add sender bank name label below crest
-            canvas.setFont('Helvetica-Bold', 6)
-            canvas.setFillColor(self.bank_color)
-            canvas.drawCentredString(1.0*inch, A4[1] - 2.1*inch, self.tx['originator_bank'].upper())
         
-        # KoreNation Crest - PROMINENT (top right corner, below header) - PAY PACK V3.0 LOCKED
-        if os.path.exists(KORE_CREST_PATH):
-            # Draw crest larger and more visible
-            canvas.drawImage(KORE_CREST_PATH, A4[0] - 1.3*inch, A4[1] - 1.7*inch, 
-                           width=1.0*inch, height=1.0*inch, preserveAspectRatio=True, mask='auto')
-            # Add "KORE NATION" label below crest
-            canvas.setFont('Helvetica-Bold', 6)
-            canvas.setFillColor(colors.HexColor('#003087'))
-            canvas.drawCentredString(A4[0] - 0.8*inch, A4[1] - 1.8*inch, 'KORE NATION')
+        # KoreNation Seal - OFFICIAL (bottom left corner) - Sovereign Authority Seal
+        if os.path.exists(KORENATION_SEAL_PATH):
+            # Draw official KoreNation Sovereign Authority Seal
+            canvas.drawImage(KORENATION_SEAL_PATH, 0.3*inch, 0.5*inch, 
+                           width=0.9*inch, height=0.9*inch, preserveAspectRatio=True, mask='auto')
         
         # Kore Collective Stamp with signature (bottom right of each page)
         if os.path.exists(KORE_STAMP_PATH):
@@ -136,16 +115,9 @@ class FinalPackPDFGenerator:
         canvas.setFillColor(self.bank_color)
         canvas.rect(0, 0, A4[0], 0.45*inch, fill=1, stroke=0)
         
-        # SENDER CREST in footer (left side) - LOCKED IN
-        footer_text_x = 0.5*inch
-        if self.sender_crest_path and os.path.exists(self.sender_crest_path):
-            canvas.drawImage(self.sender_crest_path, 0.15*inch, 0.08*inch, 
-                           width=0.3*inch, height=0.3*inch, preserveAspectRatio=True, mask='auto')
-            footer_text_x = 0.55*inch
-        
         canvas.setFont('Helvetica', 6)
         canvas.setFillColor(colors.white)
-        canvas.drawString(footer_text_x, 0.28*inch, f"KoreID: {self.tx['kore_id']} | UETR: {self.tx['uetr']} | TRN: {self.tx['trn']}")
+        canvas.drawString(0.5*inch, 0.28*inch, f"KoreID: {self.tx['kore_id']} | UETR: {self.tx['uetr']} | TRN: {self.tx['trn']}")
         canvas.drawRightString(A4[0] - 0.5*inch, 0.28*inch, f'Page {doc.page}')
         canvas.drawCentredString(A4[0]/2, 0.12*inch, 'Digital Signatures: BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public')
         
