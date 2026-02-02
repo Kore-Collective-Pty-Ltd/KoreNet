@@ -24,11 +24,11 @@ namespace KoreReconcile.Services.Workers
         private readonly ILogger<PollingWorker> _logger;
         private readonly PollingWorkerConfiguration _config;
 
-        private static string GenerateSecureCorrelationId()
+        private static Guid GenerateSecureCorrelationId()
         {
             var bytes = new byte[16];
             RandomNumberGenerator.Fill(bytes);
-            return BitConverter.ToString(bytes).Replace("-", "").ToLowerInvariant();
+            return new Guid(bytes);
         }
 
         public PollingWorker(
@@ -311,7 +311,7 @@ namespace KoreReconcile.Services.Workers
                         TransactionId = transaction.Id,
                         CurrentState = transaction.State,
                         EventType = eventToTrigger,
-                        CorrelationId = correlationId,
+                        CorrelationId = correlationId.ToString("N"),
                         OperatorId = "PollingWorker",
                         Timestamp = DateTime.UtcNow
                     };
