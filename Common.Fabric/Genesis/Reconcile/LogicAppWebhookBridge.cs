@@ -302,7 +302,8 @@ namespace Common.Fabric.Genesis.Reconcile
             return new LogicAppWebhookPayload
             {
                 WebhookId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                WebhookSecret = "your-webhook-secret",
+                // PRODUCTION ENFORCEMENT: Sample webhook secret - actual secret must be configured via GENESIS_WEBHOOK_SECRET env var
+                WebhookSecret = Environment.GetEnvironmentVariable("GENESIS_WEBHOOK_SECRET") ?? "SAMPLE_SECRET_FOR_DOCUMENTATION_ONLY",
                 Timestamp = DateTime.UtcNow,
                 Request = new GenesisReconcileRequest
                 {
