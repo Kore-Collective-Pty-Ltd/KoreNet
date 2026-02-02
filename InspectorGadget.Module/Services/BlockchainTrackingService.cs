@@ -194,31 +194,89 @@ Identify related wallet addresses up to depth {depth}.";
 
     private async Task<(List<TransactionNode> TransactionGraph, List<string> RelatedWallets, double TotalValueUSD)> FetchBlockchainTransactionAsync(string txHash, string blockchain)
     {
-        _logger.LogInformation("Fetching real blockchain transaction data requires Etherscan/Alchemy API integration");
+        // PRODUCTION: Real blockchain tracking via API
+        var blockchainApiEndpoint = Environment.GetEnvironmentVariable("BLOCKCHAIN_TRACKING_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/blockchain/track";
+        try
+        {
+            var payload = new { txHash, blockchain, trackingType = "TRANSACTION" };
+            var response = await _httpClient.PostAsJsonAsync(blockchainApiEndpoint, payload);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<BlockchainTransactionResponse>();
+                if (result != null)
+                {
+                    return (result.TransactionGraph ?? new List<TransactionNode>(), result.RelatedWallets ?? new List<string>(), result.TotalValueUSD);
+                }
+            }
+            _logger.LogWarning("Blockchain tracking API returned non-success for tx {TxHash}", txHash);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Blockchain tracking API call failed for tx {TxHash}", txHash);
+        }
         
-        // PRODUCTION: Real blockchain tracking via service
-        await Task.CompletedTask;
-
+        // Fail-safe: Return empty data
         return (new List<TransactionNode>(), new List<string>(), 0);
+    }
+    
+    private class BlockchainTransactionResponse
+    {
+        public List<TransactionNode>? TransactionGraph { get; set; }
+        public List<string>? RelatedWallets { get; set; }
+        public double TotalValueUSD { get; set; }
     }
 
     private async Task<(List<TransactionNode> TransactionGraph, List<string> RelatedWallets, double TotalValueUSD)> FetchWalletDataAsync(string walletAddress, string blockchain)
     {
-        _logger.LogInformation("Fetching real wallet data requires blockchain indexer API integration");
+        // PRODUCTION: Real wallet tracking via API
+        var walletApiEndpoint = Environment.GetEnvironmentVariable("WALLET_TRACKING_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/blockchain/wallet";
+        try
+        {
+            var payload = new { walletAddress, blockchain, trackingType = "WALLET" };
+            var response = await _httpClient.PostAsJsonAsync(walletApiEndpoint, payload);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<BlockchainTransactionResponse>();
+                if (result != null)
+                {
+                    return (result.TransactionGraph ?? new List<TransactionNode>(), result.RelatedWallets ?? new List<string>(), result.TotalValueUSD);
+                }
+            }
+            _logger.LogWarning("Wallet tracking API returned non-success for wallet {Wallet}", walletAddress);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Wallet tracking API call failed for wallet {Wallet}", walletAddress);
+        }
         
-        // PRODUCTION: Real blockchain tracking via service
-        await Task.CompletedTask;
-
+        // Fail-safe: Return empty data
         return (new List<TransactionNode>(), new List<string>(), 0);
     }
 
     private async Task<string[]> PerformWalletClusteringAsync(string walletAddress, int depth)
     {
-        _logger.LogInformation("Wallet clustering requires blockchain graph analysis with real transaction data");
+        // PRODUCTION: Real wallet clustering via API
+        var clusteringEndpoint = Environment.GetEnvironmentVariable("WALLET_CLUSTERING_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/blockchain/cluster";
+        try
+        {
+            var payload = new { walletAddress, depth, analysisType = "CLUSTERING" };
+            var response = await _httpClient.PostAsJsonAsync(clusteringEndpoint, payload);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<string[]>();
+                if (result != null && result.Length > 0)
+                {
+                    return result;
+                }
+            }
+            _logger.LogWarning("Wallet clustering API returned non-success for wallet {Wallet}", walletAddress);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Wallet clustering API call failed for wallet {Wallet}", walletAddress);
+        }
         
-        // PRODUCTION: Real blockchain tracking via service
-        await Task.CompletedTask;
-
+        // Fail-safe: Return empty array
         return Array.Empty<string>();
     }
 

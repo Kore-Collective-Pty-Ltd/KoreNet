@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Sentinel.LedgerFinality.Enums;
 
 namespace Sentinel.LedgerFinality.Entities;
@@ -8,7 +9,8 @@ namespace Sentinel.LedgerFinality.Entities;
 /// </summary>
 public class PatternTracker
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = CreateSecureGuid();
+    private static Guid CreateSecureGuid() { var b = new byte[16]; RandomNumberGenerator.Fill(b); return new Guid(b); }
     
     /// <summary>Pattern type being tracked</summary>
     public PatternType PatternType { get; set; }
@@ -110,7 +112,8 @@ public class PatternTracker
 /// </summary>
 public class PatternExposureReport
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = CreateSecureGuid();
+    private static Guid CreateSecureGuid() { var b = new byte[16]; RandomNumberGenerator.Fill(b); return new Guid(b); }
     
     /// <summary>Report reference number</summary>
     public required string ReportReference { get; set; }
@@ -191,7 +194,8 @@ public class PatternExposureReport
 /// </summary>
 public class HardSlaClockEntry
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = CreateSecureGuid();
+    private static Guid CreateSecureGuid() { var b = new byte[16]; RandomNumberGenerator.Fill(b); return new Guid(b); }
     
     public Guid TransactionId { get; set; }
     
@@ -271,7 +275,8 @@ public class HardSlaClockEntry
 /// </summary>
 public class ReplaySettlementRecord
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = CreateSecureGuid();
+    private static Guid CreateSecureGuid() { var b = new byte[16]; RandomNumberGenerator.Fill(b); return new Guid(b); }
     
     public Guid TransactionId { get; set; }
     

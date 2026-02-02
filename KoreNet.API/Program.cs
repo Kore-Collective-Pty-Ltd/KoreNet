@@ -7,6 +7,8 @@ using LICK.Module.Services;
 using KoreNet.API.Handlers;
 using global::Common.Fabric.ULL;
 using Common.Fabric;
+using Common.Fabric.Middleware;
+using Common.Fabric.Services;
 using global::Common.Fabric.Services.TreasuryTransfer;
 using global::Common.Fabric.Genesis.Reconcile;
 using Microsoft.EntityFrameworkCore;
@@ -534,7 +536,7 @@ builder.Services.AddScoped<IKoreNationIntegrationService, KoreNationIntegrationS
 builder.Services.AddScoped<IKoreNowIntegrationService, KoreNowIntegrationService>();
 builder.Services.AddScoped<IGlobalPassportValidationService, GlobalPassportValidationService>();
 builder.Services.AddScoped<ISymbolicUniversalService, SymbolicUniversalService>();
-builder.Services.AddScoped<IEscrowSmartContractService, EscrowSmartContractService>();
+builder.Services.AddScoped<KoreNet.API.Services.IEscrowSmartContractService, KoreNet.API.Services.EscrowSmartContractService>();
 builder.Services.AddScoped<IProductionBlockchainGateway, ProductionBlockchainGateway>();
 builder.Services.AddScoped<IComplianceIntegrationService, ComplianceIntegrationService>();
 builder.Services.AddScoped<IKorePulseIntegrationService, KorePulseIntegrationService>();
@@ -1164,6 +1166,14 @@ app.UseStaticFiles(new StaticFileOptions
 });
 
 app.UseCertificateForwarding();
+
+// SIMULATION GUARD - PRODUCTION ENFORCEMENT (MUST BE EARLY IN PIPELINE)
+// Blocks ALL simulation, mock, stub, dry-run, and fake operations
+// KoreNet operates in PRODUCTION MODE ONLY - no simulations permitted
+app.UseSimulationGuard();
+
+// Validate production mode configuration at startup
+app.ValidateProductionMode();
 
 app.UseRateLimiter();
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -415,19 +416,30 @@ namespace KMA.Module.Services
 
         private string GeneratePullId()
         {
-            return $"KMA-INF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36].ToUpper();
+            using var rng = RandomNumberGenerator.Create();
+            var bytes = new byte[12];
+            rng.GetBytes(bytes);
+            var hex = BitConverter.ToString(bytes).Replace("-", "").ToUpperInvariant();
+            return $"KMA-INF-{DateTime.UtcNow:yyyyMMddHHmmss}-{hex[..12]}";
         }
 
         private string GenerateKoreId(string typeCode)
         {
+            using var rng = RandomNumberGenerator.Create();
+            var bytes = new byte[16];
+            rng.GetBytes(bytes);
+            var hex = BitConverter.ToString(bytes).Replace("-", "").ToUpperInvariant();
             var date = DateTime.UtcNow.ToString("ddMMyy");
-            var guid = Guid.NewGuid().ToString("N").ToUpper();
-            return $"{date}{typeCode}/{guid[..8]}-{guid[8..12]}-{guid[12..16]}-{guid[16..20]}-{guid[20..32]}";
+            return $"{date}{typeCode}/{hex[..8]}-{hex[8..12]}-{hex[12..16]}-{hex[16..20]}-{hex[20..32]}";
         }
 
         private string GenerateTraceId(string prefix)
         {
-            return $"KMA-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40].ToUpper();
+            using var rng = RandomNumberGenerator.Create();
+            var bytes = new byte[12];
+            rng.GetBytes(bytes);
+            var hex = BitConverter.ToString(bytes).Replace("-", "").ToUpperInvariant();
+            return $"KMA-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{hex[..12]}";
         }
 
         private string GenerateTransactionHash(string pullId)

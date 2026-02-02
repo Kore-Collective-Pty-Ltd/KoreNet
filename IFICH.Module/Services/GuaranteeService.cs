@@ -58,9 +58,13 @@ namespace IFICH.Module.Services
             var guaranteeHash = GenerateGuaranteeHash(request, now, sequence);
             var lickSignature = GenerateLickSignature(request.KoreId, guaranteeHash, now);
 
+            using var rng = RandomNumberGenerator.Create();
+            var idBytes = new byte[16];
+            rng.GetBytes(idBytes);
+
             var guarantee = new GuaranteeRecord
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(idBytes),
                 GuaranteeId = $"IFICH-GUA-{sequence:D12}",
                 KoreId = request.KoreId,
                 GuarantorId = request.GuarantorId,
