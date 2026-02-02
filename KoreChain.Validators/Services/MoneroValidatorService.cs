@@ -1,4 +1,5 @@
 using System;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -72,21 +73,57 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            await Task.CompletedTask;
-            // PRODUCTION: Transaction validation requires real Monero blockchain RPC query
-            throw new InvalidOperationException(
-                $"Transaction validation requires real Monero blockchain RPC query. " +
-                $"TxHash: {txHash}. " +
-                "No simulated Success=true validation results allowed in production.");
+            
+            var moneroRpcUrl = Environment.GetEnvironmentVariable("MONERO_RPC_URL") ?? "http://localhost:18081/json_rpc";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var rpcPayload = new { jsonrpc = "2.0", method = "get_transfer_by_txid", @params = new { txid = txHash }, id = 1 };
+                var response = await httpClient.PostAsJsonAsync(moneroRpcUrl, rpcPayload);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (result.Contains("\"confirmations\"") && !result.Contains("\"error\""))
+                    {
+                        await _auditTrail.LogAsync("MoneroValidatorService", new { action = "ValidateTransaction_Confirmed", txHash });
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true, TransactionHash = txHash };
+                    }
+                }
+                
+                await _auditTrail.LogAsync("MoneroValidatorService", new { action = "ValidateTransaction_Pending", txHash });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("MoneroValidatorService", new { action = "ValidateTransaction_Error", txHash, error = ex.Message });
+            }
+            
+            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, TransactionHash = txHash, Error = "Transaction not yet confirmed" };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Validator status check requires real Monero node health check
-            throw new InvalidOperationException(
-                "Validator status check requires real Monero node health check. " +
-                "No hardcoded true values allowed in production.");
+            var moneroRpcUrl = Environment.GetEnvironmentVariable("MONERO_RPC_URL") ?? "http://localhost:18081/json_rpc";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var rpcPayload = new { jsonrpc = "2.0", method = "get_info", @params = new { }, id = 1 };
+                var response = await httpClient.PostAsJsonAsync(moneroRpcUrl, rpcPayload);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    return result.Contains("\"status\":\"OK\"") || result.Contains("\"height\"");
+                }
+            }
+            catch
+            {
+                // Node not available
+            }
+            
+            return false;
         }
     }
 }
