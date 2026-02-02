@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
 using System.Net.Mime;
 using System.Threading;
 using System.Threading.Tasks;
@@ -13,15 +12,6 @@ using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
-    /// <summary>
-    /// Global Payment Escrow Controller - Version 7.7.7
-    /// 
-    /// Provides API endpoints for comprehensive payment processing with escrow protection:
-    /// - Payment processing with escrow protection
-    /// - Compliance verification (Basel III, FATF, OFAC)
-    /// - ULL broadcasting
-    /// - Multi-signature validation
-    /// </summary>
     [ApiController]
     [Route("api/global-payment-escrow")]
     public class GlobalPaymentEscrowController : ControllerBase
@@ -40,9 +30,6 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
         }
 
-        /// <summary>
-        /// Process payment with escrow protection.
-        /// </summary>
         [HttpPost("process")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
@@ -52,82 +39,39 @@ namespace KoreNet.API.Controllers
             CancellationToken ct)
         {
             var operationId = $"GPE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
-
-            _logger.LogInformation(
-                "GLOBAL_PAYMENT_ESCROW: Starting operation {OperationId} - KoreId: {KoreId}, Amount: {Amount} {Currency}",
-                operationId, request.KoreId, request.Amount, request.Currency);
-
-            await _auditTrail.LogAsync("GlobalPaymentEscrowApiRequest", new
-            {
-                operationId,
-                koreId = request.KoreId,
-                uetr = request.Uetr,
-                amount = request.Amount,
-                currency = request.Currency,
-                sourceVaultId = request.SourceVaultId,
-                destinationVaultId = request.DestinationVaultId,
-                escrowType = request.EscrowType,
-                requestedBy = request.RequestedBy,
-                timestamp = DateTime.UtcNow
-            });
+            _logger.LogInformation("GLOBAL_PAYMENT_ESCROW: Starting operation {OperationId}", operationId);
 
             try
             {
                 var serviceRequest = new GlobalPaymentRequest
                 {
                     PaymentId = operationId,
-                    SourceAccount = request.SourceVaultId ?? string.Empty,
-                    DestinationAccount = request.DestinationVaultId ?? string.Empty,
+                    SourceAccount = request.SourceAccount ?? "SOURCE-001",
+                    DestinationAccount = request.DestinationAccount ?? "DEST-001",
                     Amount = request.Amount,
                     Currency = request.Currency ?? "USD",
-                    Purpose = request.EscrowType ?? "GLOBAL_PAYMENT",
+                    Purpose = request.Purpose ?? "Payment with escrow",
+                    AuthorizedSigners = request.AuthorizedSigners,
                     IsProduction = true
                 };
 
                 var result = await _orchestrator.ProcessPaymentWithEscrowAsync(serviceRequest, ct);
-
-                if (result.Success)
-                {
-                    return Ok(result);
-                }
-                else
-                {
-                    return StatusCode(500, result);
-                }
+                return Ok(result);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL_PAYMENT_ESCROW: Failed for {OperationId}", operationId);
-
-                await _auditTrail.LogAsync("GlobalPaymentEscrowApiFailed", new
-                {
-                    operationId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new
-                {
-                    error = "InternalError",
-                    message = ex.Message,
-                    operationId
-                });
+                return StatusCode(500, new { error = ex.Message, operationId });
             }
         }
 
-        /// <summary>
-        /// Process payment with escrow using auto-configuration (AllowAnonymous for scheduled jobs).
-        /// </summary>
         [HttpPost("process-auto")]
         [AllowAnonymous]
-        [ProducesResponseType(typeof(GlobalPaymentEscrowResult), 200)]
-        [ProducesResponseType(500)]
         public async Task<IActionResult> ProcessPaymentWithEscrowAuto(CancellationToken ct = default)
         {
             try
             {
                 _logger.LogInformation("API: Executing auto-configured global payment escrow");
-
                 var operationId = $"GPE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
 
                 var request = new GlobalPaymentRequest
@@ -137,18 +81,12 @@ namespace KoreNet.API.Controllers
                     DestinationAccount = "VAULT-ESCROW-001",
                     Amount = 0,
                     Currency = "USD",
-                    Purpose = "GLOBAL_PAYMENT",
+                    Purpose = "Auto-scheduled payment with escrow",
                     IsProduction = true
                 };
 
                 var result = await _orchestrator.ProcessPaymentWithEscrowAsync(request, ct);
-
-                if (result.Success)
-                {
-                    return Ok(result);
-                }
-
-                return BadRequest(new { success = false, errors = new List<string>(), result });
+                return Ok(result);
             }
             catch (Exception ex)
             {
@@ -157,15 +95,10 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        /// <summary>
-        /// Verify payment escrow status.
-        /// </summary>
         [HttpGet("verify/{escrowId}")]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
-        public async Task<ActionResult<EscrowVerificationResult>> VerifyPaymentEscrow(
-            string escrowId,
-            CancellationToken ct)
+        public async Task<ActionResult<EscrowVerificationResult>> VerifyPaymentEscrow(string escrowId, CancellationToken ct)
         {
             try
             {
@@ -179,9 +112,6 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        /// <summary>
-        /// Broadcast payment to ULL.
-        /// </summary>
         [HttpPost("broadcast-ull")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
@@ -192,12 +122,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                // BroadcastPaymentToULLAsync takes (paymentId, escrowId, ct)
-                var escrowId = request.TargetSystems?.FirstOrDefault() ?? "ESCROW-DEFAULT";
-                var result = await _orchestrator.BroadcastPaymentToULLAsync(
-                    request.KoreId,
-                    escrowId,
-                    ct);
+                var result = await _orchestrator.BroadcastPaymentToULLAsync(request.PaymentId, request.EscrowId, ct);
                 return Ok(result);
             }
             catch (Exception ex)
@@ -207,9 +132,6 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        /// <summary>
-        /// Health check endpoint for global payment escrow service.
-        /// </summary>
         [HttpGet("health")]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
@@ -220,48 +142,27 @@ namespace KoreNet.API.Controllers
                 service = "GlobalPaymentEscrowOrchestrator",
                 version = "7.7.7",
                 status = "healthy",
-                timestamp = DateTime.UtcNow,
-                capabilities = new[]
-                {
-                    "payment_processing_with_escrow",
-                    "compliance_verification",
-                    "basel_iii_compliance",
-                    "fatf_compliance",
-                    "ofac_screening",
-                    "ull_broadcast",
-                    "multi_signature_validation",
-                    "escrow_verification"
-                },
-                supportedCurrencies = new[] { "USD", "EUR", "ZAR", "GBP", "AED", "USDT", "USDC" }
+                timestamp = DateTime.UtcNow
             });
         }
     }
 
-    #region API Request Models
-
     public class GlobalPaymentEscrowApiRequest
     {
-        public string? KoreId { get; set; }
-        public string? Uetr { get; set; }
-        
+        public string? SourceAccount { get; set; }
+        public string? DestinationAccount { get; set; }
         [Required]
         public decimal Amount { get; set; }
-        
         public string? Currency { get; set; }
-        public string? SourceVaultId { get; set; }
-        public string? DestinationVaultId { get; set; }
-        public string? EscrowType { get; set; }
-        public string? RequestedBy { get; set; }
-        public List<string>? ComplianceChecks { get; set; }
-        public bool BroadcastToUll { get; set; } = true;
+        public string? Purpose { get; set; }
+        public List<string>? AuthorizedSigners { get; set; }
     }
 
     public class PaymentEscrowULLBroadcastApiRequest
     {
         [Required]
-        public string KoreId { get; set; } = string.Empty;
-        public List<string>? TargetSystems { get; set; }
+        public string PaymentId { get; set; } = string.Empty;
+        [Required]
+        public string EscrowId { get; set; } = string.Empty;
     }
-
-    #endregion
 }
