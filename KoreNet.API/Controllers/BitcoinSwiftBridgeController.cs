@@ -40,8 +40,9 @@ public class BitcoinSwiftBridgeController : ControllerBase
 
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
 
+            // PRODUCTION ENFORCEMENT: ISO20022Service URL must be explicitly configured
             var iso20022ServiceUrl = _configuration["ISO20022Service:Url"] 
-                ?? "http://koreiso20022-module.korenet.svc.cluster.local:8080";
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured.");
 
             var bridgeRequest = new
             {
@@ -132,8 +133,9 @@ public class BitcoinSwiftBridgeController : ControllerBase
 
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
 
+            // PRODUCTION ENFORCEMENT: ISO20022Service URL must be explicitly configured
             var iso20022ServiceUrl = _configuration["ISO20022Service:Url"] 
-                ?? "http://koreiso20022-module.korenet.svc.cluster.local:8080";
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured.");
 
             var pacs008Request = new
             {
@@ -198,8 +200,9 @@ public class BitcoinSwiftBridgeController : ControllerBase
         {
             _logger.LogInformation("Validating bridge - TXID: {Txid}, UETR: {Uetr}", request.Txid, request.Uetr);
 
+            // PRODUCTION ENFORCEMENT: ISO20022Service URL must be explicitly configured
             var iso20022ServiceUrl = _configuration["ISO20022Service:Url"] 
-                ?? "http://koreiso20022-module.korenet.svc.cluster.local:8080";
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured.");
 
             var validationRequest = new
             {
@@ -252,8 +255,9 @@ public class BitcoinSwiftBridgeController : ControllerBase
         {
             _logger.LogInformation("Retrieving pending reconciliations");
 
+            // PRODUCTION ENFORCEMENT: ISO20022Service URL must be explicitly configured
             var iso20022ServiceUrl = _configuration["ISO20022Service:Url"] 
-                ?? "http://koreiso20022-module.korenet.svc.cluster.local:8080";
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured.");
 
             var response = await _httpClient.GetAsync(
                 $"{iso20022ServiceUrl}/api/ISO20022Bridge/pending-reconciliations");
@@ -284,8 +288,9 @@ public class BitcoinSwiftBridgeController : ControllerBase
         {
             _logger.LogInformation("Manual reconciliation - TXID: {Txid}, UETR: {Uetr}", request.Txid, request.Uetr);
 
+            // PRODUCTION ENFORCEMENT: ISO20022Service URL must be explicitly configured
             var iso20022ServiceUrl = _configuration["ISO20022Service:Url"] 
-                ?? "http://koreiso20022-module.korenet.svc.cluster.local:8080";
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured.");
 
             var jsonContent = JsonSerializer.Serialize(request);
             var content = new StringContent(jsonContent, System.Text.Encoding.UTF8, "application/json");
