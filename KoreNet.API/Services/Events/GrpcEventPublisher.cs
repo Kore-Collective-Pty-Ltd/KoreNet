@@ -17,16 +17,12 @@ namespace KoreNet.API.Messaging
             var configuredEndpoint = config["Events:Grpc:Endpoint"];
             var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
             
-            // PRODUCTION: Require real gRPC endpoint configuration
-            if (isProduction && (string.IsNullOrEmpty(configuredEndpoint) || configuredEndpoint.Contains("localhost")))
-            {
-                throw new InvalidOperationException(
-                    "Production gRPC event publishing requires a real endpoint. " +
-                    "Configure Events:Grpc:Endpoint with a production endpoint. " +
-                    "Localhost endpoints are not allowed in production.");
-            }
-            
-            _endpoint = configuredEndpoint ?? "https://localhost:5001";
+            // PRODUCTION ENFORCEMENT: Always require real gRPC endpoint configuration - no localhost fallback
+            _endpoint = configuredEndpoint 
+                ?? Environment.GetEnvironmentVariable("GRPC_EVENT_ENDPOINT")
+                ?? throw new InvalidOperationException(
+                    "PRODUCTION ENFORCEMENT: Events:Grpc:Endpoint or GRPC_EVENT_ENDPOINT must be configured. " +
+                    "No localhost fallback allowed.");
         }
 
         public Task PublishAsync(string topic, object payload, CancellationToken ct = default)
