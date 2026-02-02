@@ -98,11 +98,23 @@ namespace JPM.Module.Services
                 _logger.LogInformation("[JPM-CALLBACK] Registering callback URL for transaction {TransactionId}: {Url}",
                     transactionId, callbackUrl);
 
-                // PRODUCTION: Registration ID generation requires real KoreID service integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                var idBytes = new byte[16];
+                System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+                var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+
+                var registration = new CallbackRegistration
+                {
+                    RegistrationId = generatedId,
+                    TransactionId = transactionId,
+                    CallbackUrl = callbackUrl,
+                    RegisteredAt = DateTime.UtcNow,
+                    IsActive = true
+                };
+
+                _registrations.AddOrUpdate(transactionId, registration, (_, _) => registration);
+                
+                await Task.CompletedTask;
+                return true;
             }
             catch (Exception ex)
             {
@@ -166,11 +178,11 @@ namespace JPM.Module.Services
                 return registration;
             }
 
-            // PRODUCTION: Default registration ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return new CallbackRegistration
+            {
+                TransactionId = transactionId,
+                IsActive = false
+            };
         }
 
         #region Private Helper Methods

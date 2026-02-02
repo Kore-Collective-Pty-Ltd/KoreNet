@@ -1,4 +1,5 @@
 using System;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -77,11 +78,18 @@ namespace KoreChain.Validators.Services
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Validator status check requires real Terra node health check
-            throw new InvalidOperationException(
-                "Validator status check requires real Terra node health check. " +
-                "No hardcoded true values allowed in production.");
+            var terraLcdUrl = Environment.GetEnvironmentVariable("TERRA_LCD_URL") ?? "https://lcd.terra.dev";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var response = await httpClient.GetAsync($"{terraLcdUrl}/cosmos/base/tendermint/v1beta1/node_info");
+                return response.IsSuccessStatusCode;
+            }
+            catch
+            {
+                return false;
+            }
         }
     }
 }
