@@ -1,6 +1,17 @@
+using System.Security.Cryptography;
 using Sentinel.LedgerFinality.Enums;
 
 namespace Sentinel.LedgerFinality.Entities;
+
+internal static class SecureGuidGenerator
+{
+    public static Guid Create()
+    {
+        var bytes = new byte[16];
+        RandomNumberGenerator.Fill(bytes);
+        return new Guid(bytes);
+    }
+}
 
 /// <summary>
 /// Phase 2: Posting Attestation Enforcement
@@ -9,7 +20,7 @@ namespace Sentinel.LedgerFinality.Entities;
 /// </summary>
 public class PostingAttestation
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = SecureGuidGenerator.Create();
     
     public Guid TransactionId { get; set; }
     
@@ -86,7 +97,7 @@ public class PostingAttestation
 /// </summary>
 public class SpendabilityTest
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = SecureGuidGenerator.Create();
     
     public Guid TransactionId { get; set; }
     
@@ -151,7 +162,7 @@ public class SpendabilityTest
 /// </summary>
 public class NarrativeLock
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = SecureGuidGenerator.Create();
     
     public Guid TransactionId { get; set; }
     

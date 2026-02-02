@@ -3,25 +3,33 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using KoreSettlement.Module.Protos;
 // using KoreRouter.Module.Protos;  // Commented out - proto generation issues
 // using KoreGuard.Module.Protos;   // Commented out - proto generation issues
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
 using Nethereum.Web3;
 using Nethereum.Web3.Accounts;
 using Newtonsoft.Json;
 
+// Type aliases to resolve ambiguity between Protos and Common.Fabric.Services
+using ProtoSettlementRequest = KoreSettlement.Module.Protos.SettlementRequest;
+using ProtoSettlementResponse = KoreSettlement.Module.Protos.SettlementResponse;
+using ProtoValidationRequest = KoreSettlement.Module.Protos.ValidationRequest;
+using ProtoValidationResponse = KoreSettlement.Module.Protos.ValidationResponse;
+
 namespace KoreSettlement.Module.Services
 {
     public interface IRealTimeSettlementService
     {
-        Task<SettlementResponse> ProcessSettlementAsync(SettlementRequest request);
+        Task<ProtoSettlementResponse> ProcessSettlementAsync(ProtoSettlementRequest request);
         Task<SettlementStatusResponse> GetSettlementStatusAsync(SettlementStatusRequest request);
         Task<FinalityResponse> CalculateFinalityAsync(FinalityRequest request);
-        Task<ValidationResponse> ValidateSettlementPathAsync(ValidationRequest request);
+        Task<ProtoValidationResponse> ValidateSettlementPathAsync(ProtoValidationRequest request);
     }
 
     /// <summary>
@@ -35,6 +43,7 @@ namespace KoreSettlement.Module.Services
         private readonly IEncryptionService _encryption;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
+        private readonly IKoreIdService _koreIdService;
         private readonly Dictionary<string, SettlementStatusInfo> _settlementStatuses = new();
 
         public RealTimeSettlementService(
@@ -42,20 +51,22 @@ namespace KoreSettlement.Module.Services
             IAuditTrail auditTrail,
             IEncryptionService encryption,
             IHttpClientFactory httpClientFactory,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IKoreIdService koreIdService)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _encryption = encryption;
             _httpClientFactory = httpClientFactory;
             _configuration = configuration;
+            _koreIdService = koreIdService;
         }
 
-        public async Task<SettlementResponse> ProcessSettlementAsync(SettlementRequest request)
+        public async Task<ProtoSettlementResponse> ProcessSettlementAsync(ProtoSettlementRequest request)
         {
             _logger.LogInformation("Processing settlement for transaction {TransactionKoreId} via {SettlementRail}", request.TransactionKoreId, request.SettlementRail);
             
-            var settlementId = $"KORE-STL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
+            var settlementId = _koreIdService.GenerateSettlementKoreId();
             
             await _auditTrail.LogAsync("SettlementInitiated", new
             {
@@ -67,7 +78,7 @@ namespace KoreSettlement.Module.Services
             
             var result = await ExecuteSettlementAsync(request, settlementId);
             
-            return new SettlementResponse
+            return new ProtoSettlementResponse
             {
                 SettlementKoreId = settlementId,
                 TransactionKoreId = request.TransactionKoreId,
@@ -170,7 +181,7 @@ namespace KoreSettlement.Module.Services
             };
         }
 
-        public async Task<ValidationResponse> ValidateSettlementPathAsync(ValidationRequest request)
+        public async Task<ProtoValidationResponse> ValidateSettlementPathAsync(ProtoValidationRequest request)
         {
             await _auditTrail.LogAsync("SettlementPathValidation", new
             {
@@ -182,7 +193,7 @@ namespace KoreSettlement.Module.Services
 
             var validation = await ValidateSettlementRequirementsAsync(request);
 
-            return new ValidationResponse
+            return new ProtoValidationResponse
             {
                 IsValid = validation.IsValid,
                 ValidationMessage = validation.Message,
@@ -209,7 +220,7 @@ namespace KoreSettlement.Module.Services
             return Math.Max(0.1, Math.Min(500.0, finalityTime / 1000000.0));
         }
 
-        private async Task<SettlementResult> ExecuteSettlementAsync(SettlementRequest request, string settlementId)
+        private async Task<SettlementResult> ExecuteSettlementAsync(ProtoSettlementRequest request, string settlementId)
         {
             var steps = new List<SettlementStep>();
             var startTime = DateTime.UtcNow;
@@ -243,11 +254,11 @@ namespace KoreSettlement.Module.Services
         }
 
         private async Task<SettlementResult> ProcessBlockchainSettlementAsync(
-            SettlementRequest request, string settlementId, List<SettlementStep> steps)
+            ProtoSettlementRequest request, string settlementId, List<SettlementStep> steps)
         {
             var step1 = new SettlementStep
             {
-                StepKoreId = Guid.NewGuid().ToString(),
+                StepKoreId = _koreIdService.GenerateSpecialKoreId("STP", "BLK1"),
                 Description = "Blockchain transaction preparation",
                 Status = "PROCESSING",
                 Timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
@@ -264,7 +275,7 @@ namespace KoreSettlement.Module.Services
 
             var step2 = new SettlementStep
             {
-                StepKoreId = Guid.NewGuid().ToString(),
+                StepKoreId = _koreIdService.GenerateSpecialKoreId("STP", "BLK2"),
                 Description = "Blockchain confirmation",
                 Status = "COMPLETED",
                 Timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
@@ -284,7 +295,7 @@ namespace KoreSettlement.Module.Services
         }
 
         private async Task<SettlementResult> ProcessFedwireSettlementAsync(
-            SettlementRequest request, string settlementId, List<SettlementStep> steps)
+            ProtoSettlementRequest request, string settlementId, List<SettlementStep> steps)
         {
             var step1 = new SettlementStep
             {
@@ -377,7 +388,7 @@ namespace KoreSettlement.Module.Services
         }
 
         private async Task<SettlementResult> ProcessSwiftSettlementAsync(
-            SettlementRequest request, string settlementId, List<SettlementStep> steps)
+            ProtoSettlementRequest request, string settlementId, List<SettlementStep> steps)
         {
             var step1 = new SettlementStep
             {
@@ -407,8 +418,11 @@ namespace KoreSettlement.Module.Services
             httpClient.DefaultRequestHeaders.Add("X-KoreNet-Service", "RealTimeSettlementService");
             httpClient.DefaultRequestHeaders.Add("X-Transaction-KoreId", request.TransactionKoreId);
 
-            // Generate UETR (36 chars, no hyphens per KoreNet requirements)
-            var uetr = Guid.NewGuid().ToString("N").ToUpperInvariant() + DateTime.UtcNow.ToString("HHmm");
+            // Generate UETR (36 chars, no hyphens per KoreNet requirements) using cryptographically secure random
+            using var rng = RandomNumberGenerator.Create();
+            var uetrBytes = new byte[18];
+            rng.GetBytes(uetrBytes);
+            var uetr = BitConverter.ToString(uetrBytes).Replace("-", "").ToUpperInvariant();
 
             var swiftPayload = new
             {
@@ -476,7 +490,7 @@ namespace KoreSettlement.Module.Services
         }
 
         private async Task<SettlementResult> ProcessSepaSettlementAsync(
-            SettlementRequest request, string settlementId, List<SettlementStep> steps)
+            ProtoSettlementRequest request, string settlementId, List<SettlementStep> steps)
         {
             var step1 = new SettlementStep
             {
@@ -559,7 +573,7 @@ namespace KoreSettlement.Module.Services
             public string Timestamp { get; set; } = string.Empty;
         }
 
-        private async Task<string> ExecuteBlockchainTransactionAsync(SettlementRequest request)
+        private async Task<string> ExecuteBlockchainTransactionAsync(ProtoSettlementRequest request)
         {
             // PRODUCTION: Real blockchain transaction via KoreChain validators
             // No mock hashes allowed - must connect to real blockchain network
@@ -639,7 +653,7 @@ namespace KoreSettlement.Module.Services
             public string Network { get; set; } = string.Empty;
         }
 
-        private async Task<SettlementValidation> ValidateSettlementRequirementsAsync(ValidationRequest request)
+        private async Task<SettlementValidation> ValidateSettlementRequirementsAsync(ProtoValidationRequest request)
         {
             // PRODUCTION: Real validation via settlement path validator
             await Task.CompletedTask;
