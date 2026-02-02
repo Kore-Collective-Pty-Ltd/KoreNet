@@ -140,7 +140,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IKipResyncOrchestrator, KoreNet.
 builder.Services.AddScoped<global::Common.Fabric.SurvivableFinancialOS.Data.ISurvivableDataAccess>(sp =>
     new KoreNet.API.Data.SurvivableDataAccess(
         sp.GetRequiredService<Fabric.Data.Data.FabricDbContext>(),
-        sp.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>()));
+        sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.API.Data.SurvivableDataAccess>>()));
 builder.Services.AddScoped<KoreNet.API.Services.IInvestecOnboardingService, KoreNet.API.Services.InvestecOnboardingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWelcomePackGenerator, KoreNet.API.Services.WelcomePackGenerator>();
 
@@ -187,6 +187,10 @@ builder.Services.AddSentinelLedgerFinality(builder.Configuration);
 builder.Services.AddSentinelLedgerFinalityWorkers();
 
 builder.Services.AddFabricData(builder.Configuration);
+
+// Survivable Financial Operating System Data Access - Version 7.7.7
+// Production implementation with real FabricDbContext queries
+builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableDataAccess, KoreNet.API.Data.SurvivableDataAccess>();
 
 var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb") ?? builder.Configuration.GetConnectionString("FabricDb");
 if (string.IsNullOrWhiteSpace(koreNetDbCs))
