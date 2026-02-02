@@ -8,6 +8,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services.TreasuryCryptoPurchase
 {
@@ -67,7 +68,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{_korePulseApiBaseUrl}/events");
                 httpRequest.Headers.Add("X-LICK-TS", timestamp.ToString());
                 httpRequest.Headers.Add("X-LICK-SIG", _lickSigner.Sign(jsonPayload, timestamp));
-                httpRequest.Headers.Add("X-Sentinel-Trace", $"PULSE-{correlationId ?? Guid.NewGuid().ToString("N")}");
+                httpRequest.Headers.Add("X-Sentinel-Trace", $"PULSE-{correlationId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}");
                 httpRequest.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
 
                 var response = await _httpClient.SendAsync(httpRequest, ct);

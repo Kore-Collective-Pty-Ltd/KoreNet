@@ -118,7 +118,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             TreasuryAssertionRequest request,
             CancellationToken ct = default)
         {
-            var assertionId = Guid.NewGuid();
+            var assertionId = new Guid(RandomNumberGenerator.GetBytes(16));
             var result = new TreasuryAssertionResult
             {
                 AssertionId = assertionId,
@@ -360,7 +360,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                 overrideRecord.UpdatedAt = DateTime.UtcNow;
                 overrideRecord.UpdatedBy = request.ReleasedBy ?? "system";
 
-                var releaseReference = $"KORE-REL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var releaseReference = $"KORE-REL-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 await _auditTrail.LogAsync("TreasuryOverridePosting.FundsReleased", new
                 {
@@ -794,7 +794,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     return result;
                 }
 
-                var withdrawalReference = $"KORE-WDL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var withdrawalReference = $"KORE-WDL-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 var withdrawalInstruction = new WithdrawalInstruction
                 {
@@ -871,7 +871,7 @@ namespace Common.Fabric.Services.LedgerAssertion
         {
             var result = new TreasuryBatchResult
             {
-                BatchId = Guid.NewGuid(),
+                BatchId = new Guid(RandomNumberGenerator.GetBytes(16)),
                 StartedAt = DateTime.UtcNow,
                 TotalRequests = requests.Count,
                 Results = new List<TreasuryAssertionResult>()

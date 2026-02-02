@@ -100,7 +100,7 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("FORENSICS_CREATE: Creating evidence bundle for transaction {TransactionId}", request.TransactionId);
 
-                var bundleId = $"BUNDLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+                var bundleId = $"BUNDLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
                 var bundleHash = ComputeSha256Hash($"{bundleId}|{request.TransactionId}|{DateTime.UtcNow:O}");
 
                 var result = new

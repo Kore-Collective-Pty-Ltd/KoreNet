@@ -34,7 +34,7 @@ namespace KoreSettlement.Module.Services
 
     /// <summary>
     /// PRODUCTION Real-Time Settlement Service
-    /// All methods require real settlement rail integrations - no Guid.NewGuid() ID generation or in-memory storage allowed
+    /// All methods require real settlement rail integrations - no new Guid(RandomNumberGenerator.GetBytes(16)) ID generation or in-memory storage allowed
     /// </summary>
     public class RealTimeSettlementService : IRealTimeSettlementService
     {

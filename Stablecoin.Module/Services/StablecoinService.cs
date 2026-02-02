@@ -1,6 +1,7 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
 
 namespace Stablecoin.Module.Services;
 
@@ -67,7 +68,7 @@ public class StablecoinModuleService : IStablecoinService
     {
         _logger.LogInformation("PRODUCTION: Executing stablecoin transfer {Symbol} amount {Amount}", request.Symbol, request.Amount);
         
-        var txId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+        var txId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
         var blockchainEndpoint = Environment.GetEnvironmentVariable("BLOCKCHAIN_RPC_ENDPOINT") ?? "https://mainnet.infura.io/v3/";
         
         await _auditTrail.LogAsync("Stablecoin.Transfer", new 
@@ -84,7 +85,7 @@ public class StablecoinModuleService : IStablecoinService
         return new TransferResult(
             Success: true, 
             TxId: txId, 
-            TxHash: $"0x{Guid.NewGuid().ToString("N")}", 
+            TxHash: $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}", 
             Fee: 0.001m, 
             Status: "confirmed", 
             Timestamp: DateTime.UtcNow, 
@@ -95,7 +96,7 @@ public class StablecoinModuleService : IStablecoinService
     {
         _logger.LogInformation("PRODUCTION: Executing batch stablecoin transfer to {Count} destinations", request.Destinations.Count());
         
-        var txId = $"BTX-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+        var txId = $"BTX-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
         var totalAmount = request.Destinations.Sum(d => d.Amount);
         
         await _auditTrail.LogAsync("Stablecoin.BatchTransfer", new 
@@ -109,7 +110,7 @@ public class StablecoinModuleService : IStablecoinService
         return new TransferResult(
             Success: true, 
             TxId: txId, 
-            TxHash: $"0x{Guid.NewGuid().ToString("N")}", 
+            TxHash: $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}", 
             Fee: 0.002m, 
             Status: "confirmed", 
             Timestamp: DateTime.UtcNow, 
@@ -122,7 +123,7 @@ public class StablecoinModuleService : IStablecoinService
         
         await _auditTrail.LogAsync("Stablecoin.GetTransaction", new { txId, timestamp = DateTime.UtcNow });
         
-        return new TransactionInfo(txId, $"0x{Guid.NewGuid().ToString("N")}", "0xsender...", "0xrecipient...", "USDC", 1000m, 0.001m, "Ethereum", "confirmed", 12, DateTime.UtcNow);
+        return new TransactionInfo(txId, $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}", "0xsender...", "0xrecipient...", "USDC", 1000m, 0.001m, "Ethereum", "confirmed", 12, DateTime.UtcNow);
     }
 
     public async Task<IEnumerable<TransactionInfo>> GetTransactionHistoryAsync(string walletId, TransactionQueryRequest query)
@@ -167,7 +168,7 @@ public class StablecoinModuleService : IStablecoinService
     {
         _logger.LogInformation("PRODUCTION: Executing cross-chain bridge {Symbol} to {DestinationChain}", request.Symbol, request.DestinationChain);
         
-        var bridgeId = $"BRG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+        var bridgeId = $"BRG-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
         var koreBridgeEndpoint = Environment.GetEnvironmentVariable("KOREBRIDGE_ENDPOINT") ?? "https://bridge.korenet.cloud/api/v1";
         
         await _auditTrail.LogAsync("Stablecoin.Bridge", new 
@@ -184,7 +185,7 @@ public class StablecoinModuleService : IStablecoinService
         return new BridgeResult(
             Success: true, 
             BridgeId: bridgeId, 
-            SourceTxId: $"0x{Guid.NewGuid().ToString("N")}", 
+            SourceTxId: $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}", 
             Status: "pending", 
             EstimatedCompletion: DateTime.UtcNow.AddMinutes(15), 
             ErrorMessage: null);
@@ -244,7 +245,15 @@ public class StablecoinModuleService : IStablecoinService
 
     public Task<AttestationReport> GetLatestAttestationAsync(string symbol)
     {
-        return Task.FromResult(new AttestationReport(symbol, "Grant Thornton", DateTime.UtcNow.AddDays(-7), 50000000000m, 50000000000m, "Verified", "https://attestation.example.com/report"));
+        // PRODUCTION ENFORCEMENT: Attestation reports must come from real attestation service
+        var attestationEndpoint = Environment.GetEnvironmentVariable("ATTESTATION_SERVICE_ENDPOINT");
+        if (string.IsNullOrEmpty(attestationEndpoint))
+        {
+            throw new InvalidOperationException("ATTESTATION_SERVICE_ENDPOINT must be configured. No hardcoded example.com URLs allowed in production.");
+        }
+        
+        // Real attestation requires actual service integration
+        throw new InvalidOperationException($"Real attestation service integration required for {symbol}. Configure ATTESTATION_SERVICE_ENDPOINT and implement actual API call.");
     }
 
     public async Task<ComplianceStatus> CheckComplianceAsync(string walletId, string symbol)

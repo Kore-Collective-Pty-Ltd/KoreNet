@@ -33,10 +33,11 @@ public class RedisEventBus : IEventBus
         _options = new RedisEventBusOptions();
         configuration.GetSection("Messaging:Redis").Bind(_options);
 
+        // PRODUCTION ENFORCEMENT: Redis connection must be configured - no localhost fallback
         var connectionString = _options.ConnectionString
             ?? configuration["Redis:ConnectionString"]
             ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING")
-            ?? "localhost:6379";
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Redis:ConnectionString or REDIS_CONNECTION_STRING must be configured. No localhost fallback allowed.");
 
         try
         {

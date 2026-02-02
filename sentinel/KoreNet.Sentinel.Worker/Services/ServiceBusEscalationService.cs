@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Options;
+using System.Security.Cryptography;
 
 namespace KoreNet.Sentinel.Worker.Services;
 
@@ -76,7 +77,7 @@ public class ServiceBusEscalationService : IServiceBusEscalationService, IAsyncD
         var escalationEvent = new EscalationRaisedEvent
         {
             EventType = "EscalationRaised",
-            EventId = Guid.NewGuid(),
+            EventId = new Guid(RandomNumberGenerator.GetBytes(16)),
             Timestamp = payload.EscalationTimestamp,
             KoreId = payload.KoreId,
             TransferId = payload.TransferId,

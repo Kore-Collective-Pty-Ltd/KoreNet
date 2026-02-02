@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services
 {
@@ -170,7 +171,7 @@ namespace Common.Fabric.Services
         {
             var result = new TelemetryResult
             {
-                TelemetryId = $"REFL-RULE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                TelemetryId = $"REFL-RULE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 RecordedAt = DateTime.UtcNow,
                 EventType = "RULE_FIRING"
             };
@@ -210,7 +211,7 @@ namespace Common.Fabric.Services
         {
             var result = new TelemetryResult
             {
-                TelemetryId = $"REFL-ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                TelemetryId = $"REFL-ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 RecordedAt = DateTime.UtcNow,
                 EventType = "ESCALATION"
             };
@@ -255,7 +256,7 @@ namespace Common.Fabric.Services
         {
             var result = new TelemetryResult
             {
-                TelemetryId = $"REFL-FAIL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                TelemetryId = $"REFL-FAIL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 RecordedAt = DateTime.UtcNow,
                 EventType = "FAILURE"
             };
@@ -297,7 +298,7 @@ namespace Common.Fabric.Services
         {
             var result = new InternalModelResult
             {
-                ModelId = $"REFL-MODEL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                ModelId = $"REFL-MODEL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 BuiltAt = DateTime.UtcNow
             };
 
@@ -388,7 +389,7 @@ namespace Common.Fabric.Services
         {
             var result = new BottleneckAnalysisResult
             {
-                AnalysisId = $"REFL-BOTTLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                AnalysisId = $"REFL-BOTTLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 AnalyzedAt = DateTime.UtcNow
             };
 
@@ -483,7 +484,7 @@ namespace Common.Fabric.Services
         {
             var result = new BehaviorPatternResult
             {
-                DetectionId = $"REFL-BEHAV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                DetectionId = $"REFL-BEHAV-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 DetectedAt = DateTime.UtcNow
             };
 
@@ -583,7 +584,7 @@ namespace Common.Fabric.Services
         {
             var result = new FailureClassificationResult
             {
-                ClassificationId = $"REFL-CLASS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                ClassificationId = $"REFL-CLASS-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 ClassifiedAt = DateTime.UtcNow
             };
 
@@ -660,7 +661,7 @@ namespace Common.Fabric.Services
         {
             var result = new AdaptiveControlResult
             {
-                ControlId = $"REFL-CTRL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                ControlId = $"REFL-CTRL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 AppliedAt = DateTime.UtcNow
             };
 
@@ -783,7 +784,7 @@ namespace Common.Fabric.Services
         {
             var result = new SystemSelfModelResult
             {
-                ModelId = $"REFL-SELF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                ModelId = $"REFL-SELF-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 GeneratedAt = DateTime.UtcNow
             };
 
@@ -836,7 +837,7 @@ namespace Common.Fabric.Services
         {
             var result = new ReflexiveAnalysisCycleResult
             {
-                CycleId = $"REFL-CYCLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                CycleId = $"REFL-CYCLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 StartedAt = DateTime.UtcNow
             };
 

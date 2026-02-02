@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Security
 {
@@ -48,7 +49,7 @@ namespace Common.Fabric.Security
 
                 var assessment = new ThreatAssessment
                 {
-                    AssessmentId = Guid.NewGuid().ToString(),
+                    AssessmentId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                     Timestamp = DateTime.UtcNow,
                     OverallThreatLevel = CalculateOverallThreatLevel(threats, complianceDrift),
                     DetectedThreats = threats,
@@ -112,7 +113,7 @@ namespace Common.Fabric.Security
 
                 var report = new ComplianceDriftReport
                 {
-                    ReportId = Guid.NewGuid().ToString(),
+                    ReportId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                     Timestamp = DateTime.UtcNow,
                     OverallDriftScore = ((dynamic)driftAnalysis).OverallDriftScore,
                     DriftAreas = ((dynamic)driftAnalysis).DriftAreas,
@@ -211,7 +212,7 @@ namespace Common.Fabric.Security
             {
                 threats.Add(new SecurityThreat
                 {
-                    ThreatId = Guid.NewGuid().ToString(),
+                    ThreatId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                     ThreatType = "ZERO_DAY_EXPLOIT",
                     Severity = "HIGH",
                     Description = $"Potential zero-day exploit detected: {((dynamic)pattern).Description ?? "Unknown"}",
@@ -234,7 +235,7 @@ namespace Common.Fabric.Security
             {
                 threats.Add(new SecurityThreat
                 {
-                    ThreatId = Guid.NewGuid().ToString(),
+                    ThreatId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                     ThreatType = "QUANTUM_BREACH_ATTEMPT",
                     Severity = "CRITICAL",
                     Description = $"Quantum computing attack detected: {((dynamic)signature).AttackVector ?? "Unknown"}",
@@ -257,7 +258,7 @@ namespace Common.Fabric.Security
             {
                 threats.Add(new SecurityThreat
                 {
-                    ThreatId = Guid.NewGuid().ToString(),
+                    ThreatId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                     ThreatType = "ANOMALOUS_TRANSACTION_PATTERN",
                     Severity = ((dynamic)anomaly).RiskScore > 0.9 ? "HIGH" : "MEDIUM",
                     Description = $"Suspicious transaction pattern: {((dynamic)anomaly).PatternType ?? "Unknown"}",
@@ -280,7 +281,7 @@ namespace Common.Fabric.Security
             {
                 threats.Add(new SecurityThreat
                 {
-                    ThreatId = Guid.NewGuid().ToString(),
+                    ThreatId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                     ThreatType = "UNAUTHORIZED_ACCESS_ATTEMPT",
                     Severity = ((dynamic)attempt).SuspicionLevel > 0.8 ? "HIGH" : "MEDIUM",
                     Description = $"Unauthorized access attempt from {((dynamic)attempt).SourceIP ?? "Unknown"}",
@@ -303,7 +304,7 @@ namespace Common.Fabric.Security
             {
                 threats.Add(new SecurityThreat
                 {
-                    ThreatId = Guid.NewGuid().ToString(),
+                    ThreatId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                     ThreatType = "COMPLIANCE_VIOLATION_PATTERN",
                     Severity = "MEDIUM",
                     Description = $"Compliance violation pattern detected: {((dynamic)violation).ViolationType ?? "Unknown"}",

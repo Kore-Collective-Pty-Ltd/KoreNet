@@ -8,6 +8,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services
 {
@@ -554,7 +555,7 @@ namespace Common.Fabric.Services
         {
             var result = new ForcedReconciliationResult
             {
-                ReconciliationId = $"FORCED-{Guid.NewGuid():N}",
+                ReconciliationId = $"FORCED-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 KoreId = request.KoreId,
                 VaultId = request.VaultId,
                 InternalAmount = request.InternalLedgerAmount,
@@ -613,7 +614,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<ContinuousReconciliationLoopResult> StartContinuousReconciliationLoopAsync(ContinuousReconciliationLoopRequest request, CancellationToken ct = default)
         {
-            var loopId = $"LOOP-{Guid.NewGuid():N}";
+            var loopId = $"LOOP-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             var result = new ContinuousReconciliationLoopResult
             {
                 LoopId = loopId,

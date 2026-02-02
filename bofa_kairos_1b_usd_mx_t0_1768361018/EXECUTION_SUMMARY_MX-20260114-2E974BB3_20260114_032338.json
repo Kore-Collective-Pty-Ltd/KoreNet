@@ -15,7 +15,7 @@
   },
   "sourceAccount": {
     "bank_name": "Investec Bank Limited",
-    "swift_code": "ABORNETVXXX",
+    "swift_code": "IVESZAJJ",
     "account_name": "KoreNet INF-01-SOV Vault Custody",
     "account_type": "Treasury / Sovereign Vault",
     "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",

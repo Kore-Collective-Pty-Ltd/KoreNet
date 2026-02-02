@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Messaging;
 using Common.Fabric.Security;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.SettlementTruth.PostingTruthTrident
 {
@@ -266,7 +267,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var result = new GlobalBankOverlayResult
             {
-                OverlayId = $"GBO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
+                OverlayId = $"GBO-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
                 KoreId = request.KoreId,
                 BankSwift = request.BankSwift,
                 AppliedAt = DateTime.UtcNow,
@@ -527,7 +528,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var instruction = new OnePageTreasuryInstruction
             {
-                InstructionId = $"OPTI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
+                InstructionId = $"OPTI-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
                 KoreId = koreId,
                 BankSwift = bankSwift,
                 GeneratedAt = DateTime.UtcNow

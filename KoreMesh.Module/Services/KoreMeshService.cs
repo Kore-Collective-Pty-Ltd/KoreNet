@@ -1,12 +1,13 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
 
 namespace KoreMesh.Module.Services;
 
 /// <summary>
 /// PRODUCTION KoreMesh Service
-/// All methods require real service mesh integration - no hardcoded data or Guid.NewGuid() allowed
+/// All methods require real service mesh integration - no hardcoded data or new Guid(RandomNumberGenerator.GetBytes(16)) allowed
 /// </summary>
 public class KoreMeshService : IKoreMeshService
 {

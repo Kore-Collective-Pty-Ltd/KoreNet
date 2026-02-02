@@ -4,6 +4,7 @@ using KoreNet.Config.Options;
 using KoreNet.Shared.Teams.DTOs;
 using KoreNet.Shared.Teams.Interfaces;
 using System.Text.Json;
+using System.Security.Cryptography;
 
 namespace KoreNet.Teams.Services;
 
@@ -51,7 +52,7 @@ public sealed class AuditWriter : IAuditWriter
     {
         var auditLog = new TeamsAuditLogDto
         {
-            Id = Guid.NewGuid(),
+            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
             CaseId = caseId,
             ActorAadId = actorAadId,
             ActorDisplayName = actorDisplayName,

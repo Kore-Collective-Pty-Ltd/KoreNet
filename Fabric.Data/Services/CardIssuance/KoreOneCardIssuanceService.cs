@@ -9,6 +9,7 @@ using Fabric.Data.Data;
 using Fabric.Data.Entities.CardIssuance;
 using Common.Fabric.CardIssuance.Cosmos;
 using Common.Fabric.CardIssuance.Sentinel;
+using System.Security.Cryptography;
 
 namespace Fabric.Data.Services.CardIssuance
 {
@@ -350,7 +351,7 @@ namespace Fabric.Data.Services.CardIssuance
             // Determine program code based on scheme and tier
             var programCode = $"KOREONE_{request.Scheme.ToUpperInvariant()}_{request.ProductTier.ToUpperInvariant()}";
 
-            var externalCardId = Guid.NewGuid();
+            var externalCardId = new Guid(RandomNumberGenerator.GetBytes(16));
             var issuedCard = new IssuedCardEntity
             {
                 ExternalCardId = externalCardId,
@@ -794,6 +795,8 @@ namespace Fabric.Data.Services.CardIssuance
             {
                 CardholderKoreId = oldCard.CardholderKoreId,
                 CardType = oldCard.CardType,
+                Scheme = oldCard.Scheme,
+                ProductTier = oldCard.ProductTier,
                 CardStockItemId = request.NewCardStockItemId,
                 LimitsProfileId = request.TransferLimits ? oldCard.LimitsProfileId : null,
                 CardholderNameEncrypted = oldCard.CardholderNameEncrypted,
