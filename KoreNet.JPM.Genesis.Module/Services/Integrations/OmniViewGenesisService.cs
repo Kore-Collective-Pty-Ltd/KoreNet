@@ -21,7 +21,7 @@ public class OmniViewGenesisService : IOmniViewGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new OmniViewGenesisResult(true, generatedId, "Operation completed successfully");
+        return new OmniViewGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<OmniViewGenesisResult> RenderGenesisVisualizationAsync(string genesisId)
@@ -33,7 +33,7 @@ public class OmniViewGenesisService : IOmniViewGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new OmniViewGenesisResult(true, generatedId, "Operation completed successfully");
+        return new OmniViewGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<OmniViewGenesisResult> StreamGenesisEventsAsync(string genesisId, CancellationToken cancellationToken)
@@ -45,7 +45,7 @@ public class OmniViewGenesisService : IOmniViewGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new OmniViewGenesisResult(true, generatedId, "Operation completed successfully");
+        return new OmniViewGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<OmniViewGenesisResult> GenerateGenesisReportAsync(string genesisId, string format)
@@ -57,7 +57,7 @@ public class OmniViewGenesisService : IOmniViewGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new OmniViewGenesisResult(true, generatedId, "Operation completed successfully");
+        return new OmniViewGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<OmniViewGenesisResult> GetGenesisMetricsAsync(string genesisId)
@@ -69,7 +69,7 @@ public class OmniViewGenesisService : IOmniViewGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new OmniViewGenesisResult(true, generatedId, "Operation completed successfully");
+        return new OmniViewGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
     public async Task<OmniViewGenesisResult> CreateGenesisDashboardAsync(GenesisDashboardRequest request)
@@ -82,7 +82,7 @@ public class OmniViewGenesisService : IOmniViewGenesisService
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return new OmniViewGenesisResult(true, generatedId, "Operation completed successfully");
+        return new OmniViewGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 }
 

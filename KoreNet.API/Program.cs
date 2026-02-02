@@ -536,7 +536,7 @@ builder.Services.AddScoped<IKoreNationIntegrationService, KoreNationIntegrationS
 builder.Services.AddScoped<IKoreNowIntegrationService, KoreNowIntegrationService>();
 builder.Services.AddScoped<IGlobalPassportValidationService, GlobalPassportValidationService>();
 builder.Services.AddScoped<ISymbolicUniversalService, SymbolicUniversalService>();
-builder.Services.AddScoped<IEscrowSmartContractService, EscrowSmartContractService>();
+builder.Services.AddScoped<KoreNet.API.Services.IEscrowSmartContractService, KoreNet.API.Services.EscrowSmartContractService>();
 builder.Services.AddScoped<IProductionBlockchainGateway, ProductionBlockchainGateway>();
 builder.Services.AddScoped<IComplianceIntegrationService, ComplianceIntegrationService>();
 builder.Services.AddScoped<IKorePulseIntegrationService, KorePulseIntegrationService>();
