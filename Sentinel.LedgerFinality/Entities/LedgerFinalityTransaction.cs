@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Sentinel.LedgerFinality.Enums;
 
 namespace Sentinel.LedgerFinality.Entities;
@@ -8,7 +9,8 @@ namespace Sentinel.LedgerFinality.Entities;
 /// </summary>
 public class LedgerFinalityTransaction
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = CreateSecureGuid();
+    private static Guid CreateSecureGuid() { var b = new byte[16]; RandomNumberGenerator.Fill(b); return new Guid(b); }
     
     /// <summary>KoreID for the transaction</summary>
     public required string KoreId { get; set; }
@@ -118,7 +120,8 @@ public class LedgerFinalityTransaction
 /// </summary>
 public class LedgerStateTransition
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = CreateSecureGuid();
+    private static Guid CreateSecureGuid() { var b = new byte[16]; RandomNumberGenerator.Fill(b); return new Guid(b); }
     
     public Guid TransactionId { get; set; }
     
