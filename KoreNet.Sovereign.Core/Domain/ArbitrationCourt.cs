@@ -1,4 +1,5 @@
 using KoreNet.Sovereign.Core.Enums;
+using System.Security.Cryptography;
 
 namespace KoreNet.Sovereign.Core.Domain;
 
@@ -7,7 +8,7 @@ namespace KoreNet.Sovereign.Core.Domain;
 /// </summary>
 public class ArbitrationCourt
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public string Name { get; set; } = "Kore Nation Financial Arbitration Court";
     public string Code { get; set; } = "KNFAC";
     public string LegalEntityId { get; set; } = string.Empty;
@@ -36,7 +37,7 @@ public class ArbitrationCourt
 /// </summary>
 public class Arbitrator
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid ArbitrationCourtId { get; set; }
     public string ArbitratorNumber { get; set; } = string.Empty;
     
@@ -71,7 +72,7 @@ public class Arbitrator
 /// </summary>
 public class Dispute
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid ArbitrationCourtId { get; set; }
     public string CaseNumber { get; set; } = string.Empty;
     
@@ -129,7 +130,7 @@ public class Dispute
 /// </summary>
 public class DisputeDocument
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid DisputeId { get; set; }
     public string DocumentNumber { get; set; } = string.Empty;
     public string DocumentType { get; set; } = string.Empty;
@@ -149,7 +150,7 @@ public class DisputeDocument
 /// </summary>
 public class DisputeHearing
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid DisputeId { get; set; }
     public string HearingNumber { get; set; } = string.Empty;
     public string HearingType { get; set; } = string.Empty;
@@ -172,7 +173,7 @@ public class DisputeHearing
 /// </summary>
 public class DisputeSubmission
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid DisputeId { get; set; }
     public string SubmissionNumber { get; set; } = string.Empty;
     public string SubmissionType { get; set; } = string.Empty;
@@ -192,7 +193,7 @@ public class DisputeSubmission
 /// </summary>
 public class ArbitrationRuling
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid ArbitrationCourtId { get; set; }
     public Guid DisputeId { get; set; }
     public string RulingNumber { get; set; } = string.Empty;
@@ -241,7 +242,7 @@ public class ArbitrationRuling
 /// </summary>
 public class RulingOrder
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid RulingId { get; set; }
     public int OrderNumber { get; set; }
     public string OrderType { get; set; } = string.Empty;
@@ -260,7 +261,7 @@ public class RulingOrder
 /// </summary>
 public class EnforcementAction
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid RulingId { get; set; }
     public string ActionNumber { get; set; } = string.Empty;
     

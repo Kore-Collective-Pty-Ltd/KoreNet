@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
+using System.Security.Cryptography;
 
 namespace KoreNet.API.Controllers
 {
@@ -38,7 +39,7 @@ namespace KoreNet.API.Controllers
             [FromBody] GlobalRestrictionRevocationApiRequest request,
             CancellationToken ct)
         {
-            var operationId = $"GRV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+            var operationId = $"GRV-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
             _logger.LogInformation("GLOBAL_RESTRICTION_REVOCATION: Starting operation {OperationId}", operationId);
 
             try
@@ -80,7 +81,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("API: Executing auto-configured global restriction revocation");
-                var operationId = $"GRV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+                var operationId = $"GRV-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
 
                 var request = new GlobalRevocationRequest
                 {
@@ -119,7 +120,7 @@ namespace KoreNet.API.Controllers
             [FromBody] BlanketRevocationApiRequest request,
             CancellationToken ct)
         {
-            var operationId = $"GBR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+            var operationId = $"GBR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
             _logger.LogInformation("GLOBAL_BLANKET_REVOCATION: Starting operation {OperationId} for type {Type}", operationId, restrictionType);
 
             try

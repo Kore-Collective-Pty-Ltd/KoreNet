@@ -3,6 +3,7 @@ using Common.Fabric;
 using OpenTelemetry.Trace;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using System.Security.Cryptography;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -145,7 +146,7 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
     var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "standard";
-    var traceId = Guid.NewGuid().ToString("N");
+    var traceId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
     
     context.Response.Headers["x-sentinel-trace"] = traceId;
     

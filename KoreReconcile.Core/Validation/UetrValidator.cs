@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
 
 namespace KoreReconcile.Core.Validation
 {
@@ -111,7 +112,7 @@ namespace KoreReconcile.Core.Validation
 
         public string GenerateUetr()
         {
-            var uetr = Guid.NewGuid().ToString().ToLowerInvariant();
+            var uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString().ToLowerInvariant();
             _logger.LogDebug("Generated new UETR: {Uetr}", uetr);
             return uetr;
         }

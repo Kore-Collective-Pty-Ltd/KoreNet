@@ -4,6 +4,7 @@ using Grpc.Net.Client;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Sentinel.Module.Grpc;
+using System.Security.Cryptography;
 
 namespace KoreNet.API.Handlers.Sentinel;
 
@@ -315,7 +316,7 @@ public class SentinelGrpcClient : ISentinelGrpcClient, IDisposable
             {
                 TransactionId = decisionId,
                 EscalationTier = 1, // Default tier
-                CorrelationId = Guid.NewGuid().ToString()
+                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
             };
             
             var grpcResponse = await _client.GenerateIncidentPackAsync(grpcRequest);
@@ -352,7 +353,7 @@ public class SentinelGrpcClient : ISentinelGrpcClient, IDisposable
                 EvidenceType = EvidenceTypeProto.ManualCreditConfirm,
                 Source = EvidenceSourceProto.ManualUpload,
                 ObservedAt = DateTime.UtcNow.ToString("O"),
-                CorrelationId = Guid.NewGuid().ToString(),
+                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 ExternalReference = request.UserApprovalId
             };
             

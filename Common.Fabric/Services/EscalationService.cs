@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services
 {
@@ -52,7 +53,7 @@ namespace Common.Fabric.Services
         {
             var result = new EscalationServiceResult
             {
-                EscalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
+                EscalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
                 TriggerId = request.TriggerId,
                 KoreId = request.KoreId,
                 TriggerType = request.TriggerType,

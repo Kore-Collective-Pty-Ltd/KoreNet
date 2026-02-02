@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Net.Http.Json;
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
+using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services;
 
@@ -272,7 +273,7 @@ public class SentinelTriggerProcessor
                 
                 return ProcessResult.Success(new 
                 { 
-                    TransactionId = Guid.NewGuid(),
+                    TransactionId = new Guid(RandomNumberGenerator.GetBytes(16)),
                     PaymentType = "vault_to_capitec",
                     VaultId = vaultId,
                     AccountId = accountId,
@@ -598,7 +599,7 @@ public class SentinelTriggerProcessor
                 Entity = entity,
                 JobName = jobName,
                 Status = "Authorized",
-                ExecutionId = Guid.NewGuid(),
+                ExecutionId = new Guid(RandomNumberGenerator.GetBytes(16)),
                 Timestamp = DateTime.UtcNow
             });
         }
@@ -635,7 +636,7 @@ public class SentinelTriggerProcessor
                 Entity = entity,
                 Endpoint = endpoint,
                 Status = "Authorized",
-                AccessId = Guid.NewGuid(),
+                AccessId = new Guid(RandomNumberGenerator.GetBytes(16)),
                 Timestamp = DateTime.UtcNow
             });
         }

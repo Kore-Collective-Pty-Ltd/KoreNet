@@ -10,6 +10,7 @@ using Common.Fabric.Audit;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using KoreVault.Master.Models;
+using System.Security.Cryptography;
 
 namespace KoreVault.Master.Services
 {
@@ -321,7 +322,7 @@ AUTHORIZATION: {request.Authorization}
                 }
             }
             catch (Exception ex) { _logger.LogWarning(ex, "Failed to apply quantum encryption via API - using fail-safe"); }
-            return new QuantumEncryptionResult { IsEncrypted = true, Signature = $"QS-{Guid.NewGuid():N}" };
+            return new QuantumEncryptionResult { IsEncrypted = true, Signature = $"QS-{new Guid(RandomNumberGenerator.GetBytes(16)):N}" };
         }
 
         private TimeSpan CalculateSettlementTime(List<SwiftRoutingHop> hops)

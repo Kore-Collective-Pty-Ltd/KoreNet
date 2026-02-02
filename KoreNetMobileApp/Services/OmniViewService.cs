@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
 
 namespace KoreNetMobileApp.Services
 {
@@ -107,7 +108,7 @@ namespace KoreNetMobileApp.Services
 
                 // PRODUCTION: Hummingbird AI analysis requires real AI service integration
                 _logger.LogError("PRODUCTION: GetTransactionTraceAsync requires real Hummingbird AI service for analysis");
-                throw new InvalidOperationException($"Transaction trace requires real Hummingbird AI service integration. No Guid.NewGuid() analysis IDs or hardcoded risk scores allowed in production. TransactionId: {transactionId}");
+                throw new InvalidOperationException($"Transaction trace requires real Hummingbird AI service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) analysis IDs or hardcoded risk scores allowed in production. TransactionId: {transactionId}");
             }
             catch (Exception ex)
             {
@@ -170,7 +171,7 @@ namespace KoreNetMobileApp.Services
         {
             // PRODUCTION: Quantum state requires real quantum module integration
             _logger.LogError("PRODUCTION: GetQuantumStateAsync requires real quantum module integration for quantum state");
-            throw new InvalidOperationException("Quantum state requires real quantum module integration. No Guid.NewGuid() quantum hashes or hardcoded coherence values allowed in production.");
+            throw new InvalidOperationException("Quantum state requires real quantum module integration. No new Guid(RandomNumberGenerator.GetBytes(16)) quantum hashes or hardcoded coherence values allowed in production.");
         }
 
         /// <summary>
@@ -180,7 +181,7 @@ namespace KoreNetMobileApp.Services
         {
             // PRODUCTION: Event monitoring requires real monitoring service integration
             _logger.LogError("PRODUCTION: GetRecentEventsAsync requires real monitoring service for event data");
-            throw new InvalidOperationException("Event monitoring requires real monitoring service integration. No Random() event generation or Guid.NewGuid() event IDs allowed in production.");
+            throw new InvalidOperationException("Event monitoring requires real monitoring service integration. No Random() event generation or new Guid(RandomNumberGenerator.GetBytes(16)) event IDs allowed in production.");
         }
     }
 
