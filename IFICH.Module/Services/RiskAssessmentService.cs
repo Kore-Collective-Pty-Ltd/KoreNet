@@ -71,9 +71,13 @@ namespace IFICH.Module.Services
             var exposureHash = GenerateExposureHash(participantId, category, currentExposure, now);
             var lickSignature = GenerateLickSignature(participantId, exposureHash, now);
 
+            using var rng = RandomNumberGenerator.Create();
+            var idBytes = new byte[16];
+            rng.GetBytes(idBytes);
+
             var exposure = new RiskExposure
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(idBytes),
                 ParticipantId = participantId,
                 ParticipantType = ParticipantType.COMMERCIAL_BANK,
                 Category = category,
@@ -189,9 +193,13 @@ namespace IFICH.Module.Services
             var assessmentHash = GenerateAssessmentHash(totalExposure, utilizationRate, riskLevel, now);
             var lickSignature = GenerateLickSignature("SYSTEMIC", assessmentHash, now);
 
+            using var rng2 = RandomNumberGenerator.Create();
+            var assessmentIdBytes = new byte[16];
+            rng2.GetBytes(assessmentIdBytes);
+
             var assessment = new SystemicRiskAssessment
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(assessmentIdBytes),
                 AssessmentId = $"IFICH-SRA-{now:yyyyMMddHHmmss}",
                 TotalSystemExposure = totalExposure,
                 SystemicRiskLimit = systemicLimit,
