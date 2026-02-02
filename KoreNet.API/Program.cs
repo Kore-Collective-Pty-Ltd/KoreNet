@@ -140,7 +140,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IKipResyncOrchestrator, KoreNet.
 builder.Services.AddScoped<global::Common.Fabric.SurvivableFinancialOS.Data.ISurvivableDataAccess>(sp =>
     new KoreNet.API.Data.SurvivableDataAccess(
         sp.GetRequiredService<Fabric.Data.Data.FabricDbContext>(),
-        sp.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>()));
+        sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.API.Data.SurvivableDataAccess>>()));
 builder.Services.AddScoped<KoreNet.API.Services.IInvestecOnboardingService, KoreNet.API.Services.InvestecOnboardingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWelcomePackGenerator, KoreNet.API.Services.WelcomePackGenerator>();
 
