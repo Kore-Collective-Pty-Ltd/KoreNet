@@ -1,5 +1,6 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Common.Fabric.Services;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
@@ -20,17 +21,20 @@ public class CardTokenVaultService : ICardTokenVaultService
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
     private readonly FabricDbContext _dbContext;
+    private readonly IKoreIdService _koreIdService;
 
     public CardTokenVaultService(
         ILogger<CardTokenVaultService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger,
-        FabricDbContext dbContext)
+        FabricDbContext dbContext,
+        IKoreIdService koreIdService)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
         _dbContext = dbContext;
+        _koreIdService = koreIdService;
     }
 
     private static string ComputeHash(string input)
@@ -73,7 +77,7 @@ public class CardTokenVaultService : ICardTokenVaultService
         if (existingCard != null)
             return new TokenizeResult(true, existingCard.Id, cardLast4, existingCard.CardNetwork, DateTime.UtcNow.AddYears(5), null);
 
-        var cardId = $"CARD-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+        var cardId = _koreIdService.GenerateCardKoreId();
         var cardRecord = new CardRecord
         {
             Id = cardId,
@@ -220,7 +224,7 @@ public class CardTokenVaultService : ICardTokenVaultService
 
     public Task<NetworkTokenResult> ProvisionNetworkTokenAsync(NetworkTokenRequest request)
     {
-        var networkTokenId = $"NTK-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+        var networkTokenId = _koreIdService.GenerateSpecialKoreId("NTK", "NTWK");
         return Task.FromResult(new NetworkTokenResult(true, networkTokenId, GenerateSecureToken(), request.Network, DateTime.UtcNow.AddYears(5), null));
     }
 
@@ -241,7 +245,10 @@ public class CardTokenVaultService : ICardTokenVaultService
 
     public Task<CryptogramResult> GenerateCryptogramAsync(string token, CryptogramRequest request)
     {
-        var cryptogram = Convert.ToBase64String(Guid.NewGuid().ToByteArray());
+        using var rng = RandomNumberGenerator.Create();
+        var cryptoBytes = new byte[16];
+        rng.GetBytes(cryptoBytes);
+        var cryptogram = Convert.ToBase64String(cryptoBytes);
         return Task.FromResult(new CryptogramResult(true, cryptogram, "05", DateTime.UtcNow.AddMinutes(5), null));
     }
 
@@ -290,7 +297,7 @@ public class CardTokenVaultService : ICardTokenVaultService
 
     public Task<KeyRotationResult> RotateEncryptionKeyAsync(string keyId)
     {
-        var newKeyId = $"KEY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        var newKeyId = _koreIdService.GenerateSpecialKoreId("KEY", "RKEY");
         return Task.FromResult(new KeyRotationResult(true, newKeyId, DateTime.UtcNow, 0, null));
     }
 
