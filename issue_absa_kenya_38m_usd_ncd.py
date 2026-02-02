@@ -54,9 +54,8 @@ KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
 AUTHORIZED_SIGNATORY = "Bryan Wayne Maiden A10475783"
 CLEARSTREAM_DEPOSITORY_CODE = "CEDELULLXXX"
 
-# Output directory
-TIMESTAMP = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/absa_kenya_ncd_{TIMESTAMP}")
+# Output directory - use fixed directory name for cleaner repo structure
+OUTPUT_DIR = Path("/home/ubuntu/repos/KoreNet/absa_kenya_38m_usd_ncd")
 OUTPUT_DIR.mkdir(exist_ok=True)
 
 # Four Signatories for NCD certificates
@@ -74,7 +73,7 @@ ABSA_KENYA_NCD = {
     "registration_number": "C.12/2017",
     "address": "ABSA Towers, Loita Street, P.O. Box 30120-00100, Nairobi, Kenya",
     "country_code": "KE",
-    "swift_bic": "BABORKENX",
+    "swift_bic": "BARCKENX",
     "lei": "ABSAKENYA001LEI0001",
     "sector": "Banking & Financial Services",
     "principal": 38_000_000,  # 38M USD
