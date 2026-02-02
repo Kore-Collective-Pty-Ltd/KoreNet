@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Sentinel.Core.Services;
 using Sentinel.Core.Models;
+using System.Security.Cryptography;
 
 #pragma warning disable CS0162 // Unreachable code detected
 #pragma warning disable CS0029 // Cannot implicitly convert type
@@ -672,7 +673,7 @@ public class KoreNetVIPVaultController : ControllerBase
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             var amount = 15_000_000m;
             
             var vaultBalance = 50_000_000_000m;
@@ -1043,7 +1044,7 @@ public class KoreNetVIPVaultController : ControllerBase
 
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
 
             var complianceCheck = new
             {
@@ -1212,7 +1213,7 @@ public class KoreNetVIPVaultController : ControllerBase
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             var amount = 5000m;
             
             var vaultBalance = 50_000_000_000m;
@@ -1324,7 +1325,7 @@ public class KoreNetVIPVaultController : ControllerBase
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var mt103Trace = await GenerateHSBCFasterPaymentMT103(transferId, request.Amount);
             
@@ -1483,7 +1484,7 @@ VERIFICATION: PASSED
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             var amount = 10_000_000m;
             
             var vaultBalance = 500_000_000m;
@@ -1547,7 +1548,7 @@ VERIFICATION: PASSED
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var mt103Trace = await GenerateHSBCIBANTransferMT103(transferId, request.Amount);
             
@@ -1588,7 +1589,7 @@ VERIFICATION: PASSED
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             var amount = 1_000_000m;
             
             var vaultBalance = 500_000_000m;
@@ -1648,7 +1649,7 @@ VERIFICATION: PASSED
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var mt103Trace = await GenerateHSBCSEPATransferMT103(transferId, request.Amount);
             
@@ -1689,7 +1690,7 @@ VERIFICATION: PASSED
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             var amount = 50000m;
             
             var vaultBalance = 100_000_000m;
@@ -1903,7 +1904,7 @@ BLUE PARTNERS INVESTMENT LIMITED
 
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             await _auditLogService.LogAsync("BILAL_BARCLAYS_PAIRING", 
                 $"Bilal vault {request.VaultId} paired with Barclays UK account {barclaysAccount.AccountNumber} (Sort: {barclaysAccount.SortCode}) by {userId}", 
@@ -1945,7 +1946,7 @@ BLUE PARTNERS INVESTMENT LIMITED
 
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             await _auditLogService.LogAsync("CHASE_VAULT_PAIRING", 
                 $"Chase vault {request.VaultId} paired with JPMorgan Chase account {chaseAccount.AccountNumber} (SWIFT: {chaseAccount.SwiftCode}) by {userId}", 
@@ -1975,7 +1976,7 @@ BLUE PARTNERS INVESTMENT LIMITED
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var mt103Trace = await GenerateBilalTransferMT103(transferId, 15000m, "02852723", "231486");
             
@@ -2021,7 +2022,7 @@ BLUE PARTNERS INVESTMENT LIMITED
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             var amount = 8_500_000m;
             
             var vaultBalance = 50_000_000_000m;
@@ -2082,7 +2083,7 @@ BLUE PARTNERS INVESTMENT LIMITED
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var mt103Trace = await GenerateBilalTransferMT103(transferId, 100000m, "02852723", "231486");
             
@@ -2128,7 +2129,7 @@ BLUE PARTNERS INVESTMENT LIMITED
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             var amount = 10_000_000m;
             
             var vaultBalance = 1_000_000_000m;
@@ -2271,7 +2272,7 @@ REFERENCE: KORE COLLECTIVE
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var amount = 100000m; // 100,000 ZAR
             var capitecAccount = "1560706447";
@@ -2316,7 +2317,7 @@ REFERENCE: KORE COLLECTIVE
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var amount = 100000m; // 100,000 ZAR
             var nedbankAccount = "1317594924";
@@ -2468,7 +2469,7 @@ KORENOW PAYMENT EXECUTION
             
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             var amount = request.Amount;
             var targetAccount = request.AccountId;
             
@@ -2522,7 +2523,7 @@ KORENOW PAYMENT EXECUTION
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var mt103Trace = $@":20:{transferId}
 :23B:CRED
@@ -2580,7 +2581,7 @@ BLUE PARTNERS INVESTMENT LIMITED
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var mt103Trace = $@":20:{transferId}
 :23B:CRED
@@ -2641,7 +2642,7 @@ BLUE PARTNERS INVESTMENT LIMITED
 
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var mt103Trace = await GenerateMozambiqueTraceMT103(transactionId, amount, "0041104000471");
 
@@ -2680,7 +2681,7 @@ BLUE PARTNERS INVESTMENT LIMITED
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var amount = 20000000m; // $20,000,000 USD
             var accountNumber = "3592277895";
@@ -2761,7 +2762,7 @@ KORENOW PAYMENT EXECUTION
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             var amount = 777777m; // 777,777 EUR
             
             var mt103Trace = await GenerateLukeSEPATransferMT103(transferId, amount);
@@ -2803,7 +2804,7 @@ KORENOW PAYMENT EXECUTION
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             var amount = 7777777.77m; // 7,777,777.77 EUR
             
             var mt103Trace = await GenerateLukeIBANTransferMT103(transferId, amount);
@@ -2847,7 +2848,7 @@ KORENOW PAYMENT EXECUTION
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             var amount = 7777777.77m;
             
             var mt103Trace = await GenerateLukeUSDTransferMT103(transferId, amount);
@@ -3498,7 +3499,7 @@ VERIFICATION: PASSED
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             var amount = 1_000_000m;
             var vaultBalance = 25_000_000_000m;
             
@@ -3562,7 +3563,7 @@ VERIFICATION: PASSED
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             var vaultBalance = 25_000_000_000m; // 25B ZAR Standard Bank sovereign vault
             
             var mt103Trace = await GenerateStandardBankMT103(ledgerId, request.Amount ?? 0, request.KoreID);
@@ -3609,7 +3610,7 @@ VERIFICATION: PASSED
             var currency = "EUR";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var mt103Trace = await GenerateHamilton150MTraceMT103(transactionId, amount);
 
@@ -5297,7 +5298,7 @@ HAMILTON RESERVE SOVEREIGN OFFICE
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var amount = 250000m; // $250,000 USD
             var accountNumber = "138135116634";
@@ -5379,7 +5380,7 @@ URGENT OPERATIONAL FUNDS
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var amount = 100000m; // £100,000 GBP
             var accountNumber = "02852723";
@@ -5459,7 +5460,7 @@ URGENT OPERATIONAL FUNDS
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var amount = request.Amount > 0 ? request.Amount : 6546356.99m;
             var accountNumber = request.TargetAccount ?? "63012810487";
@@ -5537,7 +5538,7 @@ URGENT OPERATIONAL FUNDS
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var amount = 777777.77m; // €777,777.77 EUR
             var iban = "BE14 9670 5665 0083";
@@ -5618,7 +5619,7 @@ URGENT OPERATIONAL FUNDS TO LUKE LY
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             _logger.LogInformation("Generating Themba vault ledger for bank verification");
             
@@ -5679,7 +5680,7 @@ URGENT OPERATIONAL FUNDS TO LUKE LY
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var amount = 110000m; // 110,000 ZAR
             var accountNumber = "2318292198";
@@ -5748,7 +5749,7 @@ URGENT OPERATIONAL FUNDS TO LUKE LY
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var amount = 50000m; // Default amount for T Mokoena
             var accountNumber = "1561907985";
@@ -5817,7 +5818,7 @@ URGENT OPERATIONAL FUNDS TO LUKE LY
             var userId = User.Identity?.Name ?? "unknown";
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            var transferId = "PRODUCTION_ID_REQUIRED"; var ledgerId = "PRODUCTION_ID_REQUIRED"; var vaultId = "PRODUCTION_ID_REQUIRED"; var transactionId = "PRODUCTION_ID_REQUIRED"; var pairingId = "PRODUCTION_ID_REQUIRED"; return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
             
             var amount = 500000m; // Default amount for Lukhalomso Investments
             var accountNumber = "1317356128";

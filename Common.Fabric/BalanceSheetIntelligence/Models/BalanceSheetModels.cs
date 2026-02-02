@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.BalanceSheetIntelligence.Models;
 
@@ -82,7 +83,7 @@ public enum LiabilityClass
 
 public class SolvencySurface
 {
-    public string SurfaceId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+    public string SurfaceId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -139,7 +140,7 @@ public class LiabilityPosition
 
 public class SolvencyRisk
 {
-    public string RiskId { get; set; } = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
+    public string RiskId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant();
     public string RiskType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public decimal ImpactAmount { get; set; }
@@ -155,7 +156,7 @@ public class SolvencyRisk
 
 public class LiquidityGraph
 {
-    public string GraphId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+    public string GraphId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -229,7 +230,7 @@ public class LiquidityStressPoint
 
 public class EncumbranceMap
 {
-    public string MapId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+    public string MapId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -275,7 +276,7 @@ public class EncumbranceRisk
 
 public class CapitalBufferState
 {
-    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -329,7 +330,7 @@ public class CapitalBreachRisk
 
 public class StressScenarioResult
 {
-    public string ScenarioId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+    public string ScenarioId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
     public StressScenarioType ScenarioType { get; set; }
     public string ScenarioName { get; set; } = string.Empty;
     public DateTime ExecutedAt { get; set; } = DateTime.UtcNow;
@@ -389,7 +390,7 @@ public class StressScenarioDefinition
 
 public class BalanceSheetIntelligenceState
 {
-    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -410,7 +411,7 @@ public class BalanceSheetIntelligenceState
 
 public class BalanceSheetAlert
 {
-    public string AlertId { get; set; } = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
+    public string AlertId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant();
     public string AlertType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Severity { get; set; } = string.Empty;

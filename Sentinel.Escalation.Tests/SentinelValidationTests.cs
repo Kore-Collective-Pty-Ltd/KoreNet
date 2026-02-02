@@ -4,6 +4,7 @@ using KoreNet.Sentinel.Contracts.DTOs;
 using KoreNet.Sentinel.Contracts.Enums;
 using KoreNet.Sentinel.Contracts.Validation;
 using Xunit;
+using System.Security.Cryptography;
 
 namespace Sentinel.Escalation.Tests;
 
@@ -20,7 +21,7 @@ public class SentinelValidationTests
     {
         return new SentinelCaseActionRequestDto
         {
-            RequestId = Guid.NewGuid().ToString(),
+            RequestId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             TimestampUtc = DateTimeOffset.UtcNow,
             Actor = new ActorDto { Type = ActorType.SYSTEM },
             HumanGate = new HumanGateDto
@@ -33,7 +34,7 @@ public class SentinelValidationTests
             Case = new CaseDto
             {
                 KoreId = "KORE-123",
-                CorrelationId = Guid.NewGuid().ToString(),
+                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 Bank = "Test Bank",
                 Channel = "SWIFT",
                 Amount = 100000,

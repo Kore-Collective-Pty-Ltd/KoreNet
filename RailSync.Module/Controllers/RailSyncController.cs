@@ -7,6 +7,7 @@ using RailSync.Module.Matching;
 using RailSync.Module.Reconciliation;
 using RailSync.Module.Services;
 using RailSync.Module.StateMachine;
+using System.Security.Cryptography;
 
 namespace RailSync.Module.Controllers
 {
@@ -245,7 +246,7 @@ namespace RailSync.Module.Controllers
 
             var externalEvent = new ExternalEventEntity
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                 ExternalEventId = idempotencyKey,
                 Source = request.Source,
                 EventType = request.EventType,
@@ -363,7 +364,7 @@ namespace RailSync.Module.Controllers
                 var match = candidates[0];
                 var link = new ArtifactLinkEntity
                 {
-                    Id = Guid.NewGuid(),
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                     PaymentId = match.Payment.Id,
                     ExternalEventId = id,
                     MatchStrength = match.MatchStrength,

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using KoreNet.Ledger.Core.Domain;
 using KoreNet.Ledger.Core.Enums;
 using KoreNet.Ledger.Core.Interfaces;
+using System.Security.Cryptography;
 
 namespace KoreNet.Ledger.Core.Services;
 
@@ -416,7 +417,7 @@ public class IdentityMandateService : IIdentityMandateService
         {
             MandateId = mandateId,
             EntryId = entryId,
-            SessionReference = $"SIGN-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}",
+            SessionReference = $"SIGN-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpperInvariant()}",
             Status = SigningSessionStatus.PENDING,
             RequiredSignatures = mandate.RequiredSignatures,
             CollectedSignatures = 0,

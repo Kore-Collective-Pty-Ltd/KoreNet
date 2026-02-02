@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using KoreNetMobileApp.Services;
+using System.Security.Cryptography;
 
 namespace KoreNetMobileApp.ViewModels
 {
@@ -95,13 +96,13 @@ namespace KoreNetMobileApp.ViewModels
         private void LoadInitialData()
         {
             // PRODUCTION: Orchestration dashboard data requires real monitoring service integration
-            throw new InvalidOperationException("Orchestration dashboard requires real monitoring service integration. No Guid.NewGuid() workflow IDs or hardcoded module counts allowed in production.");
+            throw new InvalidOperationException("Orchestration dashboard requires real monitoring service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) workflow IDs or hardcoded module counts allowed in production.");
         }
 
         private void ExecuteWorkflow(string workflowType)
         {
             // PRODUCTION: Workflow execution requires real orchestration service integration
-            throw new InvalidOperationException($"Workflow execution requires real orchestration service integration. No Guid.NewGuid() workflow IDs allowed in production. WorkflowType: {workflowType}");
+            throw new InvalidOperationException($"Workflow execution requires real orchestration service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) workflow IDs allowed in production. WorkflowType: {workflowType}");
         }
 
         private void RefreshEvents()

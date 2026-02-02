@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
 
 namespace KoreNet.API.Handlers.Sentinel;
 
@@ -59,7 +60,7 @@ public class SentinelController : ControllerBase
             }
 
             // Generate correlation ID
-            var correlationId = Guid.NewGuid().ToString();
+            var correlationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
             // Publish to Service Bus via internal API
             var published = await PublishToServiceBusAsync("bank.funds.events", request, correlationId);
@@ -110,7 +111,7 @@ public class SentinelController : ControllerBase
             }
 
             // Generate correlation ID
-            var correlationId = Guid.NewGuid().ToString();
+            var correlationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
             // Publish to Service Bus
             var published = await PublishToServiceBusAsync("bank.ledger.signals", request, correlationId);
@@ -154,7 +155,7 @@ public class SentinelController : ControllerBase
             }
 
             // Generate correlation ID
-            var correlationId = Guid.NewGuid().ToString();
+            var correlationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
             // Call Sentinel gRPC service directly
             var result = await _sentinelClient.EvaluateAsync(request, correlationId);
@@ -369,7 +370,7 @@ public class SentinelController : ControllerBase
 // DTOs
 public class FundEventRequest
 {
-    public string EventId { get; set; } = Guid.NewGuid().ToString();
+    public string EventId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
     public string BankName { get; set; } = string.Empty;
     public string AccountNumber { get; set; } = string.Empty;
     public string AccountType { get; set; } = "CURRENT";
@@ -396,7 +397,7 @@ public class FundEventRequest
 
 public class LedgerSignalRequest
 {
-    public string SignalId { get; set; } = Guid.NewGuid().ToString();
+    public string SignalId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
     public string BankName { get; set; } = string.Empty;
     public string AccountNumber { get; set; } = string.Empty;
     public string SignalType { get; set; } = string.Empty;

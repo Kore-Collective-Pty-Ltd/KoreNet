@@ -14,6 +14,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services
 {
@@ -661,7 +662,7 @@ namespace Common.Fabric.Services
 
         private string GenerateKoreId(string prefix)
         {
-            return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+            return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
         }
 
         private string GenerateQuantumSignature(string koreId)

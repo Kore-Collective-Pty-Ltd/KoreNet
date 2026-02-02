@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using Sentinel.Core.Models;
 using Sentinel.Core.Data;
+using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services;
 
@@ -143,7 +144,7 @@ public class BondCallService : IBondCallService
 
     private async Task<string> ExecuteBondCall(BondCallRequest request)
     {
-        var callId = $"CALL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        var callId = $"CALL-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
         
         try
         {

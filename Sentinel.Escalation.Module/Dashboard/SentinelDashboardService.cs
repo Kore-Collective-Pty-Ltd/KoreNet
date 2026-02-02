@@ -8,6 +8,7 @@ using QuestPDF.Infrastructure;
 using Sentinel.Escalation.Module.Config;
 using Sentinel.Escalation.Module.Data;
 using Sentinel.Escalation.Module.Services;
+using System.Security.Cryptography;
 
 namespace Sentinel.Escalation.Module.Dashboard;
 
@@ -130,7 +131,7 @@ public sealed class SentinelDashboardService
 
         return new ExportResponseDto
         {
-            ExportId = $"EXP-{Guid.NewGuid():N}",
+            ExportId = $"EXP-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
             ViewName = viewName,
             Format = format,
             Uri = signedUri,

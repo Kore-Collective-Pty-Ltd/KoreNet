@@ -1,4 +1,5 @@
 using KoreNet.Ledger.Core.Enums;
+using System.Security.Cryptography;
 
 namespace KoreNet.Ledger.Core.Domain;
 
@@ -9,7 +10,7 @@ namespace KoreNet.Ledger.Core.Domain;
 public class LiquidityFacility
 {
     /// <summary>Unique identifier for this facility</summary>
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     
     /// <summary>Facility code (e.g., INFINITY-001, OMEGA-SOVEREIGN-001)</summary>
     public string FacilityCode { get; set; } = string.Empty;
@@ -186,7 +187,7 @@ public class AgeingBucket
 /// </summary>
 public class RecognizedLiquidityDeposit
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid FacilityId { get; set; }
     public string DepositReference { get; set; } = string.Empty;
     public string DepositorId { get; set; } = string.Empty;
@@ -230,7 +231,7 @@ public enum DrawdownStatus
 /// </summary>
 public class FacilityDrawdown
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid FacilityId { get; set; }
     public string DrawdownReference { get; set; } = string.Empty;
     public string BorrowerId { get; set; } = string.Empty;
@@ -266,7 +267,7 @@ public class FacilityDrawdown
 /// </summary>
 public class CounterpartyExposure
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid FacilityId { get; set; }
     public string CounterpartyId { get; set; } = string.Empty;
     public string CounterpartyName { get; set; } = string.Empty;

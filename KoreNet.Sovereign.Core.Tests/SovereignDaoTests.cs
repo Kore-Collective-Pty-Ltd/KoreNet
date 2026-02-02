@@ -2,6 +2,7 @@ using FluentAssertions;
 using KoreNet.Sovereign.Core.Domain;
 using KoreNet.Sovereign.Core.Enums;
 using Xunit;
+using System.Security.Cryptography;
 
 namespace KoreNet.Sovereign.Core.Tests;
 
@@ -81,7 +82,7 @@ public class SovereignDaoTests
     {
         var vote = new ChamberVote
         {
-            MemberId = Guid.NewGuid(),
+            MemberId = new Guid(RandomNumberGenerator.GetBytes(16)),
             IsInFavor = true,
             IsAbstention = false,
             VotingWeight = 50

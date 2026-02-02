@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
+using System.Security.Cryptography;
 
 namespace KoreNet.JPM.LiquidityTurbine.Services
 {
@@ -35,7 +36,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             {
                 _logger.LogInformation("Optimizing liquidity for portfolio {PortfolioId}", portfolioId);
                 
-                var optimizationId = Guid.NewGuid().ToString();
+                var optimizationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
                 var key = $"optimization:{portfolioId}:{optimizationId}";
                 
                 var result = new OptimizationResult

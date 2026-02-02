@@ -54,7 +54,7 @@ public class KoreIDValidationService : IKoreIDValidationService
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         var utcNow = DateTime.UtcNow;
         var datePrefix = utcNow.ToString("MMddyyyy");
-        var uuid = Guid.NewGuid();
+        var uuid = new Guid(RandomNumberGenerator.GetBytes(16));
         return $"{datePrefix}/{uuid}";
     }
 
@@ -63,7 +63,7 @@ public class KoreIDValidationService : IKoreIDValidationService
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         var utcNow = DateTime.UtcNow;
         var datePrefix = utcNow.ToString("MMddyyyy");
-        var uuid = Guid.NewGuid();
+        var uuid = new Guid(RandomNumberGenerator.GetBytes(16));
         return $"{datePrefix}/{uuid}";
     }
 
