@@ -1067,7 +1067,15 @@ namespace Common.Fabric
             // - VISIBLE/DEPENDABLE/AVAILABLE/SPENDABLE requires NodeDeskStatus >= FINAL
             services.AddScoped<INodeDeskVerificationService, NodeDeskVerificationService>();
 
-            // SA Bank Rails Sync Orchestrator - Comprehensive orchestrator for SA bank rails
+            // PASA Rail Execution Service - CRITICAL service for executing PASA rail crossings
+            // Connects to PASA clearing infrastructure (SAMOS, EFT, RTC, PayShap, SASWITCH)
+            // 9-step crossing flow: Node desk submission, message formatting, LICK signing, rail submission,
+            // acknowledgment, clearing, settlement, node desk crossing confirmation, hub node broadcast
+            // All 21 LICK variants, all 16 UV variants, OmniVision enabled
+            services.AddScoped<IPasaRailExecutionService, PasaRailExecutionService>();
+            services.AddHttpClient<IPasaRailExecutionService, PasaRailExecutionService>();
+
+            // SA Bank Rails Sync Orchestrator- Comprehensive orchestrator for SA bank rails
             // Integrates: PASA rails, hub node communication, node desk verification
             // SA Banks: FNB, ABSA, CAPITEC, STANDARD, NEDBANK, INVESTEC
             // GBCC Risk Classes: HIGH (FNB), MEDIUM (ABSA, STANDARD, NEDBANK), VERY_HIGH (CAPITEC), LOW (INVESTEC)
