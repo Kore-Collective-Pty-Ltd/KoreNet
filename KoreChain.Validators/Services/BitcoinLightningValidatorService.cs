@@ -23,7 +23,7 @@ namespace KoreChain.Validators.Services
     {
         public BitcoinLightningValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
             : base(auditTrail, configuration, encryption, "BitcoinLightning",
-                   configuration["KoreChain:Validators:BitcoinLightning:NodeUrl"] ?? "http://localhost:8351",
+                   configuration["KoreChain:Validators:BitcoinLightning:NodeUrl"] ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinLightning:NodeUrl must be configured. No localhost fallback allowed."),
                    configuration["KoreChain:Validators:BitcoinLightning:PrivateKey"])
         {
         }
@@ -91,8 +91,9 @@ namespace KoreChain.Validators.Services
 
         protected override async Task<string> ExecuteBitcoinTransaction(string toAddress, double amount)
         {
-            // For Lightning, we use the LND REST API for on-chain transactions
-            var lndRestUrl = Environment.GetEnvironmentVariable("LND_REST_URL") ?? "https://localhost:8080";
+            // PRODUCTION ENFORCEMENT: LND REST API credentials required - no localhost fallback
+            var lndRestUrl = Environment.GetEnvironmentVariable("LND_REST_URL") 
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: LND_REST_URL must be configured. No localhost fallback allowed.");
             var lndMacaroon = Environment.GetEnvironmentVariable("LND_MACAROON");
 
             if (string.IsNullOrEmpty(lndMacaroon))

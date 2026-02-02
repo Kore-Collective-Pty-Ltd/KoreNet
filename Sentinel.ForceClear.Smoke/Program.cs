@@ -4,6 +4,7 @@ using System.Text.Json;
 using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Configuration;
 using Sentinel.ForceClear.Domain.Models;
+using System.Security.Cryptography;
 
 namespace Sentinel.ForceClear.Smoke;
 
@@ -74,12 +75,12 @@ public class Program
 
         var fundEvent = new FundEvent
         {
-            EventId = $"smoke-case1-{Guid.NewGuid():N}",
+            EventId = $"smoke-case1-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
             BankName = "fnb",
             AccountNumber = "62792142095",
             AccountType = AccountType.Current,
             KoreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}",
-            Uetr = Guid.NewGuid().ToString(),
+            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             Trn = $"TRN{DateTime.UtcNow:yyyyMMddHHmmss}",
             Amount = 1000000.00m,
             Currency = "ZAR",
@@ -114,12 +115,12 @@ public class Program
 
         var fundEvent = new FundEvent
         {
-            EventId = $"smoke-case2-{Guid.NewGuid():N}",
+            EventId = $"smoke-case2-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
             BankName = "absa",
             AccountNumber = "4078012345",
             AccountType = AccountType.LawyerTrust,
             KoreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}",
-            Uetr = Guid.NewGuid().ToString(),
+            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             Trn = $"TRN{DateTime.UtcNow:yyyyMMddHHmmss}",
             Amount = 5000000.00m,
             Currency = "ZAR",
@@ -155,12 +156,12 @@ public class Program
 
         var fundEvent = new FundEvent
         {
-            EventId = $"smoke-case3-{Guid.NewGuid():N}",
+            EventId = $"smoke-case3-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
             BankName = "nedbank",
             AccountNumber = "1234567890",
             AccountType = AccountType.Current,
             KoreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}",
-            Uetr = Guid.NewGuid().ToString(),
+            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             Trn = $"TRN{DateTime.UtcNow:yyyyMMddHHmmss}",
             Amount = 2500000.00m,
             Currency = "ZAR",

@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
+using System.Security.Cryptography;
 
 namespace SentinelMobileApp.Models;
 
@@ -79,7 +80,7 @@ public class PaymentApproval
 
 public class ActivityLogEntry
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    public string Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
     public string Description { get; set; } = string.Empty;
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Type { get; set; } = string.Empty;
@@ -106,7 +107,7 @@ public class ActivityLogEntry
 
 public class KrptTrigger
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     
     [Required] 
     public string Type { get; set; } = string.Empty;

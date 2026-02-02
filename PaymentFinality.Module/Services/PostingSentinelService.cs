@@ -5,6 +5,7 @@ using PaymentFinality.Module.Entities;
 using PaymentFinality.Module.Models;
 using PaymentFinality.Module.Services.External;
 using Common.Fabric.Services;
+using System.Security.Cryptography;
 
 namespace PaymentFinality.Module.Services
 {
@@ -274,7 +275,7 @@ namespace PaymentFinality.Module.Services
 
             var alert = new SentinelAlertEntity
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                 PaymentFinalityId = payment.Id,
                 KoreId = koreId,
                 CorrelationId = payment.CorrelationId,

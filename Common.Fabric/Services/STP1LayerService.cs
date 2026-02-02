@@ -484,7 +484,7 @@ namespace Common.Fabric.Services
         {
             try
             {
-                var settlementId = $"STP1-SETTLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                var settlementId = $"STP1-SETTLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
                 var transactionHash = GenerateTransactionHash(settlementId, request);
 
                 await _auditTrail.LogAsync("STP1_SETTLEMENT_INITIATED", new
@@ -559,7 +559,7 @@ namespace Common.Fabric.Services
 
         private string GenerateSTP1Id()
         {
-            return $"STP1-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+            return $"STP1-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
         }
 
         private string GenerateSTP1CertificateHash(string stpId, string paymentId, List<STP1ProcessingStep> steps)

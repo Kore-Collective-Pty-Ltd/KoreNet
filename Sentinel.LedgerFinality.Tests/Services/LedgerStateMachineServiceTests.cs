@@ -6,6 +6,7 @@ using Sentinel.LedgerFinality.Data;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Services;
 using Xunit;
+using System.Security.Cryptography;
 
 namespace Sentinel.LedgerFinality.Tests.Services;
 
@@ -20,7 +21,7 @@ public class LedgerStateMachineServiceTests : IDisposable
     public LedgerStateMachineServiceTests()
     {
         var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
-            .UseInMemoryDatabase(databaseName: $"LedgerFinality_StateMachine_{Guid.NewGuid()}")
+            .UseInMemoryDatabase(databaseName: $"LedgerFinality_StateMachine_{new Guid(RandomNumberGenerator.GetBytes(16))}")
             .Options;
 
         _dbContext = new LedgerFinalityDbContext(options);
@@ -52,8 +53,8 @@ public class LedgerStateMachineServiceTests : IDisposable
     {
         var request = new CreateTransactionRequest
         {
-            KoreId = $"KORE-{Guid.NewGuid():N}",
-            Uetr = Guid.NewGuid().ToString(),
+            KoreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             AmountMinorUnits = 100000,
             Currency = "USD",
             SenderBankCode = "SENDER001",
@@ -251,8 +252,8 @@ public class LedgerStateMachineServiceTests : IDisposable
     {
         return await _service.CreateTransactionAsync(new CreateTransactionRequest
         {
-            KoreId = $"KORE-{Guid.NewGuid():N}",
-            Uetr = Guid.NewGuid().ToString(),
+            KoreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
             AmountMinorUnits = 100000,
             Currency = "USD",
             SenderBankCode = "SENDER001",

@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
+using System.Security.Cryptography;
 
 namespace KoreNet.API.Controllers
 {
@@ -84,7 +85,7 @@ namespace KoreNet.API.Controllers
                 });
             }
 
-            var operationId = $"GFR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+            var operationId = $"GFR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
 
             _logger.LogInformation(
                 "GLOBAL_FORCE_RELEASE: Starting operation {OperationId} - Actor: {Actor}, " +
@@ -124,7 +125,7 @@ namespace KoreNet.API.Controllers
             var serviceRequest = new GlobalForceReleaseOperationRequest
             {
                 OperationId = operationId,
-                IdempotencyKey = request.IdempotencyKey ?? Guid.NewGuid().ToString(),
+                IdempotencyKey = request.IdempotencyKey ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 TargetVaultTypes = MapVaultTypes(request.TargetVaultTypes),
                 TargetVaultIds = request.TargetVaultIds ?? new List<string>(),
                 Currencies = request.Currencies ?? new List<string>(),

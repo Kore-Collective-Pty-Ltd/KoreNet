@@ -11,6 +11,7 @@ using Common.Fabric.Security;
 using Common.Fabric.Messaging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.SettlementTruth
 {
@@ -298,7 +299,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new OmnifinalMxResult
             {
-                ExecutionId = Guid.NewGuid().ToString(),
+                ExecutionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                 KoreId = request.KoreId,
                 Uetr = NormalizeUetr(request.Uetr),
                 Amount = request.Amount,
@@ -414,7 +415,7 @@ namespace Common.Fabric.SettlementTruth
 
             try
             {
-                var messageId = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}";
+                var messageId = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpperInvariant()}";
                 var creationDateTime = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
 
                 // Generate ISO 20022 pacs.008.001.08 XML

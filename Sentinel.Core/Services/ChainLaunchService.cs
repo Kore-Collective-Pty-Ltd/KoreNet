@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
+using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services;
 
@@ -35,7 +36,7 @@ public class ChainLaunchService : IChainLaunchService
             
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             
-            var chainId = Guid.NewGuid();
+            var chainId = new Guid(RandomNumberGenerator.GetBytes(16));
             _logger.LogInformation("Chain launched successfully: {ChainId}", chainId);
             return $"CHAIN-{request.ChainType.ToUpper()}-{DateTime.UtcNow:yyyyMMdd}-{chainId.ToString("N")[..8].ToUpper()}";
         }

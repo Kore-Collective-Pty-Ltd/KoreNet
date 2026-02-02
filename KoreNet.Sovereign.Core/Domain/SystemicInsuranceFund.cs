@@ -1,4 +1,5 @@
 using KoreNet.Sovereign.Core.Enums;
+using System.Security.Cryptography;
 
 namespace KoreNet.Sovereign.Core.Domain;
 
@@ -8,7 +9,7 @@ namespace KoreNet.Sovereign.Core.Domain;
 /// </summary>
 public class SystemicInsuranceFund
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public string Name { get; set; } = "Kore Nation Systemic Insurance Fund";
     public string Code { get; set; } = "KNSIF";
     public string LegalEntityId { get; set; } = string.Empty;
@@ -44,7 +45,7 @@ public class SystemicInsuranceFund
 /// </summary>
 public class InsuranceCoverage
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid InsuranceFundId { get; set; }
     public string CoverageCode { get; set; } = string.Empty;
     public string CoverageName { get; set; } = string.Empty;
@@ -81,7 +82,7 @@ public class InsuranceCoverage
 /// </summary>
 public class CoverageCondition
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid CoverageId { get; set; }
     public string ConditionCode { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -94,7 +95,7 @@ public class CoverageCondition
 /// </summary>
 public class InsuranceContribution
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid InsuranceFundId { get; set; }
     public string ContributionNumber { get; set; } = string.Empty;
     
@@ -130,7 +131,7 @@ public class InsuranceContribution
 /// </summary>
 public class InsuranceClaim
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid InsuranceFundId { get; set; }
     public Guid CoverageId { get; set; }
     public string ClaimNumber { get; set; } = string.Empty;
@@ -180,7 +181,7 @@ public class InsuranceClaim
 /// </summary>
 public class ClaimDocument
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid ClaimId { get; set; }
     public string DocumentType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -195,7 +196,7 @@ public class ClaimDocument
 /// </summary>
 public class ClaimPayment
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid ClaimId { get; set; }
     public string PaymentNumber { get; set; } = string.Empty;
     public decimal Amount { get; set; }
@@ -213,7 +214,7 @@ public class ClaimPayment
 /// </summary>
 public class DefaultWaterfall
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid InsuranceFundId { get; set; }
     public string WaterfallCode { get; set; } = string.Empty;
     public string WaterfallName { get; set; } = string.Empty;
@@ -240,7 +241,7 @@ public class DefaultWaterfall
 /// </summary>
 public class WaterfallTierConfig
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid WaterfallId { get; set; }
     public WaterfallTier Tier { get; set; }
     public int TierOrder { get; set; }
@@ -265,7 +266,7 @@ public class WaterfallTierConfig
 /// </summary>
 public class WaterfallExecution
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid WaterfallId { get; set; }
     public Guid? ClaimId { get; set; }
     public Guid? ResolutionActionId { get; set; }
@@ -300,7 +301,7 @@ public class WaterfallExecution
 /// </summary>
 public class WaterfallTierExecution
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid WaterfallExecutionId { get; set; }
     public WaterfallTier Tier { get; set; }
     public int TierOrder { get; set; }
@@ -324,7 +325,7 @@ public class WaterfallTierExecution
 /// </summary>
 public class PayoutAutomationRule
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
     public Guid InsuranceFundId { get; set; }
     public string RuleCode { get; set; } = string.Empty;
     public string RuleName { get; set; } = string.Empty;

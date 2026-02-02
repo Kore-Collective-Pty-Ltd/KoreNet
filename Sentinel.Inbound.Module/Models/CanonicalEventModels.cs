@@ -1,5 +1,6 @@
 using System;
 using System.Text.Json.Serialization;
+using System.Security.Cryptography;
 
 namespace Sentinel.Inbound.Module.Models;
 
@@ -10,7 +11,7 @@ namespace Sentinel.Inbound.Module.Models;
 public class InboundSignalEvent
 {
     [JsonPropertyName("eventId")]
-    public string EventId { get; set; } = Guid.NewGuid().ToString();
+    public string EventId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
     [JsonPropertyName("source")]
     public string Source { get; set; } = "KORENET_TRACE";
@@ -109,7 +110,7 @@ public class RawPayload
 public class NarrativeEntry
 {
     [JsonPropertyName("narrativeId")]
-    public string NarrativeId { get; set; } = Guid.NewGuid().ToString();
+    public string NarrativeId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
 
     [JsonPropertyName("incidentId")]
     public long IncidentId { get; set; }

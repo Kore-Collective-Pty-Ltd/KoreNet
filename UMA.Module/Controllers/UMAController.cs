@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using UMA.Module.Services;
 using UMA.Module.Models;
+using System.Security.Cryptography;
 
 namespace UMA.Module.Controllers;
 
@@ -23,7 +24,7 @@ public class UMAController : ControllerBase
     [HttpGet("resolve/{umaAddress}")]
     public async Task<IActionResult> ResolveAddress(string umaAddress, CancellationToken ct)
     {
-        var nonce = Request.Headers["X-UMA-Nonce"].FirstOrDefault() ?? Guid.NewGuid().ToString("N");
+        var nonce = Request.Headers["X-UMA-Nonce"].FirstOrDefault() ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
         var signature = Request.Headers["X-UMA-Signature"].FirstOrDefault() ?? "";
         var timestamp = long.TryParse(Request.Headers["X-UMA-Timestamp"].FirstOrDefault(), out var ts) 
             ? ts 

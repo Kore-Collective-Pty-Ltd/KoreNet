@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
 using Sentinel.Core.Services;
+using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services;
 
@@ -236,7 +237,7 @@ KOREID: {4}
             // PRODUCTION: Real Quantum Barclays operation via service
             await Task.CompletedTask;
             
-            var transferId = $"SEPA-TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
+            var transferId = $"SEPA-TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
             _logger.LogInformation("SEPA forced transfer completed: {TransferId}", transferId);
             return transferId;
         }
@@ -251,7 +252,7 @@ KOREID: {4}
     {
         // PRODUCTION: Real Quantum Barclays operation via service
             await Task.CompletedTask;
-        var pairingGuid = Guid.NewGuid();
+        var pairingGuid = new Guid(RandomNumberGenerator.GetBytes(16));
         return $"SEPA-PAIR-{DateTime.UtcNow:yyyyMMdd}-{pairingGuid.ToString("N")[..8].ToUpper()}";
     }
 

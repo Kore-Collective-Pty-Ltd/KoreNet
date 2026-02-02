@@ -7,6 +7,7 @@ using KoreNet.Config.Options;
 using KoreNet.Shared.Teams.DTOs;
 using KoreNet.Shared.Teams.Interfaces;
 using System.Text.Json;
+using System.Security.Cryptography;
 
 namespace KoreNet.Teams.Services;
 
@@ -139,7 +140,7 @@ public sealed class TeamsIntegrationHostedService : BackgroundService
 
     private async Task ProcessEventMessageAsync(ProcessMessageEventArgs args)
     {
-        var correlationId = Guid.TryParse(args.Message.CorrelationId, out var cid) ? cid : Guid.NewGuid();
+        var correlationId = Guid.TryParse(args.Message.CorrelationId, out var cid) ? cid : new Guid(RandomNumberGenerator.GetBytes(16));
         _logger.LogInformation("Processing event message {MessageId}, correlation {CorrelationId}",
             args.Message.MessageId, correlationId);
 
@@ -208,7 +209,7 @@ public sealed class TeamsIntegrationHostedService : BackgroundService
 
     private async Task ProcessCaseMessageAsync(ProcessMessageEventArgs args)
     {
-        var correlationId = Guid.TryParse(args.Message.CorrelationId, out var cid) ? cid : Guid.NewGuid();
+        var correlationId = Guid.TryParse(args.Message.CorrelationId, out var cid) ? cid : new Guid(RandomNumberGenerator.GetBytes(16));
         _logger.LogInformation("Processing case message {MessageId}, correlation {CorrelationId}",
             args.Message.MessageId, correlationId);
 

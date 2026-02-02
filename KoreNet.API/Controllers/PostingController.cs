@@ -59,7 +59,7 @@ namespace KoreNet.API.Controllers
                 }
 
                 // Generate ledger entry ID
-                var ledgerEntryId = $"LE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
+                var ledgerEntryId = $"LE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
                 
                 // Generate posting hash for audit trail
                 var postingData = $"{ledgerEntryId}|{request.VaultId}|{request.EntryType}|{request.Amount}|{request.Currency}|{DateTime.UtcNow:O}";

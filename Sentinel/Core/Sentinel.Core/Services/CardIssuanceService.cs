@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
+using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services;
 
@@ -30,7 +31,7 @@ public class CardIssuanceService : ICardIssuanceService
             
             await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
             
-            var cardId = Guid.NewGuid();
+            var cardId = new Guid(RandomNumberGenerator.GetBytes(16));
             var cardNumber = GenerateCardNumber(request.CardType);
             
             _logger.LogInformation("Card issued successfully: {CardId}", cardId);
@@ -48,8 +49,8 @@ public class CardIssuanceService : ICardIssuanceService
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         return new List<IssuedCard>
         {
-            new() { Id = Guid.NewGuid(), CardNumber = "****-****-****-1234", CardType = "virtual", VaultId = vaultId, SpendingLimit = 50000, IsActive = true },
-            new() { Id = Guid.NewGuid(), CardNumber = "****-****-****-5678", CardType = "physical", VaultId = vaultId, SpendingLimit = 100000, IsActive = true }
+            new() { Id = new Guid(RandomNumberGenerator.GetBytes(16)), CardNumber = "****-****-****-1234", CardType = "virtual", VaultId = vaultId, SpendingLimit = 50000, IsActive = true },
+            new() { Id = new Guid(RandomNumberGenerator.GetBytes(16)), CardNumber = "****-****-****-5678", CardType = "physical", VaultId = vaultId, SpendingLimit = 100000, IsActive = true }
         };
     }
 

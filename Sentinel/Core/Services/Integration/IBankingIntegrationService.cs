@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using Sentinel.Core.Models;
+using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services.Integration;
 
@@ -56,7 +57,7 @@ public class BankingIntegrationService : IBankingIntegrationService
             };
         }
         
-        var transferId = $"QBAR-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        var transferId = $"QBAR-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpper()}";
         
         return new BankTransferResult
         {
@@ -90,7 +91,7 @@ public class BankingIntegrationService : IBankingIntegrationService
             };
         }
         
-        var transferId = $"INV-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        var transferId = $"INV-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpper()}";
         
         return new BankTransferResult
         {
@@ -111,7 +112,7 @@ public class BankingIntegrationService : IBankingIntegrationService
         
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
-        var transferId = $"SBSA-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        var transferId = $"SBSA-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpper()}";
         
         return new BankTransferResult
         {
@@ -132,7 +133,7 @@ public class BankingIntegrationService : IBankingIntegrationService
         
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
-        var transferId = $"FNB-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        var transferId = $"FNB-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpper()}";
         
         return new BankTransferResult
         {
@@ -153,7 +154,7 @@ public class BankingIntegrationService : IBankingIntegrationService
         
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
-        var transferId = $"NED-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        var transferId = $"NED-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpper()}";
         
         return new BankTransferResult
         {
@@ -198,7 +199,7 @@ public class BankingIntegrationService : IBankingIntegrationService
         
         await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
         
-        var sepaReference = $"SEPA-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+        var sepaReference = $"SEPA-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpper()}";
         
         return new SEPATransferResult
         {

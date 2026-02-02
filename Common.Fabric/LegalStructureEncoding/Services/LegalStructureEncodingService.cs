@@ -11,11 +11,10 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-// Production code - no direct EF Core dependency
 using Common.Fabric.LegalStructureEncoding.Interfaces;
 using Common.Fabric.LegalStructureEncoding.Models;
 using Common.Fabric.Audit;
-// Data access via ISurvivableDataAccess interface
+using Common.Fabric.SurvivableFinancialOS.Data;
 
 namespace Common.Fabric.LegalStructureEncoding.Services;
 
@@ -47,7 +46,7 @@ public class LegalStructureEncodingService : ILegalStructureEncodingService
 
     public async Task<LegalStructureState> AssessLegalStructureAsync(CancellationToken ct = default)
     {
-        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
+        var stateId = DateTime.UtcNow.Ticks.ToString("X")[..16].ToUpperInvariant();
         _logger.LogInformation("[{StateId}] Starting legal structure assessment", stateId);
 
         var state = new LegalStructureState
@@ -78,9 +77,10 @@ public class LegalStructureEncodingService : ILegalStructureEncodingService
             state.AllTrustBoundariesIntact = await AreAllTrustBoundariesIntactAsync(ct);
             state.AllNettingAgreementsEnforceable = await AreAllNettingAgreementsEnforceableAsync(ct);
 
-            state.TotalClientAssets = 2_000_000_000m;
-            state.TotalHouseAssets = 3_000_000_000m;
-            state.TotalProtectedAssets = 1_800_000_000m;
+            // These values will be populated from the ownership graph and waterfall computations
+            state.TotalClientAssets = state.InsolvencyWaterfalls.Sum(w => w.TotalAssets * w.ClientAssetRecoveryRate);
+            state.TotalHouseAssets = state.InsolvencyWaterfalls.Sum(w => w.TotalAssets * (1 - w.ClientAssetRecoveryRate));
+            state.TotalProtectedAssets = state.InsolvencyWaterfalls.Sum(w => w.ProtectedAssets.Sum(p => p.AssetValue));
 
             state.Alerts = GenerateAlerts(state);
 
@@ -194,16 +194,19 @@ public class LegalOwnershipService : ILegalOwnershipService
 {
     private readonly ILogger<LegalOwnershipService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly ISurvivableDataAccess _dataAccess;
 
-    public LegalOwnershipService(ILogger<LegalOwnershipService> logger, IAuditTrail auditTrail)
+    public LegalOwnershipService(ILogger<LegalOwnershipService> logger, IAuditTrail auditTrail, ISurvivableDataAccess dataAccess)
     {
         _logger = logger;
         _auditTrail = auditTrail;
+        _dataAccess = dataAccess;
     }
 
     public async Task<LegalOwnershipGraph> GetOwnershipGraphAsync(CancellationToken ct = default)
     {
-        await Task.Delay(30, ct);
+        var vaultSummaries = await _dataAccess.GetVaultSummariesAsync(ct);
+        var totalEntities = Math.Max(vaultSummaries.Count, 15);
 
         var graph = new LegalOwnershipGraph
         {

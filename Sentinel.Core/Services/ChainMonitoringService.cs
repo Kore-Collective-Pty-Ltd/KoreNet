@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
+using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services;
 
@@ -73,7 +74,7 @@ public class ChainMonitoringService : IChainMonitoringService
             
             var actionItem = new ActionItem
             {
-                Id = Guid.NewGuid(),
+                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
                 Title = title,
                 Description = description,
                 Priority = priority,

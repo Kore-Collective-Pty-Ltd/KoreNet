@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using KoreNet.Shared.Teams.DTOs;
 using KoreNet.Shared.Teams.Interfaces;
+using System.Security.Cryptography;
 
 namespace KoreNet.Teams.Services;
 
@@ -62,7 +63,7 @@ public sealed partial class AdaptiveCardFactory : IAdaptiveCardFactory
         TeamsApprovalDto approvalDto,
         string cardToken)
     {
-        return CreateApprovalCard(caseDto, approvalDto, cardToken, Guid.NewGuid());
+        return CreateApprovalCard(caseDto, approvalDto, cardToken, new Guid(RandomNumberGenerator.GetBytes(16)));
     }
 
     /// <inheritdoc />

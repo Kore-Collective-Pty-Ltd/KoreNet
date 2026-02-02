@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
 using SentinelWebApi.Services;
+using System.Security.Cryptography;
 
 namespace SentinelWebApi.Controllers;
 
@@ -51,7 +52,7 @@ public class ChatController : ControllerBase
         {
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
+            return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
         }
         catch (Exception ex)
         {

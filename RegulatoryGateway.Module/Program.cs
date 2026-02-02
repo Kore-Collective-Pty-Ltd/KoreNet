@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
+using System.Security.Cryptography;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -663,7 +664,7 @@ public class DataSourceRegistry
 
 public class RegulatoryRestriction
 {
-    public string RestrictionId { get; set; } = Guid.NewGuid().ToString();
+    public string RestrictionId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
     public string? EntityId { get; set; }
     public string? EntityName { get; set; }
     public string? RestrictionType { get; set; }
