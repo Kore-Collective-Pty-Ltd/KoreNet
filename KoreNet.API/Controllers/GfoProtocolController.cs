@@ -79,6 +79,17 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                // PRODUCTION ENFORCEMENT: Block simulation mode
+                if (request.IsSimulation)
+                {
+                    _logger.LogWarning("GFO: Blocked simulation mode attempt for KoreId {KoreId}", request.KoreId);
+                    return BadRequest(new 
+                    { 
+                        error = "SIMULATION_BLOCKED",
+                        message = "Simulation mode is permanently disabled in production. All GFO operations must execute against live systems."
+                    });
+                }
+
                 _logger.LogInformation(
                     "GFO: Executing full protocol for KoreId {KoreId}, UETR {Uetr}",
                     request.KoreId, request.Uetr);
