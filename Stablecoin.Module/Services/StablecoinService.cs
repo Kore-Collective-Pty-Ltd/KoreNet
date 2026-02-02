@@ -245,7 +245,15 @@ public class StablecoinModuleService : IStablecoinService
 
     public Task<AttestationReport> GetLatestAttestationAsync(string symbol)
     {
-        return Task.FromResult(new AttestationReport(symbol, "Grant Thornton", DateTime.UtcNow.AddDays(-7), 50000000000m, 50000000000m, "Verified", "https://attestation.example.com/report"));
+        // PRODUCTION ENFORCEMENT: Attestation reports must come from real attestation service
+        var attestationEndpoint = Environment.GetEnvironmentVariable("ATTESTATION_SERVICE_ENDPOINT");
+        if (string.IsNullOrEmpty(attestationEndpoint))
+        {
+            throw new InvalidOperationException("ATTESTATION_SERVICE_ENDPOINT must be configured. No hardcoded example.com URLs allowed in production.");
+        }
+        
+        // Real attestation requires actual service integration
+        throw new InvalidOperationException($"Real attestation service integration required for {symbol}. Configure ATTESTATION_SERVICE_ENDPOINT and implement actual API call.");
     }
 
     public async Task<ComplianceStatus> CheckComplianceAsync(string walletId, string symbol)
