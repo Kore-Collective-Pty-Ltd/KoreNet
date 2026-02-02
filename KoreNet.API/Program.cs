@@ -990,9 +990,11 @@ builder.Services.AddHostedService<KoreNet.API.Services.ServiceBusTransactionEven
 
 AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
 
+// PRODUCTION ENFORCEMENT: FabricData gRPC endpoint must be explicitly configured
 builder.Services.AddScoped(provider =>
 {
-    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://fabric-data.korenet-prod.svc.cluster.local:50051";
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] 
+        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:FabricData must be configured.");
     var socketsHandler = new SocketsHttpHandler
     {
         PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
@@ -1013,7 +1015,8 @@ builder.Services.AddScoped(provider =>
 });
 builder.Services.AddScoped<global::Common.Fabric.Clients.IFabricClient>(provider =>
 {
-    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://fabric-data.korenet-prod.svc.cluster.local:50051";
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] 
+        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:FabricData must be configured.");
     return new global::Common.Fabric.Clients.FabricGrpcClient(grpcEndpoint);
 });
 
