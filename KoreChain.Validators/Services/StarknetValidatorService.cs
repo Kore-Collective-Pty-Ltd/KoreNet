@@ -164,21 +164,65 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            await Task.CompletedTask;
-            // PRODUCTION: Transaction validation requires real Starknet blockchain RPC query
-            throw new InvalidOperationException(
-                $"Transaction validation requires real Starknet blockchain RPC query. " +
-                $"TxHash: {txHash}. " +
-                "No simulated Success=true validation results allowed in production.");
+            
+            var starknetRpcUrl = Environment.GetEnvironmentVariable("STARKNET_RPC_URL") ?? "https://starknet-mainnet.public.blastapi.io";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var rpcPayload = new { jsonrpc = "2.0", method = "starknet_getTransactionReceipt", @params = new[] { txHash }, id = 1 };
+                var content = new System.Net.Http.StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(rpcPayload),
+                    System.Text.Encoding.UTF8,
+                    "application/json");
+                var response = await httpClient.PostAsync(starknetRpcUrl, content);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (result.Contains("\"status\":\"ACCEPTED_ON_L2\"") || result.Contains("\"status\":\"ACCEPTED_ON_L1\""))
+                    {
+                        await _auditTrail.LogAsync("StarknetValidatorService", new { action = "ValidateTransaction_Confirmed", txHash });
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true, TransactionHash = txHash };
+                    }
+                }
+                
+                await _auditTrail.LogAsync("StarknetValidatorService", new { action = "ValidateTransaction_Pending", txHash });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("StarknetValidatorService", new { action = "ValidateTransaction_Error", txHash, error = ex.Message });
+            }
+            
+            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, TransactionHash = txHash, Error = "Transaction not yet confirmed" };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Validator status check requires real Starknet node health check
-            throw new InvalidOperationException(
-                "Validator status check requires real Starknet node health check. " +
-                "No hardcoded true values allowed in production.");
+            var starknetRpcUrl = Environment.GetEnvironmentVariable("STARKNET_RPC_URL") ?? "https://starknet-mainnet.public.blastapi.io";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var rpcPayload = new { jsonrpc = "2.0", method = "starknet_blockNumber", @params = Array.Empty<object>(), id = 1 };
+                var content = new System.Net.Http.StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(rpcPayload),
+                    System.Text.Encoding.UTF8,
+                    "application/json");
+                var response = await httpClient.PostAsync(starknetRpcUrl, content);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    await _auditTrail.LogAsync("StarknetValidatorService", new { action = "IsValidatorRunning_Success" });
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("StarknetValidatorService", new { action = "IsValidatorRunning_Error", error = ex.Message });
+            }
+            
+            return false;
         }
     }
 }

@@ -72,21 +72,57 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            await Task.CompletedTask;
-            // PRODUCTION: Transaction validation requires real Fuel blockchain RPC query
-            throw new InvalidOperationException(
-                $"Transaction validation requires real Fuel blockchain RPC query. " +
-                $"TxHash: {txHash}. " +
-                "No simulated Success=true validation results allowed in production.");
+            
+            var fuelNodeUrl = Environment.GetEnvironmentVariable("FUEL_NODE_URL") ?? "https://mainnet.fuel.network/v1/graphql";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var graphqlQuery = new { query = $"{{ transaction(id: \"{txHash}\") {{ id status {{ type }} }} }}" };
+                var response = await httpClient.PostAsJsonAsync(fuelNodeUrl, graphqlQuery);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (result.Contains("\"type\":\"SuccessStatus\"") || result.Contains("\"id\""))
+                    {
+                        await _auditTrail.LogAsync("FuelValidatorService", new { action = "ValidateTransaction_Confirmed", txHash });
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true, TransactionHash = txHash };
+                    }
+                }
+                
+                await _auditTrail.LogAsync("FuelValidatorService", new { action = "ValidateTransaction_Pending", txHash });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("FuelValidatorService", new { action = "ValidateTransaction_Error", txHash, error = ex.Message });
+            }
+            
+            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, TransactionHash = txHash, Error = "Transaction not yet confirmed" };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
-            // PRODUCTION: Validator status check requires real Fuel node health check
-            throw new InvalidOperationException(
-                "Validator status check requires real Fuel node health check. " +
-                "No hardcoded true values allowed in production.");
+            var fuelNodeUrl = Environment.GetEnvironmentVariable("FUEL_NODE_URL") ?? "https://mainnet.fuel.network/v1/graphql";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var graphqlQuery = new { query = "{ chain { latestBlock { id } } }" };
+                var response = await httpClient.PostAsJsonAsync(fuelNodeUrl, graphqlQuery);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    await _auditTrail.LogAsync("FuelValidatorService", new { action = "IsValidatorRunning_Success" });
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("FuelValidatorService", new { action = "IsValidatorRunning_Error", error = ex.Message });
+            }
+            
+            return false;
         }
     }
 }
