@@ -98,7 +98,7 @@ jobs:
           NEW_NAME="SentinelNative-Release-${TIMESTAMP}.apk"
           mkdir -p ./artifacts
           cp "$APK_FILE" "./artifacts/${NEW_NAME}"
-          echo "APK_PATH=./artifacts/${NEW_NAME}" >> $GITHUB_ENV
+          echo "APK_PATH=artifacts/${NEW_NAME}" >> $GITHUB_ENV
           echo "APK_NAME=${NEW_NAME}" >> $GITHUB_ENV
         else
           echo "❌ APK not found"
