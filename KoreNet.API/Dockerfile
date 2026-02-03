@@ -40,7 +40,6 @@ COPY ["UCC.Module/UCC.Module.csproj", "UCC.Module/"]
 COPY ["ULL.Module/ULL.Module.csproj", "ULL.Module/"]
 COPY ["Treasury.Module/Treasury.Module.csproj", "Treasury.Module/"]
 COPY ["Escrow.Module/Escrow.Module.csproj", "Escrow.Module/"]
-COPY ["RailSync.Module/RailSync.Module.csproj", "RailSync.Module/"]
 
 # Restore all projects
 RUN dotnet restore "KoreNet.API/KoreNet.API.csproj"
@@ -72,7 +71,6 @@ RUN find /src -path "*/LICK.Module/appsettings.json" -delete || true
 RUN find /src -path "*/KoreSettlement.Module/appsettings.json" -delete || true
 RUN find /src -path "*/Sentinel.Module/appsettings.json" -delete || true
 RUN find /src -path "*/Sentinel.LedgerFinality/appsettings.json" -delete || true
-RUN find /src -path "*/RailSync.Module/appsettings.json" -delete || true
 RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish
 
 FROM base AS final
