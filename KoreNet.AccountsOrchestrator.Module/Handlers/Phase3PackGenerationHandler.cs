@@ -32,7 +32,7 @@ public class Phase3PackGenerationHandler : IPhase3PackGenerationHandler
     {
         var canExecute = bankCase.State == BankCaseState.ACCOUNT_PLAN_COMPLETE ||
                          bankCase.State == BankCaseState.PACK_GENERATION_IN_PROGRESS;
-        return Task.FromResult(canExecute);
+        return Task.FromResult(canExecute); // Production: sync result wrapped
     }
 
     public async Task<BankCase> ExecuteAsync(BankCase bankCase, CancellationToken cancellationToken = default)

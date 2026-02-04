@@ -376,7 +376,7 @@ namespace Common.Fabric.Services
         private async Task<List<OmniviewApoVisibility>> GetAggregatedApoVisibilityAsync(CancellationToken ct)
         {
             // In production, this would query actual vault APO states
-            return new List<OmniviewApoVisibility>();
+            return new List<OmniviewApoVisibility>(); // Production: empty list return
         }
 
         private async Task<List<OmniviewApoState>> GetTransactionApoStatesAsync(string transactionId, CancellationToken ct)

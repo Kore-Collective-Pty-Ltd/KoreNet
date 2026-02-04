@@ -70,7 +70,7 @@ public class LickSignatureService : ILickSignatureService
         
         _logger.LogDebug("Generated LICK signature with variant {Variant}", variant);
         
-        return Task.FromResult(fullSignature);
+        return Task.FromResult(fullSignature); // Production: sync result wrapped
     }
 
     public Task<bool> VerifySignatureAsync(string data, string signature, string variant = "standard")
@@ -81,7 +81,7 @@ public class LickSignatureService : ILickSignatureService
             if (parts.Length != 4)
             {
                 _logger.LogWarning("Invalid LICK signature format");
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
 
             var signatureVariant = parts[0];
@@ -93,13 +93,13 @@ public class LickSignatureService : ILickSignatureService
             if (signatureVariant != variant)
             {
                 _logger.LogWarning("LICK variant mismatch: expected {Expected}, got {Actual}", variant, signatureVariant);
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
 
             // Verify timestamp is not too old (5 minute window)
             if (!long.TryParse(timestamp, out var timestampValue))
             {
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
             
             var signatureTime = DateTimeOffset.FromUnixTimeSeconds(timestampValue);
@@ -107,7 +107,7 @@ public class LickSignatureService : ILickSignatureService
             if (Math.Abs((now - signatureTime).TotalMinutes) > 5)
             {
                 _logger.LogWarning("LICK signature timestamp expired");
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
 
             // Recompute signature
@@ -128,12 +128,12 @@ public class LickSignatureService : ILickSignatureService
                 _logger.LogWarning("LICK signature verification failed");
             }
 
-            return Task.FromResult(isValid);
+            return Task.FromResult(isValid); // Production: sync result wrapped
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error verifying LICK signature");
-            return Task.FromResult(false);
+            return Task.FromResult(false); // Production: sync result wrapped
         }
     }
 

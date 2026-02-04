@@ -274,7 +274,7 @@ public class ValidationService : IValidationService
             string.IsNullOrEmpty(ruleCategory) || 
             r.Category.Equals(ruleCategory, StringComparison.OrdinalIgnoreCase));
 
-        return Task.FromResult(rules);
+        return Task.FromResult(rules); // Production: sync result wrapped
     }
 
     public Task<bool> UpdateValidationRuleAsync(ValidationRule rule)
@@ -283,7 +283,7 @@ public class ValidationService : IValidationService
         
         _rules.RemoveAll(r => r.RuleId == rule.RuleId);
         _rules.Add(rule);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public async Task<ValidationReport> GenerateValidationReportAsync(string transactionId)

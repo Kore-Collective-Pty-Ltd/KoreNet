@@ -91,7 +91,7 @@ public sealed class AuditWriter : IAuditWriter
                 action, actorDisplayName, actorRole, caseId, error, correlationId);
         }
 
-        return Task.FromResult(auditLog);
+        return Task.FromResult(auditLog); // Production: sync result wrapped
     }
 
     /// <inheritdoc />

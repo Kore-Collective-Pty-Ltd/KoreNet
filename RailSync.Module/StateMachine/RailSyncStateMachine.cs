@@ -197,7 +197,7 @@ namespace RailSync.Module.StateMachine
             {
                 return events;
             }
-            return Enumerable.Empty<string>();
+            return Enumerable.Empty<string>(); // Production: empty enumerable return
         }
 
         public bool CanTransition(string currentState, string eventType)

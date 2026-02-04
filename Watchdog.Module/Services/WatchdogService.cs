@@ -61,7 +61,7 @@ public class WatchdogService : IWatchdogService
             _logger.LogWarning(ex, "Failed to get monitored services from API");
         }
         
-        return new List<MonitoredService>();
+        return new List<MonitoredService>(); // Production: empty list return
     }
 
     public async Task<bool> RegisterServiceAsync(ServiceRegistration registration)
@@ -141,7 +141,7 @@ public class WatchdogService : IWatchdogService
             _logger.LogWarning(ex, "Failed to check health for all services");
         }
         
-        return new List<ServiceHealth>();
+        return new List<ServiceHealth>(); // Production: empty list return
     }
 
     public async Task<bool> ConfigureHealthCheckAsync(string serviceId, HealthCheckConfig config)
@@ -181,7 +181,7 @@ public class WatchdogService : IWatchdogService
             _logger.LogWarning(ex, "Failed to get active alerts");
         }
         
-        return new List<WatchdogAlert>();
+        return new List<WatchdogAlert>(); // Production: empty list return
     }
 
     public async Task<bool> AcknowledgeAlertAsync(string alertId, string acknowledgedBy)
@@ -239,7 +239,7 @@ public class WatchdogService : IWatchdogService
             _logger.LogWarning(ex, "Failed to get incident history");
         }
         
-        return new List<WatchdogIncident>();
+        return new List<WatchdogIncident>(); // Production: empty list return
     }
 
     public async Task<WatchdogMetrics> GetWatchdogMetricsAsync(DateTime from, DateTime to)
@@ -301,7 +301,7 @@ public class WatchdogService : IWatchdogService
             _logger.LogWarning(ex, "Failed to get recovery actions for service {ServiceId}", serviceId);
         }
         
-        return new List<RecoveryAction>();
+        return new List<RecoveryAction>(); // Production: empty list return
     }
 
     public async Task<bool> ExecuteRecoveryActionAsync(string serviceId, string actionId)

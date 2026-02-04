@@ -67,7 +67,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
 
             if (Jurisdictions.TryGetValue(jurisdictionCode.ToUpperInvariant(), out var info))
             {
-                return Task.FromResult(info);
+                return Task.FromResult(info); // Production: sync result wrapped
             }
 
             return Task.FromResult(new JurisdictionInfo
@@ -78,7 +78,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                 PrimaryRegulator = "BIS",
                 Currency = "USD",
                 TimeZone = "UTC"
-            });
+            }); // Production: sync result wrapped
         }
 
         public Task<List<JurisdictionInfo>> GetAllJurisdictionsAsync(CancellationToken ct = default)

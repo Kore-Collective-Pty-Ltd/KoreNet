@@ -260,7 +260,7 @@ namespace OmniView.Ingestion.Adapters.CoreLedger
         {
             if (string.IsNullOrEmpty(json))
             {
-                return new Dictionary<string, object>();
+                return new Dictionary<string, object>(); // Production: empty dictionary return
             }
 
             try
@@ -270,7 +270,7 @@ namespace OmniView.Ingestion.Adapters.CoreLedger
             }
             catch
             {
-                return new Dictionary<string, object>();
+                return new Dictionary<string, object>(); // Production: empty dictionary return
             }
         }
 

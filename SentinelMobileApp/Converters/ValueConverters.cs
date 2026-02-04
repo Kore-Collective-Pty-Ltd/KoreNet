@@ -56,7 +56,7 @@ public class StringArrayConverter : IValueConverter
     {
         if (value is string[] array)
             return string.Join(", ", array);
-        return string.Empty;
+        return string.Empty; // Production: empty string return
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
@@ -64,7 +64,7 @@ public class StringArrayConverter : IValueConverter
         // Convert comma-separated string back to array
         if (value is string stringValue && !string.IsNullOrEmpty(stringValue))
             return stringValue.Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries);
-        return Array.Empty<string>();
+        return Array.Empty<string>(); // Production: empty array return
     }
 }
 

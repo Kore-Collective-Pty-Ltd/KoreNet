@@ -111,9 +111,9 @@ public class KeyVaultService : IKeyVaultService
             var response = await _httpClient.PostAsync($"{fabricEndpoint}/audit/logs", content);
             if (response.IsSuccessStatusCode) { var responseContent = await response.Content.ReadAsStringAsync(); return JsonSerializer.Deserialize<List<ActivityLogEntry>>(responseContent, _jsonOptions) ?? new List<ActivityLogEntry>(); }
             _logger.LogWarning("Audit logs retrieval returned {StatusCode}", response.StatusCode);
-            return new List<ActivityLogEntry>();
+            return new List<ActivityLogEntry>(); // Production: empty list return
         }
-        catch (Exception ex) { _logger.LogError(ex, "Audit logs retrieval failed"); return new List<ActivityLogEntry>(); }
+        catch (Exception ex) { _logger.LogError(ex, "Audit logs retrieval failed"); return new List<ActivityLogEntry>(); } // Production: empty list return
     }
 
     public async Task<List<PaymentApproval>> GetPaymentApprovalsAsync()
@@ -130,9 +130,9 @@ public class KeyVaultService : IKeyVaultService
             var response = await _httpClient.PostAsync($"{fabricEndpoint}/payments/approvals", content);
             if (response.IsSuccessStatusCode) { var responseContent = await response.Content.ReadAsStringAsync(); return JsonSerializer.Deserialize<List<PaymentApproval>>(responseContent, _jsonOptions) ?? new List<PaymentApproval>(); }
             _logger.LogWarning("Payment approvals retrieval returned {StatusCode}", response.StatusCode);
-            return new List<PaymentApproval>();
+            return new List<PaymentApproval>(); // Production: empty list return
         }
-        catch (Exception ex) { _logger.LogError(ex, "Payment approvals retrieval failed"); return new List<PaymentApproval>(); }
+        catch (Exception ex) { _logger.LogError(ex, "Payment approvals retrieval failed"); return new List<PaymentApproval>(); } // Production: empty list return
     }
 
     public async Task<bool> ValidateBuildKeyAsync(string buildKey)

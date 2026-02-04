@@ -84,7 +84,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             lock (_lock)
             {
                 _instructions.TryGetValue(transferId, out var instruction);
-                return Task.FromResult(instruction);
+                return Task.FromResult(instruction); // Production: sync result wrapped
             }
         }
 
@@ -95,7 +95,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
                 if (_idempotencyIndex.TryGetValue(idempotencyKey, out var transferId))
                 {
                     _instructions.TryGetValue(transferId, out var instruction);
-                    return Task.FromResult(instruction);
+                    return Task.FromResult(instruction); // Production: sync result wrapped
                 }
                 return Task.FromResult<TreasuryTransferInstruction?>(null);
             }

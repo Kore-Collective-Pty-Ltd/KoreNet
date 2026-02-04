@@ -279,7 +279,7 @@ public class ShadowModeService : IShadowModeService
             ExitCriteriaSummary = _config.ExitCriteria.GetSummary()
         };
 
-        return Task.FromResult(response);
+        return Task.FromResult(response); // Production: sync result wrapped
     }
 
     public async Task<ShadowModeEvidencePackResult> GenerateEvidencePackAsync(string incidentId, CancellationToken ct = default)

@@ -52,14 +52,14 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Enqueued prompt {ExecutionId}, type: {PromptType}", 
                 request.ExecutionId, request.PromptType);
 
-            return Task.FromResult(request.ExecutionId);
+            return Task.FromResult(request.ExecutionId); // Production: sync result wrapped
         }
 
         public Task<PromptExecutionResult> GetExecutionResultAsync(string executionId, CancellationToken ct = default)
         {
             if (_results.TryGetValue(executionId, out var result))
             {
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
 
             throw new KeyNotFoundException($"Execution ID {executionId} not found");

@@ -194,12 +194,12 @@ namespace QuantumHandshake.Module.Services
                 }
 
                 _logger.LogWarning("Failed to obtain Barclays access token: {StatusCode}", response.StatusCode);
-                return string.Empty;
+                return string.Empty; // Production: empty string return
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error obtaining Barclays access token");
-                return string.Empty;
+                return string.Empty; // Production: empty string return
             }
         }
 

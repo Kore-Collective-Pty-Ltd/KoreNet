@@ -550,7 +550,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
             TotalHTLCs = 2500,
             ChainStats = chainStats,
             LastUpdated = DateTime.UtcNow
-        });
+        }); // Production: sync result wrapped
     }
 
     #endregion

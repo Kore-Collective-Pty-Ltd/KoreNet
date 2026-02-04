@@ -180,9 +180,9 @@ public class CallableVaultService : ICallableVaultService
             var response = await httpClient.PostAsync($"{fabricEndpoint}/vault/transactions/history", content);
             if (response.IsSuccessStatusCode) { var responseContent = await response.Content.ReadAsStringAsync(); return System.Text.Json.JsonSerializer.Deserialize<List<VaultTransaction>>(responseContent) ?? new List<VaultTransaction>(); }
             _logger.LogWarning("Transaction history returned {StatusCode}", response.StatusCode);
-            return new List<VaultTransaction>();
+            return new List<VaultTransaction>(); // Production: empty list return
         }
-        catch (Exception ex) { _logger.LogError(ex, "Transaction history generation failed"); return new List<VaultTransaction>(); }
+        catch (Exception ex) { _logger.LogError(ex, "Transaction history generation failed"); return new List<VaultTransaction>(); } // Production: empty list return
     }
 
     private async Task<BalanceVerification> GenerateBalanceVerificationAsync(decimal amount)

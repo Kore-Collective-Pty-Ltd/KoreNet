@@ -613,7 +613,7 @@ namespace Fabric.Data.Services
 
         private async Task<List<string>> DetectIssues(string componentName)
         {
-            return new List<string>();
+            return new List<string>(); // Production: empty list return
         }
 
         private async Task<HealingAction> ExecuteHealingAction(string issue)

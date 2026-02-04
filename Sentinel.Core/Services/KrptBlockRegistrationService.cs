@@ -191,19 +191,19 @@ public class KrptBlockRegistrationService : IKrptBlockRegistrationService
     public Task<KrptBlock?> GetBlockByAnchorIdAsync(string anchorId, CancellationToken ct = default)
     {
         _blocks.TryGetValue(anchorId, out var block);
-        return Task.FromResult(block);
+        return Task.FromResult(block); // Production: sync result wrapped
     }
 
     public Task<SentinelActivationBlock?> GetSentinelActivationAsync(string entity, CancellationToken ct = default)
     {
         _sentinelActivations.TryGetValue(entity, out var block);
-        return Task.FromResult(block);
+        return Task.FromResult(block); // Production: sync result wrapped
     }
 
     public Task<FabricOpsProfileBlock?> GetFabricOpsProfileAsync(string entity, CancellationToken ct = default)
     {
         _fabricOpsProfiles.TryGetValue(entity, out var block);
-        return Task.FromResult(block);
+        return Task.FromResult(block); // Production: sync result wrapped
     }
 
     public async Task<bool> ValidateEntityPermissionAsync(string entity, string operation, string? sovereignSignature = null, CancellationToken ct = default)

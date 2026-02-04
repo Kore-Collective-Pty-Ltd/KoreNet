@@ -35,7 +35,7 @@ public class Phase9CreditFacilitiesHandler : IPhase9CreditFacilitiesHandler
     {
         var canExecute = bankCase.State == BankCaseState.COURTESY_COMMITMENT_COMPLETE ||
                          bankCase.State == BankCaseState.FACILITY_REQUEST_IN_PROGRESS;
-        return Task.FromResult(canExecute);
+        return Task.FromResult(canExecute); // Production: sync result wrapped
     }
 
     public async Task<BankCase> ExecuteAsync(BankCase bankCase, CancellationToken cancellationToken = default)

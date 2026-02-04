@@ -374,7 +374,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get active ULL nodes");
-                return new List<ULLNode>();
+                return new List<ULLNode>(); // Production: empty list return
             }
         }
 

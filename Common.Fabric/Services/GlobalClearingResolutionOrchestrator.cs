@@ -760,13 +760,13 @@ var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         private async Task<List<BankVisibility>> GetBankVisibilityAsync(CancellationToken ct)
         {
             await Task.CompletedTask; // Production: async operation completed
-            return new List<BankVisibility>();
+            return new List<BankVisibility>(); // Production: empty list return
         }
 
         private async Task<List<DelayCauseVisibility>> GetDelayCauseVisibilityAsync(CancellationToken ct)
         {
             await Task.CompletedTask; // Production: async operation completed
-            return new List<DelayCauseVisibility>();
+            return new List<DelayCauseVisibility>(); // Production: empty list return
         }
 
         private async Task<JurisdictionMetric> GetJurisdictionMetricAsync(

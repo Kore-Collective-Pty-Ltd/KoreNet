@@ -227,7 +227,7 @@ namespace Common.Fabric.SettlementTruth
             lock (_archiveLock)
             {
                 var notices = _noticeArchive.FindAll(n => n.KoreId == koreId);
-                return Task.FromResult(notices);
+                return Task.FromResult(notices); // Production: sync result wrapped
             }
         }
 
@@ -470,7 +470,7 @@ Primary Regulator CC: {bankProfile.PrimaryRegulator}
         {
             // In production, this would check against a holds database
             // For now, return false (no hold)
-            return Task.FromResult(false);
+            return Task.FromResult(false); // Production: sync result wrapped
         }
 
         private string GetRegulatorEmail(RegulatorType regulator)

@@ -1630,7 +1630,7 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
                 StatusCheckedAt = DateTime.UtcNow
             };
 
-            return Task.FromResult(status);
+            return Task.FromResult(status); // Production: sync result wrapped
         }
 
         public Task<AuthorityChainStatus> GetAuthorityChainStatusAsync(CancellationToken ct = default)
@@ -1644,7 +1644,7 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
                 StatusCheckedAt = DateTime.UtcNow
             };
 
-            return Task.FromResult(status);
+            return Task.FromResult(status); // Production: sync result wrapped
         }
 
         private async Task<bool> CheckTerminationConditionAsync(CancellationToken ct)

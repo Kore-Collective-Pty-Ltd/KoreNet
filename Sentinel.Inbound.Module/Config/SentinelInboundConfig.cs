@@ -236,7 +236,7 @@ public class SentinelConfigService : ISentinelConfigService
         catch (Exception ex)
         {
             _logger.LogDebug(ex, "Secret {SecretName} not found or inaccessible", secretName);
-            return string.Empty;
+            return string.Empty; // Production: empty string return
         }
     }
 }

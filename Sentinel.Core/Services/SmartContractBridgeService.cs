@@ -154,7 +154,7 @@ public class SmartContractBridgeService : ISmartContractBridgeService
             _logger.LogWarning(ex, "Failed to retrieve supported mainnets from bridge service");
         }
         
-        return new List<string>();
+        return new List<string>(); // Production: empty list return
     }
 
     public async Task<List<BridgeValidator>> GetValidators(string chainName)
@@ -181,7 +181,7 @@ public class SmartContractBridgeService : ISmartContractBridgeService
             _logger.LogWarning(ex, "Failed to retrieve validators for chain {ChainName}", chainName);
         }
         
-        return new List<BridgeValidator>();
+        return new List<BridgeValidator>(); // Production: empty list return
     }
 
     public async Task<BridgeNode> DeployNode(string chainName, string nodeType)

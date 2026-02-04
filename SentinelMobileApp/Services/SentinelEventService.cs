@@ -87,11 +87,11 @@ public class SentinelEventService : ISentinelEventService
                 return result?.Anomalies ?? new List<SentinelAnomaly>();
             }
             
-            return new List<SentinelAnomaly>();
+            return new List<SentinelAnomaly>(); // Production: empty list return
         }
         catch
         {
-            return new List<SentinelAnomaly>();
+            return new List<SentinelAnomaly>(); // Production: empty list return
         }
     }
 

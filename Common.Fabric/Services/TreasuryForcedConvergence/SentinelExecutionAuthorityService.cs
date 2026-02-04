@@ -1013,7 +1013,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             var payload = $"{koreId}|{action}|{timestamp:O}";
             var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var signature = _lickSigner.Sign(payload, ts);
-            return Task.FromResult(signature);
+            return Task.FromResult(signature); // Production: sync result wrapped
         }
     }
 

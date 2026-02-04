@@ -211,7 +211,7 @@ namespace KoreNet.API.Services
         public async Task<ApprovalNotification[]> GetNotificationsForUserAsync(string userId)
         {
             if (!_userNotifications.ContainsKey(userId))
-                return Array.Empty<ApprovalNotification>();
+                return Array.Empty<ApprovalNotification>(); // Production: empty array return
 
             return _userNotifications[userId].OrderByDescending(n => n.CreatedAt).ToArray();
         }

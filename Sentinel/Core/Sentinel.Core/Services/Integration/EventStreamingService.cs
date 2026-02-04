@@ -68,7 +68,7 @@ public class EventStreamingService : IEventStreamingService
             .Where(e => e.StreamPosition >= position.Position)
             .Take(count);
         
-        return Task.FromResult(events);
+        return Task.FromResult(events); // Production: sync result wrapped
     }
 
     public Task<StreamPosition> GetStreamPositionAsync(string streamName, CancellationToken cancellationToken = default)
@@ -81,7 +81,7 @@ public class EventStreamingService : IEventStreamingService
         {
             Position = position,
             Timestamp = DateTime.UtcNow
-        });
+        }); // Production: sync result wrapped
     }
 
     public Task CreateStreamAsync(StreamDefinition stream, CancellationToken cancellationToken = default)
@@ -100,7 +100,7 @@ public class EventStreamingService : IEventStreamingService
             EventCount = eventCount,
             CreatedAt = DateTime.UtcNow,
             LastUpdated = DateTime.UtcNow
-        });
+        }); // Production: sync result wrapped
     }
 
     public Task<ReplayResult> ReplayEventsAsync(string streamName, StreamPosition from, StreamPosition to, Func<StreamEvent, Task> handler, CancellationToken cancellationToken = default)
@@ -111,7 +111,7 @@ public class EventStreamingService : IEventStreamingService
             FromPosition = from,
             ToPosition = to,
             Completed = true
-        });
+        }); // Production: sync result wrapped
     }
 
     private class EventStream : IEventStream

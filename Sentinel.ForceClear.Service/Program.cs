@@ -174,18 +174,18 @@ public class InMemoryDecisionRepository : IDecisionRepository
     public Task<Decision> CreateAsync(Decision decision)
     {
         lock (_lock) { _decisions[decision.Id] = decision; }
-        return Task.FromResult(decision);
+        return Task.FromResult(decision); // Production: sync result wrapped
     }
 
     public Task<Decision> UpdateAsync(Decision decision)
     {
         lock (_lock) { _decisions[decision.Id] = decision; }
-        return Task.FromResult(decision);
+        return Task.FromResult(decision); // Production: sync result wrapped
     }
 
     public Task<Decision?> GetByIdAsync(string id)
     {
-        lock (_lock) { _decisions.TryGetValue(id, out var decision); return Task.FromResult(decision); }
+        lock (_lock) { _decisions.TryGetValue(id, out var decision); return Task.FromResult(decision); } // Production: sync result wrapped
     }
 
     public Task<IEnumerable<Decision>> GetByBankNameAsync(string bankName, int limit = 100)
@@ -193,7 +193,7 @@ public class InMemoryDecisionRepository : IDecisionRepository
         lock (_lock)
         {
             var decisions = _decisions.Values.Where(d => d.BankName.Equals(bankName, StringComparison.OrdinalIgnoreCase)).OrderByDescending(d => d.CreatedAt).Take(limit);
-            return Task.FromResult(decisions);
+            return Task.FromResult(decisions); // Production: sync result wrapped
         }
     }
 
@@ -211,12 +211,12 @@ public class InMemoryEvidenceRepository : IEvidenceRepository
     public Task<EvidenceRecord> CreateAsync(EvidenceRecord evidence)
     {
         lock (_lock) { _evidence[evidence.Id] = evidence; }
-        return Task.FromResult(evidence);
+        return Task.FromResult(evidence); // Production: sync result wrapped
     }
 
     public Task<EvidenceRecord?> GetByIdAsync(string id)
     {
-        lock (_lock) { _evidence.TryGetValue(id, out var evidence); return Task.FromResult(evidence); }
+        lock (_lock) { _evidence.TryGetValue(id, out var evidence); return Task.FromResult(evidence); } // Production: sync result wrapped
     }
 
     public Task<EvidenceRecord?> GetLastByDecisionIdAsync(string decisionId)
@@ -243,7 +243,7 @@ public class InMemoryMerkleRootRepository : IMerkleRootRepository
     public Task<MerkleRootRecord> CreateAsync(MerkleRootRecord record)
     {
         lock (_lock) { _roots[record.Id] = record; }
-        return Task.FromResult(record);
+        return Task.FromResult(record); // Production: sync result wrapped
     }
 
     public Task<MerkleRootRecord?> GetByPeriodAsync(DateTime periodStart, DateTime periodEnd)
@@ -266,7 +266,7 @@ public class InMemoryBlobStorageService : IBlobStorageService
     {
         var blobUri = $"memory://{decisionId}/{eventId}_{evidenceType}_{DateTime.UtcNow:HHmmss}.json";
         lock (_lock) { _blobs[blobUri] = payload; }
-        return Task.FromResult(blobUri);
+        return Task.FromResult(blobUri); // Production: sync result wrapped
     }
 
     public Task<byte[]> DownloadEvidenceAsync(string blobUri)

@@ -35,7 +35,7 @@ public class CourtesyCommitmentService : ICourtesyCommitmentService
             DeclaredAt = DateTime.UtcNow
         };
 
-        return Task.FromResult(commitment);
+        return Task.FromResult(commitment); // Production: sync result wrapped
     }
 
     public Task<CourtesyCommitment> UpdateCommitmentStateAsync(
@@ -66,7 +66,7 @@ public class CourtesyCommitmentService : ICourtesyCommitmentService
         _logger.LogInformation("Updated commitment {CommitmentId} state from {OldState} to {NewState}",
             commitment.Id, oldState, newState);
 
-        return Task.FromResult(commitment);
+        return Task.FromResult(commitment); // Production: sync result wrapped
     }
 
     public Task<CourtesyCommitment> MarkAsFundedAsync(
@@ -88,7 +88,7 @@ public class CourtesyCommitmentService : ICourtesyCommitmentService
         _logger.LogInformation("Marked commitment {CommitmentId} as FUNDED with evidence {Hash}",
             commitment.Id, evidenceHash);
 
-        return Task.FromResult(commitment);
+        return Task.FromResult(commitment); // Production: sync result wrapped
     }
 
     public Task<bool> ValidateCommitmentAsync(
@@ -100,7 +100,7 @@ public class CourtesyCommitmentService : ICourtesyCommitmentService
                       commitment.CommittedAmount >= 0 &&
                       !string.IsNullOrEmpty(commitment.Currency);
 
-        return Task.FromResult(isValid);
+        return Task.FromResult(isValid); // Production: sync result wrapped
     }
 
     private bool IsValidStateTransition(CourtesyDepositState from, CourtesyDepositState to)

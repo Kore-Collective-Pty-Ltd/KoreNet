@@ -226,7 +226,7 @@ public class ParallelWorkerPool : IParallelWorkerPool
             }).ToList()
         };
 
-        return Task.FromResult(status);
+        return Task.FromResult(status); // Production: sync result wrapped
     }
 
     private async Task HeartbeatMonitorAsync(CancellationToken cancellationToken)

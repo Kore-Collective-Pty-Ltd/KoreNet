@@ -257,7 +257,7 @@ public class APOStateService : IAPOStateService
             return history;
         }
 
-        return new List<APOStateTransition>();
+        return new List<APOStateTransition>(); // Production: empty list return
     }
 
     #region Private Helper Methods

@@ -451,7 +451,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to list reports for {AccountId}", accountId);
-                return new List<CinematicReportSummary>();
+                return new List<CinematicReportSummary>(); // Production: empty list return
             }
         }
 

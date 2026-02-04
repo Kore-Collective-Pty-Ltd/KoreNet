@@ -76,7 +76,7 @@ public class UCCService : IUCCService
             var dtos = await response.Content.ReadFromJsonAsync<IEnumerable<UCCFilingDto>>();
             if (dtos != null) return dtos.Select(MapToUCCFiling);
         }
-        return Enumerable.Empty<UCCFiling>();
+        return Enumerable.Empty<UCCFiling>(); // Production: empty enumerable return
     }
 
     public async Task<bool> UpdateFilingAsync(string filingId, FilingUpdate update)
@@ -157,7 +157,7 @@ public class UCCService : IUCCService
             var dtos = await response.Content.ReadFromJsonAsync<IEnumerable<DebtorDto>>();
             if (dtos != null) return dtos.Select(MapToDebtor);
         }
-        return Enumerable.Empty<Debtor>();
+        return Enumerable.Empty<Debtor>(); // Production: empty enumerable return
     }
 
     public async Task<bool> UpdateDebtorAsync(string debtorId, DebtorUpdate update)
@@ -220,7 +220,7 @@ public class UCCService : IUCCService
             var dtos = await response.Content.ReadFromJsonAsync<IEnumerable<SecuredPartyDto>>();
             if (dtos != null) return dtos.Select(MapToSecuredParty);
         }
-        return Enumerable.Empty<SecuredParty>();
+        return Enumerable.Empty<SecuredParty>(); // Production: empty enumerable return
     }
 
     public async Task<bool> UpdateSecuredPartyAsync(string partyId, SecuredPartyUpdate update)
@@ -283,7 +283,7 @@ public class UCCService : IUCCService
             var dtos = await response.Content.ReadFromJsonAsync<IEnumerable<CollateralDto>>();
             if (dtos != null) return dtos.Select(MapToCollateral);
         }
-        return Enumerable.Empty<Collateral>();
+        return Enumerable.Empty<Collateral>(); // Production: empty enumerable return
     }
 
     public async Task<bool> UpdateCollateralAsync(string collateralId, CollateralUpdate update)
@@ -354,7 +354,7 @@ public class UCCService : IUCCService
             var dtos = await response.Content.ReadFromJsonAsync<IEnumerable<UCCFilingDto>>();
             if (dtos != null) return dtos.Select(MapToUCCFiling);
         }
-        return Enumerable.Empty<UCCFiling>();
+        return Enumerable.Empty<UCCFiling>(); // Production: empty enumerable return
     }
 
     // Jurisdiction Management
@@ -381,7 +381,7 @@ public class UCCService : IUCCService
             var dtos = await response.Content.ReadFromJsonAsync<IEnumerable<JurisdictionDto>>();
             if (dtos != null) return dtos.Select(MapToJurisdiction);
         }
-        return Enumerable.Empty<Jurisdiction>();
+        return Enumerable.Empty<Jurisdiction>(); // Production: empty enumerable return
     }
 
     public async Task<JurisdictionRequirements> GetJurisdictionRequirementsAsync(string jurisdictionCode)
@@ -452,7 +452,7 @@ public class UCCService : IUCCService
             var dtos = await response.Content.ReadFromJsonAsync<IEnumerable<FilingDocumentDto>>();
             if (dtos != null) return dtos.Select(MapToFilingDocument);
         }
-        return Enumerable.Empty<FilingDocument>();
+        return Enumerable.Empty<FilingDocument>(); // Production: empty enumerable return
     }
 
     public async Task<bool> RemoveDocumentAsync(string filingId, string documentId)
@@ -475,7 +475,7 @@ public class UCCService : IUCCService
             var dtos = await response.Content.ReadFromJsonAsync<IEnumerable<FilingEventDto>>();
             if (dtos != null) return dtos.Select(MapToFilingEvent);
         }
-        return Enumerable.Empty<FilingEvent>();
+        return Enumerable.Empty<FilingEvent>(); // Production: empty enumerable return
     }
 
     public async Task<ComplianceReport> GenerateComplianceReportAsync(string filingId)

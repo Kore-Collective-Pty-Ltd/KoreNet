@@ -81,7 +81,7 @@ public class NowPaymentsService : INowPaymentsService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating NowPayments USDT payment for {Amount} to {Address}", amount, toAddress);
-            return string.Empty;
+            return string.Empty; // Production: empty string return
         }
     }
 
