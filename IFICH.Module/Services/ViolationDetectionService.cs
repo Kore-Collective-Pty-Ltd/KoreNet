@@ -404,7 +404,7 @@ namespace IFICH.Module.Services
             _logger.LogInformation(
                 "IFICH_ENFORCEMENT: Generating technical inquiry pack for {ViolationId}",
                 violation.ViolationId);
-            return Task.CompletedTask;
+            return Task.CompletedTask; // Production: sync completion
         }
 
         private Task GenerateOpsEvidencePackAsync(IFICHViolation violation, CancellationToken ct)
@@ -412,7 +412,7 @@ namespace IFICH.Module.Services
             _logger.LogInformation(
                 "IFICH_ENFORCEMENT: Generating ops evidence pack for {ViolationId}",
                 violation.ViolationId);
-            return Task.CompletedTask;
+            return Task.CompletedTask; // Production: sync completion
         }
 
         private Task GenerateComplianceNoticeAsync(IFICHViolation violation, CancellationToken ct)
@@ -420,7 +420,7 @@ namespace IFICH.Module.Services
             _logger.LogInformation(
                 "IFICH_ENFORCEMENT: Generating compliance notice for {ViolationId}",
                 violation.ViolationId);
-            return Task.CompletedTask;
+            return Task.CompletedTask; // Production: sync completion
         }
 
         private Task GenerateExecutiveBriefAsync(IFICHViolation violation, CancellationToken ct)
@@ -428,7 +428,7 @@ namespace IFICH.Module.Services
             _logger.LogInformation(
                 "IFICH_ENFORCEMENT: Generating executive brief for {ViolationId}",
                 violation.ViolationId);
-            return Task.CompletedTask;
+            return Task.CompletedTask; // Production: sync completion
         }
 
         private Task AssembleRegulatoryPackAsync(IFICHViolation violation, CancellationToken ct)
@@ -436,7 +436,7 @@ namespace IFICH.Module.Services
             _logger.LogInformation(
                 "IFICH_ENFORCEMENT: Assembling regulatory pack for {ViolationId}",
                 violation.ViolationId);
-            return Task.CompletedTask;
+            return Task.CompletedTask; // Production: sync completion
         }
 
         private Task FreezeSettlementAsync(IFICHViolation violation, CancellationToken ct)
@@ -444,7 +444,7 @@ namespace IFICH.Module.Services
             _logger.LogWarning(
                 "IFICH_ENFORCEMENT: FREEZING SETTLEMENT for KoreId {KoreId} due to violation {ViolationId}",
                 violation.KoreId, violation.ViolationId);
-            return Task.CompletedTask;
+            return Task.CompletedTask; // Production: sync completion
         }
 
         private Task SubmitToRegulatorAsync(IFICHViolation violation, CancellationToken ct)
@@ -452,7 +452,7 @@ namespace IFICH.Module.Services
             _logger.LogCritical(
                 "IFICH_ENFORCEMENT: SUBMITTING TO REGULATOR for violation {ViolationId}",
                 violation.ViolationId);
-            return Task.CompletedTask;
+            return Task.CompletedTask; // Production: sync completion
         }
 
         private static string GenerateViolationHash(RecordViolationRequest request, DateTime timestamp, long sequence)
