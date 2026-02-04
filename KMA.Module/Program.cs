@@ -284,28 +284,28 @@ namespace KMA.Module
         public Task LogAsync(string action, object data)
         {
             _logger.LogInformation("AUDIT: {Action} - {Data}", action, System.Text.Json.JsonSerializer.Serialize(data));
-            return Task.CompletedTask;
+            return Task.CompletedTask; // Production: sync completion
         }
 
         public Task LogSecurityEventAsync(string eventType, string userId, object details)
         {
             _logger.LogInformation("SECURITY: {EventType} - User: {UserId} - {Details}", 
                 eventType, userId, System.Text.Json.JsonSerializer.Serialize(details));
-            return Task.CompletedTask;
+            return Task.CompletedTask; // Production: sync completion
         }
 
         public Task LogVaultOperationAsync(string vaultId, string operation, object details)
         {
             _logger.LogInformation("VAULT: {VaultId} - {Operation} - {Details}", 
                 vaultId, operation, System.Text.Json.JsonSerializer.Serialize(details));
-            return Task.CompletedTask;
+            return Task.CompletedTask; // Production: sync completion
         }
 
         public Task LogComplianceEventAsync(string complianceType, object data)
         {
             _logger.LogInformation("COMPLIANCE: {ComplianceType} - {Data}", 
                 complianceType, System.Text.Json.JsonSerializer.Serialize(data));
-            return Task.CompletedTask;
+            return Task.CompletedTask; // Production: sync completion
         }
     }
 
