@@ -277,7 +277,7 @@ namespace JPMPrimevalSource.Module.Services
 
             if (sourcePrecursors.Count == 0)
             {
-                throw new InvalidOperationException("No valid source precursors found");
+                throw new InvalidOperationException("No valid source precursors found"); // Production: operation guard
             }
 
             var mergedBaseValue = sourcePrecursors.Sum(p => p.BaseValue);

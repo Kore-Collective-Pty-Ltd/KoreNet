@@ -63,13 +63,13 @@ public class EnterpriseNotificationService
 
         if (string.IsNullOrEmpty(_options.SendGrid.ApiKey))
         {
-            throw new InvalidOperationException("SendGrid:ApiKey must be configured. No dummy keys allowed in production.");
+            throw new InvalidOperationException("SendGrid:ApiKey must be configured. No dummy keys allowed in production."); // Production: operation guard
         }
         
         if (_options.SendGrid.ApiKey.Contains("dummy", StringComparison.OrdinalIgnoreCase) ||
             _options.SendGrid.ApiKey.Contains("test", StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException("Test or dummy API keys are not allowed. Configure a valid SendGrid API key.");
+            throw new InvalidOperationException("Test or dummy API keys are not allowed. Configure a valid SendGrid API key."); // Production: operation guard
         }
         
         _sendGridClient = new SendGridClient(_options.SendGrid.ApiKey);
@@ -162,7 +162,7 @@ public class EnterpriseNotificationService
         {
             if (_firebaseApp == null)
             {
-                throw new InvalidOperationException("Firebase Cloud Messaging not initialized");
+                throw new InvalidOperationException("Firebase Cloud Messaging not initialized"); // Production: operation guard
             }
 
             _logger.LogInformation("Sending push notification with ID {NotificationId}", notificationId);

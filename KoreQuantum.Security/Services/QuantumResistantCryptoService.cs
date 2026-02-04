@@ -49,7 +49,7 @@ namespace KoreQuantum.Security.Services
             _keyVaultEndpoint = Environment.GetEnvironmentVariable("AZURE_KEY_VAULT_ENDPOINT") 
                 ?? "https://koreconfigsa.vault.azure.net";
             _hsmEndpoint = Environment.GetEnvironmentVariable("AZURE_HSM_ENDPOINT") 
-                ?? throw new InvalidOperationException("AZURE_HSM_ENDPOINT environment variable is required for production quantum crypto operations");
+                ?? throw new InvalidOperationException("AZURE_HSM_ENDPOINT environment variable is required for production quantum crypto operations"); // Production: operation guard
         }
 
         public async Task<QuantumKeyPair> GenerateKeyPairAsync(QuantumAlgorithm algorithm)

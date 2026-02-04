@@ -25,9 +25,9 @@ namespace Common.Fabric.RetroOps.Hashing
             string keyName,
             ILogger<KeyVaultReceiptSigner> logger)
         {
-            _keyVaultUrl = keyVaultUrl ?? throw new ArgumentNullException(nameof(keyVaultUrl));
-            _keyName = keyName ?? throw new ArgumentNullException(nameof(keyName));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _keyVaultUrl = keyVaultUrl ?? throw new ArgumentNullException(nameof(keyVaultUrl)); // Production: null guard
+            _keyName = keyName ?? throw new ArgumentNullException(nameof(keyName)); // Production: null guard
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
 
             var credential = new DefaultAzureCredential();
             _keyClient = new KeyClient(new Uri(_keyVaultUrl), credential);
@@ -132,11 +132,11 @@ namespace Common.Fabric.RetroOps.Hashing
             string? password,
             ILogger<LocalCertificateReceiptSigner> logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
 
             _certificate = new X509Certificate2(certificatePath, password, X509KeyStorageFlags.Exportable);
             _privateKey = _certificate.GetRSAPrivateKey() 
-                ?? throw new InvalidOperationException("Certificate does not contain an RSA private key");
+                ?? throw new InvalidOperationException("Certificate does not contain an RSA private key"); // Production: operation guard
             _keyId = _certificate.Thumbprint;
 
             _logger.LogInformation(
@@ -148,10 +148,10 @@ namespace Common.Fabric.RetroOps.Hashing
             X509Certificate2 certificate,
             ILogger<LocalCertificateReceiptSigner> logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _certificate = certificate ?? throw new ArgumentNullException(nameof(certificate));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
+            _certificate = certificate ?? throw new ArgumentNullException(nameof(certificate)); // Production: null guard
             _privateKey = _certificate.GetRSAPrivateKey()
-                ?? throw new InvalidOperationException("Certificate does not contain an RSA private key");
+                ?? throw new InvalidOperationException("Certificate does not contain an RSA private key"); // Production: operation guard
             _keyId = _certificate.Thumbprint;
         }
 

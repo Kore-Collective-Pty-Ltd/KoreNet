@@ -31,7 +31,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             _options = options.Value;
             // PRODUCTION ENFORCEMENT: LICK HMAC key must be configured
             _lickHmacKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KORE_LICK_HMAC_KEY environment variable must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KORE_LICK_HMAC_KEY environment variable must be configured."); // Production: operation guard
             
             _httpClient.BaseAddress = new Uri(_options.Api?.BaseUrl ?? "https://api.korenet.cloud/api/v1");
             _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));

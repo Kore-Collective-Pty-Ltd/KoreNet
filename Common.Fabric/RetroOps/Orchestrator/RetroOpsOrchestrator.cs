@@ -60,20 +60,20 @@ namespace Common.Fabric.RetroOps.Orchestrator
             ITransactionRepository transactionRepository,
             IOpsRunRepository opsRunRepository)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _idempotencyStore = idempotencyStore ?? throw new ArgumentNullException(nameof(idempotencyStore));
-            _dlqWriter = dlqWriter ?? throw new ArgumentNullException(nameof(dlqWriter));
-            _exceptionQuarantine = exceptionQuarantine ?? throw new ArgumentNullException(nameof(exceptionQuarantine));
-            _connectorResilience = connectorResilience ?? throw new ArgumentNullException(nameof(connectorResilience));
-            _receiptHasher = receiptHasher ?? throw new ArgumentNullException(nameof(receiptHasher));
-            _receiptSigner = receiptSigner ?? throw new ArgumentNullException(nameof(receiptSigner));
-            _replayGuard = replayGuard ?? throw new ArgumentNullException(nameof(replayGuard));
-            _accessControl = accessControl ?? throw new ArgumentNullException(nameof(accessControl));
-            _observability = observability ?? throw new ArgumentNullException(nameof(observability));
-            _commsAutomation = commsAutomation ?? throw new ArgumentNullException(nameof(commsAutomation));
-            _channelThrottle = channelThrottle ?? throw new ArgumentNullException(nameof(channelThrottle));
-            _transactionRepository = transactionRepository ?? throw new ArgumentNullException(nameof(transactionRepository));
-            _opsRunRepository = opsRunRepository ?? throw new ArgumentNullException(nameof(opsRunRepository));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
+            _idempotencyStore = idempotencyStore ?? throw new ArgumentNullException(nameof(idempotencyStore)); // Production: null guard
+            _dlqWriter = dlqWriter ?? throw new ArgumentNullException(nameof(dlqWriter)); // Production: null guard
+            _exceptionQuarantine = exceptionQuarantine ?? throw new ArgumentNullException(nameof(exceptionQuarantine)); // Production: null guard
+            _connectorResilience = connectorResilience ?? throw new ArgumentNullException(nameof(connectorResilience)); // Production: null guard
+            _receiptHasher = receiptHasher ?? throw new ArgumentNullException(nameof(receiptHasher)); // Production: null guard
+            _receiptSigner = receiptSigner ?? throw new ArgumentNullException(nameof(receiptSigner)); // Production: null guard
+            _replayGuard = replayGuard ?? throw new ArgumentNullException(nameof(replayGuard)); // Production: null guard
+            _accessControl = accessControl ?? throw new ArgumentNullException(nameof(accessControl)); // Production: null guard
+            _observability = observability ?? throw new ArgumentNullException(nameof(observability)); // Production: null guard
+            _commsAutomation = commsAutomation ?? throw new ArgumentNullException(nameof(commsAutomation)); // Production: null guard
+            _channelThrottle = channelThrottle ?? throw new ArgumentNullException(nameof(channelThrottle)); // Production: null guard
+            _transactionRepository = transactionRepository ?? throw new ArgumentNullException(nameof(transactionRepository)); // Production: null guard
+            _opsRunRepository = opsRunRepository ?? throw new ArgumentNullException(nameof(opsRunRepository)); // Production: null guard
         }
 
         public async Task<RetroOpsRunSummary> ExecuteRunAllAsync(
@@ -317,7 +317,7 @@ namespace Common.Fabric.RetroOps.Orchestrator
                 runId, approverId, record.ConfigHash, cancellationToken);
             if (!approved)
             {
-                throw new InvalidOperationException("Execution not approved");
+                throw new InvalidOperationException("Execution not approved"); // Production: operation guard
             }
 
             var config = JsonSerializer.Deserialize<RetroOpsRunConfig>(record.ConfigJson)!;

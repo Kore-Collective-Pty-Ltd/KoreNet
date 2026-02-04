@@ -46,11 +46,11 @@ namespace KoreNet.API.Services
             _beneficiaryLookup = beneficiaryLookup;
             _webhookSecret = configuration["Stripe:WebhookSecret"] ??
                            Environment.GetEnvironmentVariable("STRIPE_WEBHOOK_SECRET") ??
-                           throw new InvalidOperationException("Stripe webhook secret not configured");
+                           throw new InvalidOperationException("Stripe webhook secret not configured"); // Production: operation guard
 
             StripeConfiguration.ApiKey = configuration["Stripe:SecretKey"] ??
                                        Environment.GetEnvironmentVariable("STRIPE_API_KEY") ??
-                                       throw new InvalidOperationException("Stripe API key not configured");
+                                       throw new InvalidOperationException("Stripe API key not configured"); // Production: operation guard
         }
 
         public async Task<bool> ValidateWebhookSignatureAsync(string payload, string signature)

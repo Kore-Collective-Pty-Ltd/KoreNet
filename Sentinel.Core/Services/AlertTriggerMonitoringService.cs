@@ -90,7 +90,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
         {
             var existing = await _context.AlertDefinitions.FindAsync(alert.Id);
             if (existing == null)
-                throw new InvalidOperationException("Alert not found");
+                throw new InvalidOperationException("Alert not found"); // Production: operation guard
 
             existing.Name = alert.Name;
             existing.Description = alert.Description;

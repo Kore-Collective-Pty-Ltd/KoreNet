@@ -24,7 +24,7 @@ namespace Common.Fabric.RetroOps.Hashing
 
         public DeterministicReceiptHasher(ILogger<DeterministicReceiptHasher> logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
         }
 
         public string ComputeReceiptHash(RetroOpsReceipt receipt)

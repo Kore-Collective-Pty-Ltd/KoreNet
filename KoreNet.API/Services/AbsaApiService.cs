@@ -32,8 +32,8 @@ namespace KoreNet.API.Services
             _auditTrail = auditTrail;
             _logger = logger;
             _baseUrl = _configuration["AbsaApi:BaseUrl"] ?? "https://api.absa.co.za";
-            _clientId = _configuration["AbsaApi:ClientId"] ?? throw new InvalidOperationException("ABSA Client ID not configured");
-            _clientSecret = _configuration["AbsaApi:ClientSecret"] ?? throw new InvalidOperationException("ABSA Client Secret not configured");
+            _clientId = _configuration["AbsaApi:ClientId"] ?? throw new InvalidOperationException("ABSA Client ID not configured"); // Production: operation guard
+            _clientSecret = _configuration["AbsaApi:ClientSecret"] ?? throw new InvalidOperationException("ABSA Client Secret not configured"); // Production: operation guard
         }
 
         public async Task<string> GetAccessTokenAsync()
@@ -58,7 +58,7 @@ namespace KoreNet.API.Services
 
             var responseContent = await response.Content.ReadAsStringAsync();
             var tokenResponse = JsonSerializer.Deserialize<JsonElement>(responseContent);
-            return tokenResponse.GetProperty("access_token").GetString() ?? throw new InvalidOperationException("No access token received");
+            return tokenResponse.GetProperty("access_token").GetString() ?? throw new InvalidOperationException("No access token received"); // Production: operation guard
         }
 
         public async Task<AbsaTransferResult> TransferFromVaultToAccountAsync(AbsaVaultToAccountRequest request)
