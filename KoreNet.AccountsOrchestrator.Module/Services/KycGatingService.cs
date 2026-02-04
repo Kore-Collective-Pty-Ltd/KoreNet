@@ -131,14 +131,14 @@ public class KycGatingService : IKycGatingService
             _kycRegistry.UpdatePersonKycStatus(personOrEntity, status);
         }
 
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: sync completion
     }
 
     public Task UpdatePersonKycStatusAsync(string person, KycStatus status, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Updating KYC status for person {Person} to {Status}", person, status);
         _kycRegistry.UpdatePersonKycStatus(person, status);
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: sync completion
     }
 
     public Task<KycStatus> GetPersonKycStatusAsync(string person, CancellationToken cancellationToken = default)
