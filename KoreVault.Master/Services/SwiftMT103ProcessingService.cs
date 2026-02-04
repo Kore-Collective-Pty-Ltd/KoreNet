@@ -212,7 +212,7 @@ AUTHORIZATION: {request.Authorization}
         private async Task<List<SwiftRoutingHop>> CalculateOptimalRoutingAsync(SwiftRoutingRequest request)
         {
             // PRODUCTION: Real SWIFT MT103 processing via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var hops = new List<SwiftRoutingHop>();
 

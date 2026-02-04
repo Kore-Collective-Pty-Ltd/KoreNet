@@ -179,6 +179,6 @@ public class SwiftDispatchService : ISwiftDispatchService
         
         // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
     }
 }

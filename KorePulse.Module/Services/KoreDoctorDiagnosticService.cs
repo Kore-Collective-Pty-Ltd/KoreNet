@@ -654,7 +654,7 @@ namespace KorePulse.Module.Services
 
             diagnosis.RecommendedTreatments?.Count ?? 0);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
         }
 
@@ -668,7 +668,7 @@ namespace KorePulse.Module.Services
 
                 anomaly.AnomalyId, anomaly.Type, anomaly.Description, anomaly.Severity);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
         }
 

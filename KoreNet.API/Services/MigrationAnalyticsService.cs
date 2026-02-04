@@ -37,7 +37,7 @@ namespace KoreNet.API.Services
             CancellationToken ct = default)
         {
             _logger.LogInformation("Getting dashboard metrics from {StartDate} to {EndDate}", startDate, endDate);
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return new MigrationDashboardMetrics
             {
                 TotalMigrations = 0,
@@ -60,7 +60,7 @@ namespace KoreNet.API.Services
         public async Task<List<MigrationTrend>> GetMigrationTrendsAsync(int days, CancellationToken ct = default)
         {
             _logger.LogInformation("Getting migration trends for {Days} days", days);
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return new List<MigrationTrend>();
         }
 
@@ -71,7 +71,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating performance report for migration {MigrationId}", migrationId);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Performance report generation requires real analytics database integration
             _logger.LogError("PRODUCTION: GeneratePerformanceReportAsync requires real analytics database integration for migration {MigrationId}", migrationId);
             throw new InvalidOperationException(

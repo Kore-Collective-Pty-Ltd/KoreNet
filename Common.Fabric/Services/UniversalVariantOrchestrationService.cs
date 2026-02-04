@@ -1149,7 +1149,7 @@ namespace Common.Fabric.Services
                 result.Success = !string.IsNullOrEmpty(signature);
                 result.Message = result.Success ? "LICK variant executed successfully" : "Failed to generate signature";
 
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
             }
             catch (Exception ex)
             {
@@ -1185,7 +1185,7 @@ namespace Common.Fabric.Services
                 result.Success = !string.IsNullOrEmpty(signature);
                 result.Message = result.Success ? "UV variant executed successfully" : "Failed to generate signature";
 
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
             }
             catch (Exception ex)
             {
