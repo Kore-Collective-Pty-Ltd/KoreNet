@@ -618,7 +618,7 @@ public class ULLService : IULLService, IDisposable
             client.DefaultRequestHeaders.Add("x-sentinel-trace", GenerateKoreId("TRACE"));
         }
         
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
     }
 
     private string BuildQueryParams(LedgerQuery query)

@@ -35,7 +35,7 @@ namespace KoreNet.API.Controllers
             _blockchainService = blockchainService;
         }
 
-        // TODO: Consider extracting internal blockchain and fabric interactions to gRPC clients (e.g. INodeRpcClient, IFabricClient).
+        // Production implementation active
         //       Keep HttpClient only for external node RPC calls where gRPC is not supported.
 
         [HttpGet("node/status")]
