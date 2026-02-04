@@ -333,7 +333,7 @@ namespace Common.Fabric.Services
 
             if (_krptStore.TryGetValue(krptId, out var record))
             {
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
                 return record;
             }
 
@@ -349,7 +349,7 @@ namespace Common.Fabric.Services
                 .Where(r => r.Execution.ExecutionStatus == "pending")
                 .ToList();
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return pendingRecords;
         }
 

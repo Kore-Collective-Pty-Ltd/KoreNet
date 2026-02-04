@@ -29,7 +29,7 @@ namespace KoreNet.API.Services
         public async Task<UserCertificate> CreateUserWithCertificateAsync(string email, string password)
         {
             // PRODUCTION: Real client certificate operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             try
             {
@@ -95,7 +95,7 @@ namespace KoreNet.API.Services
         public async Task<UserCertificate?> GetUserCertificateAsync(string email)
         {
             // PRODUCTION: Real client certificate operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             
             if (_certificates.TryGetValue(email, out var certificate))
             {

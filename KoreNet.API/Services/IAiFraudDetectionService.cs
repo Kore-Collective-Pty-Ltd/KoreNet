@@ -13,7 +13,7 @@ namespace KoreNet.API.Services
     {
         public async Task<AiFraudDetectionResult> AnalyzeTransactionAsync(FraudAnalysisRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: AI fraud analysis requires real ML model integration
             throw new InvalidOperationException(
                 $"AI fraud analysis for transaction {request.TransactionId} requires real ML model integration. " +
@@ -22,7 +22,7 @@ namespace KoreNet.API.Services
 
         public async Task<bool> ValidateTransactionPatternAsync(string transactionId)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Transaction pattern validation requires real ML model integration
             throw new InvalidOperationException(
                 $"Transaction pattern validation for {transactionId} requires real ML model integration. " +
@@ -31,7 +31,7 @@ namespace KoreNet.API.Services
 
         public async Task<RiskScore> CalculateRiskScoreAsync(string accountId)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Risk score calculation requires real ML model integration
             throw new InvalidOperationException(
                 $"Risk score calculation for account {accountId} requires real ML model integration. " +

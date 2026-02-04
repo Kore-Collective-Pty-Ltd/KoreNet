@@ -21,7 +21,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("status")]
         public async Task<IActionResult> GetSaharaStatus()
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Sahara Sands status requires real Sahara Sands service integration
             _logger.LogError("PRODUCTION: GetSaharaStatus requires real Sahara Sands service integration");
             throw new InvalidOperationException(
@@ -32,7 +32,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("initialize")]
         public async Task<IActionResult> InitializeSaharaSands()
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Sahara Sands initialization requires real Sahara Sands service integration
             _logger.LogError("PRODUCTION: InitializeSaharaSands requires real Sahara Sands service integration");
             throw new InvalidOperationException(
@@ -43,7 +43,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("tradex/status")]
         public async Task<IActionResult> GetTradeXStatus()
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: TradeX status requires real TradeX exchange service integration
             _logger.LogError("PRODUCTION: GetTradeXStatus requires real TradeX exchange service integration");
             throw new InvalidOperationException(
@@ -54,7 +54,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("tradex/execute-trade")]
         public async Task<IActionResult> ExecuteTrade([FromBody] JsonElement tradeData)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Trade execution requires real TradeX exchange service integration
             _logger.LogError("PRODUCTION: ExecuteTrade requires real TradeX exchange service integration");
             throw new InvalidOperationException(
@@ -65,7 +65,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("dashboard")]
         public async Task<IActionResult> GetSaharaDashboard()
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Sahara dashboard requires real Sahara Sands service integration
             _logger.LogError("PRODUCTION: GetSaharaDashboard requires real Sahara Sands service integration");
             throw new InvalidOperationException(

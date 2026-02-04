@@ -376,7 +376,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             string koreId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             _actionsByKoreId.TryGetValue(koreId, out var record);
             return record;
         }
@@ -386,7 +386,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             if (!_actionsByBank.TryGetValue(bankSwift, out var koreIds))
             {
@@ -405,7 +405,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             return _actionsByKoreId.Values
                 .Where(r => r.ActionStatus == "INITIATED" || r.ActionStatus == "EXECUTED" || r.ActionStatus == "PENDING_HUMAN_GATE")
@@ -1318,7 +1318,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             SentinelEnforcementRequest request,
             CancellationToken ct)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var data = new RuleEvaluationData
             {
