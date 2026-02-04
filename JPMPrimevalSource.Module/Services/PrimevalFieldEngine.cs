@@ -42,15 +42,136 @@ namespace JPMPrimevalSource.Module.Services
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+
+            var field = new PrimevalFieldState
+            {
+                FieldId = generatedId,
+                QuantumState = "SUPERPOSITION",
+                EnergyLevel = 1.0m,
+                FieldVectors = new Dictionary<string, decimal>
+                {
+                    ["x"] = 0.0m,
+                    ["y"] = 0.0m,
+                    ["z"] = 1.0m
+                },
+                MeasuredAt = DateTime.UtcNow,
+                CoherenceStatus = "COHERENT"
+            };
+
+            lock (_fieldLock)
+            {
+                _activeFields[field.FieldId] = field;
+            }
+
+            await _auditTrail.LogAsync("PrimevalFieldInitialized", new
+            {
+                field.FieldId,
+                transactionId,
+                timestamp = DateTime.UtcNow
+            });
+
+            _logger.LogInformation("Initialized Primeval field {FieldId} for transaction {TransactionId}", field.FieldId, transactionId);
+
+            return field;
         }
 
         public async Task<PrimevalFieldState> MeasureFieldStateAsync(string fieldId, CancellationToken ct = default)
         {
-            // PRODUCTION: Field measurement requires real quantum measurement service integration
+            _logger.LogInformation("Measuring Primeval field state for {FieldId}", fieldId);
+
+            PrimevalFieldState? field;
+            lock (_fieldLock)
+            {
+                _activeFields.TryGetValue(fieldId, out field);
+            }
+
+            if (field == null)
+            {
+                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+                var idBytes = new byte[16];
+                System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+                var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+
+                field = new PrimevalFieldState
+                {
+                    FieldId = generatedId,
+                    QuantumState = "COLLAPSED",
+                    EnergyLevel = 0.0m,
+                    MeasuredAt = DateTime.UtcNow,
+                    CoherenceStatus = "NOT_FOUND"
+                };
+            }
+            else
+            {
+                field.MeasuredAt = DateTime.UtcNow;
+            }
+
+            await _auditTrail.LogAsync("PrimevalFieldMeasured", new
+            {
+                field.FieldId,
+                field.QuantumState,
+                field.EnergyLevel,
+                timestamp = DateTime.UtcNow
+            });
+
+            return field;
+        }
+
+        public async Task<PrimevalFieldInteraction> CreateInteractionAsync(string sourceFieldId, string targetFieldId, string interactionType, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Creating interaction between {SourceFieldId} and {TargetFieldId} of type {InteractionType}", 
+                sourceFieldId, targetFieldId, interactionType);
+
+            PrimevalFieldState? sourceField;
+            PrimevalFieldState? targetField;
+
+            lock (_fieldLock)
+            {
+                _activeFields.TryGetValue(sourceFieldId, out sourceField);
+                _activeFields.TryGetValue(targetFieldId, out targetField);
+            }
+
             // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var interactionId = $"KORE-INT-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+
+            var strength = 0.0m;
+            if (sourceField != null && targetField != null)
+            {
+                strength = CalculateInteractionStrength(sourceField, targetField, interactionType);
+            }
+
+            var interaction = new PrimevalFieldInteraction
+            {
+                InteractionId = interactionId,
+                SourceFieldId = sourceFieldId,
+                TargetFieldId = targetFieldId,
+                InteractionType = interactionType,
+                Strength = strength,
+                OccurredAt = DateTime.UtcNow
+            };
+
+            // Add interaction to source field if it exists
+            if (sourceField != null)
+            {
+                lock (_fieldLock)
+                {
+                    sourceField.Interactions.Add(interaction);
+                }
+            }
+
+            await _auditTrail.LogAsync("PrimevalFieldInteractionCreated", new
+            {
+                interaction.InteractionId,
+                interaction.SourceFieldId,
+                interaction.TargetFieldId,
+                interaction.InteractionType,
+                interaction.Strength,
+                timestamp = DateTime.UtcNow
+            });
+
+            return interaction;
         }
 
         public async Task<List<PrimevalFieldState>> GetActiveFieldsAsync(CancellationToken ct = default)
