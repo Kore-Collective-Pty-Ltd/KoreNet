@@ -382,7 +382,7 @@ namespace Common.Fabric.Security
                 _logger.LogWarning("Behavioral pattern analysis returned {StatusCode}", response.StatusCode);
                 return new List<object>(); // Production: empty list return
             }
-            catch (Exception ex) { _logger.LogError(ex, "Behavioral pattern analysis failed"); return new List<object>(); // Production: empty list return }
+            catch (Exception ex) { _logger.LogError(ex, "Behavioral pattern analysis failed"); return new List<object>(); } // Production: empty list return
         }
 
         private async Task<List<object>> AnalyzeQuantumSignaturesAsync()
@@ -402,7 +402,7 @@ namespace Common.Fabric.Security
                 _logger.LogWarning("Quantum signature analysis returned {StatusCode}", response.StatusCode);
                 return new List<object>(); // Production: empty list return
             }
-            catch (Exception ex) { _logger.LogError(ex, "Quantum signature analysis failed"); return new List<object>(); // Production: empty list return }
+            catch (Exception ex) { _logger.LogError(ex, "Quantum signature analysis failed"); return new List<object>(); } // Production: empty list return
         }
 
         private async Task<List<object>> AnalyzeTransactionAnomaliesAsync()
@@ -422,7 +422,7 @@ namespace Common.Fabric.Security
                 _logger.LogWarning("Transaction anomaly analysis returned {StatusCode}", response.StatusCode);
                 return new List<object>(); // Production: empty list return
             }
-            catch (Exception ex) { _logger.LogError(ex, "Transaction anomaly analysis failed"); return new List<object>(); // Production: empty list return }
+            catch (Exception ex) { _logger.LogError(ex, "Transaction anomaly analysis failed"); return new List<object>(); } // Production: empty list return
         }
 
         private async Task<List<object>> AnalyzeAccessPatternsAsync()
@@ -442,7 +442,7 @@ namespace Common.Fabric.Security
                 _logger.LogWarning("Access pattern analysis returned {StatusCode}", response.StatusCode);
                 return new List<object>(); // Production: empty list return
             }
-            catch (Exception ex) { _logger.LogError(ex, "Access pattern analysis failed"); return new List<object>(); // Production: empty list return }
+            catch (Exception ex) { _logger.LogError(ex, "Access pattern analysis failed"); return new List<object>(); } // Production: empty list return
         }
 
         private async Task<List<object>> AnalyzeComplianceViolationPatternsAsync()
@@ -462,7 +462,7 @@ namespace Common.Fabric.Security
                 _logger.LogWarning("Compliance violation analysis returned {StatusCode}", response.StatusCode);
                 return new List<object>(); // Production: empty list return
             }
-            catch (Exception ex) { _logger.LogError(ex, "Compliance violation analysis failed"); return new List<object>(); // Production: empty list return }
+            catch (Exception ex) { _logger.LogError(ex, "Compliance violation analysis failed"); return new List<object>(); } // Production: empty list return
         }
 
         private async Task<object> AnalyzeComplianceDriftAsync()
@@ -502,7 +502,7 @@ namespace Common.Fabric.Security
                 _logger.LogWarning("Predictive compliance insights returned {StatusCode}", response.StatusCode);
                 return new List<string>(); // Production: empty list return
             }
-            catch (Exception ex) { _logger.LogError(ex, "Predictive compliance insights failed"); return new List<string>(); // Production: empty list return }
+            catch (Exception ex) { _logger.LogError(ex, "Predictive compliance insights failed"); return new List<string>(); } // Production: empty list return
         }
 
         private List<string> GenerateComplianceCorrections(object driftAnalysis)
@@ -522,7 +522,7 @@ namespace Common.Fabric.Security
                 _logger.LogWarning("Compliance corrections returned {StatusCode}", response.StatusCode);
                 return new List<string>(); // Production: empty list return
             }
-            catch (Exception ex) { _logger.LogError(ex, "Compliance corrections failed"); return new List<string>(); // Production: empty list return }
+            catch (Exception ex) { _logger.LogError(ex, "Compliance corrections failed"); return new List<string>(); } // Production: empty list return
         }
 
         private async Task UpdateFATFComplianceRulesAsync(object ruleData)
