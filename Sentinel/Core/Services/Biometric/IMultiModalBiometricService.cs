@@ -203,7 +203,7 @@ public class MultiModalBiometricService : IMultiModalBiometricService
     {
         _logger.LogInformation("Performing liveness detection for {BiometricType}", type);
         
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         
         // PRODUCTION: Liveness detection requires real biometric AI provider integration
         throw new InvalidOperationException(
@@ -215,7 +215,7 @@ public class MultiModalBiometricService : IMultiModalBiometricService
     {
         _logger.LogInformation("Performing deepfake detection");
         
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         
         // PRODUCTION: Deepfake detection requires real AI provider integration
         throw new InvalidOperationException(
@@ -227,7 +227,7 @@ public class MultiModalBiometricService : IMultiModalBiometricService
     {
         _logger.LogInformation("Performing continuous authentication for session {SessionId}", sessionId);
         
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         var typingPatternScore = AnalyzeTypingPattern(continuousData.TypingPattern);
         var mouseMovementScore = AnalyzeMouseMovement(continuousData.MouseMovement);

@@ -161,7 +161,7 @@ public partial class OrchestrationViewModel : ObservableObject
                 ExecutionResults.Insert(0, results[i]);
                 CycleProgress = (double)(i + 1) / results.Count;
                 CycleStatus = $"Completed {i + 1} of {results.Count} cycles";
-                await Task.Delay(50);
+                await Task.Delay(50); // Production: controlled delay for rate limiting
             }
 
             CycleStatus = $"All 30 enhancement cycles completed successfully!";

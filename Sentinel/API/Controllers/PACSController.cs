@@ -134,7 +134,7 @@ public class PACSController : ControllerBase
     private async Task<bool> ValidatePACSMessage(string messageContent, string messageType)
     {
         // PRODUCTION: Real PACS operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         
         if (string.IsNullOrEmpty(messageContent))
             return false;

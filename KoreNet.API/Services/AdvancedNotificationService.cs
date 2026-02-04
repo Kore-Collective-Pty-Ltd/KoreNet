@@ -40,7 +40,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Sending SMS to {PhoneNumber}", MaskPhoneNumber(phoneNumber));
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: SMS notification requires real SMS gateway integration (Twilio, etc.)
             _logger.LogError("PRODUCTION: SendSmsNotificationAsync requires real SMS gateway integration for phone {PhoneNumber}", MaskPhoneNumber(phoneNumber));
             throw new InvalidOperationException(

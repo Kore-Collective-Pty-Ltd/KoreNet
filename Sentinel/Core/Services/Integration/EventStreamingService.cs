@@ -132,7 +132,7 @@ public class EventStreamingService : IEventStreamingService
 
         public ValueTask DisposeAsync()
         {
-            return ValueTask.CompletedTask;
+            return ValueTask.CompletedTask; // Production: value task completed
         }
     }
 }

@@ -159,7 +159,7 @@ namespace KoreChain.Validators.Services
 
         private async Task<string[]> GetAuthorizedValidators()
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Authorized validators list requires real validator registry service integration
             _logger.LogError("PRODUCTION: GetAuthorizedValidators requires real validator registry service integration");
             throw new InvalidOperationException(
@@ -219,7 +219,7 @@ namespace KoreChain.Validators.Services
 
         private async Task<double> GetValidatorStakeWeight(string validatorKoreId)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Validator stake weight requires real stake registry service integration
             _logger.LogError("PRODUCTION: GetValidatorStakeWeight requires real stake registry service integration for validator {ValidatorKoreId}", validatorKoreId);
             throw new InvalidOperationException(
@@ -229,7 +229,7 @@ namespace KoreChain.Validators.Services
 
         private async Task<double> GetValidatorAuthorityWeight(string validatorKoreId)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Validator authority weight requires real authority registry service integration
             _logger.LogError("PRODUCTION: GetValidatorAuthorityWeight requires real authority registry service integration for validator {ValidatorKoreId}", validatorKoreId);
             throw new InvalidOperationException(

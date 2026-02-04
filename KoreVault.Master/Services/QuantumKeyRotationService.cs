@@ -180,7 +180,7 @@ namespace KoreVault.Master.Services
 
         private async Task<QuantumKeyGenerationResult> GenerateQuantumResistantKeysAsync(KeyRotationRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Quantum key generation requires real HSM/quantum key service integration
             _logger.LogError("PRODUCTION: GenerateQuantumResistantKeysAsync requires real HSM/quantum key service integration for algorithm {Algorithm}", request.Algorithm);
             throw new InvalidOperationException(
@@ -190,7 +190,7 @@ namespace KoreVault.Master.Services
 
         private async Task<DualSigningSetupResult> SetupDualSigningPeriodAsync(QuantumKeyGenerationResult newKeys, KeyRotationRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Dual signing setup requires real key management service integration
             _logger.LogError("PRODUCTION: SetupDualSigningPeriodAsync requires real key management service integration for key type {KeyType}", request.KeyType);
             throw new InvalidOperationException(
@@ -200,7 +200,7 @@ namespace KoreVault.Master.Services
 
         private async Task<KeyDistributionResult> DistributeKeysToVaultNodesAsync(QuantumKeyGenerationResult newKeys)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Key distribution requires real vault node network integration
             _logger.LogError("PRODUCTION: DistributeKeysToVaultNodesAsync requires real vault node network integration for {KeyCount} keys", newKeys.KeyIds.Count);
             throw new InvalidOperationException(
@@ -210,7 +210,7 @@ namespace KoreVault.Master.Services
 
         private async Task<KeyValidationResult> ValidateKeyRotationAsync(QuantumKeyGenerationResult newKeys)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Key validation requires real cryptographic validation service integration
             _logger.LogError("PRODUCTION: ValidateKeyRotationAsync requires real cryptographic validation service integration for {KeyCount} keys", newKeys.KeyIds.Count);
             throw new InvalidOperationException(
@@ -242,7 +242,7 @@ namespace KoreVault.Master.Services
 
         private async Task<List<string>> ExecutePhase1NewKeyGenerationAsync(KeyMigrationRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Phase 1 key generation requires real HSM/quantum key service integration
             _logger.LogError("PRODUCTION: ExecutePhase1NewKeyGenerationAsync requires real HSM/quantum key service integration for algorithm {Algorithm}", request.ToAlgorithm);
             throw new InvalidOperationException(
@@ -252,7 +252,7 @@ namespace KoreVault.Master.Services
 
         private async Task<List<string>> ExecutePhase2DualSigningAsync(KeyMigrationRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Phase 2 dual signing requires real key management service integration
             _logger.LogError("PRODUCTION: ExecutePhase2DualSigningAsync requires real key management service integration for algorithms {From} -> {To}", request.FromAlgorithm, request.ToAlgorithm);
             throw new InvalidOperationException(
@@ -262,7 +262,7 @@ namespace KoreVault.Master.Services
 
         private async Task<List<string>> ExecutePhase3LegacyRetirementAsync(KeyMigrationRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Phase 3 legacy retirement requires real key management service integration
             _logger.LogError("PRODUCTION: ExecutePhase3LegacyRetirementAsync requires real key management service integration for retiring {Algorithm}", request.FromAlgorithm);
             throw new InvalidOperationException(

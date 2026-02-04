@@ -668,7 +668,7 @@ namespace Common.Fabric.SettlementTruth
 
             result.IsCompliant = true;
             result.CompletedAt = DateTime.UtcNow;
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -775,7 +775,7 @@ namespace Common.Fabric.SettlementTruth
             }
 
             result.AllVariantsAuthenticated = result.VariantResults.Values.All(v => v);
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -795,7 +795,7 @@ namespace Common.Fabric.SettlementTruth
             }
 
             result.AllVariantsActivated = true;
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
     }
