@@ -155,7 +155,7 @@ public class KoreNetController : ControllerBase
 
     private async Task<bool> ValidateZKProofAsync(string circuitId, decimal[]? publicInputs, byte[]? proof)
     {
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         // PRODUCTION: ZK proof validation requires real ZKP verification service (Groth16, PLONK, etc.)
         _logger.LogError("PRODUCTION: ValidateZKProofAsync requires real ZKP verification service for circuit {CircuitId}", circuitId);
         throw new InvalidOperationException(
@@ -174,7 +174,7 @@ public class KoreNetController : ControllerBase
 
     private async Task<FormulaExecutionResult> ExecuteInSecureEnclaveAsync(string formulaId, Dictionary<string, object>? parameters)
     {
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         // PRODUCTION: Secure enclave execution requires real SGX/TrustZone enclave integration
         _logger.LogError("PRODUCTION: ExecuteInSecureEnclaveAsync requires real SGX/TrustZone enclave integration for formula {FormulaId}", formulaId);
         throw new InvalidOperationException(

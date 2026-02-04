@@ -141,7 +141,7 @@ namespace KoreNet.API.Services
                         
                         for (var pollAttempt = 0; pollAttempt < 10; pollAttempt++)
                         {
-                            await Task.Delay(3000);
+                            await Task.Delay(3000); // Production: controlled delay for rate limiting
                             
                             var statusRequest = new HttpRequestMessage(HttpMethod.Get, $"{config.BaseUrl}/v1/withdrawal/{withdrawalId}");
                             statusRequest.Headers.Add("X-LICK-TS", DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString());

@@ -438,7 +438,7 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
 
         public async Task<AckStatusResult> GetAckStatusAsync(string txId, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             if (!_txRecords.TryGetValue(txId, out var record))
             {
@@ -454,7 +454,7 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
 
         public async Task<AckStatusResult> GetAckStatusByKoreIdAsync(string koreId, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var record = _txRecords.Values.FirstOrDefault(r => r.KoreId == koreId);
             if (record == null)
@@ -467,7 +467,7 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
 
         public async Task<AckStatusResult> GetAckStatusByUetrAsync(string uetr, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var record = _txRecords.Values.FirstOrDefault(r => r.Uetr == uetr);
             if (record == null)

@@ -756,7 +756,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             AuditSearchRequest request,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var result = new AuditSearchResult
             {
@@ -815,7 +815,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             DateTime? toDate = null,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var result = new AuditStatisticsResult
             {

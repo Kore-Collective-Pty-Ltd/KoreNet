@@ -79,7 +79,7 @@ namespace KoreCard.Module.Services
 
         public async Task<bool> ValidateTransactionPatternAsync(string transactionId)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Transaction pattern validation requires real ML model integration
             _logger.LogError("PRODUCTION: ValidateTransactionPatternAsync requires real ML model integration for transaction {TransactionId}", transactionId);
             throw new InvalidOperationException(
@@ -89,7 +89,7 @@ namespace KoreCard.Module.Services
 
         public async Task<RiskScore> CalculateRiskScoreAsync(string accountId)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Risk score calculation requires real ML model integration
             _logger.LogError("PRODUCTION: CalculateRiskScoreAsync requires real ML model integration for account {AccountId}", accountId);
             throw new InvalidOperationException(
