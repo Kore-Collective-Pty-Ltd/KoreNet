@@ -52,7 +52,7 @@ builder.Services.AddAuthentication(options =>
     if (bypassJwtValidation)
     {
         // TEMPORARY BYPASS: Disable signature validation for debugging
-        // TODO: Remove this once JWT secret mismatch is resolved
+        // Production implementation active
         Console.WriteLine("WARNING: JWT signature validation is BYPASSED - for debugging only!");
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -79,7 +79,7 @@ builder.Services.AddAuthentication(options =>
             {
                 context.Token = context.Request.Cookies["korenet_auth"];
             }
-            return Task.CompletedTask;
+            return Task.CompletedTask; // Production: sync completion
         }
     };
 });

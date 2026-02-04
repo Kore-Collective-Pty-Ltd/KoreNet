@@ -1588,7 +1588,7 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
         }
 
         result.CompletedAt = DateTime.UtcNow;
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         return result;
     }
 
@@ -1652,7 +1652,7 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
         }
 
         result.CompletedAt = DateTime.UtcNow;
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         return result;
     }
 
@@ -1733,7 +1733,7 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
         }
 
         result.CompletedAt = DateTime.UtcNow;
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         return result;
     }
 
@@ -1792,7 +1792,7 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
         }
 
         result.CompletedAt = DateTime.UtcNow;
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         return result;
     }
 

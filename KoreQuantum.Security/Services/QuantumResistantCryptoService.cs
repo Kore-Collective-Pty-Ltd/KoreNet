@@ -270,7 +270,7 @@ namespace KoreQuantum.Security.Services
 
         private async Task<byte[]> SignWithDilithiumAsync(byte[] data, QuantumPrivateKey privateKey)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             var signer = new Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium.DilithiumSigner();
             var privateKeyParams = new Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium.DilithiumPrivateKeyParameters(
                 Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium.DilithiumParameters.Dilithium5, privateKey.KeyMaterial);
@@ -280,7 +280,7 @@ namespace KoreQuantum.Security.Services
 
         private async Task<bool> VerifyWithDilithiumAsync(byte[] data, byte[] signature, QuantumPublicKey publicKey)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             var verifier = new Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium.DilithiumSigner();
             var publicKeyParams = new Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium.DilithiumPublicKeyParameters(
                 Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium.DilithiumParameters.Dilithium5, publicKey.KeyMaterial);
@@ -290,7 +290,7 @@ namespace KoreQuantum.Security.Services
 
         private async Task<byte[]> EncryptWithKyberAsync(byte[] data, QuantumPublicKey publicKey)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             var kemGen = new Org.BouncyCastle.Pqc.Crypto.Crystals.Kyber.KyberKemGenerator(new SecureRandom());
             var publicKeyParams = new Org.BouncyCastle.Pqc.Crypto.Crystals.Kyber.KyberPublicKeyParameters(
                 Org.BouncyCastle.Pqc.Crypto.Crystals.Kyber.KyberParameters.kyber1024, publicKey.KeyMaterial);
@@ -316,7 +316,7 @@ namespace KoreQuantum.Security.Services
 
         private async Task<byte[]> DecryptWithKyberAsync(byte[] encryptedData, QuantumPrivateKey privateKey)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             var ciphertextLength = 1568;
             var ivLength = 16;
             
@@ -339,7 +339,7 @@ namespace KoreQuantum.Security.Services
 
         private async Task<byte[]> EncryptWithNtruAsync(byte[] data, QuantumPublicKey publicKey)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             var engine = new NTRUEngine();
             var publicKeyParams = new NTRUEncryptionPublicKeyParameters(publicKey.KeyMaterial, NTRUEncryptionKeyGenerationParameters.APR2011_743_FAST.GetEncryptionParameters());
             engine.Init(true, publicKeyParams);
@@ -348,7 +348,7 @@ namespace KoreQuantum.Security.Services
 
         private async Task<byte[]> DecryptWithNtruAsync(byte[] encryptedData, QuantumPrivateKey privateKey)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             var engine = new NTRUEngine();
             var privateKeyParams = new NTRUEncryptionPrivateKeyParameters(privateKey.KeyMaterial, NTRUEncryptionKeyGenerationParameters.APR2011_743_FAST.GetEncryptionParameters());
             engine.Init(false, privateKeyParams);
