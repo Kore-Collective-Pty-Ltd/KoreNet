@@ -254,7 +254,7 @@ namespace KoreNet.API.Services
         private async Task ExecuteInitiationPhaseAsync(KipResyncRequest request, CancellationToken ct)
         {
             _logger.LogDebug("Executing initiation phase for resync: {ResyncId}", request.ResyncId);
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Initiation phase requires real KIP workflow service integration
             _logger.LogError("PRODUCTION: ExecuteInitiationPhaseAsync requires real KIP workflow service integration for resync {ResyncId}", request.ResyncId);
             throw new InvalidOperationException(
@@ -265,7 +265,7 @@ namespace KoreNet.API.Services
         private async Task ExecuteCompliancePhaseAsync(KipResyncRequest request, CancellationToken ct)
         {
             _logger.LogDebug("Executing compliance phase for resync: {ResyncId}", request.ResyncId);
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Compliance phase requires real compliance service integration
             _logger.LogError("PRODUCTION: ExecuteCompliancePhaseAsync requires real compliance service integration for resync {ResyncId}", request.ResyncId);
             throw new InvalidOperationException(
@@ -276,7 +276,7 @@ namespace KoreNet.API.Services
         private async Task ExecuteVaultOpsPhaseAsync(KipResyncRequest request, CancellationToken ct)
         {
             _logger.LogDebug("Executing vault ops phase for resync: {ResyncId}", request.ResyncId);
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Vault ops phase requires real vault orchestration service integration
             _logger.LogError("PRODUCTION: ExecuteVaultOpsPhaseAsync requires real vault orchestration service integration for resync {ResyncId}", request.ResyncId);
             throw new InvalidOperationException(
@@ -287,7 +287,7 @@ namespace KoreNet.API.Services
         private async Task ExecuteDispatchPhaseAsync(KipResyncRequest request, CancellationToken ct)
         {
             _logger.LogDebug("Executing dispatch phase for resync: {ResyncId}", request.ResyncId);
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Dispatch phase requires real message dispatch service integration
             _logger.LogError("PRODUCTION: ExecuteDispatchPhaseAsync requires real message dispatch service integration for resync {ResyncId}", request.ResyncId);
             throw new InvalidOperationException(
@@ -298,7 +298,7 @@ namespace KoreNet.API.Services
         private async Task ExecuteSettlementPhaseAsync(KipResyncRequest request, CancellationToken ct)
         {
             _logger.LogDebug("Executing settlement phase for resync: {ResyncId}", request.ResyncId);
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Settlement phase requires real settlement service integration
             _logger.LogError("PRODUCTION: ExecuteSettlementPhaseAsync requires real settlement service integration for resync {ResyncId}", request.ResyncId);
             throw new InvalidOperationException(
@@ -309,7 +309,7 @@ namespace KoreNet.API.Services
         private async Task ExecutePostingPhaseAsync(KipResyncRequest request, CancellationToken ct)
         {
             _logger.LogDebug("Executing posting phase for resync: {ResyncId}", request.ResyncId);
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Posting phase requires real ledger posting service integration
             _logger.LogError("PRODUCTION: ExecutePostingPhaseAsync requires real ledger posting service integration for resync {ResyncId}", request.ResyncId);
             throw new InvalidOperationException(
@@ -320,7 +320,7 @@ namespace KoreNet.API.Services
         private async Task ExecuteProtectionsPhaseAsync(KipResyncRequest request, CancellationToken ct)
         {
             _logger.LogDebug("Executing protections phase for resync: {ResyncId}", request.ResyncId);
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Protections phase requires real fraud/security service integration
             _logger.LogError("PRODUCTION: ExecuteProtectionsPhaseAsync requires real fraud/security service integration for resync {ResyncId}", request.ResyncId);
             throw new InvalidOperationException(

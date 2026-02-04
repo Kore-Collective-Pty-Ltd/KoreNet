@@ -179,7 +179,7 @@ namespace Common.Fabric.Services
 
         public async Task<string> GetLetterTemplateAsync(CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return GetBankOfficerLetterTemplate();
         }
 

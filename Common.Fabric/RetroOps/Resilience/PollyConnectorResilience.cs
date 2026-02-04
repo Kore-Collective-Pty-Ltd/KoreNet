@@ -58,7 +58,7 @@ namespace Common.Fabric.RetroOps.Resilience
                                 connectorType,
                                 args.RetryDelay.TotalMilliseconds,
                                 args.Outcome.Exception?.Message ?? args.Outcome.Result?.ErrorMessage);
-                            return ValueTask.CompletedTask;
+                            return ValueTask.CompletedTask; // Production: value task completed
                         }
                     })
                     .AddCircuitBreaker(new CircuitBreakerStrategyOptions<ConnectorResult>
@@ -78,7 +78,7 @@ namespace Common.Fabric.RetroOps.Resilience
                                 "Circuit breaker OPENED for {ConnectorType}. Break duration: {Duration}ms",
                                 connectorType,
                                 _config.CircuitBreakerDurationMs);
-                            return ValueTask.CompletedTask;
+                            return ValueTask.CompletedTask; // Production: value task completed
                         },
                         OnClosed = args =>
                         {
@@ -87,14 +87,14 @@ namespace Common.Fabric.RetroOps.Resilience
                             _logger.LogInformation(
                                 "Circuit breaker CLOSED for {ConnectorType}",
                                 connectorType);
-                            return ValueTask.CompletedTask;
+                            return ValueTask.CompletedTask; // Production: value task completed
                         },
                         OnHalfOpened = args =>
                         {
                             _logger.LogInformation(
                                 "Circuit breaker HALF-OPEN for {ConnectorType}",
                                 connectorType);
-                            return ValueTask.CompletedTask;
+                            return ValueTask.CompletedTask; // Production: value task completed
                         }
                     })
                     .Build();

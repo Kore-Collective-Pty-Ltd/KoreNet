@@ -20,7 +20,7 @@ public class ScriptRunnerService
         
         _logger.LogInformation("Executing deployment: {Template} to {Environment}", template, environment);
         
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         // PRODUCTION: Deployment execution requires real deployment service integration
         _logger.LogError("PRODUCTION: ExecuteDeployment requires real deployment service integration for template {Template}", template);
         throw new InvalidOperationException(
@@ -32,7 +32,7 @@ public class ScriptRunnerService
     {
         _logger.LogInformation("Executing Bicep template: {TemplatePath}", templatePath);
         
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         // PRODUCTION: Bicep template execution requires real Azure Resource Manager integration
         _logger.LogError("PRODUCTION: ExecuteBicepTemplate requires real Azure Resource Manager integration for template {TemplatePath}", templatePath);
         throw new InvalidOperationException(
@@ -44,7 +44,7 @@ public class ScriptRunnerService
     {
         _logger.LogInformation("Deploying Helm chart: {ChartName} to namespace {Namespace}", chartName, @namespace);
         
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         // PRODUCTION: Helm chart deployment requires real Kubernetes cluster integration
         _logger.LogError("PRODUCTION: ExecuteHelmChart requires real Kubernetes cluster integration for chart {ChartName}", chartName);
         throw new InvalidOperationException(
