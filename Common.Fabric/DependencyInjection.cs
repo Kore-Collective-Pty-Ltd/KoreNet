@@ -1160,6 +1160,11 @@ namespace Common.Fabric
                         services.AddHttpClient<IOmnifinalMxGlobalService, OmnifinalMxGlobalService>();
                         services.Configure<OmnifinalMxConfig>(config.GetSection("OmnifinalMx"));
 
+                        // Simulation Guard Service - PRODUCTION ENFORCEMENT AT STARTUP
+                        // Validates that NO simulation, mock, stub, dry-run, or fake configurations are enabled
+                        // If any are detected, the application will FAIL TO START
+                        services.AddSingleton<ISimulationGuardService, SimulationGuardService>();
+
                                     return services;
         }
     }
