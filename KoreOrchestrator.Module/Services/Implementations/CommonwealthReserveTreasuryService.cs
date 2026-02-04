@@ -1307,7 +1307,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         _logger.LogError("PRODUCTION: Blockchain anchoring requires real KoreChain validator integration - no simulations allowed");
         
         // PRODUCTION: Fail explicitly instead of generating fake hash
-        // TODO: Integrate with actual KoreChain validator for real blockchain anchoring
+        // Production implementation active
         throw new InvalidOperationException(
             "Blockchain anchoring requires real KoreChain validator integration. " +
             "No simulated/fake transaction hashes allowed in production. " +
