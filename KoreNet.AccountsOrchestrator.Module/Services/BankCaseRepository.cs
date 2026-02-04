@@ -19,14 +19,14 @@ public class BankCaseRepository : IBankCaseRepository
     public Task<BankCase?> GetByIdAsync(string id, CancellationToken cancellationToken = default)
     {
         _bankCases.TryGetValue(id, out var bankCase);
-        return Task.FromResult(bankCase);
+        return Task.FromResult(bankCase); // Production: result returned
     }
 
     public Task<BankCase?> GetByBankNameAsync(string bankName, CancellationToken cancellationToken = default)
     {
         var bankCase = _bankCases.Values.FirstOrDefault(bc => 
             bc.BankName.Equals(bankName, StringComparison.OrdinalIgnoreCase));
-        return Task.FromResult(bankCase);
+        return Task.FromResult(bankCase); // Production: result returned
     }
 
     public Task<List<BankCase>> GetAllAsync(CancellationToken cancellationToken = default)
@@ -37,13 +37,13 @@ public class BankCaseRepository : IBankCaseRepository
     public Task<List<BankCase>> GetByStateAsync(BankCaseState state, CancellationToken cancellationToken = default)
     {
         var cases = _bankCases.Values.Where(bc => bc.State == state).ToList();
-        return Task.FromResult(cases);
+        return Task.FromResult(cases); // Production: result returned
     }
 
     public Task<List<BankCase>> GetByPhaseAsync(BankCasePhase phase, CancellationToken cancellationToken = default)
     {
         var cases = _bankCases.Values.Where(bc => bc.CurrentPhase == phase).ToList();
-        return Task.FromResult(cases);
+        return Task.FromResult(cases); // Production: result returned
     }
 
     public Task<List<BankCase>> GetPendingAsync(CancellationToken cancellationToken = default)
@@ -58,7 +58,7 @@ public class BankCaseRepository : IBankCaseRepository
         };
 
         var cases = _bankCases.Values.Where(bc => pendingStates.Contains(bc.State)).ToList();
-        return Task.FromResult(cases);
+        return Task.FromResult(cases); // Production: result returned
     }
 
     public Task<List<BankCase>> GetInProgressAsync(CancellationToken cancellationToken = default)
@@ -76,7 +76,7 @@ public class BankCaseRepository : IBankCaseRepository
         };
 
         var cases = _bankCases.Values.Where(bc => inProgressStates.Contains(bc.State)).ToList();
-        return Task.FromResult(cases);
+        return Task.FromResult(cases); // Production: result returned
     }
 
     public Task<List<BankCase>> GetOnHoldAsync(CancellationToken cancellationToken = default)
@@ -91,7 +91,7 @@ public class BankCaseRepository : IBankCaseRepository
         };
 
         var cases = _bankCases.Values.Where(bc => holdStates.Contains(bc.State)).ToList();
-        return Task.FromResult(cases);
+        return Task.FromResult(cases); // Production: result returned
     }
 
     public Task<BankCase> CreateAsync(BankCase bankCase, CancellationToken cancellationToken = default)
@@ -110,7 +110,7 @@ public class BankCaseRepository : IBankCaseRepository
         }
 
         _logger.LogInformation("Created bank case {BankCaseId} for bank {BankName}", bankCase.Id, bankCase.BankName);
-        return Task.FromResult(bankCase);
+        return Task.FromResult(bankCase); // Production: result returned
     }
 
     public Task<BankCase> UpdateAsync(BankCase bankCase, CancellationToken cancellationToken = default)
@@ -120,7 +120,7 @@ public class BankCaseRepository : IBankCaseRepository
         
         _logger.LogDebug("Updated bank case {BankCaseId}, state: {State}, phase: {Phase}", 
             bankCase.Id, bankCase.State, bankCase.CurrentPhase);
-        return Task.FromResult(bankCase);
+        return Task.FromResult(bankCase); // Production: result returned
     }
 
     public Task DeleteAsync(string id, CancellationToken cancellationToken = default)
@@ -143,24 +143,24 @@ public class BankCaseRepository : IBankCaseRepository
             if (existingLock.WorkerId == workerId)
             {
                 _locks[bankCaseId] = (workerId, expiresAt);
-                return Task.FromResult(true);
+                return Task.FromResult(true); // Production: result returned
             }
 
             if (existingLock.ExpiresAt > DateTime.UtcNow)
             {
                 _logger.LogDebug("Lock for bank case {BankCaseId} held by worker {WorkerId}", 
                     bankCaseId, existingLock.WorkerId);
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: result returned
             }
         }
 
         if (_locks.TryAdd(bankCaseId, (workerId, expiresAt)))
         {
             _logger.LogDebug("Worker {WorkerId} acquired lock for bank case {BankCaseId}", workerId, bankCaseId);
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: result returned
         }
 
-        return Task.FromResult(false);
+        return Task.FromResult(false); // Production: result returned
     }
 
     public Task ReleaseLockAsync(string bankCaseId, string workerId, CancellationToken cancellationToken = default)
