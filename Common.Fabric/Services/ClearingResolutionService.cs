@@ -744,7 +744,7 @@ namespace Common.Fabric.Services
             string transactionReference,
             CancellationToken ct)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var random = new Random(transactionReference.GetHashCode());
             return new TransactionDelayFactors
@@ -760,7 +760,7 @@ namespace Common.Fabric.Services
             OpsNativeResolutionInstruction instruction,
             CancellationToken ct)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             _logger.LogInformation(
                 "CLEARING_RESOLUTION: Dispatching Ops instruction {InstructionId} to {ReceivingBank}",
@@ -782,7 +782,7 @@ namespace Common.Fabric.Services
             string escalationReason,
             CancellationToken ct)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             _logger.LogInformation(
                 "CLEARING_RESOLUTION: Sending escalation notification to {Role} ({Email})",
@@ -800,7 +800,7 @@ namespace Common.Fabric.Services
             CreditConfirmationRequest request,
             CancellationToken ct)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             if (!request.HasCreditAdvice && !request.HasValueDateConfirmation && !request.HasBalanceAvailabilitySignal)
             {

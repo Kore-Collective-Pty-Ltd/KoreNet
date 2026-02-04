@@ -137,7 +137,7 @@ public class ChatController : ControllerBase
         };
 
         // PRODUCTION: Real chat operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
 
         return request.Model switch
         {

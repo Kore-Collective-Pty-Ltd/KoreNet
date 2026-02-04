@@ -295,7 +295,7 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
             string requestId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return _requests.TryGetValue(requestId, out var request) ? request : null;
         }
 
@@ -303,7 +303,7 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
             string approverId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             return _requests.Values
                 .Where(r => r.Status == ForceAckPolicyStatus.PENDING &&

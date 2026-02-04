@@ -137,7 +137,7 @@ public class SentinelComplianceController : ControllerBase
 
     private async Task<ComplianceCheckResult> PerformComplianceChecks(ComplianceReviewRequest request)
     {
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         // PRODUCTION: Compliance checks require real KoreID validation and compliance service integration
         _logger.LogError("PRODUCTION: PerformComplianceChecks requires real compliance service integration for transfer {TransferId}", request.TransferId);
         throw new InvalidOperationException(
