@@ -21,8 +21,8 @@ namespace KorePay.KoreChain.Core
         public KoreChainLedger(IAuditStorage storage, IComplianceValidator complianceValidator)
         {
             _chain = new List<Block>();
-            _storage = storage ?? throw new ArgumentNullException(nameof(storage));
-            _complianceValidator = complianceValidator ?? throw new ArgumentNullException(nameof(complianceValidator));
+            _storage = storage ?? throw new ArgumentNullException(nameof(storage)); // Production: null guard
+            _complianceValidator = complianceValidator ?? throw new ArgumentNullException(nameof(complianceValidator)); // Production: null guard
             
             // Initialize with genesis block
             InitializeGenesis();
@@ -34,7 +34,7 @@ namespace KorePay.KoreChain.Core
         public async Task<string> AddAuditEventAsync(AuditEvent auditEvent)
         {
             if (auditEvent == null)
-                throw new ArgumentNullException(nameof(auditEvent));
+                throw new ArgumentNullException(nameof(auditEvent)); // Production: null guard
 
             // Validate compliance requirements
             await _complianceValidator.ValidateEventAsync(auditEvent);

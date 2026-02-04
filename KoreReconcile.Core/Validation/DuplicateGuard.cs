@@ -30,7 +30,7 @@ namespace KoreReconcile.Core.Validation
         {
             if (request == null)
             {
-                throw new ArgumentNullException(nameof(request));
+                throw new ArgumentNullException(nameof(request)); // Production: null guard
             }
 
             var uetrValidation = _uetrValidator.Validate(request.Uetr);

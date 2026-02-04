@@ -961,7 +961,7 @@ KoreNet Treasury Operations",
             var hmacKey = _configuration["KORE_LICK_HMAC_KEY"] 
                 ?? _configuration["LICK:HmacKey"] 
                 ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
-                ?? throw new InvalidOperationException("KORE_LICK_HMAC_KEY not configured. Set via configuration or environment variable.");
+                ?? throw new InvalidOperationException("KORE_LICK_HMAC_KEY not configured. Set via configuration or environment variable."); // Production: operation guard
 
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(hmacKey));
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));

@@ -93,7 +93,7 @@ namespace OmniView.Module.Services
             response.EnsureSuccessStatusCode();
             
             return await response.Content.ReadFromJsonAsync<BankVisibilitySummary>(cancellationToken: ct) 
-                ?? throw new InvalidOperationException("Failed to get bank visibility summary");
+                ?? throw new InvalidOperationException("Failed to get bank visibility summary"); // Production: operation guard
         }
 
         public async Task<bool> RefreshBankConnectionAsync(string bankCode, CancellationToken ct = default)

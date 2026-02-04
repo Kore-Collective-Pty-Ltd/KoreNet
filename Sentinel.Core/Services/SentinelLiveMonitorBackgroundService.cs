@@ -36,7 +36,7 @@ public class SentinelLiveMonitorBackgroundService : BackgroundService
 
     public void UpdateConfiguration(SentinelLiveMonitorConfig config)
     {
-        _config = config ?? throw new ArgumentNullException(nameof(config));
+        _config = config ?? throw new ArgumentNullException(nameof(config)); // Production: null guard
         _logger.LogInformation("Sentinel Live Monitor background service configuration updated");
     }
 

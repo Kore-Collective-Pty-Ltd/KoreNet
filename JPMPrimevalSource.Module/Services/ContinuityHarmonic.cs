@@ -226,7 +226,7 @@ namespace JPMPrimevalSource.Module.Services
 
             if (sourceHarmonics.Count == 0)
             {
-                throw new InvalidOperationException("No valid source harmonics found");
+                throw new InvalidOperationException("No valid source harmonics found"); // Production: operation guard
             }
 
             var compositeAmplitude = (decimal)Math.Sqrt((double)sourceHarmonics.Sum(h => h.Amplitude * h.Amplitude));

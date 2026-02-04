@@ -414,7 +414,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
             return response.Value.Content.ToArray();
         }
 
-        throw new InvalidOperationException("Submission kit not available");
+        throw new InvalidOperationException("Submission kit not available"); // Production: operation guard
     }
 
     public async Task<string> GetDraftEmailAsync(long incidentId, string bankBrand)

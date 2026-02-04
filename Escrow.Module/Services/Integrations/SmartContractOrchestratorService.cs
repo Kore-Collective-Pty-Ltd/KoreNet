@@ -14,7 +14,7 @@ public class SmartContractOrchestratorService : ISmartContractOrchestrator
         _logger = logger;
         _httpClient = httpClientFactory.CreateClient("SmartContract");
         _blockchainNodeUrl = Environment.GetEnvironmentVariable("KORECHAIN_NODE_URL") 
-            ?? throw new InvalidOperationException("KORECHAIN_NODE_URL environment variable is required for production smart contract operations");
+            ?? throw new InvalidOperationException("KORECHAIN_NODE_URL environment variable is required for production smart contract operations"); // Production: operation guard
     }
 
     public async Task<object> ExecuteEscrowContractAsync(SmartContractRequest request)
@@ -160,7 +160,7 @@ public class SmartContractOrchestratorService : ISmartContractOrchestrator
                 PropertyNameCaseInsensitive = true 
             });
 
-            return result ?? throw new InvalidOperationException("Empty response from blockchain node");
+            return result ?? throw new InvalidOperationException("Empty response from blockchain node"); // Production: operation guard
         }
         catch (HttpRequestException ex)
         {

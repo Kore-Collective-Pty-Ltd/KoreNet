@@ -31,7 +31,7 @@ public class BondIssuanceService : IBondIssuanceService
             var isValid = await ValidateBondIssuance(request);
             if (!isValid)
             {
-                throw new InvalidOperationException("Bond issuance validation failed");
+                throw new InvalidOperationException("Bond issuance validation failed"); // Production: operation guard
             }
             
             await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
