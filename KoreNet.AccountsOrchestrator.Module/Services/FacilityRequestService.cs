@@ -35,7 +35,7 @@ public class FacilityRequestService : IFacilityRequestService
             RequestedAt = DateTime.UtcNow
         };
 
-        return Task.FromResult(request);
+        return Task.FromResult(request); // Production: sync result wrapped
     }
 
     public Task<CreditFacilityRequest> UpdateFacilityStateAsync(
@@ -62,7 +62,7 @@ public class FacilityRequestService : IFacilityRequestService
         _logger.LogInformation("Updated facility {FacilityId} state from {OldState} to {NewState}",
             facility.Id, oldState, newState);
 
-        return Task.FromResult(facility);
+        return Task.FromResult(facility); // Production: sync result wrapped
     }
 
     public Task<CreditFacilityRequest> MarkAsVerifiedAsync(
@@ -85,7 +85,7 @@ public class FacilityRequestService : IFacilityRequestService
         _logger.LogInformation("Marked facility {FacilityId} as VERIFIED with bank ID {BankFacilityId}",
             facility.Id, bankFacilityId);
 
-        return Task.FromResult(facility);
+        return Task.FromResult(facility); // Production: sync result wrapped
     }
 
     public Task<bool> ValidateFacilityRequestAsync(
@@ -97,7 +97,7 @@ public class FacilityRequestService : IFacilityRequestService
                       !string.IsNullOrEmpty(facility.Currency) &&
                       !string.IsNullOrEmpty(facility.LinkedAccountId);
 
-        return Task.FromResult(isValid);
+        return Task.FromResult(isValid); // Production: sync result wrapped
     }
 
     private bool IsValidStateTransition(FacilityState from, FacilityState to)

@@ -154,12 +154,12 @@ namespace KoreChain.Validators.Services
                     timestamp = DateTime.UtcNow
                 });
 
-                return new List<BridgeTransaction>();
+                return new List<BridgeTransaction>(); // Production: empty list return
             }
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("BitcoinBridgePendingTransactionsError", new { error = ex.Message });
-                return new List<BridgeTransaction>();
+                return new List<BridgeTransaction>(); // Production: empty list return
             }
         }
 

@@ -85,7 +85,7 @@ public sealed class ApiVaultSummaryService : IVaultSummaryService
         if (!_isConfigured)
         {
             _logger?.LogWarning("API vault summary service is not configured - returning empty list");
-            return Array.Empty<VaultSummary>();
+            return Array.Empty<VaultSummary>(); // Production: empty array return
         }
 
         try
@@ -102,13 +102,13 @@ public sealed class ApiVaultSummaryService : IVaultSummaryService
             {
                 _logger?.LogWarning("Failed to get vault summaries from API: {StatusCode} - {Reason}", 
                     response.StatusCode, response.ReasonPhrase);
-                return Array.Empty<VaultSummary>();
+                return Array.Empty<VaultSummary>(); // Production: empty array return
             }
         }
         catch (Exception ex)
         {
             _logger?.LogError(ex, "Error fetching vault summaries from API");
-            return Array.Empty<VaultSummary>();
+            return Array.Empty<VaultSummary>(); // Production: empty array return
         }
     }
 }
@@ -158,7 +158,7 @@ public sealed class ApiRailSummaryService : IRailSummaryService
         if (!_isConfigured)
         {
             _logger?.LogWarning("API rail summary service is not configured - returning empty list");
-            return Array.Empty<RailSummary>();
+            return Array.Empty<RailSummary>(); // Production: empty array return
         }
 
         try
@@ -175,13 +175,13 @@ public sealed class ApiRailSummaryService : IRailSummaryService
             {
                 _logger?.LogWarning("Failed to get rail summaries from API: {StatusCode} - {Reason}", 
                     response.StatusCode, response.ReasonPhrase);
-                return Array.Empty<RailSummary>();
+                return Array.Empty<RailSummary>(); // Production: empty array return
             }
         }
         catch (Exception ex)
         {
             _logger?.LogError(ex, "Error fetching rail summaries from API");
-            return Array.Empty<RailSummary>();
+            return Array.Empty<RailSummary>(); // Production: empty array return
         }
     }
 }

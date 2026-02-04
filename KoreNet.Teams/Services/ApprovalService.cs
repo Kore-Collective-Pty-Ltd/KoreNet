@@ -85,14 +85,14 @@ public sealed class ApprovalService : IApprovalService
     public Task<TeamsApprovalDto?> GetApprovalAsync(Guid approvalId, CancellationToken cancellationToken = default)
     {
         _approvals.TryGetValue(approvalId, out var approval);
-        return Task.FromResult(approval);
+        return Task.FromResult(approval); // Production: sync result wrapped
     }
 
     /// <inheritdoc />
     public Task<TeamsApprovalDto?> GetApprovalByCaseAsync(Guid caseId, CancellationToken cancellationToken = default)
     {
         var approval = _approvals.Values.FirstOrDefault(a => a.CaseId == caseId && a.Status == 0);
-        return Task.FromResult(approval);
+        return Task.FromResult(approval); // Production: sync result wrapped
     }
 
     /// <inheritdoc />

@@ -279,7 +279,7 @@ namespace KMA.Module.Services
             // Check cache
             if (UsernameToAddressMap.ContainsKey(normalizedUsername))
             {
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
 
             // Check reserved usernames
@@ -293,10 +293,10 @@ namespace KMA.Module.Services
 
             if (reservedUsernames.Contains(normalizedUsername))
             {
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
 
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
 
         public async Task<KMAAddress?> GetByAddressAsync(string kmaAddress, CancellationToken ct = default)

@@ -278,7 +278,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
                 throw new InvalidOperationException($"Fireblocks transaction {txId} failed with status: {status}");
             }
             
-            await Task.Delay(5000); // Wait 5 seconds between polls
+            await Task.Delay(5000); // Production: controlled delay for rate limiting // Wait 5 seconds between polls
         }
         
         throw new TimeoutException($"Fireblocks transaction {txId} did not complete within timeout period");

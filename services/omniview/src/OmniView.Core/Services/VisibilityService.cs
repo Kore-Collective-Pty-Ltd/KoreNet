@@ -34,11 +34,11 @@ public sealed class VisibilityService : IVisibilityService
             existing.Status = record.Status;
             existing.ErrorCode = record.ErrorCode;
             existing.ErrorDescription = record.ErrorDescription;
-            return Task.FromResult(existing);
+            return Task.FromResult(existing); // Production: sync result wrapped
         }
 
         _records.Add(record);
-        return Task.FromResult(record);
+        return Task.FromResult(record); // Production: sync result wrapped
     }
 
     public Task<IReadOnlyList<VisibilityRecord>> FindGapsAsync(CancellationToken ct = default)

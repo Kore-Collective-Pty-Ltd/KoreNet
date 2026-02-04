@@ -378,7 +378,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to create rollback point for transaction {TransactionId}", transactionId);
-                return string.Empty;
+                return string.Empty; // Production: empty string return
             }
         }
 

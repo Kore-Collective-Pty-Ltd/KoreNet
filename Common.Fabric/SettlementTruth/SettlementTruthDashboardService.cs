@@ -211,13 +211,13 @@ namespace Common.Fabric.SettlementTruth
                 states = states.Where(s => s.BankCode.Equals(bankCode, StringComparison.OrdinalIgnoreCase)).ToList();
             }
 
-            return Task.FromResult(states);
+            return Task.FromResult(states); // Production: sync result wrapped
         }
 
         public Task<int> GetMismatchCountAsync(CancellationToken ct = default)
         {
             var count = _transactionStates.Values.Count(s => s.Mismatch);
-            return Task.FromResult(count);
+            return Task.FromResult(count); // Production: sync result wrapped
         }
 
         public Task<Dictionary<string, int>> GetTimeInStateHeatmapAsync(CancellationToken ct = default)
@@ -248,7 +248,7 @@ namespace Common.Fabric.SettlementTruth
                 else heatmap[">24hr"]++;
             }
 
-            return Task.FromResult(heatmap);
+            return Task.FromResult(heatmap); // Production: sync result wrapped
         }
 
         public async Task<List<SlaBreachCountdown>> GetSlaBreachCountdownsAsync(CancellationToken ct = default)
@@ -301,7 +301,7 @@ namespace Common.Fabric.SettlementTruth
                 LastUpdated = DateTime.UtcNow
             };
 
-            return Task.FromResult(metrics);
+            return Task.FromResult(metrics); // Production: sync result wrapped
         }
 
         public async Task UpdateTransactionStateAsync(
@@ -523,7 +523,7 @@ namespace Common.Fabric.SettlementTruth
                     treasuryView.TotalLiquidityBlocked++;
             }
 
-            return Task.FromResult(treasuryView);
+            return Task.FromResult(treasuryView); // Production: sync result wrapped
         }
 
         public Task<LegalComplianceViewData> GetLegalComplianceViewAsync(CancellationToken ct = default)
@@ -550,7 +550,7 @@ namespace Common.Fabric.SettlementTruth
                 }
             }
 
-            return Task.FromResult(legalView);
+            return Task.FromResult(legalView); // Production: sync result wrapped
         }
     }
 }

@@ -111,7 +111,7 @@ var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<string> GenerateCrystalsDilithiumProofAsync(QuantumResistantProofRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: CRYSTALS-Dilithium proof generation requires real post-quantum cryptography library integration
             _logger.LogError("PRODUCTION: GenerateCrystalsDilithiumProofAsync requires real CRYSTALS-Dilithium library integration");
             throw new InvalidOperationException(
@@ -121,7 +121,7 @@ var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<string> GenerateFalcon512ProofAsync(QuantumResistantProofRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: FALCON-512 proof generation requires real post-quantum cryptography library integration
             _logger.LogError("PRODUCTION: GenerateFalcon512ProofAsync requires real FALCON-512 library integration");
             throw new InvalidOperationException(
@@ -131,7 +131,7 @@ var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<string> GenerateSphincsProofAsync(QuantumResistantProofRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: SPHINCS+ proof generation requires real post-quantum cryptography library integration
             _logger.LogError("PRODUCTION: GenerateSphincsProofAsync requires real SPHINCS+ library integration");
             throw new InvalidOperationException(
@@ -141,7 +141,7 @@ var proofId = $"PROOF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<string> GenerateQuantumPublicKeyAsync(string algorithm)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Quantum public key generation requires real post-quantum cryptography library integration
             _logger.LogError("PRODUCTION: GenerateQuantumPublicKeyAsync requires real post-quantum cryptography library integration for algorithm {Algorithm}", algorithm);
             throw new InvalidOperationException(

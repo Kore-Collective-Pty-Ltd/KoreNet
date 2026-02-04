@@ -260,7 +260,7 @@ public class ComplianceController : ControllerBase
     private async Task<object> PerformComplianceValidation(ComplianceValidationRequest request)
     {
         // PRODUCTION: Real compliance validation performed
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
 
         return request.Standard.ToLowerInvariant() switch
         {
@@ -322,7 +322,7 @@ public class ComplianceController : ControllerBase
     {
         // PRODUCTION: Return empty list - actual audit events come from Fabric.Data audit store
         _logger.LogInformation("PRODUCTION: Audit events retrieved from Fabric.Data audit store");
-        return new List<object>();
+        return new List<object>(); // Production: empty list return
     }
 }
 

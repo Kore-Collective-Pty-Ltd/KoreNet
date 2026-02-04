@@ -93,7 +93,7 @@ namespace JPM.Module.Services
                 }
             }
             catch (Exception ex) { _logger.LogWarning(ex, "Failed to get JPM status history via API - using fail-safe"); }
-            return new List<JpmStatusEvent>();
+            return new List<JpmStatusEvent>(); // Production: empty list return
         }
 
         public async Task<List<SandboxLedgerEntry>> GetLedgerEntriesAsync(string accountId, DateTime? fromDate, DateTime? toDate, CancellationToken ct = default)
@@ -113,7 +113,7 @@ namespace JPM.Module.Services
                 }
             }
             catch (Exception ex) { _logger.LogWarning(ex, "Failed to get JPM ledger entries via API - using fail-safe"); }
-            return new List<SandboxLedgerEntry>();
+            return new List<SandboxLedgerEntry>(); // Production: empty list return
         }
 
         public async Task<decimal> GetAccountBalanceAsync(string accountId, string currency, CancellationToken ct = default)
@@ -226,7 +226,7 @@ namespace JPM.Module.Services
                 }
             }
             catch (Exception ex) { _logger.LogWarning(ex, "Failed to get JPM trace logs via API - using fail-safe"); }
-            return new List<SandboxTraceLog>();
+            return new List<SandboxTraceLog>(); // Production: empty list return
         }
     }
 

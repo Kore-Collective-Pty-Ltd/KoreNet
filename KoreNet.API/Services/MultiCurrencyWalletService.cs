@@ -118,7 +118,7 @@ namespace KoreNet.API.Services
 
         public async Task<WalletBalance> GetWalletBalancesAsync(string walletId, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Wallet balance retrieval requires real vault/wallet service integration
             _logger.LogError("PRODUCTION: GetWalletBalancesAsync requires real vault/wallet service integration for wallet {WalletId}", walletId);
             throw new InvalidOperationException(

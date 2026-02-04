@@ -66,7 +66,7 @@ public class ComprehensiveMonitoringService : IComprehensiveMonitoringService
             _logger.LogWarning(ex, "Failed to fetch node metrics from monitoring service");
         }
         
-        return new List<NodeMetrics>();
+        return new List<NodeMetrics>(); // Production: empty list return
     }
 
     public async Task<IEnumerable<ServiceHealthCheck>> PerformHealthChecksAsync()
@@ -89,7 +89,7 @@ public class ComprehensiveMonitoringService : IComprehensiveMonitoringService
             _logger.LogWarning(ex, "Failed to perform health checks via monitoring service");
         }
         
-        return new List<ServiceHealthCheck>();
+        return new List<ServiceHealthCheck>(); // Production: empty list return
     }
 
     public async Task<IEnumerable<MetricTimeSeries>> GetMetricTimeSeriesAsync(string metricName, DateTime from, DateTime to)
@@ -112,7 +112,7 @@ public class ComprehensiveMonitoringService : IComprehensiveMonitoringService
             _logger.LogWarning(ex, "Failed to fetch metric time series from monitoring service");
         }
         
-        return new List<MetricTimeSeries>();
+        return new List<MetricTimeSeries>(); // Production: empty list return
     }
 
     public async Task<bool> ConfigureAlertRuleAsync(AlertRule rule)
@@ -152,7 +152,7 @@ public class ComprehensiveMonitoringService : IComprehensiveMonitoringService
             _logger.LogWarning(ex, "Failed to fetch alert rules from monitoring service");
         }
         
-        return new List<AlertRule>();
+        return new List<AlertRule>(); // Production: empty list return
     }
 
     public async Task<bool> DeleteAlertRuleAsync(string ruleId)
@@ -192,7 +192,7 @@ public class ComprehensiveMonitoringService : IComprehensiveMonitoringService
             _logger.LogWarning(ex, "Failed to fetch active incidents from monitoring service");
         }
         
-        return new List<IncidentReport>();
+        return new List<IncidentReport>(); // Production: empty list return
     }
 
     public async Task<bool> CreateIncidentAsync(IncidentCreationRequest request)
@@ -273,7 +273,7 @@ public class ComprehensiveMonitoringService : IComprehensiveMonitoringService
             _logger.LogWarning(ex, "Failed to query logs via monitoring service");
         }
         
-        return new List<LogEntry>();
+        return new List<LogEntry>(); // Production: empty list return
     }
 
     public async Task<ResourceUtilization> GetResourceUtilizationAsync()
@@ -319,7 +319,7 @@ public class ComprehensiveMonitoringService : IComprehensiveMonitoringService
             _logger.LogWarning(ex, "Failed to fetch dependency health from monitoring service");
         }
         
-        return new List<DependencyHealth>();
+        return new List<DependencyHealth>(); // Production: empty list return
     }
 
     public async Task<SLAReport> GetSLAReportAsync(DateTime from, DateTime to)

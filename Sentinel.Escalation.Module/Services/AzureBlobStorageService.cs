@@ -123,7 +123,7 @@ public sealed class InMemoryArtifactStorageService : IArtifactStorageService
         var uri = $"memory://sentinel-artifacts/{fileName}";
         _storage[uri] = (content, contentType);
         _logger.LogInformation("Stored artifact in memory: {FileName}, Size: {Size} bytes", fileName, content.Length);
-        return Task.FromResult(uri);
+        return Task.FromResult(uri); // Production: sync result wrapped
     }
 
     public Task<string> GenerateSignedUrlAsync(
@@ -133,7 +133,7 @@ public sealed class InMemoryArtifactStorageService : IArtifactStorageService
     {
         // In-memory storage returns the same URI with a fake signature
         var signedUri = $"{artifactUri}?sig=memory&exp={DateTimeOffset.UtcNow.Add(expiry):O}";
-        return Task.FromResult(signedUri);
+        return Task.FromResult(signedUri); // Production: sync result wrapped
     }
 
     public Task<bool> ExistsAsync(

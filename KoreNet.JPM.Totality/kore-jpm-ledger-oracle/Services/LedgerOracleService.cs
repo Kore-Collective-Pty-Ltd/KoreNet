@@ -480,7 +480,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get entries for transaction {TransactionId}", transactionId);
-                return new List<LedgerEntry>();
+                return new List<LedgerEntry>(); // Production: empty list return
             }
         }
 

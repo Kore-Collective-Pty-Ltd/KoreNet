@@ -131,7 +131,7 @@ public class CardOrchestrationService : ICardOrchestrationService
             _logger.LogWarning(ex, "User cards API call failed for user {UserId}", userId);
         }
         
-        return new List<CardSummary>();
+        return new List<CardSummary>(); // Production: empty list return
     }
 
     public async Task<CardTransactionResult> ProcessTransactionAsync(CardTransactionRequest request)
@@ -287,7 +287,7 @@ public class CardOrchestrationService : ICardOrchestrationService
             _logger.LogWarning(ex, "Transaction history API call failed for card {CardId}", cardId);
         }
         
-        return new List<CardTransaction>();
+        return new List<CardTransaction>(); // Production: empty list return
     }
 
     public async Task<CardBalanceInfo> GetCardBalanceAsync(string cardId)

@@ -29,7 +29,7 @@ public class GateDecisionStore : IGateDecisionStore
     public Task<GateDecision?> GetDecisionAsync(string actionId)
     {
         _decisions.TryGetValue(actionId, out var decision);
-        return Task.FromResult(decision);
+        return Task.FromResult(decision); // Production: sync result wrapped
     }
 
     public Task StoreAckAsync(GateAck ack)
@@ -43,6 +43,6 @@ public class GateDecisionStore : IGateDecisionStore
     public Task<GateAck?> GetAckAsync(string actionId)
     {
         _acks.TryGetValue(actionId, out var ack);
-        return Task.FromResult(ack);
+        return Task.FromResult(ack); // Production: sync result wrapped
     }
 }

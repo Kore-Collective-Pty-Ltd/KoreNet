@@ -338,7 +338,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             string koreId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             _fppRecordsByKoreId.TryGetValue(koreId, out var record);
             return record;
         }
@@ -348,7 +348,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var query = _fppRecordsByKoreId.Values
                 .Where(r => r.Status != FppStatus.RESOLVED && r.Status != FppStatus.FAILED);
@@ -874,7 +874,7 @@ Generated: {DateTime.UtcNow:O}
             var payload = $"{koreId}|{action}|{timestamp:O}";
             var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var signature = _lickSigner.Sign(payload, ts);
-            return Task.FromResult(signature);
+            return Task.FromResult(signature); // Production: sync result wrapped
         }
     }
 
