@@ -977,6 +977,12 @@ builder.Services.AddHttpClient<global::Common.Fabric.Services.CardZoneService>()
 // Common Fabric Services (includes IOmniviewVisibilityService and other dependencies)
 builder.Services.AddCommonFabric(builder.Configuration);
 
+// RailSync Module - Rail Sync + Matching + Reconciliation Control Plane
+// Handles payment rail synchronization, matching engine, reconciliation,
+// break workflow, reversals, evidence bundles, UETR sync, ledger sync,
+// restriction overrides, LICK service (V1-V6), and Universal Visibility (UV)
+builder.Services.AddRailSyncModule();
+
 // Treasury Transfer Orchestrator Services
 builder.Services.AddTreasuryTransferOrchestrator();
 
