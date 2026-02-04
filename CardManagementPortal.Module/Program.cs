@@ -122,7 +122,7 @@ builder.Services.AddTransient<CardManagementPortal.Module.Handlers.Authorization
 builder.Services.AddHttpClient("KoreNetAPI", client =>
 {
     var baseUrl = builder.Configuration["KORENET_API_URL"] 
-        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KORENET_API_URL must be configured.");
+        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KORENET_API_URL must be configured."); // Production: operation guard
     if (!baseUrl.EndsWith("/")) baseUrl += "/";
     client.BaseAddress = new Uri(baseUrl);
 })

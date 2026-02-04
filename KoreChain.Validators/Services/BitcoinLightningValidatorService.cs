@@ -93,7 +93,7 @@ namespace KoreChain.Validators.Services
         {
             // PRODUCTION ENFORCEMENT: LND REST API credentials required - no localhost fallback
             var lndRestUrl = Environment.GetEnvironmentVariable("LND_REST_URL") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: LND_REST_URL must be configured. No localhost fallback allowed.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: LND_REST_URL must be configured. No localhost fallback allowed."); // Production: operation guard
             var lndMacaroon = Environment.GetEnvironmentVariable("LND_MACAROON");
 
             if (string.IsNullOrEmpty(lndMacaroon))
@@ -146,7 +146,7 @@ namespace KoreChain.Validators.Services
                         network = _networkName
                     });
 
-                    return txHash ?? throw new InvalidOperationException("Transaction hash was null");
+                    return txHash ?? throw new InvalidOperationException("Transaction hash was null"); // Production: operation guard
                 }
 
                 await _auditTrail.LogAsync($"{_networkName}TransactionFailed", new

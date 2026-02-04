@@ -55,7 +55,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                         ?? Environment.GetEnvironmentVariable("JWT__SecretKey");
         var cfgSecret = builder.Configuration["JWT:SecretKey"];
         var jwtSecret = envSecret ?? cfgSecret 
-            ?? throw new InvalidOperationException("JWT:SecretKey configuration is required - do not use hardcoded secrets");
+            ?? throw new InvalidOperationException("JWT:SecretKey configuration is required - do not use hardcoded secrets"); // Production: operation guard
         byte[] keyBytes;
 
         try
@@ -141,13 +141,13 @@ try
     // Azure credentials must be provided via environment variables or configuration - never hardcode
     var clientId = builder.Configuration["AzureAd:ClientId"] 
         ?? Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_ID")
-        ?? throw new InvalidOperationException("AZURE_AD_CLIENT_ID is required");
+        ?? throw new InvalidOperationException("AZURE_AD_CLIENT_ID is required"); // Production: operation guard
     var clientSecret = builder.Configuration["AzureAd:ClientSecret"] 
         ?? Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_SECRET")
-        ?? throw new InvalidOperationException("AZURE_AD_CLIENT_SECRET is required");
+        ?? throw new InvalidOperationException("AZURE_AD_CLIENT_SECRET is required"); // Production: operation guard
     var tenantId = builder.Configuration["AzureAd:TenantId"] 
         ?? Environment.GetEnvironmentVariable("AZURE_AD_TENANT_ID")
-        ?? throw new InvalidOperationException("AZURE_AD_TENANT_ID is required");
+        ?? throw new InvalidOperationException("AZURE_AD_TENANT_ID is required"); // Production: operation guard
     
     var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
     secretClient = new SecretClient(new Uri(keyVaultUrl), credential);
@@ -190,7 +190,7 @@ else
         Console.WriteLine($"❌ Secret 'KoreData-ConnString' not found in Key Vault: {ex.Message}");
         Console.WriteLine("Falling back to configuration connection string...");
         connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
-            throw new InvalidOperationException("No connection string available from Key Vault or configuration");
+            throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
         usePostgres = connectionString.Contains("Host=") || connectionString.Contains("Npgsql");
     }
     catch (Azure.Identity.AuthenticationFailedException ex)
@@ -198,7 +198,7 @@ else
         Console.WriteLine($"❌ Authentication failed for Key Vault: {ex.Message}");
         Console.WriteLine("Falling back to configuration connection string...");
         connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
-            throw new InvalidOperationException("No connection string available from Key Vault or configuration");
+            throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
         usePostgres = connectionString.Contains("Host=") || connectionString.Contains("Npgsql");
     }
     catch (Exception ex)
@@ -206,7 +206,7 @@ else
         Console.WriteLine($"❌ Unexpected error retrieving connection string from Key Vault: {ex.Message}");
         Console.WriteLine("Falling back to configuration connection string...");
         connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
-            throw new InvalidOperationException("No connection string available from Key Vault or configuration");
+            throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
         usePostgres = connectionString.Contains("Host=") || connectionString.Contains("Npgsql");
     }
 }

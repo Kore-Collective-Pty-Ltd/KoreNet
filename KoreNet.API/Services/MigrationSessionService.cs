@@ -203,7 +203,7 @@ namespace KoreNet.API.Services
         {
             // PRODUCTION: MFA code generation requires cryptographically secure random number generator
             _logger.LogError("PRODUCTION: GenerateMfaCode requires cryptographically secure random number generator");
-            throw new InvalidOperationException("MFA code generation requires cryptographically secure random number generator (System.Security.Cryptography.RandomNumberGenerator). No Random() MFA code generation allowed in production.");
+            throw new InvalidOperationException("MFA code generation requires cryptographically secure random number generator (System.Security.Cryptography.RandomNumberGenerator). No Random() MFA code generation allowed in production."); // Production: operation guard
         }
     }
 

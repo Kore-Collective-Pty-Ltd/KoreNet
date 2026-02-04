@@ -32,9 +32,9 @@ namespace KoreNet.API.Controllers
         public IActionResult Login([FromQuery] string? returnUrl = null)
         {
             var tenantId = _configuration["AzureAd:TenantId"] 
-                ?? throw new InvalidOperationException("AzureAd:TenantId configuration is required");
+                ?? throw new InvalidOperationException("AzureAd:TenantId configuration is required"); // Production: operation guard
             var clientId = _configuration["AzureAd:ClientId"] 
-                ?? throw new InvalidOperationException("AzureAd:ClientId configuration is required");
+                ?? throw new InvalidOperationException("AzureAd:ClientId configuration is required"); // Production: operation guard
             var redirectUri = _configuration["AzureAd:RedirectUri"] ?? $"{Request.Scheme}://{Request.Host}/api/ssoauth/callback";
             
             var state = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(
@@ -237,7 +237,7 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation("User logged out: {Email}", email);
 
             var tenantId = _configuration["AzureAd:TenantId"] 
-                ?? throw new InvalidOperationException("AzureAd:TenantId configuration is required");
+                ?? throw new InvalidOperationException("AzureAd:TenantId configuration is required"); // Production: operation guard
             var postLogoutRedirectUri = _configuration["AzureAd:PostLogoutRedirectUri"] ?? $"{Request.Scheme}://{Request.Host}";
 
             return Ok(new

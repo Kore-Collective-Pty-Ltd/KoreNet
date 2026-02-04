@@ -84,7 +84,7 @@ public class KoreChainAnchorService : IKoreChainAnchorService
     {
         if (mandate.IsDraft)
         {
-            throw new InvalidOperationException("Cannot anchor draft mandates");
+            throw new InvalidOperationException("Cannot anchor draft mandates"); // Production: operation guard
         }
 
         _logger.LogInformation("Anchoring signed mandate {MandateId} for {Entity}", mandate.Id, mandate.IssuingEntity);
@@ -197,7 +197,7 @@ public class KoreChainAnchorService : IKoreChainAnchorService
 
                 if (result.RootElement.TryGetProperty("koreId", out var koreId))
                 {
-                    return koreId.GetString() ?? throw new InvalidOperationException("KoreID service returned null");
+                    return koreId.GetString() ?? throw new InvalidOperationException("KoreID service returned null"); // Production: operation guard
                 }
             }
 

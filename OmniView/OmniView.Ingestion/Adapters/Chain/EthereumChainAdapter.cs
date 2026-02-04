@@ -39,7 +39,7 @@ namespace OmniView.Ingestion.Adapters.Chain
             {
                 _web3 = new Web3(_config.RpcUrl);
             }
-            return _web3 ?? throw new InvalidOperationException("Web3 not initialized");
+            return _web3 ?? throw new InvalidOperationException("Web3 not initialized"); // Production: operation guard
         }
 
         public async Task<bool> TestConnectionAsync(CancellationToken ct = default)

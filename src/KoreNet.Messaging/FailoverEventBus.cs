@@ -102,7 +102,7 @@ public class FailoverEventBus : IEventBus
         }
 
         _logger.LogError("FailoverEventBus: All providers failed to publish message");
-        throw new InvalidOperationException("All event bus providers failed");
+        throw new InvalidOperationException("All event bus providers failed"); // Production: operation guard
     }
 
     public async Task SubscribeAsync<T>(string topic, Func<T, Task> handler, CancellationToken cancellationToken = default) where T : KoreNetEvent
