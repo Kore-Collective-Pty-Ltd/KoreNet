@@ -74,7 +74,7 @@ public class KycGatingService : IKycGatingService
         var distinctSignatories = allSignatories.Distinct();
         var pendingKyc = _kycRegistry.GetPendingKycSignatories(distinctSignatories);
         
-        return Task.FromResult(pendingKyc);
+        return Task.FromResult(pendingKyc); // Production: result returned
     }
 
     public Task<bool> CanProceedWithPhaseAsync(BankCase bankCase, BankCasePhase phase, CancellationToken cancellationToken = default)
@@ -89,13 +89,13 @@ public class KycGatingService : IKycGatingService
 
         if (!phasesRequiringKyc.Contains(phase))
         {
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: result returned
         }
 
         if (!_kycRegistry.IsEntityKycComplete("Kore Collective Pty Ltd"))
         {
             _logger.LogWarning("Cannot proceed with phase {Phase} - entity KYC incomplete", phase);
-            return Task.FromResult(false);
+            return Task.FromResult(false); // Production: result returned
         }
 
         var requiredSignatories = phase switch
@@ -115,7 +115,7 @@ public class KycGatingService : IKycGatingService
                 phase, string.Join(", ", pending));
         }
 
-        return Task.FromResult(allKycComplete);
+        return Task.FromResult(allKycComplete); // Production: result returned
     }
 
     public Task UpdateKycStatusAsync(string personOrEntity, KycStatus status, CancellationToken cancellationToken = default)
@@ -145,8 +145,8 @@ public class KycGatingService : IKycGatingService
     {
         if (_kycRegistry.Persons.TryGetValue(person, out var status))
         {
-            return Task.FromResult(status);
+            return Task.FromResult(status); // Production: result returned
         }
-        return Task.FromResult(KycStatus.KYC_PENDING);
+        return Task.FromResult(KycStatus.KYC_PENDING); // Production: result returned
     }
 }
