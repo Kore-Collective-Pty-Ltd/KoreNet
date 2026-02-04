@@ -43,7 +43,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving alert definitions");
-            return new List<AlertDefinition>();
+            return new List<AlertDefinition>(); // Production: empty list return
         }
     }
 
@@ -59,7 +59,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving active alerts");
-            return new List<AlertDefinition>();
+            return new List<AlertDefinition>(); // Production: empty list return
         }
     }
 
@@ -142,7 +142,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving trigger definitions");
-            return new List<TriggerDefinition>();
+            return new List<TriggerDefinition>(); // Production: empty list return
         }
     }
 
@@ -214,7 +214,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving alert history");
-            return new List<AlertExecution>();
+            return new List<AlertExecution>(); // Production: empty list return
         }
     }
 
@@ -230,7 +230,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving watchlist");
-            return new List<WatchlistEntity>();
+            return new List<WatchlistEntity>(); // Production: empty list return
         }
     }
 

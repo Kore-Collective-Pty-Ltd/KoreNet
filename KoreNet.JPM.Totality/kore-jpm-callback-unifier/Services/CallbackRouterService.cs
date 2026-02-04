@@ -235,7 +235,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to list routing rules");
-                return new List<RoutingRule>();
+                return new List<RoutingRule>(); // Production: empty list return
             }
         }
 

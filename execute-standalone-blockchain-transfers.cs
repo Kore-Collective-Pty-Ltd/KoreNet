@@ -18,7 +18,7 @@ namespace KoreNet.StandaloneTransfers
         public async Task LogAsync(string eventType, object data)
         {
             Console.WriteLine($"[AUDIT] {eventType}: {System.Text.Json.JsonSerializer.Serialize(data)}");
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
         }
     }
 

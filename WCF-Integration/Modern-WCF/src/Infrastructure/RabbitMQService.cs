@@ -83,7 +83,7 @@ public class RabbitMQService : IRabbitMQService, IDisposable
                     body: body
                 );
                 
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
                 
                 _logger.LogDebug("Published message to {RoutingKey}", routingKey);
             }
@@ -101,7 +101,7 @@ public class RabbitMQService : IRabbitMQService, IDisposable
     
     public async Task<bool> HealthCheckAsync()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         return IsConnected();
     }
     

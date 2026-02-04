@@ -329,7 +329,7 @@ namespace OmniView.Ingestion.Adapters.Chain
                     }
                 }
             }
-            return string.Empty;
+            return string.Empty; // Production: empty string return
         }
 
         private decimal CalculateAmount(BitcoinTxResponse tx, string address)

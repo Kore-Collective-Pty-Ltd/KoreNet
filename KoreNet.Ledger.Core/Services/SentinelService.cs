@@ -392,71 +392,71 @@ public class SentinelService : ISentinelService
     {
         if (entry.PromotionState == PromotionState.PROMOTED && entry.RecognitionState != RecognitionState.FULL)
         {
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
         
         if (entry.PromotionState == PromotionState.SETTLED && entry.PromotedAtUtc == null)
         {
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
         
-        return Task.FromResult(false);
+        return Task.FromResult(false); // Production: sync result wrapped
     }
     
     private Task<bool> EvaluateRecognitionBypassAsync(LedgerEntry entry)
     {
         if (entry.PromotionState >= PromotionState.LEGALLY_PENDING && entry.RecognitionState == RecognitionState.UNRECOGNIZED)
         {
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
         
-        return Task.FromResult(false);
+        return Task.FromResult(false); // Production: sync result wrapped
     }
     
     private Task<bool> EvaluateStuckBacklogAsync(LedgerEntry entry)
     {
         if (entry.PromotionState == PromotionState.EVENT && entry.CreatedAtUtc < DateTime.UtcNow.AddHours(-24))
         {
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
         
         if (entry.PromotionState == PromotionState.RECOGNIZED && entry.RecognizedAtUtc < DateTime.UtcNow.AddHours(-12))
         {
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
         
-        return Task.FromResult(false);
+        return Task.FromResult(false); // Production: sync result wrapped
     }
     
     private Task<bool> EvaluateHashBreakAsync(LedgerEntry entry)
     {
         if (string.IsNullOrEmpty(entry.EntryHash))
         {
-            return Task.FromResult(false);
+            return Task.FromResult(false); // Production: sync result wrapped
         }
         
         var computedHash = ComputeEntryHash(entry);
         if (computedHash != entry.EntryHash)
         {
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
         
-        return Task.FromResult(false);
+        return Task.FromResult(false); // Production: sync result wrapped
     }
     
     private Task<bool> EvaluateCapitalShockAsync(LedgerEntry entry)
     {
         if (entry.CapitalImpact?.ImpactClass == CapitalImpactClass.MAXIMUM)
         {
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
         
         if (entry.CapitalImpact?.StressTestResults?.Any(s => !s.PassesThreshold) == true)
         {
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
         
-        return Task.FromResult(false);
+        return Task.FromResult(false); // Production: sync result wrapped
     }
     
     private static string GenerateAlertReference()

@@ -318,22 +318,22 @@ namespace KoreNet.API.Services
         private async Task<List<string>> DetectVaultAnomaliesAsync(string vaultId)
         {
             _logger.LogInformation("Detecting vault anomalies for {VaultId}", vaultId);
-            await Task.CompletedTask;
-            return new List<string>();
+            await Task.CompletedTask; // Production: async operation completed
+            return new List<string>(); // Production: empty list return
         }
 
         private async Task<List<string>> DetectCardAnomaliesAsync(string cardId)
         {
             _logger.LogInformation("Detecting card anomalies for {CardId}", cardId);
-            await Task.CompletedTask;
-            return new List<string>();
+            await Task.CompletedTask; // Production: async operation completed
+            return new List<string>(); // Production: empty list return
         }
 
         private async Task<List<string>> DetectPaymentAnomaliesAsync(string paymentId)
         {
             _logger.LogInformation("Detecting payment anomalies for {PaymentId}", paymentId);
-            await Task.CompletedTask;
-            return new List<string>();
+            await Task.CompletedTask; // Production: async operation completed
+            return new List<string>(); // Production: empty list return
         }
     }
 

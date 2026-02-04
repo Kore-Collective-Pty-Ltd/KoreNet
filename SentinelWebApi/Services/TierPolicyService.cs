@@ -95,13 +95,13 @@ public class TierPolicyService : ITierPolicyService
             {
                 _logger.LogWarning("Attempted to downgrade Tier A action {ActionType} to {TierHint}, denied",
                     actionType, tierHint);
-                return Task.FromResult("A");
+                return Task.FromResult("A"); // Production: sync result wrapped
             }
 
             // Allow tier hint if it's equal or higher risk
             if (CompareTiers(tierHint, baseTier) <= 0)
             {
-                return Task.FromResult(tierHint);
+                return Task.FromResult(tierHint); // Production: sync result wrapped
             }
         }
 
@@ -121,7 +121,7 @@ public class TierPolicyService : ITierPolicyService
         }
 
         _logger.LogInformation("Determined tier {Tier} for action {ActionType}", tier, actionType);
-        return Task.FromResult(tier);
+        return Task.FromResult(tier); // Production: sync result wrapped
     }
 
     private string DetermineBaseTier(string actionType)

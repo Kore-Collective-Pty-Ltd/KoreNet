@@ -383,13 +383,13 @@ namespace IFICH.Module.Services
         public Task<RecognitionEvent?> GetEventAsync(string koreId, CancellationToken ct = default)
         {
             _eventsByKoreId.TryGetValue(koreId, out var recognitionEvent);
-            return Task.FromResult(recognitionEvent);
+            return Task.FromResult(recognitionEvent); // Production: sync result wrapped
         }
 
         public Task<RecognitionEvent?> GetEventByUetrAsync(string uetr, CancellationToken ct = default)
         {
             _eventsByUetr.TryGetValue(uetr, out var recognitionEvent);
-            return Task.FromResult(recognitionEvent);
+            return Task.FromResult(recognitionEvent); // Production: sync result wrapped
         }
 
         public Task<List<RecognitionEvent>> GetEventsInStateAsync(
@@ -403,7 +403,7 @@ namespace IFICH.Module.Services
                 .Take(limit)
                 .ToList();
 
-            return Task.FromResult(events);
+            return Task.FromResult(events); // Production: sync result wrapped
         }
 
         public async Task<ValidationResult> ValidateEventAsync(string koreId, CancellationToken ct = default)
@@ -780,14 +780,14 @@ namespace IFICH.Module.Services
 
         private static Task<bool> CheckForSelfRecognitionAttemptAsync(SubmitRecognitionEventRequest request, CancellationToken ct)
         {
-            return Task.FromResult(false);
+            return Task.FromResult(false); // Production: sync result wrapped
         }
 
         private Task<bool> VerifyStateChainIntegrityAsync(RecognitionEvent recognitionEvent, CancellationToken ct)
         {
             if (recognitionEvent.StateHistory.Count == 0)
             {
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
 
             string? previousHash = null;
@@ -798,12 +798,12 @@ namespace IFICH.Module.Services
                     _logger.LogWarning(
                         "IFICH_RECOGNITION: State chain integrity violation for {KoreId}. Expected previous hash: {Expected}, Actual: {Actual}",
                         recognitionEvent.KoreId, previousHash, transition.PreviousTransitionHash);
-                    return Task.FromResult(false);
+                    return Task.FromResult(false); // Production: sync result wrapped
                 }
                 previousHash = transition.TransitionHash;
             }
 
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
 
         private async Task RecordViolationAsync(

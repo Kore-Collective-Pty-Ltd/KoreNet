@@ -105,7 +105,7 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
             string auditId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return _auditDocuments.TryGetValue(auditId, out var doc) ? doc : null;
         }
 
@@ -113,7 +113,7 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
             string txId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             if (_txIdToAuditId.TryGetValue(txId, out var auditId))
             {
@@ -127,7 +127,7 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
             string evidenceHash,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             if (_evidenceHashToAuditId.TryGetValue(evidenceHash, out var auditId))
             {
@@ -198,7 +198,7 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
             AckAuditSearchCriteria criteria,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var query = _auditDocuments.Values.AsEnumerable();
 

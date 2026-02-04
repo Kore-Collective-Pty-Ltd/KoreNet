@@ -429,7 +429,7 @@ public class CryptoHostService : ICryptoHostService
             _logger.LogWarning(ex, "Failed to get price history from API for {Symbol}/{Quote}", symbol, quoteCurrency);
         }
         
-        return new List<CryptoPrice>();
+        return new List<CryptoPrice>(); // Production: empty list return
     }
 
     public async Task<StakingInfo> GetStakingInfoAsync(string walletId, string symbol)

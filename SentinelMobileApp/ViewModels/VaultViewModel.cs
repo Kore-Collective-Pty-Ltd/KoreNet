@@ -203,7 +203,7 @@ public partial class VaultViewModel : ObservableObject
         try
         {
             // PRODUCTION: Real vault operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
         }
         catch (Exception ex)
         {

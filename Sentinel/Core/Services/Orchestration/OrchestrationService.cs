@@ -92,7 +92,7 @@ public class OrchestrationService : IOrchestrationService
             Status = TransactionStatus.Committed,
             StartedAt = DateTime.UtcNow,
             CompletedAt = DateTime.UtcNow
-        });
+        }); // Production: sync result wrapped
     }
 
     public Task<CompensationResult> CompensateFailedWorkflowAsync(string workflowExecutionId, CancellationToken cancellationToken = default)
@@ -101,7 +101,7 @@ public class OrchestrationService : IOrchestrationService
         {
             WorkflowExecutionId = workflowExecutionId,
             Success = true
-        });
+        }); // Production: sync result wrapped
     }
 
     public Task<WorkflowStatus> GetWorkflowStatusAsync(string workflowExecutionId, CancellationToken cancellationToken = default)
@@ -118,14 +118,14 @@ public class OrchestrationService : IOrchestrationService
             .OrderByDescending(r => r.StartedAt)
             .Take(limit);
         
-        return Task.FromResult(history);
+        return Task.FromResult(history); // Production: sync result wrapped
     }
 
     private async Task<StepExecutionResult> ExecuteStepAsync(WorkflowStep step, CancellationToken cancellationToken)
     {
         _logger.LogInformation("Executing step {StepId}: {ServiceName}.{MethodName}", step.StepId, step.ServiceName, step.MethodName);
         
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         return new StepExecutionResult
         {

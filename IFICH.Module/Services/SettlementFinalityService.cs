@@ -128,13 +128,13 @@ namespace IFICH.Module.Services
         public Task<SettlementFinalityRecord?> GetFinalityRecordAsync(string finalityId, CancellationToken ct = default)
         {
             _recordsById.TryGetValue(finalityId, out var record);
-            return Task.FromResult(record);
+            return Task.FromResult(record); // Production: sync result wrapped
         }
 
         public Task<SettlementFinalityRecord?> GetFinalityRecordByKoreIdAsync(string koreId, CancellationToken ct = default)
         {
             _recordsByKoreId.TryGetValue(koreId, out var record);
-            return Task.FromResult(record);
+            return Task.FromResult(record); // Production: sync result wrapped
         }
 
         public async Task<bool> VerifyFinalityAsync(string finalityId, CancellationToken ct = default)

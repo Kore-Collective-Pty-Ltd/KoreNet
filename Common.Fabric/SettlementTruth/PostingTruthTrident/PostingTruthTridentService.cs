@@ -1167,7 +1167,7 @@ Version: 10.0.0
             // Chain anchor (would be blockchain anchor in production)
             anchor.ChainAnchorHash = ComputeChainAnchor(anchor.EvidenceHash);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return anchor;
         }
 

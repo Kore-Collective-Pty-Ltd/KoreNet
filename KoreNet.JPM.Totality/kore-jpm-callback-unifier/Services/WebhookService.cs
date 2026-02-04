@@ -275,7 +275,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to list webhooks");
-                return new List<WebhookSummary>();
+                return new List<WebhookSummary>(); // Production: empty list return
             }
         }
 

@@ -765,7 +765,7 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
 
     private static string TruncateText(string text, int maxLength)
     {
-        if (string.IsNullOrEmpty(text)) return string.Empty;
+        if (string.IsNullOrEmpty(text)) return string.Empty; // Production: empty string return
         return text.Length <= maxLength ? text : text[..maxLength] + "...";
     }
 

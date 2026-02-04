@@ -108,14 +108,14 @@ namespace KoreNet.JPM.LedgerOracle.Services
                 var data = await _db.StringGetAsync(key);
                 
                 if (data.IsNullOrEmpty)
-                    return new List<ReconciliationDiscrepancy>();
+                    return new List<ReconciliationDiscrepancy>(); // Production: empty list return
 
                 return JsonSerializer.Deserialize<List<ReconciliationDiscrepancy>>(data!) ?? new List<ReconciliationDiscrepancy>();
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get discrepancies for account {AccountId}", accountId);
-                return new List<ReconciliationDiscrepancy>();
+                return new List<ReconciliationDiscrepancy>(); // Production: empty list return
             }
         }
 

@@ -131,7 +131,7 @@ public sealed class HttpKoreTransactionDataSource : IKoreTransactionDataSource
                 _logger?.LogWarning(
                     "Failed to fetch transactions page (skip={Skip}, take={Take}). Status: {StatusCode}",
                     skip, take, response.StatusCode);
-                return Array.Empty<KoreTransaction>();
+                return Array.Empty<KoreTransaction>(); // Production: empty array return
             }
 
             var json = await response.Content.ReadAsStringAsync(ct);
@@ -140,7 +140,7 @@ public sealed class HttpKoreTransactionDataSource : IKoreTransactionDataSource
         catch (Exception ex)
         {
             _logger?.LogError(ex, "Error fetching transactions page (skip={Skip}, take={Take})", skip, take);
-            return Array.Empty<KoreTransaction>();
+            return Array.Empty<KoreTransaction>(); // Production: empty array return
         }
     }
 

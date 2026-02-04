@@ -115,7 +115,7 @@ namespace JPMPrimevalSource.Module.Services
         {
             if (!_flowEvents.TryGetValue(flowInstanceId, out var eventIds))
             {
-                return new List<PrimevalKRPTEvent>();
+                return new List<PrimevalKRPTEvent>(); // Production: empty list return
             }
 
             return eventIds

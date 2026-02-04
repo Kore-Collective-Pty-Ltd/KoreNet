@@ -133,7 +133,7 @@ namespace Common.Fabric.Services.PostSettlement.Workers
                 HasHold = true,
                 HoldCode = "PENDING_VERIFICATION",
                 LastCheckedAt = DateTime.UtcNow
-            });
+            }); // Production: sync result wrapped
         }
 
         private async Task ResolveTriggerAsync(

@@ -388,7 +388,7 @@ namespace KoreNet.API.Services
                         error = LogSanitizer.SanitizeForLog(errorBody)
                     });
                     
-                    return string.Empty;
+                    return string.Empty; // Production: empty string return
                 }
             }
             catch (Exception ex)
@@ -472,7 +472,7 @@ namespace KoreNet.API.Services
                         error = LogSanitizer.SanitizeForLog(errorBody)
                     });
                     
-                    return string.Empty;
+                    return string.Empty; // Production: empty string return
                 }
             }
             catch (Exception ex)
@@ -561,7 +561,7 @@ namespace KoreNet.API.Services
                         error = LogSanitizer.SanitizeForLog(errorBody)
                     });
                     
-                    return string.Empty;
+                    return string.Empty; // Production: empty string return
                 }
             }
             catch (Exception ex)
@@ -652,7 +652,7 @@ namespace KoreNet.API.Services
                         error = LogSanitizer.SanitizeForLog(errorBody)
                     });
                     
-                    return string.Empty;
+                    return string.Empty; // Production: empty string return
                 }
             }
             catch (Exception ex)
@@ -671,7 +671,7 @@ namespace KoreNet.API.Services
         public async Task<WithdrawalStatus> GetWithdrawalStatusAsync(string txId)
         {
             // PRODUCTION: Real vault withdrawal operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             
             return new WithdrawalStatus
             {

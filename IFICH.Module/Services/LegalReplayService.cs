@@ -176,7 +176,7 @@ namespace IFICH.Module.Services
         public Task<LegalReplayRequest?> GetRequestAsync(string requestId, CancellationToken ct = default)
         {
             _requestsById.TryGetValue(requestId, out var request);
-            return Task.FromResult(request);
+            return Task.FromResult(request); // Production: sync result wrapped
         }
 
         public async Task<CourtAdmissibleExport> ExportForCourtAsync(
@@ -270,7 +270,7 @@ namespace IFICH.Module.Services
         public Task<CourtAdmissibleExport?> GetExportAsync(string exportId, CancellationToken ct = default)
         {
             _exportsById.TryGetValue(exportId, out var export);
-            return Task.FromResult(export);
+            return Task.FromResult(export); // Production: sync result wrapped
         }
 
         #region Private Methods

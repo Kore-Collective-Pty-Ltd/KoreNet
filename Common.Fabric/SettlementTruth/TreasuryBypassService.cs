@@ -312,13 +312,13 @@ namespace Common.Fabric.SettlementTruth
                 .Where(r => r.Mode == TreasuryBypassMode.ACTIVE || r.Mode == TreasuryBypassMode.STANDBY)
                 .ToList();
 
-            return Task.FromResult(activeBypasses);
+            return Task.FromResult(activeBypasses); // Production: sync result wrapped
         }
 
         public Task<TreasuryBypassRequest?> GetBypassStatusAsync(string requestId, CancellationToken ct = default)
         {
             _activeRequests.TryGetValue(requestId, out var request);
-            return Task.FromResult(request);
+            return Task.FromResult(request); // Production: sync result wrapped
         }
 
         public async Task ReconcileFormalPostingAsync(string requestId, string formalPostingReference, CancellationToken ct = default)

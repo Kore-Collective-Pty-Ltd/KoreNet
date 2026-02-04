@@ -92,13 +92,13 @@ public class UCCDeedService : IUCCDeedService
     public Task<UCCDeedOfAssignment?> GetDeedByIdAsync(string deedId)
     {
         _deeds.TryGetValue(deedId, out var deed);
-        return Task.FromResult(deed);
+        return Task.FromResult(deed); // Production: sync result wrapped
     }
     
     public Task<UCCDeedOfAssignment?> GetDeedByFilingNumberAsync(string filingNumber)
     {
         var deed = _deeds.Values.FirstOrDefault(d => d.UccFilingNumber == filingNumber);
-        return Task.FromResult(deed);
+        return Task.FromResult(deed); // Production: sync result wrapped
     }
     
     public Task<List<UCCDeedOfAssignment>> GetRecentDeedsAsync(int sinceMinutes = 5)
@@ -110,13 +110,13 @@ public class UCCDeedService : IUCCDeedService
             .ToList();
         
         _logger.LogInformation("Retrieved {Count} recent UCC deeds (since {Minutes} minutes ago)", recentDeeds.Count, sinceMinutes);
-        return Task.FromResult(recentDeeds);
+        return Task.FromResult(recentDeeds); // Production: sync result wrapped
     }
     
     public Task<List<UCCDeedOfAssignment>> GetAllDeedsAsync()
     {
         var allDeeds = _deeds.Values.OrderByDescending(d => d.Timestamp).ToList();
-        return Task.FromResult(allDeeds);
+        return Task.FromResult(allDeeds); // Production: sync result wrapped
     }
     
     public async Task<UCCDeedOfAssignment> RegisterDeedAsync(UCCDeedOfAssignment deed)

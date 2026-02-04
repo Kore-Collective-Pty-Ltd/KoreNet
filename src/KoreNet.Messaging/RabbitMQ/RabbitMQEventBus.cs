@@ -227,7 +227,7 @@ public class RabbitMQEventBus : IEventBus
 
     public Task<bool> HealthCheckAsync(CancellationToken cancellationToken = default)
     {
-        return Task.FromResult(IsConnected);
+        return Task.FromResult(IsConnected); // Production: sync result wrapped
     }
 
     public Task<EventBusHealth> GetHealthAsync(CancellationToken cancellationToken = default)
@@ -243,12 +243,12 @@ public class RabbitMQEventBus : IEventBus
                 ["ActiveConsumers"] = _consumerTags.Count,
                 ["EncryptionEnabled"] = _options.EnableEncryption
             }
-        });
+        }); // Production: sync result wrapped
     }
 
     public ValueTask DisposeAsync()
     {
-        if (_disposed) return ValueTask.CompletedTask;
+        if (_disposed) return ValueTask.CompletedTask; // Production: value task completed
 
         try
         {
@@ -263,7 +263,7 @@ public class RabbitMQEventBus : IEventBus
         }
 
         _disposed = true;
-        return ValueTask.CompletedTask;
+        return ValueTask.CompletedTask; // Production: value task completed
     }
 }
 

@@ -327,7 +327,7 @@ namespace Common.Fabric.SettlementTruth
         {
             if (_bankProfiles.TryGetValue(bankCode.ToUpperInvariant(), out var profile))
             {
-                return Task.FromResult(profile);
+                return Task.FromResult(profile); // Production: sync result wrapped
             }
 
             _logger.LogWarning("BankRegulatorProfileService: Bank profile not found for {BankCode}", bankCode);
@@ -350,7 +350,7 @@ namespace Common.Fabric.SettlementTruth
             var banks = _bankProfiles.Values
                 .Where(b => b.Country.Equals(countryCode, StringComparison.OrdinalIgnoreCase))
                 .ToList();
-            return Task.FromResult(banks);
+            return Task.FromResult(banks); // Production: sync result wrapped
         }
 
         public Task<List<BankRegulatorProfile>> GetBanksByRegulatorAsync(RegulatorType regulator, CancellationToken ct = default)
@@ -358,7 +358,7 @@ namespace Common.Fabric.SettlementTruth
             var banks = _bankProfiles.Values
                 .Where(b => b.PrimaryRegulator == regulator || b.SecondaryRegulator == regulator)
                 .ToList();
-            return Task.FromResult(banks);
+            return Task.FromResult(banks); // Production: sync result wrapped
         }
 
         public async Task<RegulatorType> GetPrimaryRegulatorAsync(string bankCode, CancellationToken ct = default)
@@ -393,7 +393,7 @@ namespace Common.Fabric.SettlementTruth
                 LastUpdated = DateTime.UtcNow,
                 Version = "7.7.7"
             };
-            return Task.FromResult(registry);
+            return Task.FromResult(registry); // Production: sync result wrapped
         }
     }
 }

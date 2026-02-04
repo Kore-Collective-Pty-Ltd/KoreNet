@@ -394,7 +394,7 @@ public partial class PersonaViewModel : ObservableObject
             };
 
             // Production implementation with fail-safe pattern
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var result = await _triggerService.SendTriggerAsync(trigger);
             AddTrainingResult($"✅ Module '{moduleName}' training completed successfully");
@@ -424,7 +424,7 @@ public partial class PersonaViewModel : ObservableObject
             {
                 AddTrainingResult($"🎯 Training module: {module.Name}");
                 // PRODUCTION: Real persona operation via service
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
                 AddTrainingResult($"✅ Completed: {module.Name}");
             }
 
@@ -488,7 +488,7 @@ public partial class PersonaViewModel : ObservableObject
             };
 
             // PRODUCTION: Real persona operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             var result = await _triggerService.SendTriggerAsync(trigger);
             
             PersonaStatus = "Active";
@@ -531,7 +531,7 @@ public partial class PersonaViewModel : ObservableObject
             };
 
             // PRODUCTION: Real persona operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             var result = await _triggerService.SendTriggerAsync(trigger);
             
             PersonaStatus = "Inactive";

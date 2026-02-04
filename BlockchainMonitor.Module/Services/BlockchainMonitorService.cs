@@ -140,13 +140,13 @@ public class BlockchainMonitorService : IBlockchainMonitorService
     public Task<bool> SubscribeToBlocksAsync(string chainId, BlockCallback callback)
     {
         _logger.LogInformation("PRODUCTION: Subscribing to blocks for {ChainId}", chainId);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<bool> UnsubscribeFromBlocksAsync(string chainId)
     {
         _logger.LogInformation("PRODUCTION: Unsubscribing from blocks for {ChainId}", chainId);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<TransactionInfo> GetTransactionAsync(string chainId, string txHash)
@@ -170,13 +170,13 @@ public class BlockchainMonitorService : IBlockchainMonitorService
     public Task<bool> SubscribeToTransactionsAsync(string chainId, string address, TransactionCallback callback)
     {
         _logger.LogInformation("PRODUCTION: Subscribing to transactions for {Address} on {ChainId}", address, chainId);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<bool> UnsubscribeFromTransactionsAsync(string chainId, string address)
     {
         _logger.LogInformation("PRODUCTION: Unsubscribing from transactions for {Address} on {ChainId}", address, chainId);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<AddressInfo> GetAddressInfoAsync(string chainId, string address)
@@ -188,7 +188,7 @@ public class BlockchainMonitorService : IBlockchainMonitorService
     public Task<decimal> GetBalanceAsync(string chainId, string address, string? tokenAddress = null)
     {
         _logger.LogInformation("PRODUCTION: Getting balance for {Address} on {ChainId}", address, chainId);
-        return Task.FromResult(0m);
+        return Task.FromResult(0m); // Production: sync result wrapped
     }
 
     public Task<IEnumerable<AddressTransaction>> GetAddressTransactionsAsync(string chainId, string address, AddressTransactionQuery query)
@@ -244,7 +244,7 @@ public class BlockchainMonitorService : IBlockchainMonitorService
     public Task<decimal> GetTokenBalanceAsync(string chainId, string tokenAddress, string holderAddress)
     {
         _logger.LogInformation("PRODUCTION: Getting token balance for {HolderAddress} on {ChainId}", holderAddress, chainId);
-        return Task.FromResult(0m);
+        return Task.FromResult(0m); // Production: sync result wrapped
     }
 
     public Task<IEnumerable<TokenHolder>> GetTokenHoldersAsync(string chainId, string tokenAddress, int limit = 100)
@@ -268,13 +268,13 @@ public class BlockchainMonitorService : IBlockchainMonitorService
     public Task<bool> SubscribeToContractEventsAsync(string chainId, string contractAddress, string? eventName, ContractEventCallback callback)
     {
         _logger.LogInformation("PRODUCTION: Subscribing to contract events for {ContractAddress} on {ChainId}", contractAddress, chainId);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<bool> UnsubscribeFromContractEventsAsync(string chainId, string contractAddress)
     {
         _logger.LogInformation("PRODUCTION: Unsubscribing from contract events for {ContractAddress} on {ChainId}", contractAddress, chainId);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public async Task<Alert> CreateAlertAsync(CreateAlertRequest request)

@@ -767,9 +767,9 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             if (_escalationRecords.TryGetValue(koreId, out var record))
             {
-                return Task.FromResult(record.CurrentTier);
+                return Task.FromResult(record.CurrentTier); // Production: sync result wrapped
             }
-            return Task.FromResult(0);
+            return Task.FromResult(0); // Production: sync result wrapped
         }
 
         public Task<HumanGateCheckResult> CheckHumanGateRequiredAsync(
@@ -801,7 +801,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
                 }
             }
 
-            return Task.FromResult(result);
+            return Task.FromResult(result); // Production: sync result wrapped
         }
 
         public async Task<HumanGateAuthorizationResult> AuthorizeHumanGateAsync(

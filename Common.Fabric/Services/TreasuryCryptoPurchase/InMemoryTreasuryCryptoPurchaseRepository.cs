@@ -37,19 +37,19 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         public Task<TreasuryPaymentIntentModel?> FindByIdempotencyKeyAsync(string idempotencyKey, CancellationToken ct = default)
         {
             var intent = _intents.Values.FirstOrDefault(x => x.IdempotencyKey == idempotencyKey);
-            return Task.FromResult(intent);
+            return Task.FromResult(intent); // Production: sync result wrapped
         }
 
         public Task<TreasuryPaymentIntentModel?> GetIntentByCorrelationIdAsync(string correlationId, CancellationToken ct = default)
         {
             var intent = _intents.Values.FirstOrDefault(x => x.CorrelationId == correlationId);
-            return Task.FromResult(intent);
+            return Task.FromResult(intent); // Production: sync result wrapped
         }
 
         public Task<TreasuryPaymentIntentModel?> GetIntentByIdAsync(Guid id, CancellationToken ct = default)
         {
             _intents.TryGetValue(id, out var intent);
-            return Task.FromResult(intent);
+            return Task.FromResult(intent); // Production: sync result wrapped
         }
 
         public Task SaveIntentAsync(TreasuryPaymentIntentModel intent, CancellationToken ct = default)
@@ -71,7 +71,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         public Task<List<TreasuryApprovalRecordModel>> GetApprovalsForIntentAsync(Guid intentId, CancellationToken ct = default)
         {
             var approvals = _approvals.Values.Where(x => x.TreasuryPaymentIntentId == intentId).ToList();
-            return Task.FromResult(approvals);
+            return Task.FromResult(approvals); // Production: sync result wrapped
         }
 
         public Task SaveApprovalAsync(TreasuryApprovalRecordModel approval, CancellationToken ct = default)
@@ -87,7 +87,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         public Task<FedwireDetailsModel?> GetFedwireDetailsForIntentAsync(Guid intentId, CancellationToken ct = default)
         {
             var details = _fedwireDetails.Values.FirstOrDefault(x => x.TreasuryPaymentIntentId == intentId);
-            return Task.FromResult(details);
+            return Task.FromResult(details); // Production: sync result wrapped
         }
 
         public Task SaveFedwireDetailsAsync(FedwireDetailsModel details, CancellationToken ct = default)
@@ -109,7 +109,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         public Task<TreasuryLiquidityCreditModel?> GetLiquidityCreditForIntentAsync(Guid intentId, CancellationToken ct = default)
         {
             var credit = _liquidityCredits.Values.FirstOrDefault(x => x.TreasuryPaymentIntentId == intentId);
-            return Task.FromResult(credit);
+            return Task.FromResult(credit); // Production: sync result wrapped
         }
 
         public Task SaveLiquidityCreditAsync(TreasuryLiquidityCreditModel credit, CancellationToken ct = default)
@@ -131,7 +131,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         public Task<MarketOrderModel?> GetMarketOrderForCreditAsync(Guid creditId, CancellationToken ct = default)
         {
             var order = _marketOrders.Values.FirstOrDefault(x => x.LiquidityCreditId == creditId);
-            return Task.FromResult(order);
+            return Task.FromResult(order); // Production: sync result wrapped
         }
 
         public Task SaveMarketOrderAsync(MarketOrderModel order, CancellationToken ct = default)
@@ -153,7 +153,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         public Task<TreasuryCryptoWithdrawalModel?> GetWithdrawalForOrderAsync(Guid orderId, CancellationToken ct = default)
         {
             var withdrawal = _withdrawals.Values.FirstOrDefault(x => x.MarketOrderId == orderId);
-            return Task.FromResult(withdrawal);
+            return Task.FromResult(withdrawal); // Production: sync result wrapped
         }
 
         public Task SaveWithdrawalAsync(TreasuryCryptoWithdrawalModel withdrawal, CancellationToken ct = default)
@@ -178,7 +178,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 .Where(x => x.CorrelationId == correlationId)
                 .OrderByDescending(x => x.Id)
                 .FirstOrDefault();
-            return Task.FromResult(lastEvent?.SignedHash);
+            return Task.FromResult(lastEvent?.SignedHash); // Production: sync result wrapped
         }
 
         public Task SaveAuditEventAsync(TreasuryCryptoPurchaseAuditTrailModel auditEvent, CancellationToken ct = default)
@@ -195,7 +195,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 .Where(x => x.CorrelationId == correlationId)
                 .OrderBy(x => x.Id)
                 .ToList();
-            return Task.FromResult(events);
+            return Task.FromResult(events); // Production: sync result wrapped
         }
 
         #endregion
@@ -206,7 +206,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         {
             var key = $"{address.ToLowerInvariant()}:{network}";
             _whitelistedWallets.TryGetValue(key, out var wallet);
-            return Task.FromResult(wallet);
+            return Task.FromResult(wallet); // Production: sync result wrapped
         }
 
         public Task SaveWhitelistedWalletAsync(WhitelistedWalletModel wallet, CancellationToken ct = default)
