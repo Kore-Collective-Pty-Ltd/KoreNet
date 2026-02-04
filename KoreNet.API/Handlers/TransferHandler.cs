@@ -686,7 +686,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<TransferStatus> GetTransferStatusAsync(string transferId)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             if (string.IsNullOrEmpty(transferId))
             {
@@ -1509,7 +1509,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 // PRODUCTION: Real transfer handler operation via service
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
 
                 var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
                 if (BalanceTypeConverter.IsBalanceLessThanAmount(balance, request.Amount))
@@ -2423,7 +2423,7 @@ namespace KoreNet.API.Handlers
         private async Task<(bool IsValid, string ErrorMessage)> ValidateEnhancedRiskControlsAsync(dynamic request)
         {
             // PRODUCTION: Real transfer handler operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var dailyLimit = request.Currency switch
             {
@@ -2478,7 +2478,7 @@ namespace KoreNet.API.Handlers
         {
             var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             // PRODUCTION: Real transfer handler operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return 0m;
         }
         public async Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request)

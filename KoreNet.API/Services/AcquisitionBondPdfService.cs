@@ -50,7 +50,7 @@ namespace KoreNet.API.Services
                     });
                 });
 
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
                 return document.GeneratePdf();
             }
             catch (Exception ex)
@@ -81,7 +81,7 @@ namespace KoreNet.API.Services
                     });
                 });
 
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
                 return document.GeneratePdf();
             }
             catch (Exception ex)
@@ -112,7 +112,7 @@ namespace KoreNet.API.Services
                     });
                 });
 
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
                 return document.GeneratePdf();
             }
             catch (Exception ex)
@@ -143,7 +143,7 @@ namespace KoreNet.API.Services
                     });
                 });
 
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
                 return document.GeneratePdf();
             }
             catch (Exception ex)

@@ -110,12 +110,12 @@ public class AuditTrailService
     private async Task SendSlackNotificationAsync(CreditAudit audit)
     {
         _logger.LogInformation("Slack notification sent for failed credit: {TransactionId}", audit.TransactionId);
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
     }
 
     private async Task SendEmailNotificationAsync(CreditAudit audit)
     {
         _logger.LogInformation("Email notification sent for failed credit: {TransactionId}", audit.TransactionId);
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
     }
 }

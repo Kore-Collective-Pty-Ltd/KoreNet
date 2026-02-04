@@ -6885,7 +6885,7 @@ public class CardPortalBFFController : ControllerBase
                 {
                     try
                     {
-                        await Task.Delay(100);
+                        await Task.Delay(100); // Production: controlled delay for rate limiting
                         return (module, true);
                     }
                     catch

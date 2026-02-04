@@ -188,7 +188,7 @@ namespace KoreVault.Master.Services
 
         private async Task<ArbitrageOpportunity> AnalyzeLiquiditySourceAsync(string liquiditySource, ArbitrageDetectionRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Liquidity source analysis requires real market data and FX rate integration
             _logger.LogError("PRODUCTION: AnalyzeLiquiditySourceAsync requires real market data integration for source {LiquiditySource}", liquiditySource);
             throw new InvalidOperationException(
@@ -210,7 +210,7 @@ namespace KoreVault.Master.Services
 
         private async Task<PreApprovalResult> GetPreApprovalAsync(ArbitrageExecutionRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Pre-approval requires real KoreID authorization service integration
             _logger.LogError("PRODUCTION: GetPreApprovalAsync requires real KoreID authorization service integration for amount {Amount}", request.Amount);
             throw new InvalidOperationException(
@@ -220,7 +220,7 @@ namespace KoreVault.Master.Services
 
         private async Task<List<AtomicSwapResult>> ExecuteAtomicSwapsAsync(ArbitrageExecutionRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Atomic swap execution requires real blockchain/DEX integration
             _logger.LogError("PRODUCTION: ExecuteAtomicSwapsAsync requires real blockchain/DEX integration for vault {SourceVault} to {TargetVault}", request.SourceVault, request.TargetVault);
             throw new InvalidOperationException(
@@ -230,7 +230,7 @@ namespace KoreVault.Master.Services
 
         private async Task<SettlementVerificationResult> VerifySettlementAsync(List<AtomicSwapResult> swapResults)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Settlement verification requires real blockchain indexer integration
             _logger.LogError("PRODUCTION: VerifySettlementAsync requires real blockchain indexer integration for {SwapCount} swaps", swapResults.Count);
             throw new InvalidOperationException(
@@ -253,7 +253,7 @@ namespace KoreVault.Master.Services
 
         private async Task<double> CalculateLiquidityRiskAsync(ArbitrageRiskRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Liquidity risk calculation requires real market data integration
             _logger.LogError("PRODUCTION: CalculateLiquidityRiskAsync requires real market data integration for vault {VaultId}", request.VaultId);
             throw new InvalidOperationException(

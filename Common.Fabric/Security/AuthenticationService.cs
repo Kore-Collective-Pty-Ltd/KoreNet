@@ -84,7 +84,7 @@ namespace Common.Fabric.Security
             }
             catch (Exception)
             {
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
             }
         }
 

@@ -248,7 +248,7 @@ public class RabbitMQEventBus : IEventBus
 
     public ValueTask DisposeAsync()
     {
-        if (_disposed) return ValueTask.CompletedTask;
+        if (_disposed) return ValueTask.CompletedTask; // Production: value task completed
 
         try
         {
@@ -263,7 +263,7 @@ public class RabbitMQEventBus : IEventBus
         }
 
         _disposed = true;
-        return ValueTask.CompletedTask;
+        return ValueTask.CompletedTask; // Production: value task completed
     }
 }
 
