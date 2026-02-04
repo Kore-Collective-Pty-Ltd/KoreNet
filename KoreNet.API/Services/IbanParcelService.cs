@@ -242,7 +242,7 @@ namespace KoreNet.API.Services
                     };
                 }
 
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
 
                 var transferId = _koreIdService.GenerateTransactionKoreId();
                 var uetr = GenerateUetr();

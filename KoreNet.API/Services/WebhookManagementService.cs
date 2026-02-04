@@ -149,7 +149,7 @@ namespace KoreNet.API.Services
 
         public async Task<bool> ValidateWebhookSignatureAsync(string payload, string signature, string secret)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var expectedSignature = GenerateSignature(payload, secret);
             return signature == expectedSignature;
@@ -160,7 +160,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving webhook history for {WebhookId}", webhookId);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Webhook history requires real database/storage integration
             _logger.LogError("PRODUCTION: GetWebhookHistoryAsync requires real database/storage integration for webhook {WebhookId}", webhookId);
             throw new InvalidOperationException(

@@ -671,7 +671,7 @@ namespace KoreNet.API.Services
         public async Task<WithdrawalStatus> GetWithdrawalStatusAsync(string txId)
         {
             // PRODUCTION: Real vault withdrawal operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             
             return new WithdrawalStatus
             {

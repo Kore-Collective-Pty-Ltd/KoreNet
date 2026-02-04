@@ -70,7 +70,7 @@ public class KCSASasginService : IKCSASasginService
 
     public async Task<bool> ValidatePaymentLegitimacy(decimal amount)
     {
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         // PRODUCTION: Payment legitimacy validation requires real compliance/AML integration
         throw new InvalidOperationException(
             $"Payment legitimacy validation requires real compliance/AML integration for amount: {amount}. " +

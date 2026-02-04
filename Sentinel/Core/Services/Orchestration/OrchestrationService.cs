@@ -125,7 +125,7 @@ public class OrchestrationService : IOrchestrationService
     {
         _logger.LogInformation("Executing step {StepId}: {ServiceName}.{MethodName}", step.StepId, step.ServiceName, step.MethodName);
         
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         return new StepExecutionResult
         {

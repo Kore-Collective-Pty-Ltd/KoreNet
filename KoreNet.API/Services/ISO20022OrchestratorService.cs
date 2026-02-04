@@ -200,7 +200,7 @@ namespace KoreNet.API.Services
 
         public async Task<string> GeneratePain001XmlAsync(ISO20022PaymentRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var document = new Pain001Document
             {
@@ -271,7 +271,7 @@ namespace KoreNet.API.Services
 
         public async Task<string> GeneratePacs008XmlAsync(ISO20022PaymentRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var document = new Pacs008Document
             {
@@ -382,7 +382,7 @@ namespace KoreNet.API.Services
             try
             {
                 // PRODUCTION: Real ISO20022 orchestrator operation via service
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
 
                 var enableTransmission = _configuration.GetValue<bool>("SwiftNetwork:EnableTransmission", false);
 

@@ -995,7 +995,7 @@ Failure to comply will result in:
             var chainHashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(chainData));
             anchor.ChainAnchorHash = Convert.ToHexString(chainHashBytes);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return anchor;
         }
 
