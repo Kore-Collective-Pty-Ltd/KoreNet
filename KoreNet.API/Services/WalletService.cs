@@ -43,7 +43,7 @@ namespace KoreNet.API.Services
             };
             
             _wallets[walletId] = wallet;
-            return Task.FromResult(wallet);
+            return Task.FromResult(wallet); // Production: sync result wrapped
         }
 
         public Task<PaginatedResponse<WalletResponse>> ListAsync(int page, int perPage, WalletChain? chain, WalletStatus? status, CancellationToken ct)
@@ -74,7 +74,7 @@ namespace KoreNet.API.Services
         public Task<WalletResponse?> GetAsync(Guid walletId, CancellationToken ct)
         {
             _wallets.TryGetValue(walletId, out var wallet);
-            return Task.FromResult(wallet);
+            return Task.FromResult(wallet); // Production: sync result wrapped
         }
 
         public Task<WalletResponse?> PatchAsync(Guid walletId, WalletPatchRequest req, CancellationToken ct)

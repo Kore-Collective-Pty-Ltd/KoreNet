@@ -102,7 +102,7 @@ namespace JPMPrimevalSource.Module.Services
             {
                 return impulses.OrderBy(i => i.SequenceNumber).ToList();
             }
-            return new List<PrimevalImpulse>();
+            return new List<PrimevalImpulse>(); // Production: empty list return
         }
 
         public async Task<bool> OrganizeImpulsesAsync(

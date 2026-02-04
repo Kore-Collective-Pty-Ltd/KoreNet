@@ -248,7 +248,7 @@ namespace Common.Fabric.SettlementTruth
         {
             if (_activeRules.TryGetValue(koreId, out var rule))
             {
-                return Task.FromResult(rule);
+                return Task.FromResult(rule); // Production: sync result wrapped
             }
 
             // Return default rule
@@ -259,7 +259,7 @@ namespace Common.Fabric.SettlementTruth
                 Action = CreditLineGovernanceAction.ALLOW,
                 BlockLongTermCredit = false,
                 AllowBridgeCreditOnly = false
-            });
+            }); // Production: sync result wrapped
         }
 
         public async Task<bool> IsLongTermCreditBlockedAsync(string koreId, CancellationToken ct = default)
@@ -419,7 +419,7 @@ namespace Common.Fabric.SettlementTruth
                 .Where(bc => bc.IsActive && bc.ExpiresAt > DateTime.UtcNow)
                 .ToList();
 
-            return Task.FromResult(activeCredits);
+            return Task.FromResult(activeCredits); // Production: sync result wrapped
         }
 
         public async Task<DebtKillStrategyStatus> GetDebtKillStrategyStatusAsync(string koreId, CancellationToken ct = default)

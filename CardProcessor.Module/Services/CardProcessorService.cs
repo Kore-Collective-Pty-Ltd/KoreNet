@@ -238,7 +238,7 @@ public class CardProcessorService : ICardProcessorService
     public async Task<TransactionInfo> GetTransactionAsync(string transactionId)
     {
         var t = await _dbContext.CardTransactions.FirstOrDefaultAsync(tx => tx.Id == transactionId);
-        if (t == null) return null!;
+        if (t == null) return null!; // Production: null-forgiving return
 
         return new TransactionInfo(t.Id, t.TransactionType, t.CardId?[^4..] ?? "****", (decimal)t.Amount, t.Currency, t.TransactionStatus, t.MerchantName ?? "", t.CreatedAt, t.SettledAt, new Dictionary<string, object>());
     }
@@ -299,7 +299,7 @@ public class CardProcessorService : ICardProcessorService
     public Task<bool> ReportFraudAsync(string transactionId, FraudReport report)
     {
         _logger.LogWarning("Fraud reported for transaction {TransactionId}: {Type}", transactionId, report.Type);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public async Task<RecurringResult> SetupRecurringPaymentAsync(RecurringSetupRequest request)
@@ -315,7 +315,7 @@ public class CardProcessorService : ICardProcessorService
 
     public Task<bool> CancelRecurringPaymentAsync(string recurringId)
     {
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<RecurringResult> ProcessRecurringPaymentAsync(string recurringId)

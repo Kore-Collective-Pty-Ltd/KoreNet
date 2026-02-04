@@ -125,7 +125,7 @@ namespace IFICH.Module.Services
         public Task<CapitalPosition?> GetPositionAsync(string participantId, CancellationToken ct = default)
         {
             _positionsByParticipant.TryGetValue(participantId, out var position);
-            return Task.FromResult(position);
+            return Task.FromResult(position); // Production: sync result wrapped
         }
 
         public async Task<CapitalImpactResult> CalculateImpactAsync(

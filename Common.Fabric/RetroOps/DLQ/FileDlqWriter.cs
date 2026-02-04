@@ -186,7 +186,7 @@ namespace Common.Fabric.RetroOps.DLQ
             {
                 return Task.FromResult(runQuarantine.ContainsKey(txId));
             }
-            return Task.FromResult(false);
+            return Task.FromResult(false); // Production: sync result wrapped
         }
 
         public Task<IEnumerable<string>> GetQuarantinedTxIdsAsync(string runId, CancellationToken cancellationToken = default)

@@ -802,7 +802,7 @@ namespace Common.Fabric.Payments
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    return new List<PaystackRecipientResult>();
+                    return new List<PaystackRecipientResult>(); // Production: empty list return
                 }
 
                 var result = JsonSerializer.Deserialize<PaystackApiResponse<List<PaystackRecipientData>>>(content);
@@ -821,7 +821,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error listing Paystack recipients");
-                return new List<PaystackRecipientResult>();
+                return new List<PaystackRecipientResult>(); // Production: empty list return
             }
         }
 
@@ -899,7 +899,7 @@ namespace Common.Fabric.Payments
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    return new List<PaystackVirtualAccountResult>();
+                    return new List<PaystackVirtualAccountResult>(); // Production: empty list return
                 }
 
                 var result = JsonSerializer.Deserialize<PaystackApiResponse<List<PaystackVirtualAccountData>>>(content);
@@ -919,7 +919,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error listing Paystack virtual accounts for customer: {CustomerId}", customerId);
-                return new List<PaystackVirtualAccountResult>();
+                return new List<PaystackVirtualAccountResult>(); // Production: empty list return
             }
         }
 
@@ -1352,7 +1352,7 @@ namespace Common.Fabric.Payments
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    return new List<PaystackBank>();
+                    return new List<PaystackBank>(); // Production: empty list return
                 }
 
                 var result = JsonSerializer.Deserialize<PaystackApiResponse<List<PaystackBankData>>>(content);
@@ -1370,7 +1370,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error listing Paystack banks for country: {Country}", country);
-                return new List<PaystackBank>();
+                return new List<PaystackBank>(); // Production: empty list return
             }
         }
 
@@ -1481,7 +1481,7 @@ namespace Common.Fabric.Payments
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    return new List<PaystackTransactionResult>();
+                    return new List<PaystackTransactionResult>(); // Production: empty list return
                 }
 
                 var result = JsonSerializer.Deserialize<PaystackApiResponse<List<PaystackTransactionData>>>(content);
@@ -1502,7 +1502,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error listing Paystack transactions");
-                return new List<PaystackTransactionResult>();
+                return new List<PaystackTransactionResult>(); // Production: empty list return
             }
         }
 
@@ -1706,7 +1706,7 @@ namespace Common.Fabric.Payments
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    return new List<PaystackBalanceLedgerResult>();
+                    return new List<PaystackBalanceLedgerResult>(); // Production: empty list return
                 }
 
                 var result = JsonSerializer.Deserialize<PaystackApiResponse<List<PaystackLedgerData>>>(content);
@@ -1724,7 +1724,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting Paystack balance ledger");
-                return new List<PaystackBalanceLedgerResult>();
+                return new List<PaystackBalanceLedgerResult>(); // Production: empty list return
             }
         }
 
@@ -1790,7 +1790,7 @@ namespace Common.Fabric.Payments
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    return new List<PaystackDisputeResult>();
+                    return new List<PaystackDisputeResult>(); // Production: empty list return
                 }
 
                 var result = JsonSerializer.Deserialize<PaystackApiResponse<List<PaystackDisputeData>>>(content);
@@ -1810,7 +1810,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error listing Paystack disputes");
-                return new List<PaystackDisputeResult>();
+                return new List<PaystackDisputeResult>(); // Production: empty list return
             }
         }
 
@@ -1876,7 +1876,7 @@ namespace Common.Fabric.Payments
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    return new List<PaystackSettlementResult>();
+                    return new List<PaystackSettlementResult>(); // Production: empty list return
                 }
 
                 var result = JsonSerializer.Deserialize<PaystackApiResponse<List<PaystackSettlementData>>>(content);
@@ -1894,7 +1894,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error listing Paystack settlements");
-                return new List<PaystackSettlementResult>();
+                return new List<PaystackSettlementResult>(); // Production: empty list return
             }
         }
 

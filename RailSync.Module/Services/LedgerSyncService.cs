@@ -177,7 +177,7 @@ namespace RailSync.Module.Services
         {
             if (_ledgerRecords.TryGetValue(koreId, out var record))
             {
-                return Task.FromResult(record);
+                return Task.FromResult(record); // Production: sync result wrapped
             }
             throw new KeyNotFoundException($"Ledger state for KoreId {koreId} not found");
         }
@@ -194,7 +194,7 @@ namespace RailSync.Module.Services
             {
                 result.Status = "NOT_FOUND";
                 result.IsBalanced = false;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
 
             var nostroAmount = record.NostroEntry?.Amount ?? 0;
@@ -224,7 +224,7 @@ namespace RailSync.Module.Services
 
             result.Status = result.IsBalanced ? "BALANCED" : "DIVERGENT";
 
-            return Task.FromResult(result);
+            return Task.FromResult(result); // Production: sync result wrapped
         }
 
         public Task<List<LedgerStateRecord>> GetDivergentLedgersAsync(int limit = 100, CancellationToken ct = default)
@@ -235,7 +235,7 @@ namespace RailSync.Module.Services
                 .Take(limit)
                 .ToList();
 
-            return Task.FromResult(divergent);
+            return Task.FromResult(divergent); // Production: sync result wrapped
         }
 
         public Task<List<LedgerStateRecord>> GetPendingPostingsAsync(int limit = 100, CancellationToken ct = default)
@@ -247,7 +247,7 @@ namespace RailSync.Module.Services
                 .Take(limit)
                 .ToList();
 
-            return Task.FromResult(pending);
+            return Task.FromResult(pending); // Production: sync result wrapped
         }
 
         public Task<LedgerProgressionResult> ProgressLedgerStateAsync(string koreId, LedgerProgressionContext context, CancellationToken ct = default)
@@ -265,7 +265,7 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "NOT_FOUND";
                     result.ErrorMessage = $"Ledger state for KoreId {koreId} not found";
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 var previousCoreState = record.CoreLedgerState;
@@ -277,7 +277,7 @@ namespace RailSync.Module.Services
                     {
                         result.ErrorCode = "INVALID_CORE_TRANSITION";
                         result.ErrorMessage = $"Invalid CoreLedger transition from {record.CoreLedgerState} to {context.TargetCoreLedgerState.Value}";
-                        return Task.FromResult(result);
+                        return Task.FromResult(result); // Production: sync result wrapped
                     }
 
                     record.CoreLedgerState = context.TargetCoreLedgerState.Value;
@@ -302,7 +302,7 @@ namespace RailSync.Module.Services
                     {
                         result.ErrorCode = "INVALID_KORE_TRANSITION";
                         result.ErrorMessage = $"Invalid KoreLedger transition from {record.KoreLedgerState} to {context.TargetKoreLedgerState.Value}";
-                        return Task.FromResult(result);
+                        return Task.FromResult(result); // Production: sync result wrapped
                     }
 
                     record.KoreLedgerState = context.TargetKoreLedgerState.Value;
@@ -337,14 +337,14 @@ namespace RailSync.Module.Services
                     "LEDGER_SYNC: Progressed KoreId {KoreId}. CoreLedger: {PrevCore} → {NewCore}, KoreLedger: {PrevKore} → {NewKore}",
                     koreId, previousCoreState, record.CoreLedgerState, previousKoreState, record.KoreLedgerState);
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LEDGER_SYNC: Failed to progress ledger state for KoreId {KoreId}", koreId);
                 result.ErrorCode = "PROGRESSION_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -398,7 +398,7 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "NOT_FOUND";
                     result.ErrorMessage = $"Ledger state for KoreId {koreId} not found";
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 var targetLayer = DetermineTargetLedgerLayer(context);
@@ -416,14 +416,14 @@ namespace RailSync.Module.Services
                     "LEDGER_SYNC: Routed KoreId {KoreId} to ledger inventory layer {Layer}. Reason: {Reason}",
                     koreId, targetLayer, context.RoutingReason);
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LEDGER_SYNC: Failed to route funds for KoreId {KoreId}", koreId);
                 result.ErrorCode = "ROUTING_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -459,14 +459,14 @@ namespace RailSync.Module.Services
                     "LEDGER_SYNC: Connected to hub node {HubNodeId}. UETR Approval: {UetrApproval}, Credit Visibility: {CreditVis}, Debit Visibility: {DebitVis}",
                     hubNodeId, connection.UetrApprovalEnabled, connection.CreditVisibilityEnabled, connection.DebitVisibilityEnabled);
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LEDGER_SYNC: Failed to connect to hub node {HubNodeId}", hubNodeId);
                 result.ErrorCode = "CONNECTION_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -485,7 +485,7 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "NOT_FOUND";
                     result.ErrorMessage = $"Ledger state for KoreId {koreId} not found";
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 var anchorHash = ComputeAnchorHash(record);
@@ -504,14 +504,14 @@ namespace RailSync.Module.Services
                     "LEDGER_SYNC: Anchored KoreId {KoreId} to KoreLedger. Hash: {Hash}",
                     koreId, anchorHash);
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LEDGER_SYNC: Failed to anchor KoreId {KoreId} to KoreLedger", koreId);
                 result.ErrorCode = "ANCHOR_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 

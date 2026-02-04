@@ -34,13 +34,13 @@ public class InMemoryGenesisAnchorRepository : IGenesisAnchorRepository
             .OrderByDescending(a => a.AnchoredAtUtc)
             .FirstOrDefault();
 
-        return Task.FromResult(current);
+        return Task.FromResult(current); // Production: sync result wrapped
     }
 
     public Task<GenesisAnchorRecord?> GetEpochByIdAsync(string epochId, CancellationToken ct = default)
     {
         _anchors.TryGetValue(epochId, out var anchor);
-        return Task.FromResult(anchor);
+        return Task.FromResult(anchor); // Production: sync result wrapped
     }
 
     public Task<List<GenesisAnchorRecord>> GetEpochHistoryAsync(int limit = 100, CancellationToken ct = default)
@@ -50,7 +50,7 @@ public class InMemoryGenesisAnchorRepository : IGenesisAnchorRepository
             .Take(limit)
             .ToList();
 
-        return Task.FromResult(history);
+        return Task.FromResult(history); // Production: sync result wrapped
     }
 
     public Task MarkEpochSupersededAsync(string epochId, CancellationToken ct = default)

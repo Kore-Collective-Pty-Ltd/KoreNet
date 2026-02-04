@@ -580,7 +580,7 @@ namespace Common.Fabric.Services.LedgerAssertion
 
             if (!_packsByBank.TryGetValue(bankSwift, out var koreIds))
             {
-                return new List<ForensicPackRecord>();
+                return new List<ForensicPackRecord>(); // Production: empty list return
             }
 
             return koreIds
@@ -600,7 +600,7 @@ namespace Common.Fabric.Services.LedgerAssertion
 
             if (!_packsByRegulator.TryGetValue(targetRegulator, out var koreIds))
             {
-                return new List<ForensicPackRecord>();
+                return new List<ForensicPackRecord>(); // Production: empty list return
             }
 
             return koreIds

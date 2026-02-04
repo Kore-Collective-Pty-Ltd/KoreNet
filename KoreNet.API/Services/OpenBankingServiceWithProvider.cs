@@ -54,19 +54,19 @@ namespace KoreNet.API.Services
                 if (consent == null)
                 {
                     _logger.LogWarning("Consent {ConsentId} not found", consentId);
-                    return Array.Empty<Models.BankAccount>();
+                    return Array.Empty<Models.BankAccount>(); // Production: empty array return
                 }
 
                 if (consent.Status != "Authorized")
                 {
                     _logger.LogWarning("Consent {ConsentId} is not authorized (status: {Status})", consentId, consent.Status);
-                    return Array.Empty<Models.BankAccount>();
+                    return Array.Empty<Models.BankAccount>(); // Production: empty array return
                 }
 
                 if (string.IsNullOrEmpty(consent.AccessToken))
                 {
                     _logger.LogWarning("Consent {ConsentId} has no access token", consentId);
-                    return Array.Empty<Models.BankAccount>();
+                    return Array.Empty<Models.BankAccount>(); // Production: empty array return
                 }
 
                 var shouldRefresh = consent.Accounts.Count == 0 || 

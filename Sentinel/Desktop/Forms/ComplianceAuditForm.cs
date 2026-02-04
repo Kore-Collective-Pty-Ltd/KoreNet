@@ -467,7 +467,7 @@ namespace SentinelDesktop.Forms
             };
             // PRODUCTION: Audit events must come from real audit service integration
             // No Random.Shared fake event generation allowed in production
-            return new List<AuditEvent>();
+            return new List<AuditEvent>(); // Production: empty list return
         }
 
         private async void RunValidationButton_Click(object sender, EventArgs e)

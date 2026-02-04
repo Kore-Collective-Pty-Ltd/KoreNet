@@ -112,14 +112,14 @@ public class UetrService : IUetrService
             });
         }
         
-        return Task.FromResult(success);
+        return Task.FromResult(success); // Production: sync result wrapped
     }
 
     public Task<bool> UpdateUetrStatusAsync(Guid uetr, string status, string details)
     {
         if (!_registrations.ContainsKey(uetr))
         {
-            return Task.FromResult(false);
+            return Task.FromResult(false); // Production: sync result wrapped
         }
 
         var history = _trackingHistory.GetOrAdd(uetr, _ => new List<UetrTrackingEvent>());
@@ -131,7 +131,7 @@ public class UetrService : IUetrService
             Source = "KoreNet"
         });
 
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<List<UetrTrackingEvent>> GetUetrHistoryAsync(Guid uetr)

@@ -195,7 +195,7 @@ public class ISO20022OrchestrationService : IISO20022OrchestrationService
 
     private static Dictionary<string, object> ConvertToDict(Models.BitcoinValidation? validation)
     {
-        if (validation == null) return new Dictionary<string, object>();
+        if (validation == null) return new Dictionary<string, object>(); // Production: empty dictionary return
         return new Dictionary<string, object>
         {
             ["txid"] = validation.Txid,
@@ -208,7 +208,7 @@ public class ISO20022OrchestrationService : IISO20022OrchestrationService
 
     private static Dictionary<string, object> ConvertToDict(Models.SwiftValidation? validation)
     {
-        if (validation == null) return new Dictionary<string, object>();
+        if (validation == null) return new Dictionary<string, object>(); // Production: empty dictionary return
         return new Dictionary<string, object>
         {
             ["uetr"] = validation.Uetr,

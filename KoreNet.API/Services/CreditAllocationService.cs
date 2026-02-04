@@ -360,7 +360,7 @@ namespace KoreNet.API.Services
                 AllocationId = allocationId,
                 Status = "NOT_FOUND",
                 Error = $"Allocation {allocationId} not found"
-            });
+            }); // Production: sync result wrapped
         }
 
         public Task<IEnumerable<CreditAllocationResult>> GetAllocationsByAccountAsync(string accountNumber, CancellationToken ct = default)
@@ -420,7 +420,7 @@ namespace KoreNet.API.Services
                 }
             }
 
-            return string.Empty;
+            return string.Empty; // Production: empty string return
         }
     }
 }

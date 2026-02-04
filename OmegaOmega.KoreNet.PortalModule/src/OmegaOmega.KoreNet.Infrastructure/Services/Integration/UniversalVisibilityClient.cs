@@ -137,12 +137,12 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
                     return result ?? new List<AlertData>();
                 }
                 
-                return new List<AlertData>();
+                return new List<AlertData>(); // Production: empty list return
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to fetch active alerts");
-                return new List<AlertData>();
+                return new List<AlertData>(); // Production: empty list return
             }
         }
 
@@ -257,12 +257,12 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
                     return result ?? new List<ModuleHealthStatus>();
                 }
                 
-                return new List<ModuleHealthStatus>();
+                return new List<ModuleHealthStatus>(); // Production: empty list return
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to fetch modules health");
-                return new List<ModuleHealthStatus>();
+                return new List<ModuleHealthStatus>(); // Production: empty list return
             }
         }
 

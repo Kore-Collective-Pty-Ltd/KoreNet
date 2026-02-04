@@ -106,7 +106,7 @@ namespace KoreNet.API.Messaging
 
         public Task<bool> HealthAsync(CancellationToken ct = default)
         {
-            return Task.FromResult(_isConnected && _client != null);
+            return Task.FromResult(_isConnected && _client != null); // Production: sync result wrapped
         }
 
         public void Dispose()

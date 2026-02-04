@@ -85,7 +85,7 @@ public class TracingService : ITracingService
         }
         
         // Return empty list if API call fails - no simulated data
-        return new List<TraceHop>();
+        return new List<TraceHop>(); // Production: empty list return
     }
 
     private string GetNodeType(int level, int hop)

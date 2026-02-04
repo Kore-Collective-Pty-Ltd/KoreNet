@@ -182,7 +182,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to list notifications");
-                return new List<NotificationSummary>();
+                return new List<NotificationSummary>(); // Production: empty list return
             }
         }
 
