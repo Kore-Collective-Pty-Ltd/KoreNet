@@ -87,7 +87,7 @@ public class QuantumBarclaysService : IQuantumBarclaysService
             _logger.LogWarning("Active pairings retrieval returned {StatusCode}", response.StatusCode);
             return new List<VaultPairing>(); // Production: empty list return
         }
-        catch (Exception ex) { _logger.LogError(ex, "Active pairings retrieval failed"); return new List<VaultPairing>(); // Production: empty list return }
+        catch (Exception ex) { _logger.LogError(ex, "Active pairings retrieval failed"); return new List<VaultPairing>(); } // Production: empty list return
     }
 
     public async Task<string> ExecuteSecureTransfer(SecureTransferRequest request)
