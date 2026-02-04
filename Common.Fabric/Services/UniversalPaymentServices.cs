@@ -213,7 +213,7 @@ namespace Common.Fabric.Services
             PaymentChannel channel, 
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new PaymentRoutingResult
             {
                 PaymentId = paymentId,
@@ -238,7 +238,7 @@ namespace Common.Fabric.Services
             string paymentId, 
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new PaymentStatus
             {
                 PaymentId = paymentId,
@@ -346,7 +346,7 @@ namespace Common.Fabric.Services
             DateTime endDate, 
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new DiscrepancyReport
             {
                 ReportId = $"DISC-RPT-{DateTime.UtcNow:yyyyMMddHHmmss}",

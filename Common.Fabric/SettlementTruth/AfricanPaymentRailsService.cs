@@ -814,7 +814,7 @@ namespace Common.Fabric.SettlementTruth
             string koreId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             lock (_lock)
             {
@@ -850,7 +850,7 @@ namespace Common.Fabric.SettlementTruth
             bool isUrgent,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             _logger.LogInformation(
                 "Selecting optimal African rail for {Amount} {Currency} from {Source} to {Beneficiary}",

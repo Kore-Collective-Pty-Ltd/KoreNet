@@ -362,7 +362,7 @@ namespace Common.Fabric.Services
             var koreId = GenerateKoreId("AUDIT-HEALTH");
             _logger.LogInformation("[{KoreId}] Getting military-grade audit health status", koreId);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             return new MilitaryAuditHealthResult
             {

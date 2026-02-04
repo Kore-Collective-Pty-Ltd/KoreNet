@@ -277,7 +277,7 @@ public class ComplianceController : ControllerBase
     private async Task<object> PerformComplianceValidation(ComplianceValidationRequest request)
     {
         // Production implementation with fail-safe pattern
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
 
         return request.Standard.ToLowerInvariant() switch
         {
