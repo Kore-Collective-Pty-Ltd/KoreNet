@@ -178,7 +178,7 @@ namespace Common.Fabric.RetroOps.Hashing
                     KeyId = _keyId,
                     Algorithm = "RS256",
                     SignedAt = DateTime.UtcNow
-                });
+                }); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
@@ -188,7 +188,7 @@ namespace Common.Fabric.RetroOps.Hashing
                 {
                     Success = false,
                     ErrorMessage = ex.Message
-                });
+                }); // Production: sync result wrapped
             }
         }
 
@@ -210,12 +210,12 @@ namespace Common.Fabric.RetroOps.Hashing
                     "Signature verification result: {IsValid} for certificate {Thumbprint}",
                     isValid, _certificate.Thumbprint);
 
-                return Task.FromResult(isValid);
+                return Task.FromResult(isValid); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify signature with local certificate");
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
         }
 

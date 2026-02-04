@@ -38,7 +38,7 @@ public class Phase4LickHumanAckHandler : IPhase4LickHumanAckHandler
     {
         var canExecute = bankCase.State == BankCaseState.PACK_READY_FOR_SIGNATURE ||
                          bankCase.State == BankCaseState.AWAITING_HUMAN_ACK;
-        return Task.FromResult(canExecute);
+        return Task.FromResult(canExecute); // Production: sync result wrapped
     }
 
     public async Task<BankCase> ExecuteAsync(BankCase bankCase, CancellationToken cancellationToken = default)

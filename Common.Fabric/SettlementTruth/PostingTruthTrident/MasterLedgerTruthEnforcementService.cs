@@ -320,7 +320,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             if (_canonicalStates.TryGetValue(koreId, out var state))
             {
-                return Task.FromResult(state);
+                return Task.FromResult(state); // Production: sync result wrapped
             }
 
             // Initialize new state
@@ -333,7 +333,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
             };
             _canonicalStates.AddOrUpdate(koreId, newState, (_, _) => newState);
 
-            return Task.FromResult(newState);
+            return Task.FromResult(newState); // Production: sync result wrapped
         }
 
         public async Task<StateTransitionResult> TransitionStateAsync(
@@ -827,7 +827,7 @@ Excuses = IGNORED
                 status.ForcedPostingExecuted = record.ForcedPostingExecuted;
             }
 
-            return Task.FromResult(status);
+            return Task.FromResult(status); // Production: sync result wrapped
         }
 
         public async Task<EnforcementMonitorResult> RunEnforcementMonitorAsync(

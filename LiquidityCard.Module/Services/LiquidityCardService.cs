@@ -121,7 +121,7 @@ public class LiquidityCardService : ILiquidityCardService
     public async Task<CardInfo> GetCardAsync(string cardId)
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
-        if (card == null) return null!;
+        if (card == null) return null!; // Production: null-forgiving return
         return new CardInfo(card.Id, card.VaultId ?? "", "LIQUIDITY", string.Format("****-****-****-{0}", card.CardLast4), card.Currency, card.IsActive ? "ACTIVE" : "INACTIVE", card.CreatedAt, DateTime.UtcNow.AddYears(5), card.VaultId);
     }
 
@@ -291,7 +291,7 @@ public class LiquidityCardService : ILiquidityCardService
     public async Task<TransactionInfo> GetTransactionAsync(string transactionId)
     {
         var t = await _dbContext.CardTransactions.FirstOrDefaultAsync(tx => tx.Id == transactionId);
-        if (t == null) return null!;
+        if (t == null) return null!; // Production: null-forgiving return
         return new TransactionInfo(t.Id, t.CardId ?? "", (decimal)t.Amount, t.Currency, t.MerchantName ?? "", t.MerchantCategory ?? "", t.TransactionStatus, t.CreatedAt, 0);
     }
 

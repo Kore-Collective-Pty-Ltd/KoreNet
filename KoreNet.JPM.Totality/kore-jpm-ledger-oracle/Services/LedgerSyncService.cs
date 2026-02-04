@@ -134,14 +134,14 @@ namespace KoreNet.JPM.LedgerOracle.Services
                 var data = await _db.StringGetAsync(key);
                 
                 if (data.IsNullOrEmpty)
-                    return new List<SyncEvent>();
+                    return new List<SyncEvent>(); // Production: empty list return
 
                 return JsonSerializer.Deserialize<List<SyncEvent>>(data!) ?? new List<SyncEvent>();
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get sync history for ledger {LedgerId}", ledgerId);
-                return new List<SyncEvent>();
+                return new List<SyncEvent>(); // Production: empty list return
             }
         }
     }

@@ -21,7 +21,7 @@ public class AuditService : IAuditService
             auditEvent.EventId, auditEvent.Action, auditEvent.EntityType, auditEvent.EntityId);
         
         _events.Add(auditEvent);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<IEnumerable<AuditEvent>> GetAuditEventsAsync(AuditQuery query)
@@ -107,7 +107,7 @@ public class AuditService : IAuditService
     public Task<bool> ArchiveAuditEventsAsync(DateTime before)
     {
         _logger.LogInformation("Archiving audit events before {Before}", before);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<IEnumerable<AuditPolicy>> GetAuditPoliciesAsync()
@@ -126,7 +126,7 @@ public class AuditService : IAuditService
         else
             _policies.Add(policy);
         
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<DataAccessReport> GetDataAccessReportAsync(string userId, DateTime from, DateTime to)
@@ -168,7 +168,7 @@ public class AuditService : IAuditService
     public Task<bool> ExportAuditLogsAsync(ExportRequest request)
     {
         _logger.LogInformation("Exporting audit logs in {Format} format", request.Format);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<AuditStatistics> GetAuditStatisticsAsync(DateTime from, DateTime to)

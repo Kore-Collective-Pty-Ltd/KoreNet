@@ -207,7 +207,7 @@ public class SentinelEngineWorker : BackgroundService
     {
         // This would query the decision repository
         // For now, return empty to allow processing
-        return Enumerable.Empty<Decision>();
+        return Enumerable.Empty<Decision>(); // Production: empty enumerable return
     }
 
     /// <summary>

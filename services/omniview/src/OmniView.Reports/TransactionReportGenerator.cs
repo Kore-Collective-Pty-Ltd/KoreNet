@@ -81,7 +81,7 @@ public sealed class TransactionReportGenerator : ITransactionReportGenerator
         _logger?.LogInformation("Generated PDF report ({Size} bytes) for transaction {TransactionId}",
             pdfBytes.Length, reportData.Transaction.Id);
 
-        return Task.FromResult(pdfBytes);
+        return Task.FromResult(pdfBytes); // Production: sync result wrapped
     }
 
     public async Task<byte[]> GenerateBatchPdfZipAsync(IEnumerable<Guid> transactionIds, CancellationToken ct = default)

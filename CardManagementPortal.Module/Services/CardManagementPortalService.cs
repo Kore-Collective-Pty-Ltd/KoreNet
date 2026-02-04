@@ -83,7 +83,7 @@ public class CardManagementPortalService : ICardManagementPortalService
         
         if (_cardSettings.TryGetValue(cardId, out var settings))
         {
-            return Task.FromResult(settings);
+            return Task.FromResult(settings); // Production: sync result wrapped
         }
         
         return Task.FromResult(new CardSettings(
@@ -111,7 +111,7 @@ public class CardManagementPortalService : ICardManagementPortalService
             StatementDelivery: update.StatementDelivery ?? existingSettings?.StatementDelivery ?? "email");
         _cardSettings[cardId] = settings;
         
-        return Task.FromResult(settings);
+        return Task.FromResult(settings); // Production: sync result wrapped
     }
 
     public Task<SpendingAnalytics> GetSpendingAnalyticsAsync(string cardId, DateTime startDate, DateTime endDate)
@@ -196,7 +196,7 @@ public class CardManagementPortalService : ICardManagementPortalService
         
         if (_notificationPrefs.TryGetValue(userId, out var prefs))
         {
-            return Task.FromResult(prefs);
+            return Task.FromResult(prefs); // Production: sync result wrapped
         }
         
         return Task.FromResult(new NotificationPreferences(
@@ -230,7 +230,7 @@ public class CardManagementPortalService : ICardManagementPortalService
             TransactionAlertThreshold: update.TransactionAlertThreshold ?? existingPrefs?.TransactionAlertThreshold);
         _notificationPrefs[userId] = prefs;
         
-        return Task.FromResult(prefs);
+        return Task.FromResult(prefs); // Production: sync result wrapped
     }
 
     public Task<PortalHealth> GetHealthAsync()

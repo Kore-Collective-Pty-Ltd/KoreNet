@@ -107,7 +107,7 @@ public class LedgerSyncService : ILedgerSyncService
         _logger.LogInformation("Synced {Count} accounts to KoreLedger for bank case {BankCaseId}", 
             records.Count, bankCase.Id);
 
-        return Task.FromResult(records);
+        return Task.FromResult(records); // Production: sync result wrapped
     }
 
     public Task<List<LedgerRecord>> SyncToCoreLedgerAsync(BankCase bankCase, CancellationToken cancellationToken = default)
@@ -133,7 +133,7 @@ public class LedgerSyncService : ILedgerSyncService
         _logger.LogInformation("Synced {Count} accounts to CoreLedger for bank case {BankCaseId}", 
             records.Count, bankCase.Id);
 
-        return Task.FromResult(records);
+        return Task.FromResult(records); // Production: sync result wrapped
     }
 
     public Task<MergeResult> MergeLedgersAsync(List<LedgerRecord> koreLedger, List<LedgerRecord> coreLedger, CancellationToken cancellationToken = default)
@@ -176,6 +176,6 @@ public class LedgerSyncService : ILedgerSyncService
                                result.OrphanedCoreLedgerRecords.Count == 0 &&
                                result.MergedRecords.All(m => m.IsConsistent);
 
-        return Task.FromResult(result);
+        return Task.FromResult(result); // Production: sync result wrapped
     }
 }

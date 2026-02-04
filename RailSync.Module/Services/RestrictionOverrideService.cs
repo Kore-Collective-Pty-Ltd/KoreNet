@@ -399,7 +399,7 @@ namespace RailSync.Module.Services
                 .Take(limit)
                 .ToList();
 
-            return Task.FromResult(restrictions);
+            return Task.FromResult(restrictions); // Production: sync result wrapped
         }
 
         public Task<RestrictionOverrideResult> AutoApproveInternalOperationAsync(string entityId, InternalOperationContext context, CancellationToken ct = default)
@@ -485,14 +485,14 @@ namespace RailSync.Module.Services
                     "RESTRICTION_OVERRIDE: Auto-approved {Count} restrictions for entity {EntityId}",
                     overriddenRestrictions.Count, entityId);
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "RESTRICTION_OVERRIDE: Failed to auto-approve for entity {EntityId}", entityId);
                 result.ErrorCode = "AUTO_APPROVAL_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -526,7 +526,7 @@ namespace RailSync.Module.Services
                 result.DenialReason = $"Bank {bankCode} not found in GBCC profiles";
             }
 
-            return Task.FromResult(result);
+            return Task.FromResult(result); // Production: sync result wrapped
         }
 
         public Task<List<OverrideAuditRecord>> GetOverrideAuditTrailAsync(string entityId, CancellationToken ct = default)
@@ -590,14 +590,14 @@ namespace RailSync.Module.Services
                     "RESTRICTION_OVERRIDE: Escalated entity {EntityId} to queue {Queue} with SLA {SlaDeadline}",
                     entityId, escalationRecord.TargetQueue, escalationRecord.SlaDeadline);
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "RESTRICTION_OVERRIDE: Failed to escalate for entity {EntityId}", entityId);
                 result.ErrorCode = "ESCALATION_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 

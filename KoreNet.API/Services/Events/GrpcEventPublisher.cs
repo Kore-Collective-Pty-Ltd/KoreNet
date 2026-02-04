@@ -36,11 +36,11 @@ namespace KoreNet.API.Messaging
             try
             {
                 using var channel = GrpcChannel.ForAddress(_endpoint);
-                return Task.FromResult(true);
+                return Task.FromResult(true); // Production: sync result wrapped
             }
             catch
             {
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
         }
     }

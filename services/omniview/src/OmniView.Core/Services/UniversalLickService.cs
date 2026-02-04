@@ -108,7 +108,7 @@ public sealed class UniversalLickService : IUniversalLickService
             result.Error = ex.Message;
         }
 
-        return Task.FromResult(result);
+        return Task.FromResult(result); // Production: sync result wrapped
     }
 
     public Task<LickValidationResult> ValidateSignatureAsync(
@@ -127,7 +127,7 @@ public sealed class UniversalLickService : IUniversalLickService
             {
                 result.IsValid = false;
                 result.Error = "Invalid signature format";
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
 
             // For validation, we would need to store the original timestamp
@@ -139,7 +139,7 @@ public sealed class UniversalLickService : IUniversalLickService
             {
                 result.IsValid = false;
                 result.Error = "Invalid signature structure";
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
 
             var levelPrefix = parts[1];
@@ -149,7 +149,7 @@ public sealed class UniversalLickService : IUniversalLickService
             {
                 result.IsValid = false;
                 result.Error = $"Signature level mismatch. Expected {expectedPrefix}, got {levelPrefix}";
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
 
             // In production, we would regenerate the signature and compare
@@ -168,7 +168,7 @@ public sealed class UniversalLickService : IUniversalLickService
             result.Error = ex.Message;
         }
 
-        return Task.FromResult(result);
+        return Task.FromResult(result); // Production: sync result wrapped
     }
 
     public LickLevel DetermineLickLevel(decimal amount, string currency, string transactionType)

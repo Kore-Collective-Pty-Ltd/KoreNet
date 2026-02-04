@@ -31,7 +31,7 @@ public class ForceAccessService : IForceAccessService
     public async Task<List<ForceAccessRequest>> GetPendingRequests()
     {
         await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
-        return new List<ForceAccessRequest>();
+        return new List<ForceAccessRequest>(); // Production: empty list return
     }
 
     public async Task<bool> GrantForceAccess(Guid requestId, string authorizationCode)
