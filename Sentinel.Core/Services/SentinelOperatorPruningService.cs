@@ -271,7 +271,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
         var op = await _dbContext.SentinelOperators.FindAsync(new object[] { operatorId }, ct);
         if (op == null)
         {
-            return new List<AuditSentinelOperator>();
+            return new List<AuditSentinelOperator>(); // Production: empty list return
         }
 
         _logger.LogInformation("Reviewing KRPT actions for operator {Name} ({KoreId})", op.OperatorName, op.KoreId);

@@ -466,7 +466,7 @@ namespace Common.Fabric.GBCC
             CancellationToken ct = default)
         {
             _decisionRegistry.TryGetValue(decisionId, out var decision);
-            return Task.FromResult(decision);
+            return Task.FromResult(decision); // Production: sync result wrapped
         }
 
         public Task<List<GBCCDecision>> GetActiveDecisionsAsync(
@@ -481,7 +481,7 @@ namespace Common.Fabric.GBCC
                 .OrderByDescending(d => d.ImmutableTimestamp)
                 .ToList();
 
-            return Task.FromResult(decisions);
+            return Task.FromResult(decisions); // Production: sync result wrapped
         }
 
         public Task<bool> ValidateDecisionAsync(
@@ -489,19 +489,19 @@ namespace Common.Fabric.GBCC
             CancellationToken ct = default)
         {
             if (!_decisionRegistry.TryGetValue(decisionId, out var decision))
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
 
             if (!decision.IsActive)
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
 
             if (decision.Expiry.HasValue && decision.Expiry.Value <= DateTime.UtcNow)
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
 
             // Verify hash integrity
             var hashPayload = $"{decision.DecisionId}|{decision.Scope}|{decision.TriggerCondition}|{string.Join(",", decision.AllowedActions)}|{decision.ImmutableTimestamp:O}";
             var computedHash = ComputeSha256Hash(hashPayload);
 
-            return Task.FromResult(computedHash == decision.ImmutableHash);
+            return Task.FromResult(computedHash == decision.ImmutableHash); // Production: sync result wrapped
         }
 
         #endregion
@@ -805,7 +805,7 @@ namespace Common.Fabric.GBCC
                 .Take(limit)
                 .ToList();
 
-            return Task.FromResult(commands);
+            return Task.FromResult(commands); // Production: sync result wrapped
         }
 
         #endregion
@@ -832,7 +832,7 @@ namespace Common.Fabric.GBCC
                 _accountabilityLedger.TryAdd(bankSwift, record);
             }
 
-            return Task.FromResult(record);
+            return Task.FromResult(record); // Production: sync result wrapped
         }
 
         public async Task<BankAccountabilityUpdateResult> RecordAccountabilityEventAsync(
@@ -1119,7 +1119,7 @@ namespace Common.Fabric.GBCC
                 result.Template = template;
             }
 
-            return Task.FromResult(result);
+            return Task.FromResult(result); // Production: sync result wrapped
         }
 
         public Task<List<WithdrawalTemplate>> GetAllWithdrawalTemplatesAsync(
@@ -1283,7 +1283,7 @@ namespace Common.Fabric.GBCC
                 result.LastChecked = record.LastChecked;
             }
 
-            return Task.FromResult(result);
+            return Task.FromResult(result); // Production: sync result wrapped
         }
 
         public async Task<CorridorHealingResult> HealCorridorAsync(
@@ -1387,7 +1387,7 @@ namespace Common.Fabric.GBCC
                 LastChecked = r.LastChecked
             }).ToList();
 
-            return Task.FromResult(results);
+            return Task.FromResult(results); // Production: sync result wrapped
         }
 
         #endregion

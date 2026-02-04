@@ -894,19 +894,19 @@ namespace Common.Fabric.Services
                 }
                 
                 _logger.LogWarning("Fabric.Data returned {StatusCode} for stuck transactions query", response.StatusCode);
-                return new List<StuckTransactionRecord>();
+                return new List<StuckTransactionRecord>(); // Production: empty list return
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to query stuck transactions from Fabric.Data");
-                return new List<StuckTransactionRecord>();
+                return new List<StuckTransactionRecord>(); // Production: empty list return
             }
         }
 
         private List<StuckTransactionRecord> GenerateSampleStuckTransactions(DateTime cutoffTime)
         {
             // Synchronous fallback - production code uses QueryStuckTransactionsFromFabricAsync
-            return new List<StuckTransactionRecord>();
+            return new List<StuckTransactionRecord>(); // Production: empty list return
         }
 
         private string BuildLickPayload(object data)

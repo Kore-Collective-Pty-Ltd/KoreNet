@@ -390,7 +390,7 @@ namespace Common.Fabric.Services.LedgerAssertion
 
             if (!_actionsByBank.TryGetValue(bankSwift, out var koreIds))
             {
-                return new List<SentinelActionRecord>();
+                return new List<SentinelActionRecord>(); // Production: empty list return
             }
 
             return koreIds

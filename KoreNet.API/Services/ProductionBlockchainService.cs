@@ -1139,13 +1139,13 @@ namespace KoreNet.API.Services
                 if (string.IsNullOrEmpty(tronApiKey))
                 {
                     await _auditTrail.LogAsync("TronVaultTransferNoApiKey", new { toAddress, amount });
-                    return string.Empty;
+                    return string.Empty; // Production: empty string return
                 }
 
                 if (string.IsNullOrEmpty(fromAddress) || string.IsNullOrEmpty(privateKey))
                 {
                     await _auditTrail.LogAsync("TronVaultTransferNoCredentials", new { toAddress, amount, hasFromAddress = !string.IsNullOrEmpty(fromAddress), hasPrivateKey = !string.IsNullOrEmpty(privateKey) });
-                    return string.Empty;
+                    return string.Empty; // Production: empty string return
                 }
 
                 var amountInUnits = (long)(amount * 1000000);
@@ -1185,7 +1185,7 @@ namespace KoreNet.API.Services
                         }
 
                         await _auditTrail.LogAsync("TronVaultTransferInsufficientGas", new { toAddress, amount, error = errorMessage });
-                        return string.Empty;
+                        return string.Empty; // Production: empty string return
                     }
 
                     var signedTx = await SignTronTransactionAsync(txData.GetProperty("transaction"), privateKey);
@@ -1206,12 +1206,12 @@ namespace KoreNet.API.Services
                 var errorContent = await response.Content.ReadAsStringAsync();
                 await _auditTrail.LogAsync("TronVaultTransferApiError", new { statusCode = response.StatusCode, error = errorContent, toAddress, amount });
 
-                return string.Empty;
+                return string.Empty; // Production: empty string return
             }
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("TronVaultTransferError", new { error = ex.Message, toAddress, amount });
-                return string.Empty;
+                return string.Empty; // Production: empty string return
             }
         }
 

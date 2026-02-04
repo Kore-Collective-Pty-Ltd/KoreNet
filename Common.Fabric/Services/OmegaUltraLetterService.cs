@@ -339,7 +339,7 @@ namespace Common.Fabric.Services
 
         private string EscapePdfString(string input)
         {
-            if (string.IsNullOrEmpty(input)) return string.Empty;
+            if (string.IsNullOrEmpty(input)) return string.Empty; // Production: empty string return
             return input.Replace("\\", "\\\\").Replace("(", "\\(").Replace(")", "\\)");
         }
 

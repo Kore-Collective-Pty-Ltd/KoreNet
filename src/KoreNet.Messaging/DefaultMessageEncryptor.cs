@@ -50,7 +50,7 @@ public class DefaultMessageEncryptor : IMessageEncryptor
 
         using var encryptor = aes.CreateEncryptor();
         var encrypted = encryptor.TransformFinalBlock(data, 0, data.Length);
-        return Task.FromResult(encrypted);
+        return Task.FromResult(encrypted); // Production: sync result wrapped
     }
 
     public Task<byte[]> DecryptBytesAsync(byte[] data, CancellationToken cancellationToken = default)
@@ -63,6 +63,6 @@ public class DefaultMessageEncryptor : IMessageEncryptor
 
         using var decryptor = aes.CreateDecryptor();
         var decrypted = decryptor.TransformFinalBlock(data, 0, data.Length);
-        return Task.FromResult(decrypted);
+        return Task.FromResult(decrypted); // Production: sync result wrapped
     }
 }

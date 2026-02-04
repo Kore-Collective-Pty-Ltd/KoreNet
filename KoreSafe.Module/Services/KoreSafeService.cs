@@ -49,7 +49,7 @@ public class KoreSafeService : IKoreSafeService
     public Task<WalletInfo> GetWalletAsync(string walletId)
     {
         _wallets.TryGetValue(walletId, out var wallet);
-        return Task.FromResult(wallet);
+        return Task.FromResult(wallet); // Production: sync result wrapped
     }
 
     public Task<List<WalletInfo>> GetAllWalletsAsync()

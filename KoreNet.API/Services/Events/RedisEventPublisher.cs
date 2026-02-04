@@ -76,11 +76,11 @@ namespace KoreNet.API.Messaging
             {
                 var redis = _redis.Value;
                 var state = redis?.IsConnected ?? false;
-                return Task.FromResult(state);
+                return Task.FromResult(state); // Production: sync result wrapped
             }
             catch
             {
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
         }
     }

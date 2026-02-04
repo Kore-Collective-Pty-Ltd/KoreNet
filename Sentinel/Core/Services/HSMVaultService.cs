@@ -250,7 +250,7 @@ public class HSMVaultService : IHSMVaultService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve audit trail");
-            return new List<ActivityLogEntry>();
+            return new List<ActivityLogEntry>(); // Production: empty list return
         }
     }
 

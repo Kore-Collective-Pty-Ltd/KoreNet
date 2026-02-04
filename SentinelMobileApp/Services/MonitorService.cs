@@ -64,11 +64,11 @@ public class MonitorService : IMonitorService
                 }) ?? new List<MonitorAlert>();
             }
             
-            return new List<MonitorAlert>();
+            return new List<MonitorAlert>(); // Production: empty list return
         }
         catch
         {
-            return new List<MonitorAlert>();
+            return new List<MonitorAlert>(); // Production: empty list return
         }
     }
 

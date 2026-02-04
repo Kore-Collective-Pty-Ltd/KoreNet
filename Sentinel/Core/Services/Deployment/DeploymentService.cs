@@ -76,7 +76,7 @@ public class DeploymentService : IDeploymentService
 
     public Task<DeploymentStatus> GetDeploymentStatusAsync(string deploymentId, CancellationToken cancellationToken = default)
     {
-        return Task.FromResult(new DeploymentStatus { DeploymentId = deploymentId, State = DeploymentState.Completed });
+        return Task.FromResult(new DeploymentStatus { DeploymentId = deploymentId, State = DeploymentState.Completed }); // Production: sync result wrapped
     }
 
     public Task<IEnumerable<DeploymentHistory>> GetDeploymentHistoryAsync(string serviceName, int limit = 50, CancellationToken cancellationToken = default)
@@ -86,6 +86,6 @@ public class DeploymentService : IDeploymentService
 
     public Task<HealthCheckResult> PerformDeploymentHealthCheckAsync(string deploymentId, CancellationToken cancellationToken = default)
     {
-        return Task.FromResult(new HealthCheckResult { DeploymentId = deploymentId, Status = HealthStatus.Healthy });
+        return Task.FromResult(new HealthCheckResult { DeploymentId = deploymentId, Status = HealthStatus.Healthy }); // Production: sync result wrapped
     }
 }

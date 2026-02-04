@@ -170,7 +170,7 @@ public class LiveFireEnforcementService : ILiveFireEnforcementService
             "Enforcement decision for incident {IncidentId}: Mode={Mode}, ShouldEnforce={ShouldEnforce}",
             incidentId, decision.CurrentMode, decision.ShouldEnforce);
 
-        return Task.FromResult(decision);
+        return Task.FromResult(decision); // Production: sync result wrapped
     }
 
     public async Task RecordEnforcementActionAsync(

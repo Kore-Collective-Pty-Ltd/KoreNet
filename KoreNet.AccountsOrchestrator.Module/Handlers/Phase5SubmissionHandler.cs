@@ -36,7 +36,7 @@ public class Phase5SubmissionHandler : IPhase5SubmissionHandler
         var canExecute = bankCase.State == BankCaseState.SUBMISSION_IN_PROGRESS &&
                          bankCase.HumanAckReceived &&
                          !string.IsNullOrEmpty(bankCase.LickSignature);
-        return Task.FromResult(canExecute);
+        return Task.FromResult(canExecute); // Production: sync result wrapped
     }
 
     public async Task<BankCase> ExecuteAsync(BankCase bankCase, CancellationToken cancellationToken = default)

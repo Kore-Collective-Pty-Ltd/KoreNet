@@ -161,7 +161,7 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
         if (!_isConfigured)
         {
             _logger?.LogWarning("PostgreSQL is not configured - returning empty list");
-            return Array.Empty<OmniViewJob>();
+            return Array.Empty<OmniViewJob>(); // Production: empty array return
         }
 
         try
@@ -201,7 +201,7 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
         catch (Exception ex)
         {
             _logger?.LogError(ex, "Failed to get OmniView jobs from PostgreSQL");
-            return Array.Empty<OmniViewJob>();
+            return Array.Empty<OmniViewJob>(); // Production: empty array return
         }
     }
 

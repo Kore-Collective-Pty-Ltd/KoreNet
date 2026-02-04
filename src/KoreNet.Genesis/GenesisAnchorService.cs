@@ -211,7 +211,7 @@ public class GenesisAnchorService : IGenesisAnchorService
                 result.IsMatch = false;
                 result.VerificationStatus = "MISMATCH";
                 result.Discrepancies.Add("Failed to parse anchor JSON");
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
 
             result.EpochId = anchorJson.EpochId;
@@ -271,7 +271,7 @@ public class GenesisAnchorService : IGenesisAnchorService
                 "GENESIS_ANCHOR: Verification result for {EpochId}: {Status}",
                 anchorJson.EpochId, result.VerificationStatus);
 
-            return Task.FromResult(result);
+            return Task.FromResult(result); // Production: sync result wrapped
         }
         catch (Exception ex)
         {
@@ -280,7 +280,7 @@ public class GenesisAnchorService : IGenesisAnchorService
             result.IsMatch = false;
             result.VerificationStatus = "ERROR";
             result.Discrepancies.Add($"Verification error: {ex.Message}");
-            return Task.FromResult(result);
+            return Task.FromResult(result); // Production: sync result wrapped
         }
     }
 

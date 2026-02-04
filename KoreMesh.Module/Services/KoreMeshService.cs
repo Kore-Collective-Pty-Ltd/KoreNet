@@ -83,7 +83,7 @@ public class KoreMeshService : IKoreMeshService
             var result = await response.Content.ReadFromJsonAsync<IEnumerable<ServiceInstance>>();
             if (result != null) return result;
         }
-        return Enumerable.Empty<ServiceInstance>();
+        return Enumerable.Empty<ServiceInstance>(); // Production: empty enumerable return
     }
 
     public async Task<IEnumerable<ServiceInstance>> GetAllServicesAsync()
@@ -96,7 +96,7 @@ public class KoreMeshService : IKoreMeshService
             var result = await response.Content.ReadFromJsonAsync<IEnumerable<ServiceInstance>>();
             if (result != null) return result;
         }
-        return Enumerable.Empty<ServiceInstance>();
+        return Enumerable.Empty<ServiceInstance>(); // Production: empty enumerable return
     }
 
     public async Task<bool> UpdateServiceHealthAsync(string instanceId, HealthStatus status)
@@ -249,7 +249,7 @@ public class KoreMeshService : IKoreMeshService
             var result = await response.Content.ReadFromJsonAsync<IEnumerable<CircuitBreakerEvent>>();
             if (result != null) return result;
         }
-        return Enumerable.Empty<CircuitBreakerEvent>();
+        return Enumerable.Empty<CircuitBreakerEvent>(); // Production: empty enumerable return
     }
 
     // Retry & Timeout
@@ -321,7 +321,7 @@ public class KoreMeshService : IKoreMeshService
             var result = await response.Content.ReadFromJsonAsync<IEnumerable<ServiceDependency>>();
             if (result != null) return result;
         }
-        return Enumerable.Empty<ServiceDependency>();
+        return Enumerable.Empty<ServiceDependency>(); // Production: empty enumerable return
     }
 
     public async Task<ServiceTraffic> GetServiceTrafficAsync(string serviceName, DateTime from, DateTime to)
@@ -347,7 +347,7 @@ public class KoreMeshService : IKoreMeshService
             var result = await response.Content.ReadFromJsonAsync<IEnumerable<MeshAlert>>();
             if (result != null) return result;
         }
-        return Enumerable.Empty<MeshAlert>();
+        return Enumerable.Empty<MeshAlert>(); // Production: empty enumerable return
     }
 
     // Security

@@ -175,14 +175,14 @@ namespace OmniView.Job
 
                 public Task<JobStatus> GetStatusAsync(string jobRunId, CancellationToken ct = default)
                 {
-                    return Task.FromResult(_status);
+                    return Task.FromResult(_status); // Production: sync result wrapped
                 }
 
                 public Task<bool> CancelAsync(string jobRunId, CancellationToken ct = default)
                 {
                     _cts?.Cancel();
                     _status.State = JobState.Cancelling;
-                    return Task.FromResult(true);
+                    return Task.FromResult(true); // Production: sync result wrapped
                 }
 
         private async Task<List<VisibilityEnforcementResult>> EnforceVisibilityForAllAsync(

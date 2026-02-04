@@ -98,25 +98,25 @@ namespace Common.Fabric.Services.PostSettlement
 
                     if (notVisible || hasHold)
                     {
-                        return Task.FromResult(PaymentState.SETTLED_POST_CREDIT_PENDING);
+                        return Task.FromResult(PaymentState.SETTLED_POST_CREDIT_PENDING); // Production: sync result wrapped
                     }
                 }
-                return Task.FromResult(PaymentState.SETTLED_CONFIRMED);
+                return Task.FromResult(PaymentState.SETTLED_CONFIRMED); // Production: sync result wrapped
             }
 
             if (hasRejection)
             {
-                return Task.FromResult(PaymentState.REJECTED);
+                return Task.FromResult(PaymentState.REJECTED); // Production: sync result wrapped
             }
 
             if (hasReturn)
             {
-                return Task.FromResult(PaymentState.RETURNED);
+                return Task.FromResult(PaymentState.RETURNED); // Production: sync result wrapped
             }
 
             if (hasSettlementConfirmation && !hasBeneficiaryCredited)
             {
-                return Task.FromResult(PaymentState.PENDING_CLEARING);
+                return Task.FromResult(PaymentState.PENDING_CLEARING); // Production: sync result wrapped
             }
 
             if (context.CurrentState == PaymentState.SUBMITTED)
@@ -129,23 +129,23 @@ namespace Common.Fabric.Services.PostSettlement
 
                 if (!hasAnyAck && timeSinceSubmission > context.AckSlaThreshold)
                 {
-                    return Task.FromResult(PaymentState.EXECUTED_NO_ACK);
+                    return Task.FromResult(PaymentState.EXECUTED_NO_ACK); // Production: sync result wrapped
                 }
             }
 
             if (context.BankAcks.Any(a => a.AckStatus == AckStatus.ACCEPTED || a.AckStatus == AckStatus.PROCESSED))
             {
-                return Task.FromResult(PaymentState.PENDING_CLEARING);
+                return Task.FromResult(PaymentState.PENDING_CLEARING); // Production: sync result wrapped
             }
 
-            return Task.FromResult(context.CurrentState);
+            return Task.FromResult(context.CurrentState); // Production: sync result wrapped
         }
 
         public Task<VisibilityState> DetermineVisibilityStateAsync(PaymentClassificationContext context, CancellationToken ct = default)
         {
             if (context.PostingVisibility == null)
             {
-                return Task.FromResult(VisibilityState.UNKNOWN);
+                return Task.FromResult(VisibilityState.UNKNOWN); // Production: sync result wrapped
             }
 
             var hasHold = !string.IsNullOrEmpty(context.PostingVisibility.HoldCode) ||
@@ -153,15 +153,15 @@ namespace Common.Fabric.Services.PostSettlement
 
             if (hasHold)
             {
-                return Task.FromResult(VisibilityState.HELD_POST_CREDIT);
+                return Task.FromResult(VisibilityState.HELD_POST_CREDIT); // Production: sync result wrapped
             }
 
             if (context.PostingVisibility.IsCustomerVisible)
             {
-                return Task.FromResult(VisibilityState.VISIBLE);
+                return Task.FromResult(VisibilityState.VISIBLE); // Production: sync result wrapped
             }
 
-            return Task.FromResult(VisibilityState.NOT_VISIBLE);
+            return Task.FromResult(VisibilityState.NOT_VISIBLE); // Production: sync result wrapped
         }
 
         public Task<bool> ShouldFreezePaymentAsync(PaymentState state, CancellationToken ct = default)

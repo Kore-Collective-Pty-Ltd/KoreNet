@@ -1115,7 +1115,7 @@ namespace Common.Fabric.Services
                 result.DenialReason = null;
             }
 
-            return Task.FromResult(result);
+            return Task.FromResult(result); // Production: sync result wrapped
         }
 
         private void ValidateRemovalContext(GlobalRestrictionRemovalContext context)

@@ -120,7 +120,7 @@ public class OrchestrationService : IOrchestrationService
             _logger.LogWarning(ex, "Failed to get workflow definitions via API");
         }
         
-        return new List<WorkflowDefinition>();
+        return new List<WorkflowDefinition>(); // Production: empty list return
     }
 
     public async Task<bool> CreateWorkflowDefinitionAsync(WorkflowDefinition definition)
@@ -178,7 +178,7 @@ public class OrchestrationService : IOrchestrationService
             _logger.LogWarning(ex, "Failed to get active workflows via API");
         }
         
-        return new List<WorkflowInstance>();
+        return new List<WorkflowInstance>(); // Production: empty list return
     }
 
     public async Task<WorkflowHistory> GetWorkflowHistoryAsync(string workflowId)
@@ -280,7 +280,7 @@ public class OrchestrationService : IOrchestrationService
             _logger.LogWarning(ex, "Failed to get scheduled workflows via API");
         }
         
-        return new List<ScheduledWorkflow>();
+        return new List<ScheduledWorkflow>(); // Production: empty list return
     }
 
     public async Task<bool> ScheduleWorkflowAsync(ScheduledWorkflowRequest request)

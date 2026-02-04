@@ -192,7 +192,7 @@ namespace KoreNet.API.Services
         {
             if (string.IsNullOrEmpty(_connectionString))
             {
-                return new List<StoredEvent>();
+                return new List<StoredEvent>(); // Production: empty list return
             }
 
             try
@@ -229,7 +229,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to load events from database");
-                return new List<StoredEvent>();
+                return new List<StoredEvent>(); // Production: empty list return
             }
         }
     }

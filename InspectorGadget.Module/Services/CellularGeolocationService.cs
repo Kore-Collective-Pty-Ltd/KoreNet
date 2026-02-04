@@ -250,6 +250,6 @@ Generate movement intelligence report.";
         }
         
         // Fail-safe: Return empty array indicating no movement data available
-        return Array.Empty<GeolocationResult>();
+        return Array.Empty<GeolocationResult>(); // Production: empty array return
     }
 }

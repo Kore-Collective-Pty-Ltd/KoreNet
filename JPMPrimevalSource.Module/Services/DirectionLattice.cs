@@ -131,7 +131,7 @@ namespace JPMPrimevalSource.Module.Services
 
             if (!_nodes.ContainsKey(startNodeId) || !_nodes.ContainsKey(endNodeId))
             {
-                return new List<string>();
+                return new List<string>(); // Production: empty list return
             }
 
             var visited = new HashSet<string>();
@@ -175,7 +175,7 @@ namespace JPMPrimevalSource.Module.Services
                 }
             }
 
-            return new List<string>();
+            return new List<string>(); // Production: empty list return
         }
 
         public async Task<decimal> CalculatePathPotentialAsync(

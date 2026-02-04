@@ -158,7 +158,7 @@ public class InspectorGadgetService : IInspectorGadgetService
             ActiveOperations = 0 // Would track from a database in production
         };
 
-        return Task.FromResult(status);
+        return Task.FromResult(status); // Production: sync result wrapped
     }
 
     public async Task<InterceptionResult> InterceptCommunicationsAsync(InterceptionRequest request)

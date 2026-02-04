@@ -33,7 +33,7 @@ public class Phase6BankConfirmationIngestHandler : IPhase6BankConfirmationIngest
         var canExecute = bankCase.State == BankCaseState.SUBMITTED ||
                          bankCase.State == BankCaseState.AWAITING_BANK_CONFIRMATION ||
                          bankCase.State == BankCaseState.BANK_CONFIRMATION_RECEIVED;
-        return Task.FromResult(canExecute);
+        return Task.FromResult(canExecute); // Production: sync result wrapped
     }
 
     public async Task<BankCase> ExecuteAsync(BankCase bankCase, CancellationToken cancellationToken = default)

@@ -38,7 +38,7 @@ public class Phase11LedgerSyncHandler : IPhase11LedgerSyncHandler
                          bankCase.State == BankCaseState.LEDGER_SYNC_IN_PROGRESS ||
                          bankCase.State == BankCaseState.RECONCILED ||
                          bankCase.State == BankCaseState.BROADCAST_IN_PROGRESS;
-        return Task.FromResult(canExecute);
+        return Task.FromResult(canExecute); // Production: sync result wrapped
     }
 
     public async Task<BankCase> ExecuteAsync(BankCase bankCase, CancellationToken cancellationToken = default)

@@ -297,7 +297,7 @@ namespace Common.Fabric.Services.LedgerAssertion
 
             if (!_overridesByVault.TryGetValue(vaultId, out var koreIds))
             {
-                return new List<TreasuryOverrideRecord>();
+                return new List<TreasuryOverrideRecord>(); // Production: empty list return
             }
 
             return koreIds
@@ -1127,7 +1127,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                 Timestamp = DateTime.UtcNow,
                 SignerId = LICK_VARIANT_TREASURY,
                 Variant = LICK_VARIANT_TREASURY
-            });
+            }); // Production: sync result wrapped
         }
 
         private Task<LickSignatureResult> GenerateLickSignatureForReleaseAsync(
@@ -1153,7 +1153,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                 Timestamp = DateTime.UtcNow,
                 SignerId = LICK_VARIANT_TREASURY,
                 Variant = LICK_VARIANT_TREASURY
-            });
+            }); // Production: sync result wrapped
         }
     }
 

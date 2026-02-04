@@ -45,6 +45,6 @@ public class CrossLevelIntegrationService : ICrossLevelIntegrationService
             _logger.LogWarning(ex, "Failed to execute cross-level integrations via API");
         }
         
-        return new List<CrossLevelIntegration>();
+        return new List<CrossLevelIntegration>(); // Production: empty list return
     }
 }

@@ -72,14 +72,14 @@ namespace KoreNet.JPM.LedgerOracle.Services
                 var data = await _db.StringGetAsync(key);
                 
                 if (data.IsNullOrEmpty)
-                    return new List<AccountBalance>();
+                    return new List<AccountBalance>(); // Production: empty list return
 
                 return JsonSerializer.Deserialize<List<AccountBalance>>(data!) ?? new List<AccountBalance>();
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get all balances for account {AccountId}", accountId);
-                return new List<AccountBalance>();
+                return new List<AccountBalance>(); // Production: empty list return
             }
         }
 

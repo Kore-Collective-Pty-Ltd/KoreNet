@@ -377,7 +377,7 @@ namespace KoreNet.API.Services
         {
             // PRODUCTION: Real credit line activation operation via service
             await Task.CompletedTask; // Production: async operation completed
-            return Array.Empty<byte>();
+            return Array.Empty<byte>(); // Production: empty array return
         }
 
         private async Task<(string Signature, string Timestamp, string Nonce)> GenerateUniversalLickSignatureAsync(

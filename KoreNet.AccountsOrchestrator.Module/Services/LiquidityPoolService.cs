@@ -33,7 +33,7 @@ public class LiquidityPoolService : ILiquidityPoolService
             IsActive = true
         };
 
-        return Task.FromResult(pool);
+        return Task.FromResult(pool); // Production: sync result wrapped
     }
 
     public Task<LiquidityPool> LinkAccountToPoolAsync(
@@ -44,7 +44,7 @@ public class LiquidityPoolService : ILiquidityPoolService
         if (pool.LinkedAccountIds.Contains(accountId))
         {
             _logger.LogDebug("Account {AccountId} already linked to pool {PoolName}", accountId, pool.Name);
-            return Task.FromResult(pool);
+            return Task.FromResult(pool); // Production: sync result wrapped
         }
 
         pool.LinkedAccountIds.Add(accountId);
@@ -52,7 +52,7 @@ public class LiquidityPoolService : ILiquidityPoolService
 
         _logger.LogInformation("Linked account {AccountId} to pool {PoolName}", accountId, pool.Name);
 
-        return Task.FromResult(pool);
+        return Task.FromResult(pool); // Production: sync result wrapped
     }
 
     public Task<LiquidityPool> LinkFacilityToPoolAsync(
@@ -63,7 +63,7 @@ public class LiquidityPoolService : ILiquidityPoolService
         if (pool.LinkedFacilityIds.Contains(facilityId))
         {
             _logger.LogDebug("Facility {FacilityId} already linked to pool {PoolName}", facilityId, pool.Name);
-            return Task.FromResult(pool);
+            return Task.FromResult(pool); // Production: sync result wrapped
         }
 
         pool.LinkedFacilityIds.Add(facilityId);
@@ -71,7 +71,7 @@ public class LiquidityPoolService : ILiquidityPoolService
 
         _logger.LogInformation("Linked facility {FacilityId} to pool {PoolName}", facilityId, pool.Name);
 
-        return Task.FromResult(pool);
+        return Task.FromResult(pool); // Production: sync result wrapped
     }
 
     public Task<bool> ValidatePoolLinksAsync(
@@ -86,7 +86,7 @@ public class LiquidityPoolService : ILiquidityPoolService
             isValid = false;
         }
 
-        return Task.FromResult(isValid);
+        return Task.FromResult(isValid); // Production: sync result wrapped
     }
 
     public Task<LiquidityPool> UpdatePoolBalanceAsync(
@@ -104,6 +104,6 @@ public class LiquidityPoolService : ILiquidityPoolService
 
         _logger.LogInformation("Updated pool {PoolName} balance to {Balance}", pool.Name, newBalance);
 
-        return Task.FromResult(pool);
+        return Task.FromResult(pool); // Production: sync result wrapped
     }
 }

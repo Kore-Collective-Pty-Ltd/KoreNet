@@ -58,13 +58,13 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 }
                 
                 _logger.LogDebug("Generated KoreId: {KoreId} with prefix {Prefix}", koreId, prefix);
-                return Task.FromResult(koreId);
+                return Task.FromResult(koreId); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate KoreId with prefix {Prefix}", prefix);
                 var fallbackId = $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
-                return Task.FromResult(fallbackId);
+                return Task.FromResult(fallbackId); // Production: sync result wrapped
             }
         }
 
