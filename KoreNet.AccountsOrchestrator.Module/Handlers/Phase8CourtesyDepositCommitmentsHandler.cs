@@ -32,7 +32,7 @@ public class Phase8CourtesyDepositCommitmentsHandler : IPhase8CourtesyDepositCom
     {
         var canExecute = bankCase.State == BankCaseState.VERIFIED ||
                          bankCase.State == BankCaseState.COURTESY_COMMITMENT_IN_PROGRESS;
-        return Task.FromResult(canExecute);
+        return Task.FromResult(canExecute); // Production: sync result wrapped
     }
 
     public async Task<BankCase> ExecuteAsync(BankCase bankCase, CancellationToken cancellationToken = default)

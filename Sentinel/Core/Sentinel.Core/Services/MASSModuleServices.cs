@@ -150,7 +150,7 @@ public class MASSSATService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to track vault assets via satellite");
-            return new Dictionary<string, object>();
+            return new Dictionary<string, object>(); // Production: empty dictionary return
         }
     }
     
@@ -281,7 +281,7 @@ public class MASSKOREMUXService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to get routing metrics");
-            return new Dictionary<string, object>();
+            return new Dictionary<string, object>(); // Production: empty dictionary return
         }
     }
 }

@@ -29,7 +29,7 @@ public class ExtensionService : IExtensionService
         _logger.LogInformation("Fetching extension {ExtensionId}", extensionId);
         
         if (_extensions.TryGetValue(extensionId, out var extension))
-            return Task.FromResult(extension);
+            return Task.FromResult(extension); // Production: sync result wrapped
         
         throw new KeyNotFoundException($"Extension {extensionId} not found");
     }
@@ -64,7 +64,7 @@ public class ExtensionService : IExtensionService
             );
         }
 
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<bool> UninstallExtensionAsync(string extensionId)
@@ -74,12 +74,12 @@ public class ExtensionService : IExtensionService
         if (_extensions.TryGetValue(extensionId, out var ext) && ext.IsSystemExtension)
         {
             _logger.LogWarning("Cannot uninstall system extension {ExtensionId}", extensionId);
-            return Task.FromResult(false);
+            return Task.FromResult(false); // Production: sync result wrapped
         }
 
         _extensions.TryRemove(extensionId, out _);
         _configurations.TryRemove(extensionId, out _);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<bool> EnableExtensionAsync(string extensionId)
@@ -89,10 +89,10 @@ public class ExtensionService : IExtensionService
         if (_extensions.TryGetValue(extensionId, out var ext))
         {
             _extensions[extensionId] = ext with { IsEnabled = true };
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
 
-        return Task.FromResult(false);
+        return Task.FromResult(false); // Production: sync result wrapped
     }
 
     public Task<bool> DisableExtensionAsync(string extensionId)
@@ -104,14 +104,14 @@ public class ExtensionService : IExtensionService
             if (ext.IsSystemExtension)
             {
                 _logger.LogWarning("Cannot disable system extension {ExtensionId}", extensionId);
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
             
             _extensions[extensionId] = ext with { IsEnabled = false };
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
 
-        return Task.FromResult(false);
+        return Task.FromResult(false); // Production: sync result wrapped
     }
 
     public Task<ExtensionConfiguration> GetExtensionConfigurationAsync(string extensionId)
@@ -119,7 +119,7 @@ public class ExtensionService : IExtensionService
         _logger.LogInformation("Fetching configuration for extension {ExtensionId}", extensionId);
         
         if (_configurations.TryGetValue(extensionId, out var config))
-            return Task.FromResult(config);
+            return Task.FromResult(config); // Production: sync result wrapped
         
         return Task.FromResult(new ExtensionConfiguration(
             extensionId,
@@ -133,7 +133,7 @@ public class ExtensionService : IExtensionService
     {
         _logger.LogInformation("Updating configuration for extension {ExtensionId}", extensionId);
         _configurations[extensionId] = config;
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<IEnumerable<ExtensionHook>> GetAvailableHooksAsync()
@@ -150,7 +150,7 @@ public class ExtensionService : IExtensionService
             _hookHandlers[hookName] = new List<(string, string)>();
         
         _hookHandlers[hookName].Add((extensionId, handlerEndpoint));
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<HookExecutionResult> ExecuteHookAsync(string hookName, object payload)

@@ -96,12 +96,12 @@ public sealed class PostgresKoreTransactionDataSource : IKoreTransactionDataSour
         if (!_isConfigured)
         {
             _logger?.LogWarning("PostgreSQL is not configured - returning empty list");
-            return Array.Empty<KoreTransaction>();
+            return Array.Empty<KoreTransaction>(); // Production: empty array return
         }
 
         var ids = transactionIds.ToArray();
         if (ids.Length == 0)
-            return Array.Empty<KoreTransaction>();
+            return Array.Empty<KoreTransaction>(); // Production: empty array return
 
         try
         {
@@ -131,7 +131,7 @@ public sealed class PostgresKoreTransactionDataSource : IKoreTransactionDataSour
         catch (Exception ex)
         {
             _logger?.LogError(ex, "Failed to get transactions by IDs from PostgreSQL");
-            return Array.Empty<KoreTransaction>();
+            return Array.Empty<KoreTransaction>(); // Production: empty array return
         }
     }
 
@@ -140,7 +140,7 @@ public sealed class PostgresKoreTransactionDataSource : IKoreTransactionDataSour
         if (!_isConfigured)
         {
             _logger?.LogWarning("PostgreSQL is not configured - returning empty list");
-            return Array.Empty<KoreTransaction>();
+            return Array.Empty<KoreTransaction>(); // Production: empty array return
         }
 
         try
@@ -176,7 +176,7 @@ public sealed class PostgresKoreTransactionDataSource : IKoreTransactionDataSour
         catch (Exception ex)
         {
             _logger?.LogError(ex, "Failed to get transaction page from PostgreSQL");
-            return Array.Empty<KoreTransaction>();
+            return Array.Empty<KoreTransaction>(); // Production: empty array return
         }
     }
 

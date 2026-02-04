@@ -85,9 +85,9 @@ public class QuantumBarclaysService : IQuantumBarclaysService
             var response = await _httpClient.PostAsync($"{fabricEndpoint}/vault/pairings/active", content);
             if (response.IsSuccessStatusCode) { var responseContent = await response.Content.ReadAsStringAsync(); return System.Text.Json.JsonSerializer.Deserialize<List<VaultPairing>>(responseContent) ?? new List<VaultPairing>(); }
             _logger.LogWarning("Active pairings retrieval returned {StatusCode}", response.StatusCode);
-            return new List<VaultPairing>();
+            return new List<VaultPairing>(); // Production: empty list return
         }
-        catch (Exception ex) { _logger.LogError(ex, "Active pairings retrieval failed"); return new List<VaultPairing>(); }
+        catch (Exception ex) { _logger.LogError(ex, "Active pairings retrieval failed"); return new List<VaultPairing>(); } // Production: empty list return
     }
 
     public async Task<string> ExecuteSecureTransfer(SecureTransferRequest request)

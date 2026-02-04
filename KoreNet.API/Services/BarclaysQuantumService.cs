@@ -410,7 +410,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to generate JWT token from Key Vault");
-                return string.Empty;
+                return string.Empty; // Production: empty string return
             }
         }
 

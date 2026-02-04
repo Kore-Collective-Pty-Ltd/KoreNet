@@ -433,7 +433,7 @@ namespace KMA.Module.Services
                 }
             }
 
-            return Task.FromResult(pairs);
+            return Task.FromResult(pairs); // Production: sync result wrapped
         }
 
         public Task<decimal> GetExchangeRateAsync(string fromCurrency, string toCurrency, CancellationToken ct = default)
@@ -446,11 +446,11 @@ namespace KMA.Module.Services
             if (fromUsdRate == 0 || toUsdRate == 0)
             {
                 _logger.LogWarning("Unable to get exchange rate for {From}/{To}", fromCurrency, toCurrency);
-                return Task.FromResult(0m);
+                return Task.FromResult(0m); // Production: sync result wrapped
             }
 
             var rate = fromUsdRate / toUsdRate;
-            return Task.FromResult(rate);
+            return Task.FromResult(rate); // Production: sync result wrapped
         }
 
         #region Helper Methods

@@ -256,7 +256,7 @@ public class CardCorrespondenceService : ICardCorrespondenceService
             _ => new CorrespondenceTemplate(templateId, "Custom Template", "Template content", "email", true)
         };
         
-        return Task.FromResult(template);
+        return Task.FromResult(template); // Production: sync result wrapped
     }
 
     public Task<IEnumerable<CorrespondenceTemplate>> ListTemplatesAsync()

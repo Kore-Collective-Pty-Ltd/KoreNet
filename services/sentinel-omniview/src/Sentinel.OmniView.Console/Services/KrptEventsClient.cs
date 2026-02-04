@@ -30,7 +30,7 @@ public sealed class KrptEventsClient
         catch (HttpRequestException)
         {
             // Return empty list if KRPT API is unavailable
-            return new List<KrptEvent>();
+            return new List<KrptEvent>(); // Production: empty list return
         }
     }
 }

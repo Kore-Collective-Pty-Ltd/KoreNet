@@ -148,7 +148,7 @@ public class SovereignGenesisFlowService : ISovereignGenesisFlowService
 
     public Task<GenesisFlowStep[]> GetAllStepsAsync()
     {
-        return Task.FromResult(_allSteps);
+        return Task.FromResult(_allSteps); // Production: sync result wrapped
     }
 
     private async Task<object> ExecuteStepInternalAsync(string flowId, GenesisFlowStep step, Dictionary<string, object> parameters)

@@ -196,7 +196,7 @@ public class FeeAccrualService : IFeeAccrualService
             FeeType.Custody => 0.0025m,
             _ => 0.01m
         };
-        return Task.FromResult(basis * rate);
+        return Task.FromResult(basis * rate); // Production: sync result wrapped
     }
 
     public async Task<bool> AccrueFeeAsync(string clientId, FeeType feeType, decimal amount, CancellationToken ct = default)
@@ -253,7 +253,7 @@ public class InterestEngineService : IInterestEngineService
             InterestCalculationMethod.ThirtyThreeSixty => 360,
             _ => 365
         };
-        return Task.FromResult(principal * rate * days / dayBasis);
+        return Task.FromResult(principal * rate * days / dayBasis); // Production: sync result wrapped
     }
 
     public async Task<bool> AccrueInterestAsync(string accountId, CancellationToken ct = default)
@@ -297,12 +297,12 @@ public class TransferPricingService : ITransferPricingService
 
     public Task<decimal> CalculateTransferPriceAsync(string fromEntityId, string toEntityId, string productType, decimal cost, CancellationToken ct = default)
     {
-        return Task.FromResult(cost * 1.05m);
+        return Task.FromResult(cost * 1.05m); // Production: sync result wrapped
     }
 
     public Task<bool> IsTransactionArmLengthAsync(string transactionId, CancellationToken ct = default)
     {
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 }
 

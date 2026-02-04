@@ -33,7 +33,7 @@ public class Phase12KoreChainAnchoringHandler : IPhase12KoreChainAnchoringHandle
     {
         var canExecute = bankCase.State == BankCaseState.BROADCAST_COMPLETE ||
                          bankCase.State == BankCaseState.ANCHORING_IN_PROGRESS;
-        return Task.FromResult(canExecute);
+        return Task.FromResult(canExecute); // Production: sync result wrapped
     }
 
     public async Task<BankCase> ExecuteAsync(BankCase bankCase, CancellationToken cancellationToken = default)

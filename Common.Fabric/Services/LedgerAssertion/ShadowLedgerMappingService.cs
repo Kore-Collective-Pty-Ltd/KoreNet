@@ -277,7 +277,7 @@ namespace Common.Fabric.Services.LedgerAssertion
 
             if (!_mappingsByBank.TryGetValue(bankSwift, out var koreIds))
             {
-                return new List<ShadowLedgerMappingRecord>();
+                return new List<ShadowLedgerMappingRecord>(); // Production: empty list return
             }
 
             return koreIds

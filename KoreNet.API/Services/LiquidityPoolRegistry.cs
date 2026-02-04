@@ -1833,7 +1833,7 @@ namespace KoreNet.API.Services
         public Task<LiquidityPoolInfo?> GetPoolAsync(string poolId, CancellationToken ct = default)
         {
             _pools.TryGetValue(poolId, out var pool);
-            return Task.FromResult(pool);
+            return Task.FromResult(pool); // Production: sync result wrapped
         }
 
         public Task<LiquidityPoolInfo?> GetPoolByBankAsync(string bankCode, CancellationToken ct = default)
@@ -1841,7 +1841,7 @@ namespace KoreNet.API.Services
             var pool = _pools.Values.FirstOrDefault(p => 
                 p.BankCode.Equals(bankCode, StringComparison.OrdinalIgnoreCase) ||
                 p.BankName.Contains(bankCode, StringComparison.OrdinalIgnoreCase));
-            return Task.FromResult(pool);
+            return Task.FromResult(pool); // Production: sync result wrapped
         }
 
         public Task<IEnumerable<LiquidityPoolInfo>> GetAllPoolsAsync(CancellationToken ct = default)
@@ -1954,7 +1954,7 @@ namespace KoreNet.API.Services
                 {
                     PoolId = poolId,
                     Status = "NOT_FOUND"
-                });
+                }); // Production: sync result wrapped
             }
 
             var allocations = _allocations.TryGetValue(poolId, out var allocs) ? allocs : new List<CreditAllocationRecord>();
@@ -1984,7 +1984,7 @@ namespace KoreNet.API.Services
                 snapshot.Warnings.Add("Critical utilization rate - pool near capacity");
             }
 
-            return Task.FromResult(snapshot);
+            return Task.FromResult(snapshot); // Production: sync result wrapped
         }
 
         public Task<IEnumerable<CreditAllocationRecord>> GetPoolAllocationsAsync(string poolId, CancellationToken ct = default)

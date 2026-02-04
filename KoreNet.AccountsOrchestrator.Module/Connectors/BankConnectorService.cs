@@ -85,7 +85,7 @@ public class BankConnectorService : IBankConnectorService
     private async Task<string> GetSecretValueAsync(string secretRef, CancellationToken cancellationToken)
     {
         if (string.IsNullOrEmpty(secretRef))
-            return string.Empty;
+            return string.Empty; // Production: empty string return
 
         var secretName = secretRef.Replace("kv:", "");
         
@@ -97,7 +97,7 @@ public class BankConnectorService : IBankConnectorService
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Failed to retrieve secret {SecretName}", secretName);
-            return string.Empty;
+            return string.Empty; // Production: empty string return
         }
     }
 

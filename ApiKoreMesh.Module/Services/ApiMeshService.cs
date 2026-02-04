@@ -126,7 +126,7 @@ public class ApiMeshService : IApiMeshService
         );
 
         _endpoints[registration.ServiceId] = endpoint;
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<bool> DeregisterServiceAsync(string serviceId)
@@ -166,7 +166,7 @@ public class ApiMeshService : IApiMeshService
             LastSuccess = null
         };
 
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<bool> ResetCircuitBreakerAsync(string serviceName)
@@ -182,7 +182,7 @@ public class ApiMeshService : IApiMeshService
             LastSuccess = DateTime.UtcNow
         };
 
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<RateLimitStatus> GetRateLimitStatusAsync(string clientId)
@@ -213,7 +213,7 @@ public class ApiMeshService : IApiMeshService
             WindowEnd = DateTime.UtcNow.AddMinutes(1)
         };
 
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<IEnumerable<MeshMetric>> GetMeshMetricsAsync(DateTime from, DateTime to)
@@ -253,12 +253,12 @@ public class ApiMeshService : IApiMeshService
     {
         _logger.LogInformation("Updating routing rules to version {Version}", rules.Version);
         _routingRules = rules with { LastUpdated = DateTime.UtcNow };
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<RoutingRuleSet> GetRoutingRulesAsync()
     {
-        return Task.FromResult(_routingRules);
+        return Task.FromResult(_routingRules); // Production: sync result wrapped
     }
 
     private ServiceEndpoint SelectEndpoint(List<ServiceEndpoint> endpoints)

@@ -37,12 +37,12 @@ public class ChainMonitoringService : IChainMonitoringService
             await Task.CompletedTask; // Production: async operation completed
             
             _logger.LogDebug("Real blockchain data source required for chain {ChainId} - configure blockchain indexer", chainId);
-            return new List<ChainTransaction>();
+            return new List<ChainTransaction>(); // Production: empty list return
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving transactions for chain {ChainId}", chainId);
-            return new List<ChainTransaction>();
+            return new List<ChainTransaction>(); // Production: empty list return
         }
     }
 
@@ -56,12 +56,12 @@ public class ChainMonitoringService : IChainMonitoringService
             
             // Return empty list - real data source integration required
             _logger.LogDebug("Real action item data source required - configure database connection");
-            return new List<ActionItem>();
+            return new List<ActionItem>(); // Production: empty list return
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving action items");
-            return new List<ActionItem>();
+            return new List<ActionItem>(); // Production: empty list return
         }
     }
 

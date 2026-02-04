@@ -115,7 +115,7 @@ public class TeamsNotificationService : ITeamsNotificationService
         );
 
         _channels[channelId] = channel;
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<bool> RemoveChannelAsync(string channelId)
@@ -152,14 +152,14 @@ public class TeamsNotificationService : ITeamsNotificationService
     {
         _logger.LogInformation("Creating template {TemplateId}", template.TemplateId);
         _templates[template.TemplateId] = template;
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<bool> UpdateTemplateAsync(NotificationTemplate template)
     {
         _logger.LogInformation("Updating template {TemplateId}", template.TemplateId);
         _templates[template.TemplateId] = template;
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<bool> DeleteTemplateAsync(string templateId)

@@ -336,7 +336,7 @@ namespace OmniView.Module.Services
             }
 
             // Return empty list if not found
-            return new List<OpsContact>();
+            return new List<OpsContact>(); // Production: empty list return
         }
 
         public async Task<OpsContactRegisterStatus> CheckRegisterStatusAsync(

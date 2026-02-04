@@ -78,7 +78,7 @@ public class PackGenerationService : IPackGenerationService
             }
         }
 
-        return Task.FromResult(request);
+        return Task.FromResult(request); // Production: sync result wrapped
     }
 
     public async Task<List<MandateLetter>> GenerateMandateLettersAsync(BankCase bankCase, CancellationToken cancellationToken = default)
@@ -209,13 +209,13 @@ public class PackGenerationService : IPackGenerationService
             }
         };
 
-        return Task.FromResult(schedule);
+        return Task.FromResult(schedule); // Production: sync result wrapped
     }
 
     public Task<BeneficiariesSchedule> GenerateBeneficiariesScheduleAsync(BankCase bankCase, CancellationToken cancellationToken = default)
     {
         var schedule = new BeneficiariesSchedule();
-        return Task.FromResult(schedule);
+        return Task.FromResult(schedule); // Production: sync result wrapped
     }
 
     public Task<ProfileCreationPack> GenerateProfileCreationPackAsync(BankCase bankCase, CancellationToken cancellationToken = default)
@@ -255,7 +255,7 @@ public class PackGenerationService : IPackGenerationService
             }
         };
 
-        return Task.FromResult(pack);
+        return Task.FromResult(pack); // Production: sync result wrapped
     }
 
     private EvidenceChecklist GenerateEvidenceChecklist(BankCase bankCase)

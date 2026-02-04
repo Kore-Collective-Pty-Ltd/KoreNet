@@ -101,7 +101,7 @@ public class KeyVaultService : IKeyVaultService
             _logger.LogError(ex, "Error getting audit logs");
         }
         
-        return new List<ActivityLogEntry>();
+        return new List<ActivityLogEntry>(); // Production: empty list return
     }
 
     public async Task<List<PaymentApproval>> GetPaymentApprovalsAsync()
@@ -120,7 +120,7 @@ public class KeyVaultService : IKeyVaultService
             _logger.LogError(ex, "Error getting payment approvals");
         }
         
-        return new List<PaymentApproval>();
+        return new List<PaymentApproval>(); // Production: empty list return
     }
 
     public async Task<bool> ValidateBuildKeyAsync(string buildKey)

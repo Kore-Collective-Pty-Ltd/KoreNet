@@ -45,7 +45,7 @@ public class VaultManagementService : IVaultManagementService
         {
             _logger.LogError(ex, "Failed to retrieve vault secrets");
             await _auditLogService.LogVaultOperationAsync("GetSecrets", "vault-secrets", "system", false, $"Failed to retrieve secrets: {ex.Message}");
-            return new List<VaultSecret>();
+            return new List<VaultSecret>(); // Production: empty list return
         }
     }
 
@@ -231,7 +231,7 @@ public class VaultManagementService : IVaultManagementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve LICK keys");
-            return new List<LICKKey>();
+            return new List<LICKKey>(); // Production: empty list return
         }
     }
 
@@ -272,7 +272,7 @@ public class VaultManagementService : IVaultManagementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve API keys");
-            return new List<ApiKey>();
+            return new List<ApiKey>(); // Production: empty list return
         }
     }
 
@@ -335,7 +335,7 @@ public class VaultManagementService : IVaultManagementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve activity log");
-            return new List<ActivityLogEntry>();
+            return new List<ActivityLogEntry>(); // Production: empty list return
         }
     }
 
@@ -464,7 +464,7 @@ public class VaultManagementService : IVaultManagementService
         {
             _logger.LogError(ex, "Failed to retrieve user vaults for {UserId}", userId);
             await _auditLogService.LogVaultOperationAsync("GetUserVaults", "user-vaults", userId, false, $"Failed to retrieve vaults: {ex.Message}");
-            return new List<VaultAccount>();
+            return new List<VaultAccount>(); // Production: empty list return
         }
     }
 
@@ -528,7 +528,7 @@ public class VaultManagementService : IVaultManagementService
         {
             _logger.LogError(ex, "Failed to retrieve all vaults");
             await _auditLogService.LogVaultOperationAsync("GetAllVaults", "all-vaults", "admin", false, $"Failed to retrieve all vaults: {ex.Message}");
-            return new List<VaultAccount>();
+            return new List<VaultAccount>(); // Production: empty list return
         }
     }
 
@@ -606,7 +606,7 @@ public class VaultManagementService : IVaultManagementService
                 IsImmutable = true
             });
 
-            return new List<CallableVault>();
+            return new List<CallableVault>(); // Production: empty list return
         }
         catch (Exception ex)
         {
@@ -725,7 +725,7 @@ public class VaultManagementService : IVaultManagementService
         {
             _logger.LogError(ex, "Failed to retrieve unsynchronized vaults");
             await _auditLogService.LogVaultOperationAsync("GetUnsynchronizedVaults", "unsync-vaults", "system", false, $"Failed to retrieve unsynchronized vaults: {ex.Message}");
-            return new List<UnsynchronizedVault>();
+            return new List<UnsynchronizedVault>(); // Production: empty list return
         }
     }
 

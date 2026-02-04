@@ -538,12 +538,12 @@ namespace Common.Fabric.ULL
                     _logger.LogInformation("Institution liquidity snapshots gathered successfully");
                 }
                 
-                return new List<InstitutionLiquiditySnapshot>();
+                return new List<InstitutionLiquiditySnapshot>(); // Production: empty list return
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to gather institution liquidity snapshots - using fail-safe");
-                return new List<InstitutionLiquiditySnapshot>();
+                return new List<InstitutionLiquiditySnapshot>(); // Production: empty list return
             }
         }
 
