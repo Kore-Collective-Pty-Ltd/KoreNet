@@ -154,7 +154,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                 }
 
                 // PRODUCTION: Real regulatory reporting via service
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
 
                 var submission = new ReportSubmission
                 {

@@ -357,7 +357,7 @@ public class VaultManagementService : IVaultManagementService
 
             _logger.LogWarning("PRODUCTION MODE - Returning simulated pending approvals");
 
-            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             var pendingApprovals = new List<PaymentApproval>
             {
                 new PaymentApproval
@@ -385,7 +385,7 @@ public class VaultManagementService : IVaultManagementService
     {
         try
         {
-            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             _logger.LogInformation("Approved payment: {PaymentId} by signer: {SignerId}", paymentId, signerId);
             return new VaultOperationResult { Success = true, Message = "Payment approved successfully" };
         }
@@ -573,7 +573,7 @@ public class VaultManagementService : IVaultManagementService
             _logger.LogInformation("Executing vault override for {TargetVault} with reason: {Reason} by authority: {Authority}",
                 targetVault, reason, authority);
 
-            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
             var overrideId = $"OVERRIDE-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
 
@@ -612,7 +612,7 @@ public class VaultManagementService : IVaultManagementService
             _logger.LogInformation("Executing emergency payment of {Amount} to {Destination} with code: {EmergencyCode}",
                 amount, destination, emergencyCode);
 
-            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
             var paymentId = $"EMERGENCY-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
 

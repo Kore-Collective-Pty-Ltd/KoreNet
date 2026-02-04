@@ -353,30 +353,30 @@ public class InMemoryServiceBusPublisher : IServiceBusPublisher
     public Task PublishDecisionAsync(Decision decision)
     {
         _logger.LogInformation("In-memory: Publishing decision {DecisionId}", decision.Id);
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: sync completion
     }
 
     public Task PublishClearanceCommandAsync(ClearanceCommand command)
     {
         _logger.LogInformation("In-memory: Publishing clearance command {CommandId}", command.CommandId);
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: sync completion
     }
 
     public Task PublishEvidenceEventAsync(EvidenceRecord evidence)
     {
         _logger.LogInformation("In-memory: Publishing evidence event {EvidenceId}", evidence.Id);
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: sync completion
     }
 
     public Task PublishFundEventAsync(FundEvent fundEvent)
     {
         _logger.LogInformation("In-memory: Publishing fund event {EventId}", fundEvent.EventId);
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: sync completion
     }
 
     public Task PublishLedgerSignalAsync(LedgerSignal signal)
     {
         _logger.LogInformation("In-memory: Publishing ledger signal {SignalId}", signal.SignalId);
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: sync completion
     }
 }

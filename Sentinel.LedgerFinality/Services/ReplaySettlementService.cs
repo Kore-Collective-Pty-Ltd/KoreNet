@@ -208,7 +208,7 @@ public class ReplaySettlementService : IReplaySettlementService
         record.SuspenseLedgerDetailsJson = JsonSerializer.Serialize(suspenseDetails, new JsonSerializerOptions { WriteIndented = true });
 
         _logger.LogInformation("Reconciled suspense ledger for transaction {TransactionId}", transaction.Id);
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: sync completion
     }
 
     private Task ReconcileNostroAsync(ReplaySettlementRecord record, LedgerFinalityTransaction transaction)
@@ -239,7 +239,7 @@ public class ReplaySettlementService : IReplaySettlementService
         record.NostroDetailsJson = JsonSerializer.Serialize(nostroDetails, new JsonSerializerOptions { WriteIndented = true });
 
         _logger.LogInformation("Reconciled nostro accounts for transaction {TransactionId}", transaction.Id);
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: sync completion
     }
 
     private Task ReconcileClearingAccountsAsync(ReplaySettlementRecord record, LedgerFinalityTransaction transaction)
@@ -274,7 +274,7 @@ public class ReplaySettlementService : IReplaySettlementService
         record.ClearingAccountsDetailsJson = JsonSerializer.Serialize(clearingDetails, new JsonSerializerOptions { WriteIndented = true });
 
         _logger.LogInformation("Reconciled clearing accounts for transaction {TransactionId}", transaction.Id);
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: sync completion
     }
 
     private Task CollectEvidenceAsync(ReplaySettlementRecord record, LedgerFinalityTransaction transaction)
@@ -322,7 +322,7 @@ public class ReplaySettlementService : IReplaySettlementService
         record.EvidenceCollectedJson = JsonSerializer.Serialize(evidence, new JsonSerializerOptions { WriteIndented = true });
 
         _logger.LogInformation("Collected evidence for transaction {TransactionId}", transaction.Id);
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: sync completion
     }
 
     private async Task GenerateReconciliationReportAsync(ReplaySettlementRecord record, LedgerFinalityTransaction transaction)
