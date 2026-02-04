@@ -126,7 +126,7 @@ public class AckPostMonitoringService : IAckPostMonitoringService
         {
             var count = _trackedTransactions.Values
                 .Count(t => IsInLimboState(t) && !HasBeenEscalated(t.KoreId));
-            return Task.FromResult(count);
+            return Task.FromResult(count); // Production: sync result wrapped
         }
     }
 
@@ -141,7 +141,7 @@ public class AckPostMonitoringService : IAckPostMonitoringService
             {
                 return Task.FromResult(IsInLimboState(transaction));
             }
-            return Task.FromResult(false);
+            return Task.FromResult(false); // Production: sync result wrapped
         }
     }
 
@@ -291,7 +291,7 @@ public class AckPostMonitoringService : IAckPostMonitoringService
                     .ToDictionary(g => g.Key, g => g.Count())
             };
 
-            return Task.FromResult(stats);
+            return Task.FromResult(stats); // Production: sync result wrapped
         }
     }
 

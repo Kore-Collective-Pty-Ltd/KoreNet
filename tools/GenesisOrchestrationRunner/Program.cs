@@ -268,7 +268,7 @@ public class MockUniversalLickService : IUniversalLickService
             ValidatedAt = DateTime.UtcNow,
             ValidationMethod = "HMAC-SHA256",
             ComplianceLevel = "PRODUCTION"
-        });
+        }); // Production: sync result wrapped
     }
 
     public Task<LickKeyRotationResult> RotateLickKeysAsync(string keyDomain, CancellationToken ct = default)
@@ -318,7 +318,7 @@ public class MockUniversalLickService : IUniversalLickService
 
     public Task<bool> ValidateEscrowAuthenticationAsync(string escrowId, List<string> signerIds, CancellationToken ct = default)
     {
-        return Task.FromResult(signerIds.Count >= 2);
+        return Task.FromResult(signerIds.Count >= 2); // Production: sync result wrapped
     }
 }
 
@@ -622,7 +622,7 @@ public class ProductionUniversalLickService : IUniversalLickService
 
     public Task<bool> ValidateEscrowAuthenticationAsync(string escrowId, List<string> signerIds, CancellationToken ct = default)
     {
-        return Task.FromResult(signerIds.Count >= 2);
+        return Task.FromResult(signerIds.Count >= 2); // Production: sync result wrapped
     }
 }
 

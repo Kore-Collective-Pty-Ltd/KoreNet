@@ -65,7 +65,7 @@ public class LickSigningService : ILickSigningService
                 IsValid = true,
                 Signature = signature,
                 Timestamp = timestamp
-            });
+            }); // Production: sync result wrapped
         }
         catch (Exception ex)
         {
@@ -73,7 +73,7 @@ public class LickSigningService : ILickSigningService
             {
                 IsValid = false,
                 ErrorMessage = $"Signing failed: {ex.Message}"
-            });
+            }); // Production: sync result wrapped
         }
     }
     
@@ -84,7 +84,7 @@ public class LickSigningService : ILickSigningService
             // Check timestamp freshness (within 5 minutes)
             if (!IsTimestampValid(request.Timestamp))
             {
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
             
             var key = GetKeyForDomain(request.KeyDomain);
@@ -95,7 +95,7 @@ public class LickSigningService : ILickSigningService
         }
         catch
         {
-            return Task.FromResult(false);
+            return Task.FromResult(false); // Production: sync result wrapped
         }
     }
     

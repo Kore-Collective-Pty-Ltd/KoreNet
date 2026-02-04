@@ -107,7 +107,7 @@ namespace Common.Fabric.Compliance
                 _logger?.LogDebug("Created Travel Rule envelope: PayloadSize={PayloadSize}, EnvelopeSize={EnvelopeSize}",
                     payload.Length, envelope.Length);
 
-                return Task.FromResult(envelope);
+                return Task.FromResult(envelope); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
@@ -170,7 +170,7 @@ namespace Common.Fabric.Compliance
                 _logger?.LogDebug("Decrypted Travel Rule envelope: EnvelopeSize={EnvelopeSize}, PayloadSize={PayloadSize}",
                     envelope.Length, plaintext.Length);
 
-                return Task.FromResult(plaintext);
+                return Task.FromResult(plaintext); // Production: sync result wrapped
             }
             catch (CryptographicException)
             {

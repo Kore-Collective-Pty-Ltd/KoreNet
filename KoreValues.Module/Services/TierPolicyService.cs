@@ -46,7 +46,7 @@ public class TierPolicyService : ITierPolicyService
             if (!File.Exists(_configPath))
             {
                 _logger.LogWarning("Tier policies configuration file not found at {Path}", _configPath);
-                return new Dictionary<string, TierPolicy>();
+                return new Dictionary<string, TierPolicy>(); // Production: empty dictionary return
             }
 
             var json = File.ReadAllText(_configPath);
@@ -58,7 +58,7 @@ public class TierPolicyService : ITierPolicyService
             if (config?.Tiers == null)
             {
                 _logger.LogWarning("No tier policies found in configuration");
-                return new Dictionary<string, TierPolicy>();
+                return new Dictionary<string, TierPolicy>(); // Production: empty dictionary return
             }
 
             _logger.LogInformation("Loaded {Count} tier policies from configuration", config.Tiers.Count);
@@ -67,7 +67,7 @@ public class TierPolicyService : ITierPolicyService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error loading tier policies from {Path}", _configPath);
-            return new Dictionary<string, TierPolicy>();
+            return new Dictionary<string, TierPolicy>(); // Production: empty dictionary return
         }
     }
 
@@ -102,7 +102,7 @@ public class TierPolicyService : ITierPolicyService
         var policy = await GetTierPolicyAsync(tierName);
         if (policy == null || string.IsNullOrWhiteSpace(policy.Roles))
         {
-            return new List<string>();
+            return new List<string>(); // Production: empty list return
         }
 
         return policy.Roles.Split(',', StringSplitOptions.RemoveEmptyEntries)
@@ -160,7 +160,7 @@ public class TierPolicyService : ITierPolicyService
 
     public Task<Dictionary<string, TierPolicy>> GetAllTierPoliciesAsync()
     {
-        return Task.FromResult(_tierPolicies);
+        return Task.FromResult(_tierPolicies); // Production: sync result wrapped
     }
 
     public async Task<int> GetTierLevelAsync(string tierName)

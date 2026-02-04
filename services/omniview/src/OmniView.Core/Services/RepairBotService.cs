@@ -25,7 +25,7 @@ public sealed class RepairBotService : IRepairBotService
             var latest = _batches
                 .OrderByDescending(b => b.CreatedAtUtc)
                 .FirstOrDefault();
-            return Task.FromResult(latest);
+            return Task.FromResult(latest); // Production: sync result wrapped
         }
     }
 
@@ -45,7 +45,7 @@ public sealed class RepairBotService : IRepairBotService
         lock (_lock)
         {
             var job = _jobs.FirstOrDefault(j => j.Id == jobId);
-            return Task.FromResult(job);
+            return Task.FromResult(job); // Production: sync result wrapped
         }
     }
 
@@ -114,6 +114,6 @@ public sealed class RepairBotService : IRepairBotService
             _jobs.Add(job);
         }
 
-        return Task.FromResult(job);
+        return Task.FromResult(job); // Production: sync result wrapped
     }
 }

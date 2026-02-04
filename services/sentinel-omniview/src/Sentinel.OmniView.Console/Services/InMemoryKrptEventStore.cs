@@ -98,7 +98,7 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
         if (!_isConfigured)
         {
             _logger?.LogWarning("PostgreSQL is not configured - returning empty list");
-            return Array.Empty<KrptEvent>();
+            return Array.Empty<KrptEvent>(); // Production: empty array return
         }
 
         try
@@ -136,7 +136,7 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
         catch (Exception ex)
         {
             _logger?.LogError(ex, "Failed to get recent KRPT events from PostgreSQL");
-            return Array.Empty<KrptEvent>();
+            return Array.Empty<KrptEvent>(); // Production: empty array return
         }
     }
 

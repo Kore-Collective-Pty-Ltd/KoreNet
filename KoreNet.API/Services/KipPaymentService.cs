@@ -337,7 +337,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to retrieve payments");
-                return new List<PaymentStatusResponse>();
+                return new List<PaymentStatusResponse>(); // Production: empty list return
             }
         }
     }

@@ -806,7 +806,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
                 {
                     result.ErrorCode = "ANCHOR_NOT_FOUND";
                     result.ErrorMessage = $"No evidence anchor found for KoreId {koreId}";
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 result.StoredHash = storedAnchor.ComprehensiveHash;
@@ -825,7 +825,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
                         koreId, storedAnchor.ComprehensiveHash, anchorHash);
                 }
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
@@ -835,7 +835,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
 
                 result.ErrorCode = "VERIFICATION_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -866,7 +866,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
                 chain.LinkCount = 0;
             }
 
-            return Task.FromResult(chain);
+            return Task.FromResult(chain); // Production: sync result wrapped
         }
 
         public async Task<EvidenceReport> GenerateEvidenceReportAsync(

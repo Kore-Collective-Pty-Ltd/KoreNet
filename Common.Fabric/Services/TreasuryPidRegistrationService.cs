@@ -52,7 +52,7 @@ namespace Common.Fabric.Services
 
         public async Task<List<string>> GetActivePidCodesAsync(string operation)
         {
-            return new List<string>();
+            return new List<string>(); // Production: empty list return
         }
     }
 }

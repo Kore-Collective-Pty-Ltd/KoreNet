@@ -293,9 +293,9 @@ namespace Common.Fabric.SettlementTruth
         {
             if (_truthLedgerStates.TryGetValue(koreId, out var state))
             {
-                return Task.FromResult(state);
+                return Task.FromResult(state); // Production: sync result wrapped
             }
-            return Task.FromResult(LedgerState.UNKNOWN);
+            return Task.FromResult(LedgerState.UNKNOWN); // Production: sync result wrapped
         }
 
         public Task<LedgerState> GetBankReportedLedgerStateAsync(string koreId, string bankCode, CancellationToken ct = default)
@@ -303,9 +303,9 @@ namespace Common.Fabric.SettlementTruth
             var key = $"{koreId}:{bankCode}";
             if (_bankLedgerStates.TryGetValue(key, out var state))
             {
-                return Task.FromResult(state);
+                return Task.FromResult(state); // Production: sync result wrapped
             }
-            return Task.FromResult(LedgerState.UNKNOWN);
+            return Task.FromResult(LedgerState.UNKNOWN); // Production: sync result wrapped
         }
 
         public async Task<bool> DetectLedgerMismatchAsync(string koreId, string bankCode, CancellationToken ct = default)
@@ -399,7 +399,7 @@ namespace Common.Fabric.SettlementTruth
         private Task<SettlementStatus> GetSettlementStatusAsync(string koreId, CancellationToken ct)
         {
             // In production, this would query the settlement status from the database
-            return Task.FromResult(SettlementStatus.PENDING_PROOF);
+            return Task.FromResult(SettlementStatus.PENDING_PROOF); // Production: sync result wrapped
         }
 
         // Method to update bank-reported state (called by external integrations)

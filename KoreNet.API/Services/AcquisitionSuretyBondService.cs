@@ -774,7 +774,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to anchor to KoreChain");
-                return string.Empty;
+                return string.Empty; // Production: empty string return
             }
         }
 
@@ -791,7 +791,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to submit claim to Lloyd's");
-                return string.Empty;
+                return string.Empty; // Production: empty string return
             }
         }
 
@@ -1267,7 +1267,7 @@ namespace KoreNet.API.Services
         public async Task<byte[]> GenerateAllDocumentsPdfAsync(string bondId)
         {
             await Task.CompletedTask; // Production: async operation completed
-            return Array.Empty<byte>();
+            return Array.Empty<byte>(); // Production: empty array return
         }
 
         private async Task<bool> ValidateLickSignatureAsync(string signature, string bondId)

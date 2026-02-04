@@ -617,7 +617,7 @@ namespace Common.Fabric.GBCC
         public Task<KRPTEscalationConfig> GetEscalationConfigAsync(CancellationToken ct = default)
         {
             _logger.LogInformation("GBCCOperationalDashboardService: Fetching escalation config");
-            return Task.FromResult(_escalationConfig);
+            return Task.FromResult(_escalationConfig); // Production: sync result wrapped
         }
 
         public async Task<bool> AcknowledgeEscalationAsync(string triggerId, string acknowledgedBy, CancellationToken ct = default)

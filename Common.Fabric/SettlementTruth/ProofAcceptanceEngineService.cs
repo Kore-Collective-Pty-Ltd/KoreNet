@@ -491,7 +491,7 @@ namespace Common.Fabric.SettlementTruth
 
         private static string ComputePayloadHash(string payload)
         {
-            if (string.IsNullOrEmpty(payload)) return string.Empty;
+            if (string.IsNullOrEmpty(payload)) return string.Empty; // Production: empty string return
 
             using var sha256 = SHA256.Create();
             var bytes = Encoding.UTF8.GetBytes(payload);

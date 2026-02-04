@@ -38,7 +38,7 @@ namespace Common.Fabric.RetroOps.Guards
                 {
                     Authorized = false,
                     DenialReason = "Operator ID is required"
-                });
+                }); // Production: sync result wrapped
             }
 
             _logger.LogInformation(
@@ -50,7 +50,7 @@ namespace Common.Fabric.RetroOps.Guards
                 Authorized = true,
                 OperatorId = operatorId,
                 Role = requiredRole
-            });
+            }); // Production: sync result wrapped
         }
 
         public Task<AccessControlResult> ValidateTwoPersonRuleAsync(
@@ -65,7 +65,7 @@ namespace Common.Fabric.RetroOps.Guards
                 {
                     Authorized = true,
                     OperatorId = operatorId
-                });
+                }); // Production: sync result wrapped
             }
 
             if (string.IsNullOrEmpty(approverId))
@@ -74,7 +74,7 @@ namespace Common.Fabric.RetroOps.Guards
                 {
                     Authorized = false,
                     DenialReason = "Two-person rule is enabled but no approver provided"
-                });
+                }); // Production: sync result wrapped
             }
 
             if (operatorId == approverId)
@@ -83,7 +83,7 @@ namespace Common.Fabric.RetroOps.Guards
                 {
                     Authorized = false,
                     DenialReason = "Two-person rule violation: operator and approver must be different"
-                });
+                }); // Production: sync result wrapped
             }
 
             _logger.LogInformation(
@@ -94,7 +94,7 @@ namespace Common.Fabric.RetroOps.Guards
             {
                 Authorized = true,
                 OperatorId = operatorId
-            });
+            }); // Production: sync result wrapped
         }
 
         public async Task<string> ArmRunAsync(
@@ -226,7 +226,7 @@ namespace Common.Fabric.RetroOps.Guards
         public Task<OpsRunRecord?> GetRunRecordAsync(string runId, CancellationToken cancellationToken = default)
         {
             _records.TryGetValue(runId, out var record);
-            return Task.FromResult(record);
+            return Task.FromResult(record); // Production: sync result wrapped
         }
 
         public Task SaveApprovalAsync(OpsRunApproval approval, CancellationToken cancellationToken = default)
@@ -238,7 +238,7 @@ namespace Common.Fabric.RetroOps.Guards
         public Task<OpsRunApproval?> GetApprovalAsync(string runId, CancellationToken cancellationToken = default)
         {
             _approvals.TryGetValue(runId, out var approval);
-            return Task.FromResult(approval);
+            return Task.FromResult(approval); // Production: sync result wrapped
         }
     }
 }

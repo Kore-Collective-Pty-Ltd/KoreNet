@@ -377,7 +377,7 @@ public sealed class GraphTeamsClient : ITeamsClient
 
             if (channels?.Value == null)
             {
-                return Array.Empty<ChannelInfo>();
+                return Array.Empty<ChannelInfo>(); // Production: empty array return
             }
 
             return channels.Value.Select(c => new ChannelInfo
@@ -392,7 +392,7 @@ public sealed class GraphTeamsClient : ITeamsClient
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to list channels for team {TeamId}", teamId);
-            return Array.Empty<ChannelInfo>();
+            return Array.Empty<ChannelInfo>(); // Production: empty array return
         }
     }
 

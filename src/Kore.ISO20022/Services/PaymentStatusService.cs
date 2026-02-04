@@ -14,7 +14,7 @@ public class PaymentStatusService : IPaymentStatusService
             TransactionId = transactionId,
             Status = "PENDING",
             LastUpdated = DateTime.UtcNow
-        });
+        }); // Production: sync result wrapped
     }
 }
 

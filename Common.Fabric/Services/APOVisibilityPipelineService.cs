@@ -170,7 +170,7 @@ namespace Common.Fabric.Services
                 return history;
             }
 
-            return new List<APOStateTransition>();
+            return new List<APOStateTransition>(); // Production: empty list return
         }
 
         public async Task<APOVisibilityMetrics> GetMetricsAsync()

@@ -59,7 +59,7 @@ public class AzureEventGridService : IAzureEventGridService
         var subscription = new EventSubscription(subscriptionId, request.Name, request.TopicName, request.EndpointUrl, "active", DateTime.UtcNow);
         _subscriptions[subscriptionId] = subscription;
         
-        return Task.FromResult(subscription);
+        return Task.FromResult(subscription); // Production: sync result wrapped
     }
 
     public Task<EventSubscription> GetSubscriptionAsync(string subscriptionId)
@@ -68,7 +68,7 @@ public class AzureEventGridService : IAzureEventGridService
         
         if (_subscriptions.TryGetValue(subscriptionId, out var subscription))
         {
-            return Task.FromResult(subscription);
+            return Task.FromResult(subscription); // Production: sync result wrapped
         }
         
         return Task.FromResult(new EventSubscription(subscriptionId, "", "", "", "not_found", DateTime.MinValue));
@@ -98,7 +98,7 @@ public class AzureEventGridService : IAzureEventGridService
         var topic = new TopicInfo(topicId, request.Name, $"https://{request.Name}.eventgrid.azure.net/api/events", "active", DateTime.UtcNow);
         _topics[request.Name] = topic;
         
-        return Task.FromResult(topic);
+        return Task.FromResult(topic); // Production: sync result wrapped
     }
 
     public Task<TopicInfo> GetTopicAsync(string topicName)
@@ -107,7 +107,7 @@ public class AzureEventGridService : IAzureEventGridService
         
         if (_topics.TryGetValue(topicName, out var topic))
         {
-            return Task.FromResult(topic);
+            return Task.FromResult(topic); // Production: sync result wrapped
         }
         
         return Task.FromResult(new TopicInfo("", topicName, "", "not_found", DateTime.MinValue));
@@ -131,7 +131,7 @@ public class AzureEventGridService : IAzureEventGridService
         
         if (_deliveryStatuses.TryGetValue(eventId, out var status))
         {
-            return Task.FromResult(status);
+            return Task.FromResult(status); // Production: sync result wrapped
         }
         
         return Task.FromResult(new EventDeliveryStatus(eventId, "unknown", DateTime.MinValue, 0, "Event not found"));
@@ -154,10 +154,10 @@ public class AzureEventGridService : IAzureEventGridService
         if (_deadLetters.TryRemove(eventId, out var deadLetter))
         {
             _deliveryStatuses[eventId] = new EventDeliveryStatus(eventId, "replayed", DateTime.UtcNow, 0, null);
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
         
-        return Task.FromResult(false);
+        return Task.FromResult(false); // Production: sync result wrapped
     }
 
     public Task<EventGridHealth> GetHealthAsync()

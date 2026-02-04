@@ -141,7 +141,7 @@ public class HumanAckService : IHumanAckService
             requiresAck = true;
         }
 
-        return Task.FromResult(requiresAck);
+        return Task.FromResult(requiresAck); // Production: sync result wrapped
     }
 
     public Task<List<PendingAck>> GetPendingAcksAsync(CancellationToken cancellationToken = default)

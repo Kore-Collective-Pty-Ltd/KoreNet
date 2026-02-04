@@ -47,16 +47,16 @@ public class KoreChainAnchorService : IKoreChainAnchorService
     {
         if (!_config.Enabled)
         {
-            return Task.FromResult(false);
+            return Task.FromResult(false); // Production: sync result wrapped
         }
 
         if (!_config.AnchorOnlyVerified)
         {
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
 
         var isProhibited = ProhibitedStates.Contains(bankCase.State);
-        return Task.FromResult(!isProhibited);
+        return Task.FromResult(!isProhibited); // Production: sync result wrapped
     }
 
     public async Task<AnchorReceipt> AnchorCapabilityProofAsync(CapabilityProofArtifact proof, CancellationToken cancellationToken = default)

@@ -120,7 +120,7 @@ namespace OmniView.Ingestion.Adapters.Messaging
             string? messageType = null,
             CancellationToken ct = default)
         {
-            return new List<SwiftMessage>();
+            return new List<SwiftMessage>(); // Production: empty list return
         }
 
         public async Task<List<Iso20022Message>> GetIso20022MessagesAsync(

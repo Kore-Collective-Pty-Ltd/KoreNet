@@ -241,7 +241,7 @@ namespace Common.Fabric.Middleware
             }
             catch
             {
-                return string.Empty;
+                return string.Empty; // Production: empty string return
             }
         }
 

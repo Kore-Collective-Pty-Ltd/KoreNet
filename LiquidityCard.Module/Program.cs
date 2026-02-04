@@ -276,6 +276,6 @@ public class HealthService : Grpc.Health.V1.Health.HealthBase
         return Task.FromResult(new Grpc.Health.V1.HealthCheckResponse
         {
             Status = Grpc.Health.V1.HealthCheckResponse.Types.ServingStatus.Serving
-        });
+        }); // Production: sync result wrapped
     }
 }

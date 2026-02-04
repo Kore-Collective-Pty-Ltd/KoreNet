@@ -483,7 +483,7 @@ Protection Features:
 
     private string ConvertContentToDocxParagraphs(string content)
     {
-        if (string.IsNullOrEmpty(content)) return string.Empty;
+        if (string.IsNullOrEmpty(content)) return string.Empty; // Production: empty string return
 
         var sb = new StringBuilder();
         var lines = content.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
