@@ -418,7 +418,7 @@ public class SentinelAutoExecutionService : ISentinelAutoExecutionService
             "Notified Sentinel operator {Operator} about transaction {TransactionId}",
             SentinelOperator, transaction.Id);
 
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: sync completion
     }
 
     private Task ExecuteLogAuditTrailAsync(SentinelAutoActionLog actionLog, LedgerFinalityTransaction transaction)
@@ -449,7 +449,7 @@ public class SentinelAutoExecutionService : ISentinelAutoExecutionService
             "Logged audit trail for transaction {TransactionId}",
             transaction.Id);
 
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: sync completion
     }
 
     private Task ExecuteFreezeReplayActionsAsync(SentinelAutoActionLog actionLog, LedgerFinalityTransaction transaction)
@@ -476,7 +476,7 @@ public class SentinelAutoExecutionService : ISentinelAutoExecutionService
             "Froze replay actions for transaction {TransactionId}",
             transaction.Id);
 
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: sync completion
     }
 
     private async Task ExecuteAssembleRegulatoryPackAsync(SentinelAutoActionLog actionLog, LedgerFinalityTransaction transaction)
