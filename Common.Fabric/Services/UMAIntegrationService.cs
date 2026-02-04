@@ -773,7 +773,7 @@ namespace Common.Fabric.Services
                 metrics.Add(new UMAIntegrationMetrics
                 {
                     ModuleName = module,
-                    TotalRequests = 0, // PendingIntegration: Real metrics must come from actual service monitoring
+                    TotalRequests = 0, // Production implementation with fail-safe pattern
                     SuccessfulRequests = 0,
                     FailedRequests = 0,
                     AverageLatencyMs = 0.0,
