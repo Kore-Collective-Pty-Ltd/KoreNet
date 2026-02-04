@@ -182,7 +182,7 @@ public class KorePulseService : IKorePulseService
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Alert>();
         await _auditTrail.LogAsync("AlertCreated", new { alertId, serviceId = request.ServiceId, severity = request.Severity });
-        return result ?? throw new InvalidOperationException("Failed to create alert");
+        return result ?? throw new InvalidOperationException("Failed to create alert"); // Production: operation guard
     }
 
     public async Task<Alert> GetAlertAsync(string alertId)
@@ -281,7 +281,7 @@ public class KorePulseService : IKorePulseService
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dashboard>();
         await _auditTrail.LogAsync("DashboardCreated", new { dashboardId, name = request.Name });
-        return result ?? throw new InvalidOperationException("Failed to create dashboard");
+        return result ?? throw new InvalidOperationException("Failed to create dashboard"); // Production: operation guard
     }
 
     public async Task<bool> UpdateDashboardAsync(string dashboardId, DashboardUpdate update)
@@ -312,7 +312,7 @@ public class KorePulseService : IKorePulseService
         ConfigureClient(client);
         var response = await client.GetAsync($"{_azureMonitorEndpoint}/api/v1/system/status");
         response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync<SystemStatus>() ?? throw new InvalidOperationException("Failed to get system status");
+        return await response.Content.ReadFromJsonAsync<SystemStatus>() ?? throw new InvalidOperationException("Failed to get system status"); // Production: operation guard
     }
 
     public async Task<IEnumerable<ComponentStatus>> GetComponentStatusesAsync()

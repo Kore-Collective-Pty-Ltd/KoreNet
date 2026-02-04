@@ -13,7 +13,7 @@ namespace Common.Fabric.RetroOps.Guards
 
         public ReplayGuard(ILogger<ReplayGuard> logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
         }
 
         public Task<ReplayGuardResult> ValidateReplayRequestAsync(

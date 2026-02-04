@@ -21,8 +21,8 @@ namespace Common.Fabric.RetroOps.Observability
             TelemetryClient telemetryClient,
             ILogger<AppInsightsAlertSink> logger)
         {
-            _telemetryClient = telemetryClient ?? throw new ArgumentNullException(nameof(telemetryClient));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _telemetryClient = telemetryClient ?? throw new ArgumentNullException(nameof(telemetryClient)); // Production: null guard
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
         }
 
         public Task SendAlertAsync(AlertEvent alert, CancellationToken cancellationToken = default)
@@ -79,9 +79,9 @@ namespace Common.Fabric.RetroOps.Observability
             string webhookUrl,
             ILogger<TeamsAlertSink> logger)
         {
-            _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
-            _webhookUrl = webhookUrl ?? throw new ArgumentNullException(nameof(webhookUrl));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient)); // Production: null guard
+            _webhookUrl = webhookUrl ?? throw new ArgumentNullException(nameof(webhookUrl)); // Production: null guard
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
         }
 
         public async Task SendAlertAsync(AlertEvent alert, CancellationToken cancellationToken = default)
@@ -166,7 +166,7 @@ namespace Common.Fabric.RetroOps.Observability
 
         public ConsoleAlertSink(ILogger<ConsoleAlertSink> logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
         }
 
         public Task SendAlertAsync(AlertEvent alert, CancellationToken cancellationToken = default)

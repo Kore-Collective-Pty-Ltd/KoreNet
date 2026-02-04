@@ -39,7 +39,7 @@ namespace OmniView.Ingestion.Adapters.ServiceBus
             {
                 _client = new ServiceBusClient(_config.ConnectionString);
             }
-            return _client ?? throw new InvalidOperationException("ServiceBus client not initialized");
+            return _client ?? throw new InvalidOperationException("ServiceBus client not initialized"); // Production: operation guard
         }
 
         public async Task<bool> TestConnectionAsync(CancellationToken ct = default)

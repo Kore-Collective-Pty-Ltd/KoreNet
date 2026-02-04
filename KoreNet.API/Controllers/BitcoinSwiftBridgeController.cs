@@ -42,7 +42,7 @@ public class BitcoinSwiftBridgeController : ControllerBase
 
             // PRODUCTION ENFORCEMENT: ISO20022Service URL must be explicitly configured
             var iso20022ServiceUrl = _configuration["ISO20022Service:Url"] 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured."); // Production: operation guard
 
             var bridgeRequest = new
             {
@@ -135,7 +135,7 @@ public class BitcoinSwiftBridgeController : ControllerBase
 
             // PRODUCTION ENFORCEMENT: ISO20022Service URL must be explicitly configured
             var iso20022ServiceUrl = _configuration["ISO20022Service:Url"] 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured."); // Production: operation guard
 
             var pacs008Request = new
             {
@@ -202,7 +202,7 @@ public class BitcoinSwiftBridgeController : ControllerBase
 
             // PRODUCTION ENFORCEMENT: ISO20022Service URL must be explicitly configured
             var iso20022ServiceUrl = _configuration["ISO20022Service:Url"] 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured."); // Production: operation guard
 
             var validationRequest = new
             {
@@ -257,7 +257,7 @@ public class BitcoinSwiftBridgeController : ControllerBase
 
             // PRODUCTION ENFORCEMENT: ISO20022Service URL must be explicitly configured
             var iso20022ServiceUrl = _configuration["ISO20022Service:Url"] 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured."); // Production: operation guard
 
             var response = await _httpClient.GetAsync(
                 $"{iso20022ServiceUrl}/api/ISO20022Bridge/pending-reconciliations");
@@ -290,7 +290,7 @@ public class BitcoinSwiftBridgeController : ControllerBase
 
             // PRODUCTION ENFORCEMENT: ISO20022Service URL must be explicitly configured
             var iso20022ServiceUrl = _configuration["ISO20022Service:Url"] 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured."); // Production: operation guard
 
             var jsonContent = JsonSerializer.Serialize(request);
             var content = new StringContent(jsonContent, System.Text.Encoding.UTF8, "application/json");

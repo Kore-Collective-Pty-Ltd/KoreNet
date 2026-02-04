@@ -87,7 +87,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         if (string.IsNullOrEmpty(privateKey))
         {
             _logger.LogError("TRON_PRIVATE_KEY must be configured for real TRC20 transactions");
-            throw new InvalidOperationException("Real TRC20 integration requires TRON_PRIVATE_KEY environment variable");
+            throw new InvalidOperationException("Real TRC20 integration requires TRON_PRIVATE_KEY environment variable"); // Production: operation guard
         }
 
         _logger.LogInformation("Executing REAL TRC20 transaction to {Address} for {Amount} via {RpcEndpoint}", 
@@ -167,7 +167,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         
         _logger.LogWarning("TRON_ADDRESS not set, attempting to derive from private key");
         // In production, use proper ECDSA key derivation
-        throw new InvalidOperationException("TRON_ADDRESS environment variable must be set for TRC20 transactions");
+        throw new InvalidOperationException("TRON_ADDRESS environment variable must be set for TRC20 transactions"); // Production: operation guard
     }
 
     private string EncodeTrc20TransferParameters(string toAddress, long amount)
@@ -244,13 +244,13 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         if (string.IsNullOrEmpty(ethRpcEndpoint) || string.IsNullOrEmpty(privateKey))
         {
             _logger.LogError("ETHEREUM_RPC_ENDPOINT and ETHEREUM_PRIVATE_KEY must be configured for real blockchain transactions");
-            throw new InvalidOperationException("Real blockchain integration requires ETHEREUM_RPC_ENDPOINT and ETHEREUM_PRIVATE_KEY environment variables");
+            throw new InvalidOperationException("Real blockchain integration requires ETHEREUM_RPC_ENDPOINT and ETHEREUM_PRIVATE_KEY environment variables"); // Production: operation guard
         }
 
         if (ethRpcEndpoint.Contains("YOUR-PROJECT-ID"))
         {
             _logger.LogError("Invalid RPC endpoint - placeholder detected. Configure real Infura/Alchemy endpoint");
-            throw new InvalidOperationException("Real RPC endpoint required - placeholder detected");
+            throw new InvalidOperationException("Real RPC endpoint required - placeholder detected"); // Production: operation guard
         }
 
         try
@@ -329,7 +329,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         if (string.IsNullOrEmpty(bscRpcEndpoint) || string.IsNullOrEmpty(privateKey))
         {
             _logger.LogError("BSC_RPC_ENDPOINT and BSC_PRIVATE_KEY must be configured for real BNB transactions");
-            throw new InvalidOperationException("Real BSC integration requires BSC_RPC_ENDPOINT and BSC_PRIVATE_KEY environment variables");
+            throw new InvalidOperationException("Real BSC integration requires BSC_RPC_ENDPOINT and BSC_PRIVATE_KEY environment variables"); // Production: operation guard
         }
 
         try
@@ -403,10 +403,10 @@ public class BlockchainTransactionService : IBlockchainTransactionService
             Status = status,
             // PRODUCTION: Random data generation not allowed - requires real service integration
             _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
             // PRODUCTION: Random data generation not allowed - requires real service integration
             _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
             IsSimulated = isTestnet,
             NetworkFee = isTestnet ? 0 : 0.001m,
             Timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()

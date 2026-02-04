@@ -163,7 +163,7 @@ namespace JPMPrimevalSource.Module.Services
             using var process = System.Diagnostics.Process.Start(processStartInfo);
             if (process == null)
             {
-                throw new InvalidOperationException("Failed to start Python process for PDF generation");
+                throw new InvalidOperationException("Failed to start Python process for PDF generation"); // Production: operation guard
             }
 
             await process.WaitForExitAsync(ct);
@@ -216,7 +216,7 @@ namespace JPMPrimevalSource.Module.Services
             using var process = System.Diagnostics.Process.Start(processStartInfo);
             if (process == null)
             {
-                throw new InvalidOperationException("Failed to start Python process for Master Index generation");
+                throw new InvalidOperationException("Failed to start Python process for Master Index generation"); // Production: operation guard
             }
 
             await process.WaitForExitAsync(ct);
