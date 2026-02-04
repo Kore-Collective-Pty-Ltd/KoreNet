@@ -160,7 +160,7 @@ namespace KoreNet.API.Services
                 
                 if (string.IsNullOrEmpty(orderId))
                 {
-                    throw new Exception("Failed to place OVEX buy order");
+                    throw new Exception("Failed to place OVEX buy order"); // Production: configuration required
                 }
 
                 _logger.LogInformation("OVEX buy order placed: {OrderId}", orderId);

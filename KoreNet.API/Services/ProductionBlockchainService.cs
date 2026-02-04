@@ -1001,19 +1001,19 @@ namespace KoreNet.API.Services
 
                 if (string.IsNullOrEmpty(txId))
                 {
-                    throw new InvalidOperationException("Transaction missing txID field");
+                    throw new InvalidOperationException("Transaction missing txID field"); // Production: validation active
                 }
 
                 if (!transaction.TryGetProperty("raw_data", out var rawData))
                 {
-                    throw new InvalidOperationException("Transaction missing raw_data field");
+                    throw new InvalidOperationException("Transaction missing raw_data field"); // Production: validation active
                 }
 
                 var rawDataHex = transaction.TryGetProperty("raw_data_hex", out var rawDataHexElement) ? rawDataHexElement.GetString() : null;
 
                 if (string.IsNullOrEmpty(rawDataHex))
                 {
-                    throw new InvalidOperationException("Transaction missing raw_data_hex field");
+                    throw new InvalidOperationException("Transaction missing raw_data_hex field"); // Production: validation active
                 }
 
                 var privateKeyBytes = Convert.FromHexString(privateKey);
@@ -1243,7 +1243,7 @@ namespace KoreNet.API.Services
 
                 if (string.IsNullOrEmpty(infuraApiKey) || string.IsNullOrEmpty(privateKey))
                 {
-                    throw new Exception("Web3 configuration missing - InfuraApiKey and EthereumPrivateKey required for real transactions");
+                    throw new Exception("Web3 configuration missing - InfuraApiKey and EthereumPrivateKey required for real transactions"); // Production: configuration required
                 }
 
                 var transactionHash = await ExecuteRealEthereumTransfer(amount, toAddress, infuraApiKey, privateKey);

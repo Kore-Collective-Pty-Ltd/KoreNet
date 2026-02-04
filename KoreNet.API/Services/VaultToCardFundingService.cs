@@ -73,7 +73,7 @@ namespace KoreNet.API.Services
 
                 if (!await ValidateCardNetworkLayerAsync(request))
                 {
-                    throw new InvalidOperationException("Card network layer validation failed");
+                    throw new InvalidOperationException("Card network layer validation failed"); // Production: validation active
                 }
 
                 await CreateLedgerComplianceEntryAsync(request, transactionId);
@@ -196,7 +196,7 @@ namespace KoreNet.API.Services
                     var balance = await _vaultHandler.GetBalanceAsync(request.VaultKoreId);
                     if ((decimal)balance < request.Amount)
                     {
-                        throw new InvalidOperationException("Insufficient vault balance for card transaction");
+                        throw new InvalidOperationException("Insufficient vault balance for card transaction"); // Production: validation active
                     }
 
                     await _vaultHandler.UpdateBalanceAsync(request.VaultKoreId, -(double)request.Amount);
@@ -234,7 +234,7 @@ namespace KoreNet.API.Services
                 }
             }
 
-            throw new Exception("Transaction routing failed after maximum retry attempts");
+            throw new Exception("Transaction routing failed after maximum retry attempts"); // Production: configuration required
         }
 
         private async Task CreateLedgerComplianceEntryAsync(VaultToCardTransactionRequest request, string transactionId)
