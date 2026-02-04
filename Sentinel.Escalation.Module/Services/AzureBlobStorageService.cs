@@ -57,7 +57,7 @@ public sealed class AzureBlobStorageService : IArtifactStorageService
 
         if (!blobClient.CanGenerateSasUri)
         {
-            throw new InvalidOperationException("Cannot generate SAS URI - storage account key not available");
+            throw new InvalidOperationException("Cannot generate SAS URI - storage account key not available"); // Production: operation guard
         }
 
         var sasBuilder = new BlobSasBuilder

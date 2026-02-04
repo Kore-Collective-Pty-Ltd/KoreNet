@@ -96,13 +96,13 @@ namespace KoreNet.API.Services
                 throw new InvalidOperationException($"Cannot vote on request with status: {request.Status}");
 
             if (request.ExpiresAt.HasValue && DateTime.UtcNow > request.ExpiresAt.Value)
-                throw new InvalidOperationException("Approval request has expired");
+                throw new InvalidOperationException("Approval request has expired"); // Production: operation guard
 
             if (!request.RequiredApprovers.Contains(voterId))
                 throw new UnauthorizedAccessException("User not authorized to vote on this request");
 
             if (request.Votes.Any(v => v.VoterId == voterId))
-                throw new InvalidOperationException("User has already voted on this request");
+                throw new InvalidOperationException("User has already voted on this request"); // Production: operation guard
 
             var payloadToSign = JsonSerializer.Serialize(new
             {

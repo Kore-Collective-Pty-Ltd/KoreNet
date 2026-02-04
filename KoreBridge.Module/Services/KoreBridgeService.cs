@@ -67,7 +67,7 @@ public class KoreBridgeService : IKoreBridgeService
         var result = await response.Content.ReadFromJsonAsync<Bridge>();
         await _auditTrail.LogAsync("BridgeCreated", new { bridgeId, sourceChain = request.SourceChain, targetChain = request.TargetChain });
         
-        return result ?? throw new InvalidOperationException("Failed to create bridge");
+        return result ?? throw new InvalidOperationException("Failed to create bridge"); // Production: operation guard
     }
 
     public async Task<Bridge> GetBridgeAsync(string bridgeId)
@@ -190,7 +190,7 @@ public class KoreBridgeService : IKoreBridgeService
         var result = await response.Content.ReadFromJsonAsync<Transfer>();
         await _auditTrail.LogAsync("CrossChainTransferInitiated", new { transferId, bridgeId = request.BridgeId, amount = request.Amount });
         
-        return result ?? throw new InvalidOperationException("Failed to initiate transfer");
+        return result ?? throw new InvalidOperationException("Failed to initiate transfer"); // Production: operation guard
     }
 
     public async Task<Transfer> GetTransferAsync(string transferId)
@@ -369,7 +369,7 @@ public class KoreBridgeService : IKoreBridgeService
         response.EnsureSuccessStatusCode();
         
         return await response.Content.ReadFromJsonAsync<FeeEstimate>() 
-            ?? throw new InvalidOperationException("Failed to estimate fee");
+            ?? throw new InvalidOperationException("Failed to estimate fee"); // Production: operation guard
     }
 
     public async Task<IEnumerable<FeeRecord>> GetFeeHistoryAsync(string bridgeId, DateTime from, DateTime to)

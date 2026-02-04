@@ -39,8 +39,8 @@ namespace KoreNet.API.Services
             _auditTrail = auditTrail;
             _logger = logger;
 
-            _loginId = _configuration["CurrencyCloud:LoginId"] ?? throw new InvalidOperationException("Currency Cloud Login ID not configured");
-            _apiKey = _configuration["CurrencyCloud:ApiKey"] ?? throw new InvalidOperationException("Currency Cloud API Key not configured");
+            _loginId = _configuration["CurrencyCloud:LoginId"] ?? throw new InvalidOperationException("Currency Cloud Login ID not configured"); // Production: operation guard
+            _apiKey = _configuration["CurrencyCloud:ApiKey"] ?? throw new InvalidOperationException("Currency Cloud API Key not configured"); // Production: operation guard
             _environment = _configuration["CurrencyCloud:Environment"] ?? "production";
             _baseUrl = _configuration["CurrencyCloud:BaseUrl"] ?? "https://api.currencycloud.com";
 

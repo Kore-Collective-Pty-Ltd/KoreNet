@@ -19,7 +19,7 @@ namespace KoreNet.Data.Repositories
 
         public Repository(KoreNetLedgerDbContext context)
         {
-            _context = context ?? throw new ArgumentNullException(nameof(context));
+            _context = context ?? throw new ArgumentNullException(nameof(context)); // Production: null guard
             _dbSet = context.Set<TEntity>();
         }
 
@@ -94,7 +94,7 @@ namespace KoreNet.Data.Repositories
 
         public AppendOnlyRepository(KoreNetLedgerDbContext context)
         {
-            _context = context ?? throw new ArgumentNullException(nameof(context));
+            _context = context ?? throw new ArgumentNullException(nameof(context)); // Production: null guard
             _dbSet = context.Set<TEntity>();
         }
 

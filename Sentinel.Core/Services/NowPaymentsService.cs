@@ -72,7 +72,7 @@ public class NowPaymentsService : INowPaymentsService
             if (result == null)
             {
                 _logger.LogError("Failed to deserialize payment response: {Content}", responseContent);
-                throw new InvalidOperationException("Failed to deserialize payment response");
+                throw new InvalidOperationException("Failed to deserialize payment response"); // Production: operation guard
             }
             
             _logger.LogInformation("NowPayments payment created successfully: {PaymentId}", result.PaymentId);
@@ -100,7 +100,7 @@ public class NowPaymentsService : INowPaymentsService
             var result = await response.Content.ReadFromJsonAsync<PaymentStatusResponse>();
             if (result == null)
             {
-                throw new InvalidOperationException("Failed to deserialize payment status response");
+                throw new InvalidOperationException("Failed to deserialize payment status response"); // Production: operation guard
             }
             
             return new PaymentStatus
@@ -144,7 +144,7 @@ public class NowPaymentsService : INowPaymentsService
         var apiKey = Environment.GetEnvironmentVariable("NOWPAYMENTS_API_KEY");
         if (string.IsNullOrEmpty(apiKey))
         {
-            throw new InvalidOperationException("NOWPAYMENTS_API_KEY environment variable is required");
+            throw new InvalidOperationException("NOWPAYMENTS_API_KEY environment variable is required"); // Production: operation guard
         }
         return apiKey;
     }
@@ -156,7 +156,7 @@ public class NowPaymentsService : INowPaymentsService
         var ipnSecret = Environment.GetEnvironmentVariable("NOWPAYMENTS_IPN_SECRET");
         if (string.IsNullOrEmpty(ipnSecret))
         {
-            throw new InvalidOperationException("NOWPAYMENTS_IPN_SECRET environment variable is required");
+            throw new InvalidOperationException("NOWPAYMENTS_IPN_SECRET environment variable is required"); // Production: operation guard
         }
         return ipnSecret;
     }
@@ -201,7 +201,7 @@ public class NowPaymentsService : INowPaymentsService
             var paymentDetails = await response.Content.ReadFromJsonAsync<PaymentResponse>();
             if (paymentDetails == null)
             {
-                throw new InvalidOperationException("Failed to get payment details");
+                throw new InvalidOperationException("Failed to get payment details"); // Production: operation guard
             }
 
             var transactionHash = await _blockchainFunding.FundPaymentAddress(

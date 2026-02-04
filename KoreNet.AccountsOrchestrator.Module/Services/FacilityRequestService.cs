@@ -73,7 +73,7 @@ public class FacilityRequestService : IFacilityRequestService
     {
         if (string.IsNullOrEmpty(bankFacilityId))
         {
-            throw new InvalidOperationException("Bank facility ID is required to mark as verified");
+            throw new InvalidOperationException("Bank facility ID is required to mark as verified"); // Production: operation guard
         }
 
         facility.FacilityId = bankFacilityId;

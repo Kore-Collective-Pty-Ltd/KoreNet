@@ -154,7 +154,7 @@ namespace KoreNet.API.Services
                     }
                 }
 
-                throw new InvalidOperationException("All bank failover attempts exhausted");
+                throw new InvalidOperationException("All bank failover attempts exhausted"); // Production: operation guard
             }
             catch (Exception ex)
             {

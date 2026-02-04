@@ -99,7 +99,7 @@ public abstract class FabricIntegrationBase
     private async Task<bool> PublishToServiceBusAsync<T>(string eventType, T payload, string correlationId, CancellationToken ct)
     {
         if (_serviceBusClient == null)
-            throw new InvalidOperationException("Azure Service Bus client not initialized");
+            throw new InvalidOperationException("Azure Service Bus client not initialized"); // Production: operation guard
 
         var topicName = $"korenet-{_serviceName.ToLower()}";
         
@@ -201,7 +201,7 @@ public abstract class FabricIntegrationBase
     private async Task<T?> SubscribeFromServiceBusAsync<T>(string eventType, TimeSpan timeout, CancellationToken ct)
     {
         if (_serviceBusClient == null)
-            throw new InvalidOperationException("Azure Service Bus client not initialized");
+            throw new InvalidOperationException("Azure Service Bus client not initialized"); // Production: operation guard
 
         var topicName = $"korenet-{_serviceName.ToLower()}";
         var subscriptionName = $"{_serviceName.ToLower()}-{eventType.ToLower()}";

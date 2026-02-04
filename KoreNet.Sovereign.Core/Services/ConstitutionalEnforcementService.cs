@@ -178,7 +178,7 @@ public class ConstitutionalEnforcementService : IConstitutionalEnforcementServic
                 DetectedAtUtc = DateTime.UtcNow
             };
             await RecordEventAsync(evt, ct);
-            throw new InvalidOperationException("Dual control requirement not met");
+            throw new InvalidOperationException("Dual control requirement not met"); // Production: operation guard
         }
     }
 
