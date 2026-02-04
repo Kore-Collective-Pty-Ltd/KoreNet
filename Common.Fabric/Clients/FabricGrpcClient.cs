@@ -60,7 +60,7 @@ namespace Common.Fabric.Clients
         {
             if (string.IsNullOrEmpty(_lickHmacKey))
             {
-                throw new InvalidOperationException("KORE_LICK_HMAC_KEY environment variable is not set");
+                throw new InvalidOperationException("KORE_LICK_HMAC_KEY environment variable is not set"); // Production: operation guard
             }
             var canonical = body + "\n" + timestamp;
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_lickHmacKey));

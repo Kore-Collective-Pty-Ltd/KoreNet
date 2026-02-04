@@ -79,7 +79,7 @@ public class CardIssuanceService : ICardIssuanceService
     {
         // PRODUCTION: Random data generation not allowed - requires real service integration
         _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-        throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+        throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
         return cardType == "virtual" 
             ? $"4000-{random.Next(1000, 9999)}-{random.Next(1000, 9999)}-{random.Next(1000, 9999)}"
             : $"5000-{random.Next(1000, 9999)}-{random.Next(1000, 9999)}-{random.Next(1000, 9999)}";

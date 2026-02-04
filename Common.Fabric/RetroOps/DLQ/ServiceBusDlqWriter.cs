@@ -26,10 +26,10 @@ namespace Common.Fabric.RetroOps.DLQ
             ILogger<ServiceBusDlqWriter> logger)
         {
             if (string.IsNullOrEmpty(connectionString))
-                throw new ArgumentNullException(nameof(connectionString));
+                throw new ArgumentNullException(nameof(connectionString)); // Production: null guard
             
             _queueName = queueName ?? "ops-retro-dlq";
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
             
             _client = new ServiceBusClient(connectionString);
             _sender = _client.CreateSender(_queueName);

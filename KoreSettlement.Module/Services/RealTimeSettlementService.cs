@@ -386,7 +386,7 @@ namespace KoreSettlement.Module.Services
             }
 
             var fedwireResponse = await response.Content.ReadFromJsonAsync<FedwireApiResponse>();
-            var fedwireRef = fedwireResponse?.ImadOmad ?? throw new InvalidOperationException("No IMAD/OMAD returned from Fedwire gateway");
+            var fedwireRef = fedwireResponse?.ImadOmad ?? throw new InvalidOperationException("No IMAD/OMAD returned from Fedwire gateway"); // Production: operation guard
 
             step1.Status = "COMPLETED";
             step1.DurationSeconds = 0.2;
@@ -487,7 +487,7 @@ namespace KoreSettlement.Module.Services
             }
 
             var swiftResponse = await response.Content.ReadFromJsonAsync<SwiftApiResponse>();
-            var swiftRef = swiftResponse?.SwiftReference ?? throw new InvalidOperationException("No SWIFT reference returned from gateway");
+            var swiftRef = swiftResponse?.SwiftReference ?? throw new InvalidOperationException("No SWIFT reference returned from gateway"); // Production: operation guard
 
             step1.Status = "COMPLETED";
             step1.DurationSeconds = 0.5;
@@ -582,7 +582,7 @@ namespace KoreSettlement.Module.Services
             }
 
             var sepaResponse = await response.Content.ReadFromJsonAsync<SepaApiResponse>();
-            var sepaRef = sepaResponse?.EndToEndId ?? throw new InvalidOperationException("No SEPA reference returned from gateway");
+            var sepaRef = sepaResponse?.EndToEndId ?? throw new InvalidOperationException("No SEPA reference returned from gateway"); // Production: operation guard
 
             step1.Status = "COMPLETED";
             step1.DurationSeconds = 0.3;
@@ -670,7 +670,7 @@ namespace KoreSettlement.Module.Services
             }
             
             var settlementResponse = await response.Content.ReadFromJsonAsync<BlockchainSettlementApiResponse>();
-            var txHash = settlementResponse?.TransactionHash ?? throw new InvalidOperationException("No transaction hash returned from blockchain validator service");
+            var txHash = settlementResponse?.TransactionHash ?? throw new InvalidOperationException("No transaction hash returned from blockchain validator service"); // Production: operation guard
             
             await _auditTrail.LogAsync("BlockchainTransactionExecuted", new
             {

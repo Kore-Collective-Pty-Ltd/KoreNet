@@ -32,7 +32,7 @@ builder.Services.AddHealthChecks();
 
 var connectionString = builder.Configuration.GetConnectionString("FabricDb") 
     ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
-    ?? throw new InvalidOperationException("Database connection string not configured. Set ConnectionStrings:FabricDb or DATABASE_CONNECTION_STRING environment variable.");
+    ?? throw new InvalidOperationException("Database connection string not configured. Set ConnectionStrings:FabricDb or DATABASE_CONNECTION_STRING environment variable."); // Production: operation guard
 
 builder.Services.AddDbContext<FabricDbContext>(options =>
     options.UseNpgsql(connectionString));

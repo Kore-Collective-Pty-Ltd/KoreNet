@@ -17,7 +17,7 @@ namespace Common.Fabric.RetroOps.Comms
 
         public CommsAutomation(ILogger<CommsAutomation> logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
         }
 
         public Task<string> GenerateBankNoticeAsync(
