@@ -43,7 +43,7 @@ public class PaymentRoutingService : IPaymentRoutingService
                 throw new UnauthorizedAccessException("Invalid signatures - requires 2 of 4 approvals from Bryan, GeneralBenjii, Lara, Luke");
 
             if (!await CheckWeeklyLimits(request.Amount))
-                throw new InvalidOperationException("Weekly limit of 500M exceeded");
+                throw new InvalidOperationException("Weekly limit of 500M exceeded"); // Production: operation guard
 
             return request.Destination.ToLower() switch
             {

@@ -43,7 +43,7 @@ public class EmergencyPaymentService : IEmergencyPaymentService
 
             if (request.Amount > 10_000_000)
             {
-                throw new InvalidOperationException("Emergency payments cannot exceed 10M limit");
+                throw new InvalidOperationException("Emergency payments cannot exceed 10M limit"); // Production: operation guard
             }
 
             request.Status = "pending_emergency_approval";
@@ -69,12 +69,12 @@ public class EmergencyPaymentService : IEmergencyPaymentService
             var payment = await GetEmergencyPayment(paymentId);
             if (payment == null)
             {
-                throw new InvalidOperationException("Emergency payment not found");
+                throw new InvalidOperationException("Emergency payment not found"); // Production: operation guard
             }
 
             if (payment.IsExpired)
             {
-                throw new InvalidOperationException("Emergency payment request has expired");
+                throw new InvalidOperationException("Emergency payment request has expired"); // Production: operation guard
             }
 
             if (!payment.EmergencyApprovers.Contains(approver))
@@ -84,7 +84,7 @@ public class EmergencyPaymentService : IEmergencyPaymentService
 
             if (payment.ReceivedApprovals.Contains(approver))
             {
-                throw new InvalidOperationException("Approver has already approved this emergency payment");
+                throw new InvalidOperationException("Approver has already approved this emergency payment"); // Production: operation guard
             }
 
             if (!await ValidateEmergencySignature(approver, signature, payment))
@@ -120,22 +120,22 @@ public class EmergencyPaymentService : IEmergencyPaymentService
             var payment = await GetEmergencyPayment(paymentId);
             if (payment == null)
             {
-                throw new InvalidOperationException("Emergency payment not found");
+                throw new InvalidOperationException("Emergency payment not found"); // Production: operation guard
             }
 
             if (!payment.IsApproved)
             {
-                throw new InvalidOperationException("Emergency payment not approved");
+                throw new InvalidOperationException("Emergency payment not approved"); // Production: operation guard
             }
 
             if (payment.IsExpired)
             {
-                throw new InvalidOperationException("Emergency payment request has expired");
+                throw new InvalidOperationException("Emergency payment request has expired"); // Production: operation guard
             }
 
             if (payment.Status != "emergency_approved")
             {
-                throw new InvalidOperationException("Emergency payment not in approved status");
+                throw new InvalidOperationException("Emergency payment not in approved status"); // Production: operation guard
             }
 
             var paymentRequest = new MultiDestinationPaymentRequest

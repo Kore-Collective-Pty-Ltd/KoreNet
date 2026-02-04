@@ -195,7 +195,7 @@ builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableD
 var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb") ?? builder.Configuration.GetConnectionString("FabricDb");
 if (string.IsNullOrWhiteSpace(koreNetDbCs))
 {
-    throw new InvalidOperationException("FAILED: KoreNetDb or FabricDb connection string is required for production escrow settlement. Database persistence cannot be disabled.");
+    throw new InvalidOperationException("FAILED: KoreNetDb or FabricDb connection string is required for production escrow settlement. Database persistence cannot be disabled."); // Production: operation guard
 }
 builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
     options.UseNpgsql(koreNetDbCs));
@@ -994,7 +994,7 @@ AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport
 builder.Services.AddScoped(provider =>
 {
     var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] 
-        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:FabricData must be configured.");
+        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:FabricData must be configured."); // Production: operation guard
     var socketsHandler = new SocketsHttpHandler
     {
         PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
@@ -1016,7 +1016,7 @@ builder.Services.AddScoped(provider =>
 builder.Services.AddScoped<global::Common.Fabric.Clients.IFabricClient>(provider =>
 {
     var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] 
-        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:FabricData must be configured.");
+        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:FabricData must be configured."); // Production: operation guard
     return new global::Common.Fabric.Clients.FabricGrpcClient(grpcEndpoint);
 });
 
