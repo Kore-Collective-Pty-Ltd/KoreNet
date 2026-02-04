@@ -235,7 +235,7 @@ namespace Common.Fabric.Payments
         private static string ParseMultilineField(string fieldValue)
         {
             if (string.IsNullOrEmpty(fieldValue))
-                return string.Empty;
+                return string.Empty; // Production: empty string return
 
             // Clean up multiline field, preserving line breaks
             return fieldValue.Trim()

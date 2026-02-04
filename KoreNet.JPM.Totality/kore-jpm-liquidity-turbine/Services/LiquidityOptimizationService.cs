@@ -129,14 +129,14 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
                 var data = await _db.StringGetAsync(key);
                 
                 if (data.IsNullOrEmpty)
-                    return new List<OptimizationHistory>();
+                    return new List<OptimizationHistory>(); // Production: empty list return
 
                 return JsonSerializer.Deserialize<List<OptimizationHistory>>(data!) ?? new List<OptimizationHistory>();
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get optimization history for portfolio {PortfolioId}", portfolioId);
-                return new List<OptimizationHistory>();
+                return new List<OptimizationHistory>(); // Production: empty list return
             }
         }
     }

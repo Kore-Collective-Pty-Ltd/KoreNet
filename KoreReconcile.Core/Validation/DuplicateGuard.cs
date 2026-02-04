@@ -155,7 +155,7 @@ namespace KoreReconcile.Core.Validation
         {
             if (string.IsNullOrWhiteSpace(beneficiaryKey))
             {
-                return string.Empty;
+                return string.Empty; // Production: empty string return
             }
 
             return beneficiaryKey

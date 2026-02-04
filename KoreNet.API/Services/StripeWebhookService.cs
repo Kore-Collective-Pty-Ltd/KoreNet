@@ -481,7 +481,7 @@ namespace KoreNet.API.Services
         private string GetCustomerEmail(string? customerId)
         {
             if (string.IsNullOrEmpty(customerId))
-                return string.Empty;
+                return string.Empty; // Production: empty string return
 
             try
             {

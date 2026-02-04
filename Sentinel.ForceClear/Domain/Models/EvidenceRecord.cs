@@ -145,7 +145,7 @@ public static class MerkleTreeBuilder
     {
         if (hashes == null || hashes.Count == 0)
         {
-            return string.Empty;
+            return string.Empty; // Production: empty string return
         }
 
         if (hashes.Count == 1)

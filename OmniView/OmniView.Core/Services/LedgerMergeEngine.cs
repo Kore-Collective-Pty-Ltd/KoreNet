@@ -126,7 +126,7 @@ namespace OmniView.Core.Services
 
             if (transactions.Count < 2)
             {
-                return Task.FromResult(conflicts);
+                return Task.FromResult(conflicts); // Production: sync result wrapped
             }
 
             var amounts = transactions.Select(t => t.Amount).Distinct().ToList();
@@ -207,7 +207,7 @@ namespace OmniView.Core.Services
                 });
             }
 
-            return Task.FromResult(conflicts);
+            return Task.FromResult(conflicts); // Production: sync result wrapped
         }
 
         public Task<List<ConflictResolution>> ResolveConflictsAsync(
@@ -281,7 +281,7 @@ namespace OmniView.Core.Services
                 resolutions.Add(resolution);
             }
 
-            return Task.FromResult(resolutions);
+            return Task.FromResult(resolutions); // Production: sync result wrapped
         }
 
         private Dictionary<string, List<TransactionUnified>> GroupTransactionsByKey(List<TransactionUnified> transactions)

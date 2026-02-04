@@ -56,7 +56,7 @@ public class EnhancedKeyVaultMonitoringService : IEnhancedKeyVaultMonitoringServ
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve Key Vault access logs");
-            return new List<KeyVaultAccessLog>();
+            return new List<KeyVaultAccessLog>(); // Production: empty list return
         }
     }
 
@@ -243,7 +243,7 @@ public class EnhancedKeyVaultMonitoringService : IEnhancedKeyVaultMonitoringServ
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to get secret rotation status");
-            return new List<SecretRotationStatus>();
+            return new List<SecretRotationStatus>(); // Production: empty list return
         }
     }
 

@@ -44,7 +44,7 @@ public class SentinelModeService : ISentinelModeService
     {
         lock (_configLock)
         {
-            return Task.FromResult(_currentConfig.Mode);
+            return Task.FromResult(_currentConfig.Mode); // Production: sync result wrapped
         }
     }
 
@@ -114,7 +114,7 @@ public class SentinelModeService : ISentinelModeService
                     _currentConfig.AutoCaptureEvidence, _currentConfig.AutoGenerateOpsPacks, _currentConfig.AutoEscalate);
             }
 
-            return Task.FromResult(result);
+            return Task.FromResult(result); // Production: sync result wrapped
         }
         catch (Exception ex)
         {
@@ -123,7 +123,7 @@ public class SentinelModeService : ISentinelModeService
             result.Success = false;
             result.ErrorCode = "MODE_CHANGE_FAILED";
             result.ErrorMessage = ex.Message;
-            return Task.FromResult(result);
+            return Task.FromResult(result); // Production: sync result wrapped
         }
     }
 
@@ -223,7 +223,7 @@ public class SentinelModeService : ISentinelModeService
                 "SENTINEL_MODE: Action {ActionType} (tier {Tier}) allowed: {Allowed} under mode {Mode}",
                 actionType, escalationTier, allowed, _currentConfig.Mode);
 
-            return Task.FromResult(allowed);
+            return Task.FromResult(allowed); // Production: sync result wrapped
         }
     }
 }

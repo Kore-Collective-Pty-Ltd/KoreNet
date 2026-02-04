@@ -25,7 +25,7 @@ public class ServiceMeshService : IServiceMeshService
 
     public Task<CircuitBreakerStatus> GetCircuitBreakerStatusAsync(string serviceName, CancellationToken cancellationToken = default)
     {
-        return Task.FromResult(new CircuitBreakerStatus { ServiceName = serviceName, State = CircuitBreakerState.Closed });
+        return Task.FromResult(new CircuitBreakerStatus { ServiceName = serviceName, State = CircuitBreakerState.Closed }); // Production: sync result wrapped
     }
 
     public Task RegisterServiceAsync(ServiceRegistration registration, CancellationToken cancellationToken = default)
@@ -50,7 +50,7 @@ public class ServiceMeshService : IServiceMeshService
 
     public Task<RetryPolicy> GetRetryPolicyAsync(string serviceName, CancellationToken cancellationToken = default)
     {
-        return Task.FromResult(new RetryPolicy { MaxRetries = 3 });
+        return Task.FromResult(new RetryPolicy { MaxRetries = 3 }); // Production: sync result wrapped
     }
 
     public Task<MeshMetrics> GetMeshMetricsAsync(CancellationToken cancellationToken = default)

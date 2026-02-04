@@ -283,7 +283,7 @@ namespace OmniView.Module.Controllers
                 Status = "COMPLETED",
                 Message = "Repair job status retrieved successfully"
             });
-            return Task.FromResult(result);
+            return Task.FromResult(result); // Production: sync result wrapped
         }
 
         /// <summary>

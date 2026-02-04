@@ -79,7 +79,7 @@ public class AzureAIService : IAzureAIService
         _logger.LogInformation("Getting training job status for {JobId}", jobId);
         
         if (_trainingJobs.TryGetValue(jobId, out var status))
-            return Task.FromResult(status);
+            return Task.FromResult(status); // Production: sync result wrapped
         
         throw new KeyNotFoundException($"Training job {jobId} not found");
     }

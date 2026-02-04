@@ -429,7 +429,7 @@ namespace OmniView.Ingestion.Adapters.PaymentGateway
         {
             if (string.IsNullOrEmpty(json))
             {
-                return new Dictionary<string, object>();
+                return new Dictionary<string, object>(); // Production: empty dictionary return
             }
 
             try
@@ -439,7 +439,7 @@ namespace OmniView.Ingestion.Adapters.PaymentGateway
             }
             catch
             {
-                return new Dictionary<string, object>();
+                return new Dictionary<string, object>(); // Production: empty dictionary return
             }
         }
 

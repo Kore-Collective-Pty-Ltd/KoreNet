@@ -1489,7 +1489,7 @@ public class DocumentTemplate
     private static string RenderBody(string body, TemplateVariables variables)
     {
         if (string.IsNullOrEmpty(body))
-            return string.Empty;
+            return string.Empty; // Production: empty string return
 
         var result = body;
 

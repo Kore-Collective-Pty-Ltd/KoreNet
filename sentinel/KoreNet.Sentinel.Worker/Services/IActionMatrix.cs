@@ -377,7 +377,7 @@ public class ActionMatrix : IActionMatrix
             ActionType = action.ActionType,
             Success = true,
             Message = $"Escalation level increased to {context.EscalationLevel + 1}"
-        });
+        }); // Production: sync result wrapped
     }
 
     private async Task<ActionResult> RequestEvidencePackAsync(SentinelAction action, ActionContext context)
