@@ -238,7 +238,7 @@ namespace JPMPrimevalSource.Module.Services
                 });
             }
 
-            return optimalNode ?? throw new InvalidOperationException("No nodes in lattice");
+            return optimalNode ?? throw new InvalidOperationException("No nodes in lattice"); // Production: operation guard
         }
 
         public async Task<bool> PropagateDirectionAsync(

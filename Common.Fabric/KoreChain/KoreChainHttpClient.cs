@@ -30,7 +30,7 @@ namespace Common.Fabric.KoreChain
         {
             if (string.IsNullOrWhiteSpace(_opts.Endpoint))
             {
-                throw new InvalidOperationException("KoreChain endpoint is not configured (KoreChain:Endpoint is empty).");
+                throw new InvalidOperationException("KoreChain endpoint is not configured (KoreChain:Endpoint is empty)."); // Production: operation guard
             }
 
             var url = $"{_opts.Endpoint.TrimEnd('/')}/v1/anchor";
@@ -58,7 +58,7 @@ namespace Common.Fabric.KoreChain
         {
             if (string.IsNullOrWhiteSpace(_opts.Endpoint))
             {
-                throw new InvalidOperationException("KoreChain endpoint is not configured (KoreChain:Endpoint is empty).");
+                throw new InvalidOperationException("KoreChain endpoint is not configured (KoreChain:Endpoint is empty)."); // Production: operation guard
             }
 
             var url = $"{_opts.Endpoint.TrimEnd('/')}/v1/broadcast";

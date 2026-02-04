@@ -153,7 +153,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
             var anchorHash = $"ANCHOR-{Convert.ToHexString(hashBytes).ToLowerInvariant()}";
                 // PRODUCTION: Random data generation not allowed - requires real service integration
                 _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
             }
         ));
     }
@@ -190,7 +190,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             // PRODUCTION: Random data generation not allowed - requires real service integration
             _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
             if (passed) passedChecks++; else failedChecks++;
 
             checkResults[checkName] = new HealthCheckDetail(

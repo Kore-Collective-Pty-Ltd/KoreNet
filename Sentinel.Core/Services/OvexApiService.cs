@@ -23,13 +23,13 @@ public class OvexApiService : IOvexApiService
         
         // PRODUCTION: Require all OVEX API credentials - no placeholders allowed
         _apiKey = Environment.GetEnvironmentVariable("OVEX_API_KEY") 
-            ?? throw new InvalidOperationException("OVEX_API_KEY environment variable is required for production OVEX integration");
+            ?? throw new InvalidOperationException("OVEX_API_KEY environment variable is required for production OVEX integration"); // Production: operation guard
         _apiSecret = Environment.GetEnvironmentVariable("OVEX_API_SECRET") 
-            ?? throw new InvalidOperationException("OVEX_API_SECRET environment variable is required for production OVEX integration");
+            ?? throw new InvalidOperationException("OVEX_API_SECRET environment variable is required for production OVEX integration"); // Production: operation guard
         _jwtToken = Environment.GetEnvironmentVariable("OVEX_JWT_TOKEN") 
-            ?? throw new InvalidOperationException("OVEX_JWT_TOKEN environment variable is required for production OVEX integration");
+            ?? throw new InvalidOperationException("OVEX_JWT_TOKEN environment variable is required for production OVEX integration"); // Production: operation guard
         _webhookSecret = Environment.GetEnvironmentVariable("OVEX_WEBHOOK_SECRET") 
-            ?? throw new InvalidOperationException("OVEX_WEBHOOK_SECRET environment variable is required for production OVEX webhook verification");
+            ?? throw new InvalidOperationException("OVEX_WEBHOOK_SECRET environment variable is required for production OVEX webhook verification"); // Production: operation guard
     }
 
     public async Task<OvexTransferResponse> TransferVaultToWalletAsync(string vaultId, string walletAddress, decimal amount, string currency)
@@ -112,7 +112,7 @@ public class OvexApiService : IOvexApiService
                 if (!requiresAck)
                 {
                     _logger.LogError("OVEX live exchange rates unavailable and fallback rates require explicit user acknowledgement. Set KORENET_PRODUCTION_MODE=yes to proceed with simulation mode.");
-                    throw new InvalidOperationException("OVEX live exchange rates unavailable. Fallback rates cannot be used in production without explicit acknowledgement. Set KORENET_PRODUCTION_MODE=yes to proceed with simulation mode.");
+                    throw new InvalidOperationException("OVEX live exchange rates unavailable. Fallback rates cannot be used in production without explicit acknowledgement. Set KORENET_PRODUCTION_MODE=yes to proceed with simulation mode."); // Production: simulation blocked
                 }
                 
                 rates = new Dictionary<string, decimal>

@@ -150,7 +150,7 @@ public class KoreNetEcosystemService : IKoreNetEcosystemService
         {
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            throw new InvalidOperationException("ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production.");
+            throw new InvalidOperationException("ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production."); // Production: operation guard
             var masterKey = GenerateQuantumResistantKey();
             
             var biometricMultiSig = await ConfigureBiometricMultiSigAsync(request);
@@ -186,7 +186,7 @@ public class KoreNetEcosystemService : IKoreNetEcosystemService
         
         // PRODUCTION: ID generation requires real KoreID service integration
         _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-        throw new InvalidOperationException("ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production.");
+        throw new InvalidOperationException("ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production."); // Production: operation guard
         
         var settlementResult = await SimulateTreasurySettlementAsync(request);
         

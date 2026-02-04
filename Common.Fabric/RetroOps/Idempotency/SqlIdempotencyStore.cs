@@ -19,8 +19,8 @@ namespace Common.Fabric.RetroOps.Idempotency
             string connectionString,
             ILogger<SqlIdempotencyStore> logger)
         {
-            _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString)); // Production: null guard
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
         }
 
         public async Task EnsureTablesExistAsync(CancellationToken cancellationToken = default)

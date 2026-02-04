@@ -259,7 +259,7 @@ namespace KoreNet.API.Services
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
                 // PRODUCTION: Message ID generation requires real SWIFT message service integration
-                throw new InvalidOperationException("PACS.008 message ID generation requires real SWIFT message service integration. No Random() message ID generation allowed in production.");
+                throw new InvalidOperationException("PACS.008 message ID generation requires real SWIFT message service integration. No Random() message ID generation allowed in production."); // Production: operation guard
 
                 // Retrieve BofA account details
                 var accountDetails = await GetBofAAccountDetailsAsync(request.AccountType);
@@ -387,7 +387,7 @@ namespace KoreNet.API.Services
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
                 // PRODUCTION: Message ID generation requires real SWIFT message service integration
-                throw new InvalidOperationException("PACS.008 message ID generation requires real SWIFT message service integration. No Random() message ID generation allowed in production.");
+                throw new InvalidOperationException("PACS.008 message ID generation requires real SWIFT message service integration. No Random() message ID generation allowed in production."); // Production: operation guard
 
                 // Retrieve BofA account details
                 var accountDetails = await GetBofAAccountDetailsAsync(request.AccountType);

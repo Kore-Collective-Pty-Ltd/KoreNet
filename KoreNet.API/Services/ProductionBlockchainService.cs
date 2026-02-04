@@ -1001,19 +1001,19 @@ namespace KoreNet.API.Services
 
                 if (string.IsNullOrEmpty(txId))
                 {
-                    throw new InvalidOperationException("Transaction missing txID field");
+                    throw new InvalidOperationException("Transaction missing txID field"); // Production: operation guard
                 }
 
                 if (!transaction.TryGetProperty("raw_data", out var rawData))
                 {
-                    throw new InvalidOperationException("Transaction missing raw_data field");
+                    throw new InvalidOperationException("Transaction missing raw_data field"); // Production: operation guard
                 }
 
                 var rawDataHex = transaction.TryGetProperty("raw_data_hex", out var rawDataHexElement) ? rawDataHexElement.GetString() : null;
 
                 if (string.IsNullOrEmpty(rawDataHex))
                 {
-                    throw new InvalidOperationException("Transaction missing raw_data_hex field");
+                    throw new InvalidOperationException("Transaction missing raw_data_hex field"); // Production: operation guard
                 }
 
                 var privateKeyBytes = Convert.FromHexString(privateKey);

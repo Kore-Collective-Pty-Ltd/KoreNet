@@ -201,7 +201,7 @@ public class PrivacyPreservingService : IPrivacyPreservingService
     private double PerformSecretSharingComputation(string[] shares)
     {
         // PRODUCTION: Secret sharing computation requires real MPC service integration
-        throw new InvalidOperationException("Secret sharing computation requires real MPC service integration. No Random() risk scores allowed in production.");
+        throw new InvalidOperationException("Secret sharing computation requires real MPC service integration. No Random() risk scores allowed in production."); // Production: operation guard
     }
 
     private double AddLaplaceNoise(decimal originalValue, double epsilon)

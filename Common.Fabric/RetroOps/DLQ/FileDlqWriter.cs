@@ -23,7 +23,7 @@ namespace Common.Fabric.RetroOps.DLQ
             ILogger<FileDlqWriter> logger)
         {
             _basePath = basePath ?? "/var/korenet/retro-ops/exceptions";
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
             
             Directory.CreateDirectory(_basePath);
         }
@@ -165,7 +165,7 @@ namespace Common.Fabric.RetroOps.DLQ
 
         public ExceptionQuarantine(ILogger<ExceptionQuarantine> logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
         }
 
         public Task QuarantineAsync(string runId, string txId, string reason, Exception? exception = null, CancellationToken cancellationToken = default)

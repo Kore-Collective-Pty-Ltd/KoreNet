@@ -72,7 +72,7 @@ namespace Common.Fabric.Services
                 using var process = System.Diagnostics.Process.Start(processStartInfo);
                 if (process == null)
                 {
-                    throw new InvalidOperationException("Failed to start Python process for PDF generation");
+                    throw new InvalidOperationException("Failed to start Python process for PDF generation"); // Production: operation guard
                 }
 
                 var output = await process.StandardOutput.ReadToEndAsync();
@@ -154,7 +154,7 @@ namespace Common.Fabric.Services
                 using var process = System.Diagnostics.Process.Start(processStartInfo);
                 if (process == null)
                 {
-                    throw new InvalidOperationException("Failed to start Python process for summary PDF generation");
+                    throw new InvalidOperationException("Failed to start Python process for summary PDF generation"); // Production: operation guard
                 }
 
                 await process.WaitForExitAsync(ct);

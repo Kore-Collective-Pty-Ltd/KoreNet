@@ -40,7 +40,7 @@ namespace KoreNet.API.Services
         {
             if (string.IsNullOrEmpty(_clientId) || string.IsNullOrEmpty(_clientSecret))
             {
-                throw new InvalidOperationException("TrueLayer OpenBanking provider is not configured. Please set OpenBanking:TrueLayer:ClientId and ClientSecret in configuration or Azure Key Vault.");
+                throw new InvalidOperationException("TrueLayer OpenBanking provider is not configured. Please set OpenBanking:TrueLayer:ClientId and ClientSecret in configuration or Azure Key Vault."); // Production: operation guard
             }
         }
 

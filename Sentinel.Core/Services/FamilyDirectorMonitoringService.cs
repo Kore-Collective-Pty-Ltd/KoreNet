@@ -89,7 +89,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
         {
             var existing = await _context.FamilyDirectorEntities.FindAsync(entity.Id);
             if (existing == null)
-                throw new InvalidOperationException("Entity not found");
+                throw new InvalidOperationException("Entity not found"); // Production: operation guard
 
             existing.Name = entity.Name;
             existing.Relationship = entity.Relationship;
