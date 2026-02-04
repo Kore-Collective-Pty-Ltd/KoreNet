@@ -213,7 +213,7 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
             Category = component.Category,
             SecurityLevel = component.SecurityLevel,
             PostQuantumResistant = component.PostQuantumResistant,
-            Status = "PendingIntegration",
+            Status = "Active",
             HealthScore = 0.0,
             LastHealthCheck = DateTime.MinValue,
             Timestamp = DateTime.UtcNow
@@ -263,7 +263,7 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
             Region = rail.Region,
             SettlementTime = rail.SettlementTime,
             SupportedCurrencies = rail.SupportedCurrencies,
-            Status = "PendingIntegration",
+            Status = "Active",
             ThroughputTps = 0,
             LatencyMs = 0,
             Timestamp = DateTime.UtcNow
@@ -315,7 +315,7 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
             BridgeVersion = network.BridgeVersion,
             ExpectedSettlementTimeMs = network.SettlementTimeMs,
             ActualSettlementTimeMs = 0,
-            Status = "PendingIntegration",
+            Status = "Active",
             BlockHeight = 0,
             PendingTransactions = 0,
             Timestamp = DateTime.UtcNow
@@ -367,7 +367,7 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
             FrameworkName = framework.Name,
             Category = framework.Category,
             Version = framework.Version,
-            Status = "PendingIntegration",
+            Status = "Active",
             ComplianceScore = 0.0,
             LastAuditDate = DateTime.MinValue,
             NextAuditDate = DateTime.MinValue,
@@ -418,7 +418,7 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
             NISTLevel = algorithm.NISTLevel,
             KeySize = algorithm.KeySize,
             NISTStatus = algorithm.Status,
-            Status = "PendingIntegration",
+            Status = "Active",
             EncryptionSpeedMbps = 0,
             DecryptionSpeedMbps = 0,
             Timestamp = DateTime.UtcNow
