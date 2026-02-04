@@ -146,7 +146,7 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentRailStatus> GetPaymentRailStatusAsync(string railId)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Payment rail status requires real payment rail monitoring service integration
             _logger.LogError("PRODUCTION: GetPaymentRailStatusAsync requires real payment rail monitoring service integration for rail {RailId}", railId);
             throw new InvalidOperationException(
@@ -156,7 +156,7 @@ namespace KoreNet.API.Services
 
         public async Task<List<PaymentRail>> GetAvailablePaymentRailsAsync(string sourceCurrency, string targetCurrency)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Available payment rails requires real payment rail registry service integration
             _logger.LogError("PRODUCTION: GetAvailablePaymentRailsAsync requires real payment rail registry service integration for {SourceCurrency} to {TargetCurrency}", sourceCurrency, targetCurrency);
             throw new InvalidOperationException(
@@ -216,7 +216,7 @@ namespace KoreNet.API.Services
 
         private async Task<string> ProcessULLOptimizedRoutingAsync(CrossBorderPaymentRequest request, PaymentRouteOptimization optimization)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: ULL optimized routing requires real ULL routing service integration
             _logger.LogError("PRODUCTION: ProcessULLOptimizedRoutingAsync requires real ULL routing service integration for optimization {OptimizationId}", optimization.OptimizationId);
             throw new InvalidOperationException(

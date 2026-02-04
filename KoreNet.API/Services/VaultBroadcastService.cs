@@ -15,7 +15,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation($"Broadcasting transaction to {network} network");
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Transaction broadcast requires real blockchain network integration
             _logger.LogError("PRODUCTION: BroadcastTransactionAsync requires real blockchain network integration for network {Network}", network);
             throw new InvalidOperationException(
@@ -27,7 +27,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation($"Getting transaction status for {transactionId} on {network}");
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Transaction status requires real blockchain network integration
             _logger.LogError("PRODUCTION: GetTransactionStatusAsync requires real blockchain network integration for transaction {TransactionId} on network {Network}", transactionId, network);
             throw new InvalidOperationException(

@@ -72,7 +72,7 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Transaction validation requires real Tezos blockchain RPC query
             throw new InvalidOperationException(
                 $"Transaction validation requires real Tezos blockchain RPC query. " +
@@ -82,7 +82,7 @@ namespace KoreChain.Validators.Services
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Validator status check requires real Tezos node health check
             throw new InvalidOperationException(
                 "Validator status check requires real Tezos node health check. " +

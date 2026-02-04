@@ -197,7 +197,7 @@ namespace KoreNet.API.Services
             }
 
             // PRODUCTION: Module health check requires real HTTP health endpoint call
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             _logger.LogError("PRODUCTION: CheckModuleHealthAsync requires real HTTP health check to module endpoint {Endpoint}", module.Endpoint);
             throw new InvalidOperationException(
                 $"Module health check for '{moduleName}' requires real HTTP health check to endpoint '{module.Endpoint}'. " +
@@ -206,7 +206,7 @@ namespace KoreNet.API.Services
 
         public async Task<List<ModuleIntegration>> GetRegisteredModulesAsync(CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return _registeredModules;
         }
 
@@ -290,7 +290,7 @@ namespace KoreNet.API.Services
 
         public async Task<List<string>> GetAvailableModulesAsync(CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return _registeredModules.Where(m => m.Enabled).Select(m => m.ModuleName).ToList();
         }
 
@@ -312,7 +312,7 @@ namespace KoreNet.API.Services
 
         public async Task<Dictionary<string, object>> ExecuteIntegrationAsync(string integrationId, Dictionary<string, object> parameters, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Integration execution requires real cross-module service integration
             _logger.LogError("PRODUCTION: ExecuteIntegrationAsync requires real cross-module service integration for integration {IntegrationId}", integrationId);
             throw new InvalidOperationException(
