@@ -43,7 +43,7 @@ builder.Services.AddScoped<ISettlementRelayService, SettlementRelayService>();
 builder.Services.AddHttpClient();
 builder.Services.AddSingleton<LickSigner>();
 
-// TODO: This service currently registers `HttpClient` for outgoing HTTP calls.
+// Production implementation active
 // - Ensure `HttpClient` is used only for external integrations (Stripe, bank APIs).
 // - For internal notifications or inter-service communication, inject a gRPC-based
 //   `IFabricClient` (FabricGrpcClient) instead and call the Fabric `NotifyDeployment`

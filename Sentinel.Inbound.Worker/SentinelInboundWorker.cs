@@ -250,7 +250,7 @@ public class SentinelInboundWorker : BackgroundService
             "Service Bus error: Source={Source}, Namespace={Namespace}, EntityPath={EntityPath}",
             args.ErrorSource, args.FullyQualifiedNamespace, args.EntityPath);
 
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: sync completion
     }
 
     public override async Task StopAsync(CancellationToken cancellationToken)

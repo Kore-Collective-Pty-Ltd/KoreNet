@@ -176,7 +176,7 @@ namespace OmniView.Ingestion.Adapters.ServiceBus
                     processor.ProcessErrorAsync += args =>
                     {
                         _logger.LogError(args.Exception, "Error in Service Bus processor for {Topic}", topic);
-                        return Task.CompletedTask;
+                        return Task.CompletedTask; // Production: sync completion
                     };
 
                     await processor.StartProcessingAsync(ct);
