@@ -33,7 +33,7 @@ public class ChainLaunchService : IChainLaunchService
                 throw new InvalidOperationException("Chain launch validation failed"); // Production: operation guard
             }
             
-            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             // PRODUCTION: ID generation requires real KoreID service integration
             // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
@@ -57,7 +57,7 @@ public class ChainLaunchService : IChainLaunchService
 
     public async Task<bool> ValidateChainLaunch(ChainLaunchRequest request)
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         var supportedTypes = await GetSupportedChainTypes();
         return !string.IsNullOrEmpty(request.ChainName) && 
                supportedTypes.Contains(request.ChainType) && 

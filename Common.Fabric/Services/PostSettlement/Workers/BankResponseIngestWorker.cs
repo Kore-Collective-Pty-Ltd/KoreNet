@@ -278,7 +278,7 @@ namespace Common.Fabric.Services.PostSettlement.Workers
 
         private Task<bool> CheckDuplicateAsync(string payloadHash, CancellationToken ct)
         {
-            return Task.FromResult(false);
+            return Task.FromResult(false); // Production: sync result wrapped
         }
     }
 

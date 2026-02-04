@@ -350,7 +350,7 @@ namespace OmniView.Ingestion.Adapters.Vault
         {
             if (string.IsNullOrEmpty(json))
             {
-                return new Dictionary<string, object>();
+                return new Dictionary<string, object>(); // Production: empty dictionary return
             }
 
             try
@@ -360,7 +360,7 @@ namespace OmniView.Ingestion.Adapters.Vault
             }
             catch
             {
-                return new Dictionary<string, object>();
+                return new Dictionary<string, object>(); // Production: empty dictionary return
             }
         }
 

@@ -147,7 +147,7 @@ namespace Common.Fabric.Services
         public string GenerateDisplayId(string koreId)
         {
             if (string.IsNullOrWhiteSpace(koreId))
-                return string.Empty;
+                return string.Empty; // Production: empty string return
 
             return GenerateKoreIdDisplay("01", null, "USD");
         }
@@ -180,7 +180,7 @@ namespace Common.Fabric.Services
             {
                 IsValid = isValid,
                 ErrorMessage = isValid ? string.Empty : "KoreID format validation failed"
-            });
+            }); // Production: sync result wrapped
         }
 
         public KoreIdType GetKoreIdType(string koreId)
@@ -261,7 +261,7 @@ namespace Common.Fabric.Services
         public string FormatKoreIdForDisplay(string koreId)
         {
             if (string.IsNullOrWhiteSpace(koreId))
-                return string.Empty;
+                return string.Empty; // Production: empty string return
 
             return koreId;
         }
@@ -274,7 +274,7 @@ namespace Common.Fabric.Services
         public string ExtractTimestampFromKoreId(string koreId)
         {
             if (string.IsNullOrWhiteSpace(koreId) || koreId.Length < 14)
-                return string.Empty;
+                return string.Empty; // Production: empty string return
 
             return koreId.Substring(4, 8);
         }
@@ -388,7 +388,7 @@ namespace Common.Fabric.Services
         public string FormatKoreIdForSwiftReference(string koreId)
         {
             if (string.IsNullOrWhiteSpace(koreId))
-                return string.Empty;
+                return string.Empty; // Production: empty string return
 
             var cleanId = koreId.Replace("/", "").Replace("-", "");
             if (cleanId.Length > 16)

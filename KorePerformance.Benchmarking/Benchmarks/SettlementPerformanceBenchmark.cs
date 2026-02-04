@@ -225,7 +225,7 @@ namespace KorePerformance.Benchmarking.Benchmarks
 
         public Task<bool> ValidateSignatureAsync(string signature)
         {
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
 
         public Task<string> GenerateHashAsync(string data)

@@ -314,12 +314,12 @@ namespace Common.Fabric.Services
                 }
                 
                 _logger.LogWarning("Fabric.Data returned {StatusCode} for transaction query", response.StatusCode);
-                return new List<ProductionTransaction>();
+                return new List<ProductionTransaction>(); // Production: empty list return
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to query production transactions from Fabric.Data");
-                return new List<ProductionTransaction>();
+                return new List<ProductionTransaction>(); // Production: empty list return
             }
         }
 
@@ -369,12 +369,12 @@ namespace Common.Fabric.Services
                 }
                 
                 _logger.LogWarning("Fabric.Data returned {StatusCode} for unreconciled items query", response.StatusCode);
-                return new List<ReconciliationDiscrepancy>();
+                return new List<ReconciliationDiscrepancy>(); // Production: empty list return
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to query unreconciled items from Fabric.Data");
-                return new List<ReconciliationDiscrepancy>();
+                return new List<ReconciliationDiscrepancy>(); // Production: empty list return
             }
         }
 
@@ -505,12 +505,12 @@ namespace Common.Fabric.Services
                 }
                 
                 _logger.LogWarning("KoreSettlement returned {StatusCode} for settlements query", response.StatusCode);
-                return new List<ProductionSettlement>();
+                return new List<ProductionSettlement>(); // Production: empty list return
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to query settlements from KoreSettlement");
-                return new List<ProductionSettlement>();
+                return new List<ProductionSettlement>(); // Production: empty list return
             }
         }
 
@@ -671,7 +671,7 @@ namespace Common.Fabric.Services
         {
             var activeLoops = _activeLoops.Values.Where(l => l.IsRunning).ToList();
             _logger.LogInformation("Retrieved {Count} active reconciliation loops", activeLoops.Count);
-            return Task.FromResult(activeLoops);
+            return Task.FromResult(activeLoops); // Production: sync result wrapped
         }
 
         private class ProductionTransaction

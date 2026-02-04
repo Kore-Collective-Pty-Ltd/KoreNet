@@ -142,7 +142,7 @@ namespace KoreNet.API.Services
         public async Task<List<ConfigMapInfo>> ListConfigMapsAsync(string namespaceFilter = null)
         {
             _logger.LogDebug("Listing ConfigMaps");
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             
             var configMaps = _configMaps.Select(kvp => new ConfigMapInfo
             {

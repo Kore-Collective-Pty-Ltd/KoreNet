@@ -82,7 +82,7 @@ public class QuantumBarclaysService : IQuantumBarclaysService
                 {
                     _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
                 }
-        return new List<VaultPairing>();
+        return new List<VaultPairing>(); // Production: empty list return
     }
 
     public async Task<string> ExecuteSecureTransfer(SecureTransferRequest request)

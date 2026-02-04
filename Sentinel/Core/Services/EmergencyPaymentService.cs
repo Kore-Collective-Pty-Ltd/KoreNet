@@ -177,7 +177,7 @@ public class EmergencyPaymentService : IEmergencyPaymentService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving pending emergency payments");
-            return new List<EmergencyPaymentRequest>();
+            return new List<EmergencyPaymentRequest>(); // Production: empty list return
         }
     }
 
@@ -198,7 +198,7 @@ public class EmergencyPaymentService : IEmergencyPaymentService
     private async Task<bool> ValidateEmergencySignature(string approver, string signature, EmergencyPaymentRequest payment)
     {
         // PRODUCTION: Real emergency payment operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         
         if (string.IsNullOrEmpty(signature) || signature.Length < 10)
         {

@@ -108,12 +108,12 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
                     return result ?? new List<VaultResponse>();
                 }
                 
-                return new List<VaultResponse>();
+                return new List<VaultResponse>(); // Production: empty list return
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to list vaults");
-                return new List<VaultResponse>();
+                return new List<VaultResponse>(); // Production: empty list return
             }
         }
 

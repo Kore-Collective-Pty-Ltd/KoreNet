@@ -198,7 +198,7 @@ public class SentinelTriggerProcessor
                 return await ProcessVaultToCapitecPayment(payload);
             }
             
-            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return ProcessResult.Success(new { TransactionId = new Guid(RandomNumberGenerator.GetBytes(16)) });
         }
         catch (Exception ex)

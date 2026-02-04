@@ -53,7 +53,7 @@ public class MessageBrokerService : IMessageBrokerService
             MessageId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
             Published = true,
             PublishedAt = DateTime.UtcNow
-        });
+        }); // Production: sync result wrapped
     }
 
     public Task<IEnumerable<Message<T>>> PeekMessagesAsync<T>(string topic, int count = 10, CancellationToken cancellationToken = default)

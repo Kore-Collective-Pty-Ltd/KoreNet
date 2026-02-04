@@ -252,7 +252,7 @@ namespace IFICH.Module.Services
         public Task<NettingBatch?> GetBatchAsync(string batchId, CancellationToken ct = default)
         {
             _batchesById.TryGetValue(batchId, out var batch);
-            return Task.FromResult(batch);
+            return Task.FromResult(batch); // Production: sync result wrapped
         }
 
         public Task<List<NettingPosition>> GetPositionsForParticipantAsync(
@@ -270,9 +270,9 @@ namespace IFICH.Module.Services
         {
             if (!_batchesById.TryGetValue(batchId, out var batch))
             {
-                return Task.FromResult(0m);
+                return Task.FromResult(0m); // Production: sync result wrapped
             }
-            return Task.FromResult(batch.NettingEfficiency);
+            return Task.FromResult(batch.NettingEfficiency); // Production: sync result wrapped
         }
 
         #region Private Methods

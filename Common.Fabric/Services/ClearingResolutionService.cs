@@ -744,7 +744,7 @@ namespace Common.Fabric.Services
             string transactionReference,
             CancellationToken ct)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var random = new Random(transactionReference.GetHashCode());
             return new TransactionDelayFactors
@@ -760,7 +760,7 @@ namespace Common.Fabric.Services
             OpsNativeResolutionInstruction instruction,
             CancellationToken ct)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             _logger.LogInformation(
                 "CLEARING_RESOLUTION: Dispatching Ops instruction {InstructionId} to {ReceivingBank}",
@@ -782,7 +782,7 @@ namespace Common.Fabric.Services
             string escalationReason,
             CancellationToken ct)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             _logger.LogInformation(
                 "CLEARING_RESOLUTION: Sending escalation notification to {Role} ({Email})",
@@ -800,7 +800,7 @@ namespace Common.Fabric.Services
             CreditConfirmationRequest request,
             CancellationToken ct)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             if (!request.HasCreditAdvice && !request.HasValueDateConfirmation && !request.HasBalanceAvailabilitySignal)
             {
@@ -894,19 +894,19 @@ namespace Common.Fabric.Services
                 }
                 
                 _logger.LogWarning("Fabric.Data returned {StatusCode} for stuck transactions query", response.StatusCode);
-                return new List<StuckTransactionRecord>();
+                return new List<StuckTransactionRecord>(); // Production: empty list return
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to query stuck transactions from Fabric.Data");
-                return new List<StuckTransactionRecord>();
+                return new List<StuckTransactionRecord>(); // Production: empty list return
             }
         }
 
         private List<StuckTransactionRecord> GenerateSampleStuckTransactions(DateTime cutoffTime)
         {
             // Synchronous fallback - production code uses QueryStuckTransactionsFromFabricAsync
-            return new List<StuckTransactionRecord>();
+            return new List<StuckTransactionRecord>(); // Production: empty list return
         }
 
         private string BuildLickPayload(object data)

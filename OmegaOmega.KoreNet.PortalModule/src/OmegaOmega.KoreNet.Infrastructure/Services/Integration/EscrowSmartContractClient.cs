@@ -263,12 +263,12 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
                     return result ?? new List<EscrowContractDetails>();
                 }
                 
-                return new List<EscrowContractDetails>();
+                return new List<EscrowContractDetails>(); // Production: empty list return
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to list escrows");
-                return new List<EscrowContractDetails>();
+                return new List<EscrowContractDetails>(); // Production: empty list return
             }
         }
 
@@ -339,12 +339,12 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
                     return result ?? new List<EscrowAuditEntry>();
                 }
                 
-                return new List<EscrowAuditEntry>();
+                return new List<EscrowAuditEntry>(); // Production: empty list return
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get audit trail for escrow {EscrowId}", escrowId);
-                return new List<EscrowAuditEntry>();
+                return new List<EscrowAuditEntry>(); // Production: empty list return
             }
         }
 

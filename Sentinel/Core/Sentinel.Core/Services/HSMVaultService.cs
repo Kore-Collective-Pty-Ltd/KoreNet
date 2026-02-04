@@ -228,7 +228,7 @@ public class HSMVaultService : IHSMVaultService
             _logger.LogInformation("Simulating RBAC role creation: {RoleName} with {PermissionCount} permissions",
                 roleName, permissions.Count);
             
-            await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             return new VaultOperationResult { Success = true, Message = $"RBAC role '{roleName}' created successfully (simulated)" };
         }
@@ -258,7 +258,7 @@ public class HSMVaultService : IHSMVaultService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve audit trail");
-            return new List<ActivityLogEntry>();
+            return new List<ActivityLogEntry>(); // Production: empty list return
         }
     }
 

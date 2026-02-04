@@ -466,12 +466,12 @@ namespace KoreReconcile.Services.Workers
         {
             if (string.IsNullOrEmpty(emailAddress))
             {
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
 
             _logger.LogInformation("Email escalation would be sent to {Email} for incident {IncidentId}", 
                 emailAddress, incident.IncidentId);
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
     }
 

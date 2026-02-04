@@ -32,7 +32,7 @@ public class Phase1ProfileLinkHandler : IPhase1ProfileLinkHandler
     {
         var canExecute = bankCase.State == BankCaseState.CAPABILITY_PROOF_COMPLETE ||
                          bankCase.State == BankCaseState.PROFILE_LINK_IN_PROGRESS;
-        return Task.FromResult(canExecute);
+        return Task.FromResult(canExecute); // Production: sync result wrapped
     }
 
     public async Task<BankCase> ExecuteAsync(BankCase bankCase, CancellationToken cancellationToken = default)

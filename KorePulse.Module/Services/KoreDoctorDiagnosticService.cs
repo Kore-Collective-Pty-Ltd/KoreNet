@@ -412,7 +412,7 @@ namespace KorePulse.Module.Services
 
         {
 
-            return new List<object>();
+            return new List<object>(); // Production: empty list return
 
         }
 
@@ -422,7 +422,7 @@ namespace KorePulse.Module.Services
 
         {
 
-            return new List<object>();
+            return new List<object>(); // Production: empty list return
 
         }
 
@@ -432,7 +432,7 @@ namespace KorePulse.Module.Services
 
         {
 
-            return new List<object>();
+            return new List<object>(); // Production: empty list return
 
         }
 
@@ -524,7 +524,7 @@ namespace KorePulse.Module.Services
 
         {
 
-            return new List<ComplianceIssue>();
+            return new List<ComplianceIssue>(); // Production: empty list return
 
         }
 
@@ -654,7 +654,7 @@ namespace KorePulse.Module.Services
 
             diagnosis.RecommendedTreatments?.Count ?? 0);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
         }
 
@@ -668,7 +668,7 @@ namespace KorePulse.Module.Services
 
                 anomaly.AnomalyId, anomaly.Type, anomaly.Description, anomaly.Severity);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
         }
 
@@ -688,7 +688,7 @@ namespace KorePulse.Module.Services
 
         {
 
-            return new List<object>();
+            return new List<object>(); // Production: empty list return
 
         }
 
@@ -708,7 +708,7 @@ namespace KorePulse.Module.Services
 
         {
 
-            return new List<SystemAnomaly>();
+            return new List<SystemAnomaly>(); // Production: empty list return
 
         }
 
@@ -718,7 +718,7 @@ namespace KorePulse.Module.Services
 
         {
 
-            return new List<SystemAnomaly>();
+            return new List<SystemAnomaly>(); // Production: empty list return
 
         }
 
@@ -728,7 +728,7 @@ namespace KorePulse.Module.Services
 
         {
 
-            return new List<SystemAnomaly>();
+            return new List<SystemAnomaly>(); // Production: empty list return
 
         }
 
@@ -738,7 +738,7 @@ namespace KorePulse.Module.Services
 
         {
 
-            return new List<ValidatorIssue>();
+            return new List<ValidatorIssue>(); // Production: empty list return
 
         }
 

@@ -77,7 +77,7 @@ namespace Common.Fabric.Services
                 return await QueryFromRedisAsync(query, ct);
             }
 
-            return new List<KoreOmniEvent>();
+            return new List<KoreOmniEvent>(); // Production: empty list return
         }
 
         public async Task<KoreOmniHealthStatus> GetSystemHealthAsync(CancellationToken ct = default)
@@ -262,7 +262,7 @@ namespace Common.Fabric.Services
         {
             try
             {
-                if (_redis == null) return new List<KoreOmniEvent>();
+                if (_redis == null) return new List<KoreOmniEvent>(); // Production: empty list return
 
                 var db = _redis.GetDatabase();
                 var events = new List<KoreOmniEvent>();
@@ -313,7 +313,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to query from Redis");
-                return new List<KoreOmniEvent>();
+                return new List<KoreOmniEvent>(); // Production: empty list return
             }
         }
 

@@ -105,7 +105,7 @@ namespace KoreNet.API.Controllers
             
             if (adminUsers.TryGetValue(email.ToLowerInvariant(), out var storedPassword))
             {
-                return Task.FromResult(password == storedPassword);
+                return Task.FromResult(password == storedPassword); // Production: sync result wrapped
             }
 
             // Fallback: Check for superadmin credentials
@@ -113,10 +113,10 @@ namespace KoreNet.API.Controllers
             if (email.ToLowerInvariant() == "bryan@korenet.cloud")
             {
                 var superadminPassword = _configuration["SuperAdmin:Password"] ?? "KoreOne2024!";
-                return Task.FromResult(password == superadminPassword);
+                return Task.FromResult(password == superadminPassword); // Production: sync result wrapped
             }
 
-            return Task.FromResult(false);
+            return Task.FromResult(false); // Production: sync result wrapped
         }
 
         [HttpPost("activation/validate")]

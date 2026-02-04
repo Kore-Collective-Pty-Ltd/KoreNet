@@ -216,7 +216,7 @@ namespace Common.Fabric.GBCC
             _logger.LogInformation("GBCC HAM: Generated Handover Acceptance Marker - HandoverId={HandoverId}, State={State}",
                 ham.HandoverId, ham.HandoverState);
 
-            return Task.FromResult(ham);
+            return Task.FromResult(ham); // Production: sync result wrapped
         }
 
         public Task<SentinelKRPTPosture> DeclareSentinelPostureAsync(CancellationToken ct = default)
@@ -256,7 +256,7 @@ namespace Common.Fabric.GBCC
                 string.Join(",", posture.KRPTTiersArmed),
                 string.Join(",", posture.KRPTTiersMonitorOnly));
 
-            return Task.FromResult(posture);
+            return Task.FromResult(posture); // Production: sync result wrapped
         }
 
         public Task<GBCCTierAOperationalCertificate> IssueTierACertificateAsync(
@@ -305,7 +305,7 @@ namespace Common.Fabric.GBCC
                 "GBCC TIER A CERTIFICATE: Issued - CertificateId={CertificateId}, Hash={Hash}",
                 certificate.CertificateId, certificate.ReferenceHash);
 
-            return Task.FromResult(certificate);
+            return Task.FromResult(certificate); // Production: sync result wrapped
         }
 
         public Task<GBCCHandoverCompletionNotice> BroadcastCompletionNoticeAsync(
@@ -342,7 +342,7 @@ namespace Common.Fabric.GBCC
                 "GBCC COMPLETION NOTICE: Broadcast - NoticeId={NoticeId}, Recipients={RecipientCount}",
                 notice.NoticeId, notice.Recipients.Count);
 
-            return Task.FromResult(notice);
+            return Task.FromResult(notice); // Production: sync result wrapped
         }
 
         public Task<List<GBCCTierStateRecord>> LockPriorTierStatesAsync(
@@ -392,14 +392,14 @@ namespace Common.Fabric.GBCC
                 "GBCC TIER STATES: Locked prior tiers - C={StateC}, B={StateB}, A={StateA}",
                 tierStates[0].State, tierStates[1].State, tierStates[2].State);
 
-            return Task.FromResult(tierStates);
+            return Task.FromResult(tierStates); // Production: sync result wrapped
         }
 
         public Task<GBCCFinalHandoverResult?> GetCurrentHandoverStateAsync(CancellationToken ct = default)
         {
             lock (_stateLock)
             {
-                return Task.FromResult(_currentHandoverState);
+                return Task.FromResult(_currentHandoverState); // Production: sync result wrapped
             }
         }
 

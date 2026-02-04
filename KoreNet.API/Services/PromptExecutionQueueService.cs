@@ -52,14 +52,14 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Enqueued prompt {ExecutionId}, type: {PromptType}", 
                 request.ExecutionId, request.PromptType);
 
-            return Task.FromResult(request.ExecutionId);
+            return Task.FromResult(request.ExecutionId); // Production: sync result wrapped
         }
 
         public Task<PromptExecutionResult> GetExecutionResultAsync(string executionId, CancellationToken ct = default)
         {
             if (_results.TryGetValue(executionId, out var result))
             {
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
 
             throw new KeyNotFoundException($"Execution ID {executionId} not found");
@@ -192,7 +192,7 @@ namespace KoreNet.API.Services
 
         private async Task<object> ExecuteVaultOperationPromptAsync(PromptExecutionRequest request, CancellationToken ct)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Vault operation prompt requires real vault service integration
             _logger.LogError("PRODUCTION: ExecuteVaultOperationPromptAsync requires real vault service integration for execution {ExecutionId}", request.ExecutionId);
             throw new InvalidOperationException(
@@ -202,7 +202,7 @@ namespace KoreNet.API.Services
 
         private async Task<object> ExecuteTransferOperationPromptAsync(PromptExecutionRequest request, CancellationToken ct)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Transfer operation prompt requires real transfer service integration
             _logger.LogError("PRODUCTION: ExecuteTransferOperationPromptAsync requires real transfer service integration for execution {ExecutionId}", request.ExecutionId);
             throw new InvalidOperationException(
@@ -212,7 +212,7 @@ namespace KoreNet.API.Services
 
         private async Task<object> ExecuteComplianceCheckPromptAsync(PromptExecutionRequest request, CancellationToken ct)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Compliance check prompt requires real compliance service integration
             _logger.LogError("PRODUCTION: ExecuteComplianceCheckPromptAsync requires real compliance service integration for execution {ExecutionId}", request.ExecutionId);
             throw new InvalidOperationException(
@@ -222,7 +222,7 @@ namespace KoreNet.API.Services
 
         private async Task<object> ExecuteUserMigrationPromptAsync(PromptExecutionRequest request, CancellationToken ct)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: User migration prompt requires real migration service integration
             _logger.LogError("PRODUCTION: ExecuteUserMigrationPromptAsync requires real migration service integration for execution {ExecutionId}", request.ExecutionId);
             throw new InvalidOperationException(

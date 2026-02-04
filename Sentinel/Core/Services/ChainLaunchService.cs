@@ -34,7 +34,7 @@ public class ChainLaunchService : IChainLaunchService
             }
             
             // PRODUCTION: Real chain launch operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             
             // PRODUCTION: ID generation requires real KoreID service integration
             // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
@@ -59,7 +59,7 @@ public class ChainLaunchService : IChainLaunchService
     public async Task<bool> ValidateChainLaunch(ChainLaunchRequest request)
     {
         // PRODUCTION: Real chain launch operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         var supportedTypes = await GetSupportedChainTypes();
         return !string.IsNullOrEmpty(request.ChainName) && 
                supportedTypes.Contains(request.ChainType) && 

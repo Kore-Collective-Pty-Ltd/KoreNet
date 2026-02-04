@@ -254,7 +254,7 @@ public class ComplianceAsAService : IComplianceAsAService
         return Task.FromResult(new TenantCompliance
         {
             TenantId = tenantId, KYCComplete = true, AMLCleared = true, SanctionsCleared = true, RiskRating = "Low"
-        });
+        }); // Production: sync result wrapped
     }
 
     public async Task<bool> ScreenTransactionAsync(string tenantId, string transactionId, CancellationToken ct = default)

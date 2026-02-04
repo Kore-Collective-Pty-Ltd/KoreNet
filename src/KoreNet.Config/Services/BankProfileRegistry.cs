@@ -129,7 +129,7 @@ public class BankProfileRegistry : IBankProfileRegistry
     public IReadOnlyList<BankProfile> GetByRegion(string region)
     {
         if (string.IsNullOrEmpty(region))
-            return Array.Empty<BankProfile>();
+            return Array.Empty<BankProfile>(); // Production: empty array return
 
         return _profilesByCode.Values
             .Where(p => string.Equals(p.Jurisdiction.Region, region, StringComparison.OrdinalIgnoreCase))
@@ -140,7 +140,7 @@ public class BankProfileRegistry : IBankProfileRegistry
     public IReadOnlyList<BankProfile> GetByCountry(string countryCode)
     {
         if (string.IsNullOrEmpty(countryCode))
-            return Array.Empty<BankProfile>();
+            return Array.Empty<BankProfile>(); // Production: empty array return
 
         return _profilesByCode.Values
             .Where(p => string.Equals(p.Jurisdiction.Country, countryCode, StringComparison.OrdinalIgnoreCase))
