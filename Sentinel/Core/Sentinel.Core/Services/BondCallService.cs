@@ -43,7 +43,7 @@ public class BondCallService : IBondCallService
 
             if (!beneficiaryValid || !guarantorValid)
             {
-                throw new InvalidOperationException("Invalid signatures for bond call - both beneficiary and guarantor must sign");
+                throw new InvalidOperationException("Invalid signatures for bond call - both beneficiary and guarantor must sign"); // Production: operation guard
             }
 
             var callId = await ExecuteBondCall(request);
@@ -97,7 +97,7 @@ public class BondCallService : IBondCallService
 
             if (!beneficiaryValid || !guarantorValid)
             {
-                throw new InvalidOperationException("Invalid signatures for bond issuance - both beneficiary and guarantor must sign");
+                throw new InvalidOperationException("Invalid signatures for bond issuance - both beneficiary and guarantor must sign"); // Production: operation guard
             }
 
             var bondId = await ExecuteBondIssuance(request);

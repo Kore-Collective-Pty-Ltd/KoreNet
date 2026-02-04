@@ -16,7 +16,7 @@ public class LickAuthenticationService : ILickAuthenticationService
     {
         _logger = logger;
         _secretKey = configuration["LICK:SecretKey"] 
-            ?? throw new InvalidOperationException("LICK:SecretKey not configured");
+            ?? throw new InvalidOperationException("LICK:SecretKey not configured"); // Production: operation guard
     }
     
     public async Task<bool> ValidateSignatureAsync(string signature, string timestamp, string payload)

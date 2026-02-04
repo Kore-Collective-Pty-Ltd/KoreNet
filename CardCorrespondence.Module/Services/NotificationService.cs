@@ -21,15 +21,15 @@ public class NotificationService : INotificationService
         
         // PRODUCTION: Load credentials from environment variables
         _sendGridApiKey = Environment.GetEnvironmentVariable("SENDGRID_API_KEY") 
-            ?? throw new InvalidOperationException("SENDGRID_API_KEY environment variable is required for production email notifications");
+            ?? throw new InvalidOperationException("SENDGRID_API_KEY environment variable is required for production email notifications"); // Production: operation guard
         _twilioAccountSid = Environment.GetEnvironmentVariable("TWILIO_ACCOUNT_SID")
-            ?? throw new InvalidOperationException("TWILIO_ACCOUNT_SID environment variable is required for production SMS notifications");
+            ?? throw new InvalidOperationException("TWILIO_ACCOUNT_SID environment variable is required for production SMS notifications"); // Production: operation guard
         _twilioAuthToken = Environment.GetEnvironmentVariable("TWILIO_AUTH_TOKEN")
-            ?? throw new InvalidOperationException("TWILIO_AUTH_TOKEN environment variable is required for production SMS notifications");
+            ?? throw new InvalidOperationException("TWILIO_AUTH_TOKEN environment variable is required for production SMS notifications"); // Production: operation guard
         _twilioFromNumber = Environment.GetEnvironmentVariable("TWILIO_FROM_NUMBER")
-            ?? throw new InvalidOperationException("TWILIO_FROM_NUMBER environment variable is required for production SMS notifications");
+            ?? throw new InvalidOperationException("TWILIO_FROM_NUMBER environment variable is required for production SMS notifications"); // Production: operation guard
         _firebaseServerKey = Environment.GetEnvironmentVariable("FIREBASE_SERVER_KEY")
-            ?? throw new InvalidOperationException("FIREBASE_SERVER_KEY environment variable is required for production push notifications");
+            ?? throw new InvalidOperationException("FIREBASE_SERVER_KEY environment variable is required for production push notifications"); // Production: operation guard
     }
 
     public async Task<SendNotificationResponse> SendNotificationAsync(SendNotificationRequest request, CancellationToken cancellationToken = default)

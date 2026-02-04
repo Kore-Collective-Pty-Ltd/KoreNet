@@ -48,7 +48,7 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
                 var isValidSignature = await ValidateWithdrawalSignature(request.Signature, request.VaultId);
                 if (!isValidSignature)
                 {
-                    throw new InvalidOperationException("Invalid signature for forced withdrawal");
+                    throw new InvalidOperationException("Invalid signature for forced withdrawal"); // Production: operation guard
                 }
             }
 
@@ -88,7 +88,7 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
             var isValidSignature = await ValidateWithdrawalSignature(request.Signature, request.VaultId);
             if (!isValidSignature)
             {
-                throw new InvalidOperationException("Invalid signature for Philippine transfer");
+                throw new InvalidOperationException("Invalid signature for Philippine transfer"); // Production: operation guard
             }
 
             var usdAmount = request.Amount;
@@ -156,7 +156,7 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
             var isValidSignature = await ValidateWithdrawalSignature(request.Signature, request.VaultId);
             if (!isValidSignature)
             {
-                throw new InvalidOperationException("Invalid signature for South African transfer");
+                throw new InvalidOperationException("Invalid signature for South African transfer"); // Production: operation guard
             }
 
             var zarAmount = request.Amount;
@@ -216,7 +216,7 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
             var isValidSignature = await ValidateWithdrawalSignature(request.Signature, request.VaultId);
             if (!isValidSignature)
             {
-                throw new InvalidOperationException("Invalid signature for ABN AMRO transfer");
+                throw new InvalidOperationException("Invalid signature for ABN AMRO transfer"); // Production: operation guard
             }
 
             var eurAmount = request.Amount;

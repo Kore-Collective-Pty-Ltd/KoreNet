@@ -17,9 +17,9 @@ namespace Common.Fabric.Consensus
 
         public ConsensusService(IConfiguration configuration, ILogger<ConsensusService> logger, IHttpClientFactory httpClientFactory)
         {
-            _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _httpClient = httpClientFactory?.CreateClient("ConsensusService") ?? throw new ArgumentNullException(nameof(httpClientFactory));
+            _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration)); // Production: null guard
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
+            _httpClient = httpClientFactory?.CreateClient("ConsensusService") ?? throw new ArgumentNullException(nameof(httpClientFactory)); // Production: null guard
             
             _logger.LogInformation("ConsensusService initialized with production quantum consensus integration");
         }

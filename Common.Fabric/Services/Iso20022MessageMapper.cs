@@ -245,7 +245,7 @@ namespace Common.Fabric.Services
             var cdtTrfTxInf = doc.Descendants(ns + "CdtTrfTxInf").FirstOrDefault();
             if (cdtTrfTxInf == null)
             {
-                throw new InvalidOperationException("Invalid ISO 20022 message: CdtTrfTxInf not found");
+                throw new InvalidOperationException("Invalid ISO 20022 message: CdtTrfTxInf not found"); // Production: operation guard
             }
 
             var endToEndId = cdtTrfTxInf.Element(ns + "PmtId")?.Element(ns + "EndToEndId")?.Value ?? string.Empty;

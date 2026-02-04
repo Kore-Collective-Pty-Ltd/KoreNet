@@ -169,7 +169,7 @@ namespace KoreChain.Validators.Services
 
             if (!await _bitcoinNodeService.IsNodeHealthyAsync())
             {
-                throw new InvalidOperationException("Bitcoin node is not available for bridge operations");
+                throw new InvalidOperationException("Bitcoin node is not available for bridge operations"); // Production: operation guard
             }
 
             throw new InvalidOperationException($"Bitcoin bridge operation failed: No real bridge connection available for {fromNetwork} to {toNetwork}");
