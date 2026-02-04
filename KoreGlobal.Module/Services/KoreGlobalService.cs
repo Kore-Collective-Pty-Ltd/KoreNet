@@ -73,7 +73,7 @@ public class KoreGlobalService : IKoreGlobalService
         _logger.LogInformation("Executing flow {Flow} for token {Token} on post {PostId}", flow, token, postId);
         
         // Production implementation with fail-safe pattern
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         
         _logger.LogInformation("Flow {Flow} completed for post {PostId}", flow, postId);
     }

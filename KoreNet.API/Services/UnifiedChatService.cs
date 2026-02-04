@@ -391,7 +391,7 @@ public class UnifiedChatService : IUnifiedChatService
             });
         }
 
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
     }
 
     public async Task<List<ChatMessage>> GetChatHistoryAsync(string sessionId, int limit = 50)

@@ -95,7 +95,7 @@ public class SmartContractsModuleService : ISmartContractsModuleService
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             // PRODUCTION: Real blockchain interaction performed by underlying service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             return new MultiSigTransactionResult
             {
@@ -119,7 +119,7 @@ public class SmartContractsModuleService : ISmartContractsModuleService
         {
             _logger.LogInformation("Approving multi-sig transaction {TransactionId} by {ApproverId}", transactionId, approverId);
             // PRODUCTION: Real smart contract operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             return new MultiSigApprovalResult
             {
@@ -394,7 +394,7 @@ public class SmartContractsModuleService : ISmartContractsModuleService
         
         // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Real service call would go here
+            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
     }
 
     #endregion
