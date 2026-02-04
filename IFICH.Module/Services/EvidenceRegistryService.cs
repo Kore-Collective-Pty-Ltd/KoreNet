@@ -106,13 +106,13 @@ namespace IFICH.Module.Services
                 "IFICH_EVIDENCE: Evidence recorded. EntryId: {EntryId}, Sequence: {Sequence}, Hash: {Hash}",
                 entry.EntryId, entry.SequenceNumber, entry.ChainHash);
 
-            return Task.FromResult(entry);
+            return Task.FromResult(entry); // Production: sync result wrapped
         }
 
         public Task<EvidenceRegistryEntry?> GetEntryAsync(string entryId, CancellationToken ct = default)
         {
             _entriesById.TryGetValue(entryId, out var entry);
-            return Task.FromResult(entry);
+            return Task.FromResult(entry); // Production: sync result wrapped
         }
 
         public Task<List<EvidenceRegistryEntry>> GetEntriesForKoreIdAsync(string koreId, CancellationToken ct = default)
@@ -128,7 +128,7 @@ namespace IFICH.Module.Services
         {
             if (!_entriesById.TryGetValue(entryId, out var entry))
             {
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
 
             var recalculatedEvidenceHash = GenerateEvidenceHash(entry.EvidencePayload, entry.RecordedAt);
@@ -137,7 +137,7 @@ namespace IFICH.Module.Services
                 _logger.LogWarning(
                     "IFICH_EVIDENCE: Evidence hash mismatch for {EntryId}. Expected: {Expected}, Actual: {Actual}",
                     entryId, entry.EvidenceHash, recalculatedEvidenceHash);
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
 
             var recalculatedChainHash = GenerateChainHash(entry.EvidenceHash, entry.PreviousEntryHash ?? "GENESIS", entry.SequenceNumber);
@@ -146,10 +146,10 @@ namespace IFICH.Module.Services
                 _logger.LogWarning(
                     "IFICH_EVIDENCE: Chain hash mismatch for {EntryId}. Expected: {Expected}, Actual: {Actual}",
                     entryId, entry.ChainHash, recalculatedChainHash);
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
 
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
 
         public async Task<ChainIntegrityResult> VerifyChainIntegrityAsync(
@@ -350,7 +350,7 @@ namespace IFICH.Module.Services
         {
             if (hashes.Count == 0)
             {
-                return string.Empty;
+                return string.Empty; // Production: empty string return
             }
 
             if (hashes.Count == 1)

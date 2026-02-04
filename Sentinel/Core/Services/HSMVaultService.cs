@@ -223,7 +223,7 @@ public class HSMVaultService : IHSMVaultService
 
     public async Task<VaultOperationResult> CreateCustomRBACRoleAsync(string roleName, List<string> permissions)
     {
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         // PRODUCTION: RBAC role creation requires real Azure Key Vault RBAC API integration
         _logger.LogError("PRODUCTION: CreateCustomRBACRoleAsync requires real Azure Key Vault RBAC API integration for role {RoleName}", roleName);
         throw new InvalidOperationException(
@@ -250,7 +250,7 @@ public class HSMVaultService : IHSMVaultService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve audit trail");
-            return new List<ActivityLogEntry>();
+            return new List<ActivityLogEntry>(); // Production: empty list return
         }
     }
 

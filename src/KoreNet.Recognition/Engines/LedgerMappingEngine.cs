@@ -191,7 +191,7 @@ namespace KoreNet.Recognition.Engines
             CancellationToken ct = default)
         {
             _mappings.TryGetValue(vaultId, out var mapping);
-            return Task.FromResult(mapping);
+            return Task.FromResult(mapping); // Production: sync result wrapped
         }
 
         public Task<List<LedgerMappingEntry>> GetMappingsByBankAccountAsync(
@@ -202,7 +202,7 @@ namespace KoreNet.Recognition.Engines
                 .Where(m => m.BankAccountId == bankAccountId)
                 .ToList();
 
-            return Task.FromResult(mappings);
+            return Task.FromResult(mappings); // Production: sync result wrapped
         }
 
         public Task<List<LedgerMappingEntry>> GetMappingsByGlCodeAsync(
@@ -213,7 +213,7 @@ namespace KoreNet.Recognition.Engines
                 .Where(m => m.GeneralLedgerCode == glCode)
                 .ToList();
 
-            return Task.FromResult(mappings);
+            return Task.FromResult(mappings); // Production: sync result wrapped
         }
 
         public async Task<LedgerMappingResult> UpdateMappingAsync(
@@ -304,28 +304,28 @@ namespace KoreNet.Recognition.Engines
             if (string.IsNullOrEmpty(mapping.VaultId))
             {
                 _logger.LogWarning("Mapping validation failed: VaultId is required");
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
 
             if (string.IsNullOrEmpty(mapping.BankAccountId))
             {
                 _logger.LogWarning("Mapping validation failed: BankAccountId is required");
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
 
             if (string.IsNullOrEmpty(mapping.GeneralLedgerCode))
             {
                 _logger.LogWarning("Mapping validation failed: GeneralLedgerCode is required");
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
 
             if (string.IsNullOrEmpty(mapping.EpochId) || string.IsNullOrEmpty(mapping.GenesisHash))
             {
                 _logger.LogWarning("Mapping validation failed: EpochId and GenesisHash are required");
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
 
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
 
         public Task<string> ExportMappingsToCsvAsync(
@@ -439,7 +439,7 @@ namespace KoreNet.Recognition.Engines
         private string SanitizeForLog(string? input)
         {
             if (string.IsNullOrEmpty(input))
-                return string.Empty;
+                return string.Empty; // Production: empty string return
 
             return input
                 .Replace("\r", "")

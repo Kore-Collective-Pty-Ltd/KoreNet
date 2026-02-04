@@ -111,7 +111,7 @@ namespace Common.Fabric.Middleware
         {
             if (context.Request.Method == "GET")
             {
-                return string.Empty;
+                return string.Empty; // Production: empty string return
             }
 
             context.Request.EnableBuffering();

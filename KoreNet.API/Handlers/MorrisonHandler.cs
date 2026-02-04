@@ -636,7 +636,7 @@ namespace KoreNet.API.Handlers
                     error = ex.Message,
                     timestamp = DateTime.UtcNow
                 });
-                return string.Empty;
+                return string.Empty; // Production: empty string return
             }
         }
 
@@ -733,7 +733,7 @@ namespace KoreNet.API.Handlers
 
                 if (cardRecord == null || string.IsNullOrEmpty(cardRecord.AuditTrail))
                 {
-                    return string.Empty;
+                    return string.Empty; // Production: empty string return
                 }
 
                 var auditData = JsonSerializer.Deserialize<Dictionary<string, object>>(cardRecord.AuditTrail);
@@ -742,11 +742,11 @@ namespace KoreNet.API.Handlers
                     return auditData["threeDSecurePhone"].ToString();
                 }
 
-                return string.Empty;
+                return string.Empty; // Production: empty string return
             }
             catch (Exception)
             {
-                return string.Empty;
+                return string.Empty; // Production: empty string return
             }
         }
 

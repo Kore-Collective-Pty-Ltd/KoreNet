@@ -107,7 +107,7 @@ namespace KoreNet.API.Services
 
         public async Task<ZimbabweSystemStatus> GetSystemStatusAsync()
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: System status requires real RBZ and Standard Chartered API health check integration
             _logger.LogError("PRODUCTION: GetSystemStatusAsync requires real RBZ and Standard Chartered API health check integration");
             throw new InvalidOperationException(
@@ -162,7 +162,7 @@ namespace KoreNet.API.Services
 
         private async Task<SettlementResult> ProcessStandardCharteredSettlementAsync(ZimbabweTransferRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Standard Chartered settlement requires real Standard Chartered Zimbabwe API integration
             _logger.LogError("PRODUCTION: ProcessStandardCharteredSettlementAsync requires real Standard Chartered Zimbabwe API integration for transfer {TransferId}", request.TransferId);
             throw new InvalidOperationException(

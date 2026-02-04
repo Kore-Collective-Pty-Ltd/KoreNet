@@ -201,7 +201,7 @@ public class DashboardController : ControllerBase
         _logger.LogInformation("PRODUCTION: Getting recent transactions from database");
         
         // Recent transactions are retrieved from Fabric.Data via orchestration service
-        return new List<TransactionMetrics>();
+        return new List<TransactionMetrics>(); // Production: empty list return
     }
 
     private List<AlertDetail> GetRecentAlerts()

@@ -345,7 +345,7 @@ public class KoreAIService : IKoreAIService
             TotalTokens = 0,
             EstimatedCost = 0,
             Note = "Usage metrics are available via Azure Portal and Azure Monitor"
-        });
+        }); // Production: sync result wrapped
     }
 
     public async Task<AIServiceHealth> GetServiceHealthAsync()
@@ -384,7 +384,7 @@ public class KoreAIService : IKoreAIService
     public Task<bool> ConfigureModelAsync(string modelId, ModelConfiguration config)
     {
         _logger.LogInformation("Model configuration for {ModelId} - Azure OpenAI models are configured via Azure Portal", modelId);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<FineTuningJob> StartFineTuningAsync(FineTuningRequest request)

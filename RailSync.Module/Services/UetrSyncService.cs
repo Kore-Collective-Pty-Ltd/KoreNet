@@ -176,7 +176,7 @@ namespace RailSync.Module.Services
         {
             if (_uetrRecords.TryGetValue(uetr, out var record))
             {
-                return Task.FromResult(record);
+                return Task.FromResult(record); // Production: sync result wrapped
             }
             throw new KeyNotFoundException($"UETR {uetr} not found");
         }
@@ -238,14 +238,14 @@ namespace RailSync.Module.Services
                     "UETR_SYNC: Correlated UETR {Uetr} with {Rail} reference {Reference}",
                     uetr, rail, externalReference);
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UETR_SYNC: Failed to correlate UETR {Uetr}", uetr);
                 result.ErrorCode = "CORRELATION_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -260,7 +260,7 @@ namespace RailSync.Module.Services
                 .Take(limit)
                 .ToList();
 
-            return Task.FromResult(orphans);
+            return Task.FromResult(orphans); // Production: sync result wrapped
         }
 
         public Task<UetrResolutionResult> ResolveOrphanUetrAsync(Guid uetr, UetrResolutionContext context, CancellationToken ct = default)
@@ -278,7 +278,7 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "NOT_FOUND";
                     result.ErrorMessage = $"UETR {uetr} not found";
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 record.KoreId = context.KoreId;
@@ -301,14 +301,14 @@ namespace RailSync.Module.Services
                     "UETR_SYNC: Resolved orphan UETR {Uetr} with KoreId {KoreId}. Resolution: {ResolutionType}",
                     uetr, context.KoreId, context.ResolutionType);
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UETR_SYNC: Failed to resolve orphan UETR {Uetr}", uetr);
                 result.ErrorCode = "RESOLUTION_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -389,7 +389,7 @@ namespace RailSync.Module.Services
                     break;
             }
 
-            return Task.FromResult(status);
+            return Task.FromResult(status); // Production: sync result wrapped
         }
 
         public Task<UetrAnchorResult> AnchorUetrToReconciliationAsync(Guid uetr, string reconciliationRef, CancellationToken ct = default)
@@ -408,7 +408,7 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "NOT_FOUND";
                     result.ErrorMessage = $"UETR {uetr} not found";
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 record.ReconciliationRef = reconciliationRef;
@@ -425,14 +425,14 @@ namespace RailSync.Module.Services
                     "UETR_SYNC: Anchored UETR {Uetr} to reconciliation {ReconciliationRef}. Hash: {Hash}",
                     uetr, reconciliationRef, anchorHash);
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UETR_SYNC: Failed to anchor UETR {Uetr}", uetr);
                 result.ErrorCode = "ANCHOR_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 

@@ -75,7 +75,7 @@ public class KoreAuditService : IKoreAuditService
         var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
         var signature = Convert.ToBase64String(hash);
         
-        return Task.FromResult(signature);
+        return Task.FromResult(signature); // Production: sync result wrapped
     }
 
     private record ComplianceCheckResult(bool Passed, string? Reason);

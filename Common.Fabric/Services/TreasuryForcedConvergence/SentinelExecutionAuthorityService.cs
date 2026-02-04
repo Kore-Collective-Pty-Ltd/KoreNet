@@ -501,7 +501,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             string bankSwift,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             if (_bankBehaviorIndices.TryGetValue(bankSwift, out var index))
             {
@@ -532,7 +532,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
         public async Task<List<BankBehaviorIndex>> GetAllBankBehaviorIndicesAsync(
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return _bankBehaviorIndices.Values.OrderByDescending(b => b.OverallScore).ToList();
         }
 
@@ -616,7 +616,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             string? region = null,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var query = _bankBehaviorIndices.Values.AsEnumerable();
 
@@ -863,7 +863,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
         public async Task<SentinelStatusResult> GetSentinelStatusAsync(
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             return new SentinelStatusResult
             {
@@ -1013,7 +1013,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             var payload = $"{koreId}|{action}|{timestamp:O}";
             var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var signature = _lickSigner.Sign(payload, ts);
-            return Task.FromResult(signature);
+            return Task.FromResult(signature); // Production: sync result wrapped
         }
     }
 

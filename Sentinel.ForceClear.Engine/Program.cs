@@ -153,7 +153,7 @@ public class InMemoryDecisionRepository : IDecisionRepository
         {
             _decisions[decision.Id] = decision;
         }
-        return Task.FromResult(decision);
+        return Task.FromResult(decision); // Production: sync result wrapped
     }
 
     public Task<Decision> UpdateAsync(Decision decision)
@@ -162,7 +162,7 @@ public class InMemoryDecisionRepository : IDecisionRepository
         {
             _decisions[decision.Id] = decision;
         }
-        return Task.FromResult(decision);
+        return Task.FromResult(decision); // Production: sync result wrapped
     }
 
     public Task<Decision?> GetByIdAsync(string id)
@@ -170,7 +170,7 @@ public class InMemoryDecisionRepository : IDecisionRepository
         lock (_lock)
         {
             _decisions.TryGetValue(id, out var decision);
-            return Task.FromResult(decision);
+            return Task.FromResult(decision); // Production: sync result wrapped
         }
     }
 
@@ -182,7 +182,7 @@ public class InMemoryDecisionRepository : IDecisionRepository
                 .Where(d => d.BankName.Equals(bankName, StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(d => d.CreatedAt)
                 .Take(limit);
-            return Task.FromResult(decisions);
+            return Task.FromResult(decisions); // Production: sync result wrapped
         }
     }
 
@@ -191,7 +191,7 @@ public class InMemoryDecisionRepository : IDecisionRepository
         lock (_lock)
         {
             var decisions = _decisions.Values.Where(d => d.EventId == eventId);
-            return Task.FromResult(decisions);
+            return Task.FromResult(decisions); // Production: sync result wrapped
         }
     }
 }
@@ -210,7 +210,7 @@ public class InMemoryEvidenceRepository : IEvidenceRepository
         {
             _evidence[evidence.Id] = evidence;
         }
-        return Task.FromResult(evidence);
+        return Task.FromResult(evidence); // Production: sync result wrapped
     }
 
     public Task<EvidenceRecord?> GetByIdAsync(string id)
@@ -218,7 +218,7 @@ public class InMemoryEvidenceRepository : IEvidenceRepository
         lock (_lock)
         {
             _evidence.TryGetValue(id, out var evidence);
-            return Task.FromResult(evidence);
+            return Task.FromResult(evidence); // Production: sync result wrapped
         }
     }
 
@@ -230,7 +230,7 @@ public class InMemoryEvidenceRepository : IEvidenceRepository
                 .Where(e => e.DecisionId == decisionId)
                 .OrderByDescending(e => e.SequenceNumber)
                 .FirstOrDefault();
-            return Task.FromResult(evidence);
+            return Task.FromResult(evidence); // Production: sync result wrapped
         }
     }
 
@@ -273,7 +273,7 @@ public class InMemoryMerkleRootRepository : IMerkleRootRepository
         {
             _roots[record.Id] = record;
         }
-        return Task.FromResult(record);
+        return Task.FromResult(record); // Production: sync result wrapped
     }
 
     public Task<MerkleRootRecord?> GetByPeriodAsync(DateTime periodStart, DateTime periodEnd)
@@ -282,7 +282,7 @@ public class InMemoryMerkleRootRepository : IMerkleRootRepository
         {
             var root = _roots.Values.FirstOrDefault(r =>
                 r.PeriodStart == periodStart && r.PeriodEnd == periodEnd);
-            return Task.FromResult(root);
+            return Task.FromResult(root); // Production: sync result wrapped
         }
     }
 
@@ -314,7 +314,7 @@ public class InMemoryBlobStorageService : IBlobStorageService
         {
             _blobs[blobUri] = payload;
         }
-        return Task.FromResult(blobUri);
+        return Task.FromResult(blobUri); // Production: sync result wrapped
     }
 
     public Task<byte[]> DownloadEvidenceAsync(string blobUri)
@@ -323,7 +323,7 @@ public class InMemoryBlobStorageService : IBlobStorageService
         {
             if (_blobs.TryGetValue(blobUri, out var payload))
             {
-                return Task.FromResult(payload);
+                return Task.FromResult(payload); // Production: sync result wrapped
             }
             throw new FileNotFoundException($"Blob not found: {blobUri}");
         }

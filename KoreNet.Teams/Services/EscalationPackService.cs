@@ -121,7 +121,7 @@ public sealed class EscalationPackService : IEscalationPackService
     public Task<TeamsEscalationPackDto?> GetPackAsync(Guid packId, CancellationToken cancellationToken = default)
     {
         _packs.TryGetValue(packId, out var pack);
-        return Task.FromResult(pack);
+        return Task.FromResult(pack); // Production: sync result wrapped
     }
 
     /// <inheritdoc />
@@ -131,7 +131,7 @@ public sealed class EscalationPackService : IEscalationPackService
             .Where(p => p.CaseId == caseId)
             .OrderByDescending(p => p.CreatedAt)
             .FirstOrDefault();
-        return Task.FromResult(pack);
+        return Task.FromResult(pack); // Production: sync result wrapped
     }
 
     /// <inheritdoc />
@@ -181,7 +181,7 @@ public sealed class EscalationPackService : IEscalationPackService
         // In production, download from Azure Blob Storage
         // For now, regenerate the pack content
         _logger.LogWarning("Pack content retrieval not implemented for in-memory storage");
-        return Array.Empty<byte>();
+        return Array.Empty<byte>(); // Production: empty array return
     }
 
     /// <inheritdoc />

@@ -180,7 +180,7 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "KEY_NOT_AVAILABLE";
                     result.ErrorMessage = $"LICK version {request.Version} key not available or inactive";
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 var payload = BuildSignaturePayload(request);
@@ -199,14 +199,14 @@ namespace RailSync.Module.Services
                     "LICK: Successfully signed request {RequestId}. Signature: {Signature}",
                     result.RequestId, result.Signature[..16] + "...");
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LICK: Failed to sign request {RequestId}", result.RequestId);
                 result.ErrorCode = "SIGN_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -229,7 +229,7 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "KEY_NOT_FOUND";
                     result.ErrorMessage = $"LICK version {request.Version} key not found";
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 var payload = BuildVerifyPayload(request);
@@ -247,14 +247,14 @@ namespace RailSync.Module.Services
 
                 RecordAudit(request.KoreId ?? "SYSTEM", result.IsValid ? "VERIFY_SUCCESS" : "VERIFY_FAILED", request.Version, request.Signature);
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LICK: Failed to verify request {RequestId}", result.RequestId);
                 result.ErrorCode = "VERIFY_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -294,14 +294,14 @@ namespace RailSync.Module.Services
                     result.ErrorCode = "SIMULATION_BLOCKED";
                     result.ErrorMessage = "Simulation mode is permanently disabled in production. All GFO operations must execute against live systems.";
                     _logger.LogWarning("LICK: Blocked simulation mode attempt for GFO operation {Number}", operationNumber);
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 if (operationNumber < 1 || operationNumber > 16)
                 {
                     result.ErrorCode = "INVALID_OPERATION";
                     result.ErrorMessage = $"GFO operation number must be between 1 and 16, got {operationNumber}";
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 result.OperationName = GfoOperationNames[operationNumber - 1];
@@ -344,14 +344,14 @@ namespace RailSync.Module.Services
                     "LICK: GFO operation {Number} ({Name}) completed successfully",
                     operationNumber, result.OperationName);
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LICK: Failed to execute GFO operation {Number}", operationNumber);
                 result.ErrorCode = "GFO_OPERATION_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -460,7 +460,7 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "INSUFFICIENT_PARTIES";
                     result.ErrorMessage = "Multi-party signature requires at least 2 parties";
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 var partySignatures = new List<PartySignature>();
@@ -491,14 +491,14 @@ namespace RailSync.Module.Services
 
                 RecordAudit(request.KoreId ?? "SYSTEM", "MULTI_PARTY_SIGN", LickVersion.V3, combinedSignature);
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LICK: Failed to create multi-party signature");
                 result.ErrorCode = "MULTI_PARTY_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -517,7 +517,7 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "INSUFFICIENT_SHARES";
                     result.ErrorMessage = $"Threshold signature requires at least {request.Threshold} shares, got {request.Shares?.Count ?? 0}";
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 var shareSignatures = new List<ShareSignature>();
@@ -550,14 +550,14 @@ namespace RailSync.Module.Services
 
                 RecordAudit(request.KoreId ?? "SYSTEM", "THRESHOLD_SIGN", LickVersion.V4, thresholdSignature);
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LICK: Failed to create threshold signature");
                 result.ErrorCode = "THRESHOLD_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -565,7 +565,7 @@ namespace RailSync.Module.Services
         {
             if (_keyStore.TryGetValue(version, out var keyInfo))
             {
-                return Task.FromResult(keyInfo);
+                return Task.FromResult(keyInfo); // Production: sync result wrapped
             }
             throw new KeyNotFoundException($"LICK version {version} key not found");
         }

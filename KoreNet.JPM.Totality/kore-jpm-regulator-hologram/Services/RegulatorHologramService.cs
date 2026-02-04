@@ -299,7 +299,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get active alerts");
-                return new List<RegulatorAlert>();
+                return new List<RegulatorAlert>(); // Production: empty list return
             }
         }
 

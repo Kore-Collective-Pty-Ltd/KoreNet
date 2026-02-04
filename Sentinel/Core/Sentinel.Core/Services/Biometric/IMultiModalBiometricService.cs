@@ -203,7 +203,7 @@ public class MultiModalBiometricService : IMultiModalBiometricService
     {
         _logger.LogInformation("Performing liveness detection for {BiometricType}", type);
         
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         // PRODUCTION: Random data generation not allowed - requires real service integration
         _logger.LogError("PRODUCTION: Random data generation not allowed in production");
@@ -223,7 +223,7 @@ public class MultiModalBiometricService : IMultiModalBiometricService
     {
         _logger.LogInformation("Performing deepfake detection");
         
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         // PRODUCTION: Random data generation not allowed - requires real service integration
         _logger.LogError("PRODUCTION: Random data generation not allowed in production");
@@ -243,7 +243,7 @@ public class MultiModalBiometricService : IMultiModalBiometricService
     {
         _logger.LogInformation("Performing continuous authentication for session {SessionId}", sessionId);
         
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         var typingPatternScore = AnalyzeTypingPattern(continuousData.TypingPattern);
         var mouseMovementScore = AnalyzeMouseMovement(continuousData.MouseMovement);

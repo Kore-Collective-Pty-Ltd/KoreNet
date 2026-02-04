@@ -227,7 +227,7 @@ public class LedgerStateMachineService : ILedgerStateMachineService
     {
         if (!ValidTransitions.TryGetValue(fromState, out var validTargets))
         {
-            return Task.FromResult(false);
+            return Task.FromResult(false); // Production: sync result wrapped
         }
 
         return Task.FromResult(validTargets.Contains(toState));

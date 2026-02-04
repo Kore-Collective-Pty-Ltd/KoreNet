@@ -22,7 +22,7 @@ public class MultiAgentOrchestrator : IMultiAgentOrchestrator
 
     public async Task<List<SubAgent>> DeploySubAgents(string[] specializations)
     {
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         // PRODUCTION: Sub-agent deployment requires real multi-agent orchestration service integration
         _logger.LogError("PRODUCTION: DeploySubAgents requires real multi-agent orchestration service integration");
         throw new InvalidOperationException(
@@ -33,7 +33,7 @@ public class MultiAgentOrchestrator : IMultiAgentOrchestrator
     public async Task<bool> CoordinateAgents(Guid[] agentIds, string taskType)
     {
         _logger.LogInformation("Coordinating {AgentCount} agents for task: {TaskType}", agentIds.Length, taskType);
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         // PRODUCTION: Agent coordination requires real multi-agent orchestration service integration
         throw new InvalidOperationException(
             $"Agent coordination for task '{taskType}' requires real multi-agent orchestration service integration. " +
@@ -42,7 +42,7 @@ public class MultiAgentOrchestrator : IMultiAgentOrchestrator
 
     public async Task<List<AgentResult>> CollectResults(Guid coordinationId)
     {
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         // PRODUCTION: Result collection requires real multi-agent orchestration service integration
         throw new InvalidOperationException(
             $"Result collection for coordination '{coordinationId}' requires real multi-agent orchestration service integration. " +

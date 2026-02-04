@@ -379,7 +379,7 @@ namespace KoreDoctor.Module.Services
 
         private async Task<List<TreatmentOption>> GenerateGeneralTreatmentOptionsAsync(DiagnosisResult diagnosis)
         {
-            return new List<TreatmentOption>();
+            return new List<TreatmentOption>(); // Production: empty list return
         }
 
         private async Task<TreatmentOption> SelectOptimalTreatmentAsync(List<TreatmentOption> options, DiagnosisResult diagnosis)

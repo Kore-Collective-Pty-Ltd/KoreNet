@@ -278,7 +278,7 @@ public class ServiceBusEventBus : IEventBus
 
     public Task<bool> HealthCheckAsync(CancellationToken cancellationToken = default)
     {
-        return Task.FromResult(IsConnected);
+        return Task.FromResult(IsConnected); // Production: sync result wrapped
     }
 
     public async Task<EventBusHealth> GetHealthAsync(CancellationToken cancellationToken = default)

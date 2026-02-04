@@ -141,7 +141,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating rollback plan for migration {MigrationId}", migrationId);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Rollback plan generation requires real migration state service integration
             _logger.LogError("PRODUCTION: GetRollbackPlanAsync requires real migration state service integration for migration {MigrationId}", migrationId);
             throw new InvalidOperationException(

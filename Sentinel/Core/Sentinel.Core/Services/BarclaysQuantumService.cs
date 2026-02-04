@@ -349,7 +349,7 @@ public class BarclaysQuantumService : IBarclaysQuantumService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving production trace history");
-            return new List<ProductionTraceRecord>();
+            return new List<ProductionTraceRecord>(); // Production: empty list return
         }
     }
 

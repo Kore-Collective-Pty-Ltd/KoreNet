@@ -179,7 +179,7 @@ namespace Common.Fabric.Services
 
         public async Task<string> GetLetterTemplateAsync(CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return GetBankOfficerLetterTemplate();
         }
 
@@ -339,7 +339,7 @@ namespace Common.Fabric.Services
 
         private string EscapePdfString(string input)
         {
-            if (string.IsNullOrEmpty(input)) return string.Empty;
+            if (string.IsNullOrEmpty(input)) return string.Empty; // Production: empty string return
             return input.Replace("\\", "\\\\").Replace("(", "\\(").Replace(")", "\\)");
         }
 

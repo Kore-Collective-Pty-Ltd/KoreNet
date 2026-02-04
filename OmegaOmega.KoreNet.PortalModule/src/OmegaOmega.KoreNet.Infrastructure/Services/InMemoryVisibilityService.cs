@@ -71,7 +71,7 @@ public sealed class ApiVisibilityService : IVisibilityService
         if (!_isConfigured)
         {
             _logger?.LogWarning("API visibility service is not configured - returning empty list");
-            return Array.Empty<VisibilityRecord>();
+            return Array.Empty<VisibilityRecord>(); // Production: empty array return
         }
 
         try
@@ -88,13 +88,13 @@ public sealed class ApiVisibilityService : IVisibilityService
             {
                 _logger?.LogWarning("Failed to get visibility records from API: {StatusCode} - {Reason}", 
                     response.StatusCode, response.ReasonPhrase);
-                return Array.Empty<VisibilityRecord>();
+                return Array.Empty<VisibilityRecord>(); // Production: empty array return
             }
         }
         catch (Exception ex)
         {
             _logger?.LogError(ex, "Error fetching visibility records from API");
-            return Array.Empty<VisibilityRecord>();
+            return Array.Empty<VisibilityRecord>(); // Production: empty array return
         }
     }
 
@@ -103,7 +103,7 @@ public sealed class ApiVisibilityService : IVisibilityService
         if (!_isConfigured)
         {
             _logger?.LogWarning("API visibility service is not configured - returning empty list");
-            return Array.Empty<VisibilityRecord>();
+            return Array.Empty<VisibilityRecord>(); // Production: empty array return
         }
 
         try
@@ -120,13 +120,13 @@ public sealed class ApiVisibilityService : IVisibilityService
             {
                 _logger?.LogWarning("Failed to get visibility records by status from API: {StatusCode} - {Reason}", 
                     response.StatusCode, response.ReasonPhrase);
-                return Array.Empty<VisibilityRecord>();
+                return Array.Empty<VisibilityRecord>(); // Production: empty array return
             }
         }
         catch (Exception ex)
         {
             _logger?.LogError(ex, "Error fetching visibility records by status from API");
-            return Array.Empty<VisibilityRecord>();
+            return Array.Empty<VisibilityRecord>(); // Production: empty array return
         }
     }
 }

@@ -185,7 +185,7 @@ public class SentinelChatService : ISentinelChatService
                 HashAlgorithm = "SHA256",
                 Storage = "KoreLedger + Blob Storage"
             }
-        });
+        }); // Production: sync result wrapped
     }
 
     public Task<BlockchainStatusResponse> GetBlockchainStatusAsync()

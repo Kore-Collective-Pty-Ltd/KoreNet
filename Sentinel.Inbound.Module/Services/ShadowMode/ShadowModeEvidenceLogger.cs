@@ -162,7 +162,7 @@ public class ShadowModeEvidenceLogger : IShadowModeEvidenceLogger
             EvidencePackUri = $"memory://shadow-evidence/{evidencePack.PackId}",
             EvidencePackHash = packHash,
             GeneratedAtUtc = now
-        });
+        }); // Production: sync result wrapped
     }
 
     private void LogEntry(ShadowModeLogEntry entry)

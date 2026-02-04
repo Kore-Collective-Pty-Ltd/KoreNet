@@ -45,7 +45,7 @@ namespace KoreNet.API.Services
             }
 
             _logger.LogDebug("Recorded metric {MetricName}: {Value}", metricName, value);
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
         }
 
         public async Task<ModuleHealth> GetModuleHealthAsync(string moduleName)
@@ -67,7 +67,7 @@ namespace KoreNet.API.Services
         private async Task<ModuleHealth> CheckModuleHealthAsync(string moduleName)
         {
             _logger.LogInformation("Checking health for module {ModuleName}", moduleName);
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return new ModuleHealth
             {
                 ModuleName = moduleName,
@@ -129,7 +129,7 @@ namespace KoreNet.API.Services
         private async Task ProcessAlertAsync(Alert alert)
         {
             _logger.LogInformation("Processing alert: {AlertType} - {Severity}", alert.Type, alert.Severity);
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
         }
     }
 

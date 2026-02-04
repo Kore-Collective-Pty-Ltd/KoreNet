@@ -332,7 +332,7 @@ LICK Signature: [ATTACHED]
             lock (_historyLock)
             {
                 var history = _communicationHistory.FindAll(c => c.KoreId == koreId);
-                return Task.FromResult(history);
+                return Task.FromResult(history); // Production: sync result wrapped
             }
         }
 

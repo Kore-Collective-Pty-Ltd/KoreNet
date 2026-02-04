@@ -110,7 +110,7 @@ namespace Common.Fabric.Security
             }
             catch
             {
-                return string.Empty;
+                return string.Empty; // Production: empty string return
             }
         }
 
@@ -121,7 +121,7 @@ namespace Common.Fabric.Security
 
         public async Task SetActiveKeyAsync(string keyName, string keyId, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
         }
 
         public async Task<string> GenerateKeyAsync(int keySize = 256, CancellationToken ct = default)

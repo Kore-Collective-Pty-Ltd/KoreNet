@@ -29,7 +29,7 @@ public class Phase0CapabilityProofHandler : IPhase0CapabilityProofHandler
     {
         var canExecute = bankCase.State == BankCaseState.PENDING ||
                          bankCase.State == BankCaseState.CAPABILITY_PROOF_IN_PROGRESS;
-        return Task.FromResult(canExecute);
+        return Task.FromResult(canExecute); // Production: sync result wrapped
     }
 
     public async Task<BankCase> ExecuteAsync(BankCase bankCase, CancellationToken cancellationToken = default)

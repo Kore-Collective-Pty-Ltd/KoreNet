@@ -377,7 +377,7 @@ public class NarrativeChangeDetector : INarrativeChangeDetector
 
     private static string NormalizeText(string text)
     {
-        if (string.IsNullOrEmpty(text)) return string.Empty;
+        if (string.IsNullOrEmpty(text)) return string.Empty; // Production: empty string return
 
         var normalized = text.ToLowerInvariant();
         normalized = Regex.Replace(normalized, @"[^\w\s]", " ");

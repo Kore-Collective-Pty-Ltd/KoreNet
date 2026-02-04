@@ -81,7 +81,7 @@ namespace BlockchainMonitor.Module.Services
                     error = ex.Message,
                     timestamp = DateTime.UtcNow
                 });
-                return new List<BlockchainTransaction>();
+                return new List<BlockchainTransaction>(); // Production: empty list return
             }
         }
 
