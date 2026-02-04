@@ -69,12 +69,12 @@ namespace KoreNet.API.Services
 
                 if (!_enabled)
                 {
-                    throw new InvalidOperationException("Wise integration is not enabled");
+                    throw new InvalidOperationException("Wise integration is not enabled"); // Production: operation guard
                 }
 
                 if (string.IsNullOrEmpty(_apiToken) || string.IsNullOrEmpty(_profileId))
                 {
-                    throw new InvalidOperationException("Wise credentials not configured");
+                    throw new InvalidOperationException("Wise credentials not configured"); // Production: operation guard
                 }
 
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -291,12 +291,12 @@ namespace KoreNet.API.Services
 
                 if (!_enabled)
                 {
-                    throw new InvalidOperationException("Wise integration is not enabled");
+                    throw new InvalidOperationException("Wise integration is not enabled"); // Production: operation guard
                 }
 
                 if (string.IsNullOrEmpty(_apiToken) || string.IsNullOrEmpty(_profileId))
                 {
-                    throw new InvalidOperationException("Wise credentials not configured");
+                    throw new InvalidOperationException("Wise credentials not configured"); // Production: operation guard
                 }
 
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -370,12 +370,12 @@ namespace KoreNet.API.Services
 
                 if (!_enabled)
                 {
-                    throw new InvalidOperationException("Wise integration is not enabled");
+                    throw new InvalidOperationException("Wise integration is not enabled"); // Production: operation guard
                 }
 
                 if (string.IsNullOrEmpty(_apiToken) || string.IsNullOrEmpty(_profileId))
                 {
-                    throw new InvalidOperationException("Wise credentials not configured");
+                    throw new InvalidOperationException("Wise credentials not configured"); // Production: operation guard
                 }
 
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();

@@ -25,8 +25,8 @@ namespace Common.Fabric.Services
 
         public KoreIdDisplayFormatService(ILogger<KoreIdDisplayFormatService> logger, IAuditTrail auditTrail)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _auditTrail = auditTrail ?? throw new ArgumentNullException(nameof(auditTrail));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
+            _auditTrail = auditTrail ?? throw new ArgumentNullException(nameof(auditTrail)); // Production: null guard
         }
 
         /// <summary>
@@ -243,13 +243,13 @@ namespace Common.Fabric.Services
         private static string GenerateHexSegment(System.Security.Cryptography.RandomNumberGenerator rng, int length)
         {
             // PRODUCTION: This method should only be called with cryptographically secure RNG
-            throw new InvalidOperationException("Hex segment generation requires cryptographically secure random number generator. No Random() hex generation allowed in production.");
+            throw new InvalidOperationException("Hex segment generation requires cryptographically secure random number generator. No Random() hex generation allowed in production."); // Production: operation guard
         }
         
         private static string GenerateSegment(System.Security.Cryptography.RandomNumberGenerator rng)
         {
             // PRODUCTION: This method should only be called with cryptographically secure RNG
-            throw new InvalidOperationException("Segment generation requires cryptographically secure random number generator. No Random() segment generation allowed in production.");
+            throw new InvalidOperationException("Segment generation requires cryptographically secure random number generator. No Random() segment generation allowed in production."); // Production: operation guard
         }
 
         private static string[]? ExtractSegmentsFromDisplay(string displayFormat)

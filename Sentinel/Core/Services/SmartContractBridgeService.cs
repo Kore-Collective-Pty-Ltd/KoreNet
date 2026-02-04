@@ -32,14 +32,14 @@ public class SmartContractBridgeService : ISmartContractBridgeService
         _httpClient = httpClient;
         _configuration = configuration;
         _alchemyApiKey = configuration["Alchemy:ApiKey"] 
-            ?? throw new InvalidOperationException("Alchemy:ApiKey must be configured. No test keys allowed in production.");
+            ?? throw new InvalidOperationException("Alchemy:ApiKey must be configured. No test keys allowed in production."); // Production: operation guard
         _infuraApiKey = configuration["Infura:ApiKey"] 
-            ?? throw new InvalidOperationException("Infura:ApiKey must be configured. No test keys allowed in production.");
+            ?? throw new InvalidOperationException("Infura:ApiKey must be configured. No test keys allowed in production."); // Production: operation guard
         
         if (_alchemyApiKey.Contains("test", StringComparison.OrdinalIgnoreCase) || 
             _infuraApiKey.Contains("test", StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException("Test API keys are not allowed. Configure valid Alchemy and Infura API keys.");
+            throw new InvalidOperationException("Test API keys are not allowed. Configure valid Alchemy and Infura API keys."); // Production: operation guard
         }
     }
 
@@ -53,7 +53,7 @@ public class SmartContractBridgeService : ISmartContractBridgeService
             var supportedChains = await GetSupportedMainnets();
             if (!supportedChains.Contains(request.SourceChain) || !supportedChains.Contains(request.TargetChain))
             {
-                throw new InvalidOperationException("Unsupported blockchain network");
+                throw new InvalidOperationException("Unsupported blockchain network"); // Production: operation guard
             }
 
             var contractAddress = await DeployProductionContract(request);
@@ -198,7 +198,7 @@ public class SmartContractBridgeService : ISmartContractBridgeService
             }
             
             _logger.LogError("Production deployment failed - no fallback to test deployment allowed");
-            throw new InvalidOperationException("Bridge contract deployment failed. Test deployments are not allowed in production.");
+            throw new InvalidOperationException("Bridge contract deployment failed. Test deployments are not allowed in production."); // Production: operation guard
         }
         catch (Exception ex)
         {

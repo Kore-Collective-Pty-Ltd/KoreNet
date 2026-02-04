@@ -104,11 +104,11 @@ namespace KoreChain.Validators.Types
 
         protected BaseEVMValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption, string rpcEndpoint, string chainId)
         {
-            _auditTrail = auditTrail ?? throw new ArgumentNullException(nameof(auditTrail));
-            _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
-            _encryption = encryption ?? throw new ArgumentNullException(nameof(encryption));
-            _rpcEndpoint = rpcEndpoint ?? throw new ArgumentNullException(nameof(rpcEndpoint));
-            _chainId = chainId ?? throw new ArgumentNullException(nameof(chainId));
+            _auditTrail = auditTrail ?? throw new ArgumentNullException(nameof(auditTrail)); // Production: null guard
+            _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration)); // Production: null guard
+            _encryption = encryption ?? throw new ArgumentNullException(nameof(encryption)); // Production: null guard
+            _rpcEndpoint = rpcEndpoint ?? throw new ArgumentNullException(nameof(rpcEndpoint)); // Production: null guard
+            _chainId = chainId ?? throw new ArgumentNullException(nameof(chainId)); // Production: null guard
         }
 
         public virtual async Task<bool> ValidateTransactionAsync(string transactionHash)
@@ -198,10 +198,10 @@ namespace KoreChain.Validators.Types
 
         protected BaseNonEVMValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption, string networkId)
         {
-            _auditTrail = auditTrail ?? throw new ArgumentNullException(nameof(auditTrail));
-            _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
-            _encryption = encryption ?? throw new ArgumentNullException(nameof(encryption));
-            _networkId = networkId ?? throw new ArgumentNullException(nameof(networkId));
+            _auditTrail = auditTrail ?? throw new ArgumentNullException(nameof(auditTrail)); // Production: null guard
+            _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration)); // Production: null guard
+            _encryption = encryption ?? throw new ArgumentNullException(nameof(encryption)); // Production: null guard
+            _networkId = networkId ?? throw new ArgumentNullException(nameof(networkId)); // Production: null guard
             
             var configuredEndpoint = configuration[$"KoreChain:Validators:{networkId}:NodeUrl"];
             var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";

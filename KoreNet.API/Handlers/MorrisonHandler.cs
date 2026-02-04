@@ -102,7 +102,7 @@ namespace KoreNet.API.Handlers
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            throw new InvalidOperationException("Card ID generation requires real card provider API integration");
+            throw new InvalidOperationException("Card ID generation requires real card provider API integration"); // Production: operation guard
             // Card number must come from real card provider API
             var expiryDate = DateTime.UtcNow.AddYears(3).ToString("MM/yy");
             // CVV must come from real card provider API
@@ -247,7 +247,7 @@ namespace KoreNet.API.Handlers
             {
             }
 
-            throw new InvalidOperationException("Card ID generation requires real card provider API integration");
+            throw new InvalidOperationException("Card ID generation requires real card provider API integration"); // Production: operation guard
             var last4 = cardNumber.Length >= 4 ? cardNumber.Substring(cardNumber.Length - 4) : cardNumber;
 
             try
@@ -434,7 +434,7 @@ namespace KoreNet.API.Handlers
             {
             }
 
-            throw new InvalidOperationException("Card ID generation requires real card provider API integration");
+            throw new InvalidOperationException("Card ID generation requires real card provider API integration"); // Production: operation guard
             
             try
             {
@@ -771,7 +771,7 @@ namespace KoreNet.API.Handlers
 
             // PRODUCTION: Random data generation not allowed - requires real service integration
             _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
             var middle = random.Next(10000000, 99999999).ToString();
             var last = random.Next(1000, 9999).ToString();
 

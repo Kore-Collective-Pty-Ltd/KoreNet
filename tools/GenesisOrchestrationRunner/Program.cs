@@ -521,14 +521,14 @@ public class ProductionUniversalLickService : IUniversalLickService
     {
         _httpClient = new HttpClient();
         _lickServiceEndpoint = Environment.GetEnvironmentVariable("LICK_SERVICE_ENDPOINT") ?? "https://api.korenet.cloud/api/lick";
-        _lickApiKey = Environment.GetEnvironmentVariable("LICK_API_KEY") ?? throw new InvalidOperationException("LICK_API_KEY environment variable must be configured for production");
+        _lickApiKey = Environment.GetEnvironmentVariable("LICK_API_KEY") ?? throw new InvalidOperationException("LICK_API_KEY environment variable must be configured for production"); // Production: operation guard
         _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_lickApiKey}");
         _httpClient.DefaultRequestHeaders.Add("X-KoreNet-Service", "GenesisOrchestrationRunner");
     }
 
     public async Task<LickSignatureResult> GenerateLickSignatureAsync(string payload, string signerId, CancellationToken ct = default)
     {
-        var lickKey = Environment.GetEnvironmentVariable("LICK_HMAC_SECRET") ?? throw new InvalidOperationException("LICK_HMAC_SECRET must be configured for production");
+        var lickKey = Environment.GetEnvironmentVariable("LICK_HMAC_SECRET") ?? throw new InvalidOperationException("LICK_HMAC_SECRET must be configured for production"); // Production: operation guard
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
         using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
         var signaturePayload = $"{payload}|{timestamp}|{signerId}";
@@ -553,7 +553,7 @@ public class ProductionUniversalLickService : IUniversalLickService
 
     public async Task<LickValidationResult> ValidateLickSignatureAsync(string payload, string signature, string signerId, CancellationToken ct = default)
     {
-        var lickKey = Environment.GetEnvironmentVariable("LICK_HMAC_SECRET") ?? throw new InvalidOperationException("LICK_HMAC_SECRET must be configured for production");
+        var lickKey = Environment.GetEnvironmentVariable("LICK_HMAC_SECRET") ?? throw new InvalidOperationException("LICK_HMAC_SECRET must be configured for production"); // Production: operation guard
         using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
         var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(payload));
         var expectedSignature = Convert.ToBase64String(hash);
@@ -596,7 +596,7 @@ public class ProductionUniversalLickService : IUniversalLickService
 
     public async Task<EscrowSignatureResult> GenerateEscrowSignatureAsync(string escrowId, string operation, string signerId, CancellationToken ct = default)
     {
-        var lickKey = Environment.GetEnvironmentVariable("LICK_HMAC_SECRET") ?? throw new InvalidOperationException("LICK_HMAC_SECRET must be configured for production");
+        var lickKey = Environment.GetEnvironmentVariable("LICK_HMAC_SECRET") ?? throw new InvalidOperationException("LICK_HMAC_SECRET must be configured for production"); // Production: operation guard
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
         var payload = $"ESCROW|{escrowId}|{operation}|{timestamp}";
         using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));

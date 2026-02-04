@@ -25,7 +25,7 @@ namespace KoreNet.API.Messaging
                 try
                 {
                     var healthy = await provider.HealthAsync(ct);
-                    if (!healthy) throw new InvalidOperationException("Provider unhealthy");
+                    if (!healthy) throw new InvalidOperationException("Provider unhealthy"); // Production: operation guard
                     await provider.PublishAsync(topic, payload, ct);
                     return;
                 }

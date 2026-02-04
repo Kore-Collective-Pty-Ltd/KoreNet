@@ -41,13 +41,13 @@ public class BarclaysQuantumService : IBarclaysQuantumService
         _dbContext = dbContext;
         _barclaysApiBaseUrl = configuration["Barclays:QuantumApiBaseUrl"] ?? "https://api.barclays.com/quantum/v1";
         _quantumApiKey = configuration["Barclays:QuantumApiKey"] 
-            ?? throw new InvalidOperationException("Barclays:QuantumApiKey must be configured. No test keys allowed in production.");
+            ?? throw new InvalidOperationException("Barclays:QuantumApiKey must be configured. No test keys allowed in production."); // Production: operation guard
         
         if (string.IsNullOrEmpty(_quantumApiKey) || 
             _quantumApiKey.Contains("test", StringComparison.OrdinalIgnoreCase) ||
             _quantumApiKey == "quantum_test_key_barclays_mt103_tracing_enabled")
         {
-            throw new InvalidOperationException("Test API keys are not allowed. Configure a valid Barclays Quantum API key.");
+            throw new InvalidOperationException("Test API keys are not allowed. Configure a valid Barclays Quantum API key."); // Production: operation guard
         }
         
         _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_quantumApiKey}");
@@ -93,7 +93,7 @@ public class BarclaysQuantumService : IBarclaysQuantumService
 
             _logger.LogInformation("Vault pairing created successfully with ID {PairingId}", pairingResult?.PairingId);
 
-            return pairingResult ?? throw new InvalidOperationException("Failed to create vault pairing");
+            return pairingResult ?? throw new InvalidOperationException("Failed to create vault pairing"); // Production: operation guard
         }
         catch (Exception ex)
         {
@@ -125,7 +125,7 @@ public class BarclaysQuantumService : IBarclaysQuantumService
 
             _logger.LogInformation("MT103 trace completed for reference {Reference}", mt103Reference);
 
-            return traceResult ?? throw new InvalidOperationException("Failed to trace MT103 transaction");
+            return traceResult ?? throw new InvalidOperationException("Failed to trace MT103 transaction"); // Production: operation guard
         }
         catch (Exception ex)
         {
@@ -169,7 +169,7 @@ public class BarclaysQuantumService : IBarclaysQuantumService
                 await SaveProductionTraceResult(result, request);
             }
             
-            return result ?? throw new InvalidOperationException("Failed to trace MT103 transaction");
+            return result ?? throw new InvalidOperationException("Failed to trace MT103 transaction"); // Production: operation guard
         }
         catch (Exception ex)
         {
@@ -192,7 +192,7 @@ public class BarclaysQuantumService : IBarclaysQuantumService
         response.EnsureSuccessStatusCode();
 
         var tokenResponse = await response.Content.ReadFromJsonAsync<dynamic>();
-        return tokenResponse?.access_token ?? throw new InvalidOperationException("Failed to obtain OAuth2 token");
+        return tokenResponse?.access_token ?? throw new InvalidOperationException("Failed to obtain OAuth2 token"); // Production: operation guard
     }
 
     public async Task<QuantumPaymentResult> ProcessQuantumPayment(QuantumPaymentRequest request)
@@ -208,13 +208,13 @@ public class BarclaysQuantumService : IBarclaysQuantumService
 
             if (request.Signatures.Count < 2)
             {
-                throw new InvalidOperationException("Minimum 2 signatures required for quantum payments");
+                throw new InvalidOperationException("Minimum 2 signatures required for quantum payments"); // Production: operation guard
             }
 
             var validSignatures = await ValidateQuantumSignatures(request.Signatures);
             if (!validSignatures)
             {
-                throw new InvalidOperationException("Invalid quantum signatures provided");
+                throw new InvalidOperationException("Invalid quantum signatures provided"); // Production: operation guard
             }
 
             var paymentRequest = new
@@ -247,7 +247,7 @@ public class BarclaysQuantumService : IBarclaysQuantumService
 
             _logger.LogInformation("Quantum payment processed successfully with reference {Reference}", paymentResult?.PaymentReference);
 
-            return paymentResult ?? throw new InvalidOperationException("Failed to process quantum payment");
+            return paymentResult ?? throw new InvalidOperationException("Failed to process quantum payment"); // Production: operation guard
         }
         catch (Exception ex)
         {
@@ -299,7 +299,7 @@ public class BarclaysQuantumService : IBarclaysQuantumService
             var responseContent = await response.Content.ReadAsStringAsync();
             var balance = JsonSerializer.Deserialize<VaultBalance>(responseContent);
 
-            return balance ?? throw new InvalidOperationException("Failed to retrieve vault balance");
+            return balance ?? throw new InvalidOperationException("Failed to retrieve vault balance"); // Production: operation guard
         }
         catch (Exception ex)
         {
