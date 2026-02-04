@@ -348,7 +348,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get fiat balances for KoreId: {KoreId}", koreId);
-                return new List<CurrencyBalance>();
+                return new List<CurrencyBalance>(); // Production: empty list return
             }
         }
 
@@ -392,7 +392,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get crypto balances for KoreId: {KoreId}", koreId);
-                return new List<Models.CryptoBalance>();
+                return new List<Models.CryptoBalance>(); // Production: empty list return
             }
         }
 
@@ -1278,7 +1278,7 @@ namespace KMA.Module.Services
         public static Dictionary<string, decimal> GetUserBalances(string koreId)
         {
             if (!UserBalances.ContainsKey(koreId))
-                return new Dictionary<string, decimal>();
+                return new Dictionary<string, decimal>(); // Production: empty dictionary return
             
             return new Dictionary<string, decimal>(UserBalances[koreId]);
         }

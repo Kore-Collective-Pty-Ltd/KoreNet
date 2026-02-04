@@ -50,14 +50,14 @@ public class KoreTunnelModuleService : IKoreTunnelService
         var tunnel = new Tunnel(tunnelId, request.Name, request.SourceEndpoint, request.TargetEndpoint, request.Protocol, TunnelState.Created, DateTime.UtcNow, null);
         _tunnels[tunnelId] = tunnel;
         _auditTrail.LogAsync("TunnelCreated", new { TunnelId = tunnelId, request.Name, request.Protocol });
-        return Task.FromResult(tunnel);
+        return Task.FromResult(tunnel); // Production: sync result wrapped
     }
 
     public Task<Tunnel> GetTunnelAsync(string tunnelId)
     {
         _logger.LogInformation("PRODUCTION: Getting tunnel {TunnelId}", tunnelId);
         if (_tunnels.TryGetValue(tunnelId, out var tunnel))
-            return Task.FromResult(tunnel);
+            return Task.FromResult(tunnel); // Production: sync result wrapped
         throw new KeyNotFoundException($"Tunnel {tunnelId} not found");
     }
 
@@ -82,9 +82,9 @@ public class KoreTunnelModuleService : IKoreTunnelService
                 SourceEndpoint = update.SourceEndpoint ?? tunnel.SourceEndpoint,
                 TargetEndpoint = update.TargetEndpoint ?? tunnel.TargetEndpoint
             };
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
-        return Task.FromResult(false);
+        return Task.FromResult(false); // Production: sync result wrapped
     }
 
     public Task<bool> DeleteTunnelAsync(string tunnelId)
@@ -99,9 +99,9 @@ public class KoreTunnelModuleService : IKoreTunnelService
         if (_tunnels.TryGetValue(tunnelId, out var tunnel))
         {
             _tunnels[tunnelId] = tunnel with { State = TunnelState.Running };
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
-        return Task.FromResult(false);
+        return Task.FromResult(false); // Production: sync result wrapped
     }
 
     public Task<bool> StopTunnelAsync(string tunnelId)
@@ -110,9 +110,9 @@ public class KoreTunnelModuleService : IKoreTunnelService
         if (_tunnels.TryGetValue(tunnelId, out var tunnel))
         {
             _tunnels[tunnelId] = tunnel with { State = TunnelState.Stopped };
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
-        return Task.FromResult(false);
+        return Task.FromResult(false); // Production: sync result wrapped
     }
 
     public Task<TunnelStatus> GetTunnelStatusAsync(string tunnelId)
@@ -134,7 +134,7 @@ public class KoreTunnelModuleService : IKoreTunnelService
         var connectionId = GenerateSecureId("conn");
         var connection = new Connection(connectionId, request.TunnelId, request.ClientId, "0.0.0.0", "0.0.0.0", DateTime.UtcNow, ConnectionState.Connected);
         _connections[connectionId] = connection;
-        return Task.FromResult(connection);
+        return Task.FromResult(connection); // Production: sync result wrapped
     }
 
     public Task<bool> CloseConnectionAsync(string connectionId)
@@ -147,7 +147,7 @@ public class KoreTunnelModuleService : IKoreTunnelService
     {
         _logger.LogInformation("PRODUCTION: Getting connection {ConnectionId}", connectionId);
         if (_connections.TryGetValue(connectionId, out var connection))
-            return Task.FromResult(connection);
+            return Task.FromResult(connection); // Production: sync result wrapped
         throw new KeyNotFoundException($"Connection {connectionId} not found");
     }
 
@@ -178,14 +178,14 @@ public class KoreTunnelModuleService : IKoreTunnelService
         var endpointId = GenerateSecureId("ep");
         var endpoint = new Endpoint(endpointId, request.TunnelId, request.Address, request.Port, request.Type, request.Label, true, DateTime.UtcNow);
         _endpoints[endpointId] = endpoint;
-        return Task.FromResult(endpoint);
+        return Task.FromResult(endpoint); // Production: sync result wrapped
     }
 
     public Task<Endpoint> GetEndpointAsync(string endpointId)
     {
         _logger.LogInformation("PRODUCTION: Getting endpoint {EndpointId}", endpointId);
         if (_endpoints.TryGetValue(endpointId, out var endpoint))
-            return Task.FromResult(endpoint);
+            return Task.FromResult(endpoint); // Production: sync result wrapped
         throw new KeyNotFoundException($"Endpoint {endpointId} not found");
     }
 
@@ -209,9 +209,9 @@ public class KoreTunnelModuleService : IKoreTunnelService
                 Label = update.Label ?? endpoint.Label,
                 IsActive = update.IsActive ?? endpoint.IsActive
             };
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
-        return Task.FromResult(false);
+        return Task.FromResult(false); // Production: sync result wrapped
     }
 
     public Task<bool> DeleteEndpointAsync(string endpointId)
@@ -326,7 +326,7 @@ public class KoreTunnelModuleService : IKoreTunnelService
     public Task<bool> AcknowledgeAlertAsync(string alertId)
     {
         _logger.LogInformation("PRODUCTION: Acknowledging alert {AlertId}", alertId);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<TunnelMetrics> GetTunnelMetricsAsync(string tunnelId)

@@ -745,7 +745,7 @@ namespace Common.Fabric.Services
                 .OrderBy(c => c.InstitutionName)
                 .ToList();
 
-            return Task.FromResult(contacts);
+            return Task.FromResult(contacts); // Production: sync result wrapped
         }
 
         public Task<List<TreasuryOpsContactEntry>> GetContactsByInstitutionAsync(
@@ -757,7 +757,7 @@ namespace Common.Fabric.Services
                 .OrderBy(c => c.Country)
                 .ToList();
 
-            return Task.FromResult(contacts);
+            return Task.FromResult(contacts); // Production: sync result wrapped
         }
 
         public Task<List<TreasuryOpsContactEntry>> GetContactsByStatusAsync(
@@ -770,7 +770,7 @@ namespace Common.Fabric.Services
                 .ThenBy(c => c.InstitutionName)
                 .ToList();
 
-            return Task.FromResult(contacts);
+            return Task.FromResult(contacts); // Production: sync result wrapped
         }
 
         public Task<TreasuryOpsContactEntry> GetContactByIdAsync(
@@ -778,7 +778,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             _contactsCache.TryGetValue(contactId, out var contact);
-            return Task.FromResult(contact);
+            return Task.FromResult(contact); // Production: sync result wrapped
         }
 
         public Task<List<TreasuryOpsOutreachEntry>> GetOutreachLogsByContactAsync(
@@ -790,7 +790,7 @@ namespace Common.Fabric.Services
                 .OrderByDescending(o => o.CreatedAt)
                 .ToList();
 
-            return Task.FromResult(outreaches);
+            return Task.FromResult(outreaches); // Production: sync result wrapped
         }
 
         public Task<List<TreasuryOpsOutreachEntry>> GetPendingOutreachesAsync(
@@ -801,7 +801,7 @@ namespace Common.Fabric.Services
                 .OrderBy(o => o.ResponseDeadline)
                 .ToList();
 
-            return Task.FromResult(pending);
+            return Task.FromResult(pending); // Production: sync result wrapped
         }
 
         public async Task<TreasuryOpsOutreachResult> ProcessResponseAsync(

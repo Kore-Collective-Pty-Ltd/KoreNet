@@ -332,7 +332,7 @@ namespace Common.Fabric.GBCC
                 };
 
                 summary.LickSignature = GenerateLickSignature(summary);
-                return Task.FromResult(summary);
+                return Task.FromResult(summary); // Production: sync result wrapped
             }
         }
 
@@ -340,7 +340,7 @@ namespace Common.Fabric.GBCC
         {
             lock (_stateLock)
             {
-                return Task.FromResult(_systemControlConfig);
+                return Task.FromResult(_systemControlConfig); // Production: sync result wrapped
             }
         }
 
@@ -837,7 +837,7 @@ namespace Common.Fabric.GBCC
                 _lickConfig = config;
             }
 
-            return Task.FromResult(config);
+            return Task.FromResult(config); // Production: sync result wrapped
         }
 
         private async Task<List<GBCCNotification>> SendHandoverNotificationsAsync(

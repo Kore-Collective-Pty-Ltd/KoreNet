@@ -322,7 +322,7 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("BitcoinLightningChannelListError", new { error = ex.Message });
-                return new List<KoreChain.Validators.Types.LightningChannelResult>();
+                return new List<KoreChain.Validators.Types.LightningChannelResult>(); // Production: empty list return
             }
         }
     }

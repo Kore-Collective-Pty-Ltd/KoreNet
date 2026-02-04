@@ -41,7 +41,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving family/director entities");
-            return new List<FamilyDirectorEntity>();
+            return new List<FamilyDirectorEntity>(); // Production: empty list return
         }
     }
 
@@ -57,7 +57,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving suspicious entities");
-            return new List<FamilyDirectorEntity>();
+            return new List<FamilyDirectorEntity>(); // Production: empty list return
         }
     }
 
@@ -142,7 +142,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving suspicious activities for entity {EntityId}", entityId);
-            return new List<SuspiciousActivity>();
+            return new List<SuspiciousActivity>(); // Production: empty list return
         }
     }
 
@@ -215,7 +215,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
 
     public async Task<List<RemediationAction>> GetRemediationOptions(Guid entityId)
     {
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         // PRODUCTION: Remediation options must be retrieved from real compliance service
         // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];

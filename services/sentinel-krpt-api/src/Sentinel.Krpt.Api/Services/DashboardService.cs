@@ -176,7 +176,7 @@ public sealed class DashboardService : IDashboardService
 
         var escalationCase = await _caseStore.GetByKoreIdAsync(koreId, ct);
         if (escalationCase == null)
-            return Array.Empty<EscalationEventDto>();
+            return Array.Empty<EscalationEventDto>(); // Production: empty array return
 
         return escalationCase.Events
             .OrderByDescending(e => e.Timestamp)

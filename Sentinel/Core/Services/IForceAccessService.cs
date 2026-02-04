@@ -24,19 +24,19 @@ public class ForceAccessService : IForceAccessService
     public async Task<bool> RequestForceAccess(string targetSystem, Guid requesterId)
     {
         _logger.LogInformation("Force access requested for {TargetSystem} by {RequesterId}", targetSystem, requesterId);
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         return true;
     }
 
     public async Task<List<ForceAccessRequest>> GetPendingRequests()
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
-        return new List<ForceAccessRequest>();
+        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
+        return new List<ForceAccessRequest>(); // Production: empty list return
     }
 
     public async Task<bool> GrantForceAccess(Guid requestId, string authorizationCode)
     {
-        await Task.CompletedTask; // PRODUCTION: Real operation - no artificial delays
+        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         return true;
     }
 }

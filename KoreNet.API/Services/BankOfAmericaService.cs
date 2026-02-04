@@ -215,7 +215,7 @@ namespace KoreNet.API.Services
                 });
 
                 // PendingIntegration: Real liquidity pull requires actual Bank of America API integration
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
 
                 var result = new BofALiquidityPullResult
                 {

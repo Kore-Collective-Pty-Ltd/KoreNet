@@ -282,7 +282,7 @@ namespace Common.Fabric.GBCC
         public Task<BankAutomationProfile> GetBankProfileAsync(string bankCode, CancellationToken ct = default)
         {
             _bankProfiles.TryGetValue(bankCode.ToUpperInvariant(), out var profile);
-            return Task.FromResult(profile ?? new BankAutomationProfile { BankCode = bankCode, RiskClass = GBCCRiskClass.MEDIUM });
+            return Task.FromResult(profile ?? new BankAutomationProfile { BankCode = bankCode, RiskClass = GBCCRiskClass.MEDIUM }); // Production: sync result wrapped
         }
 
         public Task<List<BankAutomationProfile>> GetAllBankProfilesAsync(CancellationToken ct = default)

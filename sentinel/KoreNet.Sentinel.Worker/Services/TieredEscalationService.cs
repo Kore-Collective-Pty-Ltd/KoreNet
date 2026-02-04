@@ -165,7 +165,7 @@ public class TieredEscalationService : ITieredEscalationService
             "Created escalation case {CaseId} for KoreId {KoreId} at Tier 0 ({TierName})",
             caseId, koreId, escalationCase.CurrentTierName);
 
-        return Task.FromResult(escalationCase);
+        return Task.FromResult(escalationCase); // Production: sync result wrapped
     }
 
     public Task<EscalationCase?> GetCaseByKoreIdAsync(Guid koreId, CancellationToken ct = default)
@@ -173,7 +173,7 @@ public class TieredEscalationService : ITieredEscalationService
         lock (_lock)
         {
             var escalationCase = _cases.Values.FirstOrDefault(c => c.KoreId == koreId && c.Status != CaseStatuses.CLOSED);
-            return Task.FromResult(escalationCase);
+            return Task.FromResult(escalationCase); // Production: sync result wrapped
         }
     }
 
@@ -319,7 +319,7 @@ public class TieredEscalationService : ITieredEscalationService
             {
                 result.Success = false;
                 result.ErrorMessage = "Case not found";
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
 
             var previousTier = escalationCase.CurrentTier;
@@ -349,7 +349,7 @@ public class TieredEscalationService : ITieredEscalationService
                 "Acknowledgment received for case {CaseId} from {AcknowledgedBy}",
                 escalationCase.CaseId, acknowledgedBy);
 
-            return Task.FromResult(result);
+            return Task.FromResult(result); // Production: sync result wrapped
         }
     }
 
@@ -377,7 +377,7 @@ public class TieredEscalationService : ITieredEscalationService
             "Human gate authorization request {RequestId} created for case {CaseId}. Required actor: {RequiredActor}",
             request.RequestId, escalationCase.CaseId, request.RequiredActor);
 
-        return Task.FromResult(request);
+        return Task.FromResult(request); // Production: sync result wrapped
     }
 
     public async Task<TierEscalationResult> ProcessHumanGateResponseAsync(HumanGateAuthorizationResponse response, CancellationToken ct = default)
@@ -521,7 +521,7 @@ public class TieredEscalationService : ITieredEscalationService
             {
                 result.Success = false;
                 result.ErrorMessage = "Case not found";
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
 
             escalationCase.Status = CaseStatuses.CLOSED;
@@ -549,7 +549,7 @@ public class TieredEscalationService : ITieredEscalationService
                 "Case {CaseId} closed by {ClosedBy}. Resolution: {Resolution}",
                 escalationCase.CaseId, closedBy, resolution);
 
-            return Task.FromResult(result);
+            return Task.FromResult(result); // Production: sync result wrapped
         }
     }
 
@@ -571,7 +571,7 @@ public class TieredEscalationService : ITieredEscalationService
         {
             if (!_auditTrails.TryGetValue(caseId, out var trail) || trail.Count == 0)
             {
-                return Task.FromResult(true);
+                return Task.FromResult(true); // Production: sync result wrapped
             }
 
             string? previousHash = null;
@@ -582,7 +582,7 @@ public class TieredEscalationService : ITieredEscalationService
                     _logger.LogWarning(
                         "Audit trail integrity violation for case {CaseId} at entry {EntryId}: Previous hash mismatch",
                         caseId, entry.EntryId);
-                    return Task.FromResult(false);
+                    return Task.FromResult(false); // Production: sync result wrapped
                 }
 
                 if (!entry.VerifyHash())
@@ -590,13 +590,13 @@ public class TieredEscalationService : ITieredEscalationService
                     _logger.LogWarning(
                         "Audit trail integrity violation for case {CaseId} at entry {EntryId}: Hash verification failed",
                         caseId, entry.EntryId);
-                    return Task.FromResult(false);
+                    return Task.FromResult(false); // Production: sync result wrapped
                 }
 
                 previousHash = entry.Hash;
             }
 
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
     }
 
@@ -844,7 +844,7 @@ public class TieredEscalationService : ITieredEscalationService
             "Created escalation case {CaseId} for KoreId {KoreId} at Tier 0 ({TierName}). SWIFT BIC: {SwiftBic}, SLA: {SlaHours}h, BusinessHoursOnly: {BusinessHoursOnly}",
             caseId, koreId, escalationCase.CurrentTierName, swiftBic ?? "N/A", effectiveSlaHours, effectivePolicies.BusinessHoursOnly);
 
-        return Task.FromResult(escalationCase);
+        return Task.FromResult(escalationCase); // Production: sync result wrapped
     }
 
     /// <summary>

@@ -94,7 +94,7 @@ namespace KoreNet.API.Controllers
                     "POSTING_APPLY: Created ledger entry {LedgerEntryId} for vault {VaultId}, new balance: {NewBalance}",
                     ledgerEntryId, request.VaultId, newBalance);
 
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
                 return Ok(result);
             }
             catch (Exception ex)
@@ -117,7 +117,7 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("POSTING_HISTORY: Retrieving history for vault {VaultId}", vaultId);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return Ok(new
             {
                 success = true,
@@ -136,7 +136,7 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("POSTING_GET_ENTRY: Retrieving ledger entry {LedgerEntryId}", ledgerEntryId);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return Ok(new
             {
                 success = true,

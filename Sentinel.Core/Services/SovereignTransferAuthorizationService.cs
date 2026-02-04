@@ -104,7 +104,7 @@ public class SovereignTransferAuthorizationService : ISovereignTransferAuthoriza
     {
         if (string.IsNullOrEmpty(userId))
         {
-            return Task.FromResult(false);
+            return Task.FromResult(false); // Production: sync result wrapped
         }
 
         var hasPrivileges = AuthorizedSovereignUsers.Contains(userId, StringComparer.OrdinalIgnoreCase) ||
@@ -112,7 +112,7 @@ public class SovereignTransferAuthorizationService : ISovereignTransferAuthoriza
 
         _logger.LogDebug("User {UserId} sovereign privileges check: {HasPrivileges}", userId, hasPrivileges);
 
-        return Task.FromResult(hasPrivileges);
+        return Task.FromResult(hasPrivileges); // Production: sync result wrapped
     }
 
     public async Task<SovereignTransferAuditRecord> RecordSovereignTransferAsync(

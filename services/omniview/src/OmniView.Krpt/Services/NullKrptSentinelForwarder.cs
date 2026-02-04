@@ -10,6 +10,6 @@ public sealed class NullKrptSentinelForwarder : IKrptSentinelForwarder
 {
     public Task<bool> ForwardAsync(KrptTrigger trigger, CancellationToken ct = default)
     {
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 }

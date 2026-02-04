@@ -373,7 +373,7 @@ namespace KoreNet.API.Services
         public Task<BlackscreenAttestation?> GetAttestationAsync(string koreId)
         {
             _attestationRegistry.TryGetValue(koreId, out var attestation);
-            return Task.FromResult(attestation);
+            return Task.FromResult(attestation); // Production: sync result wrapped
         }
 
         public Task<BlackscreenAttestation?> GetAttestationByUetrAsync(string uetr)

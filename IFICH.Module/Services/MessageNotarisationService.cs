@@ -139,7 +139,7 @@ namespace IFICH.Module.Services
         public Task<NotarisedMessage?> GetNotarisedMessageAsync(string messageId, CancellationToken ct = default)
         {
             _messagesById.TryGetValue(messageId, out var message);
-            return Task.FromResult(message);
+            return Task.FromResult(message); // Production: sync result wrapped
         }
 
         public Task<MessageValidationResult> ValidateMessageAsync(
@@ -158,7 +158,7 @@ namespace IFICH.Module.Services
             {
                 result.IsValid = false;
                 result.Errors.Add("Message content is empty");
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
 
             if (!SupportedMessageTypes.Contains(messageType.ToUpperInvariant()))
@@ -179,14 +179,14 @@ namespace IFICH.Module.Services
 
             ValidateKoreIdPresence(rawMessage, result);
 
-            return Task.FromResult(result);
+            return Task.FromResult(result); // Production: sync result wrapped
         }
 
         public Task<bool> VerifyNotarisationAsync(string messageId, CancellationToken ct = default)
         {
             if (!_messagesById.TryGetValue(messageId, out var message))
             {
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
 
             var recalculatedHash = GenerateMessageHash(message.RawMessage, message.NotarisedAt);
@@ -195,10 +195,10 @@ namespace IFICH.Module.Services
                 _logger.LogWarning(
                     "IFICH_MESSAGE: Hash mismatch for {MessageId}. Expected: {Expected}, Actual: {Actual}",
                     messageId, message.MessageHash, recalculatedHash);
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
 
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
 
         public Task<List<NotarisedMessage>> GetMessagesForKoreIdAsync(string koreId, CancellationToken ct = default)

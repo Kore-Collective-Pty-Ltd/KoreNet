@@ -75,7 +75,7 @@ namespace KoreNet.API.Controllers
 
                 _logger.LogInformation("FORENSICS_GET: Generated evidence bundle {BundleId} for transaction {TransactionId}", bundleId, transactionId);
 
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
                 return Ok(result);
             }
             catch (Exception ex)
@@ -122,7 +122,7 @@ namespace KoreNet.API.Controllers
 
                 _logger.LogInformation("FORENSICS_CREATE: Created evidence bundle {BundleId}", bundleId);
 
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
                 return Ok(result);
             }
             catch (Exception ex)
@@ -145,7 +145,7 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("FORENSICS_LIST: Listing bundles (transactionId={TransactionId}, limit={Limit})", transactionId, limit);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return Ok(new
             {
                 success = true,
@@ -165,7 +165,7 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("FORENSICS_DOWNLOAD: Downloading PDF for bundle {BundleId}", bundleId);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var content = GenerateEvidencePdf(bundleId);
             return File(content, "application/pdf", $"{bundleId}.pdf");
@@ -180,7 +180,7 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("FORENSICS_DOWNLOAD: Downloading JSON for bundle {BundleId}", bundleId);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var content = GenerateEvidenceJson(bundleId);
             return File(content, "application/json", $"{bundleId}.json");

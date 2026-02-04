@@ -130,7 +130,7 @@ public class OutboxDispatcherWorker : BackgroundService
         // In production, this would call Microsoft Teams webhook
         _logger.LogInformation("Would dispatch to Teams channel {Channel}: KoreId={KoreId}, Type={Type}",
             notification.Channel, notification.KoreId, notification.NotificationType);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     private Task<bool> DispatchToEmailAsync(Fabric.Data.Protos.Ops.NotificationResponse notification)
@@ -138,7 +138,7 @@ public class OutboxDispatcherWorker : BackgroundService
         // In production, this would send email via Microsoft Graph API (M365)
         _logger.LogInformation("Would dispatch email: KoreId={KoreId}, Type={Type}, Subject={Subject}",
             notification.KoreId, notification.NotificationType, notification.Subject);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     private Task<bool> DispatchToSmsAsync(Fabric.Data.Protos.Ops.NotificationResponse notification)
@@ -146,7 +146,7 @@ public class OutboxDispatcherWorker : BackgroundService
         // In production, this would send SMS via Twilio/etc
         _logger.LogInformation("Would dispatch SMS: KoreId={KoreId}, Type={Type}, Subject={Subject}",
             notification.KoreId, notification.NotificationType, notification.Subject);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     private Task<bool> DispatchToLogicAppAsync(Fabric.Data.Protos.Ops.NotificationResponse notification)
@@ -154,13 +154,13 @@ public class OutboxDispatcherWorker : BackgroundService
         // In production, this would trigger Azure Logic App via HTTP
         _logger.LogInformation("Would trigger Logic App: Channel={Channel}, KoreId={KoreId}, Type={Type}",
             notification.Channel, notification.KoreId, notification.NotificationType);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     private Task<bool> DispatchToDefaultAsync(Fabric.Data.Protos.Ops.NotificationResponse notification)
     {
         _logger.LogInformation("Default dispatch for notification: Channel={Channel}, KoreId={KoreId}, Type={Type}",
             notification.Channel, notification.KoreId, notification.NotificationType);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 }

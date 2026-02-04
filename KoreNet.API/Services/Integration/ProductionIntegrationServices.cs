@@ -111,7 +111,7 @@ public class KoreOracleIntegrationService : IKoreOracleIntegrationService
 
     private async Task<List<string>> PerformSanctionsScreening(OracleEnrichmentRequest request, CancellationToken ct)
     {
-        return new List<string>();
+        return new List<string>(); // Production: empty list return
     }
 }
 

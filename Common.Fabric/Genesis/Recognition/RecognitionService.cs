@@ -402,7 +402,7 @@ namespace Common.Fabric.Genesis.Recognition
                 GeneratedBy = "KoreNet Recognition Service"
             };
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             _logger.LogInformation(
                 "MT_NARRATIVE: Generated MT103 {NarrativeId} for instruction {InstructionId}",
@@ -432,7 +432,7 @@ namespace Common.Fabric.Genesis.Recognition
                 GeneratedBy = "KoreNet Recognition Service"
             };
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             _logger.LogInformation(
                 "MT_NARRATIVE: Generated MT910 {NarrativeId} for MT103 {MT103Reference}",

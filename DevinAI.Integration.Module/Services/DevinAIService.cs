@@ -32,7 +32,7 @@ public class DevinAIService : IDevinAIService
         _sessions[sessionId] = session;
         _messages[sessionId] = new List<Message>();
         
-        return Task.FromResult(session);
+        return Task.FromResult(session); // Production: sync result wrapped
     }
 
     public Task<SessionInfo> GetSessionAsync(string sessionId)
@@ -41,7 +41,7 @@ public class DevinAIService : IDevinAIService
         
         if (_sessions.TryGetValue(sessionId, out var session))
         {
-            return Task.FromResult(session);
+            return Task.FromResult(session); // Production: sync result wrapped
         }
         
         return Task.FromResult(new SessionInfo(sessionId, "", "not_found", DateTime.MinValue, null));
@@ -62,10 +62,10 @@ public class DevinAIService : IDevinAIService
         if (_sessions.TryGetValue(sessionId, out var session))
         {
             _sessions[sessionId] = session with { Status = "ended", EndedAt = DateTime.UtcNow };
-            return Task.FromResult(true);
+            return Task.FromResult(true); // Production: sync result wrapped
         }
         
-        return Task.FromResult(false);
+        return Task.FromResult(false); // Production: sync result wrapped
     }
 
     public Task<MessageResponse> SendMessageAsync(string sessionId, MessageRequest request)
@@ -120,7 +120,7 @@ public class DevinAIService : IDevinAIService
         
         if (_tasks.TryGetValue(taskId, out var status))
         {
-            return Task.FromResult(status);
+            return Task.FromResult(status); // Production: sync result wrapped
         }
         
         return Task.FromResult(new TaskStatus(taskId, "", "not_found", 0, DateTime.MinValue, null, "Task not found"));
@@ -174,7 +174,7 @@ public class DevinAIService : IDevinAIService
         _logger.LogInformation("PRODUCTION: Configuring Devin AI integration {IntegrationName}", config.IntegrationName);
         
         _configs[config.IntegrationName] = config;
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     private static string GenerateSecureId(int length)

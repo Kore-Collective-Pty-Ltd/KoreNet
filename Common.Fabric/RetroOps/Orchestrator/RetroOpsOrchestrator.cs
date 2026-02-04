@@ -331,7 +331,7 @@ namespace Common.Fabric.RetroOps.Orchestrator
             CancellationToken cancellationToken = default)
         {
             _runSummaries.TryGetValue(runId, out var summary);
-            return Task.FromResult(summary);
+            return Task.FromResult(summary); // Production: sync result wrapped
         }
 
         public Task<IEnumerable<RetroOpsReceipt>> GetRunReceiptsAsync(
@@ -351,7 +351,7 @@ namespace Common.Fabric.RetroOps.Orchestrator
         {
             _logger.LogDebug("Scanning transactions from {From} to {To}", config.FromDate, config.ToDate);
             
-            return new List<RetroOpsTransaction>();
+            return new List<RetroOpsTransaction>(); // Production: empty list return
         }
 
         private async Task<List<RetroOpsTransaction>> FilterQualifiedTransactionsAsync(

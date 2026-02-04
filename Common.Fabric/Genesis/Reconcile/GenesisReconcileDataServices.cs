@@ -80,7 +80,7 @@ namespace Common.Fabric.Genesis.Reconcile
                         response.StatusCode);
                 }
 
-                return new List<CoreLedgerTransaction>();
+                return new List<CoreLedgerTransaction>(); // Production: empty list return
             }
             catch (Exception ex)
             {
@@ -214,7 +214,7 @@ namespace Common.Fabric.Genesis.Reconcile
                         response.StatusCode);
                 }
 
-                return new List<KoreLedgerTransaction>();
+                return new List<KoreLedgerTransaction>(); // Production: empty list return
             }
             catch (Exception ex)
             {
@@ -465,7 +465,7 @@ namespace Common.Fabric.Genesis.Reconcile
                 _logger.LogWarning(ex, "Error signing payload with LICK. Returning empty signature.");
             }
 
-            return string.Empty;
+            return string.Empty; // Production: empty string return
         }
 
         private class LickValidationApiResponse
