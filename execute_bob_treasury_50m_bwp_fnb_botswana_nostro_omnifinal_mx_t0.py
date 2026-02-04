@@ -187,17 +187,17 @@ SOURCE_TREASURY = {
     "bank_color": "#C8102E"  # Bank of Botswana Red
 }
 
-# Beneficiary Configuration - FNB Botswana Nostro
+# Beneficiary Configuration - FNB Botswana Nostro for Manyepedza Attorneys Trust Account
 BENEFICIARY = {
-    "name": "FNB Botswana Nostro Account",
+    "name": "Manyepedza Attorneys Trust Account",
     "bank_name": "First National Bank of Botswana Limited",
     "swift_bic": "FIABORONE",  # FNB Botswana SWIFT
     "branch_code": "282067",
-    "account_number": "FNB-BW-NOSTRO-BWP-001",
-    "account_type": "NOSTRO",
+    "account_number": "62479924302",
+    "account_type": "TRUST",
     "country": "BW",
     "address": "First Place, Plot 54362, New CBD, Gaborone, Botswana",
-    "further_credit_to": "FNB Botswana - yomnifinal-mx",
+    "further_credit_to": "Manyepedza Attorneys Trust Account - yomnifinal-mx",
     "final_beneficiary_account": "yomnifinal-mx"
 }
 
