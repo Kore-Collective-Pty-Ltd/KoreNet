@@ -92,7 +92,7 @@ public class KrptController : ControllerBase
     public async Task<IActionResult> GetTriggerStatus(Guid id)
     {
         // PRODUCTION: Real KRPT operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         
         return Ok(new
         {

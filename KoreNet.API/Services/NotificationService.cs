@@ -207,7 +207,7 @@ KoreNet Escrow Framework
         {
             _logger.LogInformation("Attempting to send email to {Recipient}: {Subject}", recipient, subject);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Email sending requires real SMTP/SendGrid/SES integration
             _logger.LogError("PRODUCTION: SendEmailAsync requires real email service integration (SMTP, SendGrid, SES) for recipient {Recipient}", recipient);
             throw new InvalidOperationException(

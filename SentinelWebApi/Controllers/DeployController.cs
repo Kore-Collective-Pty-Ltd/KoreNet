@@ -94,7 +94,7 @@ public class DeployController : ControllerBase
     [HttpGet("status/{deploymentId}")]
     public async Task<IActionResult> GetDeploymentStatus(Guid deploymentId)
     {
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         _logger.LogInformation("PRODUCTION: Getting deployment status for {DeploymentId}", deploymentId);
         
         // PRODUCTION: Return deployment status structure

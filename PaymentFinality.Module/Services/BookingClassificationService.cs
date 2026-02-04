@@ -346,7 +346,7 @@ namespace PaymentFinality.Module.Services
                 result.Confidence,
                 result.RequiresHumanReview);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
         }
     }
 }

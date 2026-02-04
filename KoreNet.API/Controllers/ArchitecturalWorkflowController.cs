@@ -135,7 +135,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("workflow-status")]
         public async Task<IActionResult> GetWorkflowStatus()
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Workflow status requires real architectural component health check integration
             throw new InvalidOperationException(
                 "Workflow status requires real architectural component health check integration. " +

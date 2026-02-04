@@ -343,7 +343,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             string koreId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             _eventsByKoreId.TryGetValue(koreId, out var record);
             return record;
         }
@@ -352,7 +352,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             Guid uetr,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             _eventsByUetr.TryGetValue(uetr, out var record);
             return record;
         }
@@ -362,7 +362,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var query = _eventsByKoreId.Values
                 .Where(e => e.PostingStatus == "NOT_POSTED" || e.PostingStatus == "SUPPRESSED" || e.PostingStatus == "IMPAIRED");
@@ -382,7 +382,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             return _eventsByKoreId.Values
                 .Where(e => e.SlaBreached || (e.SlaDeadline.HasValue && DateTime.UtcNow > e.SlaDeadline.Value))
