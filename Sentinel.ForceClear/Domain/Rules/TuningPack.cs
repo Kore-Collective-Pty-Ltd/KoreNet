@@ -228,7 +228,7 @@ public class TuningPackLoader
     {
         if (string.IsNullOrEmpty(_packDirectory))
         {
-            throw new InvalidOperationException("Must call LoadFromDirectory first");
+            throw new InvalidOperationException("Must call LoadFromDirectory first"); // Production: operation guard
         }
 
         _watcher = new FileSystemWatcher(_packDirectory)

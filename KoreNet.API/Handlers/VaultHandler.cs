@@ -1433,7 +1433,7 @@ namespace KoreNet.API.Handlers
                 var balance = await GetBalanceAsync(vaultKoreId);
                 if ((decimal)balance < request.Amount)
                 {
-                    throw new InvalidOperationException("Insufficient vault balance for card transaction");
+                    throw new InvalidOperationException("Insufficient vault balance for card transaction"); // Production: operation guard
                 }
 
                 await UpdateBalanceAsync(vaultKoreId, -(double)request.Amount);
@@ -1686,7 +1686,7 @@ namespace KoreNet.API.Handlers
         {
             // PRODUCTION ENFORCEMENT: LICK HMAC key must be configured - no default key allowed
             var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KORE_LICK_HMAC_KEY environment variable must be configured. No default key allowed.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KORE_LICK_HMAC_KEY environment variable must be configured. No default key allowed."); // Production: operation guard
             using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)))
             {
                 var hashBytes = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(payload));
@@ -1989,7 +1989,7 @@ namespace KoreNet.API.Handlers
             try
             {
                 // PRODUCTION: Random data generation not allowed - requires real service integration
-                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
 #pragma warning disable CS0162 // Unreachable code detected
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var vaultId = $"VAULT-JPMC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
@@ -2306,7 +2306,7 @@ namespace KoreNet.API.Handlers
         {
             // PRODUCTION: Account number generation requires real banking API integration
             await _auditTrail.LogAsync("BotswanaCentralBankVaultCreationError", new { error = "Account number generation requires real banking API integration. No Random simulation allowed." });
-            throw new InvalidOperationException("Account number generation requires real banking API integration. No Random simulation allowed in production.");
+            throw new InvalidOperationException("Account number generation requires real banking API integration. No Random simulation allowed in production."); // Production: simulation blocked
         }
 
         public async Task<VaultCreationResult> Create5BZARInstitutionalVaultAsync(
@@ -2862,7 +2862,7 @@ namespace KoreNet.API.Handlers
             response.EnsureSuccessStatusCode();
             
             var result = await response.Content.ReadFromJsonAsync<AccountNumberResponse>();
-            return result?.AccountNumber ?? throw new InvalidOperationException("Failed to generate account number from bank API");
+            return result?.AccountNumber ?? throw new InvalidOperationException("Failed to generate account number from bank API"); // Production: operation guard
         }
         
         private class AccountNumberResponse

@@ -160,7 +160,7 @@ namespace KoreChain.Validators.Services
                     timestamp = DateTime.UtcNow
                 });
 
-                return txHash ?? throw new InvalidOperationException("Transaction hash is null");
+                return txHash ?? throw new InvalidOperationException("Transaction hash is null"); // Production: operation guard
             }
             catch (Exception ex)
             {

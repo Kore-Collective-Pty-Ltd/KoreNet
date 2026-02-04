@@ -56,12 +56,12 @@ public class ActivationEventPublisher : IActivationEventPublisher, IDisposable
         // PRODUCTION ENFORCEMENT: RabbitMQ connection must be configured - no localhost fallback
         _rabbitMqConnectionString = configuration["RabbitMQ:ConnectionString"] 
             ?? Environment.GetEnvironmentVariable("RABBITMQ_CONNECTION_STRING") 
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: RabbitMQ:ConnectionString or RABBITMQ_CONNECTION_STRING must be configured. No localhost fallback allowed.");
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: RabbitMQ:ConnectionString or RABBITMQ_CONNECTION_STRING must be configured. No localhost fallback allowed."); // Production: operation guard
         
         // PRODUCTION ENFORCEMENT: Redis connection must be configured - no localhost fallback
         _redisConnectionString = configuration["Redis:ConnectionString"] 
             ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING") 
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Redis:ConnectionString or REDIS_CONNECTION_STRING must be configured. No localhost fallback allowed.");
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Redis:ConnectionString or REDIS_CONNECTION_STRING must be configured. No localhost fallback allowed."); // Production: operation guard
         
         _serviceBusConnectionString = configuration["ServiceBus:ConnectionString"] 
             ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING") 

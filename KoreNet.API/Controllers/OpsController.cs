@@ -23,7 +23,7 @@ namespace KoreNet.API.Controllers
             _configuration = configuration;
             // PRODUCTION ENFORCEMENT: FabricGrpc endpoint must be explicitly configured
             _fabricGrpcEndpoint = configuration["FabricGrpc:Endpoint"] 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FabricGrpc:Endpoint must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FabricGrpc:Endpoint must be configured."); // Production: operation guard
         }
 
         /// <summary>

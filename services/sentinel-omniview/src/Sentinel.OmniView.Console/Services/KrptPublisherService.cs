@@ -176,7 +176,7 @@ public sealed class KrptPublisherService : IKrptPublisherService, IAsyncDisposab
         // PRODUCTION ENFORCEMENT: LICK HMAC key must be configured
         var lickKey = _configuration["LickService:HmacKey"]
             ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: LickService:HmacKey or KORE_LICK_HMAC_KEY must be configured.");
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: LickService:HmacKey or KORE_LICK_HMAC_KEY must be configured."); // Production: operation guard
 
         var timestamp = DateTime.UtcNow.ToString("O");
         var message = $"{payload}\n{timestamp}";

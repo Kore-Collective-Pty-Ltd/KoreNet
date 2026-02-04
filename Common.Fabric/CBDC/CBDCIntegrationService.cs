@@ -188,7 +188,7 @@ namespace Common.Fabric.CBDC
 
                 if (!sourceSovereignty.IsValid || !targetSovereignty.IsValid)
                 {
-                    throw new InvalidOperationException("Cross-CBDC settlement sovereignty validation failed");
+                    throw new InvalidOperationException("Cross-CBDC settlement sovereignty validation failed"); // Production: operation guard
                 }
 
                 var settlementResult = await ExecuteAtomicCrossCBDCSettlementAsync(sourceAdapter, targetAdapter, request, ct);

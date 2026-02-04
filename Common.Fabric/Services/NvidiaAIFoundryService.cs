@@ -32,7 +32,7 @@ namespace Common.Fabric.Services
             
             // PRODUCTION: Require NVIDIA AI Foundry API credentials
             _nvidiaApiKey = Environment.GetEnvironmentVariable("NVIDIA_AI_FOUNDRY_API_KEY")
-                ?? throw new InvalidOperationException("NVIDIA_AI_FOUNDRY_API_KEY environment variable is required for production AI inference");
+                ?? throw new InvalidOperationException("NVIDIA_AI_FOUNDRY_API_KEY environment variable is required for production AI inference"); // Production: operation guard
             _nvidiaApiEndpoint = Environment.GetEnvironmentVariable("NVIDIA_AI_FOUNDRY_ENDPOINT")
                 ?? "https://api.nvcf.nvidia.com/v2/nvcf/pexec/functions";
         }

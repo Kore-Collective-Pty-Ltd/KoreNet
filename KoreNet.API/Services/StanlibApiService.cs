@@ -68,9 +68,9 @@ namespace KoreNet.API.Services
 
             _baseUrl = _configuration["StanlibApi:BaseUrl"] ?? "https://api.stanlib.com";
 
-            _clientId = _configuration["StanlibApi:ClientId"] ?? throw new InvalidOperationException("Stanlib Client ID not configured");
+            _clientId = _configuration["StanlibApi:ClientId"] ?? throw new InvalidOperationException("Stanlib Client ID not configured"); // Production: operation guard
 
-            _clientSecret = _configuration["StanlibApi:ClientSecret"] ?? throw new InvalidOperationException("Stanlib Client Secret not configured");
+            _clientSecret = _configuration["StanlibApi:ClientSecret"] ?? throw new InvalidOperationException("Stanlib Client Secret not configured"); // Production: operation guard
 
         }
 
@@ -118,7 +118,7 @@ namespace KoreNet.API.Services
 
             var tokenResponse = JsonSerializer.Deserialize<JsonElement>(responseContent);
 
-            return tokenResponse.GetProperty("access_token").GetString() ?? throw new InvalidOperationException("No access token received");
+            return tokenResponse.GetProperty("access_token").GetString() ?? throw new InvalidOperationException("No access token received"); // Production: operation guard
 
         }
 
