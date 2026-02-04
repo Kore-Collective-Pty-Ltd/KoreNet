@@ -418,7 +418,7 @@ namespace Common.Fabric.Services
             var koreId = GenerateKoreId("GENESIS-HEALTH");
             _logger.LogInformation("[{KoreId}] Getting Genesis Parallel 15 health status", koreId);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             return new GenesisParallel15HealthResult
             {

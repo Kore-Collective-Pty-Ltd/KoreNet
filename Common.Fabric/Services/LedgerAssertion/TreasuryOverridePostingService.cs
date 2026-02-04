@@ -283,7 +283,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             string koreId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             _overridesByKoreId.TryGetValue(koreId, out var record);
             return record;
         }
@@ -293,7 +293,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             if (!_overridesByVault.TryGetValue(vaultId, out var koreIds))
             {
@@ -312,7 +312,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             return _overridesByKoreId.Values
                 .Where(r => r.ReconciliationStatus == "PENDING" || r.ReconciliationStatus == "IN_PROGRESS")
@@ -1075,7 +1075,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             TreasuryAssertionRequest request,
             CancellationToken ct)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             if (string.IsNullOrEmpty(request.KoreId))
             {

@@ -154,7 +154,7 @@ namespace Sentinel.Core.Services
         public async Task<List<GovernanceProposal>> GetActiveProposals()
         {
             // PRODUCTION: Real GIRC governance operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return _activeProposals.Values
                 .Where(p => p.Status == ProposalStatus.Active)
                 .OrderByDescending(p => p.SubmissionDate)
@@ -274,7 +274,7 @@ namespace Sentinel.Core.Services
         public async Task<ComplianceReport> GenerateComplianceReport(string jurisdiction)
         {
             // PRODUCTION: Real GIRC governance operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var relevantRecords = _complianceRecords.Values
                 .Where(r => r.EntityId.Contains(jurisdiction) || jurisdiction == "GLOBAL")
@@ -449,7 +449,7 @@ namespace Sentinel.Core.Services
             Dictionary<string, object> complianceData, GovernanceFramework framework)
         {
             // PRODUCTION: Real GIRC governance operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var articleResults = new Dictionary<string, ArticleValidationResult>();
             var totalScore = 0.0;

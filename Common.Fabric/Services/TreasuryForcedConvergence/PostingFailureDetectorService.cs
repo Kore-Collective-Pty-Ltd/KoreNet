@@ -506,7 +506,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             string koreId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             _failuresByKoreId.TryGetValue(koreId, out var record);
             return record;
         }
@@ -516,7 +516,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var query = _failuresByKoreId.Values.Where(f => f.IsActive);
 
@@ -536,7 +536,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             return _failuresByKoreId.Values
                 .Where(f => f.IsActive && f.CurrentEscalationTier == tier)
@@ -610,7 +610,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             string bankSwift,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return GetBankEscalationConfigurationInternal(bankSwift);
         }
 

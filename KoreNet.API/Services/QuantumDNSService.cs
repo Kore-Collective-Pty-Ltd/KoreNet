@@ -76,7 +76,7 @@ namespace KoreNet.API.Services
 
         public async Task<List<string>> GetQuantumResolversAsync()
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Quantum resolvers retrieval requires real quantum DNS infrastructure integration
             _logger.LogError("PRODUCTION: GetQuantumResolversAsync requires real quantum DNS infrastructure integration");
             throw new InvalidOperationException(
@@ -86,7 +86,7 @@ namespace KoreNet.API.Services
 
         public async Task<bool> ValidateQuantumTLDAsync(string domain)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Quantum TLD validation requires real quantum DNS registry integration
             _logger.LogError("PRODUCTION: ValidateQuantumTLDAsync requires real quantum DNS registry integration for domain {Domain}", domain);
             throw new InvalidOperationException(
@@ -96,7 +96,7 @@ namespace KoreNet.API.Services
 
         private async Task<string> ResolveToQuantumIPAsync(string domain)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Quantum IP resolution requires real quantum DNS resolver integration
             _logger.LogError("PRODUCTION: ResolveToQuantumIPAsync requires real quantum DNS resolver integration for domain {Domain}", domain);
             throw new InvalidOperationException(
@@ -106,7 +106,7 @@ namespace KoreNet.API.Services
 
         private async Task<string> ApplyQuantumEncryptionAsync(string ip)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Quantum encryption requires real quantum cryptography service integration
             _logger.LogError("PRODUCTION: ApplyQuantumEncryptionAsync requires real quantum cryptography service integration for IP {IP}", ip);
             throw new InvalidOperationException(

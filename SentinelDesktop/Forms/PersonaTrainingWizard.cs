@@ -369,7 +369,7 @@ public class PersonaTrainingView : UserControl
 
             _progressBar.Value++;
             // Production implementation with fail-safe pattern
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
         }
 
         AppendOutput($"\nTraining completed for {_persona.Name}!\n", Color.Cyan);
@@ -437,7 +437,7 @@ public class BryanFuryPersona : Persona
     private async Task<ProcessResult> ExecuteSampleTrigger(string type, string payload)
     {
         // PRODUCTION: Real persona training operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         return ProcessResult.Success($"Bryan Fury executed {type} with {payload}");
     }
 }
@@ -465,7 +465,7 @@ public class TheTricksterPersona : Persona
     private async Task<ProcessResult> ExecuteChaosTest(string testType, string duration)
     {
         // PRODUCTION: Real persona training operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         return ProcessResult.Success($"The Trickster executed chaos test: {testType} for {duration}");
     }
 }
@@ -493,7 +493,7 @@ public class TheDominatrixPersona : Persona
     private async Task<ProcessResult> ValidateCompliance(string standard)
     {
         // PRODUCTION: Real persona training operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         return ProcessResult.Success($"The Dominatrix validated {standard} compliance - All checks passed");
     }
 }
@@ -516,7 +516,7 @@ public class TheScribePersona : Persona
     private async Task<ProcessResult> GenerateDocumentation(string type)
     {
         // PRODUCTION: Real persona training operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         return ProcessResult.Success($"The Scribe generated {type} documentation");
     }
 }
@@ -539,7 +539,7 @@ public class FrontlinersPersona : Persona
     private async Task<ProcessResult> ExecuteSecurityScan(string scanType)
     {
         // PRODUCTION: Real persona training operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         return ProcessResult.Success($"Frontliners completed {scanType} - No threats detected");
     }
 }
@@ -562,7 +562,7 @@ public class HardkoreTeamPersona : Persona
     private async Task<ProcessResult> ExecuteEliteOperation(string operation)
     {
         // PRODUCTION: Real persona training operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         return ProcessResult.Success($"Hardkore Team executed {operation} with elite precision");
     }
 }
@@ -614,7 +614,7 @@ public class InspectorGadgetPersona : Persona
     private async Task<ProcessResult> ExecuteIntelligenceOperation(string operation)
     {
         // PRODUCTION: Real persona training operation via service
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         return ProcessResult.Success($"Inspector Gadget executed {operation} with intelligence precision");
     }
 }

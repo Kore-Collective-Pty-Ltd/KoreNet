@@ -82,7 +82,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving audit trail for entity {EntityId}", entityId);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Audit trail retrieval requires real audit storage service integration
             _logger.LogError("PRODUCTION: GetAuditTrailAsync requires real audit storage service integration for entity {EntityId}", entityId);
             throw new InvalidOperationException(
@@ -158,7 +158,7 @@ namespace KoreNet.API.Services
         private async Task<string> GenerateImmutableHashAsync(ULLAuditRecord record)
         {
             // PRODUCTION: Real KoreNation governance operation via service
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             
             var data = $"{record.EntityId}|{record.TransactionId}|{record.Action}|{record.Amount}|{record.Timestamp:O}";
             using var sha256 = SHA256.Create();
@@ -168,7 +168,7 @@ namespace KoreNet.API.Services
 
         private async Task<bool> CheckGovernanceCompliance(string transactionId)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Governance compliance check requires real compliance service integration
             _logger.LogError("PRODUCTION: CheckGovernanceCompliance requires real compliance service integration for transaction {TransactionId}", transactionId);
             throw new InvalidOperationException(

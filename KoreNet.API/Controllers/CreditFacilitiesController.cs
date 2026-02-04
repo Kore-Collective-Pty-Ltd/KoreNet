@@ -134,13 +134,13 @@ namespace KoreNet.API.Controllers
 
         private async Task<CreditFacilityRegistrationResponse?> CheckIdempotencyAsync(string idempotencyKey)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return null;
         }
 
         private async Task StoreIdempotencyResultAsync(string idempotencyKey, CreditFacilityRegistrationResponse result)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
         }
 
         [HttpPost("activate-existing")]

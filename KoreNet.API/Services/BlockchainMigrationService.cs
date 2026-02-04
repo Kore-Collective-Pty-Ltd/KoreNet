@@ -231,7 +231,7 @@ namespace KoreNet.API.Services
 
         private async Task<string> GenerateEventHashAsync(string migrationId, MigrationEventType eventType, object eventData)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             
             var dataString = System.Text.Json.JsonSerializer.Serialize(new
             {

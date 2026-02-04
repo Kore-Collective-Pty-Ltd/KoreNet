@@ -101,7 +101,7 @@ namespace KoreNet.API.Services
 
         public async Task<FundsMovementResult> ProcessFundsMovementAsync(FundsMovementRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Funds movement requires real treasury/nostro management service integration
             _logger.LogError("PRODUCTION: ProcessFundsMovementAsync requires real treasury service integration for transaction {TransactionId}", request.TransactionId);
             throw new InvalidOperationException(
@@ -111,7 +111,7 @@ namespace KoreNet.API.Services
 
         public async Task<InstrumentValidationResult> ValidateInstrumentAsync(InstrumentValidationRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Instrument validation requires real instrument registry/validation service integration
             _logger.LogError("PRODUCTION: ValidateInstrumentAsync requires real instrument validation service integration for transaction {TransactionId}", request.TransactionId);
             throw new InvalidOperationException(
@@ -121,7 +121,7 @@ namespace KoreNet.API.Services
 
         public async Task<ComplianceValidationResult> ValidateComplianceAsync(ComplianceValidationRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Compliance validation requires real AML/KYC/regulatory compliance service integration
             _logger.LogError("PRODUCTION: ValidateComplianceAsync requires real compliance service integration for transaction {TransactionId}", request.TransactionId);
             throw new InvalidOperationException(
@@ -131,7 +131,7 @@ namespace KoreNet.API.Services
 
         private async Task<string> ProcessNostroManagementAsync(FundsMovementRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Nostro management requires real correspondent banking service integration
             _logger.LogError("PRODUCTION: ProcessNostroManagementAsync requires real nostro management service integration");
             throw new InvalidOperationException(
@@ -141,7 +141,7 @@ namespace KoreNet.API.Services
 
         private async Task<string> ProcessLiquidityOptimizationAsync(FundsMovementRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Liquidity optimization requires real treasury/liquidity management service integration
             _logger.LogError("PRODUCTION: ProcessLiquidityOptimizationAsync requires real liquidity management service integration");
             throw new InvalidOperationException(
@@ -151,7 +151,7 @@ namespace KoreNet.API.Services
 
         private async Task<ValidatedInstrument> ValidateSingleInstrumentAsync(string instrument)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Single instrument validation requires real instrument registry service integration
             _logger.LogError("PRODUCTION: ValidateSingleInstrumentAsync requires real instrument validation service integration for instrument {Instrument}", instrument);
             throw new InvalidOperationException(
@@ -161,7 +161,7 @@ namespace KoreNet.API.Services
 
         private async Task<JurisdictionResult> ValidateJurisdictionAsync(string jurisdiction, ComplianceValidationRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Jurisdiction validation requires real regulatory compliance service integration
             _logger.LogError("PRODUCTION: ValidateJurisdictionAsync requires real regulatory compliance service integration for jurisdiction {Jurisdiction}", jurisdiction);
             throw new InvalidOperationException(
@@ -171,7 +171,7 @@ namespace KoreNet.API.Services
 
         private async Task<string> GenerateQuantumReceiptAsync(string transactionId, QuantumPostmanRequest request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Quantum receipt generation requires real quantum signing/HSM service integration
             _logger.LogError("PRODUCTION: GenerateQuantumReceiptAsync requires real quantum signing service integration for transaction {TransactionId}", transactionId);
             throw new InvalidOperationException(
@@ -191,7 +191,7 @@ namespace KoreNet.API.Services
 
         private async Task<bool> ValidateInstrumentTypeAsync(string instrumentType, string instrument)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Instrument type validation requires real instrument registry service integration
             _logger.LogError("PRODUCTION: ValidateInstrumentTypeAsync requires real instrument registry service integration for type {InstrumentType}", instrumentType);
             throw new InvalidOperationException(
