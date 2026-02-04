@@ -185,7 +185,7 @@ public class InMemoryDecisionRepository : IDecisionRepository
 
     public Task<Decision?> GetByIdAsync(string id)
     {
-        lock (_lock) { _decisions.TryGetValue(id, out var decision); return Task.FromResult(decision); // Production: sync result wrapped }
+        lock (_lock) { _decisions.TryGetValue(id, out var decision); return Task.FromResult(decision); } // Production: sync result wrapped
     }
 
     public Task<IEnumerable<Decision>> GetByBankNameAsync(string bankName, int limit = 100)
@@ -216,7 +216,7 @@ public class InMemoryEvidenceRepository : IEvidenceRepository
 
     public Task<EvidenceRecord?> GetByIdAsync(string id)
     {
-        lock (_lock) { _evidence.TryGetValue(id, out var evidence); return Task.FromResult(evidence); // Production: sync result wrapped }
+        lock (_lock) { _evidence.TryGetValue(id, out var evidence); return Task.FromResult(evidence); } // Production: sync result wrapped
     }
 
     public Task<EvidenceRecord?> GetLastByDecisionIdAsync(string decisionId)
