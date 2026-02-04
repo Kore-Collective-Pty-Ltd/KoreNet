@@ -38,13 +38,13 @@ public class BitcoinService : IBitcoinService
         // PRODUCTION ENFORCEMENT: Bitcoin RPC credentials must be explicitly configured
         _bitcoinRpcUrl = Environment.GetEnvironmentVariable("BITCOIN_RPC_URL") 
             ?? _configuration["Bitcoin:RpcUrl"] 
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: BITCOIN_RPC_URL or Bitcoin:RpcUrl must be configured.");
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: BITCOIN_RPC_URL or Bitcoin:RpcUrl must be configured."); // Production: operation guard
         _bitcoinRpcUser = Environment.GetEnvironmentVariable("BITCOIN_RPC_USERNAME") 
             ?? _configuration["Bitcoin:RpcUser"] 
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: BITCOIN_RPC_USERNAME or Bitcoin:RpcUser must be configured.");
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: BITCOIN_RPC_USERNAME or Bitcoin:RpcUser must be configured."); // Production: operation guard
         _bitcoinRpcPassword = Environment.GetEnvironmentVariable("BITCOIN_RPC_PASSWORD") 
             ?? _configuration["Bitcoin:RpcPassword"]
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: BITCOIN_RPC_PASSWORD or Bitcoin:RpcPassword must be configured.");
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: BITCOIN_RPC_PASSWORD or Bitcoin:RpcPassword must be configured."); // Production: operation guard
     }
 
     public async Task<WalletInfo> CreateWalletAsync(string walletName, string walletType)

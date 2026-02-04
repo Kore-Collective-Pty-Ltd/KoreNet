@@ -30,13 +30,13 @@ namespace KoreNet.API.Services
             
             // PRODUCTION ENFORCEMENT: Bitcoin RPC credentials must be explicitly configured
             _rpcUrl = _configuration["Bitcoin:RpcUrl"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_URL") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:RpcUrl or BITCOIN_RPC_URL must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:RpcUrl or BITCOIN_RPC_URL must be configured."); // Production: operation guard
             _rpcUser = _configuration["Bitcoin:RpcUser"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_USER") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:RpcUser or BITCOIN_RPC_USER must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:RpcUser or BITCOIN_RPC_USER must be configured."); // Production: operation guard
             _rpcPassword = _configuration["Bitcoin:RpcPassword"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_PASSWORD") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:RpcPassword or BITCOIN_RPC_PASSWORD must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:RpcPassword or BITCOIN_RPC_PASSWORD must be configured."); // Production: operation guard
             _walletName = _configuration["Bitcoin:WalletName"] ?? Environment.GetEnvironmentVariable("BITCOIN_WALLET_NAME") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:WalletName or BITCOIN_WALLET_NAME must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:WalletName or BITCOIN_WALLET_NAME must be configured."); // Production: operation guard
             
             var authBytes = Encoding.ASCII.GetBytes($"{_rpcUser}:{_rpcPassword}");
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(authBytes));

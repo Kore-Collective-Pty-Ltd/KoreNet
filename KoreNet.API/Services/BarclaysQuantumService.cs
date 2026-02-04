@@ -372,7 +372,7 @@ namespace KoreNet.API.Services
                 var configKey = _configuration["KORE_LICK_HMAC_KEY"];
                 if (string.IsNullOrEmpty(configKey))
                 {
-                    throw new InvalidOperationException("KORE_LICK_HMAC_KEY not found in configuration or Key Vault");
+                    throw new InvalidOperationException("KORE_LICK_HMAC_KEY not found in configuration or Key Vault"); // Production: operation guard
                 }
                 return configKey;
             }

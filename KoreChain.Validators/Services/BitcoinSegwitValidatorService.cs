@@ -146,7 +146,7 @@ namespace KoreChain.Validators.Services
                         network = _networkName
                     });
 
-                    return txHash ?? throw new InvalidOperationException("Transaction hash was null");
+                    return txHash ?? throw new InvalidOperationException("Transaction hash was null"); // Production: operation guard
                 }
 
                 await _auditTrail.LogAsync($"{_networkName}TransactionFailed", new

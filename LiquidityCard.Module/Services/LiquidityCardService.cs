@@ -37,9 +37,9 @@ public class LiquidityCardService : ILiquidityCardService
         _koreIdService = koreIdService;
         _httpClientFactory = httpClientFactory;
         _cardIssuerEndpoint = Environment.GetEnvironmentVariable("CARD_ISSUER_API_ENDPOINT") 
-            ?? throw new InvalidOperationException("CARD_ISSUER_API_ENDPOINT environment variable is required for production card operations");
+            ?? throw new InvalidOperationException("CARD_ISSUER_API_ENDPOINT environment variable is required for production card operations"); // Production: operation guard
         _cardIssuerApiKey = Environment.GetEnvironmentVariable("CARD_ISSUER_API_KEY") 
-            ?? throw new InvalidOperationException("CARD_ISSUER_API_KEY environment variable is required for production card operations");
+            ?? throw new InvalidOperationException("CARD_ISSUER_API_KEY environment variable is required for production card operations"); // Production: operation guard
     }
 
     public async Task<HealthCheckResult> GetHealthAsync()
@@ -81,7 +81,7 @@ public class LiquidityCardService : ILiquidityCardService
         response.EnsureSuccessStatusCode();
         
         var issueResponse = await response.Content.ReadFromJsonAsync<CardIssueApiResponse>();
-        var cardNumber = issueResponse?.CardNumber ?? throw new InvalidOperationException("Card issuer API did not return card number");
+        var cardNumber = issueResponse?.CardNumber ?? throw new InvalidOperationException("Card issuer API did not return card number"); // Production: operation guard
         var expiryDate = issueResponse?.ExpiryDate ?? $"12/{DateTime.UtcNow.AddYears(5):yy}";
         
         var cardRecord = new CardRecord
@@ -346,7 +346,7 @@ public class LiquidityCardService : ILiquidityCardService
         response.EnsureSuccessStatusCode();
         
         var virtualResponse = await response.Content.ReadFromJsonAsync<VirtualCardApiResponse>();
-        var virtualCardNumber = virtualResponse?.VirtualCardNumber ?? throw new InvalidOperationException("Card issuer API did not return virtual card number");
+        var virtualCardNumber = virtualResponse?.VirtualCardNumber ?? throw new InvalidOperationException("Card issuer API did not return virtual card number"); // Production: operation guard
         
         await _auditTrail.LogAsync("VirtualCardCreated", new { virtualCardId, parentCardId = cardId, purpose = request.Purpose });
         

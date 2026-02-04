@@ -42,7 +42,7 @@ namespace Common.Fabric.Payments
             _auditTrail = auditTrail;
             _lickService = lickService;
             
-            _secretKey = configuration["Paystack:SecretKey"] ?? throw new InvalidOperationException("Paystack SecretKey not configured");
+            _secretKey = configuration["Paystack:SecretKey"] ?? throw new InvalidOperationException("Paystack SecretKey not configured"); // Production: operation guard
             _apiBaseUrl = configuration["Paystack:ApiBaseUrl"] ?? "https://api.paystack.co";
             
             ConfigureHttpClient();

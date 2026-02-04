@@ -24,7 +24,7 @@ namespace Common.Fabric.RetroOps.Resilience
             ILogger<PollyConnectorResilience> logger,
             ResilienceConfig? config = null)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
             _config = config ?? new ResilienceConfig();
 
             InitializePipelines();

@@ -320,7 +320,7 @@ namespace KoreNet.API.Services
                 if (consent == null || consent.Status != "Authorized" || string.IsNullOrEmpty(consent.AccessToken))
                 {
                     _logger.LogWarning("Cannot fetch balance - consent {ConsentId} not found or not authorized", consentId);
-                    throw new InvalidOperationException("Consent not found or not authorized");
+                    throw new InvalidOperationException("Consent not found or not authorized"); // Production: operation guard
                 }
 
                 return await _provider.FetchBalanceAsync(consent.AccessToken, accountId);

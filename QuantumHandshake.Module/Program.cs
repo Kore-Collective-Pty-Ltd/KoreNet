@@ -251,12 +251,12 @@ public class QuantumHandshakeService : IQuantumHandshakeService
     {
         if (!_sessions.TryGetValue(handshakeId, out var session))
         {
-            throw new InvalidOperationException("Handshake session not found");
+            throw new InvalidOperationException("Handshake session not found"); // Production: operation guard
         }
 
         if (session.Status != "VALIDATED")
         {
-            throw new InvalidOperationException("Handshake must be validated before key exchange");
+            throw new InvalidOperationException("Handshake must be validated before key exchange"); // Production: operation guard
         }
 
         session.Status = "KEY_EXCHANGED";
