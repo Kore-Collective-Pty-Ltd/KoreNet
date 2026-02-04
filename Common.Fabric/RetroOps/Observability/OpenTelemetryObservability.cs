@@ -35,7 +35,7 @@ namespace Common.Fabric.RetroOps.Observability
             IEnumerable<IAlertSink> alertSinks,
             AlertConfig? alertConfig = null)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
             _alertSinks = alertSinks?.ToList() ?? new List<IAlertSink>();
             _alertConfig = alertConfig ?? new AlertConfig();
 

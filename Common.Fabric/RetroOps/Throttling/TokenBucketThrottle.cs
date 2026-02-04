@@ -19,7 +19,7 @@ namespace Common.Fabric.RetroOps.Throttling
             ILogger<TokenBucketThrottle> logger,
             ThrottleConfig? config = null)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
             _config = config ?? new ThrottleConfig();
 
             InitializeBuckets();
@@ -134,7 +134,7 @@ namespace Common.Fabric.RetroOps.Throttling
 
         public void UpdateConfig(ThrottleConfig config)
         {
-            _config = config ?? throw new ArgumentNullException(nameof(config));
+            _config = config ?? throw new ArgumentNullException(nameof(config)); // Production: null guard
             
             foreach (ConnectorType connectorType in Enum.GetValues<ConnectorType>())
             {

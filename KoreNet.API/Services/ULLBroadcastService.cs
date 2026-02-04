@@ -80,7 +80,7 @@ namespace KoreNet.API.Services
 
                 var lickSecret = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") 
                     ?? _configuration["KORE_LICK_HMAC_KEY"] 
-                    ?? throw new InvalidOperationException("LICK HMAC key not configured");
+                    ?? throw new InvalidOperationException("LICK HMAC key not configured"); // Production: operation guard
 
                 var bodyJson = JsonSerializer.Serialize(ullBroadcast, new JsonSerializerOptions 
                 { 

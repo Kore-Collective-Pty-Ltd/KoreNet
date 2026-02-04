@@ -63,7 +63,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         response.EnsureSuccessStatusCode();
         
         var networkResult = await response.Content.ReadFromJsonAsync<CardNetworkIssuanceResponse>();
-        if (networkResult == null) throw new InvalidOperationException("Failed to get card issuance response from network");
+        if (networkResult == null) throw new InvalidOperationException("Failed to get card issuance response from network"); // Production: operation guard
         
         var cardId = networkResult.CardId;
         var maskedPan = networkResult.MaskedPan;
@@ -214,7 +214,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         processorResponse.EnsureSuccessStatusCode();
         
         var authResult = await processorResponse.Content.ReadFromJsonAsync<PaymentProcessorAuthResponse>();
-        var authCode = authResult?.AuthCode ?? throw new InvalidOperationException("Failed to get auth code from payment processor");
+        var authCode = authResult?.AuthCode ?? throw new InvalidOperationException("Failed to get auth code from payment processor"); // Production: operation guard
 
         var transaction = new CardTransactionEntity
         {
@@ -332,7 +332,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         response.EnsureSuccessStatusCode();
         
         var networkResult = await response.Content.ReadFromJsonAsync<CardNetworkIssuanceResponse>();
-        if (networkResult == null) throw new InvalidOperationException("Failed to get replacement card response from network");
+        if (networkResult == null) throw new InvalidOperationException("Failed to get replacement card response from network"); // Production: operation guard
         
         var newCardId = networkResult.CardId;
         var newMaskedPan = networkResult.MaskedPan;

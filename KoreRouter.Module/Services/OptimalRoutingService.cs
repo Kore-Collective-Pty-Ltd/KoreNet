@@ -208,7 +208,7 @@ namespace KoreRouter.Module.Services
         {
             if (!routes.Any())
             {
-                throw new InvalidOperationException("No available routes found");
+                throw new InvalidOperationException("No available routes found"); // Production: operation guard
             }
 
             switch (request.Priority)

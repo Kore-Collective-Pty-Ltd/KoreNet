@@ -22,8 +22,8 @@ namespace Common.Fabric.RetroOps.Guards
             IOpsRunRepository opsRunRepository,
             bool twoPersonRuleEnabled = false)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _opsRunRepository = opsRunRepository ?? throw new ArgumentNullException(nameof(opsRunRepository));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
+            _opsRunRepository = opsRunRepository ?? throw new ArgumentNullException(nameof(opsRunRepository)); // Production: null guard
             _twoPersonRuleEnabled = twoPersonRuleEnabled;
         }
 

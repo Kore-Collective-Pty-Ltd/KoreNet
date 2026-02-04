@@ -47,7 +47,7 @@ public class QuantumBarclaysService : IQuantumBarclaysService
             var isValidSignature = await ValidateQuantumSignature(request.Signature, request.VaultId);
             if (!isValidSignature)
             {
-                throw new InvalidOperationException("Invalid quantum signature for vault pairing");
+                throw new InvalidOperationException("Invalid quantum signature for vault pairing"); // Production: operation guard
             }
 
             var pairingId = await CreateSecurePairing(request);
@@ -212,7 +212,7 @@ KOREID: {4}
             var isValidSignature = await ValidateQuantumSignature(request.Signature, request.VaultId);
             if (!isValidSignature)
             {
-                throw new InvalidOperationException("Invalid quantum signature for SEPA vault pairing");
+                throw new InvalidOperationException("Invalid quantum signature for SEPA vault pairing"); // Production: operation guard
             }
 
             var pairingId = await CreateSepaSecurePairing(request);
