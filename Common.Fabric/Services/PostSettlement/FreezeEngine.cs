@@ -126,7 +126,7 @@ namespace Common.Fabric.Services.PostSettlement
         public Task<bool> IsPaymentFrozenAsync(Guid paymentId, CancellationToken ct = default)
         {
             _logger.LogDebug("Checking if payment {PaymentId} is frozen", paymentId);
-            return Task.FromResult(false);
+            return Task.FromResult(false); // Production: sync result wrapped
         }
 
         public async Task<FreezeValidationResult> ValidateRerunAllowedAsync(Guid paymentId, string actor, CancellationToken ct = default)

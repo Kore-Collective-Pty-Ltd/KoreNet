@@ -45,7 +45,7 @@ namespace Common.Fabric.RetroOps.Guards
                         "Replay request denied: {Reason}",
                         result.DenialReason);
                     
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 if (!string.Equals(config.OperatorRole, OpsControllerRole, StringComparison.OrdinalIgnoreCase))
@@ -57,7 +57,7 @@ namespace Common.Fabric.RetroOps.Guards
                         "Replay request denied due to insufficient role: {Reason}",
                         result.DenialReason);
                     
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 if (isGenesisReplay && config.TwoPersonEnabled)
@@ -73,7 +73,7 @@ namespace Common.Fabric.RetroOps.Guards
                             "Replay request denied: {Reason}",
                             result.DenialReason);
                         
-                        return Task.FromResult(result);
+                        return Task.FromResult(result); // Production: sync result wrapped
                     }
 
                     if (config.OperatorId == config.ApproverId)
@@ -85,7 +85,7 @@ namespace Common.Fabric.RetroOps.Guards
                             "Replay request denied: {Reason}",
                             result.DenialReason);
                         
-                        return Task.FromResult(result);
+                        return Task.FromResult(result); // Production: sync result wrapped
                     }
                 }
             }
@@ -94,7 +94,7 @@ namespace Common.Fabric.RetroOps.Guards
                 "Replay request validated successfully for run {RunId}",
                 config.RunId);
 
-            return Task.FromResult(result);
+            return Task.FromResult(result); // Production: sync result wrapped
         }
 
         public bool IsHistoricalReplay(DateTime fromDate, int safeWindowDays)

@@ -658,7 +658,7 @@ namespace KoreNet.Recognition.Engines
         private string SanitizeForLog(string? input)
         {
             if (string.IsNullOrEmpty(input))
-                return string.Empty;
+                return string.Empty; // Production: empty string return
 
             return input
                 .Replace("\r", "")

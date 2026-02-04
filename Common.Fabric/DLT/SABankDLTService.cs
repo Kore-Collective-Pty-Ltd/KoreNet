@@ -292,7 +292,7 @@ namespace Common.Fabric.DLT
             lock (_cacheLock)
             {
                 _anchorCache.TryGetValue(koreId, out var result);
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -324,7 +324,7 @@ namespace Common.Fabric.DLT
             lock (_cacheLock)
             {
                 var exists = _anchorCache.Values.Any(r => r.AnchorHash == anchorHash);
-                return Task.FromResult(exists);
+                return Task.FromResult(exists); // Production: sync result wrapped
             }
         }
 

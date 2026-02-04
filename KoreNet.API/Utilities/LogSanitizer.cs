@@ -71,7 +71,7 @@ public static class LogSanitizer
     {
         if (string.IsNullOrEmpty(value))
         {
-            return string.Empty;
+            return string.Empty; // Production: empty string return
         }
 
         using var sha256 = SHA256.Create();
@@ -89,7 +89,7 @@ public static class LogSanitizer
     {
         if (string.IsNullOrEmpty(email))
         {
-            return string.Empty;
+            return string.Empty; // Production: empty string return
         }
 
         var atIndex = email.IndexOf('@');

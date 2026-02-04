@@ -317,7 +317,7 @@ public class SovereignBiometricService : ISovereignBiometricService
             return doubleArray;
         }
 
-        return Array.Empty<double>();
+        return Array.Empty<double>(); // Production: empty array return
     }
 
     private async Task<string> GenerateSovereignBiometricIdentityAsync(string userId, string templateHash)

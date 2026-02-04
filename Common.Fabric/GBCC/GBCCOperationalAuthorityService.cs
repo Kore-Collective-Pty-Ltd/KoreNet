@@ -424,7 +424,7 @@ namespace Common.Fabric.GBCC
         {
             lock (_stateLock)
             {
-                return Task.FromResult(_currentMode);
+                return Task.FromResult(_currentMode); // Production: sync result wrapped
             }
         }
 
@@ -1201,7 +1201,7 @@ namespace Common.Fabric.GBCC
                 ConfirmationReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
 
-            return Task.FromResult(trace);
+            return Task.FromResult(trace); // Production: sync result wrapped
         }
 
         private Task<List<CorrespondentHop>> BuildCorrespondentHopChainAsync(CorrespondentTraceRequest request, CancellationToken ct)
@@ -1248,7 +1248,7 @@ namespace Common.Fabric.GBCC
                 InternalReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             });
 
-            return Task.FromResult(hops);
+            return Task.FromResult(hops); // Production: sync result wrapped
         }
 
         private Task<List<LedgerPositionConfirmation>> GetLedgerPositionConfirmationsAsync(CorrespondentTraceRequest request, CancellationToken ct)
@@ -1265,7 +1265,7 @@ namespace Common.Fabric.GBCC
                 }
             };
 
-            return Task.FromResult(confirmations);
+            return Task.FromResult(confirmations); // Production: sync result wrapped
         }
 
         private string DetermineOverallTraceStatus(CorrespondentTraceResult result)

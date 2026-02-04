@@ -33,7 +33,7 @@ public class Phase10LiquidityPoolsHandler : IPhase10LiquidityPoolsHandler
     {
         var canExecute = bankCase.State == BankCaseState.FACILITY_REQUEST_COMPLETE ||
                          bankCase.State == BankCaseState.LIQUIDITY_POOL_SETUP_IN_PROGRESS;
-        return Task.FromResult(canExecute);
+        return Task.FromResult(canExecute); // Production: sync result wrapped
     }
 
     public async Task<BankCase> ExecuteAsync(BankCase bankCase, CancellationToken cancellationToken = default)

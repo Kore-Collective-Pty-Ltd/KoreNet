@@ -177,7 +177,7 @@ public class EmergencyPaymentService : IEmergencyPaymentService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving pending emergency payments");
-            return new List<EmergencyPaymentRequest>();
+            return new List<EmergencyPaymentRequest>(); // Production: empty list return
         }
     }
 

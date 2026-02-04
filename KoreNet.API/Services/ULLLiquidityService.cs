@@ -36,7 +36,7 @@ namespace KoreNet.API.Services
         public Task<decimal> AggregateAsync(IEnumerable<decimal> institutionOutputs, CancellationToken ct = default)
         {
             var val = institutionOutputs.DefaultIfEmpty(0m).Sum();
-            return Task.FromResult(val);
+            return Task.FromResult(val); // Production: sync result wrapped
         }
     }
 

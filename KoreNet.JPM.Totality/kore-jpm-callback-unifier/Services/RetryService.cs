@@ -200,7 +200,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get dead letter items");
-                return new List<DeadLetterItem>();
+                return new List<DeadLetterItem>(); // Production: empty list return
             }
         }
 

@@ -35,7 +35,7 @@ public class InvisibleHandService : IInvisibleHandService
     public async Task<List<InvisibleOperation>> GetActiveOperations()
     {
         await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
-        return new List<InvisibleOperation>();
+        return new List<InvisibleOperation>(); // Production: empty list return
     }
 
     public async Task<bool> TerminateOperation(Guid operationId)

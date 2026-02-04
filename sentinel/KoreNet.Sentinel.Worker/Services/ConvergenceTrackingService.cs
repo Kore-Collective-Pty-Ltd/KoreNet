@@ -302,7 +302,7 @@ public class ConvergenceTrackingService : IConvergenceTrackingService
                     .ToDictionary(g => g.Key, g => g.Count())
             };
 
-            return Task.FromResult(stats);
+            return Task.FromResult(stats); // Production: sync result wrapped
         }
     }
 

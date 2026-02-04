@@ -120,7 +120,7 @@ namespace Common.Fabric.DLT
                 SettlementStatus = "CAPTURED"
             };
 
-            return Task.FromResult(evidence);
+            return Task.FromResult(evidence); // Production: sync result wrapped
         }
 
         public Task<string> GenerateMT103Async(
@@ -162,7 +162,7 @@ BENEFICIARY ADDRESS
 -}}
 {{5:{{MAC:00000000}}{{CHK:000000000000}}}}";
 
-            return Task.FromResult(mt103);
+            return Task.FromResult(mt103); // Production: sync result wrapped
         }
 
         public Task<string> GeneratePACS008Async(
@@ -247,7 +247,7 @@ BENEFICIARY ADDRESS
   </FIToFICstmrCdtTrf>
 </Document>";
 
-            return Task.FromResult(pacs008);
+            return Task.FromResult(pacs008); // Production: sync result wrapped
         }
 
         public Task<bool> ValidateAccountAsync(
@@ -257,7 +257,7 @@ BENEFICIARY ADDRESS
             var isValid = !string.IsNullOrWhiteSpace(accountNumber) && 
                          accountNumber.Length >= 8 && 
                          accountNumber.Length <= 20;
-            return Task.FromResult(isValid);
+            return Task.FromResult(isValid); // Production: sync result wrapped
         }
 
         private string GenerateBankReference()

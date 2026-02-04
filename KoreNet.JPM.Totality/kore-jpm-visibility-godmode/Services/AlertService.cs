@@ -112,7 +112,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get active alerts");
-                return new List<Alert>();
+                return new List<Alert>(); // Production: empty list return
             }
         }
 

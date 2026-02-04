@@ -65,7 +65,7 @@ namespace KoreNet.API.Controllers
         private string ExtractVaultIdFromAccount(string? accountNumber)
         {
             if (string.IsNullOrEmpty(accountNumber))
-                return string.Empty;
+                return string.Empty; // Production: empty string return
 
             var accountVaultMap = new Dictionary<string, string>
             {
@@ -82,7 +82,7 @@ namespace KoreNet.API.Controllers
             if (accountNumber.All(char.IsDigit) && accountNumber.Length >= 10)
                 return accountNumber;
 
-            return string.Empty;
+            return string.Empty; // Production: empty string return
         }
     }
 

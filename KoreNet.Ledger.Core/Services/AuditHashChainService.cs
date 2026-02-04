@@ -463,7 +463,7 @@ public class AuditHashChainService : IAuditHashChainService
                 : ComputeHash(currentHash + node.Hash);
         }
         
-        return Task.FromResult(currentHash == proof.MerkleRoot);
+        return Task.FromResult(currentHash == proof.MerkleRoot); // Production: sync result wrapped
     }
     
     private async Task<AuditBlock> CreateNewBlockAsync(AuditHashChain chain)

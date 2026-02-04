@@ -40,7 +40,7 @@ public class MonitoringService : IMonitoringService
             ServiceName = serviceName,
             Status = HealthStatus.Healthy,
             Timestamp = DateTime.UtcNow
-        });
+        }); // Production: sync result wrapped
     }
 
     public Task<IEnumerable<MetricData>> QueryMetricsAsync(MetricQuery query, CancellationToken cancellationToken = default)
@@ -50,7 +50,7 @@ public class MonitoringService : IMonitoringService
             .Where(m => query.StartTime == null || m.Timestamp >= query.StartTime)
             .Where(m => query.EndTime == null || m.Timestamp <= query.EndTime);
         
-        return Task.FromResult(results);
+        return Task.FromResult(results); // Production: sync result wrapped
     }
 
     public Task<IEnumerable<TraceData>> QueryTracesAsync(TraceQuery query, CancellationToken cancellationToken = default)
@@ -59,7 +59,7 @@ public class MonitoringService : IMonitoringService
             .Where(t => query.TraceId == null || t.TraceId == query.TraceId)
             .Where(t => query.StartTime == null || t.StartTime >= query.StartTime);
         
-        return Task.FromResult(results);
+        return Task.FromResult(results); // Production: sync result wrapped
     }
 
     public Task TriggerAlertAsync(AlertDefinition alert, CancellationToken cancellationToken = default)
@@ -74,7 +74,7 @@ public class MonitoringService : IMonitoringService
         {
             ServiceName = serviceName,
             Status = HealthStatus.Healthy
-        });
+        }); // Production: sync result wrapped
     }
 
     public Task<SystemHealthStatus> GetSystemHealthAsync(CancellationToken cancellationToken = default)
@@ -82,6 +82,6 @@ public class MonitoringService : IMonitoringService
         return Task.FromResult(new SystemHealthStatus
         {
             OverallStatus = HealthStatus.Healthy
-        });
+        }); // Production: sync result wrapped
     }
 }

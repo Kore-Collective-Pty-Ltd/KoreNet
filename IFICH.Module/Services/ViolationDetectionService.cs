@@ -229,7 +229,7 @@ namespace IFICH.Module.Services
         public Task<IFICHViolation?> GetViolationAsync(string violationId, CancellationToken ct = default)
         {
             _violationsById.TryGetValue(violationId, out var violation);
-            return Task.FromResult(violation);
+            return Task.FromResult(violation); // Production: sync result wrapped
         }
 
         public Task<List<IFICHViolation>> GetViolationsForParticipantAsync(

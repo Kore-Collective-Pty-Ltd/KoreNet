@@ -238,7 +238,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to list reports");
-                return new List<ReportSummary>();
+                return new List<ReportSummary>(); // Production: empty list return
             }
         }
 
@@ -275,7 +275,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                 _ => new List<ReportTemplate>()
             };
 
-            return Task.FromResult(templates);
+            return Task.FromResult(templates); // Production: sync result wrapped
         }
 
         private List<ReportSection> GenerateReportSections(ReportRequest request)

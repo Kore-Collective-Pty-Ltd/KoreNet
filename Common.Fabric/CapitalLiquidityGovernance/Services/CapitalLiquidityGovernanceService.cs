@@ -407,7 +407,7 @@ public class LCREnforcementService : ILCREnforcementService
     public async Task<List<LCRAction>> GetRequiredActionsAsync(CancellationToken ct = default)
     {
         var state = await GetLCRStateAsync(ct);
-        if (state.IsCompliant) return new List<LCRAction>();
+        if (state.IsCompliant) return new List<LCRAction>(); // Production: empty list return
 
         return new List<LCRAction>
         {
@@ -668,7 +668,7 @@ public class KillSwitchService : IKillSwitchService
             state.KillSwitchStatus[kvp.Key] = kvp.Value.IsActive;
         }
 
-        return Task.FromResult(state);
+        return Task.FromResult(state); // Production: sync result wrapped
     }
 
     public async Task<bool> IsAnyKillSwitchActiveAsync(CancellationToken ct = default)

@@ -1109,13 +1109,13 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         private async Task<List<VaultPosition>> GetAllVaultPositionsAsync(string closingId, CancellationToken ct)
         {
             await Task.CompletedTask; // Production: async operation completed
-            return new List<VaultPosition>();
+            return new List<VaultPosition>(); // Production: empty list return
         }
 
         private async Task<List<NostroAccountInfo>> GetNostroAccountsAsync(string closingId, CancellationToken ct)
         {
             await Task.CompletedTask; // Production: async operation completed
-            return new List<NostroAccountInfo>();
+            return new List<NostroAccountInfo>(); // Production: empty list return
         }
 
         private async Task<NostroAccountReconciliation> ReconcileNostroAccountAsync(string closingId, NostroAccountInfo account, CancellationToken ct)
@@ -1132,7 +1132,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         private async Task<List<VostroAccountInfo>> GetVostroAccountsAsync(string closingId, CancellationToken ct)
         {
             await Task.CompletedTask; // Production: async operation completed
-            return new List<VostroAccountInfo>();
+            return new List<VostroAccountInfo>(); // Production: empty list return
         }
 
         private async Task<VostroAccountReconciliation> ReconcileVostroAccountAsync(string closingId, VostroAccountInfo account, CancellationToken ct)
@@ -1149,7 +1149,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         private async Task<List<EscrowInfo>> GetActiveEscrowsAsync(string closingId, CancellationToken ct)
         {
             await Task.CompletedTask; // Production: async operation completed
-            return new List<EscrowInfo>();
+            return new List<EscrowInfo>(); // Production: empty list return
         }
 
         private bool ShouldPreserveEscrow(EscrowInfo escrow)

@@ -26,7 +26,7 @@ public class Phase2AccountPlanHandler : IPhase2AccountPlanHandler
     {
         var canExecute = bankCase.State == BankCaseState.PROFILE_LINK_COMPLETE ||
                          bankCase.State == BankCaseState.ACCOUNT_PLAN_IN_PROGRESS;
-        return Task.FromResult(canExecute);
+        return Task.FromResult(canExecute); // Production: sync result wrapped
     }
 
     public async Task<BankCase> ExecuteAsync(BankCase bankCase, CancellationToken cancellationToken = default)

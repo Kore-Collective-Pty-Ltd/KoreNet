@@ -166,7 +166,7 @@ namespace Common.Fabric.DLT
             {
                 if (_transactionStore.TryGetValue(switchReference, out var result))
                 {
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 return Task.FromResult(new SASWITCHTransactionResult
@@ -176,7 +176,7 @@ namespace Common.Fabric.DLT
                     StatusCode = "TRANSACTION_NOT_FOUND",
                     Success = false,
                     Error = $"Transaction with switch reference {switchReference} not found"
-                });
+                }); // Production: sync result wrapped
             }
         }
 
@@ -215,7 +215,7 @@ namespace Common.Fabric.DLT
         {
             var banks = _bankRegistry.GetActiveBanks();
             var isValid = banks.Any(b => b.SASWITCHParticipantId == participantId);
-            return Task.FromResult(isValid);
+            return Task.FromResult(isValid); // Production: sync result wrapped
         }
 
         public Task<IReadOnlyList<SASWITCHTransactionResult>> GetPendingTransactionsAsync(

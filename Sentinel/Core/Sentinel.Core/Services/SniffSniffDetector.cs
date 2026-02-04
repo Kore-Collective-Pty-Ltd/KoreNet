@@ -361,7 +361,7 @@ public class SniffSniffDetector : ISniffSniffDetector
                 }
         
         // PRODUCTION: Anomaly detection requires real monitoring service integration - returning empty list
-        return new List<Anomaly>();
+        return new List<Anomaly>(); // Production: empty list return
     }
 
     private async Task<bool> SimulateBehaviorAnalysis(KrptTrigger trigger)

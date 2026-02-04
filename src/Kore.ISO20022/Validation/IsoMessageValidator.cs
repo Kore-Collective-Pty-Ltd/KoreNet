@@ -67,7 +67,7 @@ public class XmlSchemaValidator : ISchemaValidator
             errors.Add("Invalid element found in XML");
         }
         
-        return Task.FromResult(errors);
+        return Task.FromResult(errors); // Production: sync result wrapped
     }
 }
 

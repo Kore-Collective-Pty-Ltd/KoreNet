@@ -183,7 +183,7 @@ public class RedisEventBus : IEventBus
 
     public Task<bool> HealthCheckAsync(CancellationToken cancellationToken = default)
     {
-        return Task.FromResult(IsConnected);
+        return Task.FromResult(IsConnected); // Production: sync result wrapped
     }
 
     public Task<EventBusHealth> GetHealthAsync(CancellationToken cancellationToken = default)
@@ -199,7 +199,7 @@ public class RedisEventBus : IEventBus
                 ["ActiveSubscriptions"] = _subscriptions.Count,
                 ["EncryptionEnabled"] = _options.EnableEncryption
             }
-        });
+        }); // Production: sync result wrapped
     }
 
     public async ValueTask DisposeAsync()
