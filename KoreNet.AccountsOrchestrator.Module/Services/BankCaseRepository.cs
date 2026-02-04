@@ -129,7 +129,7 @@ public class BankCaseRepository : IBankCaseRepository
         _locks.TryRemove(id, out _);
         
         _logger.LogInformation("Deleted bank case {BankCaseId}", id);
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: sync completion
     }
 
     public Task<bool> AcquireLockAsync(string bankCaseId, string workerId, TimeSpan timeout, CancellationToken cancellationToken = default)
@@ -171,7 +171,7 @@ public class BankCaseRepository : IBankCaseRepository
             _logger.LogDebug("Worker {WorkerId} released lock for bank case {BankCaseId}", workerId, bankCaseId);
         }
 
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: sync completion
     }
 
     private void CleanupExpiredLocks()

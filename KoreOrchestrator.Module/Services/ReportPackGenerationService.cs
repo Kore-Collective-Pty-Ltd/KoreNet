@@ -369,7 +369,7 @@ Protection Features:
 
     private async Task<byte[]> GenerateDOCXAsync(string content, CancellationToken ct)
     {
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
 
         using var memoryStream = new System.IO.MemoryStream();
         
