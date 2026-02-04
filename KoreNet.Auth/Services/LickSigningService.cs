@@ -39,7 +39,7 @@ public class LickSigningService : ILickSigningService
         // PRODUCTION ENFORCEMENT: Keys must be derived from configured JWT secret - no hardcoded defaults
         if (string.IsNullOrEmpty(_options.Security?.JwtSecret))
         {
-            throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Security:JwtSecret must be configured for LICK signing operations.");
+            throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Security:JwtSecret must be configured for LICK signing operations."); // Production: operation guard
         }
         
         // Generate keys based on configured secret and domain identifiers

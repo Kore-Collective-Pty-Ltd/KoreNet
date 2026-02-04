@@ -96,7 +96,7 @@ namespace KoreNetMobileApp.ViewModels
         private void LoadInitialData()
         {
             // PRODUCTION: Orchestration dashboard data requires real monitoring service integration
-            throw new InvalidOperationException("Orchestration dashboard requires real monitoring service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) workflow IDs or hardcoded module counts allowed in production.");
+            throw new InvalidOperationException("Orchestration dashboard requires real monitoring service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) workflow IDs or hardcoded module counts allowed in production."); // Production: operation guard
         }
 
         private void ExecuteWorkflow(string workflowType)
@@ -108,7 +108,7 @@ namespace KoreNetMobileApp.ViewModels
         private void RefreshEvents()
         {
             // PRODUCTION: Event data requires real monitoring service integration
-            throw new InvalidOperationException("Event refresh requires real monitoring service integration. No Random() timestamps or hardcoded events allowed in production.");
+            throw new InvalidOperationException("Event refresh requires real monitoring service integration. No Random() timestamps or hardcoded events allowed in production."); // Production: operation guard
         }
 
         private void RefreshAll()

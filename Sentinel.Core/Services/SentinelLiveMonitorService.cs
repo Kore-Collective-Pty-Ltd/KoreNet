@@ -150,7 +150,7 @@ public class SentinelLiveMonitorService : ISentinelLiveMonitorService
 
     public void UpdateConfiguration(SentinelLiveMonitorConfig config)
     {
-        _config = config ?? throw new ArgumentNullException(nameof(config));
+        _config = config ?? throw new ArgumentNullException(nameof(config)); // Production: null guard
         lock (_stateLock)
         {
             _state.CurrentMode = config.Mode;

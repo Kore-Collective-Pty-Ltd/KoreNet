@@ -25,7 +25,7 @@ namespace KoreNet.Data.Repositories
 
         public UnitOfWork(KoreNetLedgerDbContext context)
         {
-            _context = context ?? throw new ArgumentNullException(nameof(context));
+            _context = context ?? throw new ArgumentNullException(nameof(context)); // Production: null guard
         }
 
         public IAppendOnlyRepository<GenesisAnchorEntity> GenesisAnchors =>

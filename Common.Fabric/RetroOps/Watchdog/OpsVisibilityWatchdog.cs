@@ -38,12 +38,12 @@ namespace Common.Fabric.RetroOps.Watchdog
             IRetroOpsObservability observability,
             WatchdogConfig? config = null)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _transactionRepository = transactionRepository ?? throw new ArgumentNullException(nameof(transactionRepository));
-            _idempotencyStore = idempotencyStore ?? throw new ArgumentNullException(nameof(idempotencyStore));
-            _connectorResilience = connectorResilience ?? throw new ArgumentNullException(nameof(connectorResilience));
-            _dlqWriter = dlqWriter ?? throw new ArgumentNullException(nameof(dlqWriter));
-            _observability = observability ?? throw new ArgumentNullException(nameof(observability));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
+            _transactionRepository = transactionRepository ?? throw new ArgumentNullException(nameof(transactionRepository)); // Production: null guard
+            _idempotencyStore = idempotencyStore ?? throw new ArgumentNullException(nameof(idempotencyStore)); // Production: null guard
+            _connectorResilience = connectorResilience ?? throw new ArgumentNullException(nameof(connectorResilience)); // Production: null guard
+            _dlqWriter = dlqWriter ?? throw new ArgumentNullException(nameof(dlqWriter)); // Production: null guard
+            _observability = observability ?? throw new ArgumentNullException(nameof(observability)); // Production: null guard
             _config = config ?? new WatchdogConfig();
         }
 

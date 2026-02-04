@@ -141,7 +141,7 @@ namespace KoreNetMobileApp.Services
         {
             // PRODUCTION: Ledger status requires real Fabric.Data gRPC integration
             _logger.LogError("PRODUCTION: GetLedgerStatusAsync requires real Fabric.Data gRPC integration for ledger status");
-            throw new InvalidOperationException("Ledger status requires real Fabric.Data gRPC integration. No hardcoded block heights or sync percentages allowed in production.");
+            throw new InvalidOperationException("Ledger status requires real Fabric.Data gRPC integration. No hardcoded block heights or sync percentages allowed in production."); // Production: operation guard
         }
 
         /// <summary>
@@ -151,7 +151,7 @@ namespace KoreNetMobileApp.Services
         {
             // PRODUCTION: Transaction metrics require real monitoring service integration
             _logger.LogError("PRODUCTION: GetTransactionMetricsAsync requires real monitoring service for transaction metrics");
-            throw new InvalidOperationException("Transaction metrics require real monitoring service integration. No hardcoded transaction counts or volumes allowed in production.");
+            throw new InvalidOperationException("Transaction metrics require real monitoring service integration. No hardcoded transaction counts or volumes allowed in production."); // Production: operation guard
         }
 
         /// <summary>
@@ -161,7 +161,7 @@ namespace KoreNetMobileApp.Services
         {
             // PRODUCTION: Persona status requires real Sentinel service integration
             _logger.LogError("PRODUCTION: GetPersonaStatusesAsync requires real Sentinel service for persona status");
-            throw new InvalidOperationException("Persona status requires real Sentinel service integration. No hardcoded persona data allowed in production.");
+            throw new InvalidOperationException("Persona status requires real Sentinel service integration. No hardcoded persona data allowed in production."); // Production: operation guard
         }
 
         /// <summary>
@@ -171,7 +171,7 @@ namespace KoreNetMobileApp.Services
         {
             // PRODUCTION: Quantum state requires real quantum module integration
             _logger.LogError("PRODUCTION: GetQuantumStateAsync requires real quantum module integration for quantum state");
-            throw new InvalidOperationException("Quantum state requires real quantum module integration. No new Guid(RandomNumberGenerator.GetBytes(16)) quantum hashes or hardcoded coherence values allowed in production.");
+            throw new InvalidOperationException("Quantum state requires real quantum module integration. No new Guid(RandomNumberGenerator.GetBytes(16)) quantum hashes or hardcoded coherence values allowed in production."); // Production: operation guard
         }
 
         /// <summary>
@@ -181,7 +181,7 @@ namespace KoreNetMobileApp.Services
         {
             // PRODUCTION: Event monitoring requires real monitoring service integration
             _logger.LogError("PRODUCTION: GetRecentEventsAsync requires real monitoring service for event data");
-            throw new InvalidOperationException("Event monitoring requires real monitoring service integration. No Random() event generation or new Guid(RandomNumberGenerator.GetBytes(16)) event IDs allowed in production.");
+            throw new InvalidOperationException("Event monitoring requires real monitoring service integration. No Random() event generation or new Guid(RandomNumberGenerator.GetBytes(16)) event IDs allowed in production."); // Production: operation guard
         }
     }
 

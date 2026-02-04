@@ -403,9 +403,9 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         _logger.LogInformation("[{KoreId}] Phase 6 Step 7: Executing validation settlement", koreId);
         // PRODUCTION ENFORCEMENT: Validation settlement uses configured vaults, not test vaults
         var validationSourceVault = Environment.GetEnvironmentVariable("GENESIS_VALIDATION_SOURCE_VAULT") 
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GENESIS_VALIDATION_SOURCE_VAULT must be configured for Genesis Phase 6 validation.");
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GENESIS_VALIDATION_SOURCE_VAULT must be configured for Genesis Phase 6 validation."); // Production: operation guard
         var validationDestVault = Environment.GetEnvironmentVariable("GENESIS_VALIDATION_DEST_VAULT") 
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GENESIS_VALIDATION_DEST_VAULT must be configured for Genesis Phase 6 validation.");
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GENESIS_VALIDATION_DEST_VAULT must be configured for Genesis Phase 6 validation."); // Production: operation guard
         var validationSettlement = new OmniversalSettlementRequest
         {
             KoreId = koreId,

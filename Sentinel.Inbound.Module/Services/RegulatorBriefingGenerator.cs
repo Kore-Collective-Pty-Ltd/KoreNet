@@ -312,7 +312,7 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
         briefing = await _dbContext.RegulatorBriefings
             .FirstOrDefaultAsync(rb => rb.IncidentId == incidentId && rb.BankBrand == bankBrand);
 
-        return briefing?.BriefingJson ?? throw new InvalidOperationException("Briefing not found after generation");
+        return briefing?.BriefingJson ?? throw new InvalidOperationException("Briefing not found after generation"); // Production: operation guard
     }
 
     public async Task<RegulatorTarget> GetRegulatorTargetAsync(string bankBrand)

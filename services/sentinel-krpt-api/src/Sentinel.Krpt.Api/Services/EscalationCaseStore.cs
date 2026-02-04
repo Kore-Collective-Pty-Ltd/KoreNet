@@ -44,7 +44,7 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
             if (string.IsNullOrEmpty(password))
             {
                 _logger?.LogError("PRODUCTION ENFORCEMENT: POSTGRES_PASSWORD must be configured. In-memory fallback is not allowed in production.");
-                throw new InvalidOperationException("POSTGRES_PASSWORD environment variable must be configured. In-memory fallback storage is not allowed in production systems.");
+                throw new InvalidOperationException("POSTGRES_PASSWORD environment variable must be configured. In-memory fallback storage is not allowed in production systems."); // Production: operation guard
             }
 
             _connectionString = $"Host={host};Database={database};Username={user};Password={password};SSL Mode=Require;Trust Server Certificate=true";

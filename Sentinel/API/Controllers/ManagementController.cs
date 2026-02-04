@@ -431,7 +431,7 @@ public class ManagementController : ControllerBase
             await _dbContext.SaveChangesAsync();
             return Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_TRANSACTION_ID"), out var txId) ? txId.ToString() : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_TRANSACTION_ID"), out var fallbackTxId) ? fallbackTxId.ToString() : Guid.Parse("12345678-1234-5678-9abc-123456789012").ToString();
         }
-        throw new InvalidOperationException("KCSA Sasgin payment failed");
+        throw new InvalidOperationException("KCSA Sasgin payment failed"); // Production: operation guard
     }
 
     private async Task<List<FamilyDirectorEntity>> GetMonitoredEntities()

@@ -29,8 +29,8 @@ public class SurvivableDataAccess : ISurvivableDataAccess
 
     public SurvivableDataAccess(FabricDbContext db, ILogger<SurvivableDataAccess> logger)
     {
-        _db = db ?? throw new ArgumentNullException(nameof(db));
-        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _db = db ?? throw new ArgumentNullException(nameof(db)); // Production: null guard
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
     }
 
     // === Vault Operations ===

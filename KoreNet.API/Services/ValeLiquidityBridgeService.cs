@@ -43,7 +43,7 @@ namespace KoreNet.API.Services
 
             // PRODUCTION ENFORCEMENT: All Vale endpoints must be explicitly configured
             _valeEndpoint = _configuration["Vale:Endpoint"] 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Vale:Endpoint must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Vale:Endpoint must be configured."); // Production: operation guard
             
             _bankEndpoints = new Dictionary<string, string>
             {

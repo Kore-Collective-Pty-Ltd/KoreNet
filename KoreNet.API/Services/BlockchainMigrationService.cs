@@ -93,7 +93,7 @@ namespace KoreNet.API.Services
                 }
                 
                 var anchorResponse = await response.Content.ReadFromJsonAsync<BlockchainAnchorApiResponse>(ct);
-                txHash = anchorResponse?.TransactionHash ?? throw new InvalidOperationException("No transaction hash returned from blockchain anchor service");
+                txHash = anchorResponse?.TransactionHash ?? throw new InvalidOperationException("No transaction hash returned from blockchain anchor service"); // Production: operation guard
 
                 await _auditTrail.LogAsync("MIGRATION_EVENT_ANCHORED", new
                 {

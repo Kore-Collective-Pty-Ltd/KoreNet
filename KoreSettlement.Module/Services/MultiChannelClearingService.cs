@@ -324,9 +324,9 @@ namespace KoreSettlement.Module.Services
             _logger.LogInformation("Executing CBDC transfer {BridgeKoreId} for {CbdcType}", bridgeKoreId, request.CbdcType);
             
             var cbdcEndpoint = Environment.GetEnvironmentVariable("CBDC_GATEWAY_ENDPOINT") 
-                ?? throw new InvalidOperationException("CBDC_GATEWAY_ENDPOINT environment variable is required for CBDC transfers");
+                ?? throw new InvalidOperationException("CBDC_GATEWAY_ENDPOINT environment variable is required for CBDC transfers"); // Production: operation guard
             var cbdcApiKey = Environment.GetEnvironmentVariable("CBDC_GATEWAY_API_KEY") 
-                ?? throw new InvalidOperationException("CBDC_GATEWAY_API_KEY environment variable is required for CBDC transfers");
+                ?? throw new InvalidOperationException("CBDC_GATEWAY_API_KEY environment variable is required for CBDC transfers"); // Production: operation guard
             
             var startTime = DateTime.UtcNow;
             
@@ -374,9 +374,9 @@ namespace KoreSettlement.Module.Services
             _logger.LogInformation("Processing clearing transaction {TransactionKoreId} via channel {ClearingChannelKoreId}", transactionKoreId, clearingChannelKoreId);
             
             var clearingEndpoint = Environment.GetEnvironmentVariable("CLEARING_HOUSE_ENDPOINT") 
-                ?? throw new InvalidOperationException("CLEARING_HOUSE_ENDPOINT environment variable is required for clearing operations");
+                ?? throw new InvalidOperationException("CLEARING_HOUSE_ENDPOINT environment variable is required for clearing operations"); // Production: operation guard
             var clearingApiKey = Environment.GetEnvironmentVariable("CLEARING_HOUSE_API_KEY") 
-                ?? throw new InvalidOperationException("CLEARING_HOUSE_API_KEY environment variable is required for clearing operations");
+                ?? throw new InvalidOperationException("CLEARING_HOUSE_API_KEY environment variable is required for clearing operations"); // Production: operation guard
             
             var clearingPayload = new
             {
