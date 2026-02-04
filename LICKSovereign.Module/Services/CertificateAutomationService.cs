@@ -123,7 +123,7 @@ namespace LICKSovereign.Module.Services
         public async Task<bool> RenewCertificateAsync(string certificateId)
         {
             _logger.LogInformation("Renewing certificate: {CertificateId}", certificateId);
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             
             // PRODUCTION: Certificate renewal requires real Azure Key Vault certificate API integration
             _logger.LogError("PRODUCTION: RenewCertificateAsync requires real Azure Key Vault certificate API integration for certificate {CertificateId}", certificateId);
@@ -135,7 +135,7 @@ namespace LICKSovereign.Module.Services
         public async Task<bool> RevokeCertificateAsync(string certificateId, string reason)
         {
             _logger.LogInformation("Revoking certificate: {CertificateId}, Reason: {Reason}", certificateId, reason);
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             
             // PRODUCTION: Certificate revocation requires real PKI/CA service integration
             _logger.LogError("PRODUCTION: RevokeCertificateAsync requires real PKI/CA service integration for certificate {CertificateId}", certificateId);
@@ -147,7 +147,7 @@ namespace LICKSovereign.Module.Services
         public async Task<bool> ValidateOcspAsync(string certificateId)
         {
             _logger.LogInformation("Validating OCSP for certificate: {CertificateId}", certificateId);
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             
             // PRODUCTION: OCSP validation requires real OCSP responder integration
             _logger.LogError("PRODUCTION: ValidateOcspAsync requires real OCSP responder integration for certificate {CertificateId}", certificateId);
@@ -160,7 +160,7 @@ namespace LICKSovereign.Module.Services
         {
             _logger.LogInformation("Pushing certificate to {NodeCount} nodes: {CertificateId}", 
                 nodeUrls.Count, certificateId);
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             
             // PRODUCTION: Certificate distribution requires real node API integration
             _logger.LogError("PRODUCTION: PushCertificateToNodesAsync requires real node API integration for certificate {CertificateId}", certificateId);

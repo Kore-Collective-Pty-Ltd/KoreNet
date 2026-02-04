@@ -179,7 +179,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving workflow status for orchestration {OrchestrationId}", orchestrationId);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Workflow status retrieval requires real orchestration state management service integration
             _logger.LogError("PRODUCTION: GetWorkflowStatusAsync requires real orchestration state management service integration for orchestration {OrchestrationId}", orchestrationId);
             throw new InvalidOperationException(
@@ -234,7 +234,7 @@ namespace KoreNet.API.Services
             MigrationWorkflowStep step,
             CancellationToken ct)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Workflow step execution requires real step handler integration
             _logger.LogError("PRODUCTION: ExecuteWorkflowStepAsync requires real step handler integration for step {StepName} in migration {MigrationId}", step.Name, migrationId);
             throw new InvalidOperationException(

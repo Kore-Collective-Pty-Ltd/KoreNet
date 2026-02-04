@@ -215,7 +215,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
 
     public async Task<List<RemediationAction>> GetRemediationOptions(Guid entityId)
     {
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
         // PRODUCTION: Remediation options must be retrieved from real compliance service
         // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];

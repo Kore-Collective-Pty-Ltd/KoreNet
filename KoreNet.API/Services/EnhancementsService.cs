@@ -185,7 +185,7 @@ namespace KoreNet.API.Services
 
         private async Task ApplyFraudDetectionAsync(dynamic request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: AI fraud detection requires real ML model integration
             throw new InvalidOperationException(
                 "AI fraud detection requires real ML model integration. " +
@@ -194,7 +194,7 @@ namespace KoreNet.API.Services
 
         private async Task ApplyRealTimeAnalyticsAsync(dynamic request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Real-time analytics requires real analytics service integration
             throw new InvalidOperationException(
                 "Real-time analytics requires real analytics service integration. " +
@@ -203,7 +203,7 @@ namespace KoreNet.API.Services
 
         private async Task ApplyPredictiveLiquidityAsync(dynamic request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Predictive liquidity requires real AI forecasting service integration
             throw new InvalidOperationException(
                 "Predictive liquidity requires real AI forecasting service integration. " +
@@ -212,7 +212,7 @@ namespace KoreNet.API.Services
 
         private async Task ApplyAutomatedComplianceAsync(dynamic request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Automated compliance requires real compliance engine integration
             throw new InvalidOperationException(
                 "Automated compliance requires real compliance engine integration. " +
@@ -221,7 +221,7 @@ namespace KoreNet.API.Services
 
         private async Task ApplySmartRoutingAsync(dynamic request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Smart routing requires real routing optimization service integration
             throw new InvalidOperationException(
                 "Smart routing requires real routing optimization service integration. " +
@@ -230,7 +230,7 @@ namespace KoreNet.API.Services
 
         private async Task ApplyQuantumSecurityAsync(dynamic request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Quantum security requires real post-quantum cryptography integration
             throw new InvalidOperationException(
                 "Quantum security requires real post-quantum cryptography integration. " +
@@ -239,7 +239,7 @@ namespace KoreNet.API.Services
 
         private async Task ApplyCrossChainBridgeAsync(dynamic request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Cross-chain bridge requires real multi-blockchain integration
             throw new InvalidOperationException(
                 "Cross-chain bridge requires real multi-blockchain integration. " +
@@ -248,7 +248,7 @@ namespace KoreNet.API.Services
 
         private async Task ApplyIntelligentCachingAsync(dynamic request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Intelligent caching requires real AI-optimized cache service integration
             throw new InvalidOperationException(
                 "Intelligent caching requires real AI-optimized cache service integration. " +
@@ -257,7 +257,7 @@ namespace KoreNet.API.Services
 
         private async Task ApplyAdaptiveRateLimitingAsync(dynamic request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Adaptive rate limiting requires real dynamic rate limiter integration
             throw new InvalidOperationException(
                 "Adaptive rate limiting requires real dynamic rate limiter integration. " +
@@ -266,7 +266,7 @@ namespace KoreNet.API.Services
 
         private async Task ApplyAdvancedMonitoringAsync(dynamic request)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Advanced monitoring requires real AI monitoring service integration
             throw new InvalidOperationException(
                 "Advanced monitoring requires real AI monitoring service integration. " +

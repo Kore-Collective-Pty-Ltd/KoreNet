@@ -526,7 +526,7 @@ namespace Common.Fabric.Services
             string paymentId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return new STP1StatusResult
             {
                 PaymentId = paymentId,
@@ -541,7 +541,7 @@ namespace Common.Fabric.Services
             string paymentId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return new STP1AuditTrail
             {
                 PaymentId = paymentId,

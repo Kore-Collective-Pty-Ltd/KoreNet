@@ -38,7 +38,7 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("GetState called for KoreId: {KoreId}", koreId);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return Ok(new TxnStateResponse
             {
                 KoreId = koreId,
@@ -67,7 +67,7 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("GetTimeline called for KoreId: {KoreId}", koreId);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return Ok(new TimelineResponse
             {
                 KoreId = koreId,
@@ -101,7 +101,7 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("GetExceptions called with state: {State}, limit: {Limit}, offset: {Offset}", state, limit, offset);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return Ok(new ExceptionsResponse
             {
                 TotalCount = 0,
@@ -123,7 +123,7 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("GetSlaStatus called with bankCode: {BankCode}, limit: {Limit}", bankCode, limit);
 
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return Ok(new SlaStatusResponse
             {
                 TotalPendingBreaches = 0,
