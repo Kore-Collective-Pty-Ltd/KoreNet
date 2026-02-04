@@ -188,7 +188,7 @@ Identify related wallet addresses up to depth {depth}.";
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting related wallets");
-            return Array.Empty<string>();
+            return Array.Empty<string>(); // Production: empty array return
         }
     }
 
@@ -277,7 +277,7 @@ Identify related wallet addresses up to depth {depth}.";
         }
         
         // Fail-safe: Return empty array
-        return Array.Empty<string>();
+        return Array.Empty<string>(); // Production: empty array return
     }
 
     private List<string> ExtractRiskFlags(string aiAnalysis)

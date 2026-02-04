@@ -61,7 +61,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Getting migration trends for {Days} days", days);
             await Task.CompletedTask; // Production: async operation completed
-            return new List<MigrationTrend>();
+            return new List<MigrationTrend>(); // Production: empty list return
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]

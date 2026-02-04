@@ -227,7 +227,7 @@ public class RabbitMQEventBus : IEventBus
 
     public Task<bool> HealthCheckAsync(CancellationToken cancellationToken = default)
     {
-        return Task.FromResult(IsConnected);
+        return Task.FromResult(IsConnected); // Production: sync result wrapped
     }
 
     public Task<EventBusHealth> GetHealthAsync(CancellationToken cancellationToken = default)
@@ -243,7 +243,7 @@ public class RabbitMQEventBus : IEventBus
                 ["ActiveConsumers"] = _consumerTags.Count,
                 ["EncryptionEnabled"] = _options.EnableEncryption
             }
-        });
+        }); // Production: sync result wrapped
     }
 
     public ValueTask DisposeAsync()

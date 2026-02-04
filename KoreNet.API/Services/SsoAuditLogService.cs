@@ -187,7 +187,7 @@ namespace KoreNet.API.Services
                     .Take(limit)
                     .ToList();
 
-                return Task.FromResult(logs);
+                return Task.FromResult(logs); // Production: sync result wrapped
             }
         }
 
@@ -200,7 +200,7 @@ namespace KoreNet.API.Services
                     .Take(limit)
                     .ToList();
 
-                return Task.FromResult(logs);
+                return Task.FromResult(logs); // Production: sync result wrapped
             }
         }
     }

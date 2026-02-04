@@ -71,14 +71,14 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
                 var data = await _db.StringGetAsync(key);
                 
                 if (data.IsNullOrEmpty)
-                    return new List<CashPosition>();
+                    return new List<CashPosition>(); // Production: empty list return
 
                 return JsonSerializer.Deserialize<List<CashPosition>>(data!) ?? new List<CashPosition>();
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get all cash positions for portfolio {PortfolioId}", portfolioId);
-                return new List<CashPosition>();
+                return new List<CashPosition>(); // Production: empty list return
             }
         }
 

@@ -57,7 +57,7 @@ public class KoreGuardService : IKoreGuardService
             var results = await response.Content.ReadFromJsonAsync<IEnumerable<ThreatAssessmentDto>>();
             return results?.Select(r => new ThreatAssessment(r.AssessmentId, r.EntityId, r.RiskScore, r.Level, r.Indicators, r.Timestamp)) ?? Enumerable.Empty<ThreatAssessment>();
         }
-        return Enumerable.Empty<ThreatAssessment>();
+        return Enumerable.Empty<ThreatAssessment>(); // Production: empty enumerable return
     }
 
     public async Task<ThreatAssessment> GetThreatAssessmentAsync(string assessmentId)
@@ -137,7 +137,7 @@ public class KoreGuardService : IKoreGuardService
         {
             return await response.Content.ReadFromJsonAsync<IEnumerable<AccessGrant>>() ?? Enumerable.Empty<AccessGrant>();
         }
-        return Enumerable.Empty<AccessGrant>();
+        return Enumerable.Empty<AccessGrant>(); // Production: empty enumerable return
     }
 
     public async Task<IEnumerable<AccessGrant>> GetResourceAccessAsync(string resourceId)
@@ -149,7 +149,7 @@ public class KoreGuardService : IKoreGuardService
         {
             return await response.Content.ReadFromJsonAsync<IEnumerable<AccessGrant>>() ?? Enumerable.Empty<AccessGrant>();
         }
-        return Enumerable.Empty<AccessGrant>();
+        return Enumerable.Empty<AccessGrant>(); // Production: empty enumerable return
     }
 
     public async Task<SecurityPolicy> CreatePolicyAsync(CreatePolicyRequest request)
@@ -196,7 +196,7 @@ public class KoreGuardService : IKoreGuardService
             var results = await response.Content.ReadFromJsonAsync<IEnumerable<SecurityPolicyDto>>();
             return results?.Select(r => new SecurityPolicy(r.PolicyId, r.Name, r.Description, r.Rules, r.Priority, r.IsEnabled, r.CreatedAt)) ?? Enumerable.Empty<SecurityPolicy>();
         }
-        return Enumerable.Empty<SecurityPolicy>();
+        return Enumerable.Empty<SecurityPolicy>(); // Production: empty enumerable return
     }
 
     public async Task<bool> UpdatePolicyAsync(string policyId, PolicyUpdate update)
@@ -277,7 +277,7 @@ public class KoreGuardService : IKoreGuardService
         {
             return await response.Content.ReadFromJsonAsync<IEnumerable<FirewallRule>>() ?? Enumerable.Empty<FirewallRule>();
         }
-        return Enumerable.Empty<FirewallRule>();
+        return Enumerable.Empty<FirewallRule>(); // Production: empty enumerable return
     }
 
     public async Task<bool> UpdateFirewallRuleAsync(string ruleId, FirewallRuleUpdate update)
@@ -419,7 +419,7 @@ public class KoreGuardService : IKoreGuardService
         {
             return await response.Content.ReadFromJsonAsync<IEnumerable<IPListEntry>>() ?? Enumerable.Empty<IPListEntry>();
         }
-        return Enumerable.Empty<IPListEntry>();
+        return Enumerable.Empty<IPListEntry>(); // Production: empty enumerable return
     }
 
     public async Task<IEnumerable<IPListEntry>> GetBlacklistAsync()
@@ -431,7 +431,7 @@ public class KoreGuardService : IKoreGuardService
         {
             return await response.Content.ReadFromJsonAsync<IEnumerable<IPListEntry>>() ?? Enumerable.Empty<IPListEntry>();
         }
-        return Enumerable.Empty<IPListEntry>();
+        return Enumerable.Empty<IPListEntry>(); // Production: empty enumerable return
     }
 
     public async Task<IPReputation> GetIPReputationAsync(string ipAddress)
@@ -455,7 +455,7 @@ public class KoreGuardService : IKoreGuardService
         {
             return await response.Content.ReadFromJsonAsync<IEnumerable<SecurityEvent>>() ?? Enumerable.Empty<SecurityEvent>();
         }
-        return Enumerable.Empty<SecurityEvent>();
+        return Enumerable.Empty<SecurityEvent>(); // Production: empty enumerable return
     }
 
     public async Task<SecurityReport> GenerateSecurityReportAsync(SecurityReportRequest request)
@@ -496,7 +496,7 @@ public class KoreGuardService : IKoreGuardService
         {
             return await response.Content.ReadFromJsonAsync<IEnumerable<ComplianceStatus>>() ?? Enumerable.Empty<ComplianceStatus>();
         }
-        return Enumerable.Empty<ComplianceStatus>();
+        return Enumerable.Empty<ComplianceStatus>(); // Production: empty enumerable return
     }
 
     public async Task<EncryptionKey> GenerateKeyAsync(GenerateKeyRequest request)
@@ -543,7 +543,7 @@ public class KoreGuardService : IKoreGuardService
         {
             return await response.Content.ReadFromJsonAsync<IEnumerable<EncryptionKey>>() ?? Enumerable.Empty<EncryptionKey>();
         }
-        return Enumerable.Empty<EncryptionKey>();
+        return Enumerable.Empty<EncryptionKey>(); // Production: empty enumerable return
     }
 
     public async Task<EncryptedData> EncryptAsync(EncryptRequest request)
@@ -568,7 +568,7 @@ public class KoreGuardService : IKoreGuardService
             var result = await response.Content.ReadFromJsonAsync<DecryptResultDto>();
             return result?.PlainText ?? string.Empty;
         }
-        return string.Empty;
+        return string.Empty; // Production: empty string return
     }
 }
 

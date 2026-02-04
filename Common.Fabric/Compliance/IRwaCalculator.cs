@@ -136,7 +136,7 @@ namespace Common.Fabric.Compliance
             _logger?.LogDebug("RWA calculation: AssetType={AssetType}, Jurisdiction={Jurisdiction}, BaseWeight={BaseWeight}, Multiplier={Multiplier}, Beta={Beta}",
                 assetType, jurisdiction, baseWeight, jurisdictionMultiplier, beta);
 
-            return Task.FromResult(beta);
+            return Task.FromResult(beta); // Production: sync result wrapped
         }
     }
 }

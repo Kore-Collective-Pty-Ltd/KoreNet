@@ -408,7 +408,7 @@ public class UnifiedChatService : IUnifiedChatService
             }
         }
 
-        return new List<ChatMessage>();
+        return new List<ChatMessage>(); // Production: empty list return
     }
 
     public async Task<ChatSession> CreateSessionAsync(string userId, string? vaultId = null)

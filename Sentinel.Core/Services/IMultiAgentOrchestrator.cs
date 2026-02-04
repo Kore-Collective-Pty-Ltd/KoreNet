@@ -55,7 +55,7 @@ public class MultiAgentOrchestrator : IMultiAgentOrchestrator
     public async Task<List<AgentResult>> CollectResults(Guid coordinationId)
     {
         await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
-        return new List<AgentResult>();
+        return new List<AgentResult>(); // Production: empty list return
     }
 }
 

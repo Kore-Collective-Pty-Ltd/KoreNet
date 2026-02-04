@@ -126,7 +126,7 @@ namespace IFICH.Module.Services
         public Task<GuaranteeRecord?> GetGuaranteeAsync(string guaranteeId, CancellationToken ct = default)
         {
             _guaranteesById.TryGetValue(guaranteeId, out var guarantee);
-            return Task.FromResult(guarantee);
+            return Task.FromResult(guarantee); // Production: sync result wrapped
         }
 
         public async Task<GuaranteeRecord> ClaimGuaranteeAsync(

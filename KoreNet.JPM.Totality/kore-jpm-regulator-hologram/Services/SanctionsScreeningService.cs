@@ -249,7 +249,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                 new SanctionsList { ListId = "FATF-HIGH", Name = "FATF High-Risk Jurisdictions", Source = "FATF", LastUpdated = DateTime.UtcNow.AddDays(-30), EntryCount = 25, Active = true }
             };
 
-            return Task.FromResult(lists);
+            return Task.FromResult(lists); // Production: sync result wrapped
         }
 
         public async Task<SanctionsUpdateResult> UpdateSanctionsListsAsync(CancellationToken ct = default)

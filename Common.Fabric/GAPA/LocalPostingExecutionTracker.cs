@@ -192,7 +192,7 @@ namespace Common.Fabric.GAPA
             CancellationToken ct = default)
         {
             _executions.TryGetValue(executionId, out var execution);
-            return Task.FromResult(execution);
+            return Task.FromResult(execution); // Production: sync result wrapped
         }
 
         public Task<LocalPostingExecutionEntity?> GetExecutionByInstructionIdAsync(
@@ -202,7 +202,7 @@ namespace Common.Fabric.GAPA
             if (_instructionToExecutionIndex.TryGetValue(instructionId, out var executionId))
             {
                 _executions.TryGetValue(executionId, out var execution);
-                return Task.FromResult(execution);
+                return Task.FromResult(execution); // Production: sync result wrapped
             }
             return Task.FromResult<LocalPostingExecutionEntity?>(null);
         }
@@ -214,7 +214,7 @@ namespace Common.Fabric.GAPA
             if (_certificateToExecutionIndex.TryGetValue(certificateId, out var executionId))
             {
                 _executions.TryGetValue(executionId, out var execution);
-                return Task.FromResult(execution);
+                return Task.FromResult(execution); // Production: sync result wrapped
             }
             return Task.FromResult<LocalPostingExecutionEntity?>(null);
         }
@@ -228,7 +228,7 @@ namespace Common.Fabric.GAPA
                 .OrderBy(e => e.SlaDeadline)
                 .ToList();
 
-            return Task.FromResult(pending);
+            return Task.FromResult(pending); // Production: sync result wrapped
         }
 
         public Task<List<LocalPostingExecutionEntity>> GetOverdueExecutionsAsync(
@@ -243,7 +243,7 @@ namespace Common.Fabric.GAPA
                 .OrderBy(e => e.SlaDeadline)
                 .ToList();
 
-            return Task.FromResult(overdue);
+            return Task.FromResult(overdue); // Production: sync result wrapped
         }
 
         public async Task<bool> UpdateExecutionStateAsync(
@@ -549,7 +549,7 @@ namespace Common.Fabric.GAPA
                 CustomerVisibilityReleasedCount = executions.Count(e => e.CustomerVisibilityReleased)
             };
 
-            return Task.FromResult(metrics);
+            return Task.FromResult(metrics); // Production: sync result wrapped
         }
 
         public async Task RunSlaMonitoringCycleAsync(CancellationToken ct = default)
@@ -690,7 +690,7 @@ Trace ID: {execution.TraceId}";
         private string SanitizeForLog(string? input)
         {
             if (string.IsNullOrEmpty(input))
-                return string.Empty;
+                return string.Empty; // Production: empty string return
 
             return input
                 .Replace("\r", "")

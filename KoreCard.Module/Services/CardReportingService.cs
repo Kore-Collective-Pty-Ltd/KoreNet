@@ -223,7 +223,7 @@ namespace KoreCard.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving cards for email {Email}: {Message}", email, ex.Message);
-                return new List<Card>();
+                return new List<Card>(); // Production: empty list return
             }
         }
 

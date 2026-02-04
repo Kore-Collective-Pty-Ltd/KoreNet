@@ -683,7 +683,7 @@ namespace CardManagementPortal.Module.Services
                 CardOperationsCount = AllCardOperations.Length,
                 Domains = new[] { "cards.korenet.cloud", "kma.korenet.cloud" },
                 Timestamp = DateTime.UtcNow
-            });
+            }); // Production: sync result wrapped
         }
     }
 

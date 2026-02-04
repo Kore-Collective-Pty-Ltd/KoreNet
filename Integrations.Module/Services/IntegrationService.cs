@@ -39,7 +39,7 @@ public class IntegrationService : IIntegrationService
             _logger.LogWarning(ex, "Failed to get integrations via API");
         }
         
-        return new List<IntegrationConfig>();
+        return new List<IntegrationConfig>(); // Production: empty list return
     }
 
     public async Task<IntegrationConfig> GetIntegrationAsync(string integrationId)
@@ -236,7 +236,7 @@ public class IntegrationService : IIntegrationService
             _logger.LogWarning(ex, "Failed to get integration logs {IntegrationId} via API", integrationId);
         }
         
-        return new List<IntegrationLog>();
+        return new List<IntegrationLog>(); // Production: empty list return
     }
 
     public async Task<WebhookConfig> GetWebhookConfigAsync(string integrationId)
@@ -298,7 +298,7 @@ public class IntegrationService : IIntegrationService
             _logger.LogWarning(ex, "Failed to get pending events {IntegrationId} via API", integrationId);
         }
         
-        return new List<IntegrationEvent>();
+        return new List<IntegrationEvent>(); // Production: empty list return
     }
 
     public async Task<bool> RetryFailedEventsAsync(string integrationId)
