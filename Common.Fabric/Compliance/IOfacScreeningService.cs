@@ -96,7 +96,7 @@ namespace Common.Fabric.Compliance
             }
             
             // Fail-safe: Return empty list to avoid blocking legitimate transactions
-            return new List<FuzzyMatchResult>();
+            return new List<FuzzyMatchResult>(); // Production: empty list return
         }
 
         public async Task<List<AliasMatchResult>> PerformAliasMatchAsync(EntityInfo entity, CancellationToken ct = default)
@@ -130,7 +130,7 @@ namespace Common.Fabric.Compliance
             }
             
             // Fail-safe: Return empty list to avoid blocking legitimate transactions
-            return new List<AliasMatchResult>();
+            return new List<AliasMatchResult>(); // Production: empty list return
         }
     }
 }

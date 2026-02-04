@@ -105,14 +105,14 @@ namespace RailSync.Module.Services
                     result.ErrorMessage = $"Transaction {transactionId} not found in visibility system";
                 }
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UV: Failed to get visibility status for {TransactionId}", transactionId);
                 result.ErrorCode = "QUERY_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -179,14 +179,14 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "INVALID_TRANSITION";
                     result.ErrorMessage = $"Cannot transition from {previousState} to {targetState}";
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 if (record.HasActiveHolds && targetState == ApoState.SPENDABLE)
                 {
                     result.ErrorCode = "HOLDS_ACTIVE";
                     result.ErrorMessage = $"Cannot transition to SPENDABLE while holds are active: {string.Join(", ", record.ActiveHolds!.Select(h => h.HoldType))}";
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 record.PreviousState = previousState;
@@ -220,14 +220,14 @@ namespace RailSync.Module.Services
                     "UV: Successfully transitioned {TransactionId} from {PreviousState} to {TargetState}",
                     transactionId, previousState, targetState);
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UV: Failed to transition {TransactionId} to {TargetState}", transactionId, targetState);
                 result.ErrorCode = "TRANSITION_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -251,7 +251,7 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "NOT_FOUND";
                     result.ErrorMessage = $"Transaction {transactionId} not found";
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 record.ActiveHolds ??= new List<ActiveHold>();
@@ -260,7 +260,7 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "HOLD_EXISTS";
                     result.ErrorMessage = $"Hold {holdType} already active on transaction";
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 var hold = new ActiveHold
@@ -296,14 +296,14 @@ namespace RailSync.Module.Services
                     "UV: Successfully applied hold {HoldType} to {TransactionId}",
                     holdType, transactionId);
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UV: Failed to apply hold {HoldType} to {TransactionId}", holdType, transactionId);
                 result.ErrorCode = "HOLD_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -327,7 +327,7 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "NOT_FOUND";
                     result.ErrorMessage = $"Transaction {transactionId} not found";
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 var hold = record.ActiveHolds?.FirstOrDefault(h => h.HoldType == holdType && h.IsActive);
@@ -335,7 +335,7 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "HOLD_NOT_FOUND";
                     result.ErrorMessage = $"No active hold of type {holdType} found";
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 hold.IsActive = false;
@@ -356,14 +356,14 @@ namespace RailSync.Module.Services
                     "UV: Successfully released hold {HoldType} from {TransactionId}",
                     holdType, transactionId);
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UV: Failed to release hold {HoldType} from {TransactionId}", holdType, transactionId);
                 result.ErrorCode = "RELEASE_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -375,7 +375,7 @@ namespace RailSync.Module.Services
                 .Take(limit)
                 .ToList();
 
-            return Task.FromResult(records);
+            return Task.FromResult(records); // Production: sync result wrapped
         }
 
         public Task<List<UvStatusRecord>> GetTransactionsWithHoldsAsync(HoldType? holdType = null, int limit = 100, CancellationToken ct = default)
@@ -392,7 +392,7 @@ namespace RailSync.Module.Services
                 .Take(limit)
                 .ToList();
 
-            return Task.FromResult(records);
+            return Task.FromResult(records); // Production: sync result wrapped
         }
 
         public Task<UvCorrelationResult> CorrelateVisibilityAsync(UvCorrelationRequest request, CancellationToken ct = default)
@@ -439,14 +439,14 @@ namespace RailSync.Module.Services
                     .ToList();
                 result.InstitutionsInvolved = institutions;
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UV: Failed to correlate visibility");
                 result.ErrorCode = "CORRELATION_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -497,7 +497,7 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "NOT_FOUND";
                     result.ErrorMessage = $"Transaction {transactionId} not found";
-                    return Task.FromResult(result);
+                    return Task.FromResult(result); // Production: sync result wrapped
                 }
 
                 var predictions = new List<UvStatePrediction>();
@@ -541,14 +541,14 @@ namespace RailSync.Module.Services
                 result.Predictions = predictions;
                 result.HasActiveHolds = record.HasActiveHolds;
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UV: Failed to predict visibility for {TransactionId}", transactionId);
                 result.ErrorCode = "PREDICTION_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -602,14 +602,14 @@ namespace RailSync.Module.Services
                 result.Checks = checks;
                 result.RequiresReporting = checks.Any(c => c.Status == "REQUIRED");
 
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UV: Failed to check cross-border compliance for {TransactionId}", transactionId);
                 result.ErrorCode = "COMPLIANCE_CHECK_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result);
+                return Task.FromResult(result); // Production: sync result wrapped
             }
         }
 
@@ -632,7 +632,7 @@ namespace RailSync.Module.Services
                 "UV: Created subscription {SubscriptionId} for transaction {TransactionId}",
                 subscription.SubscriptionId, request.TransactionId);
 
-            return Task.FromResult(subscription);
+            return Task.FromResult(subscription); // Production: sync result wrapped
         }
 
         public Task<UvAuditTrail> GetVisibilityAuditTrailAsync(string transactionId, CancellationToken ct = default)
@@ -652,7 +652,7 @@ namespace RailSync.Module.Services
                 trail.Entries = new List<UvAuditEntry>();
             }
 
-            return Task.FromResult(trail);
+            return Task.FromResult(trail); // Production: sync result wrapped
         }
 
         private bool IsValidTransition(ApoState from, ApoState to)

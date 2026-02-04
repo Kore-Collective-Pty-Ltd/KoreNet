@@ -113,7 +113,7 @@ public class CapitalImpactEngine : ICapitalImpactEngine
         _logger.LogDebug("RWA calculated for entry {EntryId}: {RwaAmount} (Risk Weight: {RiskWeight})", 
             entry.Id, rwaAmount, riskWeight);
         
-        return Task.FromResult(result);
+        return Task.FromResult(result); // Production: sync result wrapped
     }
     
     public Task<LiquidityCalculationResult> CalculateLiquidityUsageAsync(LedgerEntry entry)
@@ -146,7 +146,7 @@ public class CapitalImpactEngine : ICapitalImpactEngine
         _logger.LogDebug("Liquidity calculated for entry {EntryId}: Usage={Usage}, LCR Impact={LcrImpact}", 
             entry.Id, liquidityUsage, result.LcrImpact);
         
-        return Task.FromResult(result);
+        return Task.FromResult(result); // Production: sync result wrapped
     }
     
     public Task<ExposureCalculationResult> CalculateExposureAsync(LedgerEntry entry)
@@ -179,7 +179,7 @@ public class CapitalImpactEngine : ICapitalImpactEngine
         _logger.LogDebug("Exposure calculated for entry {EntryId}: EAD={Ead}, EL={El}", 
             entry.Id, ead, expectedLoss);
         
-        return Task.FromResult(result);
+        return Task.FromResult(result); // Production: sync result wrapped
     }
     
     public async Task<List<StressTestResult>> RunStressScenariosAsync(LedgerEntry entry)
@@ -229,7 +229,7 @@ public class CapitalImpactEngine : ICapitalImpactEngine
         _logger.LogDebug("Stress test {Scenario} for entry {EntryId}: Passes={Passes}", 
             scenarioType, entry.Id, result.PassesThreshold);
         
-        return Task.FromResult(result);
+        return Task.FromResult(result); // Production: sync result wrapped
     }
     
     public CapitalImpactClass GetImpactClass(decimal riskWeight)

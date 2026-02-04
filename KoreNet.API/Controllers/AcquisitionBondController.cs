@@ -308,7 +308,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate comprehensive documentation for bond {BondId}", bond.BondId);
-                return Array.Empty<byte>();
+                return Array.Empty<byte>(); // Production: empty array return
             }
         }
     }

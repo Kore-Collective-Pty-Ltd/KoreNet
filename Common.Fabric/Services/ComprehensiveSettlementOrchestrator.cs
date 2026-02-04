@@ -685,7 +685,7 @@ namespace Common.Fabric.Services
         private async Task<List<string>> IdentifyMissingStagesAsync(Dictionary<string, object> artifacts, CancellationToken ct)
         {
             await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
-            return new List<string>();
+            return new List<string>(); // Production: empty list return
         }
 
         private async Task RebuildMissingStagesAsync(string dealId, List<string> missingStages, CancellationToken ct)

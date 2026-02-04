@@ -32,7 +32,7 @@ public class Phase7CustomerFacingVerificationHandler : IPhase7CustomerFacingVeri
     {
         var canExecute = bankCase.State == BankCaseState.BANK_CONFIRMATION_RECEIVED ||
                          bankCase.State == BankCaseState.CUSTOMER_FACING_VERIFICATION_IN_PROGRESS;
-        return Task.FromResult(canExecute);
+        return Task.FromResult(canExecute); // Production: sync result wrapped
     }
 
     public async Task<BankCase> ExecuteAsync(BankCase bankCase, CancellationToken cancellationToken = default)

@@ -58,7 +58,7 @@ public class SpendabilityAssertionService : ISpendabilityAssertionService
             _logger.LogWarning(
                 "Cannot run spendability tests for transaction {TransactionId} in state {State}. Expected AVAILABLE.",
                 transactionId, transaction.CurrentState);
-            return Enumerable.Empty<SpendabilityTest>();
+            return Enumerable.Empty<SpendabilityTest>(); // Production: empty enumerable return
         }
 
         var tests = new List<SpendabilityTest>();

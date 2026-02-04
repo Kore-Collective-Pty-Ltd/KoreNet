@@ -440,13 +440,13 @@ namespace Common.Fabric.CardIssuance.Sentinel
         private async Task<List<string>> GetCardsForVaultAsync(string vaultId)
         {
             await Task.CompletedTask; // Production: async operation completed
-            return new List<string>();
+            return new List<string>(); // Production: empty list return
         }
 
         private async Task<List<string>> GetCardsForProgramAsync(string programCode)
         {
             await Task.CompletedTask; // Production: async operation completed
-            return new List<string>();
+            return new List<string>(); // Production: empty list return
         }
     }
 

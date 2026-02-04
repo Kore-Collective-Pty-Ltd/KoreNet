@@ -132,7 +132,7 @@ namespace JPM.Module.Services
                 return history;
             }
 
-            return new List<SandboxCallback>();
+            return new List<SandboxCallback>(); // Production: empty list return
         }
 
         public async Task<bool> RetryFailedCallbackAsync(string callbackId, CancellationToken ct = default)

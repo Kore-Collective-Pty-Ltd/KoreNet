@@ -582,7 +582,7 @@ namespace KoreNet.API.Orchestration.Services
             if (string.IsNullOrEmpty(lickKey))
             {
                 _logger.LogWarning("KORE_LICK_HMAC_KEY environment variable not set, using empty signature");
-                return string.Empty;
+                return string.Empty; // Production: empty string return
             }
             using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
             var signature = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(data));

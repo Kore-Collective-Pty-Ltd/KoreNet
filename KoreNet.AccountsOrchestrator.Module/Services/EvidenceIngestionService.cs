@@ -105,7 +105,7 @@ public class EvidenceIngestionService : IEvidenceIngestionService
             evidence.ValidationError = error;
         }
 
-        return Task.FromResult(evidence);
+        return Task.FromResult(evidence); // Production: sync result wrapped
     }
 
     public Task<ParsedEvidence> ParseMT950Async(string rawMessage, CancellationToken cancellationToken = default)
@@ -179,7 +179,7 @@ public class EvidenceIngestionService : IEvidenceIngestionService
             evidence.ValidationError = error;
         }
 
-        return Task.FromResult(evidence);
+        return Task.FromResult(evidence); // Production: sync result wrapped
     }
 
     public Task<ParsedEvidence> ParseCamt054Async(string rawXml, CancellationToken cancellationToken = default)
@@ -217,7 +217,7 @@ public class EvidenceIngestionService : IEvidenceIngestionService
             evidence.ValidationError = ex.Message;
         }
 
-        return Task.FromResult(evidence);
+        return Task.FromResult(evidence); // Production: sync result wrapped
     }
 
     public Task<ParsedEvidence> ParseOpenApiResponseAsync(string jsonResponse, CancellationToken cancellationToken = default)
@@ -237,7 +237,7 @@ public class EvidenceIngestionService : IEvidenceIngestionService
             evidence.ValidationError = ex.Message;
         }
 
-        return Task.FromResult(evidence);
+        return Task.FromResult(evidence); // Production: sync result wrapped
     }
 
     private Task<ParsedEvidence> ParseOfficialConfirmationAsync(string content, CancellationToken cancellationToken = default)
@@ -260,7 +260,7 @@ public class EvidenceIngestionService : IEvidenceIngestionService
             evidence.ValidationError = ex.Message;
         }
 
-        return Task.FromResult(evidence);
+        return Task.FromResult(evidence); // Production: sync result wrapped
     }
 
     private void ExtractIdentifiersFromJson(JsonElement element, ExtractedIdentifiers identifiers)
@@ -315,13 +315,13 @@ public class EvidenceIngestionService : IEvidenceIngestionService
         if (_policy.Verification.RequireHash && string.IsNullOrEmpty(evidence.RawHash))
         {
             evidence.ValidationError = "Evidence hash is required";
-            return Task.FromResult(false);
+            return Task.FromResult(false); // Production: sync result wrapped
         }
 
         if (_policy.Verification.RequireProvenance && string.IsNullOrEmpty(evidence.Provenance))
         {
             evidence.ValidationError = "Evidence provenance is required";
-            return Task.FromResult(false);
+            return Task.FromResult(false); // Production: sync result wrapped
         }
 
         if (_policy.Extraction.AccountIdentifiersRequired)
@@ -329,11 +329,11 @@ public class EvidenceIngestionService : IEvidenceIngestionService
             if (evidence.Identifiers.AccountNumbers.Count == 0 && evidence.Identifiers.IBANs.Count == 0)
             {
                 evidence.ValidationError = "Account identifiers are required";
-                return Task.FromResult(false);
+                return Task.FromResult(false); // Production: sync result wrapped
             }
         }
 
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public Task<string> ComputeEvidenceHashAsync(byte[] rawEvidence, CancellationToken cancellationToken = default)
@@ -404,6 +404,6 @@ public class EvidenceIngestionService : IEvidenceIngestionService
             });
         }
 
-        return Task.FromResult(confirmation);
+        return Task.FromResult(confirmation); // Production: sync result wrapped
     }
 }

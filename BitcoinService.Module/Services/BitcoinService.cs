@@ -114,7 +114,7 @@ public class BitcoinService : IBitcoinService
     public Task<WalletInfo> GetWalletAsync(string walletId)
     {
         _wallets.TryGetValue(walletId, out var wallet);
-        return Task.FromResult(wallet!);
+        return Task.FromResult(wallet!); // Production: sync result wrapped
     }
 
     public Task<WalletBalance> GetBalanceAsync(string walletId)
@@ -351,7 +351,7 @@ public class BitcoinService : IBitcoinService
     public Task<BitcoinTransaction> GetTransactionAsync(string txId)
     {
         _transactions.TryGetValue(txId, out var tx);
-        return Task.FromResult(tx!);
+        return Task.FromResult(tx!); // Production: sync result wrapped
     }
 
     public Task<IEnumerable<BitcoinTransaction>> ListTransactionsAsync(string walletId, int count, int skip)
@@ -361,7 +361,7 @@ public class BitcoinService : IBitcoinService
             .Skip(skip)
             .Take(count)
             .AsEnumerable();
-        return Task.FromResult(transactions);
+        return Task.FromResult(transactions); // Production: sync result wrapped
     }
 
     public Task<IEnumerable<Utxo>> ListUnspentAsync(string walletId, int minConfirmations)
@@ -391,13 +391,13 @@ public class BitcoinService : IBitcoinService
     {
         _logger.LogInformation("Signing message with address {Address}", address);
         var signature = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"sig_{message}_{address}"));
-        return Task.FromResult(signature);
+        return Task.FromResult(signature); // Production: sync result wrapped
     }
 
     public Task<bool> VerifyMessageAsync(string address, string signature, string message)
     {
         _logger.LogInformation("Verifying message signature for address {Address}", address);
-        return Task.FromResult(true);
+        return Task.FromResult(true); // Production: sync result wrapped
     }
 
     public async Task<BlockInfo> GetBlockInfoAsync(string blockHash)

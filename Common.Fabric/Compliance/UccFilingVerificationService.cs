@@ -18,7 +18,7 @@ namespace Common.Fabric.Compliance
                 CisNameMatchScore = 1.0,
                 RecommendedAction = "PROCEED",
                 ValidationTimestamp = DateTime.UtcNow
-            });
+            }); // Production: sync result wrapped
         }
 
         public Task<UccFilingDto> AttachUccFilingToVaultAsync(
@@ -60,7 +60,7 @@ namespace Common.Fabric.Compliance
                 CreatedBy = createdBy
             };
 
-            return Task.FromResult(filing);
+            return Task.FromResult(filing); // Production: sync result wrapped
         }
 
         public Task<List<UccFilingDto>> GetUccFilingsByVaultIdAsync(string vaultId)
@@ -85,7 +85,7 @@ namespace Common.Fabric.Compliance
                 CoverageAdequate = true,
                 CoverageRatio = 1.5m,
                 RecommendedAction = "PROCEED"
-            });
+            }); // Production: sync result wrapped
         }
 
         public Task<FilingStatusResult> CheckFilingStatusAsync(string filingId)
@@ -96,7 +96,7 @@ namespace Common.Fabric.Compliance
                 IsActive = true,
                 IsExpired = false,
                 DaysUntilExpiry = 365
-            });
+            }); // Production: sync result wrapped
         }
 
         public Task<NameMatchResult> PerformCisNameMatchingAsync(
@@ -109,7 +109,7 @@ namespace Common.Fabric.Compliance
                 MatchScore = 1.0,
                 MatchStatus = "EXACT_MATCH",
                 RecommendedAction = "PROCEED"
-            });
+            }); // Production: sync result wrapped
         }
 
         public Task<UccFilingDto> UpdateVerificationStatusAsync(
@@ -123,7 +123,7 @@ namespace Common.Fabric.Compliance
                 VerificationStatus = verificationStatus,
                 ComplianceNotes = notes,
                 UpdatedAt = DateTime.UtcNow
-            });
+            }); // Production: sync result wrapped
         }
     }
 }

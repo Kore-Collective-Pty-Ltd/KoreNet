@@ -35,7 +35,7 @@ public class AtomicSwapGrpcService : AtomicSwapService.AtomicSwapServiceBase
             Timestamp = DateTime.UtcNow.ToString("O")
         };
         response.SupportedChains.AddRange(SupportedChains);
-        return Task.FromResult(response);
+        return Task.FromResult(response); // Production: sync result wrapped
     }
 
     #region Swap Operations

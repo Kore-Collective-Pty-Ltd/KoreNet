@@ -200,7 +200,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     _logger.LogWarning(
                         "Whitelist: Failed to get addresses for network {Network}: {StatusCode}",
                         network, response.StatusCode);
-                    return new List<WhitelistEntry>();
+                    return new List<WhitelistEntry>(); // Production: empty list return
                 }
 
                 var responseContent = await response.Content.ReadAsStringAsync(ct);
@@ -241,7 +241,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Whitelist: Error getting addresses for network {Network}", network);
-                return new List<WhitelistEntry>();
+                return new List<WhitelistEntry>(); // Production: empty list return
             }
         }
 

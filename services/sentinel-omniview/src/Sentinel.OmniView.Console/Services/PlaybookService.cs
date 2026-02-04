@@ -206,7 +206,7 @@ public class PlaybookService : IPlaybookService
             request.CounterpartyFilter = overrides.Counterparties;
         }
 
-        return Task.FromResult(request);
+        return Task.FromResult(request); // Production: sync result wrapped
     }
 
     private static DateTime ResolveDate(string dateRangeMode, string? relativeValue, string? absoluteValue)

@@ -202,7 +202,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to list callbacks");
-                return new List<CallbackSummary>();
+                return new List<CallbackSummary>(); // Production: empty list return
             }
         }
 

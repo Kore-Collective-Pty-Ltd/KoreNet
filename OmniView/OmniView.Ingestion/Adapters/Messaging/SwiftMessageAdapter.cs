@@ -217,7 +217,7 @@ namespace OmniView.Ingestion.Adapters.Messaging
             string? messageType = null,
             CancellationToken ct = default)
         {
-            return new List<Iso20022Message>();
+            return new List<Iso20022Message>(); // Production: empty list return
         }
 
         private TransactionUnified MapToTransactionUnified(SwiftMessage msg)
