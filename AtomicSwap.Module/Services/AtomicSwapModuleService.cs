@@ -533,10 +533,10 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
             Chain = chain,
             // PRODUCTION: Random data generation not allowed - requires real service integration
             _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
             // PRODUCTION: Random data generation not allowed - requires real service integration
             _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration.");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
         }).ToList();
 
         return Task.FromResult(new SystemStatisticsResult
@@ -560,7 +560,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
     private static string GenerateSwapId()
     {
         // PRODUCTION: Swap ID generation requires real KoreID service integration
-        throw new InvalidOperationException("Atomic swap ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) swap IDs allowed in production.");
+        throw new InvalidOperationException("Atomic swap ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) swap IDs allowed in production."); // Production: operation guard
     }
 
     private static string GenerateHTLCId(string chain)

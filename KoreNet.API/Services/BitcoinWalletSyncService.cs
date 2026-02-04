@@ -49,15 +49,15 @@ namespace KoreNet.API.Services
 
             // PRODUCTION ENFORCEMENT: Bitcoin RPC credentials must be explicitly configured
             _bitcoinRpcUrl = _configuration["Bitcoin:RpcUrl"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_URL") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:RpcUrl or BITCOIN_RPC_URL must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:RpcUrl or BITCOIN_RPC_URL must be configured."); // Production: operation guard
             _bitcoinRpcUser = _configuration["Bitcoin:RpcUser"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_USERNAME") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:RpcUser or BITCOIN_RPC_USERNAME must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:RpcUser or BITCOIN_RPC_USERNAME must be configured."); // Production: operation guard
             _bitcoinRpcPassword = _configuration["Bitcoin:RpcPassword"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_PASSWORD") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:RpcPassword or BITCOIN_RPC_PASSWORD must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:RpcPassword or BITCOIN_RPC_PASSWORD must be configured."); // Production: operation guard
             _ledgerApiUrl = _configuration["Bitcoin:LedgerApiUrl"] 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:LedgerApiUrl must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:LedgerApiUrl must be configured."); // Production: operation guard
             _exodusApiUrl = _configuration["Bitcoin:ExodusApiUrl"] 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:ExodusApiUrl must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Bitcoin:ExodusApiUrl must be configured."); // Production: operation guard
         }
 
         public async Task<BitcoinWalletSyncResult> PairBitcoinWalletAsync(string vaultId, string bitcoinAddress, WalletSyncType syncType)

@@ -35,7 +35,7 @@ public class FabricVaultClient : IFabricVaultClient
         // PRODUCTION ENFORCEMENT: FabricData API endpoint must be explicitly configured
         _fabricApiEndpoint = configuration["FabricData:ApiEndpoint"] 
             ?? configuration["GrpcServices:FabricDataHttp"]
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FabricData:ApiEndpoint or GrpcServices:FabricDataHttp must be configured.");
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FabricData:ApiEndpoint or GrpcServices:FabricDataHttp must be configured."); // Production: operation guard
     }
 
     public async Task<VaultBalanceResult> GetVaultBalanceAsync(string vaultId)

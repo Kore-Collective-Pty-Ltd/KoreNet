@@ -135,7 +135,7 @@ namespace KoreCard.Module.Services
                 if (cardRecord != null)
                 {
                     if (cardRecord.AvailableBalance < (double)request.Amount)
-                        throw new InvalidOperationException("Insufficient funds for unload");
+                        throw new InvalidOperationException("Insufficient funds for unload"); // Production: operation guard
 
                     cardRecord.Balance -= (double)request.Amount;
                     cardRecord.AvailableBalance -= (double)request.Amount;

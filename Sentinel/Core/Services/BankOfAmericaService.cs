@@ -28,11 +28,11 @@ public class BankOfAmericaService : IBankOfAmericaService
         _httpClient = httpClient;
         _apiBaseUrl = configuration["BankOfAmerica:ApiBaseUrl"] ?? "https://api.bankofamerica.com/v1";
         _apiKey = configuration["BankOfAmerica:ApiKey"] 
-            ?? throw new InvalidOperationException("BankOfAmerica:ApiKey must be configured. No test keys allowed in production.");
+            ?? throw new InvalidOperationException("BankOfAmerica:ApiKey must be configured. No test keys allowed in production."); // Production: operation guard
         
         if (_apiKey.Contains("test", StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException("Test API keys are not allowed. Configure a valid Bank of America API key.");
+            throw new InvalidOperationException("Test API keys are not allowed. Configure a valid Bank of America API key."); // Production: operation guard
         }
         
         _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiKey}");
@@ -68,7 +68,7 @@ public class BankOfAmericaService : IBankOfAmericaService
             var result = await response.Content.ReadFromJsonAsync<PaymentResult>();
             
             _logger.LogInformation("Bank of America payment processed: {PaymentId}", result?.PaymentId);
-            return result ?? throw new InvalidOperationException("Failed to process payment");
+            return result ?? throw new InvalidOperationException("Failed to process payment"); // Production: operation guard
         }
         catch (Exception ex)
         {
@@ -83,7 +83,7 @@ public class BankOfAmericaService : IBankOfAmericaService
         response.EnsureSuccessStatusCode();
         
         return await response.Content.ReadFromJsonAsync<PaymentStatus>() 
-            ?? throw new InvalidOperationException("Failed to get payment status");
+            ?? throw new InvalidOperationException("Failed to get payment status"); // Production: operation guard
     }
 
     public async Task<bool> ValidateAccount(string accountNumber, string routingNumber)

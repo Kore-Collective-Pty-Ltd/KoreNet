@@ -35,7 +35,7 @@ namespace Common.Fabric.Services
             _logger = logger;
             _configManager = configManager;
             _auditTrail = auditTrail;
-            _fabricClient = fabricClient ?? throw new ArgumentNullException(nameof(fabricClient));
+            _fabricClient = fabricClient ?? throw new ArgumentNullException(nameof(fabricClient)); // Production: null guard
             _deploymentConfigs = new Dictionary<string, KoreNowDeploymentConfig>();
         }
 

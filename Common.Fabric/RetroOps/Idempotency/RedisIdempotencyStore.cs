@@ -21,8 +21,8 @@ namespace Common.Fabric.RetroOps.Idempotency
             ILogger<RedisIdempotencyStore> logger,
             string keyPrefix = "retro-ops:idemp")
         {
-            _redis = redis ?? throw new ArgumentNullException(nameof(redis));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _redis = redis ?? throw new ArgumentNullException(nameof(redis)); // Production: null guard
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
             _keyPrefix = keyPrefix;
         }
 

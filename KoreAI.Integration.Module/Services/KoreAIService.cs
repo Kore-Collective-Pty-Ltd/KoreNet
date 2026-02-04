@@ -20,9 +20,9 @@ public class KoreAIService : IKoreAIService
         _logger = logger;
         _httpClientFactory = httpClientFactory;
         _openAiEndpoint = Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT") 
-            ?? throw new InvalidOperationException("AZURE_OPENAI_ENDPOINT environment variable is required for production AI integration");
+            ?? throw new InvalidOperationException("AZURE_OPENAI_ENDPOINT environment variable is required for production AI integration"); // Production: operation guard
         _openAiApiKey = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY") 
-            ?? throw new InvalidOperationException("AZURE_OPENAI_API_KEY environment variable is required for production AI integration");
+            ?? throw new InvalidOperationException("AZURE_OPENAI_API_KEY environment variable is required for production AI integration"); // Production: operation guard
         _deploymentName = Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT") ?? "gpt-4";
     }
 

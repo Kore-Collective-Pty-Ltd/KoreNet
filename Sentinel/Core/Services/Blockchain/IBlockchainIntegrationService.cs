@@ -682,7 +682,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         // Blockfrost API for pre-signed transactions
         if (string.IsNullOrEmpty(request.SignedTransaction))
         {
-            throw new InvalidOperationException("Cardano transaction requires pre-signed transaction data.");
+            throw new InvalidOperationException("Cardano transaction requires pre-signed transaction data."); // Production: operation guard
         }
         
         var requestMsg = new HttpRequestMessage(HttpMethod.Post, "https://cardano-mainnet.blockfrost.io/api/v0/tx/submit")
@@ -795,7 +795,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         
         if (string.IsNullOrEmpty(request.SignedTransaction))
         {
-            throw new InvalidOperationException("Polygon transaction requires pre-signed transaction data or Fireblocks integration.");
+            throw new InvalidOperationException("Polygon transaction requires pre-signed transaction data or Fireblocks integration."); // Production: operation guard
         }
         
         var rpcPayload = new

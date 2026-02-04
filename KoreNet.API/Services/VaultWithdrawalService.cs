@@ -336,7 +336,7 @@ namespace KoreNet.API.Services
 
             // PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be explicitly configured
             var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be configured."); // Production: operation guard
 
             try
             {
@@ -422,7 +422,7 @@ namespace KoreNet.API.Services
 
             // PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be explicitly configured
             var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be configured."); // Production: operation guard
 
             try
             {
@@ -500,7 +500,7 @@ namespace KoreNet.API.Services
 
             // PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be explicitly configured
             var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be configured."); // Production: operation guard
 
             // Determine network type for USDT(TRC20, ERC20, BEP20)
             var networkType = network?.ToUpperInvariant() switch
@@ -590,7 +590,7 @@ namespace KoreNet.API.Services
 
             // PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be explicitly configured
             var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be configured.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be configured."); // Production: operation guard
 
             // Determine network type for USDC(ERC20, Polygon, Solana, etc.)
             var networkType = network?.ToUpperInvariant() switch

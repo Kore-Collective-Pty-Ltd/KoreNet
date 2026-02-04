@@ -265,7 +265,7 @@ public class ApiMeshService : IApiMeshService
     {
         if (!endpoints.Any())
         {
-            throw new InvalidOperationException("No endpoints available for selection");
+            throw new InvalidOperationException("No endpoints available for selection"); // Production: operation guard
         }
         
         // Use cryptographically secure random number generator for load balancing

@@ -30,7 +30,7 @@ public class ChainLaunchService : IChainLaunchService
             var isValid = await ValidateChainLaunch(request);
             if (!isValid)
             {
-                throw new InvalidOperationException("Chain launch validation failed");
+                throw new InvalidOperationException("Chain launch validation failed"); // Production: operation guard
             }
             
             // PRODUCTION: Real chain launch operation via service

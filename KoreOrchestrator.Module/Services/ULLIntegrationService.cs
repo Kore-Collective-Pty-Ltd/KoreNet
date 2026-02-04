@@ -147,7 +147,7 @@ public class ULLIntegrationService : IULLIntegrationService
         _logger.LogInformation("ULL anchor hash generated: {AnchorHash} for KoreId: {KoreId}", 
             result?.AnchorHash, request.KoreId);
         
-        return result?.AnchorHash ?? throw new InvalidOperationException("Failed to get anchor hash from blockchain service");
+        return result?.AnchorHash ?? throw new InvalidOperationException("Failed to get anchor hash from blockchain service"); // Production: operation guard
     }
     
     private class AnchorResponse

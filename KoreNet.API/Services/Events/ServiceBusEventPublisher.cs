@@ -55,7 +55,7 @@ namespace KoreNet.API.Messaging
             if (!_isConnected || _client == null)
             {
                 _logger.LogWarning("ServiceBusEventPublisher: Not connected, skipping publish for topic: {Topic}", topic);
-                throw new InvalidOperationException("Service Bus not connected");
+                throw new InvalidOperationException("Service Bus not connected"); // Production: operation guard
             }
 
             try

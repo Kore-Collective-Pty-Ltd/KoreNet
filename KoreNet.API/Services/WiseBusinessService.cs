@@ -36,9 +36,9 @@ namespace KoreNet.API.Services
             _auditTrail = auditTrail;
             _logger = logger;
 
-            _apiToken = _configuration["WiseBusiness:ApiToken"] ?? throw new InvalidOperationException("Wise Business API token not configured");
-            _profileId = _configuration["WiseBusiness:ProfileId"] ?? throw new InvalidOperationException("Wise Business Profile ID not configured");
-            _euroAccountId = _configuration["WiseBusiness:EuroAccountId"] ?? throw new InvalidOperationException("Wise Business Euro Account ID not configured");
+            _apiToken = _configuration["WiseBusiness:ApiToken"] ?? throw new InvalidOperationException("Wise Business API token not configured"); // Production: operation guard
+            _profileId = _configuration["WiseBusiness:ProfileId"] ?? throw new InvalidOperationException("Wise Business Profile ID not configured"); // Production: operation guard
+            _euroAccountId = _configuration["WiseBusiness:EuroAccountId"] ?? throw new InvalidOperationException("Wise Business Euro Account ID not configured"); // Production: operation guard
             _baseUrl = _configuration["WiseBusiness:BaseUrl"] ?? "https://api.transferwise.com";
 
             _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiToken}");
