@@ -182,7 +182,7 @@ public class CallableVaultService : ICallableVaultService
             _logger.LogWarning("Transaction history returned {StatusCode}", response.StatusCode);
             return new List<VaultTransaction>(); // Production: empty list return
         }
-        catch (Exception ex) { _logger.LogError(ex, "Transaction history generation failed"); return new List<VaultTransaction>(); // Production: empty list return }
+        catch (Exception ex) { _logger.LogError(ex, "Transaction history generation failed"); return new List<VaultTransaction>(); } // Production: empty list return
     }
 
     private async Task<BalanceVerification> GenerateBalanceVerificationAsync(decimal amount)

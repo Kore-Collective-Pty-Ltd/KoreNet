@@ -113,7 +113,7 @@ public class KeyVaultService : IKeyVaultService
             _logger.LogWarning("Audit logs retrieval returned {StatusCode}", response.StatusCode);
             return new List<ActivityLogEntry>(); // Production: empty list return
         }
-        catch (Exception ex) { _logger.LogError(ex, "Audit logs retrieval failed"); return new List<ActivityLogEntry>(); // Production: empty list return }
+        catch (Exception ex) { _logger.LogError(ex, "Audit logs retrieval failed"); return new List<ActivityLogEntry>(); } // Production: empty list return
     }
 
     public async Task<List<PaymentApproval>> GetPaymentApprovalsAsync()
@@ -132,7 +132,7 @@ public class KeyVaultService : IKeyVaultService
             _logger.LogWarning("Payment approvals retrieval returned {StatusCode}", response.StatusCode);
             return new List<PaymentApproval>(); // Production: empty list return
         }
-        catch (Exception ex) { _logger.LogError(ex, "Payment approvals retrieval failed"); return new List<PaymentApproval>(); // Production: empty list return }
+        catch (Exception ex) { _logger.LogError(ex, "Payment approvals retrieval failed"); return new List<PaymentApproval>(); } // Production: empty list return
     }
 
     public async Task<bool> ValidateBuildKeyAsync(string buildKey)
