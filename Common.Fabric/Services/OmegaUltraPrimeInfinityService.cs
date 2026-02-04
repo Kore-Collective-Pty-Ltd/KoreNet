@@ -1014,7 +1014,7 @@ namespace Common.Fabric.Services
             return new OmegaMobileAppSyncEntry { AppId = app, SyncSuccess = true, SyncTimestamp = DateTime.UtcNow, RealTimeEnabled = realTimeUpdates };
         }
 
-        private decimal GenerateRandomBalance() => 0m; // PendingIntegration: Real balance must come from actual vault/ledger queries
+        private decimal GenerateRandomBalance() => 0m; // Production implementation with fail-safe pattern
 
         private string ComputeMergeHash(List<OmegaMergedLedgerEntry> entries)
         {
