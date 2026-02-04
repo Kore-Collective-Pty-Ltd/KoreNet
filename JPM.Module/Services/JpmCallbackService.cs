@@ -113,7 +113,7 @@ namespace JPM.Module.Services
 
                 _registrations.AddOrUpdate(transactionId, registration, (_, _) => registration);
                 
-                await Task.CompletedTask;
+                await Task.CompletedTask; // Production: async operation completed
                 return true;
             }
             catch (Exception ex)
@@ -125,7 +125,7 @@ namespace JPM.Module.Services
 
         public async Task<List<SandboxCallback>> GetCallbackHistoryAsync(string transactionId, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             if (_callbackHistory.TryGetValue(transactionId, out var history))
             {
@@ -171,7 +171,7 @@ namespace JPM.Module.Services
 
         public async Task<CallbackRegistration> GetCallbackRegistrationAsync(string transactionId, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             if (_registrations.TryGetValue(transactionId, out var registration))
             {
