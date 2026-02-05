@@ -1,0 +1,35 @@
+{
+  "ncd_id": "NCD-JPMORGAN_85M_USD-20260205124428-633E691F",
+  "isin": "US4FCE9E59B2",
+  "coreledger_isin": "CLBK2026020507EC2D",
+  "issuer": "JP Morgan Chase & Co.",
+  "holder": "Kore Collective Pty Ltd",
+  "principal": {
+    "amount": 85000000,
+    "currency": "USD"
+  },
+  "dates": {
+    "issue_date": "2026-02-05",
+    "maturity_date": "2027-02-05"
+  },
+  "clearstream": {
+    "registered": true,
+    "depository_code": "CEDELULLXXX",
+    "deposit_reference": "CLR-JPMORGAN_85M_USD-20260205"
+  },
+  "balance_sheet": {
+    "confirmed": true,
+    "confirmation_reference": "BSC-08323080"
+  },
+  "documents": [
+    "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/jpmorgan_85m_usd/JP_Morgan_Chase_&_Co._NCD_Certificate.pdf",
+    "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/jpmorgan_85m_usd/JP_Morgan_Chase_&_Co._ISIN_Registration.pdf",
+    "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/jpmorgan_85m_usd/JP_Morgan_Chase_&_Co._Clearstream_Registration.pdf",
+    "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/jpmorgan_85m_usd/JP_Morgan_Chase_&_Co._Balance_Sheet_Confirmation.pdf",
+    "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/jpmorgan_85m_usd/JP_Morgan_Chase_&_Co._Term_Sheet.pdf",
+    "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/jpmorgan_85m_usd/jpmorgan_85m_usd_Complete_NCD_Pack.pdf"
+  ],
+  "generated_at": "2026-02-05T12:44:28.122974+00:00",
+  "blockchain_anchor": "0a0eb4585c596eee141a095e5ce51514a2821a5720c132717e26890bbc99af8e",
+  "lick_signature": "LICK-CLASSIC-BF4118E7698A4F6A"
+}
