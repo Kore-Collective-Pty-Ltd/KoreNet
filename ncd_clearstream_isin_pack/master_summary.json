@@ -1,0 +1,42 @@
+{
+  "generation_timestamp": "2026-02-05T12:44:28.491409+00:00",
+  "total_ncds": 4,
+  "ncds": [
+    {
+      "bank": "JP Morgan Chase & Co.",
+      "principal": "USD 85,000,000.00",
+      "isin": "US4FCE9E59B2",
+      "ncd_id": "NCD-JPMORGAN_85M_USD-20260205124428-633E691F",
+      "holder": "Kore Collective Pty Ltd",
+      "consolidated_pdf": "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/jpmorgan_85m_usd/jpmorgan_85m_usd_Complete_NCD_Pack.pdf",
+      "output_dir": "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/jpmorgan_85m_usd"
+    },
+    {
+      "bank": "ABSA Bank Uganda Limited",
+      "principal": "USD 48,000,000.00",
+      "isin": "UG40D82C76B2",
+      "ncd_id": "NCD-ABSA_UGANDA_48M_USD-20260205124428-4B5E25B4",
+      "holder": "Kore Collective Pty Ltd",
+      "consolidated_pdf": "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_uganda_48m_usd/absa_uganda_48m_usd_Complete_NCD_Pack.pdf",
+      "output_dir": "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_uganda_48m_usd"
+    },
+    {
+      "bank": "ABSA Bank Kenya Plc",
+      "principal": "USD 48,000,000.00",
+      "isin": "KE8469B773B3",
+      "ncd_id": "NCD-ABSA_KENYA_48M_USD-20260205124428-514D7DC7",
+      "holder": "Kore Collective Pty Ltd",
+      "consolidated_pdf": "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_kenya_48m_usd/absa_kenya_48m_usd_Complete_NCD_Pack.pdf",
+      "output_dir": "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_kenya_48m_usd"
+    },
+    {
+      "bank": "ABSA Bank Limited",
+      "principal": "ZAR 100,000,000.00",
+      "isin": "ZAA683482D42",
+      "ncd_id": "NCD-ABSA_SOUTH_AFRICA_100M_ZAR-20260205124428-4CEA8685",
+      "holder": "Pharaoh Auto Investment (Pty) Ltd",
+      "consolidated_pdf": "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_south_africa_100m_zar/absa_south_africa_100m_zar_Complete_NCD_Pack.pdf",
+      "output_dir": "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_south_africa_100m_zar"
+    }
+  ]
+}
