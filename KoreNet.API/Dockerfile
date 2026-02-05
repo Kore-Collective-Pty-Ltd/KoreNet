@@ -40,6 +40,7 @@ COPY ["UCC.Module/UCC.Module.csproj", "UCC.Module/"]
 COPY ["ULL.Module/ULL.Module.csproj", "ULL.Module/"]
 COPY ["Treasury.Module/Treasury.Module.csproj", "Treasury.Module/"]
 COPY ["Escrow.Module/Escrow.Module.csproj", "Escrow.Module/"]
+COPY ["RailSync.Module/RailSync.Module.csproj", "RailSync.Module/"]
 
 # Restore all projects
 RUN dotnet restore "KoreNet.API/KoreNet.API.csproj"
