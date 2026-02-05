@@ -1,7 +1,7 @@
 {
-  "ncd_id": "NCD-ABSA_UGANDA_48M_USD-20260205124428-4B5E25B4",
-  "isin": "UG40D82C76B2",
-  "coreledger_isin": "CLBK20260205683BA1",
+  "ncd_id": "NCD-ABSA_UGANDA_48M_USD-20260205140855-55E450DF",
+  "isin": "UG0A775A3117",
+  "coreledger_isin": "CLBK20260205F1321E",
   "issuer": "ABSA Bank Uganda Limited",
   "holder": "Kore Collective Pty Ltd",
   "principal": {
@@ -19,7 +19,7 @@
   },
   "balance_sheet": {
     "confirmed": true,
-    "confirmation_reference": "BSC-686308C4"
+    "confirmation_reference": "BSC-6D1E58BE"
   },
   "documents": [
     "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_uganda_48m_usd/ABSA_Bank_Uganda_Limited_NCD_Certificate.pdf",
@@ -27,9 +27,10 @@
     "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_uganda_48m_usd/ABSA_Bank_Uganda_Limited_Clearstream_Registration.pdf",
     "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_uganda_48m_usd/ABSA_Bank_Uganda_Limited_Balance_Sheet_Confirmation.pdf",
     "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_uganda_48m_usd/ABSA_Bank_Uganda_Limited_Term_Sheet.pdf",
+    "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_uganda_48m_usd/ABSA_Bank_Uganda_Limited_Fund_Location_Instructions.pdf",
     "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_uganda_48m_usd/absa_uganda_48m_usd_Complete_NCD_Pack.pdf"
   ],
-  "generated_at": "2026-02-05T12:44:28.218860+00:00",
-  "blockchain_anchor": "7c76e8f6311467bee0eb7663b098229df7980af8fd790d411e41283a47f76176",
-  "lick_signature": "LICK-CLASSIC-BB6E7C89700E4080"
+  "generated_at": "2026-02-05T14:08:55.892807+00:00",
+  "blockchain_anchor": "a10681ffc6a578f6b82f9f2421e4b4963df93014fdcb61d8257a5eb8c2bffb3f",
+  "lick_signature": "LICK-CLASSIC-A6E94D6324724E0A"
 }
