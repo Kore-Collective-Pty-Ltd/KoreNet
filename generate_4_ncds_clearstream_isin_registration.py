@@ -1244,6 +1244,244 @@ def generate_term_sheet(ncd_data: dict, output_dir: Path, styles) -> str:
     return str(filepath)
 
 
+def generate_fund_location_instructions(ncd_data: dict, output_dir: Path, styles, config: dict) -> str:
+    """Generate Fund Location Instructions PDF with contact information."""
+    filename = f"{ncd_data['issuer']['bank_name'].replace(' ', '_')}_Fund_Location_Instructions.pdf"
+    filepath = output_dir / filename
+    
+    header_color = ncd_data.get('header_color', '#1a1a2e')
+    
+    doc = SimpleDocTemplate(
+        str(filepath),
+        pagesize=A4,
+        topMargin=100,
+        bottomMargin=70,
+        leftMargin=30,
+        rightMargin=30
+    )
+    
+    def header_footer(canvas, doc):
+        create_header_footer(canvas, doc, "FUND LOCATION INSTRUCTIONS", 
+                           ncd_data['isin'], ncd_data['issuer']['bank_name'], header_color)
+    
+    story = []
+    
+    # Title
+    story.append(Paragraph("FUND LOCATION INSTRUCTIONS", styles['DocTitle']))
+    story.append(Paragraph("HOW TO LOCATE AND ACCESS NCD FUNDS", styles['DocTitle']))
+    story.append(Spacer(1, 20))
+    
+    # Introduction
+    intro_text = f"""
+    This document provides comprehensive instructions for locating and accessing the funds 
+    associated with the Negotiable Certificate of Deposit (NCD) issued by {ncd_data['issuer']['legal_name']}.
+    The NCD is registered with Clearstream Banking S.A. and can be located using the identifiers below.
+    """
+    story.append(Paragraph(intro_text, styles['BodyTextCustom']))
+    story.append(Spacer(1, 15))
+    
+    # Key Identifiers Section
+    story.append(Paragraph("KEY IDENTIFIERS FOR FUND LOCATION", styles['SectionHeader']))
+    
+    identifiers = [
+        ["ISIN:", ncd_data['isin']],
+        ["CoreLedger ISIN:", ncd_data['coreledger_isin']],
+        ["NCD ID:", ncd_data['ncd_id']],
+        ["KoreNet ID:", ncd_data['kore_id']],
+        ["UETR:", ncd_data['uetr']],
+        ["Clearstream Deposit Ref:", ncd_data['clearstream']['deposit_reference']],
+        ["CSD Reference:", ncd_data['clearstream']['csd_reference']],
+        ["Participant ID:", ncd_data['clearstream']['participant_id']],
+    ]
+    story.append(create_info_table(identifiers))
+    story.append(Spacer(1, 15))
+    
+    # Fund Location Details
+    story.append(Paragraph("WHERE THE FUNDS ARE HELD", styles['SectionHeader']))
+    
+    location_text = f"""
+    The NCD funds of <b>{ncd_data['principal']['currency']} {ncd_data['principal']['amount']:,.2f}</b> are held as follows:
+    """
+    story.append(Paragraph(location_text, styles['BodyTextCustom']))
+    
+    location_data = [
+        ["Primary Custodian:", CLEARSTREAM['name']],
+        ["Custodian BIC:", CLEARSTREAM['bic']],
+        ["Custodian Address:", CLEARSTREAM['address']],
+        ["Issuing Bank:", ncd_data['issuer']['legal_name']],
+        ["Issuing Bank SWIFT:", ncd_data['issuer']['swift_bic']],
+        ["Issuing Bank Address:", ncd_data['issuer']['address'][:50]],
+        ["ISIN Registry:", CORELEDGER['name']],
+        ["Registry BIC:", CORELEDGER['bic']],
+    ]
+    story.append(create_info_table(location_data))
+    story.append(Spacer(1, 15))
+    
+    # Contact Information for Assistance
+    story.append(Paragraph("CONTACTS FOR ASSISTANCE IN LOCATING FUNDS", styles['SectionHeader']))
+    
+    # Primary Contact - KoreNet Treasury
+    story.append(Paragraph("1. KoreNet Treasury Operations (Primary Contact)", styles['SubSection']))
+    korenet_contact = [
+        ["Department:", "KoreNet Treasury Operations"],
+        ["Contact:", "Treasury Desk"],
+        ["Phone:", "+27 11 123 4567"],
+        ["Email:", "treasury@korenet.cloud"],
+        ["Hours:", "24/7 Global Operations"],
+        ["Reference:", f"Quote NCD ID: {ncd_data['ncd_id']}"],
+    ]
+    story.append(create_info_table(korenet_contact))
+    story.append(Spacer(1, 10))
+    
+    # Clearstream Contact
+    story.append(Paragraph("2. Clearstream Banking S.A. (Custodian)", styles['SubSection']))
+    clearstream_contact = [
+        ["Department:", CLEARSTREAM['custody_department']],
+        ["Client Services:", CLEARSTREAM['client_services']],
+        ["General Phone:", CLEARSTREAM['phone']],
+        ["Email:", CLEARSTREAM['email']],
+        ["Website:", CLEARSTREAM['website']],
+        ["Address:", CLEARSTREAM['address']],
+        ["Reference:", f"Quote ISIN: {ncd_data['isin']}"],
+    ]
+    story.append(create_info_table(clearstream_contact))
+    story.append(Spacer(1, 10))
+    
+    # Issuing Bank Contact
+    story.append(Paragraph(f"3. {ncd_data['issuer']['bank_name']} (Issuing Bank)", styles['SubSection']))
+    
+    # Bank-specific contact details
+    bank_contacts = get_bank_contact_details(config)
+    bank_contact_data = [
+        ["Department:", bank_contacts.get('department', 'Treasury Operations')],
+        ["Phone:", bank_contacts.get('phone', 'Contact via SWIFT')],
+        ["SWIFT/BIC:", ncd_data['issuer']['swift_bic']],
+        ["Address:", ncd_data['issuer']['address'][:50]],
+        ["Reference:", f"Quote ISIN: {ncd_data['isin']}"],
+    ]
+    story.append(create_info_table(bank_contact_data))
+    story.append(Spacer(1, 10))
+    
+    # ISIN Registry Contact
+    story.append(Paragraph("4. CoreLedger Bank AG (ISIN Registry)", styles['SubSection']))
+    registry_contact = [
+        ["Department:", "Securities Registration"],
+        ["Phone:", CORELEDGER['phone']],
+        ["Email:", CORELEDGER['email']],
+        ["Address:", CORELEDGER['address']],
+        ["Reference:", f"Quote CoreLedger ISIN: {ncd_data['coreledger_isin']}"],
+    ]
+    story.append(create_info_table(registry_contact))
+    story.append(Spacer(1, 10))
+    
+    # Kore Collective Legal
+    story.append(Paragraph("5. Kore Collective Legal Department", styles['SubSection']))
+    legal_contact = [
+        ["Department:", "Corporate Securities"],
+        ["Phone:", "+27 11 123 4568"],
+        ["Email:", "legal@korecollective.com"],
+        ["Hours:", "Monday-Friday 08:00-17:00 SAST"],
+        ["Reference:", f"Quote NCD ID: {ncd_data['ncd_id']}"],
+    ]
+    story.append(create_info_table(legal_contact))
+    story.append(Spacer(1, 15))
+    
+    # Steps to Access Funds
+    story.append(Paragraph("STEPS TO ACCESS OR VERIFY FUNDS", styles['SectionHeader']))
+    
+    steps_text = """
+    <b>Step 1: Verify ISIN Registration</b><br/>
+    Contact CoreLedger Bank AG or use the KoreNet ISIN Registry to verify the ISIN registration 
+    status and confirm the NCD details.<br/><br/>
+    
+    <b>Step 2: Contact Clearstream</b><br/>
+    Contact Clearstream Banking S.A. Client Services with the ISIN and Deposit Reference to 
+    verify the custody status and settlement instructions.<br/><br/>
+    
+    <b>Step 3: Contact Issuing Bank</b><br/>
+    Contact the issuing bank's Treasury Operations department with the ISIN and NCD ID to 
+    verify the NCD status and redemption procedures.<br/><br/>
+    
+    <b>Step 4: KoreNet Treasury Assistance</b><br/>
+    For any issues or escalations, contact KoreNet Treasury Operations who can coordinate 
+    with all parties to resolve fund location queries.<br/><br/>
+    
+    <b>Step 5: Legal Assistance</b><br/>
+    For complex matters or disputes, contact Kore Collective Legal Department for 
+    professional assistance.
+    """
+    story.append(Paragraph(steps_text, styles['LegalText']))
+    story.append(Spacer(1, 15))
+    
+    # Important Notes
+    story.append(Paragraph("IMPORTANT NOTES", styles['SectionHeader']))
+    
+    notes_text = f"""
+    <b>Immediately Callable:</b> This NCD is immediately callable. The holder may demand 
+    immediate repayment at any time by providing notice to the issuer.<br/><br/>
+    
+    <b>Settlement Currency:</b> {ncd_data['principal']['currency']}<br/><br/>
+    
+    <b>Governing Law:</b> {ncd_data['governing_law']}<br/><br/>
+    
+    <b>Blockchain Verification:</b> This NCD is blockchain-anchored. The anchor hash can be 
+    used to verify authenticity: {ncd_data['blockchain_anchor'][:32]}...
+    """
+    story.append(Paragraph(notes_text, styles['LegalText']))
+    story.append(Spacer(1, 20))
+    
+    # Signatures
+    story.append(Paragraph("AUTHORIZED SIGNATORIES", styles['SectionHeader']))
+    story.append(Spacer(1, 10))
+    
+    sig_data = []
+    for sig in SIGNATORIES:
+        sig_data.append([sig['name'], sig['title'], sig['entity']])
+    
+    sig_table = Table(sig_data, colWidths=[2.5*inch, 2*inch, 2*inch])
+    sig_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor("#f8f8f8")),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor("#1a1a2e")),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+        ('TOPPADDING', (0, 0), (-1, -1), 12),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#cccccc")),
+    ]))
+    story.append(sig_table)
+    
+    doc.build(story, onFirstPage=header_footer, onLaterPages=header_footer)
+    return str(filepath)
+
+
+def get_bank_contact_details(config: dict) -> dict:
+    """Get bank-specific contact details."""
+    bank_contacts = {
+        "jpmorgan_85m_usd": {
+            "department": "Treasury Operations",
+            "phone": "+1 212-270-6000",
+            "email": "treasury.operations@jpmorgan.com"
+        },
+        "absa_uganda_48m_usd": {
+            "department": "Corporate Treasury",
+            "phone": "+256 417 302 100",
+            "email": "treasury@absabank.co.ug"
+        },
+        "absa_kenya_48m_usd": {
+            "department": "Corporate Treasury",
+            "phone": "+254 20 222 3000",
+            "email": "treasury@absabank.co.ke"
+        },
+        "absa_south_africa_100m_zar": {
+            "department": "Corporate Treasury",
+            "phone": "+27 11 350 4000",
+            "email": "treasury@absa.co.za"
+        }
+    }
+    return bank_contacts.get(config['id'], {"department": "Treasury Operations", "phone": "Contact via SWIFT"})
+
+
 def merge_all_pdfs(pdf_files: List[str], output_path: str, title: str) -> str:
     """Merge all PDFs into a single consolidated document."""
     merger = PdfMerger()
@@ -1325,6 +1563,9 @@ def generate_ncd_pack(config: Dict[str, Any], registry: ISINRegistry) -> Dict[st
     
     print("  Generating Term Sheet...")
     pdf_files.append(generate_term_sheet(ncd_data, output_dir, styles))
+    
+    print("  Generating Fund Location Instructions...")
+    pdf_files.append(generate_fund_location_instructions(ncd_data, output_dir, styles, config))
     
     # Merge all PDFs into consolidated pack
     print("  Creating consolidated PDF pack...")
