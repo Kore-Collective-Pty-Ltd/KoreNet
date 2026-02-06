@@ -67,10 +67,9 @@ namespace KoreNet.API.Services
                 {
                     targetAccount = _euroAccountId,
                     quoteUuid = quote.QuoteId,
-                    customerTransactionId = request.TransactionId,
                     details = new
                     {
-                        reference = $"KoreNet Vault Transfer - {request.VaultId}",
+                        reference = string.IsNullOrWhiteSpace(request.Reference) ? $"KoreNet Vault Transfer - {request.VaultId}" : request.Reference,
                         transferPurpose = "verification.transfers.purpose.pay.bills",
                         sourceOfFunds = "verification.source.of.funds.other"
                     }
