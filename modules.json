@@ -75,5 +75,12 @@
     "dockerfile": "Teams.Integration.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/korenet/teams-integration",
     "version": "7.7.7"
+  },
+  {
+    "name": "koresshdelivery",
+    "path": "KoreSshDelivery.Module",
+    "dockerfile": "KoreSshDelivery.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koresshdelivery",
+    "version": "7.7.7"
   }
 ]
