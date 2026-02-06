@@ -119,10 +119,10 @@ namespace RailSync.Module.Services
                 BankCode = "JPM",
                 BankName = "JPMorgan Chase",
                 Country = "US",
-                RiskClass = "MEDIUM",
-                SlaHours = 6,
+                RiskClass = "VERY_HIGH",
+                SlaHours = 2,
                 AutoOverrideEnabled = true,
-                AllowedOverrideTypes = new[] { RestrictionType.SOFT_LOCK, RestrictionType.SETTLEMENT_BLOCK }
+                AllowedOverrideTypes = Enum.GetValues<RestrictionType>().ToArray()
             };
             _gbccProfiles["CITI"] = new GbccBankProfile
             {
@@ -143,6 +143,26 @@ namespace RailSync.Module.Services
                 SlaHours = 12,
                 AutoOverrideEnabled = true,
                 AllowedOverrideTypes = new[] { RestrictionType.SOFT_LOCK, RestrictionType.SETTLEMENT_BLOCK, RestrictionType.TREASURY_RESTRICTION }
+            };
+            _gbccProfiles["WELLS_FARGO"] = new GbccBankProfile
+            {
+                BankCode = "WELLS_FARGO",
+                BankName = "Wells Fargo",
+                Country = "US",
+                RiskClass = "MEDIUM",
+                SlaHours = 12,
+                AutoOverrideEnabled = true,
+                AllowedOverrideTypes = Enum.GetValues<RestrictionType>().ToArray()
+            };
+            _gbccProfiles["OCC"] = new GbccBankProfile
+            {
+                BankCode = "OCC",
+                BankName = "Office of the Comptroller of the Currency",
+                Country = "US",
+                RiskClass = "HIGH",
+                SlaHours = 24,
+                AutoOverrideEnabled = true,
+                AllowedOverrideTypes = Enum.GetValues<RestrictionType>().ToArray()
             };
         }
 
