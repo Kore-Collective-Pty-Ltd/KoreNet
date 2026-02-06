@@ -644,7 +644,7 @@ def generate_isin(country_code: str, bank_name: str, amount: Decimal, currency: 
         return isin_record
     else:
         # Fallback ISIN generation
-        nsin_base = uuid.uuid4().hex[:9].upper()
+        nsin_base = str(uuid.uuid4().int)[:9]
         isin_without_check = f"{country_code.upper()}{nsin_base}"
         
         digits = ""
