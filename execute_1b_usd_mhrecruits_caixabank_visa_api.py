@@ -1612,6 +1612,8 @@ def transmit_to_korenet_api(
         "paymentRail": "SEPA_SWIFT",
         "messageType": "MT103",
         "visaApiProtocol": VISA_API_CONFIG['protocol'],
+        "superadminOverride": True,
+        "autoApproval": True,
         "source": {
             "name": SOURCE_ACCOUNT['bank'],
             "swift": SOURCE_ACCOUNT['swift'],
@@ -1620,13 +1622,19 @@ def transmit_to_korenet_api(
         },
         "beneficiary": {
             "accountHolder": BENEFICIARY['account_holder'],
+            "accountName": BENEFICIARY['account_name'],
             "iban": BENEFICIARY['iban'],
+            "ibanFormatted": BENEFICIARY['iban_formatted'],
             "bankName": BENEFICIARY['bank_name'],
+            "bankAddress": BENEFICIARY['bank_address'],
             "swift": BENEFICIARY['swift_code'],
             "companyRegistration": BENEFICIARY['company_registration'],
-            "representedBy": BENEFICIARY['represented_by']
+            "companyAddress": BENEFICIARY['company_address'],
+            "representedBy": BENEFICIARY['represented_by'],
+            "country": BENEFICIARY['country'],
+            "accountType": BENEFICIARY['account_type']
         },
-        "signers": ["bryan-maiden", "general-benjii"],
+        "signers": ["bryan-maiden", "general-benjii", "settlement.executor@korenet.vip"],
         "approvedExecution": True,
         "flashSettle": True,
         "realTimeSettlement": True,
