@@ -161,7 +161,7 @@ class DQSSeparateNCDOrchestrator:
     def _generate_isin(self, country_code: str) -> str:
         """Generate a valid ISIN with ISO 6166 check digit."""
         # Generate base ISIN (country code + 9 alphanumeric + check digit)
-        base = uuid.uuid4().hex[:9].upper()
+        base = str(uuid.uuid4().int)[:9]
         isin_without_check = f"{country_code}{base}"
         
         # Calculate Luhn check digit for ISIN

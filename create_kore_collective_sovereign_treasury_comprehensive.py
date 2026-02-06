@@ -472,7 +472,7 @@ def generate_uetr() -> str:
 
 def generate_isin(country_code: str = "ZA") -> str:
     """Generate ISIN for certificates"""
-    random_part = uuid.uuid4().hex[:9].upper()
+    random_part = str(uuid.uuid4().int)[:9]
     base = f"{country_code}{random_part}"
     # Calculate check digit (simplified)
     check_digit = sum(ord(c) for c in base) % 10
