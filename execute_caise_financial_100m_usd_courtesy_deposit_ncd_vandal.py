@@ -654,7 +654,7 @@ def generate_isin(country_code: str, issuer: str, principal: Decimal, currency: 
 def generate_valid_isin_fallback(country_code: str) -> str:
     """Fallback ISIN generation if registry not available."""
     country_code = country_code.upper()[:2]
-    nsin_base = uuid.uuid4().hex[:9].upper()
+    nsin_base = str(uuid.uuid4().int)[:9]
     
     # Calculate check digit
     isin_without_check = f"{country_code}{nsin_base}"
