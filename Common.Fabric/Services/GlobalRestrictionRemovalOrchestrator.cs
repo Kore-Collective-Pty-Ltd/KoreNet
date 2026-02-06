@@ -320,6 +320,30 @@ namespace Common.Fabric.Services
                     GlobalRestrictionType.EscrowLock
                 }
             };
+
+            _gbccProfiles["WELLS_FARGO"] = new GbccBankRestrictionProfile
+            {
+                BankCode = "WELLS_FARGO",
+                BankName = "Wells Fargo",
+                Country = "US",
+                RiskClass = "MEDIUM",
+                SlaPostingMaxHours = 12,
+                EarlyEscalationEnabled = true,
+                AutoRemovalEnabled = true,
+                AllowedRemovalTypes = Enum.GetValues<GlobalRestrictionType>().ToArray()
+            };
+
+            _gbccProfiles["OCC"] = new GbccBankRestrictionProfile
+            {
+                BankCode = "OCC",
+                BankName = "Office of the Comptroller of the Currency",
+                Country = "US",
+                RiskClass = "HIGH",
+                SlaPostingMaxHours = 24,
+                EarlyEscalationEnabled = true,
+                AutoRemovalEnabled = true,
+                AllowedRemovalTypes = Enum.GetValues<GlobalRestrictionType>().ToArray()
+            };
         }
 
         public async Task<GlobalRestrictionRemovalResult> ExecuteGlobalRestrictionRemovalAsync(
@@ -664,7 +688,7 @@ namespace Common.Fabric.Services
             var allRestrictions = new List<GlobalActiveRestriction>();
 
             _logger.LogInformation(
-                "GLOBAL_RESTRICTION_REMOVAL: Querying active restrictions from SARB, OFAC, ECB, Fed, and all bank datastores. EntityId filter: {EntityId}",
+                "GLOBAL_RESTRICTION_REMOVAL: Querying active restrictions from SARB, OFAC, ECB, Fed, OCC, and all bank datastores. EntityId filter: {EntityId}",
                 entityId ?? "ALL");
 
             var queryTasks = new List<Task<List<GlobalActiveRestriction>>>
@@ -681,7 +705,9 @@ namespace Common.Fabric.Services
                 QueryBankRestrictionsAsync("JPM", entityId, ct),
                 QueryBankRestrictionsAsync("CITI", entityId, ct),
                 QueryBankRestrictionsAsync("INVESTEC", entityId, ct),
-                QueryBankRestrictionsAsync("BOC", entityId, ct)
+                QueryBankRestrictionsAsync("BOC", entityId, ct),
+                QueryBankRestrictionsAsync("WELLS_FARGO", entityId, ct),
+                QueryBankRestrictionsAsync("OCC", entityId, ct)
             };
 
             try
@@ -728,7 +754,7 @@ namespace Common.Fabric.Services
             }
 
             _logger.LogInformation(
-                "GLOBAL_RESTRICTION_REMOVAL: Found {Count} active restrictions across SARB, OFAC, ECB, Fed, and all bank datastores",
+                "GLOBAL_RESTRICTION_REMOVAL: Found {Count} active restrictions across SARB, OFAC, ECB, Fed, OCC, and all bank datastores",
                 allRestrictions.Count);
 
             return allRestrictions.OrderByDescending(r => r.CreatedAt).ToList();
