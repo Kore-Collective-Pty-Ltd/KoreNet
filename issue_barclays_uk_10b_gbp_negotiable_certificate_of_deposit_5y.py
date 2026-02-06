@@ -328,7 +328,7 @@ class BarclaysNCDIssuanceOrchestrator:
             self.isin = self.isin_record["isin"]
         else:
             # Fallback ISIN generation
-            nsin_base = uuid.uuid4().hex[:9].upper()
+            nsin_base = str(uuid.uuid4().int)[:9]
             isin_without_check = f"GB{nsin_base}"
             # Simple Luhn check digit calculation
             digits = ""
