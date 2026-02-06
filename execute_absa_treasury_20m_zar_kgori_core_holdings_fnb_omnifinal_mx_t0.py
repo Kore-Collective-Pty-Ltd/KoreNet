@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Execute R20,000 ZAR Payment from ABSA Treasury T+0 to KGORI CORE HOLDINGS (PTY) LTD at FNB
+Execute R20,000,000 ZAR Payment from ABSA Treasury T+0 to KGORI CORE HOLDINGS (PTY) LTD at FNB
 with OmniFinalStateOrchestration, MX Messaging, and Post-Transfer Workflow
 
-This script executes a production Domestic EFT transfer of R20,000 ZAR
+This script executes a production Domestic EFT transfer of R20,000,000 ZAR
 from ABSA Treasury T+0 to KGORI CORE HOLDINGS (PTY) LTD (FNB Account 63063754759 Cheques) with:
 - OmniFinalStateOrchestration (6-phase workflow)
 - MX Messaging (ISO 20022 pacs.008)
@@ -69,7 +69,7 @@ logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(levelname)s - %(message)s',
     handlers=[
-        logging.FileHandler('/tmp/absa_treasury_20k_zar_kgori_core_holdings_fnb_omnifinal_mx.log'),
+        logging.FileHandler('/tmp/absa_treasury_20m_zar_kgori_core_holdings_fnb_omnifinal_mx.log'),
         logging.StreamHandler(sys.stdout)
     ]
 )
@@ -110,7 +110,7 @@ SENTINEL_GRPC_ENDPOINT = os.getenv("SENTINEL_GRPC_URL", "sentinel.korenet.cloud:
 ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
 ORCHESTRATOR_ENDPOINT = os.getenv("ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1")
 
-PAYMENT_AMOUNT = Decimal("20000.00")
+PAYMENT_AMOUNT = Decimal("20000000.00")
 PAYMENT_CURRENCY = "ZAR"
 SETTLEMENT_TYPE = "T+0"
 PAYMENT_RAIL = "DOMESTIC_EFT"
@@ -247,23 +247,23 @@ class BarcodeFlowable(Flowable):
 # PAYMENT EXECUTOR CLASS
 # =============================================================================
 
-class ABSATreasury20KKgoriCoreFNBExecutor:
-    """Execute R20K ZAR payment from ABSA Treasury to KGORI CORE HOLDINGS at FNB"""
+class ABSATreasury20MKgoriCoreFNBExecutor:
+    """Execute R20M ZAR payment from ABSA Treasury to KGORI CORE HOLDINGS at FNB"""
 
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
         self.timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
-        self.output_dir = Path(f"/home/ubuntu/repos/KoreNet/absa_treasury_20k_zar_kgori_core_holdings_fnb_{self.timestamp_str}")
+        self.output_dir = Path(f"/home/ubuntu/repos/KoreNet/absa_treasury_20m_zar_kgori_core_holdings_fnb_{self.timestamp_str}")
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
-        self.session_id = f"ABSA-KGORI-20K-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        self.session_id = f"ABSA-KGORI-20M-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         
         self.hmac_key_bytes = None
         self.jwt_token = None
         self.setup_authentication()
 
         logger.info("=" * 100)
-        logger.info("ABSA TREASURY 20K ZAR PAYMENT TO KGORI CORE HOLDINGS AT FNB")
+        logger.info("ABSA TREASURY 20M ZAR PAYMENT TO KGORI CORE HOLDINGS AT FNB")
         logger.info("=" * 100)
         logger.info(f"Session ID: {self.session_id}")
         logger.info(f"Source: {SOURCE_TREASURY['bank_name']} - {SOURCE_TREASURY['account_name']}")
@@ -331,7 +331,7 @@ class ABSATreasury20KKgoriCoreFNBExecutor:
             payload = {
                 "sub": "superadmin@korenet.cloud",
                 "email": "superadmin@korenet.cloud",
-                "name": "KoreNet Superadmin - ABSA Treasury 20K ZAR KGORI CORE HOLDINGS FNB",
+                "name": "KoreNet Superadmin - ABSA Treasury 20M ZAR KGORI CORE HOLDINGS FNB",
                 "roles": "superadmin,korevault.write,transfers.read,transfers.write,blockchain:production,vault:create,transfer:execute,vault_admin:access,universal_lick:authorize,sovereign_lick:authorize,forced_all:execute,kip_resync:execute,ledger_merge:execute,common_ledger:write,escrow:release,orchestrator:execute,router:execute,sentinel:monitor,post_settlement:execute",
                 "iss": "korenet.cloud",
                 "aud": "api.korenet.cloud",
@@ -372,7 +372,7 @@ class ABSATreasury20KKgoriCoreFNBExecutor:
         return raw_uuid[:36]
 
     def generate_trn(self) -> str:
-        return f"TRN-ABSA-KGORI-20K-{self.timestamp.strftime('%Y%m%d%H%M%S')}"
+        return f"TRN-ABSA-KGORI-20M-{self.timestamp.strftime('%Y%m%d%H%M%S')}"
 
     def generate_eft_reference(self) -> str:
         date_str = datetime.now(timezone.utc).strftime("%Y%m%d")
@@ -747,7 +747,7 @@ PLEASE CONFIRM RECEIPT AND CREDIT
     def generate_release_codes(self, kore_id: str, uetr: str) -> Dict[str, str]:
         """Generate all release codes for documentation"""
         return {
-            "certificate_hash": hashlib.sha256(f"20K-ZAR-KGORI-{kore_id}".encode()).hexdigest()[:32],
+            "certificate_hash": hashlib.sha256(f"20M-ZAR-KGORI-{kore_id}".encode()).hexdigest()[:32],
             "settlement_txn_id": f"KESF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}",
             "release_id": f"REL-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
             "compliance_cert": f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
@@ -885,7 +885,7 @@ PLEASE CONFIRM RECEIPT AND CREDIT
             ('WORDWRAP', (0, 0), (-1, -1), True),
         ])
 
-        output_path = str(self.output_dir / f"PAY_PACK_V777_20K_ZAR_KGORI_CORE_HOLDINGS_FNB_{self.timestamp_str}.pdf")
+        output_path = str(self.output_dir / f"PAY_PACK_V777_20M_ZAR_KGORI_CORE_HOLDINGS_FNB_{self.timestamp_str}.pdf")
         
         doc = SimpleDocTemplate(output_path, pagesize=A4, 
                                topMargin=0.7*inch, bottomMargin=0.6*inch, 
@@ -1422,7 +1422,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
     def execute_payment(self) -> Dict[str, Any]:
         """Execute the complete payment workflow"""
         logger.info("=" * 100)
-        logger.info("EXECUTING R20,000 ZAR PAYMENT FROM ABSA TREASURY TO KGORI CORE HOLDINGS AT FNB")
+        logger.info("EXECUTING R20,000,000 ZAR PAYMENT FROM ABSA TREASURY TO KGORI CORE HOLDINGS AT FNB")
         logger.info("=" * 100)
 
         kore_id = self.generate_kore_id()
@@ -1589,7 +1589,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
 def main():
     """Main entry point"""
     print("=" * 100)
-    print("ABSA TREASURY R20K ZAR PAYMENT TO KGORI CORE HOLDINGS (PTY) LTD AT FNB")
+    print("ABSA TREASURY R20M ZAR PAYMENT TO KGORI CORE HOLDINGS (PTY) LTD AT FNB")
     print("OMNIFINAL-MX T+0 SETTLEMENT WITH POST-TRANSFER WORKFLOW")
     print("=" * 100)
     print()
@@ -1602,7 +1602,7 @@ def main():
     print(f"  SWIFT Code: {BENEFICIARY['swift_bic']}")
     print("=" * 100)
     
-    executor = ABSATreasury20KKgoriCoreFNBExecutor()
+    executor = ABSATreasury20MKgoriCoreFNBExecutor()
     result = executor.execute_payment()
     
     print("\n" + "=" * 100)
