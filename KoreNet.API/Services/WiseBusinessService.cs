@@ -284,17 +284,9 @@ namespace KoreNet.API.Services
 
                 await _auditTrail.LogAsync("WiseGbpQuote", new { koreId, quoteId, amount = req.Amount, currency = "GBP" });
 
-                object recipientDetails = hasIban
-                    ? new { legalType = "BUSINESS", accountHolderName = req.AccountHolder, currency = "GBP", type = "iban", details = new { iban = req.Iban.Replace(" ", ""), bic = string.IsNullOrWhiteSpace(req.SwiftBic) ? null : req.SwiftBic } }
-                    : new { legalType = "BUSINESS", accountHolderName = req.AccountHolder, currency = "GBP", type = "sort_code", details = new { sortCode = req.SortCode, accountNumber = req.AccountNumber } };
-
-                var recipientPayload = new
-                {
-                    profile = profileId,
-                    accountHolderName = req.AccountHolder,
-                    currency = "GBP",
-                    details = recipientDetails
-                };
+                object recipientPayload = hasIban
+                    ? (object)new { profile = profileId, accountHolderName = req.AccountHolder, currency = "GBP", type = "iban", legalType = "BUSINESS", details = new { iban = req.Iban.Replace(" ", ""), bic = string.IsNullOrWhiteSpace(req.SwiftBic) ? null : req.SwiftBic } }
+                    : new { profile = profileId, accountHolderName = req.AccountHolder, currency = "GBP", type = "sort_code", legalType = "BUSINESS", details = new { sortCode = req.SortCode, accountNumber = req.AccountNumber } };
                 var recRes = await _httpClient.PostAsync($"{_baseUrl}/v1/accounts", new StringContent(JsonSerializer.Serialize(recipientPayload), Encoding.UTF8, "application/json"), ct);
                 if (!recRes.IsSuccessStatusCode)
                     return new WiseBusinessTransferResult { Success = false, Error = $"Recipient create failed: {(int)recRes.StatusCode} {recRes.ReasonPhrase}" };
@@ -308,7 +300,6 @@ namespace KoreNet.API.Services
                 {
                     targetAccount = recipientId,
                     quoteUuid = quoteId,
-                    customerTransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     details = new
                     {
                         reference = string.IsNullOrWhiteSpace(req.Reference) ? $"KoreID {koreId}" : $"{req.Reference} | KoreID {koreId}",
