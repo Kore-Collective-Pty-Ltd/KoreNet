@@ -48,7 +48,7 @@ namespace KoreNet.API.Controllers
 
         private static readonly string[] REGULATORY_SOURCES = new[]
         {
-            "SARB", "OFAC", "ECB", "FED"
+            "SARB", "OFAC", "ECB", "FED", "OCC"
         };
 
         private static readonly string[] BANK_DATASTORES = new[]
@@ -77,7 +77,8 @@ namespace KoreNet.API.Controllers
             { "BARCLAYS", "Barclays Bank" },
             { "STANDARD_BANK", "Standard Bank" },
             { "NEDBANK", "Nedbank" },
-            { "WELLS_FARGO", "Wells Fargo" }
+            { "WELLS_FARGO", "Wells Fargo" },
+            { "OCC", "Office of the Comptroller of the Currency" }
         };
 
         public GlobalRestrictionImportController(
