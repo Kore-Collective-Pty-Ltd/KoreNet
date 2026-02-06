@@ -261,7 +261,7 @@ def calculate_isin_check_digit(isin_without_check: str) -> str:
 
 def generate_valid_isin(country_code: str = "NL") -> str:
     """Generate a valid ISIN with proper check digit for Netherlands"""
-    nsin_base = uuid.uuid4().hex[:9].upper()
+    nsin_base = str(uuid.uuid4().int)[:9]
     isin_without_check = f"{country_code}{nsin_base}"
     check_digit = calculate_isin_check_digit(isin_without_check)
     return f"{isin_without_check}{check_digit}"
