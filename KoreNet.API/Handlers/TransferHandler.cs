@@ -2737,8 +2737,10 @@ namespace KoreNet.API.Handlers
                 Iban = request.Iban,
                 SortCode = request.SortCode,
                 AccountNumber = request.AccountNumber,
+                SwiftBic = request.SwiftBic,
                 Amount = request.Amount,
-                Currency = request.Currency
+                Currency = request.Currency,
+                Reference = request.Reference
             };
             var exec = await _wiseBusinessService.TransferToBeneficiaryAsync(wiseServiceRequest, CancellationToken.None);
             if (!exec.Success)
