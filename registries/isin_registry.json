@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-02-06T00:39:33.288123+00:00",
-    "total_isins": 151
+    "last_updated": "2026-02-06T10:14:21.879548+00:00",
+    "total_isins": 152
   },
   "isins": {
     "GB9BAFA78579": {
@@ -5026,6 +5026,42 @@
         "enterprise": "Vandal Enterprises"
       },
       "supersedes": "XSBA9F7468D8"
+    },
+    "KE9928054593": {
+      "isin": "KE9928054593",
+      "coreledger_isin": "CLBK20260206ED9782",
+      "registration_id": "ISIN-REG-7B82ADE6037A",
+      "instrument_type": "NCD",
+      "issuer": "Standard Chartered Bank Kenya Limited",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 500000,
+      "currency": "USD",
+      "issue_date": "2026-02-06",
+      "maturity_date": "2027-02-06",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260206ED9782",
+      "deposit_reference": "CLR-SCB-KE-500K-USD-20260206",
+      "registration_timestamp": "2026-02-06T10:14:21.879503+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "3",
+        "country_code": "KE"
+      },
+      "blockchain_anchor": "b1c7063b227903277b2569c47786007fe6bb29a1346069623418853609bd4627",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_days": 365,
+        "interest_rate": 0.0,
+        "payment_frequency": "ZERO_COUPON",
+        "immediately_callable": true,
+        "regulatory_authority": "Central Bank of Kenya",
+        "purpose": "Courtesy deposit on SCB Kenya balance sheet"
+      }
     }
   }
 }
