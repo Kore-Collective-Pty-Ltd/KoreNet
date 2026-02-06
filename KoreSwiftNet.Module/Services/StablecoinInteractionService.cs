@@ -133,18 +133,6 @@ public class StablecoinInteractionService : IStablecoinInteractionService
         _logger.LogInformation("SAL2: Broadcasting to endpoint {Endpoint}", request.Endpoint);
 
         var client = _httpClientFactory.CreateClient("SwiftNet");
-        var bearerToken = Environment.GetEnvironmentVariable("KORENET_PROD_TOKEN")
-            ?? _configuration["Auth:BearerToken"];
-
-        if (!string.IsNullOrEmpty(bearerToken))
-            client.DefaultRequestHeaders.Authorization =
-                new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", bearerToken);
-
-        var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-        client.DefaultRequestHeaders.Add("x-lick-ts", lickTimestamp);
-        client.DefaultRequestHeaders.Add("x-lick-variant", "any");
-        client.DefaultRequestHeaders.Add("x-sentinel-trace", $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
-        client.DefaultRequestHeaders.Add("x-krpt-route", "sal2-broadcast");
 
         var broadcastPayload = new
         {
@@ -164,11 +152,27 @@ public class StablecoinInteractionService : IStablecoinInteractionService
         };
 
         var jsonPayload = JsonSerializer.Serialize(broadcastPayload, new JsonSerializerOptions { WriteIndented = false });
-        var content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+
+        var httpRequest = new HttpRequestMessage(HttpMethod.Post, request.Endpoint)
+        {
+            Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json")
+        };
+
+        var bearerToken = Environment.GetEnvironmentVariable("KORENET_PROD_TOKEN")
+            ?? _configuration["Auth:BearerToken"];
+        if (!string.IsNullOrEmpty(bearerToken))
+            httpRequest.Headers.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", bearerToken);
+
+        var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+        httpRequest.Headers.Add("x-lick-ts", lickTimestamp);
+        httpRequest.Headers.Add("x-lick-variant", "any");
+        httpRequest.Headers.Add("x-sentinel-trace", $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+        httpRequest.Headers.Add("x-krpt-route", "sal2-broadcast");
 
         try
         {
-            var response = await client.PostAsync(request.Endpoint, content);
+            var response = await client.SendAsync(httpRequest);
             var responseBody = await response.Content.ReadAsStringAsync();
 
             _logger.LogInformation("SAL2: Broadcast response: {StatusCode}", response.StatusCode);

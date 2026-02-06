@@ -22,7 +22,7 @@ public class SwiftAllianceLite2Service : ISwiftAllianceLite2Service
 
     private static readonly Regex BasicHeaderPattern = new(@"\{1:([^}]+)\}", RegexOptions.Compiled);
     private static readonly Regex AppHeaderPattern = new(@"\{2:([^}]+)\}", RegexOptions.Compiled);
-    private static readonly Regex UserHeaderPattern = new(@"\{3:\{([^}]*)\}\}", RegexOptions.Compiled);
+    private static readonly Regex UserHeaderPattern = new(@"\{3:((?:\{[^}]*\})+)\}", RegexOptions.Compiled);
     private static readonly Regex TextBlockPattern = new(@"\{4:\s*(.*?)\s*-\}", RegexOptions.Compiled | RegexOptions.Singleline);
     private static readonly Regex TrailerPattern = new(@"\{5:\{([^}]*)\}\}", RegexOptions.Compiled);
     private static readonly Regex FieldPattern = new(@":(\d{2}[A-Z]?):(.*?)(?=:\d{2}[A-Z]?:|$)", RegexOptions.Compiled | RegexOptions.Singleline);
