@@ -212,7 +212,7 @@ def generate_isin_for_us_security():
         return record["isin"]
     else:
         # Fallback: Generate US ISIN
-        random_part = uuid.uuid4().hex[:9].upper()
+        random_part = str(uuid.uuid4().int)[:9]
         isin_without_check = f"US{random_part}"
         # Calculate Luhn check digit
         digits = ""

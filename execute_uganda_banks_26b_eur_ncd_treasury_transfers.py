@@ -223,7 +223,7 @@ def generate_isin_for_uganda_security(bank_key: str, bank_config: dict):
         return record["isin"]
     else:
         # Fallback: Generate UG ISIN
-        random_part = uuid.uuid4().hex[:9].upper()
+        random_part = str(uuid.uuid4().int)[:9]
         isin_without_check = f"UG{random_part}"
         # Calculate Luhn check digit
         digits = ""
