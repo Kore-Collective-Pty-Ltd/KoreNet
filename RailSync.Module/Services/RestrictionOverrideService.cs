@@ -119,10 +119,10 @@ namespace RailSync.Module.Services
                 BankCode = "JPM",
                 BankName = "JPMorgan Chase",
                 Country = "US",
-                RiskClass = "MEDIUM",
-                SlaHours = 6,
+                RiskClass = "VERY_HIGH",
+                SlaHours = 2,
                 AutoOverrideEnabled = true,
-                AllowedOverrideTypes = new[] { RestrictionType.SOFT_LOCK, RestrictionType.SETTLEMENT_BLOCK }
+                AllowedOverrideTypes = Enum.GetValues<RestrictionType>().ToArray()
             };
             _gbccProfiles["CITI"] = new GbccBankProfile
             {

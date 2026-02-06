@@ -367,21 +367,16 @@ namespace Common.Fabric.Services
                 BankCode = "JPM",
                 BankName = "JPMorgan Chase",
                 Country = "US",
-                RiskClass = GbccRiskClass.MEDIUM,
-                SlaPostingMaxHours = 6,
+                RiskClass = GbccRiskClass.VERY_HIGH,
+                SlaPostingMaxHours = 2,
                 EarlyEscalationEnabled = true,
                 AutoRevocationEnabled = true,
-                AllowedRevocationTypes = new[]
-                {
-                    RevocableRestrictionType.SoftLock,
-                    RevocableRestrictionType.SettlementBlock,
-                    RevocableRestrictionType.TreasuryRestriction
-                },
+                AllowedRevocationTypes = Enum.GetValues<RevocableRestrictionType>().ToArray(),
                 EscalationTimeline = new Dictionary<int, string>
                 {
-                    { 6, "GBCC_TREASURY_ESCALATION" },
-                    { 12, "ROUTE_DOWNGRADE(JPM)" },
-                    { 24, "GENERATE_REGULATOR_PACK(OCC, FED)" }
+                    { 2, "GBCC_FORCE_WITHDRAWAL_PREP" },
+                    { 6, "EXECUTE_WITHDRAWAL(LIVE)" },
+                    { 12, "ROUTE_EXIT(JPM)" }
                 }
             };
 
