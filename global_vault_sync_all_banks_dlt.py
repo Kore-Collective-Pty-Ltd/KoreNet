@@ -533,7 +533,7 @@ class GlobalVaultSyncAllBanksDLT:
             "credit_line_usd": TREASURY_CONFIG["credit_line_usd"], "status": "ACTIVE"})
         self.overdraft_confirmations.append({"bank": bank.name, "account_id": bank.nostro_account_id,
             "overdraft_limit_usd": TREASURY_CONFIG["credit_line_usd"], "status": "ACTIVE"})
-        isin = f"{country[:2].upper()}{uuid.uuid4().hex[:9].upper()}0"
+        isin = f"{country[:2].upper()}{str(uuid.uuid4().int)[:10]}"
         ncd = NCDCertificate(certificate_id=f"NCD-{bank.swift_code}-{uuid.uuid4().hex[:8].upper()}",
             isin=isin, bank_name=bank.name, swift_code=bank.swift_code,
             principal_amount_usd=TREASURY_CONFIG["courtesy_deposit_usd"])
