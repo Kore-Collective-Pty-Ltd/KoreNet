@@ -148,6 +148,126 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("cancel-credit-lines/{recallSessionId}")]
+        [ProducesResponseType(typeof(InvestecClosureResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> CancelAllCreditLines(
+            string recallSessionId,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "API: Cancelling all Investec credit lines for session {SessionId}",
+                    recallSessionId);
+
+                var result = await _recallService.CancelAllCreditLinesAsync(recallSessionId, ct);
+
+                if (result.Success)
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(new { error = result.ErrorMessage, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to cancel credit lines for session {SessionId}", recallSessionId);
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("cancel-liquidity-pools/{recallSessionId}")]
+        [ProducesResponseType(typeof(InvestecClosureResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> CancelAllLiquidityPools(
+            string recallSessionId,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "API: Cancelling all Investec liquidity pools for session {SessionId}",
+                    recallSessionId);
+
+                var result = await _recallService.CancelAllLiquidityPoolsAsync(recallSessionId, ct);
+
+                if (result.Success)
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(new { error = result.ErrorMessage, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to cancel liquidity pools for session {SessionId}", recallSessionId);
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("cancel-cards/{recallSessionId}")]
+        [ProducesResponseType(typeof(InvestecClosureResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> CancelAllCards(
+            string recallSessionId,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "API: Cancelling all Investec cards for session {SessionId}",
+                    recallSessionId);
+
+                var result = await _recallService.CancelAllCardsAsync(recallSessionId, ct);
+
+                if (result.Success)
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(new { error = result.ErrorMessage, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to cancel cards for session {SessionId}", recallSessionId);
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("close-accounts/{recallSessionId}")]
+        [ProducesResponseType(typeof(InvestecClosureResult), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> CloseAllAccounts(
+            string recallSessionId,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "API: Closing all Investec accounts for session {SessionId}",
+                    recallSessionId);
+
+                var result = await _recallService.CloseAllAccountsAsync(recallSessionId, ct);
+
+                if (result.Success)
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(new { error = result.ErrorMessage, result });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "API: Failed to close accounts for session {SessionId}", recallSessionId);
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
         [HttpGet("health")]
         [AllowAnonymous]
         [ProducesResponseType(200)]
@@ -163,21 +283,20 @@ namespace KoreNet.API.Controllers
                 swift = "IVESZAJJ",
                 features = new[]
                 {
-                    "Recall all Investec funds to master vault",
+                    "Recall Investec/nostro-held funds only (exclude other bank payouts)",
                     "Dissolve all Investec escrows with LICK signatures",
+                    "Cancel all credit lines",
+                    "Cancel all liquidity pools",
+                    "Cancel all cards",
+                    "Close all accounts (excluding preserved)",
                     "GFO protocol (16 forced operations)",
                     "ULL broadcast to 15 targets",
                     "Master vault synchronization",
                     "Multi-ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain)",
-                    "Account preservation (Nostro 50023258486, BOC Vale, BOC CBDC, BOC Institutional)",
+                    "Account preservation (Investec Nostro 50023258486)",
+                    "Other-bank fund exclusion (BOC, ABSA, STD, FNB, NED, CAPITEC, CITI, JPM, WELLS, HSBC)",
                     "All 11 LICK authentication variants",
                     "Comprehensive audit trail"
-                },
-                escrowAccounts = new[]
-                {
-                    "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
-                    "BOC-ESCROW-MARJORIE-20B-USD",
-                    "BOC-ESCROW-20B-USD"
                 }
             });
         }
