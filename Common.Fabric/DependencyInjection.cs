@@ -1160,6 +1160,15 @@ namespace Common.Fabric
                         services.AddHttpClient<IOmnifinalMxGlobalService, OmnifinalMxGlobalService>();
                         services.Configure<OmnifinalMxConfig>(config.GetSection("OmnifinalMx"));
 
+                        // Investec Fund Recall Service - Recalls all Investec funds to master vault
+                        // Master Vault: INVESTEC-NOSTRO-MARJORIE-20B (SWIFT: IVESZAJJ)
+                        // Escrow Dissolution: INVESTEC-NOSTRO-MARJORIE-ESCROW-20B, BOC-ESCROW-MARJORIE-20B-USD, BOC-ESCROW-20B-USD
+                        // Preserved: Investec Nostro 50023258486, BOC_VALE_LIQUIDITY_BRIDGE, Vault_BOC_CBDC_Reserve, Vault_BOC_Institutional
+                        // ULL Broadcast: 15 targets including KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, MasterVault, BALKC, KoreChain.Validators
+                        // GFO Protocol: 16 forced operations for complete recall finalization
+                        // All 11 LICK variants, OmniVision enabled
+                        services.AddScoped<IInvestecFundRecallService, InvestecFundRecallService>();
+
                         // Simulation Guard Service - PRODUCTION ENFORCEMENT AT STARTUP
                         // Validates that NO simulation, mock, stub, dry-run, or fake configurations are enabled
                         // If any are detected, the application will FAIL TO START
