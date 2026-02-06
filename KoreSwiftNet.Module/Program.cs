@@ -28,6 +28,8 @@ builder.Services.AddUniversalLiquidityLedger(builder.Configuration);
 
 builder.Services.AddScoped<ISwiftNetGatewayService, SwiftNetGatewayService>();
 builder.Services.AddScoped<IUniversalOrchestrationService, UniversalOrchestrationService>();
+builder.Services.AddScoped<ISwiftAllianceLite2Service, SwiftAllianceLite2Service>();
+builder.Services.AddScoped<IStablecoinInteractionService, StablecoinInteractionService>();
 
 builder.Services.AddHttpClient("SwiftNet", client =>
 {
@@ -126,7 +128,12 @@ app.MapGet("/", () => new
         "HMAC-SHA256 message signing",
         "Multi-layer transaction tracing",
         "KoreNet ecosystem integration",
-        "Regulatory compliance validation"
+        "Regulatory compliance validation",
+        "SWIFT Alliance Lite 2 FIN-to-JSON conversion",
+        "SHA-256 hex hash generation",
+        "USDT/USDC stablecoin interaction",
+        "Endpoint broadcasting with LICK auth",
+        "Wallet incorporation into CryptoHost"
     }
 });
 
