@@ -199,6 +199,109 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
+        /// List properties of an account by account number
+        /// Route: GET /api/coreledger/accounts/{accountNumber}/properties
+        /// Authentication: LICK (x-lick-sig, x-lick-ts headers)
+        /// </summary>
+        [HttpGet("api/coreledger/accounts/{accountNumber}/properties")]
+        [AllowAnonymous]
+        public IActionResult ListAccountProperties(string accountNumber)
+        {
+            if (!ValidateLickAuth())
+            {
+                return Unauthorized(new
+                {
+                    error = "lick_auth_required",
+                    message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
+                });
+            }
+
+            _logger.LogInformation("CoreLedger account properties request for {AccountNumber} authenticated via LICK", accountNumber);
+
+            var accounts = GetKoreCollectiveAccounts();
+            var account = accounts.FirstOrDefault(a => a.AccountNumber == accountNumber);
+
+            if (account == null)
+            {
+                return NotFound(new
+                {
+                    error = "account_not_found",
+                    message = $"Account {accountNumber} not found in CoreLedger"
+                });
+            }
+
+            var properties = new List<AccountProperty>();
+
+            properties.Add(new AccountProperty { Name = "AccountId", Value = account.AccountId, Category = "Identification" });
+            properties.Add(new AccountProperty { Name = "AccountNumber", Value = account.AccountNumber, Category = "Identification" });
+
+            if (!string.IsNullOrEmpty(account.LocalBankId))
+                properties.Add(new AccountProperty { Name = "LocalBankId", Value = account.LocalBankId, Category = "Identification" });
+
+            if (!string.IsNullOrEmpty(account.Iban))
+                properties.Add(new AccountProperty { Name = "IBAN", Value = account.Iban, Category = "Identification" });
+
+            properties.Add(new AccountProperty { Name = "AccountHolder", Value = account.AccountHolder, Category = "Ownership" });
+
+            if (!string.IsNullOrEmpty(account.Registration))
+                properties.Add(new AccountProperty { Name = "Registration", Value = account.Registration, Category = "Ownership" });
+
+            properties.Add(new AccountProperty { Name = "AccountType", Value = account.AccountType, Category = "Classification" });
+
+            if (!string.IsNullOrEmpty(account.AccountTier))
+                properties.Add(new AccountProperty { Name = "AccountTier", Value = account.AccountTier, Category = "Classification" });
+
+            properties.Add(new AccountProperty { Name = "Status", Value = account.Status, Category = "Classification" });
+
+            properties.Add(new AccountProperty { Name = "Bank", Value = account.Bank, Category = "Banking" });
+            properties.Add(new AccountProperty { Name = "SwiftCode", Value = account.SwiftCode, Category = "Banking" });
+
+            if (!string.IsNullOrEmpty(account.RoutingNumber))
+                properties.Add(new AccountProperty { Name = "RoutingNumber", Value = account.RoutingNumber, Category = "Banking" });
+
+            properties.Add(new AccountProperty { Name = "Currency", Value = account.Currency, Category = "Banking" });
+
+            if (!string.IsNullOrEmpty(account.Custodian))
+                properties.Add(new AccountProperty { Name = "Custodian", Value = account.Custodian, Category = "Administration" });
+
+            if (!string.IsNullOrEmpty(account.Ein))
+                properties.Add(new AccountProperty { Name = "EIN", Value = account.Ein, Category = "Administration" });
+
+            if (!string.IsNullOrEmpty(account.Jurisdiction))
+                properties.Add(new AccountProperty { Name = "Jurisdiction", Value = account.Jurisdiction, Category = "Administration" });
+
+            if (!string.IsNullOrEmpty(account.RelationshipManager))
+                properties.Add(new AccountProperty { Name = "RelationshipManager", Value = account.RelationshipManager, Category = "Contacts" });
+
+            if (!string.IsNullOrEmpty(account.RelationshipManagerPhone))
+                properties.Add(new AccountProperty { Name = "RelationshipManagerPhone", Value = account.RelationshipManagerPhone, Category = "Contacts" });
+
+            if (!string.IsNullOrEmpty(account.InternetBankingUserId))
+                properties.Add(new AccountProperty { Name = "InternetBankingUserId", Value = account.InternetBankingUserId, Category = "Contacts" });
+
+            if (account.Features != null && account.Features.Length > 0)
+            {
+                properties.Add(new AccountProperty
+                {
+                    Name = "Features",
+                    Value = string.Join(", ", account.Features),
+                    Category = "Capabilities"
+                });
+            }
+
+            return Ok(new
+            {
+                status = "success",
+                source = "CoreLedger",
+                authentication = "LICK",
+                timestamp = DateTime.UtcNow,
+                accountNumber,
+                propertyCount = properties.Count,
+                properties
+            });
+        }
+
+        /// <summary>
         /// Get Kore Collective vault and treasury accounts from configuration/database
         /// This returns real account data from the vault/ledger system
         /// Account details are loaded from configuration to avoid hardcoding sensitive data
@@ -312,6 +415,13 @@ namespace KoreNet.API.Controllers
             
             return accounts;
         }
+    }
+
+    public class AccountProperty
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Value { get; set; } = string.Empty;
+        public string Category { get; set; } = string.Empty;
     }
 
     /// <summary>
