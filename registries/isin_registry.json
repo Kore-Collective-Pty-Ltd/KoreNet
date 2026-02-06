@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-02-02T01:47:58.052159+00:00",
-    "total_isins": 150
+    "last_updated": "2026-02-06T00:39:33.288123+00:00",
+    "total_isins": 151
   },
   "isins": {
     "GB9BAFA78579": {
@@ -3076,7 +3076,7 @@
       "coreledger_ref": "CLBK20260128EEF97D",
       "deposit_reference": "COURTESY-DEP-NCD-CAISE-FG-20260128-5F0920",
       "registration_timestamp": "2026-01-28T00:45:11.919870+00:00",
-      "status": "REGISTERED",
+      "status": "SUPERSEDED",
       "registry": "KoreNet ISIN Registry",
       "registry_bank": "CoreLedger Bank AG",
       "registry_swift": "CLBKCHZZ",
@@ -3093,7 +3093,10 @@
         "zero_coupon": true,
         "purpose": "Repaying and securing Vandal Enterprises loan",
         "enterprise": "Vandal Enterprises"
-      }
+      },
+      "superseded_at": "2026-02-06T00:39:33.287959+00:00",
+      "superseded_reason": "NSIN contained non-numeric characters - reissued with numeric-only NSIN",
+      "superseded_by": "XS1093647342"
     },
     "KYA7A49F6703": {
       "isin": "KYA7A49F6703",
@@ -4988,6 +4991,41 @@
         "lick_variants": 7,
         "uv_modes": 4
       }
+    },
+    "XS1093647342": {
+      "isin": "XS1093647342",
+      "coreledger_isin": "CLBK20260206C06B48",
+      "registration_id": "ISIN-REG-450BB343BF9A",
+      "instrument_type": "NCD",
+      "issuer": "Caise Financial Group",
+      "holder": "Albert P Vandal",
+      "principal": 100000000.0,
+      "currency": "USD",
+      "issue_date": "2026-01-28T00:45:11.918178+00:00",
+      "maturity_date": "2031-01-27T00:45:11.918178+00:00",
+      "ncd_id": "NCD-CAISE-FG-20260128-5F0920",
+      "coreledger_ref": "CLBK20260206C06B48",
+      "deposit_reference": "COURTESY-DEP-NCD-CAISE-FG-20260128-5F0920",
+      "registration_timestamp": "2026-02-06T00:39:33.288103+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "2",
+        "country_code": "XS"
+      },
+      "blockchain_anchor": "a0341db835b4fb96556adc7fb2fa2914f92ccc11ca9df925605ef5a5eaa1b161",
+      "additional_data": {
+        "callable": true,
+        "immediately_callable": true,
+        "coupon_rate": 0.0,
+        "zero_coupon": true,
+        "purpose": "Repaying and securing Vandal Enterprises loan",
+        "enterprise": "Vandal Enterprises"
+      },
+      "supersedes": "XSBA9F7468D8"
     }
   }
 }
