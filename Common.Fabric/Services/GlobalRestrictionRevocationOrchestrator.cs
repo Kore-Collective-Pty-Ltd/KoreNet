@@ -461,6 +461,42 @@ namespace Common.Fabric.Services
                     { 24, "GENERATE_REGULATOR_PACK(HKMA)" }
                 }
             };
+
+            _gbccProfiles["WELLS_FARGO"] = new GbccBankRevocationProfile
+            {
+                BankCode = "WELLS_FARGO",
+                BankName = "Wells Fargo",
+                Country = "US",
+                RiskClass = GbccRiskClass.MEDIUM,
+                SlaPostingMaxHours = 12,
+                EarlyEscalationEnabled = true,
+                AutoRevocationEnabled = true,
+                AllowedRevocationTypes = Enum.GetValues<RevocableRestrictionType>().ToArray(),
+                EscalationTimeline = new Dictionary<int, string>
+                {
+                    { 6, "Treasury reconciliation" },
+                    { 12, "GBCC_COMPLIANCE_ESCALATION" },
+                    { 24, "GENERATE_REGULATOR_PACK(OCC, FED)" }
+                }
+            };
+
+            _gbccProfiles["OCC"] = new GbccBankRevocationProfile
+            {
+                BankCode = "OCC",
+                BankName = "Office of the Comptroller of the Currency",
+                Country = "US",
+                RiskClass = GbccRiskClass.HIGH,
+                SlaPostingMaxHours = 24,
+                EarlyEscalationEnabled = true,
+                AutoRevocationEnabled = true,
+                AllowedRevocationTypes = Enum.GetValues<RevocableRestrictionType>().ToArray(),
+                EscalationTimeline = new Dictionary<int, string>
+                {
+                    { 12, "OCC supervision escalation" },
+                    { 24, "GBCC_COMPLIANCE_ESCALATION" },
+                    { 48, "GENERATE_REGULATOR_PACK(OCC, FED, FDIC)" }
+                }
+            };
         }
 
         public async Task<GlobalRevocationResult> ExecuteGlobalRevocationAsync(
