@@ -504,7 +504,7 @@ class ISINRegistryManager:
         country_code = country_code.upper()[:2]
         
         if nsin_base is None:
-            nsin_base = uuid.uuid4().hex[:9].upper()
+            nsin_base = str(uuid.uuid4().int)[:9]
         else:
             nsin_base = nsin_base.upper()[:9].ljust(9, '0')
         

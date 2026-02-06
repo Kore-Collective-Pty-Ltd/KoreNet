@@ -385,7 +385,7 @@ def generate_ncd_isin(country_code: str, nsin_base: str = None) -> str:
     country_code = country_code.upper()[:2]
     
     if nsin_base is None:
-        nsin_base = f"NCD{datetime.now().strftime('%m%d')}{uuid.uuid4().hex[:5].upper()}"
+        nsin_base = f"{str(uuid.uuid4().int)[:9]}"
     else:
         nsin_base = nsin_base.upper()[:9].ljust(9, '0')
     
