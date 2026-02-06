@@ -84,17 +84,12 @@ namespace Common.Fabric.Services
 
         private static readonly string[] INVESTEC_ESCROW_ACCOUNTS = new[]
         {
-            "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
-            "BOC-ESCROW-MARJORIE-20B-USD",
-            "BOC-ESCROW-20B-USD"
+            "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B"
         };
 
         private static readonly string[] PRESERVED_ACCOUNTS = new[]
         {
-            "INVESTEC-NOSTRO-50023258486",
-            "BOC_VALE_LIQUIDITY_BRIDGE",
-            "Vault_BOC_CBDC_Reserve",
-            "Vault_BOC_Institutional"
+            "INVESTEC-NOSTRO-50023258486"
         };
 
         private static readonly string[] OTHER_BANK_SWIFT_CODES = new[]
@@ -1152,13 +1147,7 @@ namespace Common.Fabric.Services
         {
             if (accountId.Contains("50023258486"))
                 return "Investec Nostro ZAR Operations Account (SWIFT: IVESZAJJXXX) - Preserved";
-            if (accountId.Contains("BOC_VALE_LIQUIDITY_BRIDGE"))
-                return "BOC Vale Liquidity Bridge - Multi-Currency Preservation (DCCNY 400M, USD 150M, ZAR 100M, CNY 50M)";
-            if (accountId.Contains("Vault_BOC_CBDC_Reserve"))
-                return "BOC CBDC Reserve - 700M DCCNY Capacity - Preserved";
-            if (accountId.Contains("Vault_BOC_Institutional"))
-                return "BOC Institutional - CNY 100B Preservation Required";
-            return "Critical Account - Preservation Required";
+            return "Critical Investec Account - Preservation Required";
         }
 
         private static string GetGFOOperationName(int operationNumber)
