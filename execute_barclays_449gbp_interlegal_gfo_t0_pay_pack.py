@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Barclays Treasury 449 GBP Transfer to INTERLEGAL CONSULTING GROUP LTD
+Barclays Treasury 449M GBP Transfer to INTERLEGAL CONSULTING GROUP LTD
 ======================================================================
 Execute GBP transfer from Barclays Treasury, run full GFO 16-operation protocol,
 post T+0 settlement completion, and generate Pay Pack PDF v7.7.7.
@@ -9,7 +9,7 @@ Beneficiary: INTERLEGAL CONSULTING GROUP LTD
 Bank: BARCLAYS BANK UK PLC
 SWIFT: BUKBGB22XXX
 IBAN: GB58BUKB20414160832456
-Amount: GBP 449.00
+Amount: GBP 449,000,000.00
 Settlement: T+0 (Same Day)
 """
 
@@ -64,7 +64,7 @@ KORE_ID = f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}02/{uuid.uuid4().hex[:8].uppe
 TRN = f"TRN{TIMESTAMP.strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:6].upper()}"
 MESSAGE_ID = f"PACS008-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
 INSTRUCTION_ID = f"INSTR-BARCLAYS-INTERLEGAL-{TIMESTAMP.strftime('%Y%m%d')}"
-TRANSFER_ID = f"BARCLAYS-INTERLEGAL-449GBP-{int(TIMESTAMP.timestamp())}"
+TRANSFER_ID = f"BARCLAYS-INTERLEGAL-449MGBP-{int(TIMESTAMP.timestamp())}"
 ESCROW_ID = f"KESF-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
 SETTLEMENT_ID = f"SET-{uuid.uuid4().hex[:8].upper()}"
 COMPLIANCE_CERT = f"CC-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}"
@@ -109,10 +109,10 @@ BENEFICIARY = {
 }
 
 TRANSFER = {
-    "amount": Decimal("449.00"),
+    "amount": Decimal("449000000.00"),
     "currency": "GBP",
-    "formatted": "GBP 449.00",
-    "words": "FOUR HUNDRED AND FORTY-NINE BRITISH POUNDS STERLING ONLY",
+    "formatted": "GBP 449,000,000.00",
+    "words": "FOUR HUNDRED AND FORTY-NINE MILLION BRITISH POUNDS STERLING ONLY",
     "settlement": "T+0 Faster Payments Service",
     "type": "INTERNATIONAL WIRE TRANSFER",
     "risk": "INTERNATIONAL",
@@ -163,7 +163,7 @@ SIGNATORIES = [
 for s in SIGNATORIES:
     s["sig"] = hashlib.sha256(f"{s['name']}:{UETR}:{TIMESTAMP_ISO}".encode()).hexdigest()[:32]
 
-OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/barclays_449gbp_interlegal_gfo_t0_{TIMESTAMP_STR}")
+OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/barclays_449m_gbp_interlegal_gfo_t0_{TIMESTAMP_STR}")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -194,9 +194,9 @@ def get_auth_headers(body: str = "") -> Dict[str, str]:
 
 
 def execute_wise_gbp_transfer() -> Dict[str, Any]:
-    """Execute 449 GBP transfer via Wise GBP endpoint"""
+    """Execute 449M GBP transfer via Wise GBP endpoint"""
     print("=" * 80)
-    print("BARCLAYS TREASURY 449 GBP TRANSFER TO INTERLEGAL CONSULTING GROUP LTD")
+    print("BARCLAYS TREASURY 449M GBP TRANSFER TO INTERLEGAL CONSULTING GROUP LTD")
     print("=" * 80)
     print(f"Amount: {TRANSFER['formatted']}")
     print(f"Beneficiary: {BENEFICIARY['name']}")
@@ -467,7 +467,7 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
         print("[PDF] reportlab not available, skipping PDF generation")
         return ""
 
-    pdf_path = str(OUTPUT_DIR / f"PAY_PACK_V777_449GBP_INTERLEGAL_{TIMESTAMP_STR}.pdf")
+    pdf_path = str(OUTPUT_DIR / f"PAY_PACK_V777_449M_GBP_INTERLEGAL_{TIMESTAMP_STR}.pdf")
     bank_color = colors.HexColor(SOURCE_ACCOUNT["color"])
 
     doc = SimpleDocTemplate(
@@ -780,7 +780,7 @@ Receiver: {SOURCE_ACCOUNT['swift']}
 :20: Transaction Reference: {TRN}
 :21: Related Reference: {KORE_ID}
 :25: Account: {BENEFICIARY['iban']}
-:32A: Value Date/Currency/Amount: {VALUE_DATE.replace('-', '')}GBP449,00
+:32A: Value Date/Currency/Amount: {VALUE_DATE.replace('-', '')}GBP449000000,00
 :50K: Ordering Customer:
       /{SOURCE_ACCOUNT['number']}
       {SOURCE_ACCOUNT['name']}
@@ -1015,7 +1015,7 @@ UETR: {UETR}
 {'-' * 70}MESSAGE TEXT{'-' * 27}
 *** F20: SENDER'S REFERENCE: {TRN}
 *** F23B: OPERATION CODE: CRED
-*** F32A: {VALUE_DATE_SWIFT}GBP449,00
+*** F32A: {VALUE_DATE_SWIFT}GBP449000000,00
 *** F50K: /{SOURCE_ACCOUNT['number']} {SOURCE_ACCOUNT['name']}
 *** F52A: {SOURCE_ACCOUNT['swift']}
 *** F57A: {BENEFICIARY['swift']}
@@ -1101,7 +1101,7 @@ TRACKING CODE: {tracking_code}"""
         &lt;EndToEndId&gt;{KORE_ID}&lt;/EndToEndId&gt;
         &lt;UETR&gt;{UETR}&lt;/UETR&gt;
       &lt;/PmtId&gt;
-      &lt;IntrBkSttlmAmt Ccy="GBP"&gt;449.00&lt;/IntrBkSttlmAmt&gt;
+      &lt;IntrBkSttlmAmt Ccy="GBP"&gt;449000000.00&lt;/IntrBkSttlmAmt&gt;
       &lt;IntrBkSttlmDt&gt;{VALUE_DATE}&lt;/IntrBkSttlmDt&gt;
       &lt;ChrgBr&gt;DEBT&lt;/ChrgBr&gt;
       &lt;Dbtr&gt;&lt;Nm&gt;{SOURCE_ACCOUNT['name']}&lt;/Nm&gt;&lt;/Dbtr&gt;
@@ -1341,7 +1341,7 @@ def save_execution_summary(transfer_result, gfo_results, release_result, ledger_
 
 def main():
     print("=" * 80)
-    print("BARCLAYS TREASURY 449 GBP -> INTERLEGAL CONSULTING GROUP LTD")
+    print("BARCLAYS TREASURY 449M GBP -> INTERLEGAL CONSULTING GROUP LTD")
     print("GFO PROTOCOL + T+0 SETTLEMENT + PAY PACK V7.7.7")
     print("=" * 80)
     print(f"Output Directory: {OUTPUT_DIR}")
