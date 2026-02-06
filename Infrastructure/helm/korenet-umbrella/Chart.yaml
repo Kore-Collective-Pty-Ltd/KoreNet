@@ -909,3 +909,8 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/omnifinal-mx"
     condition: omnifinal-mx.enabled
+  # KoreSshDelivery - Secure SSH File Delivery Service
+  - name: koresshdelivery
+    version: 7.7.7
+    repository: "file://./charts/koresshdelivery"
+    condition: koresshdelivery.enabled
