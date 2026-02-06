@@ -267,16 +267,11 @@ namespace Common.Fabric.Services
                 BankCode = "JPM",
                 BankName = "JPMorgan Chase",
                 Country = "US",
-                RiskClass = "MEDIUM",
-                SlaPostingMaxHours = 6,
+                RiskClass = "VERY_HIGH",
+                SlaPostingMaxHours = 2,
                 EarlyEscalationEnabled = true,
                 AutoRemovalEnabled = true,
-                AllowedRemovalTypes = new[]
-                {
-                    GlobalRestrictionType.SoftLock,
-                    GlobalRestrictionType.SettlementBlock,
-                    GlobalRestrictionType.TreasuryRestriction
-                }
+                AllowedRemovalTypes = Enum.GetValues<GlobalRestrictionType>().ToArray()
             };
 
             _gbccProfiles["CITI"] = new GbccBankRestrictionProfile
