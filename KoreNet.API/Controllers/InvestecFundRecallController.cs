@@ -293,7 +293,7 @@ namespace KoreNet.API.Controllers
                     "ULL broadcast to 15 targets",
                     "Master vault synchronization",
                     "Multi-ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain)",
-                    "Account preservation (Nostro 50023258486, BOC Vale, BOC CBDC, BOC Institutional)",
+                    "Account preservation (Investec Nostro 50023258486)",
                     "Other-bank fund exclusion (BOC, ABSA, STD, FNB, NED, CAPITEC, CITI, JPM, WELLS, HSBC)",
                     "All 11 LICK authentication variants",
                     "Comprehensive audit trail"
