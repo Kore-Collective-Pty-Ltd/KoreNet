@@ -650,7 +650,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.A
 builder.Services.AddScoped<KoreNet.API.Services.IWiseWebhookService, KoreNet.API.Services.WiseWebhookService>();
 builder.Services.AddScoped<KoreNet.API.Services.Routing.IWiseRoutingService, KoreNet.API.Services.Routing.WiseRoutingService>();
 // PRODUCTION: Use real WiseBusinessService - requires WiseBusiness:ApiToken, WiseBusiness:ProfileId, WiseBusiness:EuroAccountId configuration
-builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
+builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService>(sp => sp.GetRequiredService<KoreNet.API.Services.WiseBusinessService>());
 builder.Services.AddScoped<IWiseTransferService, WiseTransferAdapter>();
 builder.Services.AddScoped<global::Common.Fabric.Payments.IPaymentGateway, global::Common.Fabric.Payments.Adapters.Stripe.StripePaymentGateway>();
 builder.Services.AddScoped<global::Common.Fabric.Payments.Adapters.Wise.IWisePaymentsPort, KoreNet.API.Services.Payments.WisePaymentsAdapter>();
@@ -691,7 +692,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IQuantumIntegrationService, Kore
 
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
-// builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>(); // TEMPORARILY COMMENTED OUT
+builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
@@ -887,7 +888,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IKorePayXService, KoreNet.API.Se
 
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
-// builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>(); // TEMPORARILY COMMENTED OUT
+builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();

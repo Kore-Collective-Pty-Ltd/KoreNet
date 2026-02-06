@@ -598,6 +598,12 @@ namespace KoreNet.API.Models
         public string TransactionId { get; set; } = string.Empty;
         public string Reference { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
+        public string AccountHolder { get; set; } = string.Empty;
+        public string Iban { get; set; } = string.Empty;
+        public string SortCode { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string SwiftBic { get; set; } = string.Empty;
+        public string TargetCurrency { get; set; } = string.Empty;
     }
 
     public class CreateInstitutionalVaultRequest

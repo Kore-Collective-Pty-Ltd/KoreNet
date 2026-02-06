@@ -2386,8 +2386,13 @@ namespace KoreNet.API.Handlers
                     VaultId = request.VaultId,
                     Amount = request.Amount,
                     Currency = request.Currency,
-                    TransactionId = "PRODUCTION_KOREID_REQUIRED",
-                    Reference = request.Reference ?? $"Vault transfer to Wise Euro account"
+                    Reference = request.Reference ?? $"Vault transfer to Wise",
+                    AccountHolder = request.AccountHolder,
+                    Iban = request.Iban,
+                    SortCode = request.SortCode,
+                    AccountNumber = request.AccountNumber,
+                    SwiftBic = request.SwiftBic,
+                    TargetCurrency = request.TargetCurrency
                 };
 
                 var wiseResult = await _wiseBusinessService.TransferFromVaultToEuroAccountAsync(wiseRequest);
@@ -2737,8 +2742,10 @@ namespace KoreNet.API.Handlers
                 Iban = request.Iban,
                 SortCode = request.SortCode,
                 AccountNumber = request.AccountNumber,
+                SwiftBic = request.SwiftBic,
                 Amount = request.Amount,
-                Currency = request.Currency
+                Currency = request.Currency,
+                Reference = request.Reference
             };
             var exec = await _wiseBusinessService.TransferToBeneficiaryAsync(wiseServiceRequest, CancellationToken.None);
             if (!exec.Success)
