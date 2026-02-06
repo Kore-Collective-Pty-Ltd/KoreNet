@@ -80,10 +80,9 @@ def generate_valid_isin(country_code: str, nsin_base: str = None) -> str:
     country_code = country_code.upper()[:2]
     
     if nsin_base is None:
-        # Generate 9-character alphanumeric NSIN
-        nsin_base = uuid.uuid4().hex[:9].upper()
+        nsin_base = str(uuid.uuid4().int)[:9]
     else:
-        nsin_base = nsin_base.upper()[:9].ljust(9, '0')
+        nsin_base = ''.join(c for c in nsin_base if c.isdigit())[:9].ljust(9, '0')
     
     isin_without_check = f"{country_code}{nsin_base}"
     check_digit = calculate_isin_check_digit(isin_without_check)
