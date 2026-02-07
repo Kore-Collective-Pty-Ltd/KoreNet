@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-02-05T14:08:56.167031+00:00",
-    "total_isins": 158
+    "last_updated": "2026-02-07T00:23:32.930423+00:00",
+    "total_isins": 162
   },
   "isins": {
     "GB9BAFA78579": {
@@ -5252,6 +5252,142 @@
         "country_code": "ZA"
       },
       "blockchain_anchor": "ac65fefbf294cd00352fb0bb8a16a7b7b39a3a75f84913a0e6fbffa550a9cec3",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_days": 365,
+        "interest_rate": 0.0,
+        "day_count": "ACT/365",
+        "risk_classification": "domestic"
+      }
+    },
+    "USD8EE3653F3": {
+      "isin": "USD8EE3653F3",
+      "coreledger_isin": "CLBK20260207B0A9B8",
+      "registration_id": "ISIN-REG-78D85A84A4D4",
+      "instrument_type": "NCD",
+      "issuer": "JPMorgan Chase Bank, N.A.",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 85000000.0,
+      "currency": "USD",
+      "issue_date": "2026-02-07",
+      "maturity_date": "2027-02-07",
+      "ncd_id": "NCD-JPMORGAN_85M_USD-20260207002332",
+      "coreledger_ref": "CLBK202602076B55AF",
+      "deposit_reference": "CLEARSTREAM-JPMORGAN_85M_USD-20260207",
+      "registration_timestamp": "2026-02-07T00:23:32.561547+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "3",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "33ed061b67cae22485a92788a0dd8178343a8b7d867119e40c54f22dcc69a36c",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_days": 365,
+        "interest_rate": 0.0,
+        "day_count": "ACT/365",
+        "risk_classification": "international"
+      }
+    },
+    "UGFDCC86B018": {
+      "isin": "UGFDCC86B018",
+      "coreledger_isin": "CLBK202602079C19BD",
+      "registration_id": "ISIN-REG-DA484179A213",
+      "instrument_type": "NCD",
+      "issuer": "ABSA Bank Uganda Limited",
+      "holder": "Joel Cox",
+      "principal": 48000000.0,
+      "currency": "USD",
+      "issue_date": "2026-02-07",
+      "maturity_date": "2027-02-07",
+      "ncd_id": "NCD-ABSA_UGANDA_48M_USD-20260207002332",
+      "coreledger_ref": "CLBK2026020709897E",
+      "deposit_reference": "CLEARSTREAM-ABSA_UGANDA_48M_USD-20260207",
+      "registration_timestamp": "2026-02-07T00:23:32.681088+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "8",
+        "country_code": "UG"
+      },
+      "blockchain_anchor": "9d264058d78a6a8a6be76d30fadd97b6e133aa2a50cc8cdc0e4ab5789c9eb362",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_days": 365,
+        "interest_rate": 0.0,
+        "day_count": "ACT/365",
+        "risk_classification": "international"
+      }
+    },
+    "KE86BCF08399": {
+      "isin": "KE86BCF08399",
+      "coreledger_isin": "CLBK202602073FC28C",
+      "registration_id": "ISIN-REG-4185699419FB",
+      "instrument_type": "NCD",
+      "issuer": "ABSA Bank Kenya Plc",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 48000000.0,
+      "currency": "USD",
+      "issue_date": "2026-02-07",
+      "maturity_date": "2027-02-07",
+      "ncd_id": "NCD-ABSA_KENYA_48M_USD-20260207002332",
+      "coreledger_ref": "CLBK20260207903F09",
+      "deposit_reference": "CLEARSTREAM-ABSA_KENYA_48M_USD-20260207",
+      "registration_timestamp": "2026-02-07T00:23:32.817815+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "KE"
+      },
+      "blockchain_anchor": "6edacf14b599b76d9484f443c508101324b98bd86066ce62640de7a4208e463c",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "term_days": 365,
+        "interest_rate": 0.0,
+        "day_count": "ACT/365",
+        "risk_classification": "international"
+      }
+    },
+    "ZAFE0850DA24": {
+      "isin": "ZAFE0850DA24",
+      "coreledger_isin": "CLBK202602070432A1",
+      "registration_id": "ISIN-REG-234720E6AB94",
+      "instrument_type": "NCD",
+      "issuer": "ABSA Bank Limited",
+      "holder": "Pharaoh Auto Investment (Pty) Ltd",
+      "principal": 100000000.0,
+      "currency": "ZAR",
+      "issue_date": "2026-02-07",
+      "maturity_date": "2027-02-07",
+      "ncd_id": "NCD-ABSA_SOUTH_AFRICA_100M_ZAR-20260207002332",
+      "coreledger_ref": "CLBK2026020726F906",
+      "deposit_reference": "CLEARSTREAM-ABSA_SOUTH_AFRICA_100M_ZAR-20260207",
+      "registration_timestamp": "2026-02-07T00:23:32.930385+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "4",
+        "country_code": "ZA"
+      },
+      "blockchain_anchor": "237230d46ff2b84cefd5aae872d58c56ef1b6a3f997cbefc1a00c6a2e6ce5abb",
       "additional_data": {
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
