@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Hamilton Reserve 150M USD -> FINHANCED INC (Bank of America) GFO T+0 Transfer
-==============================================================================
+Hamilton Reserve 150M USD -> FINHANCED INC (Hamilton Reserve Bank) GFO T+0 Transfer
+====================================================================================
 
-Execute 150,000,000 USD production transfer from Denzil Thomas Hamilton account
-at Hamilton Reserve Bank to FINHANCED INC at Bank of America, N.A.
+Execute 150,000,000 USD production LOCAL BOOK TRANSFER from Denzil Thomas Hamilton
+account to FINHANCED INC account, BOTH at Hamilton Reserve Bank (same bank transfer).
 
 Source Account:
 - Account Holder: Denzil Thomas Hamilton
@@ -13,13 +13,12 @@ Source Account:
 - Account: 8033128801
 - Vault: KORENET-HAMILTON-VAULT-USD-001
 
-Destination Account (from wiring instructions):
+Destination Account:
 - Account Name: FINHANCED INC
 - Account Number: 483111870953
-- Bank: Bank of America, N.A.
-- Bank Address: 222 Broadway, New York, NY 10038
-- Routing (Wire): 026009593
-- SWIFT: BOFAUS3N
+- Bank: Hamilton Reserve Bank
+- SWIFT: IRVTUS3N
+- Transfer Type: LOCAL BOOK TRANSFER (same bank)
 
 GFO Protocol Requirements:
 - Exactly 16 LICK operations for simulation->live migrations
@@ -155,14 +154,15 @@ SOURCE_ACCOUNT = {
 DESTINATION_ACCOUNT = {
     "name": "FINHANCED INC",
     "account": "483111870953",
-    "bank": "BANK OF AMERICA, N.A.",
-    "swift": "BOFAUS3N",
+    "bank": "HAMILTON RESERVE BANK",
+    "swift": "IRVTUS3N",
     "routing": "026009593",
-    "bank_address": "222 Broadway, New York, NY 10038",
+    "bank_address": "New York, NY, United States",
     "beneficiary_address": "64 Ketchum Avenue, Hicksville, NY 11801",
     "beneficiary_phone": "(516) 591-1198",
     "account_type": "BUSINESS",
     "country": "US",
+    "transfer_type": "LOCAL_BOOK_TRANSFER",
 }
 
 AUTHORIZED_SIGNATORIES = [
@@ -322,12 +322,12 @@ class Hamilton150MFinhancedGFOTransfer:
             },
             "settlement_path": [
                 "Hamilton_Reserve_Vault_Debit",
-                "Correspondent_BNY_Mellon_Clearing",
-                "FedWire_Settlement",
-                "BofA_Common_Ledger",
+                "Hamilton_Reserve_Internal_Clearing",
+                "Hamilton_Reserve_Common_Ledger",
                 "Beneficiary_Account_Credit",
                 "Account_Posting",
             ],
+            "transfer_type": "LOCAL_BOOK_TRANSFER",
             "steps_completed": [],
         }
 
@@ -350,6 +350,7 @@ class Hamilton150MFinhancedGFOTransfer:
         )
         logger.info(f"Wire Routing: {self.destination['routing']}")
         logger.info(f"SWIFT: {self.destination['swift']}")
+        logger.info("Transfer Type: LOCAL BOOK TRANSFER (same bank)")
         logger.info("GFO Operations: 16 (including 3 mandatory tail operations)")
         logger.info("Settlement: T+0 Same-Day")
         logger.info("=" * 100)
@@ -692,7 +693,7 @@ class Hamilton150MFinhancedGFOTransfer:
                     **base_payload,
                     "reconciliationType": "FULL",
                     "sourceLedger": "HAMILTON_VAULT_LEDGER",
-                    "targetLedger": "BOFA_NOSTRO",
+                    "targetLedger": "HAMILTON_RESERVE_FINHANCED_LEDGER",
                 },
             )
         )
@@ -719,7 +720,7 @@ class Hamilton150MFinhancedGFOTransfer:
                 {
                     **base_payload,
                     "confirmationType": "BANK_CREDIT",
-                    "confirmationSource": "BANK_OF_AMERICA",
+                    "confirmationSource": "HAMILTON_RESERVE_BANK",
                 },
             )
         )
@@ -760,8 +761,7 @@ class Hamilton150MFinhancedGFOTransfer:
                     **base_payload,
                     "sourceLedgers": [
                         "HAMILTON_VAULT_LEDGER",
-                        "BNY_MELLON_CORRESPONDENT",
-                        "BOFA_NOSTRO",
+                        "HAMILTON_RESERVE_FINHANCED_LEDGER",
                     ],
                     "targetLedger": "COMMON_LEDGER",
                     "mergeType": "FULL_SYNC",
@@ -779,7 +779,7 @@ class Hamilton150MFinhancedGFOTransfer:
                     "settlementType": "T+0",
                     "escrowRelease": True,
                     "e2eSettlement": True,
-                    "fedwireSettlement": True,
+                    "localBookTransfer": True,
                 },
             )
         )
@@ -837,10 +837,10 @@ class Hamilton150MFinhancedGFOTransfer:
                     **base_payload,
                     "integrationTargets": [
                         "SWIFT",
-                        "FEDWIRE",
                         "BANK_CORE",
                         "VAULT_SYSTEM",
                         "ULL",
+                        "HAMILTON_RESERVE_INTERNAL",
                     ],
                     "integrationType": "FULL",
                 },
@@ -1026,47 +1026,35 @@ class Hamilton150MFinhancedGFOTransfer:
         self.execution_summary["steps_completed"].append("vault_debit")
 
         logger.info("")
-        logger.info("STEP 2: BNY MELLON CORRESPONDENT CLEARING")
-        logger.info("   Routing through BNY Mellon correspondent bank")
-        workflow_results["correspondent_clearing"] = {
-            "status": "CORRESPONDENT_CLEARED",
-            "clearingId": f"CLR-BNY-{uuid.uuid4().hex[:8].upper()}",
-            "correspondentBank": self.source["correspondent_bank"],
-            "correspondentSwift": self.source["correspondent_swift"],
+        logger.info("STEP 2: HAMILTON RESERVE INTERNAL CLEARING")
+        logger.info("   Internal book transfer clearing (same bank)")
+        workflow_results["internal_clearing"] = {
+            "status": "INTERNAL_CLEARED",
+            "clearingId": f"CLR-INT-{uuid.uuid4().hex[:8].upper()}",
+            "clearingBank": "HAMILTON RESERVE BANK",
+            "clearingSwift": self.source["swift"],
             "settlementTime": "T+0_IMMEDIATE",
+            "transferType": "LOCAL_BOOK_TRANSFER",
             "amount": str(self.amount),
             "timestamp": dt.now(timezone.utc).isoformat(),
         }
-        self.execution_summary["steps_completed"].append("correspondent_clearing")
+        self.execution_summary["steps_completed"].append("internal_clearing")
 
         logger.info("")
-        logger.info("STEP 3: FEDWIRE SETTLEMENT")
+        logger.info("STEP 3: HAMILTON RESERVE COMMON LEDGER")
         logger.info(
-            f"   FedWire settlement to {self.destination['bank']} via routing {self.destination['routing']}"
+            f"   Posting to Hamilton Reserve common ledger for {self.destination['name']}"
         )
-        workflow_results["fedwire_settlement"] = {
-            "status": "FEDWIRE_SETTLED",
-            "fedwireId": f"FW-{uuid.uuid4().hex[:8].upper()}",
-            "routingNumber": self.destination["routing"],
-            "receivingBank": self.destination["bank"],
-            "amount": str(self.amount),
-            "timestamp": dt.now(timezone.utc).isoformat(),
-        }
-        self.execution_summary["steps_completed"].append("fedwire_settlement")
-
-        logger.info("")
-        logger.info("STEP 4: BANK OF AMERICA COMMON LEDGER")
-        logger.info("   Posting to BofA common ledger")
-        workflow_results["bofa_common_ledger"] = {
+        workflow_results["hamilton_common_ledger"] = {
             "status": "COMMON_LEDGER_CREDITED",
-            "commonAccountId": f"BOFA-COMMON-{self.destination['account']}",
+            "commonAccountId": f"HAMILTON-COMMON-{self.destination['account']}",
             "transferId": f"CA-{uuid.uuid4().hex[:8].upper()}",
             "timestamp": dt.now(timezone.utc).isoformat(),
         }
-        self.execution_summary["steps_completed"].append("bofa_common_ledger")
+        self.execution_summary["steps_completed"].append("hamilton_common_ledger")
 
         logger.info("")
-        logger.info("STEP 5: BENEFICIARY ACCOUNT CREDIT")
+        logger.info("STEP 4: BENEFICIARY ACCOUNT CREDIT")
         logger.info(
             f"   Crediting {self.destination['name']} - {self.destination['account']}"
         )
@@ -1081,7 +1069,7 @@ class Hamilton150MFinhancedGFOTransfer:
         self.execution_summary["steps_completed"].append("beneficiary_credit")
 
         logger.info("")
-        logger.info("STEP 6: ACCOUNT POSTING (T+0 COMPLETION)")
+        logger.info("STEP 5: ACCOUNT POSTING (T+0 COMPLETION)")
         logger.info("   Posting final settlement confirmation")
         workflow_results["account_posting"] = {
             "status": "POSTED",
@@ -1122,7 +1110,7 @@ class Hamilton150MFinhancedGFOTransfer:
             "status": "completed",
             "dissolved_pairings": [
                 f"HAMILTON-VAULT-{self.source['account']}",
-                f"BOFA-PAIRING-{self.destination['account']}",
+                f"HAMILTON-FINHANCED-PAIRING-{self.destination['account']}",
             ],
             "preserved_accounts": [
                 "INVESTEC-NOSTRO-50023258486",
@@ -1138,7 +1126,7 @@ class Hamilton150MFinhancedGFOTransfer:
             "status": "completed",
             "master_vault_sync": "synchronized",
             "hamilton_vault_sync": "synchronized",
-            "bofa_vault_sync": "synchronized",
+            "finhanced_vault_sync": "synchronized",
             "timestamp": dt.now(timezone.utc).isoformat(),
         }
         self.execution_summary["steps_completed"].append("master_vault_sync")
@@ -1166,7 +1154,7 @@ class Hamilton150MFinhancedGFOTransfer:
             "status": "completed",
             "new_pairing_configuration": {
                 "hamilton_vault": self.source["vault_id"],
-                "bofa_vault": f"BOFA-USD-Vault-{self.destination['account']}",
+                "finhanced_vault": f"HAMILTON-USD-Vault-{self.destination['account']}",
                 "master_vault": "Master-Vault-USD",
                 "escrow_integration": "preserved",
             },
@@ -1617,17 +1605,12 @@ class Hamilton150MFinhancedGFOTransfer:
                 f"DEB-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
-                "BNY Mellon Correspondent Clearing",
+                "Hamilton Reserve Internal Clearing",
                 "COMPLETED",
-                f"CLR-BNY-{uuid.uuid4().hex[:8].upper()}",
+                f"CLR-INT-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
-                "FedWire Settlement",
-                "COMPLETED",
-                f"FW-{uuid.uuid4().hex[:8].upper()}",
-            ],
-            [
-                "BofA Common Ledger Credit",
+                "Hamilton Reserve Common Ledger",
                 "COMPLETED",
                 f"CA-{uuid.uuid4().hex[:8].upper()}",
             ],
