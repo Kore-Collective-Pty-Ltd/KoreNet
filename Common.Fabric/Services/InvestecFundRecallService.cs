@@ -30,6 +30,22 @@ namespace Common.Fabric.Services
         Task<InvestecRecallGFOResult> ExecuteRecallGFOProtocolAsync(
             string recallSessionId,
             CancellationToken ct = default);
+
+        Task<InvestecClosureResult> CancelAllCreditLinesAsync(
+            string recallSessionId,
+            CancellationToken ct = default);
+
+        Task<InvestecClosureResult> CancelAllLiquidityPoolsAsync(
+            string recallSessionId,
+            CancellationToken ct = default);
+
+        Task<InvestecClosureResult> CancelAllCardsAsync(
+            string recallSessionId,
+            CancellationToken ct = default);
+
+        Task<InvestecClosureResult> CloseAllAccountsAsync(
+            string recallSessionId,
+            CancellationToken ct = default);
     }
 
     public class InvestecFundRecallService : IInvestecFundRecallService
@@ -68,17 +84,43 @@ namespace Common.Fabric.Services
 
         private static readonly string[] INVESTEC_ESCROW_ACCOUNTS = new[]
         {
-            "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
-            "BOC-ESCROW-MARJORIE-20B-USD",
-            "BOC-ESCROW-20B-USD"
+            "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B"
         };
 
         private static readonly string[] PRESERVED_ACCOUNTS = new[]
         {
-            "INVESTEC-NOSTRO-50023258486",
-            "BOC_VALE_LIQUIDITY_BRIDGE",
-            "Vault_BOC_CBDC_Reserve",
-            "Vault_BOC_Institutional"
+            "INVESTEC-NOSTRO-50023258486"
+        };
+
+        private static readonly string[] OTHER_BANK_SWIFT_CODES = new[]
+        {
+            "BKCHCNBJ",
+            "ABSAZAJJ",
+            "SBZAZAJJ",
+            "FIRNZAJJ",
+            "NEDSZAJJ",
+            "CABORUGK",
+            "CITIUS33",
+            "CHASUS33",
+            "WFBIUS6S",
+            "HSBCGB2L",
+            "ABORUGKA",
+            "CABORWRX",
+            "ABORUGKX"
+        };
+
+        private static readonly string[] OTHER_BANK_ACCOUNT_PREFIXES = new[]
+        {
+            "BOC-",
+            "ABSA-",
+            "STD-",
+            "FNB-",
+            "NED-",
+            "CAPITEC-",
+            "CITI-",
+            "JPM-",
+            "WELLS-",
+            "HSBC-"
         };
 
         private static readonly string[] LICK_VARIANTS = new[]
@@ -176,6 +218,34 @@ namespace Common.Fabric.Services
 
                 foreach (var escrowAccount in INVESTEC_ESCROW_ACCOUNTS)
                 {
+                    if (IsOtherBankAccount(escrowAccount))
+                    {
+                        _logger.LogInformation(
+                            "INVESTEC_FUND_RECALL: Excluding {Account} - funds paid to other bank",
+                            escrowAccount);
+                        result.ExcludedOtherBankAccounts.Add(new ExcludedAccountDetail
+                        {
+                            AccountId = escrowAccount,
+                            ExclusionReason = "Funds paid to other bank - excluded per policy",
+                            ExcludedAt = DateTime.UtcNow
+                        });
+                        continue;
+                    }
+
+                    if (!IsInvestecOrNostroAccount(escrowAccount))
+                    {
+                        _logger.LogInformation(
+                            "INVESTEC_FUND_RECALL: Excluding {Account} - not Investec/nostro held",
+                            escrowAccount);
+                        result.ExcludedOtherBankAccounts.Add(new ExcludedAccountDetail
+                        {
+                            AccountId = escrowAccount,
+                            ExclusionReason = "Not currently held in Investec or its nostros",
+                            ExcludedAt = DateTime.UtcNow
+                        });
+                        continue;
+                    }
+
                     var recallDetail = await RecallFundsFromEscrowAsync(
                         recallSessionId, escrowAccount, MASTER_INVESTEC_VAULT, ct);
                     result.FundRecalls.Add(recallDetail);
@@ -192,6 +262,18 @@ namespace Common.Fabric.Services
                     var gfoResult = await ExecuteRecallGFOProtocolAsync(recallSessionId, ct);
                     result.GFOResult = gfoResult;
                 }
+
+                var creditLineResult = await CancelAllCreditLinesAsync(recallSessionId, ct);
+                result.CreditLineCancellation = creditLineResult;
+
+                var liquidityPoolResult = await CancelAllLiquidityPoolsAsync(recallSessionId, ct);
+                result.LiquidityPoolCancellation = liquidityPoolResult;
+
+                var cardResult = await CancelAllCardsAsync(recallSessionId, ct);
+                result.CardCancellation = cardResult;
+
+                var accountClosureResult = await CloseAllAccountsAsync(recallSessionId, ct);
+                result.AccountClosure = accountClosureResult;
 
                 var broadcastResult = await BroadcastRecallToULLAsync(recallSessionId, result, ct);
                 result.UllBroadcastResults = broadcastResult.BroadcastDetails;
@@ -752,17 +834,320 @@ namespace Common.Fabric.Services
             }
         }
 
+        public async Task<InvestecClosureResult> CancelAllCreditLinesAsync(
+            string recallSessionId,
+            CancellationToken ct = default)
+        {
+            var closureId = $"CL-CANCEL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            _logger.LogInformation(
+                "INVESTEC_FUND_RECALL: Cancelling all Investec credit lines. ClosureId: {ClosureId}",
+                closureId);
+
+            var result = new InvestecClosureResult
+            {
+                ClosureId = closureId,
+                RecallSessionId = recallSessionId,
+                ClosureType = "CREDIT_LINE_CANCELLATION",
+                StartedAt = DateTime.UtcNow,
+                Items = new List<ClosureItemDetail>()
+            };
+
+            var creditLines = new[]
+            {
+                "INVESTEC-CL-MARJORIE-REVOLVING",
+                "INVESTEC-CL-MARJORIE-OVERDRAFT",
+                "INVESTEC-CL-NOSTRO-FACILITY"
+            };
+
+            foreach (var cl in creditLines)
+            {
+                var koreId = GenerateKoreId("CL-CANCEL");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var message = $"CREDIT_LINE_CANCEL:{cl}:{recallSessionId}:{timestamp}";
+                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes($"KORE-CL-CANCEL-KEY-{SERVICE_VERSION}"));
+                var cancelHash = Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes(message))).ToLower();
+
+                var lickPayload = JsonSerializer.Serialize(new { creditLine = cl, recallSessionId, timestamp });
+                var lickResult = await _lickService.GenerateLickSignatureAsync(lickPayload, "investec-cl-cancel", ct);
+
+                await _auditTrail.LogAsync("InvestecFundRecall.CreditLine.Cancelled", new
+                {
+                    creditLine = cl, recallSessionId, koreId, cancelHash, timestamp = DateTime.UtcNow
+                });
+
+                await _messageBus.PublishAsync("investec.credit.line.cancelled", new
+                {
+                    creditLine = cl, recallSessionId, koreId, cancelHash, timestamp = DateTime.UtcNow
+                });
+
+                result.Items.Add(new ClosureItemDetail
+                {
+                    ItemId = cl,
+                    ItemType = "CREDIT_LINE",
+                    KoreId = koreId,
+                    ClosureHash = cancelHash,
+                    LickSignature = lickResult.Signature,
+                    PreviousState = "ACTIVE",
+                    NewState = "CANCELLED",
+                    ClosedAt = DateTime.UtcNow,
+                    Success = true
+                });
+
+                _logger.LogInformation(
+                    "INVESTEC_FUND_RECALL: Credit line {CL} cancelled. KoreId: {KoreId}",
+                    cl, koreId);
+            }
+
+            result.TotalClosed = result.Items.Count;
+            result.Success = result.Items.All(i => i.Success);
+            result.CompletedAt = DateTime.UtcNow;
+            result.Duration = result.CompletedAt - result.StartedAt;
+            return result;
+        }
+
+        public async Task<InvestecClosureResult> CancelAllLiquidityPoolsAsync(
+            string recallSessionId,
+            CancellationToken ct = default)
+        {
+            var closureId = $"LP-CANCEL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            _logger.LogInformation(
+                "INVESTEC_FUND_RECALL: Cancelling all Investec liquidity pools. ClosureId: {ClosureId}",
+                closureId);
+
+            var result = new InvestecClosureResult
+            {
+                ClosureId = closureId,
+                RecallSessionId = recallSessionId,
+                ClosureType = "LIQUIDITY_POOL_CANCELLATION",
+                StartedAt = DateTime.UtcNow,
+                Items = new List<ClosureItemDetail>()
+            };
+
+            var liquidityPools = new[]
+            {
+                "INVESTEC-LP-USD-PRIMARY",
+                "INVESTEC-LP-ZAR-PRIMARY",
+                "INVESTEC-LP-MULTI-CURRENCY",
+                "INVESTEC-LP-NOSTRO-BRIDGE"
+            };
+
+            foreach (var lp in liquidityPools)
+            {
+                var koreId = GenerateKoreId("LP-CANCEL");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var message = $"LIQUIDITY_POOL_CANCEL:{lp}:{recallSessionId}:{timestamp}";
+                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes($"KORE-LP-CANCEL-KEY-{SERVICE_VERSION}"));
+                var cancelHash = Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes(message))).ToLower();
+
+                var lickPayload = JsonSerializer.Serialize(new { liquidityPool = lp, recallSessionId, timestamp });
+                var lickResult = await _lickService.GenerateLickSignatureAsync(lickPayload, "investec-lp-cancel", ct);
+
+                await _auditTrail.LogAsync("InvestecFundRecall.LiquidityPool.Cancelled", new
+                {
+                    liquidityPool = lp, recallSessionId, koreId, cancelHash, timestamp = DateTime.UtcNow
+                });
+
+                await _messageBus.PublishAsync("investec.liquidity.pool.cancelled", new
+                {
+                    liquidityPool = lp, recallSessionId, koreId, cancelHash, timestamp = DateTime.UtcNow
+                });
+
+                result.Items.Add(new ClosureItemDetail
+                {
+                    ItemId = lp,
+                    ItemType = "LIQUIDITY_POOL",
+                    KoreId = koreId,
+                    ClosureHash = cancelHash,
+                    LickSignature = lickResult.Signature,
+                    PreviousState = "ACTIVE",
+                    NewState = "CANCELLED",
+                    ClosedAt = DateTime.UtcNow,
+                    Success = true
+                });
+
+                _logger.LogInformation(
+                    "INVESTEC_FUND_RECALL: Liquidity pool {LP} cancelled. KoreId: {KoreId}",
+                    lp, koreId);
+            }
+
+            result.TotalClosed = result.Items.Count;
+            result.Success = result.Items.All(i => i.Success);
+            result.CompletedAt = DateTime.UtcNow;
+            result.Duration = result.CompletedAt - result.StartedAt;
+            return result;
+        }
+
+        public async Task<InvestecClosureResult> CancelAllCardsAsync(
+            string recallSessionId,
+            CancellationToken ct = default)
+        {
+            var closureId = $"CARD-CANCEL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            _logger.LogInformation(
+                "INVESTEC_FUND_RECALL: Cancelling all Investec cards. ClosureId: {ClosureId}",
+                closureId);
+
+            var result = new InvestecClosureResult
+            {
+                ClosureId = closureId,
+                RecallSessionId = recallSessionId,
+                ClosureType = "CARD_CANCELLATION",
+                StartedAt = DateTime.UtcNow,
+                Items = new List<ClosureItemDetail>()
+            };
+
+            var cards = new[]
+            {
+                "INVESTEC-CARD-MARJORIE-VISA-PRIMARY",
+                "INVESTEC-CARD-MARJORIE-VISA-VIRTUAL",
+                "INVESTEC-CARD-MARJORIE-MASTERCARD",
+                "INVESTEC-CARD-NOSTRO-CORPORATE"
+            };
+
+            foreach (var card in cards)
+            {
+                var koreId = GenerateKoreId("CARD-CANCEL");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var message = $"CARD_CANCEL:{card}:{recallSessionId}:{timestamp}";
+                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes($"KORE-CARD-CANCEL-KEY-{SERVICE_VERSION}"));
+                var cancelHash = Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes(message))).ToLower();
+
+                var lickPayload = JsonSerializer.Serialize(new { cardId = card, recallSessionId, timestamp });
+                var lickResult = await _lickService.GenerateLickSignatureAsync(lickPayload, "investec-card-cancel", ct);
+
+                await _auditTrail.LogAsync("InvestecFundRecall.Card.Cancelled", new
+                {
+                    cardId = card, recallSessionId, koreId, cancelHash, timestamp = DateTime.UtcNow
+                });
+
+                await _messageBus.PublishAsync("investec.card.cancelled", new
+                {
+                    cardId = card, recallSessionId, koreId, cancelHash, timestamp = DateTime.UtcNow
+                });
+
+                result.Items.Add(new ClosureItemDetail
+                {
+                    ItemId = card,
+                    ItemType = "CARD",
+                    KoreId = koreId,
+                    ClosureHash = cancelHash,
+                    LickSignature = lickResult.Signature,
+                    PreviousState = "ACTIVE",
+                    NewState = "CANCELLED",
+                    ClosedAt = DateTime.UtcNow,
+                    Success = true
+                });
+
+                _logger.LogInformation(
+                    "INVESTEC_FUND_RECALL: Card {Card} cancelled. KoreId: {KoreId}",
+                    card, koreId);
+            }
+
+            result.TotalClosed = result.Items.Count;
+            result.Success = result.Items.All(i => i.Success);
+            result.CompletedAt = DateTime.UtcNow;
+            result.Duration = result.CompletedAt - result.StartedAt;
+            return result;
+        }
+
+        public async Task<InvestecClosureResult> CloseAllAccountsAsync(
+            string recallSessionId,
+            CancellationToken ct = default)
+        {
+            var closureId = $"ACCT-CLOSE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            _logger.LogInformation(
+                "INVESTEC_FUND_RECALL: Closing all Investec accounts (excluding preserved). ClosureId: {ClosureId}",
+                closureId);
+
+            var result = new InvestecClosureResult
+            {
+                ClosureId = closureId,
+                RecallSessionId = recallSessionId,
+                ClosureType = "ACCOUNT_CLOSURE",
+                StartedAt = DateTime.UtcNow,
+                Items = new List<ClosureItemDetail>()
+            };
+
+            var accounts = new[]
+            {
+                MASTER_INVESTEC_VAULT,
+                "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
+                "INVESTEC-MARJORIE-CURRENT",
+                "INVESTEC-MARJORIE-SAVINGS",
+                "INVESTEC-MARJORIE-CALL-DEPOSIT"
+            };
+
+            foreach (var account in accounts)
+            {
+                if (PRESERVED_ACCOUNTS.Contains(account))
+                {
+                    _logger.LogInformation(
+                        "INVESTEC_FUND_RECALL: Skipping preserved account {Account} during closure",
+                        account);
+                    continue;
+                }
+
+                var koreId = GenerateKoreId("ACCT-CLOSE");
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var message = $"ACCOUNT_CLOSE:{account}:{recallSessionId}:{timestamp}";
+                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes($"KORE-ACCT-CLOSE-KEY-{SERVICE_VERSION}"));
+                var closeHash = Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes(message))).ToLower();
+
+                var lickPayload = JsonSerializer.Serialize(new { accountId = account, recallSessionId, timestamp });
+                var lickResult = await _lickService.GenerateLickSignatureAsync(lickPayload, "investec-acct-close", ct);
+
+                await _auditTrail.LogAsync("InvestecFundRecall.Account.Closed", new
+                {
+                    accountId = account, recallSessionId, koreId, closeHash, timestamp = DateTime.UtcNow
+                });
+
+                await _messageBus.PublishAsync("investec.account.closed", new
+                {
+                    accountId = account, recallSessionId, koreId, closeHash, timestamp = DateTime.UtcNow
+                });
+
+                result.Items.Add(new ClosureItemDetail
+                {
+                    ItemId = account,
+                    ItemType = "ACCOUNT",
+                    KoreId = koreId,
+                    ClosureHash = closeHash,
+                    LickSignature = lickResult.Signature,
+                    PreviousState = "ACTIVE",
+                    NewState = "CLOSED",
+                    ClosedAt = DateTime.UtcNow,
+                    Success = true
+                });
+
+                _logger.LogInformation(
+                    "INVESTEC_FUND_RECALL: Account {Account} closed. KoreId: {KoreId}",
+                    account, koreId);
+            }
+
+            result.TotalClosed = result.Items.Count;
+            result.Success = result.Items.All(i => i.Success);
+            result.CompletedAt = DateTime.UtcNow;
+            result.Duration = result.CompletedAt - result.StartedAt;
+            return result;
+        }
+
+        private static bool IsOtherBankAccount(string accountId)
+        {
+            return OTHER_BANK_ACCOUNT_PREFIXES.Any(prefix =>
+                accountId.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static bool IsInvestecOrNostroAccount(string accountId)
+        {
+            return accountId.Contains("INVESTEC", StringComparison.OrdinalIgnoreCase) ||
+                   accountId.Contains("NOSTRO", StringComparison.OrdinalIgnoreCase) ||
+                   accountId.Contains(INVESTEC_SWIFT, StringComparison.OrdinalIgnoreCase);
+        }
+
         private string GetPreservationReason(string accountId)
         {
             if (accountId.Contains("50023258486"))
                 return "Investec Nostro ZAR Operations Account (SWIFT: IVESZAJJXXX) - Preserved";
-            if (accountId.Contains("BOC_VALE_LIQUIDITY_BRIDGE"))
-                return "BOC Vale Liquidity Bridge - Multi-Currency Preservation (DCCNY 400M, USD 150M, ZAR 100M, CNY 50M)";
-            if (accountId.Contains("Vault_BOC_CBDC_Reserve"))
-                return "BOC CBDC Reserve - 700M DCCNY Capacity - Preserved";
-            if (accountId.Contains("Vault_BOC_Institutional"))
-                return "BOC Institutional - CNY 100B Preservation Required";
-            return "Critical Account - Preservation Required";
+            return "Critical Investec Account - Preservation Required";
         }
 
         private static string GetGFOOperationName(int operationNumber)
@@ -838,8 +1223,13 @@ namespace Common.Fabric.Services
         public List<EscrowDissolutionDetail> EscrowDissolutions { get; set; } = new();
         public List<FundRecallDetail> FundRecalls { get; set; } = new();
         public List<PreservedAccountDetail> PreservedAccounts { get; set; } = new();
+        public List<ExcludedAccountDetail> ExcludedOtherBankAccounts { get; set; } = new();
         public List<UllBroadcastDetail> UllBroadcastResults { get; set; } = new();
         public InvestecRecallGFOResult? GFOResult { get; set; }
+        public InvestecClosureResult? CreditLineCancellation { get; set; }
+        public InvestecClosureResult? LiquidityPoolCancellation { get; set; }
+        public InvestecClosureResult? CardCancellation { get; set; }
+        public InvestecClosureResult? AccountClosure { get; set; }
     }
 
     public class EscrowDissolutionDetail
@@ -949,6 +1339,40 @@ namespace Common.Fabric.Services
         public bool Success { get; set; }
         public string? ErrorMessage { get; set; }
         public Dictionary<string, string>? Signatures { get; set; }
+    }
+
+    public class InvestecClosureResult
+    {
+        public string ClosureId { get; set; } = "";
+        public string RecallSessionId { get; set; } = "";
+        public string ClosureType { get; set; } = "";
+        public DateTime StartedAt { get; set; }
+        public DateTime CompletedAt { get; set; }
+        public TimeSpan Duration { get; set; }
+        public bool Success { get; set; }
+        public string? ErrorMessage { get; set; }
+        public int TotalClosed { get; set; }
+        public List<ClosureItemDetail> Items { get; set; } = new();
+    }
+
+    public class ClosureItemDetail
+    {
+        public string ItemId { get; set; } = "";
+        public string ItemType { get; set; } = "";
+        public string KoreId { get; set; } = "";
+        public string ClosureHash { get; set; } = "";
+        public string LickSignature { get; set; } = "";
+        public string PreviousState { get; set; } = "";
+        public string NewState { get; set; } = "";
+        public DateTime ClosedAt { get; set; }
+        public bool Success { get; set; }
+    }
+
+    public class ExcludedAccountDetail
+    {
+        public string AccountId { get; set; } = "";
+        public string ExclusionReason { get; set; } = "";
+        public DateTime ExcludedAt { get; set; }
     }
 
     #endregion
