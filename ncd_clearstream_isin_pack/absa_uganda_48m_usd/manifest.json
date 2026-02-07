@@ -1,25 +1,25 @@
 {
-  "ncd_id": "NCD-ABSA_UGANDA_48M_USD-20260205140855-55E450DF",
-  "isin": "UG0A775A3117",
-  "coreledger_isin": "CLBK20260205F1321E",
+  "ncd_id": "NCD-ABSA_UGANDA_48M_USD-20260207002332-0F3941A9",
+  "isin": "UGFDCC86B018",
+  "coreledger_isin": "CLBK202602079C19BD",
   "issuer": "ABSA Bank Uganda Limited",
-  "holder": "Kore Collective Pty Ltd",
+  "holder": "Joel Cox",
   "principal": {
     "amount": 48000000,
     "currency": "USD"
   },
   "dates": {
-    "issue_date": "2026-02-05",
-    "maturity_date": "2027-02-05"
+    "issue_date": "2026-02-07",
+    "maturity_date": "2027-02-07"
   },
   "clearstream": {
     "registered": true,
     "depository_code": "CEDELULLXXX",
-    "deposit_reference": "CLR-ABSA_UGANDA_48M_USD-20260205"
+    "deposit_reference": "CLR-ABSA_UGANDA_48M_USD-20260207"
   },
   "balance_sheet": {
     "confirmed": true,
-    "confirmation_reference": "BSC-6D1E58BE"
+    "confirmation_reference": "BSC-CCD4EAA5"
   },
   "documents": [
     "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_uganda_48m_usd/ABSA_Bank_Uganda_Limited_NCD_Certificate.pdf",
@@ -28,9 +28,10 @@
     "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_uganda_48m_usd/ABSA_Bank_Uganda_Limited_Balance_Sheet_Confirmation.pdf",
     "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_uganda_48m_usd/ABSA_Bank_Uganda_Limited_Term_Sheet.pdf",
     "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_uganda_48m_usd/ABSA_Bank_Uganda_Limited_Fund_Location_Instructions.pdf",
+    "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_uganda_48m_usd/ABSA_Bank_Uganda_Limited_Intrabank_Transfer_Screen.pdf",
     "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_uganda_48m_usd/absa_uganda_48m_usd_Complete_NCD_Pack.pdf"
   ],
-  "generated_at": "2026-02-05T14:08:55.892807+00:00",
-  "blockchain_anchor": "a10681ffc6a578f6b82f9f2421e4b4963df93014fdcb61d8257a5eb8c2bffb3f",
-  "lick_signature": "LICK-CLASSIC-A6E94D6324724E0A"
+  "generated_at": "2026-02-07T00:23:32.680989+00:00",
+  "blockchain_anchor": "aec22916d7230e424f1a9c9306f73c12b254e1b0e572e18ea50fbfdec195d25d",
+  "lick_signature": "LICK-CLASSIC-AB57E70ED23D427A"
 }

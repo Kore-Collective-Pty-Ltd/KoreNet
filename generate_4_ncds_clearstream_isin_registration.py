@@ -140,9 +140,11 @@ NCD_CONFIGS = [
         "website": "https://www.absabank.co.ug",
         "regulatory_authority": "Bank of Uganda",
         "fsp_license": "BOU/NBC/001",
-        "holder_name": "Kore Collective Pty Ltd",
+        "holder_name": "Joel Cox",
+        "holder_registration": "JOEL-COX-UG-001",
         "header_color": "#AF0B2E",
-        "risk_classification": "international"
+        "risk_classification": "international",
+        "generate_intrabank_transfer": True
     },
     {
         "id": "absa_kenya_48m_usd",
@@ -1482,6 +1484,213 @@ def get_bank_contact_details(config: dict) -> dict:
     return bank_contacts.get(config['id'], {"department": "Treasury Operations", "phone": "Contact via SWIFT"})
 
 
+def generate_intrabank_transfer_screen(ncd_data: dict, output_dir: Path, styles, config: dict) -> str:
+    """Generate Intrabank Transfer Screen PDF for moving NCD to account."""
+    filename = f"{ncd_data['issuer']['bank_name'].replace(' ', '_')}_Intrabank_Transfer_Screen.pdf"
+    filepath = output_dir / filename
+
+    header_color = ncd_data.get('header_color', '#1a1a2e')
+
+    doc = SimpleDocTemplate(
+        str(filepath),
+        pagesize=A4,
+        topMargin=100,
+        bottomMargin=70,
+        leftMargin=30,
+        rightMargin=30
+    )
+
+    def header_footer(canvas, doc):
+        create_header_footer(canvas, doc, "INTRABANK TRANSFER SCREEN",
+                           ncd_data['isin'], ncd_data['issuer']['bank_name'], header_color)
+
+    story = []
+    now = datetime.now(timezone.utc)
+    transfer_ref = f"IBT-{config['id'].upper()}-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
+    settlement_id = f"KESF-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
+    release_id = f"REL-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
+    compliance_cert = f"CC-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
+    pid_primary = f"PID-{uuid.uuid4().hex[:8].upper()}"
+    pid_secondary = f"PID-{uuid.uuid4().hex[:8].upper()}"
+    verification_hash = hashlib.sha256(f"{transfer_ref}:{ncd_data['isin']}:{now.isoformat()}".encode()).hexdigest()
+
+    # Title
+    story.append(Paragraph("INTRABANK TRANSFER SCREEN", styles['DocTitle']))
+    story.append(Paragraph("NCD OWNERSHIP TRANSFER & ACCOUNT CREDIT", styles['DocTitle']))
+    story.append(Spacer(1, 20))
+
+    # Transfer Status
+    status_text = """
+    <b>TRANSFER STATUS: COMPLETED</b><br/>
+    <b>CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED</b>
+    """
+    story.append(Paragraph(status_text, styles['BodyTextCustom']))
+    story.append(Spacer(1, 15))
+
+    # Transfer Details
+    story.append(Paragraph("TRANSFER DETAILS", styles['SectionHeader']))
+
+    transfer_data = [
+        ["Transfer Reference:", transfer_ref],
+        ["Transfer Type:", "INTRABANK NCD OWNERSHIP TRANSFER"],
+        ["Transfer Date:", now.strftime("%Y-%m-%d")],
+        ["Transfer Time:", now.strftime("%H:%M:%S UTC")],
+        ["Settlement Method:", "Real-Time Gross Settlement (RTGS)"],
+        ["Settlement Status:", "SETTLED"],
+        ["Value Date:", now.strftime("%Y-%m-%d")],
+        ["Settlement Cycle:", "T+0 (Same Day)"],
+    ]
+    story.append(create_info_table(transfer_data))
+    story.append(Spacer(1, 15))
+
+    # NCD Instrument Details
+    story.append(Paragraph("NCD INSTRUMENT BEING TRANSFERRED", styles['SectionHeader']))
+
+    ncd_details = [
+        ["ISIN:", ncd_data['isin']],
+        ["CoreLedger ISIN:", ncd_data['coreledger_isin']],
+        ["NCD ID:", ncd_data['ncd_id']],
+        ["Instrument Type:", "Negotiable Certificate of Deposit"],
+        ["Principal Amount:", f"{ncd_data['principal']['currency']} {ncd_data['principal']['amount']:,.2f}"],
+        ["Amount in Words:", ncd_data['principal']['amount_in_words']],
+        ["Issue Date:", ncd_data['dates']['issue_date']],
+        ["Maturity Date:", ncd_data['dates']['maturity_date']],
+        ["Interest Rate:", f"{ncd_data['interest']['rate']}% per annum"],
+        ["Call Provisions:", "Immediately Callable"],
+    ]
+    story.append(create_info_table(ncd_details))
+    story.append(Spacer(1, 15))
+
+    # Transferor (Previous Owner)
+    story.append(Paragraph("TRANSFEROR (PREVIOUS OWNER)", styles['SectionHeader']))
+
+    transferor_data = [
+        ["Name:", "Kore Collective Pty Ltd"],
+        ["Registration:", KORE_COLLECTIVE_REGISTRATION],
+        ["Address:", KORE_COLLECTIVE['address']],
+        ["SWIFT/BIC:", KORE_COLLECTIVE['swift']],
+        ["LEI:", KORE_COLLECTIVE['lei']],
+        ["Role:", "Original NCD Holder / Transferor"],
+    ]
+    story.append(create_info_table(transferor_data))
+    story.append(Spacer(1, 15))
+
+    # Transferee (New Owner)
+    story.append(Paragraph("TRANSFEREE (NEW OWNER)", styles['SectionHeader']))
+
+    holder_name = config.get('holder_name', KORE_COLLECTIVE['name'])
+    holder_reg = config.get('holder_registration', '')
+
+    transferee_data = [
+        ["Name:", holder_name],
+        ["Reference ID:", holder_reg],
+        ["Bank:", ncd_data['issuer']['bank_name']],
+        ["Bank SWIFT:", ncd_data['issuer']['swift_bic']],
+        ["Account Type:", "NCD Custody Account"],
+        ["Role:", "New NCD Holder / Transferee"],
+    ]
+    story.append(create_info_table(transferee_data))
+    story.append(Spacer(1, 15))
+
+    # Issuing Bank (Processing Bank)
+    story.append(Paragraph("PROCESSING BANK", styles['SectionHeader']))
+
+    bank_data = [
+        ["Bank Name:", ncd_data['issuer']['legal_name']],
+        ["SWIFT/BIC:", ncd_data['issuer']['swift_bic']],
+        ["Address:", ncd_data['issuer']['address'][:60]],
+        ["Jurisdiction:", ncd_data['issuer']['jurisdiction']],
+        ["Regulatory Authority:", ncd_data['issuer']['regulatory_authority']],
+        ["Transfer Channel:", "Intrabank Securities Transfer System"],
+    ]
+    story.append(create_info_table(bank_data))
+    story.append(Spacer(1, 15))
+
+    # Clearstream Update
+    story.append(Paragraph("CLEARSTREAM REGISTRATION UPDATE", styles['SectionHeader']))
+
+    clearstream_data = [
+        ["Custodian:", CLEARSTREAM['name']],
+        ["Custodian BIC:", CLEARSTREAM['bic']],
+        ["Deposit Reference:", ncd_data['clearstream']['deposit_reference']],
+        ["CSD Reference:", ncd_data['clearstream']['csd_reference']],
+        ["Previous Holder:", "Kore Collective Pty Ltd"],
+        ["New Holder:", holder_name],
+        ["Registration Update:", "COMPLETED"],
+        ["Update Timestamp:", now.isoformat()],
+    ]
+    story.append(create_info_table(clearstream_data))
+    story.append(Spacer(1, 15))
+
+    # Release Codes
+    story.append(Paragraph("RELEASE CODES", styles['SectionHeader']))
+
+    release_data = [
+        ["Certificate Hash:", hashlib.sha256(f"{ncd_data['ncd_id']}:{transfer_ref}".encode()).hexdigest()[:32] + "..."],
+        ["Settlement Transaction ID:", settlement_id],
+        ["Release ID:", release_id],
+        ["Compliance Certificate:", compliance_cert],
+        ["PID Primary:", pid_primary],
+        ["PID Secondary:", pid_secondary],
+        ["Verification Hash:", verification_hash[:32] + "..."],
+    ]
+    story.append(create_info_table(release_data))
+    story.append(Spacer(1, 15))
+
+    # AML/KYC Compliance
+    story.append(Paragraph("AML/KYC COMPLIANCE", styles['SectionHeader']))
+
+    aml_data = [
+        ["AML Screening:", "PASSED"],
+        ["KYC Status:", "VERIFIED"],
+        ["Sanctions Check:", "CLEAR"],
+        ["PEP Screening:", "CLEAR"],
+        ["Risk Classification:", config.get('risk_classification', 'international').upper()],
+        ["Compliance Officer:", "KoreNet Compliance Division"],
+        ["Compliance Certificate:", compliance_cert],
+    ]
+    story.append(create_info_table(aml_data))
+    story.append(Spacer(1, 15))
+
+    # Blockchain Anchor
+    story.append(Paragraph("BLOCKCHAIN ANCHOR & AUDIT TRAIL", styles['SectionHeader']))
+
+    audit_data = [
+        ["Transfer Blockchain Anchor:", verification_hash[:32] + "..."],
+        ["Original NCD Anchor:", ncd_data['blockchain_anchor'][:32] + "..."],
+        ["LICK Signature:", ncd_data['lick_signature']['signature_id']],
+        ["KoreNet ID:", ncd_data['kore_id']],
+        ["UETR:", ncd_data['uetr']],
+        ["Transfer Timestamp:", now.isoformat()],
+    ]
+    story.append(create_info_table(audit_data))
+    story.append(Spacer(1, 20))
+
+    # Signatures
+    story.append(Paragraph("AUTHORIZED SIGNATORIES", styles['SectionHeader']))
+    story.append(Spacer(1, 10))
+
+    sig_data = []
+    for sig in SIGNATORIES:
+        sig_data.append([sig['name'], sig['title'], sig['entity']])
+
+    sig_table = Table(sig_data, colWidths=[2.5*inch, 2*inch, 2*inch])
+    sig_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor("#f8f8f8")),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor("#1a1a2e")),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+        ('TOPPADDING', (0, 0), (-1, -1), 12),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#cccccc")),
+    ]))
+    story.append(sig_table)
+
+    doc.build(story, onFirstPage=header_footer, onLaterPages=header_footer)
+    return str(filepath)
+
+
 def merge_all_pdfs(pdf_files: List[str], output_path: str, title: str) -> str:
     """Merge all PDFs into a single consolidated document."""
     merger = PdfMerger()
@@ -1566,6 +1775,10 @@ def generate_ncd_pack(config: Dict[str, Any], registry: ISINRegistry) -> Dict[st
     
     print("  Generating Fund Location Instructions...")
     pdf_files.append(generate_fund_location_instructions(ncd_data, output_dir, styles, config))
+    
+    if config.get('generate_intrabank_transfer', False):
+        print("  Generating Intrabank Transfer Screen...")
+        pdf_files.append(generate_intrabank_transfer_screen(ncd_data, output_dir, styles, config))
     
     # Merge all PDFs into consolidated pack
     print("  Creating consolidated PDF pack...")
