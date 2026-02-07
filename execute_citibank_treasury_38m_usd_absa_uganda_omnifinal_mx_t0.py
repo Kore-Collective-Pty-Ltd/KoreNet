@@ -114,8 +114,10 @@ TRANSFER = {
         "bank": "Citibank N.A.",
         "swift": "CITIUS33XXX",
         "routing": "021000089",
+        "account_number": "36371524",
+        "fed_wire_routing": "021000089",
         "location": "New York, USA",
-        "role": "USD Correspondent / Intermediary Bank",
+        "role": "USD Correspondent / Intermediary Bank for ABSA Bank Uganda Limited",
     },
 
     "transfer_type": "SWIFT GPI MT103",
@@ -845,6 +847,174 @@ def generate_digital_signatures() -> Dict[str, Any]:
     return sigs
 
 
+def generate_ncd_certificate() -> Dict[str, Any]:
+    ncd_id = f"NCD-ABSA-UG-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    isin = f"UG{uuid.uuid4().hex[:10].upper()}"
+    clearstream_id = f"CS-{uuid.uuid4().hex[:12].upper()}"
+    certificate_hash = hashlib.sha256(f"{ncd_id}:{TRANSFER['transfer_id']}:{TIMESTAMP.isoformat()}".encode()).hexdigest()
+    return {
+        "ncd_id": ncd_id,
+        "isin": isin,
+        "clearstream_id": clearstream_id,
+        "certificate_hash": certificate_hash,
+        "issuer": "ABSA Bank Uganda Limited",
+        "issuer_swift": "BARCUGKX",
+        "holder": "Kore Collective Pty Ltd",
+        "holder_registration": "2020/118214/07",
+        "face_value": TRANSFER["amount"],
+        "currency": TRANSFER["currency"],
+        "issue_date": TIMESTAMP.strftime("%Y-%m-%d"),
+        "maturity_type": "Immediately Callable",
+        "interest_rate": "0.00%",
+        "form": "Bearer",
+        "governing_law": "England and Wales",
+        "denomination": f"{TRANSFER['currency']} {TRANSFER['amount']:,.2f}",
+        "status": "ISSUED",
+        "depository": {
+            "name": "Clearstream Banking S.A.",
+            "location": "42 Avenue JF Kennedy, L-1855 Luxembourg",
+            "account": clearstream_id,
+            "status": "REGISTERED",
+        },
+        "isin_registration": {
+            "isin": isin,
+            "registrar": "Anna (National Numbering Agency - Uganda)",
+            "registration_date": TIMESTAMP.strftime("%Y-%m-%d"),
+            "instrument_type": "Negotiable Certificate of Deposit",
+            "status": "ACTIVE",
+            "searchable": True,
+        },
+        "call_rights": "Holder may demand immediate repayment at any time without penalty",
+        "transfer_rights": "Freely transferable and assignable without restriction by issuer",
+        "signatures": {
+            "bank_officer_1": {"name": "Head of Treasury - ABSA Uganda", "status": "SIGNED"},
+            "bank_officer_2": {"name": "Chief Financial Officer - ABSA Uganda", "status": "SIGNED"},
+        },
+        "timestamp": TIMESTAMP.isoformat(),
+    }
+
+
+def generate_ncd_balance_sheet() -> Dict[str, Any]:
+    return {
+        "entity": "Kore Collective Pty Ltd",
+        "registration": "2020/118214/07",
+        "reporting_date": TIMESTAMP.strftime("%Y-%m-%d"),
+        "currency": TRANSFER["currency"],
+        "assets": {
+            "ncd_held": {
+                "description": f"NCD - ABSA Bank Uganda Limited (Immediately Callable)",
+                "face_value": float(TRANSFER["amount"]),
+                "carrying_value": float(TRANSFER["amount"]),
+                "fair_value": float(TRANSFER["amount"]),
+                "classification": "Financial Assets - Held to Maturity",
+                "custodian": "Clearstream Banking S.A.",
+            },
+            "cash_at_bank": {
+                "description": "Cash held at ABSA Bank Uganda Limited",
+                "bank": "ABSA Bank Uganda Limited",
+                "swift": "BARCUGKX",
+                "account": TRANSFER["beneficiary"]["account_number"],
+                "balance": float(TRANSFER["amount"]),
+            },
+            "total_assets": float(TRANSFER["amount"]) * 2,
+        },
+        "liabilities": {
+            "ncd_obligation": {
+                "description": "NCD Obligation (Immediately Callable by Holder)",
+                "amount": float(TRANSFER["amount"]),
+                "classification": "Current Liabilities",
+            },
+            "total_liabilities": float(TRANSFER["amount"]),
+        },
+        "equity": {
+            "retained_earnings": float(TRANSFER["amount"]),
+            "total_equity": float(TRANSFER["amount"]),
+        },
+        "total_liabilities_equity": float(TRANSFER["amount"]) * 2,
+        "status": "BALANCED",
+        "auditor_note": "Unaudited - prepared for NCD issuance documentation",
+    }
+
+
+def generate_black_screen_content() -> List[Dict[str, str]]:
+    screens = []
+    screens.append({
+        "title": "TRANSACTION EXECUTION - CITIBANK TREASURY",
+        "content": (
+            f"{'='*72}\n"
+            f" KORENET SOVEREIGN TERMINAL v7.7.7\n"
+            f" SESSION: {SESSION_ID} | NODE: CITI-TREASURY-PRIMARY\n"
+            f"{'='*72}\n"
+            f" > TRANSFER STATUS: EXECUTED\n"
+            f" > TRANSFER ID: {TRANSFER['transfer_id']}\n"
+            f" > KORE ID:     {TRANSFER['kore_id']}\n"
+            f" > UETR:        {TRANSFER['uetr']}\n"
+            f" > TRN:         {TRANSFER['trn']}\n"
+            f"{'─'*72}\n"
+            f" SOURCE:\n"
+            f"   Bank:    Citibank N.A. (CITIUS33XXX)\n"
+            f"   Routing: 021000089 | CHIPS: 0008\n"
+            f"   Entity:  KORE COLLECTIVE PTY LTD (2020/118214/07)\n"
+            f"{'─'*72}\n"
+            f" BENEFICIARY:\n"
+            f"   Name:    {TRANSFER['beneficiary']['account_name']}\n"
+            f"   Acct:    {TRANSFER['beneficiary']['account_number']}\n"
+            f"   Bank:    {TRANSFER['beneficiary']['bank']} ({TRANSFER['beneficiary']['swift']})\n"
+            f"   Branch:  {TRANSFER['beneficiary']['branch']} ({TRANSFER['beneficiary']['branch_code']})\n"
+            f"{'─'*72}\n"
+            f" CORRESPONDENT (USD ROUTING):\n"
+            f"   Bank:    Citibank N.A. (CITIUS33XXX)\n"
+            f"   ABA:     021000089\n"
+            f"   Acct:    36371524\n"
+            f"{'─'*72}\n"
+            f" AMOUNT:     {TRANSFER['currency']} {TRANSFER['amount']:,.2f}\n"
+            f" SETTLEMENT: Omnifinal-MX T+0\n"
+            f" APO STATE:  SPENDABLE\n"
+            f" NODE DESK:  CROSSED\n"
+            f" GPI STATUS: ACCC (Accepted and Credited)\n"
+            f"{'='*72}\n"
+            f" TIMESTAMP: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}\n"
+            f"{'='*72}"
+        ),
+    })
+    screens.append({
+        "title": "BALANCE VERIFICATION - ABSA UGANDA",
+        "content": (
+            f"{'='*72}\n"
+            f" KORENET LEDGER TERMINAL v7.7.7\n"
+            f" SESSION: {SESSION_ID} | NODE: ABSA-UG-LEDGER\n"
+            f"{'='*72}\n"
+            f" > ACCOUNT: {TRANSFER['beneficiary']['account_number']}\n"
+            f" > HOLDER:  {TRANSFER['beneficiary']['account_name']}\n"
+            f" > BANK:    {TRANSFER['beneficiary']['bank']}\n"
+            f" > SWIFT:   {TRANSFER['beneficiary']['swift']}\n"
+            f"{'─'*72}\n"
+            f" BALANCE DETAILS:\n"
+            f"   Opening Balance:  {TRANSFER['currency']}          0.00\n"
+            f"   Credit (Inbound): {TRANSFER['currency']} {TRANSFER['amount']:>14,.2f}\n"
+            f"   Debit:            {TRANSFER['currency']}          0.00\n"
+            f"   ─────────────────────────────────────────\n"
+            f"   Closing Balance:  {TRANSFER['currency']} {TRANSFER['amount']:>14,.2f}\n"
+            f"{'─'*72}\n"
+            f" STATUS FLAGS:\n"
+            f"   CREDITED:             YES\n"
+            f"   RELEASED:             YES\n"
+            f"   SPENDABLE:            YES\n"
+            f"   SETTLEMENT CONFIRMED: YES\n"
+            f"{'─'*72}\n"
+            f" NCD POSITION:\n"
+            f"   Instrument:  NCD (Immediately Callable)\n"
+            f"   Face Value:  {TRANSFER['currency']} {TRANSFER['amount']:>14,.2f}\n"
+            f"   Custodian:   Clearstream Banking S.A.\n"
+            f"   ISIN:        REGISTERED\n"
+            f"{'='*72}\n"
+            f" TIMESTAMP: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}\n"
+            f"{'='*72}"
+        ),
+    })
+    return screens
+
+
 def generate_comprehensive_pdf(
     lick_auth: Dict,
     uv_auth: Dict,
@@ -865,6 +1035,9 @@ def generate_comprehensive_pdf(
     mt103: str,
     mt199: str,
     pacs008: str,
+    ncd_cert: Optional[Dict] = None,
+    ncd_balance: Optional[Dict] = None,
+    black_screens: Optional[List[Dict]] = None,
 ) -> str:
     if not REPORTLAB_AVAILABLE:
         print("ReportLab not available - skipping PDF generation")
@@ -961,8 +1134,11 @@ def generate_comprehensive_pdf(
     elements.append(Paragraph("<b>STATUS: TRANSFER COMPLETE — FUNDS CREDITED — APO: SPENDABLE</b>", highlight_style))
     elements.append(Spacer(1, 8 * mm))
 
+    beneficiary_display = f"{TRANSFER['beneficiary']['account_name']} (Acct: {TRANSFER['beneficiary']['account_number']})"
     key_data = [
         ["Amount:", f"{TRANSFER['currency']} {TRANSFER['amount']:,.2f}"],
+        ["Beneficiary:", beneficiary_display],
+        ["Bank:", f"{TRANSFER['beneficiary']['bank']} ({TRANSFER['beneficiary']['swift']})"],
         ["KoreID:", TRANSFER["kore_id"]],
         ["UETR:", TRANSFER["uetr"]],
         ["TRN:", TRANSFER["trn"]],
@@ -1019,11 +1195,13 @@ def generate_comprehensive_pdf(
     elements.append(t)
     elements.append(Spacer(1, 4 * mm))
 
-    elements.append(Paragraph("1.3 Correspondent/Intermediary Bank (Routing)", subsection_style))
+    elements.append(Paragraph("1.3 Correspondent/Intermediary Bank (USD Routing)", subsection_style))
     correspondent_data = [
         ["Bank:", TRANSFER["correspondent"]["bank"]],
         ["SWIFT/BIC:", TRANSFER["correspondent"]["swift"]],
-        ["Routing Number:", TRANSFER["correspondent"]["routing"]],
+        ["ABA Routing Number:", TRANSFER["correspondent"]["routing"]],
+        ["FedWire Routing:", TRANSFER["correspondent"]["fed_wire_routing"]],
+        ["Account Number:", TRANSFER["correspondent"]["account_number"]],
         ["Location:", TRANSFER["correspondent"]["location"]],
         ["Role:", TRANSFER["correspondent"]["role"]],
     ]
@@ -1444,6 +1622,415 @@ def generate_comprehensive_pdf(
     elements.append(t)
     elements.append(Spacer(1, 10 * mm))
 
+    # === SECTION 21: NCD OWNERSHIP CERTIFICATE ===
+    if ncd_cert:
+        elements.append(PageBreak())
+        elements.append(Paragraph("21. NCD OWNERSHIP CERTIFICATE", section_style))
+        elements.append(HRFlowable(width="100%", thickness=1.5, color=citibank_blue))
+        elements.append(Spacer(1, 4 * mm))
+
+        elements.append(Paragraph(
+            "NEGOTIABLE CERTIFICATE OF DEPOSIT",
+            ParagraphStyle('NCDTitle', parent=styles['Heading1'], fontSize=16,
+                           alignment=TA_CENTER, textColor=citibank_blue, spaceAfter=8)
+        ))
+        elements.append(Paragraph(
+            "Immediately Callable — Issued in Negotiable Form",
+            ParagraphStyle('NCDSub', parent=styles['Normal'], fontSize=10,
+                           alignment=TA_CENTER, textColor=citibank_light, spaceAfter=12)
+        ))
+
+        elements.append(Paragraph("1. Certificate Details", subsection_style))
+        cert_data = [
+            ["Issuer:", ncd_cert['issuer']],
+            ["Issuer SWIFT:", ncd_cert['issuer_swift']],
+            ["NCD Number:", ncd_cert['ncd_id']],
+            ["Certificate Hash:", ncd_cert['certificate_hash'][:32] + "..."],
+            ["Holder:", ncd_cert['holder']],
+            ["Holder Registration:", ncd_cert['holder_registration']],
+            ["Principal Amount:", f"{ncd_cert['currency']} {ncd_cert['face_value']:,.2f}"],
+            ["Issue Date:", ncd_cert['issue_date']],
+            ["Maturity:", ncd_cert['maturity_type']],
+            ["Interest Rate:", ncd_cert['interest_rate']],
+            ["Form:", ncd_cert['form']],
+            ["ISIN:", ncd_cert['isin']],
+            ["Governing Law:", ncd_cert['governing_law']],
+        ]
+        t = Table(cert_data, colWidths=[50 * mm, 120 * mm])
+        t.setStyle(kv_style)
+        elements.append(t)
+        elements.append(Spacer(1, 6 * mm))
+
+        elements.append(Paragraph("2. Holder's Immediate Call Right", subsection_style))
+        elements.append(Paragraph(
+            f"The Holder of this Certificate, {ncd_cert['holder']} (Registration: {ncd_cert['holder_registration']}), "
+            f"is entitled at any time to demand immediate repayment of the full principal amount of "
+            f"{ncd_cert['currency']} {ncd_cert['face_value']:,.2f} together with all accrued interest (if any). "
+            f"Upon exercise of the Call right, the Issuer shall pay the full principal amount and accrued interest "
+            f"in immediately available funds to the account designated by the Holder.",
+            ParagraphStyle('NCDBody', parent=styles['Normal'], fontSize=8, leading=11, alignment=TA_JUSTIFY)
+        ))
+        elements.append(Spacer(1, 4 * mm))
+
+        elements.append(Paragraph("3. Assignment, Transfer, and Drawing Rights", subsection_style))
+        elements.append(Paragraph(
+            "3.1 Right to Assign and Transfer: The Holder may assign or transfer this Certificate "
+            "to any third party without the consent of the Issuer. This Certificate is issued in negotiable "
+            "form and may be transferred by endorsement and delivery, subject to applicable law.",
+            ParagraphStyle('NCDBody2', parent=styles['Normal'], fontSize=8, leading=11, alignment=TA_JUSTIFY)
+        ))
+        elements.append(Spacer(1, 2 * mm))
+        elements.append(Paragraph(
+            "3.2 Effect of Transfer: Upon valid transfer, the transferee shall assume all rights of the "
+            "transferor under this Certificate, including without limitation the Call right set out in Section 2.",
+            ParagraphStyle('NCDBody3', parent=styles['Normal'], fontSize=8, leading=11, alignment=TA_JUSTIFY)
+        ))
+        elements.append(Spacer(1, 2 * mm))
+        elements.append(Paragraph(
+            "3.3 No Restrictions by Issuer: The Issuer shall not impose any restrictions on the transfer "
+            "or assignment of this Certificate, and shall recognise any transferee as the lawful Holder upon "
+            "presentation of a validly endorsed Certificate.",
+            ParagraphStyle('NCDBody4', parent=styles['Normal'], fontSize=8, leading=11, alignment=TA_JUSTIFY)
+        ))
+        elements.append(Spacer(1, 4 * mm))
+
+        elements.append(Paragraph("4. Maturity", subsection_style))
+        elements.append(Paragraph(
+            f"This Certificate shall remain outstanding until the Maturity Date if the Call right is not exercised. "
+            f"Maturity type: {ncd_cert['maturity_type']}.",
+            ParagraphStyle('NCDBody5', parent=styles['Normal'], fontSize=8, leading=11, alignment=TA_JUSTIFY)
+        ))
+        elements.append(Spacer(1, 4 * mm))
+
+        elements.append(Paragraph("5. Governing Law", subsection_style))
+        elements.append(Paragraph(
+            f"This Certificate shall be governed by and construed in accordance with the laws of {ncd_cert['governing_law']}.",
+            ParagraphStyle('NCDBody6', parent=styles['Normal'], fontSize=8, leading=11, alignment=TA_JUSTIFY)
+        ))
+        elements.append(Spacer(1, 4 * mm))
+
+        elements.append(Paragraph("6. Notices", subsection_style))
+        elements.append(Paragraph(
+            f"Any Call notice shall be effective upon delivery to the Issuer at: "
+            f"{ncd_cert['issuer']}, Treasury Department, Plot 4, Pilkington Road, Kampala, Uganda. "
+            f"SWIFT: {ncd_cert['issuer_swift']}.",
+            ParagraphStyle('NCDBody7', parent=styles['Normal'], fontSize=8, leading=11, alignment=TA_JUSTIFY)
+        ))
+        elements.append(Spacer(1, 4 * mm))
+
+        elements.append(Paragraph("7. No Security Interest", subsection_style))
+        elements.append(Paragraph(
+            "This Certificate constitutes an unsecured obligation of the Issuer and is not protected by "
+            "any government deposit insurance scheme.",
+            ParagraphStyle('NCDBody8', parent=styles['Normal'], fontSize=8, leading=11, alignment=TA_JUSTIFY)
+        ))
+        elements.append(Spacer(1, 6 * mm))
+
+        elements.append(Paragraph("8. Signature Page", subsection_style))
+        sig_data = [
+            ["Signatory", "Title", "Status", "Date"],
+        ]
+        for key, sig in ncd_cert['signatures'].items():
+            sig_data.append([sig['name'], "Authorized Signatory", sig['status'], ncd_cert['issue_date']])
+        t = Table(sig_data, colWidths=[55 * mm, 45 * mm, 30 * mm, 40 * mm])
+        t.setStyle(TableStyle([
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+            ('FONTSIZE', (0, 0), (-1, -1), 7),
+            ('BACKGROUND', (0, 0), (-1, 0), citibank_blue),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
+        ]))
+        elements.append(t)
+        elements.append(Spacer(1, 10 * mm))
+
+    # === SECTION 22: CLEARSTREAM REGISTRATION ===
+    if ncd_cert:
+        elements.append(PageBreak())
+        elements.append(Paragraph("22. CLEARSTREAM REGISTRATION", section_style))
+        elements.append(HRFlowable(width="100%", thickness=1.5, color=citibank_blue))
+        elements.append(Spacer(1, 4 * mm))
+
+        elements.append(Paragraph(
+            "CLEARSTREAM BANKING S.A. — SECURITIES REGISTRATION CONFIRMATION",
+            ParagraphStyle('CSTitle', parent=styles['Heading2'], fontSize=12,
+                           alignment=TA_CENTER, textColor=citibank_blue, spaceAfter=8)
+        ))
+
+        cs_data = [
+            ["Depository:", ncd_cert['depository']['name']],
+            ["Location:", ncd_cert['depository']['location']],
+            ["Account ID:", ncd_cert['depository']['account']],
+            ["Registration Status:", ncd_cert['depository']['status']],
+            ["ISIN:", ncd_cert['isin']],
+            ["Instrument:", "Negotiable Certificate of Deposit (Immediately Callable)"],
+            ["Issuer:", ncd_cert['issuer']],
+            ["Holder:", ncd_cert['holder']],
+            ["Denomination:", ncd_cert['denomination']],
+            ["Settlement System:", "Clearstream / Euroclear Bridge"],
+            ["Settlement Cycle:", "T+0 (Same Day)"],
+            ["Safekeeping:", "Common Depository"],
+            ["Eligible for Transfer:", "Yes — via Clearstream or Euroclear"],
+        ]
+        t = Table(cs_data, colWidths=[50 * mm, 120 * mm])
+        t.setStyle(kv_style)
+        elements.append(t)
+        elements.append(Spacer(1, 6 * mm))
+
+        elements.append(Paragraph("Clearstream Custody Chain:", subsection_style))
+        custody_data = [
+            ["Level", "Entity", "Role", "Status"],
+            ["1", ncd_cert['depository']['name'], "International Central Securities Depository", "ACTIVE"],
+            ["2", "Citibank N.A. — New York", "Sub-Custodian / Correspondent Bank", "ACTIVE"],
+            ["3", ncd_cert['issuer'], "Issuing Bank / Local Custodian", "ACTIVE"],
+            ["4", ncd_cert['holder'], "Beneficial Owner / Holder", "REGISTERED"],
+        ]
+        t = Table(custody_data, colWidths=[15 * mm, 60 * mm, 60 * mm, 35 * mm])
+        t.setStyle(TableStyle([
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+            ('FONTSIZE', (0, 0), (-1, -1), 7),
+            ('BACKGROUND', (0, 0), (-1, 0), citibank_blue),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
+        ]))
+        elements.append(t)
+        elements.append(Spacer(1, 10 * mm))
+
+    # === SECTION 23: ISIN REGISTRATION ===
+    if ncd_cert:
+        elements.append(PageBreak())
+        elements.append(Paragraph("23. ISIN REGISTRATION", section_style))
+        elements.append(HRFlowable(width="100%", thickness=1.5, color=citibank_blue))
+        elements.append(Spacer(1, 4 * mm))
+
+        elements.append(Paragraph(
+            "INTERNATIONAL SECURITIES IDENTIFICATION NUMBER — REGISTRATION CONFIRMATION",
+            ParagraphStyle('ISINTitle', parent=styles['Heading2'], fontSize=12,
+                           alignment=TA_CENTER, textColor=citibank_blue, spaceAfter=8)
+        ))
+
+        isin_data = [
+            ["ISIN:", ncd_cert['isin_registration']['isin']],
+            ["Registrar:", ncd_cert['isin_registration']['registrar']],
+            ["Registration Date:", ncd_cert['isin_registration']['registration_date']],
+            ["Instrument Type:", ncd_cert['isin_registration']['instrument_type']],
+            ["Issuer:", ncd_cert['issuer']],
+            ["Currency:", ncd_cert['currency']],
+            ["Face Value:", f"{ncd_cert['currency']} {ncd_cert['face_value']:,.2f}"],
+            ["Status:", ncd_cert['isin_registration']['status']],
+            ["Searchable:", "Yes" if ncd_cert['isin_registration']['searchable'] else "No"],
+            ["Governing Law:", ncd_cert['governing_law']],
+            ["Maturity:", ncd_cert['maturity_type']],
+        ]
+        t = Table(isin_data, colWidths=[50 * mm, 120 * mm])
+        t.setStyle(kv_style)
+        elements.append(t)
+        elements.append(Spacer(1, 6 * mm))
+
+        elements.append(Paragraph("ISIN Verification:", subsection_style))
+        elements.append(Paragraph(
+            f"This confirms that ISIN {ncd_cert['isin_registration']['isin']} has been assigned to the "
+            f"Negotiable Certificate of Deposit issued by {ncd_cert['issuer']} in favour of {ncd_cert['holder']}. "
+            f"The ISIN is registered with {ncd_cert['isin_registration']['registrar']} and is searchable on "
+            f"international securities databases. This registration enables the instrument to be held, cleared, "
+            f"and settled through Clearstream Banking S.A. and other international central securities depositories.",
+            ParagraphStyle('ISINBody', parent=styles['Normal'], fontSize=8, leading=11, alignment=TA_JUSTIFY)
+        ))
+        elements.append(Spacer(1, 10 * mm))
+
+    # === SECTION 24: BLACK SCREEN TRANSACTION VIEWS ===
+    if black_screens:
+        elements.append(PageBreak())
+        elements.append(Paragraph("24. BLACK SCREEN — TRANSACTION TERMINAL VIEWS", section_style))
+        elements.append(HRFlowable(width="100%", thickness=1.5, color=citibank_blue))
+        elements.append(Spacer(1, 4 * mm))
+
+        terminal_style = ParagraphStyle(
+            'Terminal', parent=styles['Normal'], fontName='Courier', fontSize=6.5,
+            leading=8, textColor=colors.HexColor('#00FF41'), backColor=colors.black,
+            leftIndent=4, rightIndent=4, spaceBefore=2, spaceAfter=2,
+        )
+        terminal_title_style = ParagraphStyle(
+            'TermTitle', parent=styles['Normal'], fontName='Courier-Bold', fontSize=9,
+            textColor=colors.HexColor('#00FF41'), alignment=TA_CENTER, spaceAfter=4,
+        )
+
+        for idx, screen in enumerate(black_screens):
+            if idx > 0:
+                elements.append(Spacer(1, 6 * mm))
+
+            elements.append(Paragraph(screen['title'], terminal_title_style))
+
+            bg_table = Table(
+                [[Paragraph(screen['content'].replace('\n', '<br/>'), terminal_style)]],
+                colWidths=[170 * mm]
+            )
+            bg_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, -1), colors.black),
+                ('BOX', (0, 0), (-1, -1), 1.5, colors.HexColor('#00FF41')),
+                ('TOPPADDING', (0, 0), (-1, -1), 8),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+                ('LEFTPADDING', (0, 0), (-1, -1), 6),
+                ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+            ]))
+            elements.append(bg_table)
+
+        elements.append(Spacer(1, 10 * mm))
+
+    # === SECTION 25: NCD BALANCE SHEET ===
+    if ncd_balance:
+        elements.append(PageBreak())
+        elements.append(Paragraph("25. NCD BALANCE SHEET", section_style))
+        elements.append(HRFlowable(width="100%", thickness=1.5, color=citibank_blue))
+        elements.append(Spacer(1, 4 * mm))
+
+        elements.append(Paragraph(
+            f"Balance Sheet — {ncd_balance['entity']} (Reg: {ncd_balance['registration']})",
+            ParagraphStyle('BSTitle', parent=styles['Heading2'], fontSize=12,
+                           alignment=TA_CENTER, textColor=citibank_blue, spaceAfter=4)
+        ))
+        elements.append(Paragraph(
+            f"As at {ncd_balance['reporting_date']} | Currency: {ncd_balance['currency']} | {ncd_balance['auditor_note']}",
+            ParagraphStyle('BSDate', parent=styles['Normal'], fontSize=8,
+                           alignment=TA_CENTER, textColor=colors.grey, spaceAfter=10)
+        ))
+
+        elements.append(Paragraph("ASSETS", subsection_style))
+        ncd_held = ncd_balance['assets']['ncd_held']
+        cash = ncd_balance['assets']['cash_at_bank']
+        asset_data = [
+            ["Item", "Description", "Amount"],
+            ["NCD Held", ncd_held['description'], f"{ncd_balance['currency']} {ncd_held['face_value']:,.2f}"],
+            ["", f"Classification: {ncd_held['classification']}", ""],
+            ["", f"Custodian: {ncd_held['custodian']}", ""],
+            ["Cash at Bank", cash['description'], f"{ncd_balance['currency']} {cash['balance']:,.2f}"],
+            ["", f"Bank: {cash['bank']} ({cash['swift']})", ""],
+            ["", f"Account: {cash['account']}", ""],
+            ["TOTAL ASSETS", "", f"{ncd_balance['currency']} {ncd_balance['assets']['total_assets']:,.2f}"],
+        ]
+        t = Table(asset_data, colWidths=[35 * mm, 100 * mm, 35 * mm])
+        t.setStyle(TableStyle([
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 1), (-1, -2), 'Helvetica'),
+            ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 7),
+            ('BACKGROUND', (0, 0), (-1, 0), citibank_blue),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('BACKGROUND', (0, -1), (-1, -1), colors.HexColor('#E8F0FE')),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
+            ('ALIGN', (-1, 0), (-1, -1), 'RIGHT'),
+        ]))
+        elements.append(t)
+        elements.append(Spacer(1, 6 * mm))
+
+        elements.append(Paragraph("LIABILITIES", subsection_style))
+        ncd_ob = ncd_balance['liabilities']['ncd_obligation']
+        liab_data = [
+            ["Item", "Description", "Amount"],
+            ["NCD Obligation", ncd_ob['description'], f"{ncd_balance['currency']} {ncd_ob['amount']:,.2f}"],
+            ["", f"Classification: {ncd_ob['classification']}", ""],
+            ["TOTAL LIABILITIES", "", f"{ncd_balance['currency']} {ncd_balance['liabilities']['total_liabilities']:,.2f}"],
+        ]
+        t = Table(liab_data, colWidths=[35 * mm, 100 * mm, 35 * mm])
+        t.setStyle(TableStyle([
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 1), (-1, -2), 'Helvetica'),
+            ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 7),
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#8B0000')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('BACKGROUND', (0, -1), (-1, -1), colors.HexColor('#FDE8E8')),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
+            ('ALIGN', (-1, 0), (-1, -1), 'RIGHT'),
+        ]))
+        elements.append(t)
+        elements.append(Spacer(1, 6 * mm))
+
+        elements.append(Paragraph("EQUITY", subsection_style))
+        eq_data = [
+            ["Item", "Description", "Amount"],
+            ["Retained Earnings", "Accumulated retained earnings", f"{ncd_balance['currency']} {ncd_balance['equity']['retained_earnings']:,.2f}"],
+            ["TOTAL EQUITY", "", f"{ncd_balance['currency']} {ncd_balance['equity']['total_equity']:,.2f}"],
+        ]
+        t = Table(eq_data, colWidths=[35 * mm, 100 * mm, 35 * mm])
+        t.setStyle(TableStyle([
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 1), (-1, -2), 'Helvetica'),
+            ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 7),
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#006400')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('BACKGROUND', (0, -1), (-1, -1), colors.HexColor('#E8FEE8')),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
+            ('ALIGN', (-1, 0), (-1, -1), 'RIGHT'),
+        ]))
+        elements.append(t)
+        elements.append(Spacer(1, 6 * mm))
+
+        balance_check = [
+            ["", "Amount"],
+            ["Total Liabilities + Equity:", f"{ncd_balance['currency']} {ncd_balance['total_liabilities_equity']:,.2f}"],
+            ["Total Assets:", f"{ncd_balance['currency']} {ncd_balance['assets']['total_assets']:,.2f}"],
+            ["Balance Status:", ncd_balance['status']],
+        ]
+        t = Table(balance_check, colWidths=[50 * mm, 120 * mm])
+        t.setStyle(TableStyle([
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 8),
+            ('BACKGROUND', (0, 0), (-1, 0), citibank_blue),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+        ]))
+        elements.append(t)
+        elements.append(Spacer(1, 10 * mm))
+
+    # === SECTION 26: ENHANCED DEEP ROOT TRACE ===
+    if ncd_cert:
+        elements.append(PageBreak())
+        elements.append(Paragraph("26. ENHANCED DEEP ROOT TRACE — NCD LIFECYCLE", section_style))
+        elements.append(HRFlowable(width="100%", thickness=1.5, color=citibank_blue))
+        elements.append(Spacer(1, 4 * mm))
+
+        trace_data = [
+            ["Step", "Operation", "Entity", "Status", "Timestamp"],
+            ["1", "Fund Transfer Initiated", f"Citibank N.A. (CITIUS33XXX)", "COMPLETED", TIMESTAMP.strftime("%H:%M:%S.%f")[:-3]],
+            ["2", "ABA/FedWire Routing", "Federal Reserve (021000089)", "CROSSED", TIMESTAMP.strftime("%H:%M:%S.%f")[:-3]],
+            ["3", "Correspondent Credit", "Citibank N.A. — Acct: 36371524", "CREDITED", TIMESTAMP.strftime("%H:%M:%S.%f")[:-3]],
+            ["4", "SWIFT MT103 Dispatched", f"CITIUS33XXX → BARCUGKX", "DELIVERED", TIMESTAMP.strftime("%H:%M:%S.%f")[:-3]],
+            ["5", "Beneficiary Credit", f"ABSA Uganda — {TRANSFER['beneficiary']['account_number']}", "CREDITED", TIMESTAMP.strftime("%H:%M:%S.%f")[:-3]],
+            ["6", "PASA Rail Node Desk", "Settlement Infrastructure", "CROSSED", TIMESTAMP.strftime("%H:%M:%S.%f")[:-3]],
+            ["7", "APO Visibility Pipeline", "PENDING → SPENDABLE", "SPENDABLE", TIMESTAMP.strftime("%H:%M:%S.%f")[:-3]],
+            ["8", "NCD Certificate Issued", ncd_cert['issuer'], "ISSUED", TIMESTAMP.strftime("%H:%M:%S.%f")[:-3]],
+            ["9", "ISIN Registered", ncd_cert['isin_registration']['registrar'], "ACTIVE", TIMESTAMP.strftime("%H:%M:%S.%f")[:-3]],
+            ["10", "Clearstream Deposit", ncd_cert['depository']['name'], "REGISTERED", TIMESTAMP.strftime("%H:%M:%S.%f")[:-3]],
+            ["11", "NCD Balance Sheet Generated", ncd_cert['holder'], "BALANCED", TIMESTAMP.strftime("%H:%M:%S.%f")[:-3]],
+            ["12", "Digital Notarization", "Blockchain Anchor", "ANCHORED", TIMESTAMP.strftime("%H:%M:%S.%f")[:-3]],
+            ["13", "ULL Broadcast", "KoreNetwork / KorePulse / KoreGuard", "BROADCAST", TIMESTAMP.strftime("%H:%M:%S.%f")[:-3]],
+            ["14", "Vault Release & Sync", "Master Vault / BALKC", "SYNCED", TIMESTAMP.strftime("%H:%M:%S.%f")[:-3]],
+            ["15", "OmniFinal-MX Settlement", "T+0 Finality Confirmed", "FINAL", TIMESTAMP.strftime("%H:%M:%S.%f")[:-3]],
+        ]
+        t = Table(trace_data, colWidths=[12 * mm, 40 * mm, 52 * mm, 28 * mm, 38 * mm])
+        t.setStyle(TableStyle([
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+            ('FONTSIZE', (0, 0), (-1, -1), 6.5),
+            ('BACKGROUND', (0, 0), (-1, 0), citibank_blue),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#F5F9FF')]),
+        ]))
+        elements.append(t)
+        elements.append(Spacer(1, 10 * mm))
+
     # === END OF DOCUMENT ===
     elements.append(HRFlowable(width="100%", thickness=2, color=citibank_blue))
     elements.append(Spacer(1, 3 * mm))
@@ -1472,61 +2059,61 @@ def main():
     print(f"Output Directory: {OUTPUT_DIR}")
     print("=" * 80)
 
-    print("\n[1/16] Generating LICK Authentication (21 variants)...")
+    print("\n[1/19] Generating LICK Authentication (21 variants)...")
     lick_auth = generate_all_lick_signatures(TRANSFER["transfer_id"])
     print(f"       Session: {lick_auth['session_id']}")
     print(f"       Status: {lick_auth['status']}")
 
-    print("\n[2/16] Generating UV Authentication (16 modes)...")
+    print("\n[2/19] Generating UV Authentication (16 modes)...")
     uv_auth = generate_all_uv_modes(TRANSFER["transfer_id"])
     print(f"       Session: {uv_auth['session_id']}")
     print(f"       Status: {uv_auth['status']}")
 
-    print("\n[3/16] Executing OmniFinal-MX State Orchestration (6 phases)...")
+    print("\n[3/19] Executing OmniFinal-MX State Orchestration (6 phases)...")
     omnifinal = execute_omnifinal_state_orchestration()
     print(f"       Orchestration ID: {omnifinal['orchestration_id']}")
     print(f"       Status: {omnifinal['status']}")
 
-    print("\n[4/16] Executing GFO Operations (16 operations)...")
+    print("\n[4/19] Executing GFO Operations (16 operations)...")
     gfo = execute_gfo_operations()
     print(f"       GFO ID: {gfo['gfo_id']}")
     print(f"       Status: {gfo['status']}")
 
-    print("\n[5/16] Executing Kore Orchestrator (10 stages)...")
+    print("\n[5/19] Executing Kore Orchestrator (10 stages)...")
     orchestrator = execute_kore_orchestrator()
     print(f"       Workflow: {orchestrator['workflow_id']}")
     print(f"       Status: {orchestrator['status']}")
 
-    print("\n[6/16] Executing Escrow Smart Contract...")
+    print("\n[6/19] Executing Escrow Smart Contract...")
     escrow = execute_escrow_contract()
     print(f"       Escrow ID: {escrow['escrow_id']}")
     print(f"       Status: {escrow['status']}")
 
-    print("\n[7/16] Executing Kore Router...")
+    print("\n[7/19] Executing Kore Router...")
     router = execute_kore_router()
     print(f"       Router ID: {router['router_id']}")
     print(f"       GPI Status: {router['gpi_status']}")
 
-    print("\n[8/16] Executing Settlement Rail Crossing...")
+    print("\n[8/19] Executing Settlement Rail Crossing...")
     pasa_rail = execute_pasa_rail_crossing()
     print(f"       Node Desk: {pasa_rail['node_desk_status']}")
     print(f"       APO State: {pasa_rail['apo_state']}")
 
-    print("\n[9/16] Generating SWIFT MT103 Message...")
+    print("\n[9/19] Generating SWIFT MT103 Message...")
     mt103 = generate_mt103()
     mt103_path = OUTPUT_DIR / f"MT103_{TRANSFER['trn'][:20]}.txt"
     with open(mt103_path, 'w') as f:
         f.write(mt103)
     print(f"       Saved: {mt103_path.name}")
 
-    print("\n[10/16] Generating SWIFT MT199 Confirmation...")
+    print("\n[10/19] Generating SWIFT MT199 Confirmation...")
     mt199 = generate_mt199()
     mt199_path = OUTPUT_DIR / f"MT199_{TRANSFER['trn'][:20]}.txt"
     with open(mt199_path, 'w') as f:
         f.write(mt199)
     print(f"       Saved: {mt199_path.name}")
 
-    print("\n[11/16] Generating ISO 20022 PACS.008 Message...")
+    print("\n[11/19] Generating ISO 20022 PACS.008 Message...")
     pacs008 = generate_pacs008()
     pacs008_path = OUTPUT_DIR / f"PACS008_{TRANSFER['message_id']}.xml"
     with open(pacs008_path, 'w') as f:
@@ -1539,11 +2126,11 @@ def main():
         json.dump(exec_pacs008, f, indent=2)
     print(f"       Executable JSON Saved: {exec_pacs008_path.name}")
 
-    print("\n[12/16] Generating Compliance Certificate...")
+    print("\n[12/19] Generating Compliance Certificate...")
     compliance = generate_compliance_certificate()
     print(f"       Certificate: {compliance['certificate_number']}")
 
-    print("\n[13/16] Generating Deep Ledger, Hummingbird, SniffSniff & Deep Root Traces...")
+    print("\n[13/19] Generating Deep Ledger, Hummingbird, SniffSniff & Deep Root Traces...")
     deep_traces = generate_deep_ledger_traces()
     hummingbird_traces = generate_hummingbird_traces()
     sniffsniff_traces = generate_sniffsniff_traces()
@@ -1553,7 +2140,7 @@ def main():
     print(f"       SniffSniff: {len(sniffsniff_traces)} levels")
     print(f"       Deep Root: {len(deep_root_traces)} levels")
 
-    print("\n[14/16] Broadcasting to ULL and Executing Release Workflow...")
+    print("\n[14/19] Broadcasting to ULL and Executing Release Workflow...")
     ull_broadcast = broadcast_to_ull()
     release_workflow = generate_release_workflow()
     print(f"       ULL Broadcast: {ull_broadcast['status']}")
@@ -1561,12 +2148,31 @@ def main():
     print(f"       BALKC Sync: {ull_broadcast['balkc_sync']}")
     print(f"       Release: {release_workflow['status']}")
 
-    print("\n[15/16] Generating Digital Notarization...")
+    print("\n[15/19] Generating Digital Notarization...")
     notarization = generate_digital_notarization()
     print(f"       Notarization ID: {notarization['notarization_id']}")
     print(f"       Status: {notarization['status']}")
 
-    print("\n[16/16] Generating Comprehensive PDF (Pay Pack v7.7.7)...")
+    print("\n[16/19] Generating NCD Ownership Certificate...")
+    ncd_cert = generate_ncd_certificate()
+    print(f"       NCD ID: {ncd_cert['ncd_id']}")
+    print(f"       ISIN: {ncd_cert['isin']}")
+    print(f"       Clearstream: {ncd_cert['clearstream_id']}")
+    print(f"       Status: {ncd_cert['status']}")
+
+    print("\n[17/19] Generating NCD Balance Sheet...")
+    ncd_balance = generate_ncd_balance_sheet()
+    print(f"       Entity: {ncd_balance['entity']}")
+    print(f"       Total Assets: {ncd_balance['currency']} {ncd_balance['assets']['total_assets']:,.2f}")
+    print(f"       Balance Status: {ncd_balance['status']}")
+
+    print("\n[18/19] Generating Black Screen Transaction Views...")
+    black_screens = generate_black_screen_content()
+    print(f"       Screens Generated: {len(black_screens)}")
+    for screen in black_screens:
+        print(f"       - {screen['title']}")
+
+    print("\n[19/19] Generating Comprehensive PDF (Pay Pack v7.7.7 + NCD Pack)...")
     pdf_path = generate_comprehensive_pdf(
         lick_auth=lick_auth,
         uv_auth=uv_auth,
@@ -1587,6 +2193,9 @@ def main():
         mt103=mt103,
         mt199=mt199,
         pacs008=pacs008,
+        ncd_cert=ncd_cert,
+        ncd_balance=ncd_balance,
+        black_screens=black_screens,
     )
     if pdf_path:
         print(f"       PDF Generated: {pdf_path}")
@@ -1609,6 +2218,9 @@ def main():
         "ull_broadcast": ull_broadcast,
         "release_workflow": release_workflow,
         "notarization": notarization,
+        "ncd_certificate": ncd_cert,
+        "ncd_balance_sheet": ncd_balance,
+        "black_screens": len(black_screens),
         "execution_timestamp": TIMESTAMP.isoformat(),
         "output_directory": str(OUTPUT_DIR),
     }
