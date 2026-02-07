@@ -1,7 +1,7 @@
 {
-  "ncd_id": "NCD-ABSA_SOUTH_AFRICA_100M_ZAR-20260205140856-CC6511C8",
-  "isin": "ZADAEF92C537",
-  "coreledger_isin": "CLBK20260205ED3321",
+  "ncd_id": "NCD-ABSA_SOUTH_AFRICA_100M_ZAR-20260207002332-34FF1115",
+  "isin": "ZAFE0850DA24",
+  "coreledger_isin": "CLBK202602070432A1",
   "issuer": "ABSA Bank Limited",
   "holder": "Pharaoh Auto Investment (Pty) Ltd",
   "principal": {
@@ -9,17 +9,17 @@
     "currency": "ZAR"
   },
   "dates": {
-    "issue_date": "2026-02-05",
-    "maturity_date": "2027-02-05"
+    "issue_date": "2026-02-07",
+    "maturity_date": "2027-02-07"
   },
   "clearstream": {
     "registered": true,
     "depository_code": "CEDELULLXXX",
-    "deposit_reference": "CLR-ABSA_SOUTH_AFRICA_100M_ZAR-20260205"
+    "deposit_reference": "CLR-ABSA_SOUTH_AFRICA_100M_ZAR-20260207"
   },
   "balance_sheet": {
     "confirmed": true,
-    "confirmation_reference": "BSC-334815F2"
+    "confirmation_reference": "BSC-F19895BF"
   },
   "documents": [
     "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_south_africa_100m_zar/ABSA_Bank_Limited_NCD_Certificate.pdf",
@@ -30,7 +30,7 @@
     "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_south_africa_100m_zar/ABSA_Bank_Limited_Fund_Location_Instructions.pdf",
     "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_south_africa_100m_zar/absa_south_africa_100m_zar_Complete_NCD_Pack.pdf"
   ],
-  "generated_at": "2026-02-05T14:08:56.166812+00:00",
-  "blockchain_anchor": "35fe0acccbee70a24f7e2d2e3b3322b9fddc0eb7d377678f9f5223e0830ae8e3",
-  "lick_signature": "LICK-CLASSIC-E76EF1A9279D4D98"
+  "generated_at": "2026-02-07T00:23:32.930301+00:00",
+  "blockchain_anchor": "e73047294b0f6a4f0926ddf9b502afddf0dc5ebd872d8c591cc4be922720d67c",
+  "lick_signature": "LICK-CLASSIC-E140B24D2FEE4AE9"
 }
