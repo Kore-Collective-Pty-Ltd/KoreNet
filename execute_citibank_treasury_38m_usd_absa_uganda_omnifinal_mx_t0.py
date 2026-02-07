@@ -40,7 +40,7 @@ try:
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.units import mm, inch
     from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
+        BaseDocTemplate, Frame, PageTemplate, Paragraph, Spacer, Table, TableStyle,
         PageBreak, HRFlowable
     )
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -872,20 +872,44 @@ def generate_comprehensive_pdf(
 
     pdf_path = OUTPUT_DIR / f"PAY_PACK_V777_38M_USD_ABSA_UGANDA_CITIBANK_TREASURY_{SESSION_ID}.pdf"
 
-    doc = SimpleDocTemplate(
-        str(pdf_path),
-        pagesize=A4,
-        rightMargin=15 * mm,
-        leftMargin=15 * mm,
-        topMargin=15 * mm,
-        bottomMargin=15 * mm
-    )
-
-    styles = getSampleStyleSheet()
-
+    page_w, page_h = A4
     citibank_blue = colors.HexColor('#003B70')
     citibank_light = colors.HexColor('#0066B3')
+    citibank_arc = colors.HexColor('#00BDF2')
     absa_red = colors.HexColor('#AF0C0C')
+
+    def citibank_header_footer(canvas, doc):
+        canvas.saveState()
+        canvas.setFillColor(citibank_blue)
+        canvas.rect(0, page_h - 28 * mm, page_w, 28 * mm, fill=1, stroke=0)
+        canvas.setFillColor(citibank_arc)
+        canvas.rect(0, page_h - 29.5 * mm, page_w, 1.5 * mm, fill=1, stroke=0)
+        canvas.setFont('Helvetica-Bold', 18)
+        canvas.setFillColor(colors.white)
+        canvas.drawString(15 * mm, page_h - 14 * mm, 'citi')
+        canvas.setFont('Helvetica', 9)
+        canvas.drawString(15 * mm, page_h - 22 * mm, 'Citibank N.A. | Treasury Services')
+        canvas.setFont('Helvetica', 7)
+        canvas.drawRightString(page_w - 15 * mm, page_h - 14 * mm, f'SWIFT: CITIUS33XXX | Routing: 021000089')
+        canvas.drawRightString(page_w - 15 * mm, page_h - 19 * mm, '388 Greenwich Street, New York, NY 10013')
+        canvas.drawRightString(page_w - 15 * mm, page_h - 24 * mm, f'Pay Pack v7.7.7 | {TIMESTAMP.strftime("%Y-%m-%d")}')
+        canvas.setFillColor(citibank_blue)
+        canvas.rect(0, 0, page_w, 16 * mm, fill=1, stroke=0)
+        canvas.setFillColor(citibank_arc)
+        canvas.rect(0, 16 * mm, page_w, 1 * mm, fill=1, stroke=0)
+        canvas.setFont('Helvetica', 6)
+        canvas.setFillColor(colors.white)
+        canvas.drawString(15 * mm, 10 * mm, f'KoreID: {TRANSFER["kore_id"]} | UETR: {TRANSFER["uetr"]} | Kore Collective Pty Ltd (Reg. 2020/118214/07)')
+        canvas.drawRightString(page_w - 15 * mm, 10 * mm, f'Page {doc.page}')
+        canvas.setFont('Helvetica', 5)
+        canvas.drawCentredString(page_w / 2, 4 * mm, 'CONFIDENTIAL: This document is the property of Citibank N.A. and Kore Collective Pty Ltd. Unauthorized distribution is prohibited.')
+        canvas.restoreState()
+
+    frame = Frame(15 * mm, 20 * mm, page_w - 30 * mm, page_h - 52 * mm, id='main')
+    page_tmpl = PageTemplate(id='CitibankBranded', frames=[frame], onPage=citibank_header_footer)
+    doc = BaseDocTemplate(str(pdf_path), pagesize=A4, pageTemplates=[page_tmpl])
+
+    styles = getSampleStyleSheet()
 
     title_style = ParagraphStyle('CoverTitle', parent=styles['Heading1'], fontSize=16, textColor=citibank_blue, alignment=TA_CENTER, spaceAfter=6 * mm)
     section_style = ParagraphStyle('SectionHead', parent=styles['Heading2'], fontSize=12, textColor=citibank_blue, spaceBefore=6 * mm, spaceAfter=3 * mm)
@@ -920,18 +944,21 @@ def generate_comprehensive_pdf(
     elements = []
 
     # === COVER PAGE ===
-    elements.append(Spacer(1, 20 * mm))
-    elements.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
-    elements.append(Paragraph("Registration: 2020/118214/07", ParagraphStyle('RegText', parent=styles['Normal'], fontSize=10, alignment=TA_CENTER)))
     elements.append(Spacer(1, 10 * mm))
-    elements.append(HRFlowable(width="100%", thickness=3, color=citibank_blue))
-    elements.append(Spacer(1, 10 * mm))
-    elements.append(Paragraph("COMPREHENSIVE PAYMENT DOCUMENTATION", ParagraphStyle('DocTitleCover', parent=styles['Heading1'], fontSize=14, alignment=TA_CENTER, textColor=colors.HexColor('#006400'))))
-    elements.append(Paragraph("PAY PACK v7.7.7 - OMNIFINAL-MX T+0 SETTLEMENT", ParagraphStyle('SettlementCover', parent=styles['Heading2'], fontSize=12, alignment=TA_CENTER, textColor=absa_red)))
+    elements.append(Paragraph("CITIBANK N.A. — TREASURY SERVICES", title_style))
+    elements.append(Paragraph("388 Greenwich Street, New York, NY 10013, United States", ParagraphStyle('BankAddr', parent=styles['Normal'], fontSize=9, alignment=TA_CENTER, textColor=colors.HexColor('#666666'))))
+    elements.append(Paragraph("SWIFT: CITIUS33XXX | Routing: 021000089 | CHIPS UID: 0008", ParagraphStyle('BankCodes', parent=styles['Normal'], fontSize=8, alignment=TA_CENTER, textColor=citibank_light)))
+    elements.append(Spacer(1, 6 * mm))
+    elements.append(Paragraph("Prepared for: Kore Collective Pty Ltd (Reg. 2020/118214/07)", ParagraphStyle('ClientRef', parent=styles['Normal'], fontSize=8, alignment=TA_CENTER, textColor=colors.HexColor('#333333'))))
     elements.append(Spacer(1, 8 * mm))
+    elements.append(HRFlowable(width="100%", thickness=3, color=citibank_blue))
+    elements.append(Spacer(1, 8 * mm))
+    elements.append(Paragraph("COMPREHENSIVE PAYMENT DOCUMENTATION", ParagraphStyle('DocTitleCover', parent=styles['Heading1'], fontSize=14, alignment=TA_CENTER, textColor=citibank_blue)))
+    elements.append(Paragraph("PAY PACK v7.7.7 — OMNIFINAL-MX T+0 SETTLEMENT", ParagraphStyle('SettlementCover', parent=styles['Heading2'], fontSize=12, alignment=TA_CENTER, textColor=citibank_light)))
+    elements.append(Spacer(1, 6 * mm))
     elements.append(Paragraph(TRANSFER["title"], ParagraphStyle('PaymentTitleCover', parent=styles['Normal'], fontSize=11, alignment=TA_CENTER, textColor=colors.HexColor('#333333'))))
-    elements.append(Spacer(1, 10 * mm))
-    elements.append(Paragraph("<b>STATUS: TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE</b>", highlight_style))
+    elements.append(Spacer(1, 8 * mm))
+    elements.append(Paragraph("<b>STATUS: TRANSFER COMPLETE — FUNDS CREDITED — APO: SPENDABLE</b>", highlight_style))
     elements.append(Spacer(1, 8 * mm))
 
     key_data = [
@@ -1417,7 +1444,7 @@ def generate_comprehensive_pdf(
     elements.append(t)
     elements.append(Spacer(1, 10 * mm))
 
-    # === FOOTER ===
+    # === END OF DOCUMENT ===
     elements.append(HRFlowable(width="100%", thickness=2, color=citibank_blue))
     elements.append(Spacer(1, 3 * mm))
     elements.append(Paragraph(
@@ -1427,7 +1454,8 @@ def generate_comprehensive_pdf(
         ParagraphStyle('FooterInfo', parent=styles['Normal'], fontSize=7, alignment=TA_CENTER, textColor=colors.grey)
     ))
     elements.append(Paragraph(
-        "This document is digitally signed and notarized. Verification available at https://verify.korenet.cloud",
+        "This document is issued by Citibank N.A. Treasury Services on behalf of Kore Collective Pty Ltd. "
+        "Digitally signed and notarized. Verification: https://verify.korenet.cloud",
         ParagraphStyle('FooterNote2', parent=styles['Normal'], fontSize=6, alignment=TA_CENTER, textColor=colors.grey)
     ))
 
