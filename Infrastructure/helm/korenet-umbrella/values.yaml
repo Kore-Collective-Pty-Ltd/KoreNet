@@ -607,6 +607,8 @@ monitoring:
     tag: 7.7.7
 benjii:
   enabled: true
+cardportal:
+  enabled: true
 vip:
   enabled: true
 admin:
