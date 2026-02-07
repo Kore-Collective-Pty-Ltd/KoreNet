@@ -82,5 +82,12 @@
     "dockerfile": "KoreSshDelivery.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/koresshdelivery",
     "version": "7.7.7"
+  },
+  {
+    "name": "koreexchange",
+    "path": "KoreExchange.Module",
+    "dockerfile": "KoreExchange.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/koreexchange",
+    "version": "7.7.7"
   }
 ]
