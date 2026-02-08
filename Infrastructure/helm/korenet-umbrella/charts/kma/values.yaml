@@ -4,7 +4,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/kma
+  repository: korenetsacr.azurecr.io/korenet/kma
   tag: "7.7.7"
   pullPolicy: Always
 
