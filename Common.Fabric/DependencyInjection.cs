@@ -65,6 +65,20 @@ namespace Common.Fabric
             services.AddScoped<IUccFilingVerificationService, UccFilingVerificationService>();
             services.AddScoped<IRegulatoryComplianceService, RegulatoryComplianceService>();
             services.AddScoped<IULLComplianceBroadcastService, ULLComplianceBroadcastService>();
+
+            services.AddSingleton<IWatchlistService, WatchlistService>();
+            services.AddScoped<IRwaCalculator, RwaCalculator>();
+            services.AddScoped<IBaselCalculationService, BaselCalculationService>();
+            services.AddScoped<IFatfValidationService, FatfValidationService>();
+            services.AddScoped<ITravelRuleEnvelopeService, TravelRuleEnvelopeService>();
+            services.AddScoped<IOfacScreeningService, OfacScreeningService>();
+            services.AddScoped<IUNSanctionsScreeningService, UNSanctionsScreeningService>();
+            services.AddScoped<IEUSanctionsScreeningService, EUSanctionsScreeningService>();
+            services.AddScoped<IPepScreeningService, PepScreeningService>();
+            services.AddScoped<ISarbComplianceService, SarbComplianceService>();
+            services.AddScoped<ISourceOfFundsVerificationService, SourceOfFundsVerificationService>();
+            services.AddScoped<IRegulatoryComplianceEngine, RegulatoryComplianceEngine>();
+            services.AddScoped<IComplianceGatewayService, ComplianceGatewayService>();
             services.AddScoped<IStructuredLogger, StructuredLogger>();
             services.AddScoped<IMessageBus, MessageBus>();
             services.AddScoped<IAuditTrail, AuditTrail>();
