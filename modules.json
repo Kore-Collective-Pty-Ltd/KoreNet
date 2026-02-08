@@ -89,5 +89,40 @@
     "dockerfile": "KMA.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/korenet/kma",
     "version": "7.7.7"
+  },
+  {
+    "name": "treasury",
+    "path": "Treasury.Module",
+    "dockerfile": "Treasury.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/treasury",
+    "version": "7.7.7"
+  },
+  {
+    "name": "settlement-authority",
+    "path": "KoreSettlement.Module",
+    "dockerfile": "KoreSettlement.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/settlement-authority",
+    "version": "7.7.7"
+  },
+  {
+    "name": "controlcenter",
+    "path": "charts/controlcenter",
+    "dockerfile": "charts/controlcenter/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/controlcenter",
+    "version": "7.7.7"
+  },
+  {
+    "name": "gbcc",
+    "path": "GBCC.PerBankAutomation.Module",
+    "dockerfile": "GBCC.PerBankAutomation.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/gbcc",
+    "version": "7.7.7"
+  },
+  {
+    "name": "unify",
+    "path": "charts/unify",
+    "dockerfile": "charts/unify/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/unify",
+    "version": "7.7.7"
   }
 ]
