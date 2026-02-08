@@ -87,8 +87,15 @@ DOCUMENT_DATE = TIMESTAMP.strftime("%Y-%m-%d")
 DOCUMENT_TIME = TIMESTAMP.strftime("%H:%M:%S UTC")
 
 # Output directory
-OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/sovereign_proof_documents_{TIMESTAMP_STR}")
+SCRIPT_DIR = Path(__file__).parent
+OUTPUT_DIR = SCRIPT_DIR / f"sovereign_proof_documents_{TIMESTAMP_STR}"
 OUTPUT_DIR.mkdir(exist_ok=True)
+
+# Branding assets
+ASSETS_DIR = SCRIPT_DIR / "assets"
+KORENATION_CREST = str(ASSETS_DIR / "korenation_crest.png")
+KORELATION_LOGO = str(ASSETS_DIR / "korelation_logo.png")
+KORENATION_SEAL = str(ASSETS_DIR / "korenation_seal.png")
 
 
 def generate_sovereign_lick_signature(payload: str, variant: str = "sovereign") -> dict:
@@ -240,22 +247,53 @@ def create_table_style():
 
 
 def add_letterhead(story, styles, title):
-    """Add Kore Collective letterhead"""
-    story.append(Spacer(1, 0.3*inch))
+    """Add KoreNation branded letterhead with Crest and Seal"""
+    story.append(Spacer(1, 0.1*inch))
+
+    logo_row = []
+    if os.path.exists(KORENATION_CREST):
+        logo_row.append(Image(KORENATION_CREST, width=1.1*inch, height=1.3*inch))
+    else:
+        logo_row.append("")
+    logo_row.append("")
+    if os.path.exists(KORENATION_SEAL):
+        logo_row.append(Image(KORENATION_SEAL, width=1.2*inch, height=1.2*inch))
+    else:
+        logo_row.append("")
+
+    logo_table = Table([logo_row], colWidths=[1.5*inch, 4*inch, 1.5*inch])
+    logo_table.setStyle(TableStyle([
+        ('ALIGN', (0, 0), (0, 0), 'LEFT'),
+        ('ALIGN', (2, 0), (2, 0), 'RIGHT'),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+    ]))
+    story.append(logo_table)
+    story.append(Spacer(1, 0.1*inch))
+
+    if os.path.exists(KORELATION_LOGO):
+        story.append(Image(KORELATION_LOGO, width=2.2*inch, height=1.1*inch))
+        story.append(Spacer(1, 0.05*inch))
+
     story.append(Paragraph("KORE COLLECTIVE (PTY) LTD", styles['KoreTitle']))
     story.append(Paragraph(f"Registration Number: {KORE_COLLECTIVE['registration']}", styles['KoreFooter']))
     story.append(Paragraph(KORE_COLLECTIVE['tagline'], styles['KoreFooter']))
-    story.append(Spacer(1, 0.2*inch))
+    story.append(Spacer(1, 0.15*inch))
     story.append(Paragraph("=" * 80, styles['KoreFooter']))
-    story.append(Spacer(1, 0.3*inch))
-    story.append(Paragraph(title, styles['KoreHeader']))
     story.append(Spacer(1, 0.2*inch))
+    story.append(Paragraph(title, styles['KoreHeader']))
+    story.append(Spacer(1, 0.15*inch))
 
 
 def add_footer(story, styles, document_id):
-    """Add document footer with verification"""
+    """Add document footer with verification and KoreNation Seal"""
     story.append(Spacer(1, 0.3*inch))
     story.append(Paragraph("=" * 80, styles['KoreFooter']))
+
+    if os.path.exists(KORENATION_SEAL):
+        story.append(Spacer(1, 0.1*inch))
+        story.append(Image(KORENATION_SEAL, width=0.8*inch, height=0.8*inch))
+        story.append(Spacer(1, 0.05*inch))
+
     story.append(Paragraph(f"Document ID: {document_id}", styles['KoreFooter']))
     story.append(Paragraph(f"Generated: {TIMESTAMP.isoformat()}", styles['KoreFooter']))
     story.append(Paragraph(f"{KORE_COLLECTIVE['name']} - Registration: {KORE_COLLECTIVE['registration']}", styles['KoreFooter']))
@@ -724,21 +762,35 @@ def generate_proclamation_pdf():
     styles = get_styles()
     story = []
     
-    # Cover Page
-    story.append(Spacer(1, 0.5*inch))
+    # Cover Page with KoreNation Branding
+    story.append(Spacer(1, 0.1*inch))
+
+    if os.path.exists(KORENATION_CREST):
+        story.append(Image(KORENATION_CREST, width=2.0*inch, height=2.4*inch))
+        story.append(Spacer(1, 0.15*inch))
+
+    if os.path.exists(KORELATION_LOGO):
+        story.append(Image(KORELATION_LOGO, width=2.8*inch, height=1.4*inch))
+        story.append(Spacer(1, 0.15*inch))
+
     story.append(Paragraph("PROCLAMATION", styles['KoreTitle']))
-    story.append(Spacer(1, 0.2*inch))
+    story.append(Spacer(1, 0.15*inch))
     story.append(Paragraph("OF THE", styles['KoreHeader']))
-    story.append(Spacer(1, 0.2*inch))
+    story.append(Spacer(1, 0.15*inch))
     story.append(Paragraph("SOVEREIGN DIGITAL NATION", styles['KoreTitle']))
-    story.append(Spacer(1, 0.2*inch))
+    story.append(Spacer(1, 0.15*inch))
     story.append(Paragraph("KORE NATION", styles['KoreTitle']))
-    story.append(Spacer(1, 0.3*inch))
-    story.append(Paragraph("=" * 80, styles['KoreFooter']))
     story.append(Spacer(1, 0.2*inch))
+
+    if os.path.exists(KORENATION_SEAL):
+        story.append(Image(KORENATION_SEAL, width=1.5*inch, height=1.5*inch))
+        story.append(Spacer(1, 0.1*inch))
+
+    story.append(Paragraph("=" * 80, styles['KoreFooter']))
+    story.append(Spacer(1, 0.15*inch))
     story.append(Paragraph(f"Proclaimed on {DOCUMENT_DATE}", styles['KoreHeader']))
     story.append(Paragraph(f"Document ID: {document_id}", styles['KoreFooter']))
-    story.append(Spacer(1, 0.3*inch))
+    story.append(Spacer(1, 0.2*inch))
     
     # Document Summary
     summary_data = [
