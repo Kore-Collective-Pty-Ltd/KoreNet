@@ -332,6 +332,9 @@ jobs:
             "cardportal"|"cardmanagementportal")
               DOCKERFILE_PATH="CardManagementPortal.Module/Dockerfile"
               ;;
+            "kma")
+              DOCKERFILE_PATH="KMA.Module/Dockerfile"
+              ;;
             "mesh")
               DOCKERFILE_PATH="GlobalMesh.Dashboard/Dockerfile"
               ;;
