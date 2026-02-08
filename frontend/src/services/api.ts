@@ -181,6 +181,17 @@ export const gatewayService = {
     api.post('/gateway/wise/transfer', data, token),
 };
 
+export const accountService = {
+  getAccounts: (token: string) =>
+    api.get('/coreledger/accounts', token),
+
+  getAccountByNumber: (accountNumber: string, token: string) =>
+    api.get(`/coreledger/accounts/${accountNumber}`, token),
+
+  getAccountProperties: (accountNumber: string, token: string) =>
+    api.get(`/coreledger/accounts/${accountNumber}/properties`, token),
+};
+
 export const monitoringService = {
   getSystemStatus: (token: string) =>
     api.get('/monitoring/status', token),
