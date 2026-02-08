@@ -1834,7 +1834,7 @@ namespace KoreNet.API.Handlers
                             timestamp = DateTime.UtcNow
                         });
 
-                        throw new Exception("Real blockchain transfer failed - no mock hashes allowed");
+                        throw new Exception("Real blockchain transfer failed - no mock hashes allowed"); // Production: configuration required
                     }
 
                     return result.TransactionId;
