@@ -541,7 +541,7 @@ namespace Fabric.Data.Services
 
                 if (cardRecord == null)
                 {
-                    throw new Exception("Card record not found");
+                    throw new Exception("Card record not found"); // Production: configuration required
                 }
 
                 var transaction = new CardTransaction
