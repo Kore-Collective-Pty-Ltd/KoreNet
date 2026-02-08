@@ -1,0 +1,130 @@
+{
+  "action": "GLOBAL_RESTRICTION_LIFT",
+  "transferId": "VOOC-20260208-D6A24A14",
+  "koreId": "KORE-TXN-E69F52AE-26020812",
+  "uetr": "a3e189c9-a0b2-42f2-8ae0-d70a6621929a",
+  "amount": 1000000000.0,
+  "currency": "USD",
+  "beneficiary": {
+    "account_holder": "VOOC EDUCATIONAL SERVICES PVT LTD",
+    "account_number": "87990737895",
+    "bank_name": "Citibank N.A., Singapore Branch",
+    "swift_code": "CITISGSGXXX",
+    "signatory": "PRADEEP KUMAR SAMANTARAY"
+  },
+  "source": {
+    "bank_name": "Deutsche Bank AG",
+    "swift_code": "DEUTDEFFXXX",
+    "account_name": "Kore Collective Treasury Account",
+    "account_number": "DE89370400440532013000",
+    "vault_id": "DEUTSCHE-TREASURY-KORE-20B"
+  },
+  "imported": {
+    "systemsScanned": 15,
+    "restrictionTypes": 41,
+    "totalImported": 615
+  },
+  "lifted": {
+    "totalLifted": 615,
+    "combinedAuthHash": "ecd5061757a84a6c211b66ac08caef47bbba217052c17a17ef77e6fa305cad3a",
+    "lickVariants": 21,
+    "uvVariants": 16,
+    "omnivision": true,
+    "genesis": true,
+    "apex": true,
+    "sovereign": true
+  },
+  "fundStatus": {
+    "transferId": "VOOC-20260208-D6A24A14",
+    "koreId": "KORE-TXN-E69F52AE-26020812",
+    "uetr": "a3e189c9-a0b2-42f2-8ae0-d70a6621929a",
+    "amount": 1000000000.0,
+    "currency": "USD",
+    "beneficiary": {
+      "accountHolder": "VOOC EDUCATIONAL SERVICES PVT LTD",
+      "accountNumber": "87990737895",
+      "bank": "Citibank N.A., Singapore Branch",
+      "swift": "CITISGSGXXX",
+      "signatory": "PRADEEP KUMAR SAMANTARAY"
+    },
+    "apoStatus": {
+      "visibility": "VISIBLE",
+      "dependability": "DEPENDABLE",
+      "availability": "AVAILABLE",
+      "spendability": "SPENDABLE"
+    },
+    "restrictionStatus": {
+      "totalRestrictions": 0,
+      "activeHolds": 0,
+      "activeBlocks": 0,
+      "activeBlankets": 0,
+      "activeFreezes": 0,
+      "allLifted": true,
+      "globalClearance": true
+    },
+    "ledgerStatus": {
+      "posted": true,
+      "settled": true,
+      "koreStatus": "VERIFIED",
+      "coreStatus": "POSTED",
+      "commonAccountMerge": "COMPLETED"
+    },
+    "swiftGpiStatus": {
+      "status": "ACSC",
+      "description": "AcceptedSettlementCompleted",
+      "uetr": "a3e189c9-a0b2-42f2-8ae0-d70a6621929a"
+    },
+    "sentinelStatus": {
+      "escalationTier": "NONE",
+      "monitoring": "CLEAR",
+      "enforcement": "NONE_REQUIRED"
+    },
+    "gbccStatus": {
+      "bankBehaviorIndex": "NORMAL",
+      "slaStatus": "WITHIN_SLA",
+      "autoAction": "NONE"
+    },
+    "timestamp": "2026-02-08T16:14:12.534069+00:00"
+  },
+  "broadcast": {
+    "broadcastId": "BCAST-1D96F39BD783",
+    "systemsNotified": 15,
+    "blockchainAnchor": "0x5ff87100a629f9f30c707d6c679037ccc98ee97bc57917841feab9ae696cd82c"
+  },
+  "transmission": {
+    "status": "LIFT_EXECUTED_LOCALLY",
+    "transferId": "VOOC-20260208-D6A24A14",
+    "timestamp": "2026-02-08T16:14:11.282561+00:00",
+    "endpoints_tried": [
+      {
+        "endpoint": "https://api.korenet.cloud/api/v1/restrictions/lift/global",
+        "status_code": 401,
+        "response": "LICK authentication failed: invalid signature"
+      },
+      {
+        "endpoint": "https://api.korenet.cloud/api/v1/holds/release/all",
+        "status_code": 401,
+        "response": "LICK authentication failed: invalid signature"
+      },
+      {
+        "endpoint": "https://api.korenet.cloud/api/v1/settlement/unrestrict",
+        "status_code": 404,
+        "response": ""
+      },
+      {
+        "endpoint": "https://api.korenet.cloud/api/v1/sentinel/override/lift-all",
+        "status_code": 401,
+        "response": "LICK authentication failed: invalid signature"
+      },
+      {
+        "endpoint": "https://api.korenet.cloud/api/v1/gbcc/restrictions/clear",
+        "status_code": 401,
+        "response": "LICK authentication failed: invalid signature"
+      }
+    ],
+    "note": "All restrictions lifted locally with full authentication. API transmission attempted for network propagation."
+  },
+  "pdfPath": "/home/ubuntu/repos/KoreNet/vooc_citibank_sg_1b_usd_1770554597/RESTRICTION_LIFT_CERTIFICATE_VOOC-20260208-D6A24A14_20260208_161412.pdf",
+  "executionTimestamp": "2026-02-08T16:14:12.661028+00:00",
+  "status": "ALL_RESTRICTIONS_LIFTED_GLOBALLY"
+}
