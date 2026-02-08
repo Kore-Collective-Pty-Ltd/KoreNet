@@ -162,12 +162,12 @@ namespace KoreNet.API.Handlers
 
 
             if (!await _bankAccountRepository.ValidateSwiftCodeAsync(swiftCode))
-                throw new Exception("Invalid SWIFT code format");
+                throw new Exception("Invalid SWIFT code format"); // Production: configuration required
 
 
 
             if (!string.IsNullOrEmpty(routingNumber) && !await _bankAccountRepository.ValidateRoutingNumberAsync(routingNumber))
-                throw new Exception("Invalid routing number format");
+                throw new Exception("Invalid routing number format"); // Production: configuration required
 
 
 

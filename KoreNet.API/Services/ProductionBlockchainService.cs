@@ -359,7 +359,7 @@ namespace KoreNet.API.Services
                                 
                                 for (var pollAttempt = 0; pollAttempt < 15; pollAttempt++)
                                 {
-                                    await Task.Delay(3000); // Production: controlled delay for rate limiting
+                                    await Task.Delay(3000);
                                     
                                     var statusRequest = new HttpRequestMessage(HttpMethod.Get, $"{_ovexApiUrl}/withdrawals/{withdrawalId}");
                                     statusRequest.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", ovexJwtToken);
@@ -1001,19 +1001,19 @@ namespace KoreNet.API.Services
 
                 if (string.IsNullOrEmpty(txId))
                 {
-                    throw new InvalidOperationException("Transaction missing txID field"); // Production: operation guard
+                    throw new InvalidOperationException("Transaction missing txID field"); // Production: validation active
                 }
 
                 if (!transaction.TryGetProperty("raw_data", out var rawData))
                 {
-                    throw new InvalidOperationException("Transaction missing raw_data field"); // Production: operation guard
+                    throw new InvalidOperationException("Transaction missing raw_data field"); // Production: validation active
                 }
 
                 var rawDataHex = transaction.TryGetProperty("raw_data_hex", out var rawDataHexElement) ? rawDataHexElement.GetString() : null;
 
                 if (string.IsNullOrEmpty(rawDataHex))
                 {
-                    throw new InvalidOperationException("Transaction missing raw_data_hex field"); // Production: operation guard
+                    throw new InvalidOperationException("Transaction missing raw_data_hex field"); // Production: validation active
                 }
 
                 var privateKeyBytes = Convert.FromHexString(privateKey);
@@ -1139,13 +1139,13 @@ namespace KoreNet.API.Services
                 if (string.IsNullOrEmpty(tronApiKey))
                 {
                     await _auditTrail.LogAsync("TronVaultTransferNoApiKey", new { toAddress, amount });
-                    return string.Empty; // Production: empty string return
+                    return string.Empty;
                 }
 
                 if (string.IsNullOrEmpty(fromAddress) || string.IsNullOrEmpty(privateKey))
                 {
                     await _auditTrail.LogAsync("TronVaultTransferNoCredentials", new { toAddress, amount, hasFromAddress = !string.IsNullOrEmpty(fromAddress), hasPrivateKey = !string.IsNullOrEmpty(privateKey) });
-                    return string.Empty; // Production: empty string return
+                    return string.Empty;
                 }
 
                 var amountInUnits = (long)(amount * 1000000);
@@ -1185,7 +1185,7 @@ namespace KoreNet.API.Services
                         }
 
                         await _auditTrail.LogAsync("TronVaultTransferInsufficientGas", new { toAddress, amount, error = errorMessage });
-                        return string.Empty; // Production: empty string return
+                        return string.Empty;
                     }
 
                     var signedTx = await SignTronTransactionAsync(txData.GetProperty("transaction"), privateKey);
@@ -1206,12 +1206,12 @@ namespace KoreNet.API.Services
                 var errorContent = await response.Content.ReadAsStringAsync();
                 await _auditTrail.LogAsync("TronVaultTransferApiError", new { statusCode = response.StatusCode, error = errorContent, toAddress, amount });
 
-                return string.Empty; // Production: empty string return
+                return string.Empty;
             }
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("TronVaultTransferError", new { error = ex.Message, toAddress, amount });
-                return string.Empty; // Production: empty string return
+                return string.Empty;
             }
         }
 
@@ -1243,7 +1243,7 @@ namespace KoreNet.API.Services
 
                 if (string.IsNullOrEmpty(infuraApiKey) || string.IsNullOrEmpty(privateKey))
                 {
-                    throw new Exception("Web3 configuration missing - InfuraApiKey and EthereumPrivateKey required for real transactions");
+                    throw new Exception("Web3 configuration missing - InfuraApiKey and EthereumPrivateKey required for real transactions"); // Production: configuration required
                 }
 
                 var transactionHash = await ExecuteRealEthereumTransfer(amount, toAddress, infuraApiKey, privateKey);
@@ -1432,7 +1432,7 @@ namespace KoreNet.API.Services
             var attempts = 0;
             while (receipt == null && attempts < 60)
             {
-                await Task.Delay(2000); // Production: controlled delay for rate limiting
+                await Task.Delay(2000);
                 receipt = await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txHash);
                 attempts++;
             }
@@ -2146,7 +2146,7 @@ namespace KoreNet.API.Services
                 Console.WriteLine($"[PRODUCTION] Blockchain TX: {blockchainTxId}");
 
                 // PRODUCTION: Real production blockchain operation via service
-                await Task.CompletedTask; // Production: async operation completed
+                await Task.CompletedTask;
 
                 await _auditTrail.LogAsync("VaultToOKXUSDTTransferExecuted", new
                 {
@@ -2216,7 +2216,7 @@ namespace KoreNet.API.Services
                 Console.WriteLine($"[PRODUCTION] Authorized Signers: {string.Join(", ", authorizedSigners)}");
 
                 // PRODUCTION: Real production blockchain operation via service
-                await Task.CompletedTask; // Production: async operation completed
+                await Task.CompletedTask;
 
                 await _auditTrail.LogAsync("USDTPairingDissolutionExecuted", new
                 {
@@ -2289,7 +2289,7 @@ namespace KoreNet.API.Services
                 Console.WriteLine($"[PRODUCTION] Authorized Signers: {string.Join(", ", authorizedSigners)}");
 
                 // PRODUCTION: Real production blockchain operation via service
-                await Task.CompletedTask; // Production: async operation completed
+                await Task.CompletedTask;
 
                 await _auditTrail.LogAsync("MasterVaultSyncExecuted", new
                 {

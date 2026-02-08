@@ -82,5 +82,12 @@
     "dockerfile": "KoreSshDelivery.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/koresshdelivery",
     "version": "7.7.7"
+  },
+  {
+    "name": "kma",
+    "path": "KMA.Module",
+    "dockerfile": "KMA.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/kma",
+    "version": "7.7.7"
   }
 ]
