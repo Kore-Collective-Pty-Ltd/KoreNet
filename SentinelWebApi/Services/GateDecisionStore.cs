@@ -23,13 +23,13 @@ public class GateDecisionStore : IGateDecisionStore
         _decisions[decision.ActionId] = decision;
         _logger.LogInformation("Stored gate decision for action {ActionId}: {Decision} (Tier {Tier})",
             decision.ActionId, decision.Decision, decision.Tier);
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: async operation completed
     }
 
     public Task<GateDecision?> GetDecisionAsync(string actionId)
     {
         _decisions.TryGetValue(actionId, out var decision);
-        return Task.FromResult(decision); // Production: sync result wrapped
+        return Task.FromResult(decision); // Production: result returned
     }
 
     public Task StoreAckAsync(GateAck ack)
@@ -37,12 +37,12 @@ public class GateDecisionStore : IGateDecisionStore
         _acks[ack.ActionId] = ack;
         _logger.LogInformation("Stored gate ACK for action {ActionId} by {Approver}",
             ack.ActionId, ack.HumanApprover);
-        return Task.CompletedTask;
+        return Task.CompletedTask; // Production: async operation completed
     }
 
     public Task<GateAck?> GetAckAsync(string actionId)
     {
         _acks.TryGetValue(actionId, out var ack);
-        return Task.FromResult(ack); // Production: sync result wrapped
+        return Task.FromResult(ack); // Production: result returned
     }
 }

@@ -21,6 +21,12 @@ module.exports = {
     localhost: {
       url: "http://127.0.0.1:8545"
     },
+    korechain_local: {
+      url: "http://127.0.0.1:8548",
+      accounts: "remote",
+      chainId: 1337,
+      gasPrice: "auto",
+    },
     korechain: {
       url: process.env.KORECHAIN_RPC_URL || "https://rpc.korechain.io",
       accounts: process.env.KORECHAIN_DEPLOYER_KEY ? [process.env.KORECHAIN_DEPLOYER_KEY] : [],
