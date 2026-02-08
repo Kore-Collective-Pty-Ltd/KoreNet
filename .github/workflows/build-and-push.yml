@@ -260,8 +260,11 @@ jobs:
             "korerouter-module"|"korerouter")
               DOCKERFILE_PATH="KoreRouter.Module/Dockerfile"
               ;;
-            "koresettlement")
+            "koresettlement"|"settlement-authority")
               DOCKERFILE_PATH="KoreSettlement.Module/Dockerfile"
+              ;;
+            "gbcc")
+              DOCKERFILE_PATH="GBCC.PerBankAutomation.Module/Dockerfile"
               ;;
             "koretunnel-module"|"koretunnel")
               DOCKERFILE_PATH="KoreTunnel.Module/Dockerfile"
