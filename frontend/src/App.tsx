@@ -12,6 +12,7 @@ import PaymentsManagement from './components/PaymentsManagement';
 import TransactionHistory from './components/TransactionHistory';
 import OrchestratorDashboard from './components/OrchestratorDashboard';
 import AIFoundryDashboard from './components/AIFoundryDashboard';
+import InvestecMasterVaultBlackscreen from './components/InvestecMasterVaultBlackscreen';
 import './App.css';
 
 interface User {
@@ -120,6 +121,10 @@ function AppContent() {
             element={<ProofOfReserves />} 
           />
           <Route 
+            path="/investec-master-vault" 
+            element={<InvestecMasterVaultBlackscreen />} 
+          />
+          <Route
             path="/profile" 
             element={
               user ? <UserProfile user={user} /> : <Navigate to="/login" />
