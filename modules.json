@@ -124,5 +124,12 @@
     "dockerfile": "charts/unify/Dockerfile",
     "image": "korenetsacr.azurecr.io/korenet/unify",
     "version": "7.7.7"
+  },
+  {
+    "name": "verify",
+    "path": "Verify.Service",
+    "dockerfile": "Verify.Service/Dockerfile",
+    "image": "korenetsacr.azurecr.io/verify",
+    "version": "7.7.7"
   }
 ]
