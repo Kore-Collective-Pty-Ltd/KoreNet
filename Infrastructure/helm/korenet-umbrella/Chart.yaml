@@ -864,6 +864,11 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/kma"
     condition: kma.enabled
+  # GBCC - Global Bank Clearing & Correspondence Per-Bank Automation
+  - name: gbcc
+    version: 7.7.7
+    repository: "file://./charts/gbcc"
+    condition: gbcc.enabled
   # Sentinel Force Clear - Bank Ledger Suppression Detection & Force Clear System
   - name: sentinel-forceclear
     version: 7.7.7
