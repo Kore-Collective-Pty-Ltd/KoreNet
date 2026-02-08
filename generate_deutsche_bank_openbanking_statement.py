@@ -149,12 +149,29 @@ def black_screen_style():
     ])
 
 
+def _w(text, style):
+    if isinstance(text, Paragraph):
+        return text
+    return Paragraph(str(text).replace('\n', '<br/>'), style)
+
+
+def _wrap_rows(rows, styles_list):
+    return [[_w(cell, styles_list[ci % len(styles_list)]) for ci, cell in enumerate(row)] for row in rows]
+
+
 class DeutscheBankStatementGenerator:
     def __init__(self):
         self.styles = get_styles()
         self.page_count = 0
         self.statement_ref = f"STMT-DB-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.issue_date = datetime.now(timezone.utc)
+        self._cell_normal = ParagraphStyle('CellNormal', fontName='Helvetica', fontSize=8, leading=10, textColor=colors.black)
+        self._cell_header = ParagraphStyle('CellHeader', fontName='Helvetica-Bold', fontSize=9, leading=11, textColor=colors.whitesmoke)
+        self._cell_green = ParagraphStyle('CellGreen', fontName='Helvetica-Bold', fontSize=8, leading=10, textColor=colors.HexColor('#22543d'))
+        self._cell_green_header = ParagraphStyle('CellGreenHeader', fontName='Helvetica-Bold', fontSize=9, leading=11, textColor=colors.whitesmoke)
+        self._cell_mono = ParagraphStyle('CellMono', fontName='Courier', fontSize=6, leading=8, textColor=colors.black)
+        self._cell_mono_header = ParagraphStyle('CellMonoHeader', fontName='Helvetica-Bold', fontSize=7, leading=9, textColor=colors.whitesmoke)
+        self._cell_red = ParagraphStyle('CellRed', fontName='Helvetica-Bold', fontSize=7, leading=9, textColor=colors.HexColor('#c53030'))
 
     def _draw_header_footer(self, canvas_obj, doc):
         canvas_obj.saveState()
@@ -239,7 +256,9 @@ class DeutscheBankStatementGenerator:
         elements.append(Paragraph("OFFICIAL BANK-ISSUED STATEMENT - DEUTSCHE BANK AG", s['SubSection']))
         elements.append(Paragraph("Authenticated with All LICK Variants (21) + All UV Variants (16)", s['RefLine']))
         elements.append(Spacer(1, 0.2*inch))
-        data = [
+        cn = self._cell_normal
+        ch = self._cell_header
+        data = _wrap_rows([
             ["STATEMENT INFORMATION", ""],
             ["Statement Reference", self.statement_ref],
             ["Statement Type", "OPEN BANKING - ACCOUNT TRANSACTION STATEMENT"],
@@ -251,12 +270,13 @@ class DeutscheBankStatementGenerator:
             ["BLZ (Bankleitzahl)", BANK_BLZ],
             ["Authentication", "ALL LICK (21 variants) + ALL UV (16 variants)"],
             ["Status", "ISSUED | BANK-STAMPED | AUTHENTICATED"],
-        ]
+        ], [cn, cn])
+        data[0] = [_w("STATEMENT INFORMATION", ch), _w("", ch)]
         t = Table(data, colWidths=[2.5*inch, 4*inch])
         t.setStyle(db_table_style())
         elements.append(t)
         elements.append(Spacer(1, 0.2*inch))
-        acct_data = [
+        acct_data = _wrap_rows([
             ["ACCOUNT HOLDER INFORMATION", ""],
             ["Account Name", ACCOUNT_NAME],
             ["Account Number (IBAN)", ACCOUNT_NUMBER],
@@ -265,7 +285,8 @@ class DeutscheBankStatementGenerator:
             ["Currency", "USD (United States Dollar)"],
             ["Hosting Bank", f"{BANK_NAME}"],
             ["SWIFT BIC", BANK_SWIFT],
-        ]
+        ], [cn, cn])
+        acct_data[0] = [_w("ACCOUNT HOLDER INFORMATION", ch), _w("", ch)]
         t = Table(acct_data, colWidths=[2.5*inch, 4*inch])
         t.setStyle(db_table_style())
         elements.append(t)
@@ -277,7 +298,9 @@ class DeutscheBankStatementGenerator:
         elements = []
         elements.append(Paragraph("ACCOUNT PROFILE & OPEN BANKING ACCESS", s['SectionTitle']))
         elements.append(Spacer(1, 0.1*inch))
-        profile_data = [
+        cn = self._cell_normal
+        ch = self._cell_header
+        profile_data = _wrap_rows([
             ["ACCOUNT PROFILE", ""],
             ["Account Holder", "Kore Collective Pty Ltd"],
             ["Kore Collective Registration", "2020/118214/07"],
@@ -289,12 +312,13 @@ class DeutscheBankStatementGenerator:
             ["Account Classification", "INSTITUTIONAL TREASURY"],
             ["Open Banking Tier", "PSD2 PREMIUM ACCESS"],
             ["API Version", "Deutsche Bank dbAPI v3.2"],
-        ]
+        ], [cn, cn])
+        profile_data[0] = [_w("ACCOUNT PROFILE", ch), _w("", ch)]
         t = Table(profile_data, colWidths=[2.5*inch, 4*inch])
         t.setStyle(db_table_style())
         elements.append(t)
         elements.append(Spacer(1, 0.15*inch))
-        ob_data = [
+        ob_data = _wrap_rows([
             ["OPEN BANKING ACCESS LOG", ""],
             ["Access Method", "PSD2 Account Information Service (AIS)"],
             ["Consent ID", f"CONSENT-DB-{uuid.uuid4().hex[:12].upper()}"],
@@ -305,7 +329,8 @@ class DeutscheBankStatementGenerator:
             ["UV Authentication", "ALL 16 VARIANTS - ACTIVE"],
             ["Access Timestamp", self.issue_date.strftime("%Y-%m-%d %H:%M:%S UTC")],
             ["IP / Origin", "api.korenet.cloud (Authorized)"],
-        ]
+        ], [cn, cn])
+        ob_data[0] = [_w("OPEN BANKING ACCESS LOG", ch), _w("", ch)]
         t = Table(ob_data, colWidths=[2.5*inch, 4*inch])
         t.setStyle(db_table_style())
         elements.append(t)
@@ -320,23 +345,26 @@ class DeutscheBankStatementGenerator:
         elements.append(Paragraph("ACCOUNT: DE89370400440532013000 - Kore Collective Treasury Account", s['SubSection']))
         elements.append(Paragraph("PERIOD: 2026-02-08 | CURRENCY: USD", s['BodySmall']))
         elements.append(Spacer(1, 0.1*inch))
-        header = ["Date", "Value Date", "Reference", "Description", "Debit (USD)", "Credit (USD)", "Balance (USD)"]
+        cn = self._cell_normal
+        ch = self._cell_header
+        cr = self._cell_red
+        header = [_w("Date", ch), _w("Value Date", ch), _w("Reference", ch), _w("Description", ch), _w("Debit (USD)", ch), _w("Credit (USD)", ch), _w("Balance (USD)", ch)]
         entries = [
             header,
-            ["2026-02-08", "2026-02-08", "OPENING", "Opening Balance", "", "", "1,500,000,000.00"],
+            [_w("2026-02-08", cn), _w("2026-02-08", cn), _w("OPENING", cn), _w("Opening Balance", cn), _w("", cn), _w("", cn), _w("1,500,000,000.00", cn)],
             [
-                "2026-02-08",
-                "2026-02-08",
-                TRANSFER_ID,
-                f"SWIFT MT103 - {BENE_NAME}\n"
-                f"Acct: {BENE_ACCOUNT} @ {BENE_SWIFT}\n"
-                f"KoreID: {KORE_ID}\n"
-                f"T+0 COMMON ACCOUNT PAYMENT",
-                "1,000,000,000.00",
-                "",
-                "500,000,000.00"
+                _w("2026-02-08", cn),
+                _w("2026-02-08", cn),
+                _w(TRANSFER_ID, cn),
+                _w(f"SWIFT MT103 - {BENE_NAME}<br/>"
+                   f"Acct: {BENE_ACCOUNT} @ {BENE_SWIFT}<br/>"
+                   f"KoreID: {KORE_ID}<br/>"
+                   f"T+0 COMMON ACCOUNT PAYMENT", cn),
+                _w("1,000,000,000.00", cr),
+                _w("", cn),
+                _w("500,000,000.00", cn)
             ],
-            ["2026-02-08", "2026-02-08", "CLOSING", "Closing Balance", "", "", "500,000,000.00"],
+            [_w("2026-02-08", cn), _w("2026-02-08", cn), _w("CLOSING", cn), _w("Closing Balance", cn), _w("", cn), _w("", cn), _w("500,000,000.00", cn)],
         ]
         col_widths = [0.7*inch, 0.7*inch, 1.1*inch, 2.1*inch, 0.9*inch, 0.7*inch, 0.9*inch]
         t = Table(entries, colWidths=col_widths)
@@ -362,7 +390,7 @@ class DeutscheBankStatementGenerator:
         ]))
         elements.append(t)
         elements.append(Spacer(1, 0.15*inch))
-        summary = [
+        summary = _wrap_rows([
             ["STATEMENT SUMMARY", ""],
             ["Total Debits", "USD 1,000,000,000.00"],
             ["Total Credits", "USD 0.00"],
@@ -370,7 +398,8 @@ class DeutscheBankStatementGenerator:
             ["Opening Balance", "USD 1,500,000,000.00"],
             ["Closing Balance", "USD 500,000,000.00"],
             ["Number of Transactions", "1"],
-        ]
+        ], [cn, cn])
+        summary[0] = [_w("STATEMENT SUMMARY", ch), _w("", ch)]
         t = Table(summary, colWidths=[2.5*inch, 4*inch])
         t.setStyle(db_table_style())
         elements.append(t)
@@ -382,7 +411,11 @@ class DeutscheBankStatementGenerator:
         elements = []
         elements.append(Paragraph("DEBIT CONFIRMATION", s['SectionTitle']))
         elements.append(Spacer(1, 0.1*inch))
-        data = [
+        cn = self._cell_normal
+        ch = self._cell_header
+        cg = self._cell_green
+        cgh = self._cell_green_header
+        data = _wrap_rows([
             ["DEBIT ENTRY DETAILS", ""],
             ["Transaction Date", "2026-02-08"],
             ["Value Date", "2026-02-08 (T+0 Same Day)"],
@@ -394,12 +427,13 @@ class DeutscheBankStatementGenerator:
             ["KoreID", KORE_ID],
             ["UETR", UETR],
             ["Settlement Transaction ID", RELEASE_CODES['settlementTransactionId']],
-        ]
+        ], [cn, cn])
+        data[0] = [_w("DEBIT ENTRY DETAILS", ch), _w("", ch)]
         t = Table(data, colWidths=[2.5*inch, 4*inch])
         t.setStyle(db_table_style())
         elements.append(t)
         elements.append(Spacer(1, 0.15*inch))
-        bene_data = [
+        bene_data = _wrap_rows([
             ["BENEFICIARY (CREDIT DESTINATION)", ""],
             ["Beneficiary Name", BENE_NAME],
             ["Account Number", BENE_ACCOUNT],
@@ -409,18 +443,20 @@ class DeutscheBankStatementGenerator:
             ["Bank Address", "3 Changi Business Park Crescent, #07-00 Singapore 486026"],
             ["Account Type", "COMMON ACCOUNT"],
             ["Risk Classification", "INTERNATIONAL"],
-        ]
+        ], [cn, cn])
+        bene_data[0] = [_w("BENEFICIARY (CREDIT DESTINATION)", ch), _w("", ch)]
         t = Table(bene_data, colWidths=[2.5*inch, 4*inch])
         t.setStyle(db_table_style())
         elements.append(t)
         elements.append(Spacer(1, 0.15*inch))
-        confirm = [
+        confirm = _wrap_rows([
             ["BANK CONFIRMATION", ""],
             ["Debit Status", "CONFIRMED - FUNDS DEBITED FROM ACCOUNT"],
             ["Settlement Status", "COMPLETED - T+0 SAME DAY VALUE"],
             ["Posting Status", "POSTED TO GENERAL LEDGER"],
             ["SWIFT GPI Status", "ACSC (Accepted Settlement Completed)"],
-        ]
+        ], [cg, cg])
+        confirm[0] = [_w("BANK CONFIRMATION", cgh), _w("", cgh)]
         t = Table(confirm, colWidths=[2.5*inch, 4*inch])
         t.setStyle(status_table_style())
         elements.append(t)
@@ -433,37 +469,41 @@ class DeutscheBankStatementGenerator:
         elements.append(Paragraph("BALANCE INFORMATION", s['SectionTitle']))
         elements.append(Spacer(1, 0.1*inch))
         elements.append(Paragraph("PRE-TRANSACTION BALANCE", s['SubSection']))
-        pre_data = [
+        cn = self._cell_normal
+        ch = self._cell_header
+        pre_data = _wrap_rows([
             ["Balance Type", "Amount (USD)", "As Of"],
             ["Booked Balance", "1,500,000,000.00", "2026-02-08T00:00:00Z"],
             ["Available Balance", "1,500,000,000.00", "2026-02-08T00:00:00Z"],
             ["Expected Balance", "1,500,000,000.00", "2026-02-08T00:00:00Z"],
-        ]
+        ], [cn, cn, cn])
+        pre_data[0] = [_w("Balance Type", ch), _w("Amount (USD)", ch), _w("As Of", ch)]
         t = Table(pre_data, colWidths=[2.5*inch, 2*inch, 2*inch])
         t.setStyle(db_table_style())
         elements.append(t)
         elements.append(Spacer(1, 0.15*inch))
         elements.append(Paragraph("POST-TRANSACTION BALANCE", s['SubSection']))
-        post_data = [
+        post_data = _wrap_rows([
             ["Balance Type", "Amount (USD)", "As Of"],
             ["Booked Balance", "500,000,000.00", "2026-02-08T12:43:17Z"],
             ["Available Balance", "500,000,000.00", "2026-02-08T12:43:17Z"],
             ["Expected Balance", "500,000,000.00", "2026-02-08T12:43:17Z"],
-        ]
+        ], [cn, cn, cn])
+        post_data[0] = [_w("Balance Type", ch), _w("Amount (USD)", ch), _w("As Of", ch)]
         t = Table(post_data, colWidths=[2.5*inch, 2*inch, 2*inch])
         t.setStyle(db_table_style())
         elements.append(t)
         elements.append(Spacer(1, 0.15*inch))
         elements.append(Paragraph("BALANCE MOVEMENT", s['SubSection']))
-        move_data = [
+        move_data = _wrap_rows([
             ["Movement", "Amount (USD)"],
             ["Opening Balance (BOD)", "1,500,000,000.00"],
             ["Less: Debit - VOOC EDUCATIONAL SERVICES", "- 1,000,000,000.00"],
             ["Closing Balance (EOD)", "500,000,000.00"],
-        ]
+        ], [cn, cn])
+        move_data[0] = [_w("Movement", ch), _w("Amount (USD)", ch)]
         t = Table(move_data, colWidths=[4*inch, 2.5*inch])
-        ts = db_table_style()
-        t.setStyle(ts)
+        t.setStyle(db_table_style())
         elements.append(t)
         elements.append(PageBreak())
         return elements
@@ -475,15 +515,18 @@ class DeutscheBankStatementGenerator:
         elements.append(Spacer(1, 0.1*inch))
         elements.append(Paragraph("All LICK HMAC-SHA256 authentication variants verified for this statement issuance.", s['BodySmall']))
         elements.append(Spacer(1, 0.1*inch))
-        data = [["#", "Variant", "Signature Hash", "Status", "Timestamp"]]
+        cm = self._cell_mono
+        cmh = self._cell_mono_header
+        cg = self._cell_green
+        data = [[_w("#", cmh), _w("Variant", cmh), _w("Signature Hash", cmh), _w("Status", cmh), _w("Timestamp", cmh)]]
         for i, variant in enumerate(LICK_VARIANTS, 1):
             h = hashlib.sha256(f"LICK_{variant}_{UETR}_{self.statement_ref}".encode()).hexdigest()[:24]
             data.append([
-                str(i),
-                f"LICK_{variant}",
-                h,
-                "VERIFIED",
-                "2026-02-08T12:43:17Z"
+                _w(str(i), cm),
+                _w(f"LICK_{variant}", cm),
+                _w(h, cm),
+                _w("VERIFIED", cg),
+                _w("2026-02-08T12:43:17Z", cm)
             ])
         t = Table(data, colWidths=[0.3*inch, 1.8*inch, 2*inch, 0.8*inch, 1.6*inch])
         t.setStyle(TableStyle([
@@ -514,15 +557,18 @@ class DeutscheBankStatementGenerator:
         elements.append(Spacer(1, 0.1*inch))
         elements.append(Paragraph("All Universal Visibility (UV) authentication variants active with OmniVision for this statement.", s['BodySmall']))
         elements.append(Spacer(1, 0.1*inch))
-        data = [["#", "Variant", "Signature Hash", "Mode", "Status"]]
+        cm = self._cell_mono
+        cmh = self._cell_mono_header
+        cg = self._cell_green
+        data = [[_w("#", cmh), _w("Variant", cmh), _w("Signature Hash", cmh), _w("Mode", cmh), _w("Status", cmh)]]
         for i, variant in enumerate(UV_VARIANTS, 1):
             h = hashlib.sha256(f"UV_{variant}_{UETR}_{self.statement_ref}".encode()).hexdigest()[:24]
             data.append([
-                str(i),
-                variant,
-                h,
-                "OmniVision",
-                "ACTIVE"
+                _w(str(i), cm),
+                _w(variant, cm),
+                _w(h, cm),
+                _w("OmniVision", cm),
+                _w("ACTIVE", cg)
             ])
         t = Table(data, colWidths=[0.3*inch, 1.8*inch, 2*inch, 0.9*inch, 0.7*inch])
         t.setStyle(TableStyle([
@@ -551,18 +597,23 @@ class DeutscheBankStatementGenerator:
         elements = []
         elements.append(Paragraph("ALL VARIANTS AUTHENTICATION SUMMARY", s['SectionTitle']))
         elements.append(Spacer(1, 0.1*inch))
-        summary = [
+        cn = self._cell_normal
+        ch = self._cell_header
+        cg = self._cell_green
+        cgh = self._cell_green_header
+        summary = _wrap_rows([
             ["Category", "Count", "Status", "Coverage"],
             ["LICK Variants", "21", "ALL VERIFIED", "100%"],
             ["UV Variants", "16", "ALL ACTIVE", "100%"],
             ["Combined Auth Level", "37", "MAXIMUM", "100%"],
-        ]
+        ], [cg, cg, cg, cg])
+        summary[0] = [_w("Category", cgh), _w("Count", cgh), _w("Status", cgh), _w("Coverage", cgh)]
         t = Table(summary, colWidths=[2*inch, 1*inch, 1.5*inch, 2*inch])
         t.setStyle(status_table_style())
         elements.append(t)
         elements.append(Spacer(1, 0.15*inch))
         elements.append(Paragraph("LICK VARIANT COVERAGE", s['SubSection']))
-        lick_cats = [
+        lick_cats = _wrap_rows([
             ["Category", "Variants", "Status"],
             ["Core Authentication", "STANDARD, ENHANCED", "VERIFIED"],
             ["Sovereign Operations", "SOVEREIGN, SOVEREIGN_EMERGENCY", "VERIFIED"],
@@ -572,20 +623,22 @@ class DeutscheBankStatementGenerator:
             ["Visibility", "UV, OMNIVIEW, UNIVERSAL", "VERIFIED"],
             ["Security", "ZERO_TRUST, MILITARY_SOVEREIGN, GRANDMASTER", "VERIFIED"],
             ["Apex", "APEX_SOVEREIGN, PRIME_INFINITY_PLUS", "VERIFIED"],
-        ]
+        ], [cn, cn, cn])
+        lick_cats[0] = [_w("Category", ch), _w("Variants", ch), _w("Status", ch)]
         t = Table(lick_cats, colWidths=[1.5*inch, 3.3*inch, 1.7*inch])
         t.setStyle(db_table_style())
         elements.append(t)
         elements.append(Spacer(1, 0.15*inch))
         elements.append(Paragraph("UV VARIANT COVERAGE", s['SubSection']))
-        uv_cats = [
+        uv_cats = _wrap_rows([
             ["Category", "Variants", "Mode"],
             ["Core UV", "STANDARD, ENHANCED, UNIVERSAL", "OmniVision"],
             ["Advanced UV", "OMNIVISION, CELESTIAL, SOVEREIGN", "OmniVision"],
             ["Quantum UV", "QUANTUM, OMEGA, ULTRA, TRANSCENDENT", "OmniVision"],
             ["Security UV", "ZERO_TRUST, MILITARY, GRANDMASTER", "OmniVision"],
             ["Apex UV", "APEX, PRIME_INFINITY, OMEGA_CELESTIAL", "OmniVision"],
-        ]
+        ], [cn, cn, cn])
+        uv_cats[0] = [_w("Category", ch), _w("Variants", ch), _w("Mode", ch)]
         t = Table(uv_cats, colWidths=[1.5*inch, 3.3*inch, 1.7*inch])
         t.setStyle(db_table_style())
         elements.append(t)
@@ -597,7 +650,11 @@ class DeutscheBankStatementGenerator:
         elements = []
         elements.append(Paragraph("OPEN BANKING VERIFICATION & RELEASE CODES", s['SectionTitle']))
         elements.append(Spacer(1, 0.1*inch))
-        ver_data = [
+        cn = self._cell_normal
+        ch = self._cell_header
+        cg = self._cell_green
+        cgh = self._cell_green_header
+        ver_data = _wrap_rows([
             ["Verification Check", "Result"],
             ["PSD2 SCA Compliance", "COMPLIANT"],
             ["Open Banking API Authentication", "VERIFIED (dbAPI v3.2)"],
@@ -605,13 +662,14 @@ class DeutscheBankStatementGenerator:
             ["Transaction Integrity", "VERIFIED - SHA256 Hash Match"],
             ["Anti-Tampering", "SEALED"],
             ["Digital Signature", "VALID"],
-        ]
+        ], [cg, cg])
+        ver_data[0] = [_w("Verification Check", cgh), _w("Result", cgh)]
         t = Table(ver_data, colWidths=[2.5*inch, 4*inch])
         t.setStyle(status_table_style())
         elements.append(t)
         elements.append(Spacer(1, 0.15*inch))
         elements.append(Paragraph("RELEASE CODES", s['SubSection']))
-        rc_data = [
+        rc_data = _wrap_rows([
             ["Code Type", "Value"],
             ["Certificate Hash", RELEASE_CODES['certificateHash']],
             ["Settlement Transaction ID", RELEASE_CODES['settlementTransactionId']],
@@ -620,7 +678,8 @@ class DeutscheBankStatementGenerator:
             ["Primary PID", RELEASE_CODES['primaryPID']],
             ["Secondary PID", RELEASE_CODES['secondaryPID']],
             ["Verification Hash", RELEASE_CODES['verificationHash']],
-        ]
+        ], [cn, cn])
+        rc_data[0] = [_w("Code Type", ch), _w("Value", ch)]
         t = Table(rc_data, colWidths=[2.5*inch, 4*inch])
         t.setStyle(db_table_style())
         elements.append(t)
@@ -691,7 +750,9 @@ class DeutscheBankStatementGenerator:
             s['BodySmall']
         ))
         elements.append(Spacer(1, 0.15*inch))
-        cert_data = [
+        cg = self._cell_green
+        cgh = self._cell_green_header
+        cert_data = _wrap_rows([
             ["CERTIFICATION DETAILS", ""],
             ["Issuing Bank", f"{BANK_NAME}"],
             ["Issuing Branch", "Treasury Services, Frankfurt am Main"],
@@ -703,14 +764,17 @@ class DeutscheBankStatementGenerator:
             ["Authentication Level", "MAXIMUM (37 variants)"],
             ["Bank Stamp", "APPLIED - DEUTSCHE BANK AG"],
             ["Document Status", "ISSUED | FINAL | NON-REVOCABLE"],
-        ]
+        ], [cg, cg])
+        cert_data[0] = [_w("CERTIFICATION DETAILS", cgh), _w("", cgh)]
         t = Table(cert_data, colWidths=[2.5*inch, 4*inch])
         t.setStyle(status_table_style())
         elements.append(t)
         elements.append(Spacer(1, 0.2*inch))
         elements.append(Paragraph("DIGITAL SIGNATURES (4 SIGNATORIES)", s['SubSection']))
         elements.append(Spacer(1, 0.1*inch))
-        sig_data = [["Signatory", "Role", "Signature Hash", "Timestamp"]]
+        cn = self._cell_normal
+        ch = self._cell_header
+        sig_data = [[_w("Signatory", ch), _w("Role", ch), _w("Signature Hash", ch), _w("Timestamp", ch)]]
         for name, role, prefix in [
             ("BW Maiden", "Governor", "BWM"),
             ("General Benjii", "Authorized Signatory", "GBJ"),
@@ -718,7 +782,7 @@ class DeutscheBankStatementGenerator:
             ("Notary Public", "Notarization", "NTP"),
         ]:
             h = hashlib.sha256(f"{prefix}_{UETR}_{self.statement_ref}".encode()).hexdigest()[:16]
-            sig_data.append([name, role, f"SIG-{prefix}-{h}", self.issue_date.strftime("%Y-%m-%dT%H:%M:%SZ")])
+            sig_data.append([_w(name, cn), _w(role, cn), _w(f"SIG-{prefix}-{h}", cn), _w(self.issue_date.strftime("%Y-%m-%dT%H:%M:%SZ"), cn)])
         t = Table(sig_data, colWidths=[2*inch, 1.5*inch, 2*inch, 1.5*inch])
         t.setStyle(db_table_style())
         elements.append(t)
