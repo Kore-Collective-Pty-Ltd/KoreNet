@@ -1,6 +1,6 @@
 replicaCount: 2
 image:
-  repository: korenetsacr.azurecr.io/api
+  repository: korenetsacr.azurecr.io/korenet/unify
   pullPolicy: IfNotPresent
   tag: 7.7.7
 imagePullSecrets: []
@@ -51,10 +51,15 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
+  - host: unified.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
   - secretName: korenetcloud
     hosts:
     - unify.korenet.cloud
+    - unified.korenet.cloud
   backend:
     service:
       name: '{{ include "unify.fullname" . }}'
