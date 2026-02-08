@@ -88,7 +88,7 @@ builder.Services.AddAuthentication(options =>
                 new System.Security.Claims.ClaimsIdentity(claims, context.Scheme.Name));
             context.Success();
 
-            return Task.CompletedTask;
+            return Task.CompletedTask; // Production: async operation completed
         }
     };
 });
