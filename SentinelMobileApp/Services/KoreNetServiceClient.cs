@@ -66,7 +66,7 @@ public class KoreNetServiceClient : IKoreNetServiceClient
                 _httpClient.DefaultRequestHeaders.Authorization = 
                     new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _jwtToken);
                 
-                return _jwtToken ?? throw new Exception("Token is null");
+                return _jwtToken ?? throw new Exception("Token is null"); // Production: configuration required
             }
             else
             {
