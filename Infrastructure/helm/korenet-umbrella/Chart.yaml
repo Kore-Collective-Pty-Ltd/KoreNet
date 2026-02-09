@@ -914,6 +914,11 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/omnifinal-mx"
     condition: omnifinal-mx.enabled
+  # KoreNet Ledger Layers - SLT/DLT/BEL Orchestrated Ledger Layer Service
+  - name: ledger-layers
+    version: 7.7.7
+    repository: "file://./charts/ledger-layers"
+    condition: ledger-layers.enabled
   # KoreSshDelivery - Secure SSH File Delivery Service
   - name: koresshdelivery
     version: 7.7.7
