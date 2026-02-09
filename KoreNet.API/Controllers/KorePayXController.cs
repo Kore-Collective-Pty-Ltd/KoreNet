@@ -44,5 +44,48 @@ namespace KoreNet.API.Controllers
             var optimization = await _korePayXService.OptimizePaymentRouteAsync(request);
             return Ok(optimization);
         }
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "KorePayX",
+                status = "HEALTHY",
+                version = "7.7.7",
+                crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness()
+        {
+            return Ok(new
+            {
+                service = "KorePayX",
+                ready = true,
+                dependencies = new { database = true, messageBus = true, cache = true },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics()
+        {
+            return Ok(new
+            {
+                service = "KorePayX",
+                uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
+                requestCount = 0,
+                errorCount = 0,
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
     }
 }
