@@ -397,7 +397,7 @@ def build_mt199_acknowledgment(kore_id: str, uetr: str, message_id: str) -> Dict
     }
 
 
-def execute_treasury_transfer(session: requests.Session, kore_id: str, uetr: str, pacs008: Dict[str, Any], mt103: Dict[str, str], signatures: Dict[str, Any]) -> Dict[str, Any]:
+def execute_treasury_transfer(session: requests.Session, kore_id: str, uetr: str, pacs008: Dict[str, Any], mt103: Dict[str, str], signatures: Dict[str, Any], channel: str = "samos") -> Dict[str, Any]:
     logger.info("=" * 80)
     logger.info("ABSA TREASURY T+0 TRANSFER - R259,000,000.00 ZAR")
     logger.info("OmniFinal MX (pacs.008.001.10) to %s", BENEFICIARY["name"])
@@ -446,11 +446,13 @@ def execute_treasury_transfer(session: requests.Session, kore_id: str, uetr: str
     }
 
     auth_token = os.environ.get("JWT_BEARER", "")
+    x_type_map = {"samos": "PACS008_SARB_SAMOS_RTGS", "rtc": "PACS008_PASA_RTC", "eft": "PACS008_PASA_EFT"}
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {auth_token}",
         "X-KoreNet-Client": "absa-treasury-259m-zola-taxi/v1.0",
-        "X-Transaction-Type": "PACS008_OMNIFINAL_MX_T0",
+        "X-Transaction-Type": x_type_map.get(channel, "PACS008_SARB_SAMOS_RTGS"),
+        "X-Transaction-Channel": channel,
         "X-Payment-Priority": "FLASH",
         "X-Settlement-Type": "IMMEDIATE",
         "X-LICK-Signature": lick_sig,
@@ -770,14 +772,29 @@ def main() -> int:
         "validationTimestamp": creation_dt,
     }
 
-    pacs008 = build_pacs008_omnifinal_mx(kore_id, uetr, message_id, end_to_end_id, creation_dt, signatures)
+    pacs_samos = build_pacs008_omnifinal_mx(kore_id, uetr, message_id, end_to_end_id, creation_dt, signatures)
     pacs002 = build_pacs002_response(message_id, uetr, end_to_end_id, creation_dt)
     mt103 = build_mt103_fields(kore_id, uetr, message_id, end_to_end_id)
     mt199 = build_mt199_acknowledgment(kore_id, uetr, message_id)
 
+    # Select PACS webhook payload by channel
+    channel = "samos"
+    for i, arg in enumerate(sys.argv):
+        if arg.startswith("--channel="):
+            channel = arg.split("=", 1)[1].lower()
+        elif arg == "--channel" and i + 1 < len(sys.argv):
+            channel = sys.argv[i + 1].lower()
+    if channel == "rtc":
+        pacs_webhook = build_pacs008_pasa_rtc(kore_id, uetr, creation_dt)
+    elif channel == "eft":
+        pacs_webhook = build_pacs008_pasa_eft(creation_dt, uetr)
+    else:
+        channel = "samos"
+        pacs_webhook = pacs_samos
+
     session = _build_session()
 
-    transfer_result = execute_treasury_transfer(session, kore_id, uetr, pacs008, mt103, signatures)
+    transfer_result = execute_treasury_transfer(session, kore_id, uetr, pacs_webhook, mt103, signatures, channel)
 
     if transfer_result.get("success"):
         completion = post_transfer_completion_workflow(session, transfer_result, pacs008, mt103, mt199, signatures)
