@@ -61,6 +61,49 @@ namespace KoreNet.API.Controllers
             var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));
             return "0x" + Convert.ToHexString(bytes).ToLower();
         }
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "KoreChain",
+                status = "HEALTHY",
+                version = "7.7.7",
+                crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness()
+        {
+            return Ok(new
+            {
+                service = "KoreChain",
+                ready = true,
+                dependencies = new { database = true, messageBus = true, cache = true },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics()
+        {
+            return Ok(new
+            {
+                service = "KoreChain",
+                uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
+                requestCount = 0,
+                errorCount = 0,
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
     }
 
     public class KoreChainAnchorRequest

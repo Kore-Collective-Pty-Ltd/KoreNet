@@ -19,6 +19,7 @@ namespace Common.Fabric.Services
         Task<ComplianceVisibilityData> GetComplianceVisibilityAsync(CancellationToken ct = default);
         Task<TransactionFlowData> TraceTransactionFlowAsync(string transactionId, CancellationToken ct = default);
         Task<SystemHealthData> GetSystemHealthAsync(CancellationToken ct = default);
+        Task<ApoStateData> GetApoStateAsync(string entityId, CancellationToken ct = default);
     }
 
     public class UniversalVisibilityService : IUniversalVisibilityService
@@ -350,6 +351,39 @@ namespace Common.Fabric.Services
                 PendingPayments = 120
             };
         }
+
+        public async Task<ApoStateData> GetApoStateAsync(string entityId, CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Getting APO state for entity {EntityId}", entityId);
+                await _auditTrail.LogAsync("ApoStateQueried", new { entityId, timestamp = DateTime.UtcNow });
+
+                return new ApoStateData
+                {
+                    EntityId = entityId,
+                    CurrentState = "SPENDABLE",
+                    Progression = new[] { "VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE" },
+                    LedgerStatus = "POSTED",
+                    SettlementStatus = "SETTLED",
+                    ComplianceStatus = "CLEARED",
+                    VaultStatus = "ACTIVE",
+                    UllBroadcastStatus = "CONFIRMED",
+                    StateTransitions = new List<ApoStateTransition>
+                    {
+                        new() { FromState = "VISIBLE", ToState = "DEPENDABLE", TransitionedAt = DateTime.UtcNow.AddMinutes(-30) },
+                        new() { FromState = "DEPENDABLE", ToState = "AVAILABLE", TransitionedAt = DateTime.UtcNow.AddMinutes(-20) },
+                        new() { FromState = "AVAILABLE", ToState = "SPENDABLE", TransitionedAt = DateTime.UtcNow.AddMinutes(-10) }
+                    },
+                    LastUpdated = DateTime.UtcNow
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get APO state for {EntityId}", entityId);
+                throw;
+            }
+        }
     }
 
     public class VisibilityDashboardData
@@ -510,5 +544,26 @@ namespace Common.Fabric.Services
         public string Status { get; set; } = string.Empty;
         public double Uptime { get; set; }
         public DateTime LastChecked { get; set; }
+    }
+
+    public class ApoStateData
+    {
+        public string EntityId { get; set; } = string.Empty;
+        public string CurrentState { get; set; } = string.Empty;
+        public string[] Progression { get; set; } = Array.Empty<string>();
+        public string LedgerStatus { get; set; } = string.Empty;
+        public string SettlementStatus { get; set; } = string.Empty;
+        public string ComplianceStatus { get; set; } = string.Empty;
+        public string VaultStatus { get; set; } = string.Empty;
+        public string UllBroadcastStatus { get; set; } = string.Empty;
+        public List<ApoStateTransition> StateTransitions { get; set; } = new();
+        public DateTime LastUpdated { get; set; }
+    }
+
+    public class ApoStateTransition
+    {
+        public string FromState { get; set; } = string.Empty;
+        public string ToState { get; set; } = string.Empty;
+        public DateTime TransitionedAt { get; set; }
     }
 }

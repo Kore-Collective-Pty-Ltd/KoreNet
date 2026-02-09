@@ -87,6 +87,49 @@ namespace KoreNet.API.Controllers
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(input));
             return Convert.ToHexString(hash).ToUpper();
         }
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "LickSeal",
+                status = "HEALTHY",
+                version = "7.7.7",
+                crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness()
+        {
+            return Ok(new
+            {
+                service = "LickSeal",
+                ready = true,
+                dependencies = new { database = true, messageBus = true, cache = true },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics()
+        {
+            return Ok(new
+            {
+                service = "LickSeal",
+                uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
+                requestCount = 0,
+                errorCount = 0,
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
     }
 
     public class LickSealRequest

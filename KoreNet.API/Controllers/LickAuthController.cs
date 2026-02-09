@@ -13,6 +13,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class LickAuthController : ControllerBase
     {
+        private readonly Common.Fabric.Services.IUniversalLickService? _lickService;
+
+        public LickAuthController(Common.Fabric.Services.IUniversalLickService? lickService = null)
+        {
+            _lickService = lickService;
+        }
+
         [HttpPost("authenticate")]
         public async Task<IActionResult> Authenticate([FromBody] LickAuthRequest request)
         {
@@ -33,6 +40,21 @@ namespace KoreNet.API.Controllers
         [HttpPost("validate-signature")]
         public async Task<IActionResult> ValidateSignature([FromBody] LickSignatureValidation request)
         {
+            if (_lickService != null)
+            {
+                var result = await _lickService.ValidateLickSignatureAsync(
+                    request.Payload, request.Signature, request.SignerId);
+                return Ok(new
+                {
+                    success = true,
+                    signatureValid = result.IsValid,
+                    signerId = request.SignerId,
+                    payload = request.Payload,
+                    algorithm = result.ValidationMethod,
+                    complianceLevel = result.ComplianceLevel,
+                    validatedAt = result.ValidatedAt.ToString("O")
+                });
+            }
             return Ok(new
             {
                 success = true,
@@ -47,6 +69,20 @@ namespace KoreNet.API.Controllers
         [HttpPost("rotate-keys")]
         public async Task<IActionResult> RotateKeys([FromBody] LickKeyRotationRequest request)
         {
+            if (_lickService != null)
+            {
+                var result = await _lickService.RotateLickKeysAsync(request.KeyDomain);
+                return Ok(new
+                {
+                    success = result.Success,
+                    keyDomain = result.KeyDomain,
+                    rotationId = $"ROT-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                    previousKeyVersion = result.OldKeyId,
+                    newKeyVersion = result.NewKeyId,
+                    gracePeriodEnd = result.GracePeriodEnd.ToString("O"),
+                    rotatedAt = result.RotatedAt.ToString("O")
+                });
+            }
             return Ok(new
             {
                 success = true,
