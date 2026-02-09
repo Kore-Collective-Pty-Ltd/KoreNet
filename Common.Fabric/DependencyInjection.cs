@@ -50,6 +50,12 @@ using Common.Fabric.SystemicRiskAdversarial.Services;
 using Common.Fabric.SurvivableFinancialOS.Interfaces;
 using Common.Fabric.SurvivableFinancialOS.Services;
 
+using Common.Fabric.LedgerLayers.Interfaces;
+using Common.Fabric.LedgerLayers.SLT;
+using Common.Fabric.LedgerLayers.DLT;
+using Common.Fabric.LedgerLayers.BEL;
+using Common.Fabric.LedgerLayers.Orchestrator;
+
 namespace Common.Fabric
 {
     public static class DependencyInjection
@@ -1187,6 +1193,11 @@ namespace Common.Fabric
                         // Validates that NO simulation, mock, stub, dry-run, or fake configurations are enabled
                         // If any are detected, the application will FAIL TO START
                         services.AddSingleton<ISimulationGuardService, SimulationGuardService>();
+
+            services.AddScoped<ISLTLedgerLayer, SLTLedgerLayer>();
+            services.AddScoped<IDLTLedgerLayer, DLTLedgerLayer>();
+            services.AddScoped<IBELLedgerLayer, BELLedgerLayer>();
+            services.AddScoped<ILedgerLayerOrchestrator, LedgerLayerOrchestrator>();
 
                                     return services;
         }
