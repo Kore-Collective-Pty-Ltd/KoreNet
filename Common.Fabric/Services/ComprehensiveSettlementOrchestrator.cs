@@ -8,6 +8,8 @@ using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
 using Common.Fabric.Security;
 using Common.Fabric.Extensions;
+using Common.Fabric.LedgerLayers.Interfaces;
+using Common.Fabric.LedgerLayers.Models;
 using System.Security.Cryptography;
 
 namespace Common.Fabric.Services
@@ -39,6 +41,7 @@ namespace Common.Fabric.Services
         private readonly IKoreIdService _koreIdService;
         private readonly IReconciliationService _reconciliationService;
         private readonly IKIPReportPackPDFService _pdfService;
+        private readonly ILedgerLayerOrchestrator _ledgerLayerOrchestrator;
 
         public ComprehensiveSettlementOrchestrator(
             ILogger<ComprehensiveSettlementOrchestrator> logger,
@@ -50,7 +53,8 @@ namespace Common.Fabric.Services
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
             IReconciliationService reconciliationService,
-            IKIPReportPackPDFService pdfService)
+            IKIPReportPackPDFService pdfService,
+            ILedgerLayerOrchestrator ledgerLayerOrchestrator)
         {
             _logger = logger;
             _escrowOrchestrator = escrowOrchestrator;
@@ -62,6 +66,7 @@ namespace Common.Fabric.Services
             _koreIdService = koreIdService;
             _reconciliationService = reconciliationService;
             _pdfService = pdfService;
+            _ledgerLayerOrchestrator = ledgerLayerOrchestrator;
         }
 
         public async Task<ComprehensiveSettlementResult> ProcessGlobalDealAsync(
@@ -196,7 +201,8 @@ namespace Common.Fabric.Services
                     AuditPackId = auditPackResult.PackId,
                     PDFDocumentId = pdfResult.DocumentId,
                     UniversalVisibility = visibilityResult.IsVisible,
-                    CompletedAt = DateTime.UtcNow
+                    CompletedAt = DateTime.UtcNow,
+                    LedgerLayerHealth = await _ledgerLayerOrchestrator.GetAllLayerHealthAsync(ct)
                 };
             }
             catch (Exception ex)
@@ -451,6 +457,30 @@ namespace Common.Fabric.Services
                 var senderPosting = await PostToSenderLedgerAsync(dealId, ct);
                 var receiverPosting = await PostToReceiverLedgerAsync(dealId, ct);
 
+                var ledgerPostingRequest = new LedgerPostingRequest
+                {
+                    TransactionId = dealId,
+                    DebitAccountId = senderPosting.AccountId,
+                    CreditAccountId = receiverPosting.AccountId,
+                    Amount = senderPosting.Amount,
+                    Currency = senderPosting.Currency,
+                    Description = $"Dual posting for deal {dealId}",
+                    RequireAllLayers = true,
+                    Metadata = new Dictionary<string, object>
+                    {
+                        ["dealId"] = dealId,
+                        ["senderPostingId"] = senderPosting.PostingId,
+                        ["receiverPostingId"] = receiverPosting.PostingId
+                    }
+                };
+
+                var orchestratedResult = await _ledgerLayerOrchestrator.PostToAllLayersAsync(ledgerPostingRequest, ct);
+                if (!orchestratedResult.Success)
+                {
+                    _logger.LogWarning("Ledger layer orchestrated posting partially failed for deal {DealId}: {Errors}",
+                        dealId, string.Join(", ", orchestratedResult.Errors));
+                }
+
                 var reconciliation = await ReconcileLedgerEntriesAsync(dealId, senderPosting, receiverPosting, ct);
 
 
@@ -667,8 +697,22 @@ namespace Common.Fabric.Services
 
         private async Task SyncWithAllLedgersAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
-            _logger.LogInformation("Synced deal {DealId} with all ledgers", dealId);
+            _logger.LogInformation("Syncing deal {DealId} with all ledger layers (SLT/DLT/BEL)", dealId);
+
+            var verifyResult = await _ledgerLayerOrchestrator.VerifyAcrossLayersAsync(dealId, ct);
+            if (!verifyResult.IsVerified)
+            {
+                _logger.LogWarning("Cross-layer verification incomplete for deal {DealId}: {Errors}",
+                    dealId, string.Join(", ", verifyResult.ValidationErrors));
+            }
+
+            var sltToDltSync = _ledgerLayerOrchestrator.SyncLayersAsync(LedgerLayerType.SLT, LedgerLayerType.DLT, dealId, ct);
+            var sltToBelSync = _ledgerLayerOrchestrator.SyncLayersAsync(LedgerLayerType.SLT, LedgerLayerType.BEL, dealId, ct);
+            var dltToBelSync = _ledgerLayerOrchestrator.SyncLayersAsync(LedgerLayerType.DLT, LedgerLayerType.BEL, dealId, ct);
+
+            await Task.WhenAll(sltToDltSync, sltToBelSync, dltToBelSync);
+
+            _logger.LogInformation("Deal {DealId} synced across all ledger layers", dealId);
         }
 
         private async Task<Dictionary<string, object>> FetchExistingArtifactsAsync(string dealId, CancellationToken ct)
@@ -937,6 +981,7 @@ namespace Common.Fabric.Services
         public bool UniversalVisibility { get; set; }
         public DateTime CompletedAt { get; set; }
         public string ErrorMessage { get; set; } = string.Empty;
+        public Dictionary<LedgerLayers.Models.LedgerLayerType, LedgerLayers.Models.LedgerLayerHealthStatus>? LedgerLayerHealth { get; set; }
     }
 
     public class VerificationResult
@@ -1055,6 +1100,9 @@ namespace Common.Fabric.Services
     public class LedgerPosting
     {
         public string PostingId { get; set; } = string.Empty;
+        public string AccountId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
     }
 
     public class LedgerReconciliation
