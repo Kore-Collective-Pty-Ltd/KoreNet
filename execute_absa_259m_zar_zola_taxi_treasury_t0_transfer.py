@@ -49,9 +49,10 @@ BENEFICIARY = {
 PAYMENT_AMOUNT = 259000000.00
 PAYMENT_CURRENCY = "ZAR"
 SOURCE_VAULT_ID = "KORE-VLT-624EAE0E-1051"
-DEBTOR_NAME = "ABSA Bank Limited Treasury"
-DEBTOR_BIC = "KORENETVXXX"
+DEBTOR_NAME = "ABSA Bank Limited \u2013 Treasury Division"
+DEBTOR_BIC = "ABSAZAJJ"
 KORE_COLLECTIVE_REG = "2020/118214/07"
+CREDITOR_REG = "2016/274681/07"
 
 
 def _generate_kore_id() -> str:
@@ -72,7 +73,7 @@ def _generate_message_id() -> str:
 
 def _generate_end_to_end_id() -> str:
     ts = datetime.now(timezone.utc).strftime("%Y%m%d")
-    return f"ZOLATXI-{ts}-01"
+    return f"ZOLATAXI-{ts}-01"
 
 
 def _lick_signature(payload: str, timestamp: str) -> str:
@@ -94,6 +95,9 @@ def _build_session() -> requests.Session:
 
 
 def build_pacs008_omnifinal_mx(kore_id: str, uetr: str, message_id: str, end_to_end_id: str, creation_dt: str, signatures: Dict[str, Any]) -> Dict[str, Any]:
+    settlement_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    tx_id = f"ABSA-SAMOS-259M-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    instr_id = f"PACS008-ABSA-{datetime.now(timezone.utc).strftime('%Y%m%d')}-01"
     return {
         "Document": {
             "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.10",
@@ -102,27 +106,175 @@ def build_pacs008_omnifinal_mx(kore_id: str, uetr: str, message_id: str, end_to_
                     "MsgId": message_id,
                     "CreDtTm": creation_dt,
                     "NbOfTxs": 1,
-                    "TtlIntrBkSttlmAmt": {"Ccy": PAYMENT_CURRENCY, "Amount": PAYMENT_AMOUNT},
-                    "IntrBkSttlmDt": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-                    "SttlmInf": {"SttlmMtd": "CLRG", "ClrSys": {"Prtry": "SARB-RTGS"}},
-                    "PmtTpInf": {"InstrPrty": "HIGH", "SvcLvl": {"Cd": "URGP"}, "LclInstrm": {"Prtry": "OMNIFINAL-MX-T0"}},
+                    "SttlmInf": {
+                        "SttlmMtd": "RTGS",
+                        "ClrSys": {"Prtry": "SARB-SAMOS"},
+                    },
+                    "InstgAgt": {
+                        "FinInstnId": {"BICFI": DEBTOR_BIC},
+                    },
+                    "InstdAgt": {
+                        "FinInstnId": {"BICFI": DEBTOR_BIC},
+                    },
                 },
                 "CdtTrfTxInf": {
-                    "PmtId": {"InstrId": message_id, "EndToEndId": end_to_end_id, "UETR": uetr, "TxId": kore_id},
+                    "PmtId": {
+                        "InstrId": instr_id,
+                        "EndToEndId": end_to_end_id,
+                        "TxId": tx_id,
+                        "UETR": uetr,
+                    },
+                    "PmtTpInf": {
+                        "InstrPrty": "HIGH",
+                        "SvcLvl": {"Cd": "URGP"},
+                    },
                     "IntrBkSttlmAmt": {"Ccy": PAYMENT_CURRENCY, "Amount": PAYMENT_AMOUNT},
+                    "IntrBkSttlmDt": settlement_date,
                     "ChrgBr": "SLEV",
-                    "InstgAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC, "Nm": "Kore Collective (Pty) Ltd", "OrgId": {"Othr": {"Id": KORE_COLLECTIVE_REG, "SchmeNm": {"Prtry": "CIPC"}}}}},
-                    "InstdAgt": {"FinInstnId": {"BICFI": BENEFICIARY["swift_code"], "Nm": BENEFICIARY["bank_name"]}},
-                    "Dbtr": {"Nm": DEBTOR_NAME, "PstlAdr": {"Ctry": "ZA"}},
-                    "DbtrAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
-                    "DbtrAcct": {"Id": {"Othr": {"Id": SOURCE_VAULT_ID}}},
-                    "CdtrAgt": {"FinInstnId": {"BICFI": BENEFICIARY["swift_code"], "Nm": BENEFICIARY["bank_name"], "PstlAdr": {"TwnNm": "Johannesburg", "Ctry": "ZA"}}},
-                    "Cdtr": {"Nm": BENEFICIARY["name"], "Id": {"OrgId": {"Othr": {"Id": BENEFICIARY["registration_number"], "SchmeNm": {"Prtry": "CIPC"}}}}, "PstlAdr": {"Ctry": "ZA"}},
-                    "CdtrAcct": {"Id": {"Othr": {"Id": BENEFICIARY["account_number"], "SchmeNm": {"Prtry": "BBAN"}}}, "Tp": {"Prtry": BENEFICIARY["account_type"]}},
-                    "RmtInf": {"Ustrd": [f"ABSA Treasury T+0 Transfer R259,000,000.00 ZAR", f"KoreID: {kore_id}", f"Beneficiary: {BENEFICIARY['name']}", f"Reg: {BENEFICIARY['registration_number']}"]},
-                    "SplmtryData": {"Envlp": {"KoreNetOmniFinalMX": {"SettlementMode": "T0_IMMEDIATE", "OmniFinalVersion": "2.0", "BlockchainAnchor": _blockchain_anchor(kore_id), "LICKVariant": "omegaCelestialSovereign0", "ComplianceLevel": "ENHANCED", "RegulatoryFramework": ["SARB", "FATF", "KYC/AML"], "ACKRequest": "/ACK/REQUEST ACKNOWLEDGMENT"}}},
+                    "Dbtr": {
+                        "Nm": DEBTOR_NAME,
+                        "PstlAdr": {"Ctry": "ZA"},
+                    },
+                    "DbtrAgt": {
+                        "FinInstnId": {"BICFI": DEBTOR_BIC},
+                    },
+                    "CdtrAgt": {
+                        "FinInstnId": {"BICFI": DEBTOR_BIC},
+                    },
+                    "Cdtr": {
+                        "Nm": BENEFICIARY["name"],
+                        "Id": {
+                            "OrgId": {
+                                "Othr": {"Id": CREDITOR_REG},
+                            },
+                        },
+                    },
+                    "CdtrAcct": {
+                        "Id": {
+                            "Othr": {"Id": BENEFICIARY["account_number"]},
+                        },
+                    },
+                    "RmtInf": {
+                        "Ustrd": "High-value RTGS settlement via SARB SAMOS \u2013 Treasury funding",
+                    },
                 },
-                "MultiSignatureValidation": signatures,
+            },
+        }
+    }
+
+
+def build_pacs002_response(message_id: str, uetr: str, end_to_end_id: str, creation_dt: str) -> Dict[str, Any]:
+    tx_id = f"ABSA-SAMOS-259M-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    instr_id = f"PACS008-ABSA-{datetime.now(timezone.utc).strftime('%Y%m%d')}-01"
+    acceptance_dt = datetime.now(timezone.utc).isoformat()
+    response_msg_id = f"PACS002-ABSA-ZA-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
+    return {
+        "Document": {
+            "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.002.001.12",
+            "FIToFIPmtStsRpt": {
+                "GrpHdr": {
+                    "MsgId": response_msg_id,
+                    "CreDtTm": datetime.now(timezone.utc).isoformat(),
+                },
+                "OrgnlGrpInfAndSts": {
+                    "OrgnlMsgId": message_id,
+                    "OrgnlMsgNmId": "pacs.008.001.10",
+                    "GrpSts": "ACSC",
+                },
+                "TxInfAndSts": {
+                    "OrgnlInstrId": instr_id,
+                    "OrgnlEndToEndId": end_to_end_id,
+                    "OrgnlTxId": tx_id,
+                    "UETR": uetr,
+                    "TxSts": "ACSC",
+                    "StsRsnInf": {
+                        "Rsn": {"Cd": "SETT"},
+                        "AddtlInf": "RTGS settlement completed successfully via SARB SAMOS",
+                    },
+                    "AccptncDtTm": acceptance_dt,
+                    "InstgAgt": {
+                        "FinInstnId": {"BICFI": DEBTOR_BIC},
+                    },
+                    "InstdAgt": {
+                        "FinInstnId": {"BICFI": DEBTOR_BIC},
+                    },
+                },
+            },
+        }
+    }
+
+
+def build_pacs008_pasa_rtc(kore_id: str, uetr: str, creation_dt: str) -> Dict[str, Any]:
+    settlement_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    rtc_msg_id = f"PACS008-ABSA-RTC-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
+    instr_id = f"RTC-ABSA-{datetime.now(timezone.utc).strftime('%Y%m%d')}-01"
+    end_to_end_id = f"ZOLATAXI-RTC-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    tx_id = f"ABSA-RTC-259M-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    return {
+        "Document": {
+            "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.10",
+            "FIToFICstmrCdtTrf": {
+                "GrpHdr": {
+                    "MsgId": rtc_msg_id,
+                    "CreDtTm": creation_dt,
+                    "NbOfTxs": 1,
+                    "SttlmInf": {
+                        "SttlmMtd": "CLRG",
+                        "ClrSys": {"Prtry": "PASA-RTC"},
+                    },
+                    "InstgAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                    "InstdAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                },
+                "CdtTrfTxInf": {
+                    "PmtId": {
+                        "InstrId": instr_id,
+                        "EndToEndId": end_to_end_id,
+                        "TxId": tx_id,
+                        "UETR": uetr,
+                    },
+                    "PmtTpInf": {
+                        "SvcLvl": {"Prtry": "RTC"}
+                    },
+                    "IntrBkSttlmAmt": {"Ccy": PAYMENT_CURRENCY, "Amount": PAYMENT_AMOUNT},
+                    "IntrBkSttlmDt": settlement_date,
+                    "ChrgBr": "SLEV",
+                    "Dbtr": {"Nm": "ABSA Bank Limited", "PstlAdr": {"Ctry": "ZA"}},
+                    "DbtrAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                    "CdtrAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                    "Cdtr": {"Nm": BENEFICIARY["name"]},
+                    "CdtrAcct": {"Id": {"Othr": {"Id": BENEFICIARY["account_number"]}}},
+                    "RmtInf": {"Ustrd": "PASA RTC credit – immediate funds availability"},
+                },
+            },
+        }
+    }
+
+
+def build_pacs002_pasa_rtc(creation_dt: str, uetr: str) -> Dict[str, Any]:
+    response_msg_id = f"PACS002-RTC-ABSA-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
+    orig_msg_id = f"PACS008-ABSA-RTC-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
+    instr_id = f"RTC-ABSA-{datetime.now(timezone.utc).strftime('%Y%m%d')}-01"
+    end_to_end_id = f"ZOLATAXI-RTC-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    tx_id = f"ABSA-RTC-259M-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    acceptance_dt = datetime.now(timezone.utc).isoformat()
+    return {
+        "Document": {
+            "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.002.001.12",
+            "FIToFIPmtStsRpt": {
+                "GrpHdr": {"MsgId": response_msg_id, "CreDtTm": datetime.now(timezone.utc).isoformat()},
+                "OrgnlGrpInfAndSts": {
+                    "OrgnlMsgId": orig_msg_id,
+                    "OrgnlMsgNmId": "pacs.008.001.10",
+                    "GrpSts": "ACSC",
+                },
+                "TxInfAndSts": {
+                    "OrgnlInstrId": instr_id,
+                    "OrgnlEndToEndId": end_to_end_id,
+                    "OrgnlTxId": tx_id,
+                    "UETR": uetr,
+                    "TxSts": "ACSC",
+                    "AccptncDtTm": acceptance_dt,
+                },
             },
         }
     }
@@ -381,6 +533,7 @@ def main() -> int:
     }
 
     pacs008 = build_pacs008_omnifinal_mx(kore_id, uetr, message_id, end_to_end_id, creation_dt, signatures)
+    pacs002 = build_pacs002_response(message_id, uetr, end_to_end_id, creation_dt)
     mt103 = build_mt103_fields(kore_id, uetr, message_id, end_to_end_id)
     mt199 = build_mt199_acknowledgment(kore_id, uetr, message_id)
 
@@ -407,6 +560,7 @@ def main() -> int:
         "transfer_result": transfer_result,
         "post_transfer_completion": completion,
         "pacs008_payload": pacs008,
+        "pacs002_response": pacs002,
         "mt103_fields": mt103,
         "mt199_acknowledgment": mt199,
         "signatures": signatures,
