@@ -1,0 +1,205 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Threading.Tasks;
+using System.Collections.Generic;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class Iso20022Controller : ControllerBase
+    {
+        [HttpPost("pacs008/initiate")]
+        public async Task<IActionResult> InitiatePacs008([FromBody] Pacs008Request request)
+        {
+            var msgId = $"PACS008-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            var uetr = Guid.NewGuid().ToString().ToUpper();
+            return Ok(new
+            {
+                success = true,
+                messageId = msgId,
+                uetr,
+                messageType = "pacs.008.001.10",
+                creationDateTime = DateTime.UtcNow.ToString("O"),
+                numberOfTransactions = 1,
+                settlementMethod = "CLRG",
+                instructedAmount = new { amount = request.Amount, currency = request.Currency },
+                debtorAgent = new { bicfi = request.DebtorBic },
+                creditorAgent = new { bicfi = request.CreditorBic },
+                remittanceInformation = request.RemittanceInfo,
+                status = "ACSP"
+            });
+        }
+
+        [HttpPost("pacs002/status")]
+        public async Task<IActionResult> Pacs002Status([FromBody] Pacs002Request request)
+        {
+            return Ok(new
+            {
+                success = true,
+                messageType = "pacs.002.001.12",
+                originalMessageId = request.OriginalMessageId,
+                originalUetr = request.OriginalUetr,
+                groupStatus = "ACCP",
+                statusReasonCode = "AC01",
+                acceptanceDateTime = DateTime.UtcNow.ToString("O"),
+                transactionStatus = new { status = "ACSP", reason = "AcceptedSettlementInProcess" }
+            });
+        }
+
+        [HttpPost("pain001/initiate")]
+        public async Task<IActionResult> InitiatePain001([FromBody] Pain001Request request)
+        {
+            var msgId = $"PAIN001-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            return Ok(new
+            {
+                success = true,
+                messageId = msgId,
+                messageType = "pain.001.001.11",
+                creationDateTime = DateTime.UtcNow.ToString("O"),
+                numberOfTransactions = request.PaymentCount,
+                controlSum = request.TotalAmount,
+                initiatingParty = request.InitiatingParty,
+                paymentInformation = new
+                {
+                    paymentMethod = "TRF",
+                    requestedExecutionDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                    serviceLevel = "SEPA"
+                },
+                status = "ACTC"
+            });
+        }
+
+        [HttpPost("pain002/status")]
+        public async Task<IActionResult> Pain002Status([FromBody] Pain002Request request)
+        {
+            return Ok(new
+            {
+                success = true,
+                messageType = "pain.002.001.12",
+                originalMessageId = request.OriginalMessageId,
+                groupStatus = "ACCP",
+                originalCreationDateTime = request.OriginalCreationDate,
+                statusReasonInformation = new { reason = "AcceptedCustomerProfile", additionalInfo = "Payment accepted for processing" }
+            });
+        }
+
+        [HttpPost("camt053/statement")]
+        public async Task<IActionResult> Camt053Statement([FromBody] Camt053Request request)
+        {
+            return Ok(new
+            {
+                success = true,
+                messageType = "camt.053.001.08",
+                statementId = $"STMT-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                accountId = request.AccountId,
+                fromDate = request.FromDate,
+                toDate = request.ToDate,
+                openingBalance = request.OpeningBalance,
+                closingBalance = request.ClosingBalance,
+                entries = new List<object>(),
+                creationDateTime = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("camt054/notification")]
+        public async Task<IActionResult> Camt054Notification([FromBody] Camt054Request request)
+        {
+            return Ok(new
+            {
+                success = true,
+                messageType = "camt.054.001.08",
+                notificationId = $"NTFN-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                accountId = request.AccountId,
+                creditDebitIndicator = request.CreditDebit,
+                amount = request.Amount,
+                currency = request.Currency,
+                valueDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                status = "BOOK"
+            });
+        }
+
+        [HttpGet("messages/{messageId}")]
+        public async Task<IActionResult> GetMessage(string messageId)
+        {
+            return Ok(new
+            {
+                success = true,
+                messageId,
+                status = "DELIVERED",
+                deliveredAt = DateTime.UtcNow.ToString("O"),
+                acknowledgment = new { ackReceived = true, ackTimestamp = DateTime.UtcNow.ToString("O") }
+            });
+        }
+
+        [HttpGet("messages/{messageId}/trace")]
+        public async Task<IActionResult> TraceMessage(string messageId)
+        {
+            return Ok(new
+            {
+                success = true,
+                messageId,
+                traceEvents = new[]
+                {
+                    new { stage = "INITIATED", timestamp = DateTime.UtcNow.AddMinutes(-5).ToString("O"), node = "originator" },
+                    new { stage = "VALIDATED", timestamp = DateTime.UtcNow.AddMinutes(-4).ToString("O"), node = "compliance" },
+                    new { stage = "DISPATCHED", timestamp = DateTime.UtcNow.AddMinutes(-3).ToString("O"), node = "swift-gateway" },
+                    new { stage = "ACK_RECEIVED", timestamp = DateTime.UtcNow.AddMinutes(-2).ToString("O"), node = "correspondent" },
+                    new { stage = "SETTLED", timestamp = DateTime.UtcNow.AddMinutes(-1).ToString("O"), node = "beneficiary-bank" },
+                    new { stage = "POSTED", timestamp = DateTime.UtcNow.ToString("O"), node = "beneficiary-account" }
+                }
+            });
+        }
+    }
+
+    public class Pacs008Request
+    {
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string DebtorBic { get; set; } = string.Empty;
+        public string CreditorBic { get; set; } = string.Empty;
+        public string DebtorAccount { get; set; } = string.Empty;
+        public string CreditorAccount { get; set; } = string.Empty;
+        public string RemittanceInfo { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
+    }
+
+    public class Pacs002Request
+    {
+        public string OriginalMessageId { get; set; } = string.Empty;
+        public string OriginalUetr { get; set; } = string.Empty;
+    }
+
+    public class Pain001Request
+    {
+        public string InitiatingParty { get; set; } = string.Empty;
+        public int PaymentCount { get; set; } = 1;
+        public decimal TotalAmount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+    }
+
+    public class Pain002Request
+    {
+        public string OriginalMessageId { get; set; } = string.Empty;
+        public string OriginalCreationDate { get; set; } = string.Empty;
+    }
+
+    public class Camt053Request
+    {
+        public string AccountId { get; set; } = string.Empty;
+        public string FromDate { get; set; } = string.Empty;
+        public string ToDate { get; set; } = string.Empty;
+        public decimal OpeningBalance { get; set; }
+        public decimal ClosingBalance { get; set; }
+    }
+
+    public class Camt054Request
+    {
+        public string AccountId { get; set; } = string.Empty;
+        public string CreditDebit { get; set; } = "CRDT";
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+    }
+}

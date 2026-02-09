@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace KoreID.Module.Services;
 
-public class KoreIDGrpcService : KoreIDService.KoreIDServiceBase
+public class KoreIDGrpcService : global::KoreID.Module.KoreIDService.KoreIDServiceBase
 {
     private readonly IKoreIDService _service;
 

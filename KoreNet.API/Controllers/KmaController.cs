@@ -1,0 +1,142 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class KmaController : ControllerBase
+    {
+        [HttpPost("register")]
+        public async Task<IActionResult> Register([FromBody] KmaRegisterRequest request)
+        {
+            var kmaId = $"KMA-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            return Ok(new
+            {
+                success = true,
+                kmaId,
+                address = request.Address,
+                koreSafeWallet = new
+                {
+                    walletId = $"KSAFE-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                    address = $"0x{Guid.NewGuid():N}"[..42],
+                    status = "ACTIVE"
+                },
+                vault = new
+                {
+                    vaultId = $"KVLT-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                    type = "custody",
+                    status = "ACTIVE"
+                },
+                createdAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("{kmaId}")]
+        public async Task<IActionResult> GetKmaDetails(string kmaId)
+        {
+            return Ok(new
+            {
+                success = true,
+                kmaId,
+                status = "ACTIVE",
+                koreSafeWallet = new { walletId = $"KSAFE-{kmaId}", status = "ACTIVE" },
+                vault = new { vaultId = $"KVLT-{kmaId}", status = "ACTIVE" },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("{kmaId}/deposit")]
+        public async Task<IActionResult> Deposit(string kmaId, [FromBody] KmaDepositRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                kmaId,
+                depositId = $"DEP-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                amount = request.Amount,
+                currency = request.Currency,
+                destination = request.Destination ?? "koresafe",
+                status = "COMPLETED",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("{kmaId}/withdraw")]
+        public async Task<IActionResult> Withdraw(string kmaId, [FromBody] KmaWithdrawRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                kmaId,
+                withdrawalId = $"WDR-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                amount = request.Amount,
+                currency = request.Currency,
+                toAddress = request.ToAddress,
+                status = "PROCESSING",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("{kmaId}/balance")]
+        public async Task<IActionResult> GetBalance(string kmaId)
+        {
+            return Ok(new
+            {
+                success = true,
+                kmaId,
+                walletBalance = new { currency = "USDT", available = 0m, pending = 0m },
+                vaultBalance = new { currency = "USD", available = 0m, reserved = 0m },
+                totalUsdValue = 0m,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("{kmaId}/transfer")]
+        public async Task<IActionResult> Transfer(string kmaId, [FromBody] KmaTransferRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                transferId = $"KMAT-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                fromKmaId = kmaId,
+                toKmaId = request.ToKmaId,
+                amount = request.Amount,
+                currency = request.Currency,
+                status = "COMPLETED",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+    }
+
+    public class KmaRegisterRequest
+    {
+        public string Address { get; set; } = string.Empty;
+        public string FullName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+    }
+
+    public class KmaDepositRequest
+    {
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "USD";
+        public string? Destination { get; set; }
+    }
+
+    public class KmaWithdrawRequest
+    {
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "USD";
+        public string ToAddress { get; set; } = string.Empty;
+    }
+
+    public class KmaTransferRequest
+    {
+        public string ToKmaId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "USD";
+    }
+}

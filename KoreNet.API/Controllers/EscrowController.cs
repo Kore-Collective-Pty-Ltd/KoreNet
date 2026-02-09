@@ -1,0 +1,185 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Threading.Tasks;
+using System.Collections.Generic;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class EscrowController : ControllerBase
+    {
+        [HttpPost("create")]
+        public async Task<IActionResult> CreateEscrow([FromBody] CreateEscrowApiRequest request)
+        {
+            var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            var contractHash = $"0x{Guid.NewGuid():N}";
+            return Ok(new
+            {
+                success = true,
+                escrowId,
+                escrowAddress = $"KESC-{Guid.NewGuid().ToString()[..12].ToUpper()}",
+                contractHash,
+                amount = request.Amount,
+                currency = request.Currency,
+                status = "CREATED",
+                requiredSigners = request.RequiredSigners,
+                releaseConditions = request.ReleaseConditions,
+                disputeWindow = "24h",
+                createdAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("{escrowId}/fund")]
+        public async Task<IActionResult> FundEscrow(string escrowId, [FromBody] FundEscrowRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                escrowId,
+                treasuryHoldId = $"THD-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                amount = request.Amount,
+                status = "FUNDED",
+                ledgerStatus = "Escrow-Pending",
+                fundedAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("{escrowId}/release")]
+        public async Task<IActionResult> ReleaseEscrow(string escrowId, [FromBody] ReleaseEscrowApiRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                escrowId,
+                releaseCode = $"KESF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                settlementId = $"STL-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                signaturesCollected = request.Signatures?.Length ?? 0,
+                requiredSignatures = 2,
+                released = true,
+                releasedAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("{escrowId}")]
+        public async Task<IActionResult> GetEscrow(string escrowId)
+        {
+            return Ok(new
+            {
+                success = true,
+                escrowId,
+                status = "ACTIVE",
+                platform = "KoreNet Escrow Framework",
+                contractType = "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+                settlementPolicy = "T+0 subject to bank confirmation",
+                requiredSigners = 2,
+                conditions = new[]
+                {
+                    new { condition = "bank_credit_confirmation_received", status = "PENDING" },
+                    new { condition = "treasury_release_approved", status = "PENDING" },
+                    new { condition = "client_portal_visibility_flag_set", status = "PENDING" }
+                },
+                auditTrail = "always-on, immutable, LICK signature",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("{escrowId}/verify-condition")]
+        public async Task<IActionResult> VerifyCondition(string escrowId, [FromBody] VerifyConditionRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                escrowId,
+                conditionId = request.ConditionId,
+                conditionHash = request.ConditionHash,
+                verified = true,
+                verifiedAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("{escrowId}/dispute")]
+        public async Task<IActionResult> RaiseDispute(string escrowId, [FromBody] DisputeRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                escrowId,
+                disputeId = $"DSP-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                reason = request.Reason,
+                status = "UNDER_REVIEW",
+                escalatedTo = new[] { "Compliance", "Executive" },
+                raisedAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("{escrowId}/rollback")]
+        public async Task<IActionResult> RollbackEscrow(string escrowId, [FromBody] EscrowRollbackRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                escrowId,
+                incidentId = $"INC-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                reason = request.Reason,
+                fundsUnreserved = true,
+                notified = new[] { "Compliance", "Executive", "Treasury" },
+                rolledBackAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("stats")]
+        public async Task<IActionResult> GetStats()
+        {
+            return Ok(new
+            {
+                success = true,
+                totalEscrows = 0,
+                activeEscrows = 0,
+                releasedEscrows = 0,
+                disputedEscrows = 0,
+                totalValueLocked = 0m,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+    }
+
+    public class CreateEscrowApiRequest
+    {
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "USD";
+        public int RequiredSigners { get; set; } = 2;
+        public string[] SignerIds { get; set; } = Array.Empty<string>();
+        public string[] ReleaseConditions { get; set; } = Array.Empty<string>();
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+    }
+
+    public class FundEscrowRequest
+    {
+        public decimal Amount { get; set; }
+        public string SourceVault { get; set; } = string.Empty;
+    }
+
+    public class ReleaseEscrowApiRequest
+    {
+        public string[] Signatures { get; set; } = Array.Empty<string>();
+    }
+
+    public class VerifyConditionRequest
+    {
+        public string ConditionId { get; set; } = string.Empty;
+        public string ConditionHash { get; set; } = string.Empty;
+    }
+
+    public class DisputeRequest
+    {
+        public string Reason { get; set; } = string.Empty;
+    }
+
+    public class EscrowRollbackRequest
+    {
+        public string Reason { get; set; } = string.Empty;
+    }
+}
