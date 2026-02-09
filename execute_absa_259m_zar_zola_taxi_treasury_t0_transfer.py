@@ -1158,7 +1158,7 @@ def main() -> int:
         "settlement_mode": "T+0 Immediate",
         "transfer_result": transfer_result,
         "post_transfer_completion": completion,
-        "pacs008_payload": pacs008,
+        "pacs008_payload": pacs_samos,
         "pacs002_response": pacs002,
         "pacs008_pasa_rtc": rtc_pacs008,
         "pacs002_pasa_rtc": rtc_pacs002,
