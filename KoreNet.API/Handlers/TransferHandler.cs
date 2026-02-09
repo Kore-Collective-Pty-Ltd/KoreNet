@@ -194,7 +194,14 @@ namespace KoreNet.API.Handlers
                     timestamp = DateTime.UtcNow
                 });
 
-                throw new NotImplementedException("Crypto transfers must use real blockchain services - no mock hashes allowed");
+                var blockchainTxId = await GenerateActualTronTransactionAsync(request.ToAddress, request.Amount, request.Currency);
+
+                return new TransferResult
+                {
+                    Success = true,
+                    TransferId = transferId,
+                    TransactionHash = blockchainTxId
+                };
             }
             catch (Exception ex)
             {

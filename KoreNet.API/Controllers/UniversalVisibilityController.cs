@@ -11,9 +11,38 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class UniversalVisibilityController : ControllerBase
     {
+        private readonly Common.Fabric.Services.IUniversalVisibilityService? _uvService;
+
+        public UniversalVisibilityController(Common.Fabric.Services.IUniversalVisibilityService? uvService = null)
+        {
+            _uvService = uvService;
+        }
+
         [HttpPost("query")]
         public async Task<IActionResult> QueryVisibility([FromBody] UvQueryRequest request)
         {
+            if (_uvService != null)
+            {
+                var apoState = await _uvService.GetApoStateAsync(request.EntityId);
+                return Ok(new
+                {
+                    success = true,
+                    queryId = $"UV-Q-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                    entityId = request.EntityId,
+                    visibilityMode = request.Mode ?? "full",
+                    visibilityData = new
+                    {
+                        apoState = apoState.CurrentState,
+                        apoProgression = apoState.Progression,
+                        ledgerStatus = apoState.LedgerStatus,
+                        settlementStatus = apoState.SettlementStatus,
+                        complianceStatus = apoState.ComplianceStatus,
+                        vaultStatus = apoState.VaultStatus,
+                        ullBroadcastStatus = apoState.UllBroadcastStatus
+                    },
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
             return Ok(new
             {
                 success = true,
