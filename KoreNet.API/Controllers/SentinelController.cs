@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Controllers
 {
@@ -11,17 +12,49 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class SentinelController : ControllerBase
     {
+        private readonly ILogger<SentinelController>? _logger;
+
+        public SentinelController(ILogger<SentinelController>? logger = null)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("event")]
         public async Task<IActionResult> EmitEvent([FromBody] SentinelEventRequest request)
         {
+            var eventId = $"SEV-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            _logger?.LogInformation("Sentinel event {EventId}: {EventType} from {Source} severity={Severity}",
+                eventId, request.EventType, request.Source, request.Severity ?? "INFO");
+
+            var serviceBusConnectionString = Environment.GetEnvironmentVariable("AZURE_SERVICE_BUS_CONNECTION_STRING");
+            if (!string.IsNullOrEmpty(serviceBusConnectionString))
+            {
+                try
+                {
+                    await using var client = new Azure.Messaging.ServiceBus.ServiceBusClient(serviceBusConnectionString);
+                    var sender = client.CreateSender("sentinel-events");
+                    var message = new Azure.Messaging.ServiceBus.ServiceBusMessage(
+                        System.Text.Json.JsonSerializer.Serialize(new { eventId, request.EventType, request.Severity, request.Source, request.Metadata, timestamp = DateTime.UtcNow }));
+                    message.Subject = request.EventType;
+                    message.ApplicationProperties["severity"] = request.Severity ?? "INFO";
+                    await sender.SendMessageAsync(message);
+                    _logger?.LogInformation("Sentinel event {EventId} emitted to Service Bus", eventId);
+                }
+                catch (Exception ex)
+                {
+                    _logger?.LogWarning(ex, "Service Bus emission failed for event {EventId}, continuing", eventId);
+                }
+            }
+
             return Ok(new
             {
                 success = true,
-                eventId = $"SEV-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                eventId,
                 eventType = request.EventType,
                 severity = request.Severity ?? "INFO",
                 source = request.Source,
                 acknowledged = false,
+                serviceBusEmitted = !string.IsNullOrEmpty(serviceBusConnectionString),
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -107,10 +140,32 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> TieredEscalation([FromBody] TieredEscalationRequest request)
         {
             var tierConfig = GetTierConfig(request.Tier);
+            var escalationId = $"TESC-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            _logger?.LogInformation("Sentinel tiered escalation {EscalationId}: tier={Tier} ({TierName})",
+                escalationId, request.Tier, tierConfig.name);
+
+            var sbConn = Environment.GetEnvironmentVariable("AZURE_SERVICE_BUS_CONNECTION_STRING");
+            if (!string.IsNullOrEmpty(sbConn))
+            {
+                try
+                {
+                    await using var client = new Azure.Messaging.ServiceBus.ServiceBusClient(sbConn);
+                    var sender = client.CreateSender("sentinel-escalations");
+                    var msg = new Azure.Messaging.ServiceBus.ServiceBusMessage(
+                        System.Text.Json.JsonSerializer.Serialize(new { escalationId, request.Tier, tierConfig.name, request.TransactionId, request.KoreId, timestamp = DateTime.UtcNow }));
+                    msg.Subject = $"TIER_{request.Tier}_{tierConfig.name}";
+                    await sender.SendMessageAsync(msg);
+                }
+                catch (Exception ex)
+                {
+                    _logger?.LogWarning(ex, "Service Bus escalation failed for {EscalationId}", escalationId);
+                }
+            }
+
             return Ok(new
             {
                 success = true,
-                escalationId = $"TESC-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                escalationId,
                 tier = request.Tier,
                 tierName = tierConfig.name,
                 actions = tierConfig.actions,

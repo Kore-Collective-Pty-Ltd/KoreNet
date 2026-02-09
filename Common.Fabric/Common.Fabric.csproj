@@ -36,13 +36,6 @@
     <PackageReference Include="Grpc.Tools" Version="2.*" PrivateAssets="All" />
   </ItemGroup>
   <ItemGroup>
-    <Protobuf Include="../protos/korefabric.proto" GrpcServices="Client" />
-  </ItemGroup>
-  <ItemGroup>
-    <Protobuf Include="../protos/korefabric.proto" GrpcServices="Client" />
     <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" />
   </ItemGroup>
-
-
-
 </Project>
