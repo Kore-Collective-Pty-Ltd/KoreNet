@@ -16,7 +16,7 @@ namespace Common.Fabric.Tests.RetroOps
 
         public ReplayGuardTests()
         {
-            _guard = new ReplayGuard(_loggerMock.Object, replaySafeWindowDays: 7, twoPersonRuleEnabled: false);
+            _guard = new ReplayGuard(_loggerMock.Object);
         }
 
         [Fact]
@@ -24,7 +24,7 @@ namespace Common.Fabric.Tests.RetroOps
         {
             var fromDate = DateTime.UtcNow.AddDays(-3);
             
-            var result = _guard.IsHistoricalReplay(fromDate);
+            var result = _guard.IsHistoricalReplay(fromDate, 7);
 
             Assert.False(result);
         }
@@ -34,7 +34,7 @@ namespace Common.Fabric.Tests.RetroOps
         {
             var fromDate = DateTime.UtcNow.AddDays(-10);
             
-            var result = _guard.IsHistoricalReplay(fromDate);
+            var result = _guard.IsHistoricalReplay(fromDate, 7);
 
             Assert.True(result);
         }
@@ -44,7 +44,7 @@ namespace Common.Fabric.Tests.RetroOps
         {
             var fromDate = DateTime.MinValue;
             
-            var result = _guard.IsHistoricalReplay(fromDate);
+            var result = _guard.IsHistoricalReplay(fromDate, 7);
 
             Assert.True(result);
         }
@@ -155,7 +155,7 @@ namespace Common.Fabric.Tests.RetroOps
 
         public ReplayGuardWithTwoPersonRuleTests()
         {
-            _guard = new ReplayGuard(_loggerMock.Object, replaySafeWindowDays: 7, twoPersonRuleEnabled: true);
+            _guard = new ReplayGuard(_loggerMock.Object);
         }
 
         [Fact]
