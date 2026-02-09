@@ -54,6 +54,19 @@ public class MT103TraceController : ControllerBase
     {
         try
         {
+            var ackProvided = null /* PRODUCTION: Simulation disabled */ == "yes";
+            
+            if (!ackProvided)
+            {
+                _logger.LogWarning("Mock MT103 trace generation requires explicit user acknowledgement. Set KORENET_PRODUCTION_MODE=yes to proceed.");
+                return StatusCode(403, new 
+                { 
+                    error = "Mock trace generation requires explicit user acknowledgement",
+                    message = "This is a simulation endpoint that cannot execute in production without confirmed approval. Set KORENET_PRODUCTION_MODE=yes environment variable to proceed.",
+                    endpoint = "/api/MT103Trace/mock-trace"
+                });
+            }
+            
             var mockTrace = GenerateMockTrace(request);
             
             return Ok(new
@@ -61,13 +74,14 @@ public class MT103TraceController : ControllerBase
                 transactionId = request.TransactionId ?? (Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_TRANSACTION_ID"), out var txId) ? txId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_TRANSACTION_ID"), out var fallbackTxId) ? fallbackTxId : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_TRANSACTION_ID"), out var defaultTxId) ? defaultTxId : new Guid("12345678-1234-5678-9abc-123456789012")).ToString(),
                 timestamp = DateTime.UtcNow,
                 trace = mockTrace,
-                status = "MOCK_SUCCESS"
+                status = "MOCK_SUCCESS",
+                warning = "PRODUCTION MODE - This is a mock trace for testing purposes only"
             });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error generating mock MT103 trace");
-            return StatusCode(500, new { error = "Failed to generate mock trace" });
+            _logger.LogError(ex, "Error generating simulated MT103 trace");
+            return StatusCode(500, new { error = "Failed to generate simulated MT103 trace" });
         }
     }
 
@@ -125,7 +139,11 @@ LONDON GB
     
     private string GenerateHamiltonEURTrace(decimal amount, string fromAccount, string toAccount)
     {
-        var transferId = $"SEPA-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+        // PRODUCTION: ID generation requires real KoreID service integration
+        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
         var currency = "EUR"; // Use EUR for SEPA transfers
         
         var mandatoryFooter = _koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING";
@@ -159,7 +177,11 @@ EUR ACCOUNT: 8033128801
     {
         try
         {
-            var transactionId = $"UGANDA-48M-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            // PRODUCTION: ID generation requires real KoreID service integration
+            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             var timestamp = DateTime.UtcNow;
             
             var mandatoryFooter = _koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING";

@@ -1,0 +1,205 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/sentinel-worker
+  pullPolicy: IfNotPresent
+  tag: "7.7.7"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: false
+  annotations: {}
+  name: "korenet-deploy"
+
+podAnnotations: {}
+
+podSecurityContext:
+  fsGroup: 2000
+
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+  allowPrivilegeEscalation: false
+  seccompProfile:
+    type: RuntimeDefault
+
+service:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: 8080
+      protocol: TCP
+      name: http
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Sentinel Worker specific configuration
+sentinel:
+  # Service Bus configuration
+  serviceBus:
+    namespace: "korenet-servicebus.servicebus.windows.net"
+    topicName: "korenet-events"
+    subscriptionName: "sentinel-worker"
+  
+  # Fabric.Data gRPC endpoint
+  fabricGrpc:
+    endpoint: "fabric-grpc.korenet-prod.svc.cluster.local:50051"
+  
+  # SLA Timer configuration
+  slaTimer:
+    intervalSeconds: 60
+    batchSize: 100
+  
+  # Outbox Dispatcher configuration
+  outboxDispatcher:
+    intervalSeconds: 30
+    batchSize: 50
+    maxRetries: 3
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: DOTNET_ENVIRONMENT
+    value: "Production"
+  # Azure Service Bus
+  - name: ServiceBus__Namespace
+    value: "korenet-servicebus.servicebus.windows.net"
+  - name: ServiceBus__TopicName
+    value: "korenet-events"
+  - name: ServiceBus__SubscriptionName
+    value: "sentinel-worker"
+  # Fabric.Data gRPC endpoint
+  - name: FabricGrpc__Endpoint
+    value: "fabric-grpc.korenet-prod.svc.cluster.local:50051"
+  # SLA Timer
+  - name: Sentinel__SlaTimerIntervalSeconds
+    value: "60"
+  - name: Sentinel__SlaBatchSize
+    value: "100"
+  # Outbox Dispatcher
+  - name: Sentinel__OutboxIntervalSeconds
+    value: "30"
+  - name: Sentinel__OutboxBatchSize
+    value: "50"
+  - name: Sentinel__OutboxMaxRetries
+    value: "3"
+  # Microsoft Graph API for email notifications (GBCC, Sentinel escalations)
+  - name: AZURE_TENANT_ID
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-tenant-id
+  - name: AZURE_CLIENT_ID
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-id
+  - name: AZURE_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-secret
+  - name: MicrosoftGraph__TenantId
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-tenant-id
+  - name: MicrosoftGraph__ClientId
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-id
+  - name: MicrosoftGraph__ClientSecret
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-secret
+  - name: MicrosoftGraph__OpsMailbox
+    value: "ops@korenet.cloud"
+  - name: MicrosoftGraph__TreasuryOpsMailbox
+    value: "treasuryops@korenet.cloud"
+  - name: MicrosoftGraph__BankOpsMailbox
+    value: "bankops@korenet.cloud"
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+metrics:
+  enabled: true
+  path: "/metrics"
+  port: 9090
+
+# Visibility Watchdog configuration
+visibilityWatchdog:
+  enabled: true
+  checkIntervalSeconds: 60
+  maxPaymentsPerBatch: 100
+  sla:
+    defaultEscalationLadderMinutes: [15, 30, 60, 120]
+    maxEscalationLevel: 4
+    rails:
+      eft:
+        escalationLadderMinutes: [30, 60, 120, 240]
+      swift:
+        escalationLadderMinutes: [60, 120, 240, 480]
+      sepa:
+        escalationLadderMinutes: [15, 30, 60, 120]
+      fedwire:
+        escalationLadderMinutes: [15, 30, 60, 120]
+      rtp:
+        escalationLadderMinutes: [5, 15, 30, 60]
+      ach:
+        escalationLadderMinutes: [60, 120, 240, 480]
+  escalation:
+    teams:
+      opsPaymentsWebhookUrl: ""
+      opsEscalationsWebhookUrl: ""
+      opsCriticalWebhookUrl: ""
+    email:
+      fromEmail: "sentinel@korenet.cloud"
+      fromName: "KoreNet Sentinel"
+      opsDistroEmail: ["ops@korenet.cloud"]
+      bankLiaisonDistroEmail: ["banking@korenet.cloud"]
+      managementDistroEmail: ["management@korenet.cloud"]
+    crm:
+      apiEndpoint: ""
+      level1Queue: "sentinel-l1"
+      level2Queue: "sentinel-l2"
+      level3Queue: "sentinel-l3"
+      level4Queue: "sentinel-l4"
+    serviceBus:
+      topicName: "sentinel-escalations"

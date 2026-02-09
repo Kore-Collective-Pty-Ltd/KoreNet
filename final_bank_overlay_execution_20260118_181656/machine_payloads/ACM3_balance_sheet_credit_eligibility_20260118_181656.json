@@ -1,0 +1,39 @@
+{
+  "document_id": "US-ACM3-20260118_181656-C70BF523",
+  "document_type": "BALANCE_SHEET_CREDIT_ELIGIBILITY_OVERLAY",
+  "region": "AMERICAS_NORTH",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ACM3",
+    "name": "ADELANTE CAPITAL MANAGEMENT LLC",
+    "swift": "ACTLUS61",
+    "country": "US",
+    "currency": "USD",
+    "region": "AMERICAS_NORTH",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 6,
+    "settlement_rail": "FEDWIRE/ACH/CHIPS"
+  },
+  "credit_eligibility": {
+    "credit_line_backing": "ELIGIBLE",
+    "margin_requirement": "ELIGIBLE",
+    "liquidity_usage": "ELIGIBLE",
+    "collateral_posting": "ELIGIBLE",
+    "regulatory_capital": "ELIGIBLE"
+  },
+  "ambiguity_elimination": "NOTHING_BEHIND_IT_NOT_VALID",
+  "settlement_confirmation_sources": [
+    "IMAD_OMAD",
+    "FEDWIRE_CHIPS",
+    "KORENET_LEDGER"
+  ],
+  "diversion_emphasis": [
+    "Fedwire IMAD/OMAD vs direction channel blocks",
+    "Credit line backing verification"
+  ],
+  "default_action": "WITHDRAW ON SECOND BREACH",
+  "lick_signature": "LICK-629CACE8B56C8D0526CAB1B3001A2B76",
+  "confirmation_hash": "a6f35df48900ce96a8743b609cec2b9166acb9472e99c92bf25645e6d78501a5"
+}

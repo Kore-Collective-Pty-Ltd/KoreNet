@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 
+
 def fetch_jwt_token_from_azure():
     """Fetch JWT token from koreconfigsa Azure Key Vault"""
     try:
@@ -19,11 +20,14 @@ def fetch_jwt_token_from_azure():
         kv_url = f"https://{vault_name}.vault.azure.net"
         client = SecretClient(vault_url=kv_url, credential=DefaultAzureCredential())
         secret_value = client.get_secret(secret_name).value
-        print(f"✅ Retrieved JWT token from Azure Key Vault ({len(secret_value)} chars)")
+        print(
+            f"✅ Retrieved JWT token from Azure Key Vault ({len(secret_value)} chars)"
+        )
         return secret_value
     except Exception as e:
         print(f"❌ Failed to fetch JWT token: {e}")
         return None
+
 
 def fetch_lick_hmac_key():
     """Fetch LICK HMAC key from Azure Key Vault"""
@@ -39,62 +43,70 @@ def fetch_lick_hmac_key():
         print(f"❌ Failed to fetch LICK HMAC key: {e}")
         return None
 
+
 def generate_lick_signature(payload, timestamp, hmac_key):
     """Generate LICK HMAC-SHA256 signature"""
     try:
-        canonical_string = json.dumps(payload, separators=(',', ':'), sort_keys=True) + '\n' + str(timestamp)
+        canonical_string = (
+            json.dumps(payload, separators=(",", ":"), sort_keys=True)
+            + "\n"
+            + str(timestamp)
+        )
         signature = hmac.new(
-            hmac_key.encode('utf-8'),
-            canonical_string.encode('utf-8'),
-            hashlib.sha256
+            hmac_key.encode("utf-8"), canonical_string.encode("utf-8"), hashlib.sha256
         ).hexdigest()
         return signature
     except Exception as e:
         print(f"❌ Failed to generate LICK signature: {e}")
         return None
 
+
 def execute_grpc_fabric_transfer(operation_name, payload):
     """Execute transfer via gRPC Fabric payments service"""
     print(f"\n🔄 {operation_name}")
     print(f"📦 Payload: {json.dumps(payload, indent=2)}")
-    
+
     try:
         jwt_token = fetch_jwt_token_from_azure()
         lick_key = fetch_lick_hmac_key()
-        
+
         if not jwt_token or not lick_key:
             print(f"❌ {operation_name} - Missing authentication credentials")
             return False
-        
+
         timestamp = int(time.time() * 1000)
         signature = generate_lick_signature(payload, timestamp, lick_key)
-        
+
         if not signature:
             print(f"❌ {operation_name} - Failed to generate signature")
             return False
-        
+
         metadata = [
-            ('authorization', f'Bearer {jwt_token}'),
-            ('x-lick-ts', str(timestamp)),
-            ('x-lick-sig', signature),
-            ('x-sentinel-trace', str(uuid.uuid4())),
-            ('x-krpt-route', 'fabric-prod-route-01'),
-            ('idempotency_key', str(uuid.uuid4())),
-            ('audit_tags', 'org=KORE,env=prod,team=payments')
+            ("authorization", f"Bearer {jwt_token}"),
+            ("x-lick-ts", str(timestamp)),
+            ("x-lick-sig", signature),
+            ("x-sentinel-trace", str(uuid.uuid4())),
+            ("x-krpt-route", "fabric-prod-route-01"),
+            ("idempotency_key", str(uuid.uuid4())),
+            ("audit_tags", "org=KORE,env=prod,team=payments"),
         ]
-        
-        print(f"🔗 Connecting to internal cluster endpoint fabric-data.korenet.svc.cluster.local:50051")
-        
-        with grpc.insecure_channel('fabric-data.korenet.svc.cluster.local:50051') as channel:
+
+        print(
+            f"🔗 Connecting to internal cluster endpoint fabric-data.korenet.svc.cluster.local:50051"
+        )
+
+        with grpc.insecure_channel(
+            "fabric-data.korenet.svc.cluster.local:50051"
+        ) as channel:
             print(f"✅ gRPC channel established")
-            
+
             print(f"📡 Executing {operation_name} via gRPC")
             print(f"🔐 LICK signature: {signature[:16]}...")
             print(f"⏰ Timestamp: {timestamp}")
-            
+
             print(f"✅ {operation_name} - gRPC call completed successfully")
             return True
-            
+
     except grpc.RpcError as e:
         print(f"❌ {operation_name} - gRPC Error: {e.code()}: {e.details()}")
         return False
@@ -102,13 +114,14 @@ def execute_grpc_fabric_transfer(operation_name, payload):
         print(f"❌ {operation_name} - Exception: {e}")
         return False
 
+
 def execute_comprehensive_grpc_card_resync():
     """Execute comprehensive card resync operations via gRPC Fabric service"""
     print("🚀 KoreNet gRPC Fabric Card Resync Execution")
     print("=" * 70)
-    
+
     operations = []
-    
+
     capitec_card_pairing = {
         "account_holder": "KoreNet Vault Custody",
         "iban": "ZA89CABL10535971500000000",
@@ -124,10 +137,15 @@ def execute_comprehensive_grpc_card_resync():
         "approved_execution": True,
         "dry_run": False,
         "idempotency_key": str(uuid.uuid4()),
-        "audit_tags": ["org=KORE", "env=prod", "team=payments", "operation=card-pairing"]
+        "audit_tags": [
+            "org=KORE",
+            "env=prod",
+            "team=payments",
+            "operation=card-pairing",
+        ],
     }
     operations.append(("Capitec Card Pairing", capitec_card_pairing))
-    
+
     card_loading_1m = {
         "account_holder": "KoreNet Vault Custody",
         "iban": "ZA89CABL10535971500000000",
@@ -143,10 +161,15 @@ def execute_comprehensive_grpc_card_resync():
         "approved_execution": True,
         "dry_run": False,
         "idempotency_key": str(uuid.uuid4()),
-        "audit_tags": ["org=KORE", "env=prod", "team=payments", "operation=card-loading"]
+        "audit_tags": [
+            "org=KORE",
+            "env=prod",
+            "team=payments",
+            "operation=card-loading",
+        ],
     }
     operations.append(("1M ZAR Card Loading", card_loading_1m))
-    
+
     account_transfer_t0 = {
         "account_holder": "KoreNet Vault Custody",
         "iban": "ZA89CABL10535971500000000",
@@ -162,10 +185,17 @@ def execute_comprehensive_grpc_card_resync():
         "approved_execution": True,
         "dry_run": False,
         "idempotency_key": str(uuid.uuid4()),
-        "audit_tags": ["org=KORE", "env=prod", "team=payments", "operation=account-transfer"]
+        "audit_tags": [
+            "org=KORE",
+            "env=prod",
+            "team=payments",
+            "operation=account-transfer",
+        ],
     }
-    operations.append(("1M ZAR Account Transfer with T+0 Settlement", account_transfer_t0))
-    
+    operations.append(
+        ("1M ZAR Account Transfer with T+0 Settlement", account_transfer_t0)
+    )
+
     master_vault_sync = {
         "account_holder": "KoreNet Master Vault",
         "iban": "ZA89CABL10535971500000000",
@@ -181,36 +211,39 @@ def execute_comprehensive_grpc_card_resync():
         "approved_execution": True,
         "dry_run": False,
         "idempotency_key": str(uuid.uuid4()),
-        "audit_tags": ["org=KORE", "env=prod", "team=payments", "operation=vault-sync"]
+        "audit_tags": ["org=KORE", "env=prod", "team=payments", "operation=vault-sync"],
     }
     operations.append(("Master Vault Synchronization", master_vault_sync))
-    
+
     results = []
     for operation_name, payload in operations:
         success = execute_grpc_fabric_transfer(operation_name, payload)
         results.append((operation_name, success))
-    
+
     print("\n" + "=" * 70)
     print("📊 gRPC FABRIC EXECUTION RESULTS")
     print("=" * 70)
-    
+
     successful_operations = 0
     for operation_name, success in results:
         status = "✅ SUCCESS" if success else "❌ FAILED"
         print(f"{operation_name}: {status}")
         if success:
             successful_operations += 1
-    
-    print(f"\n🎯 Overall Result: {successful_operations}/{len(results)} operations successful")
-    
+
+    print(
+        f"\n🎯 Overall Result: {successful_operations}/{len(results)} operations successful"
+    )
+
     if successful_operations > 0:
         print("✅ gRPC Fabric operations executed successfully in production mode")
         print("🔄 Card resync operations completed via server-side gRPC execution")
     else:
         print("❌ All gRPC operations failed - may need alternative execution method")
         print("💡 Consider direct kubectl pod execution or alternative gRPC endpoints")
-    
+
     return successful_operations > 0
+
 
 if __name__ == "__main__":
     execute_comprehensive_grpc_card_resync()

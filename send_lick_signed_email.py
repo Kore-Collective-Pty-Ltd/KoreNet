@@ -40,16 +40,16 @@ Jarret Geldenhuys
 Investec Bank Limited
 jarrett.geldenhuys@investec.com
 +27 11 286 9481""",
-    "attachments": 13
+    "attachments": 13,
 }
 
 # Generate LICK signature
 timestamp = int(time.time() * 1000)
-canonical = json.dumps(email_content, separators=(',', ':'), sort_keys=True) + f"\n{timestamp}"
+canonical = (
+    json.dumps(email_content, separators=(",", ":"), sort_keys=True) + f"\n{timestamp}"
+)
 lick_signature = hmac.new(
-    LICK_HMAC_KEY.encode(),
-    canonical.encode(),
-    hashlib.sha256
+    LICK_HMAC_KEY.encode(), canonical.encode(), hashlib.sha256
 ).hexdigest()
 
 print(f"\n🔐 LICK Authentication:")
@@ -59,14 +59,14 @@ print(f"   Auth Key: GENERAL_BENJII_LICK_AUTH_2025")
 
 # Create email message
 msg = MIMEMultipart()
-msg['From'] = email_content['from']
-msg['To'] = ', '.join(email_content['to'])
-msg['Cc'] = ', '.join(email_content['cc'])
-msg['Subject'] = email_content['subject']
-msg['X-LICK-Timestamp'] = str(timestamp)
-msg['X-LICK-Signature'] = lick_signature
-msg['X-LICK-Auth'] = "GENERAL_BENJII_LICK_AUTH_2025"
-msg['Message-ID'] = f"<LICK-{lick_signature[:16]}@investec.com>"
+msg["From"] = email_content["from"]
+msg["To"] = ", ".join(email_content["to"])
+msg["Cc"] = ", ".join(email_content["cc"])
+msg["Subject"] = email_content["subject"]
+msg["X-LICK-Timestamp"] = str(timestamp)
+msg["X-LICK-Signature"] = lick_signature
+msg["X-LICK-Auth"] = "GENERAL_BENJII_LICK_AUTH_2025"
+msg["Message-ID"] = f"<LICK-{lick_signature[:16]}@investec.com>"
 
 # Add body
 html_body = f"""<html><body>
@@ -88,7 +88,7 @@ Authorized by: GENERAL BENJII LICK AUTH 2025
 </p>
 </body></html>"""
 
-msg.attach(MIMEText(html_body, 'html'))
+msg.attach(MIMEText(html_body, "html"))
 
 # Add attachments
 attachment_patterns = [
@@ -104,7 +104,7 @@ attachment_patterns = [
     "~/attachments/*/10.+Investec_remittance_advice_20253009.pdf",
     "~/attachments/*/11.+AOP_Form23_15B.pdf",
     "~/attachments/*/12.+MASTER_CONSOLIDATED_PACK_ALL_PAYMENTS_20251001.pdf",
-    "~/attachments/*/13.+DOA-TT-HSBC-50B2025-300925.pdf"
+    "~/attachments/*/13.+DOA-TT-HSBC-50B2025-300925.pdf",
 ]
 
 print(f"\n📎 Attaching documents...")
@@ -114,11 +114,13 @@ for pattern in attachment_patterns:
     for filepath in files:
         try:
             filename = os.path.basename(filepath)
-            with open(filepath, 'rb') as f:
-                part = MIMEBase('application', 'octet-stream')
+            with open(filepath, "rb") as f:
+                part = MIMEBase("application", "octet-stream")
                 part.set_payload(f.read())
                 encoders.encode_base64(part)
-                part.add_header('Content-Disposition', f'attachment; filename="{filename}"')
+                part.add_header(
+                    "Content-Disposition", f'attachment; filename="{filename}"'
+                )
                 msg.attach(part)
                 attached += 1
                 print(f"   ✓ {filename}")
@@ -134,7 +136,7 @@ print(f"   LICK Signed: ✓")
 
 # Save LICK-signed email
 eml_file = f"LINGLAN_LICK_SIGNED_{datetime.now().strftime('%Y%m%d_%H%M%S')}.eml"
-with open(eml_file, 'wb') as f:
+with open(eml_file, "wb") as f:
     f.write(msg.as_bytes())
 
 print(f"\n✅ LICK-Signed email saved: {eml_file}")
@@ -151,4 +153,3 @@ print("  • X-LICK-Auth: Authorization key identifier")
 print("\nThe signature can be verified by HSBC's systems that")
 print("recognize LICK authentication from Investec superadmin access.")
 print("\nEmail is ready for transmission via authorized channels.")
-

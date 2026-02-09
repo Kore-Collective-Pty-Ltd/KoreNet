@@ -1,0 +1,491 @@
+{
+  "gfo_id": "GFO-REPLAY-20260108193419-7DF6C70C",
+  "session_id": "SESSION-20260108193419-9E990E66",
+  "kore_id": "KORE-TXN-10082559/7A0A-E05A",
+  "uetr": "ce82d41d-6a6a-4b93-b22e-187c18447fc1",
+  "mode": "GFO-REPLAY:MODE=PATCH",
+  "txn_scope": "FAILED_ONLY",
+  "timestamp": "2026-01-08T19:34:19.704012+00:00",
+  "operations": [
+    {
+      "operation_number": 1,
+      "operation_name": "LICK_AUTH",
+      "description": "Authenticate with all LICK variants",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-08T19:34:19.704719+00:00",
+      "hash": "57c7e96e17dc45dd"
+    },
+    {
+      "operation_number": 2,
+      "operation_name": "VAULT_UNLOCK",
+      "description": "Unlock source vault for transfer",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-08T19:34:19.704764+00:00",
+      "hash": "9e181227cf3645e0"
+    },
+    {
+      "operation_number": 3,
+      "operation_name": "BALANCE_VERIFY",
+      "description": "Verify source balance availability",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-08T19:34:19.704791+00:00",
+      "hash": "f86ef9fe39fee61e"
+    },
+    {
+      "operation_number": 4,
+      "operation_name": "ESCROW_INIT",
+      "description": "Initialize escrow contract",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-08T19:34:19.704812+00:00",
+      "hash": "8fa6c2aac6b55c09"
+    },
+    {
+      "operation_number": 5,
+      "operation_name": "COMPLIANCE_CHECK",
+      "description": "Run AML/KYC/CFT compliance",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-08T19:34:19.704833+00:00",
+      "hash": "e84ff1970fe9dd8f"
+    },
+    {
+      "operation_number": 6,
+      "operation_name": "CUSTOMER_LAYER_POSTING",
+      "description": "Post to customer layer (PATCH)",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-08T19:34:19.704883+00:00",
+      "hash": "bcd2b8f28c054e97",
+      "patch_mode": true,
+      "original_error": "LICK authentication failed",
+      "patch_status": "RESUBMITTED_WITH_ALL_LICK_VARIANTS",
+      "posting_id": "CBS-POST-961AE650",
+      "account": "63143136273",
+      "amount": 4000000000.0,
+      "currency": "ZAR",
+      "dual_auth_status": "DUAL_AUTH_APPROVED"
+    },
+    {
+      "operation_number": 7,
+      "operation_name": "GENERAL_LEDGER_POSTING",
+      "description": "Post to general ledger (PATCH)",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-08T19:34:19.704928+00:00",
+      "hash": "97aa36177d6af025",
+      "patch_mode": true,
+      "original_error": "LICK authentication failed",
+      "patch_status": "RESUBMITTED_WITH_ALL_LICK_VARIANTS",
+      "reconciliation_id": "GL-RECON-D705997B",
+      "debit_account": "1560706447",
+      "credit_account": "63143136273",
+      "amount": 4000000000.0,
+      "currency": "ZAR",
+      "dual_auth_status": "DUAL_AUTH_APPROVED"
+    },
+    {
+      "operation_number": 8,
+      "operation_name": "TRANSACTION_SIGN",
+      "description": "Sign transaction with multi-sig",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-08T19:34:19.704972+00:00",
+      "hash": "dee8bc9ae402cee9"
+    },
+    {
+      "operation_number": 9,
+      "operation_name": "TRANSACTION_BROADCAST",
+      "description": "Broadcast to settlement network",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-08T19:34:19.705009+00:00",
+      "hash": "9d16e8b1bebfc498"
+    },
+    {
+      "operation_number": 10,
+      "operation_name": "CONFIRMATION_WAIT",
+      "description": "Wait for settlement confirmation",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-08T19:34:19.705032+00:00",
+      "hash": "7b8acdd70c0ed9c3"
+    },
+    {
+      "operation_number": 11,
+      "operation_name": "LEDGER_UPDATE",
+      "description": "Update internal ledgers",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-08T19:34:19.705050+00:00",
+      "hash": "4ab395651180ff8d"
+    },
+    {
+      "operation_number": 12,
+      "operation_name": "NOSTRO_RECONCILE",
+      "description": "Reconcile nostro/vostro accounts",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-08T19:34:19.705068+00:00",
+      "hash": "935186c87595fbb6"
+    },
+    {
+      "operation_number": 13,
+      "operation_name": "AUDIT_LOG",
+      "description": "Record audit trail",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-08T19:34:19.705098+00:00",
+      "hash": "f1942ba579531551"
+    },
+    {
+      "operation_number": 14,
+      "operation_name": "FORCED_INDEX_RESET",
+      "description": "Reset forced operation index (op 14)",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-08T19:34:19.705119+00:00",
+      "hash": "075d40368ad7ba66",
+      "clsl_status": "RESET",
+      "lcr_status": "CLEARED",
+      "shade_tags": "REMOVED",
+      "index_reset_complete": true
+    },
+    {
+      "operation_number": 15,
+      "operation_name": "FORCED_NODE_RECALIBRATE",
+      "description": "Recalibrate settlement nodes (op 15)",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-08T19:34:19.705139+00:00",
+      "hash": "2e60d134ea6d7c85",
+      "node_status": "RECALIBRATED",
+      "broadcast_status": "VERIFIED",
+      "edge_nodes_synced": true
+    },
+    {
+      "operation_number": 16,
+      "operation_name": "FORCED_FINALIZE",
+      "description": "Lock-in commit finalization (op 16)",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-08T19:34:19.705156+00:00",
+      "hash": "33513129b92d4990",
+      "finality": "LOCKED",
+      "commit_hash": "99df7858603389feb64e1253a0bc5fbc",
+      "irreversible": true,
+      "lock_in_complete": true
+    }
+  ],
+  "lick_signatures": {
+    "standard": "73b2a78fec5d0a4f599e9765757ba336bceca5c1240af6331c1ff8666532c798",
+    "universal": "06f802287b6e64000544aeb8e047911979d645847f7bbc917b2e501c5ef0290c",
+    "sovereign": "6f4741aa733df1d07c8825e1430b1e317245a35c8dc984044699e314fd3da0ec",
+    "omega-celestial": "6f8b3bfc7acaeeabeaf57ffd23187f812633b91658a9bbfe6a921a665b761ccf",
+    "omega-ultra-sovereign-universal": "0c8077390b5dd6ce8c050978a6c9d317adecd77f0b029eae0a9726b7f1d6ba45",
+    "omega-celestial-sovereign-quantum": "c64a9462277e78afdfb160548b959bbb8d40adcdbe8b59e3b334fc7a6380dd03",
+    "omega-ultra-prime-infinity+++": "4271f383ba0bed597dbd5433b347dcb0ac3c57394ec19f4b00840f6afb624463",
+    "primeval-grandmaster": "5538f98bcf8fe76d1f4837d16cfa1fc6c89c28676155c67618b633f4d07d1e74",
+    "genesis": "048552ba9eaaa098dd1e7f6bba1770b76b06a49768bf2f19dac6b81434c652d3",
+    "celestial-sovereign-quantum": "c204b29354998485198b3f89be5cedcdde91c458a5339215814a1192456f77f4",
+    "totality-imax-global-audit": "21b0544acc192d5b5af57608b3947f024800690bbe20940148b739f306ca6607",
+    "uv": "d0229d761450a8107c9078a17578f23d2d31e2c2bbb568251f9eb241fd9a38da",
+    "omni-view": "3d8ca4e096c1db5d2ca4353b4f068430d9b18f77c2ad5f8622583ca32734bb64",
+    "novision": "09092a0bf30d128ee87f1c96c04cacc9c4e27983caacbb82501a20e7ffc2593f"
+  },
+  "patched_operations": [
+    {
+      "operation_number": 6,
+      "operation_name": "CUSTOMER_LAYER_POSTING",
+      "description": "Post to customer layer (PATCH)",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-08T19:34:19.704883+00:00",
+      "hash": "bcd2b8f28c054e97",
+      "patch_mode": true,
+      "original_error": "LICK authentication failed",
+      "patch_status": "RESUBMITTED_WITH_ALL_LICK_VARIANTS",
+      "posting_id": "CBS-POST-961AE650",
+      "account": "63143136273",
+      "amount": 4000000000.0,
+      "currency": "ZAR",
+      "dual_auth_status": "DUAL_AUTH_APPROVED"
+    },
+    {
+      "operation_number": 7,
+      "operation_name": "GENERAL_LEDGER_POSTING",
+      "description": "Post to general ledger (PATCH)",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-08T19:34:19.704928+00:00",
+      "hash": "97aa36177d6af025",
+      "patch_mode": true,
+      "original_error": "LICK authentication failed",
+      "patch_status": "RESUBMITTED_WITH_ALL_LICK_VARIANTS",
+      "reconciliation_id": "GL-RECON-D705997B",
+      "debit_account": "1560706447",
+      "credit_account": "63143136273",
+      "amount": 4000000000.0,
+      "currency": "ZAR",
+      "dual_auth_status": "DUAL_AUTH_APPROVED"
+    }
+  ],
+  "global_release": {
+    "release_id": "GREL-20260108193419-79FC6A06",
+    "timestamp": "2026-01-08T19:34:19.705383+00:00",
+    "steps": [
+      {
+        "step": "FUND_RELEASE",
+        "description": "Release funds from source vault",
+        "vault_id": "1560706447",
+        "amount": "4,000,000,000.00 ZAR",
+        "status": "RELEASED",
+        "timestamp": "2026-01-08T19:34:19.705324+00:00"
+      },
+      {
+        "step": "DISSOLVE_PAIRINGS",
+        "description": "Dissolve vault pairings (excluding preserved escrows)",
+        "preserved_accounts": [
+          "Vault_BOC_CBDC_Reserve",
+          "BOC_VALE_LIQUIDITY_BRIDGE",
+          "Vault_BOC_Institutional",
+          "INVESTEC-50023258486"
+        ],
+        "status": "DISSOLVED",
+        "timestamp": "2026-01-08T19:34:19.705351+00:00"
+      },
+      {
+        "step": "MASTER_VAULT_SYNC",
+        "description": "Sync with master vault",
+        "sync_targets": [
+          "KoreVault",
+          "MasterVault",
+          "InstitutionalVault"
+        ],
+        "status": "SYNCHRONIZED",
+        "timestamp": "2026-01-08T19:34:19.705359+00:00"
+      },
+      {
+        "step": "ULL_BROADCAST",
+        "description": "Broadcast to Universal Liquidity Ledger",
+        "broadcast_targets": 6,
+        "status": "BROADCASTED",
+        "timestamp": "2026-01-08T19:34:19.705367+00:00"
+      },
+      {
+        "step": "REINSTATE_PAIRINGS",
+        "description": "Reinstate vault pairings",
+        "status": "REINSTATED",
+        "timestamp": "2026-01-08T19:34:19.705372+00:00"
+      },
+      {
+        "step": "SETTLEMENT_CONFIRM",
+        "description": "Confirm settlement completion",
+        "settlement_type": "SARB RTGS T+0",
+        "status": "CONFIRMED",
+        "timestamp": "2026-01-08T19:34:19.705377+00:00"
+      }
+    ],
+    "status": "COMPLETED"
+  },
+  "global_sync": {
+    "sync_id": "GSYNC-20260108193419-D66F4489",
+    "timestamp": "2026-01-08T19:34:19.705800+00:00",
+    "ledgers": [
+      {
+        "ledger": "KoreLedger",
+        "description": "Primary settlement ledger",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "935d1ee319fca47c",
+        "timestamp": "2026-01-08T19:34:19.705466+00:00"
+      },
+      {
+        "ledger": "CoreLedger",
+        "description": "Core financial ledger",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "6fee14b6d9092aa8",
+        "timestamp": "2026-01-08T19:34:19.705512+00:00"
+      },
+      {
+        "ledger": "ULL",
+        "description": "Universal Liquidity Ledger",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "0f309f492286a8fd",
+        "timestamp": "2026-01-08T19:34:19.705548+00:00"
+      },
+      {
+        "ledger": "UAL",
+        "description": "Universal Asset Ledger",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "13d7b77f748d5bad",
+        "timestamp": "2026-01-08T19:34:19.705584+00:00"
+      },
+      {
+        "ledger": "UBL",
+        "description": "Universal Balance Ledger",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "80740378319fa08a",
+        "timestamp": "2026-01-08T19:34:19.705603+00:00"
+      },
+      {
+        "ledger": "KoreChain",
+        "description": "Blockchain anchor ledger",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "2d0260309d2bb4d5",
+        "timestamp": "2026-01-08T19:34:19.705640+00:00"
+      },
+      {
+        "ledger": "BALKC",
+        "description": "Bank Account Ledger Kore Chain",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "bbad64c763c64767",
+        "timestamp": "2026-01-08T19:34:19.705670+00:00"
+      },
+      {
+        "ledger": "MasterVault",
+        "description": "Master vault registry",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "12a9af912b955890",
+        "timestamp": "2026-01-08T19:34:19.705686+00:00"
+      },
+      {
+        "ledger": "FNB_Core_Banking",
+        "description": "FNB Core Banking System",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "50d0488c098e18ce",
+        "timestamp": "2026-01-08T19:34:19.705717+00:00"
+      },
+      {
+        "ledger": "SARB_RTGS",
+        "description": "SARB RTGS Settlement System",
+        "sync_status": "SYNCHRONIZED",
+        "entries_synced": 1,
+        "hash": "aef341b55a1e424b",
+        "timestamp": "2026-01-08T19:34:19.705748+00:00"
+      }
+    ],
+    "total_ledgers": 10,
+    "global_sync_hash": "ce11343ccf3a9db6ae7ea17bdc7e96a39d6dfebabeba4a3154839da870467f29",
+    "status": "COMPLETED"
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-BC-20260108193419-467F68F3",
+    "timestamp": "2026-01-08T19:34:19.705991+00:00",
+    "targets": [
+      {
+        "target": "KoreNetwork",
+        "broadcast_status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-01-08T19:34:19.705902+00:00"
+      },
+      {
+        "target": "KorePulse",
+        "broadcast_status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-01-08T19:34:19.705931+00:00"
+      },
+      {
+        "target": "KoreGuard",
+        "broadcast_status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-01-08T19:34:19.705939+00:00"
+      },
+      {
+        "target": "KoreRouter",
+        "broadcast_status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-01-08T19:34:19.705945+00:00"
+      },
+      {
+        "target": "KoreSettlement",
+        "broadcast_status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-01-08T19:34:19.705976+00:00"
+      },
+      {
+        "target": "BALKC",
+        "broadcast_status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-01-08T19:34:19.705984+00:00"
+      }
+    ],
+    "total_targets": 6,
+    "successful_broadcasts": 6,
+    "verification": {
+      "ack_positive": true,
+      "uetr_alive": true,
+      "common_ledger_commit": true,
+      "vault_release_ack": true
+    },
+    "status": "VERIFIED"
+  },
+  "verification": {
+    "kore_id": "KORE-TXN-10082559/7A0A-E05A",
+    "uetr": "ce82d41d-6a6a-4b93-b22e-187c18447fc1",
+    "transfer_id": "PROD-4B-FC8851F4",
+    "amount": "4,000,000,000.00 ZAR",
+    "beneficiary": {
+      "name": "BW MAIDEN",
+      "account": "63143136273",
+      "branch_code": "250655",
+      "bank": "FIRST NATIONAL BANK",
+      "swift": "FIRNZAJJ",
+      "account_type": "CHEQUE_ACCOUNT"
+    },
+    "settlement_status": "COMPLETED",
+    "apo_status": "POSTED_FINAL",
+    "visibility_status": "VISIBLE_SPENDABLE",
+    "ledger_status": {
+      "core_status": "SETTLED",
+      "kore_status": "VERIFIED"
+    },
+    "gfo_protocol": {
+      "total_operations": 16,
+      "completed_operations": 16,
+      "tail_operations_complete": true,
+      "clsl_status": "FINALIZED",
+      "lcr_status": "COMMITTED",
+      "shade_tags": "CLEARED"
+    },
+    "patched_operations": {
+      "customer_layer_posting": "PATCHED_SUCCESS",
+      "general_ledger_posting": "PATCHED_SUCCESS"
+    },
+    "ull_broadcast": {
+      "total_hubs": 6,
+      "acknowledged_hubs": 6,
+      "all_acks_positive": true
+    },
+    "compliance": {
+      "aml_screening": "PASSED",
+      "kyc_verification": "CONFIRMED",
+      "sanctions_check": "PASSED",
+      "sarb_compliance": "CONFIRMED"
+    },
+    "timestamp": "2026-01-08T19:34:19.706028+00:00"
+  },
+  "final_status": {
+    "gfo_protocol": "COMPLETED (16/16 operations)",
+    "patched_operations": "customer_layer_posting, general_ledger_posting",
+    "global_release": "COMPLETED",
+    "global_sync": "COMPLETED",
+    "ull_broadcast": "VERIFIED (6/6 hubs)",
+    "settlement_status": "COMPLETED",
+    "apo_status": "POSTED_FINAL",
+    "visibility_status": "VISIBLE_SPENDABLE",
+    "overall_status": "GFO_REPLAY_SUCCESS",
+    "timestamp": "2026-01-08T19:34:19.706093+00:00"
+  }
+}

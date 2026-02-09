@@ -1,6 +1,6 @@
 // using KoreGuard.Module.Services;
 // using KoreGuard.Module.Protos;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services

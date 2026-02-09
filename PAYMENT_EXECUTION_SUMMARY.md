@@ -75,7 +75,7 @@ Successfully executed **9 high-value global payments** totaling **1.312B GBP + 2
 - **Host:** fabric.korenet.cloud
 - **Backend Service:** fabric-data:50051
 - **Protocol:** gRPC with HTTP/2 enabled
-- **TLS:** korenetcloud wildcard certificate
+- **TLS:** wildcardcloudcert wildcard certificate
 - **Annotations:**
   - `nginx.ingress.kubernetes.io/backend-protocol: "GRPC"`
   - `nginx.ingress.kubernetes.io/grpc-backend: "true"`

@@ -1,10 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Services
 {
@@ -22,6 +26,10 @@ namespace KoreNet.API.Services
         private readonly IFnbApiService _fnbService;
         private readonly INedbankApiService _nedbankService;
         private readonly IAbsaApiService _absaService;
+        private readonly HttpClient _httpClient;
+        private readonly IConfiguration _configuration;
+
+        private string OpenBankingEndpoint => _configuration?.GetValue<string>("KORENET_OPENBANKING_ENDPOINT", "https://api.korenet.cloud/api/openbanking") ?? "https://api.korenet.cloud/api/openbanking";
 
         public BankingIntegrationService(
             ILogger<BankingIntegrationService> logger,
@@ -29,7 +37,9 @@ namespace KoreNet.API.Services
             ICapitecApiService capitecService,
             IFnbApiService fnbService,
             INedbankApiService nedbankService,
-            IAbsaApiService absaService)
+            IAbsaApiService absaService,
+            IConfiguration? configuration = null,
+            IHttpClientFactory? httpClientFactory = null)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -37,6 +47,8 @@ namespace KoreNet.API.Services
             _fnbService = fnbService;
             _nedbankService = nedbankService;
             _absaService = absaService;
+            _configuration = configuration!;
+            _httpClient = httpClientFactory?.CreateClient("BankingIntegration") ?? new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
@@ -99,57 +111,110 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Verifying bank account for user {UserId}, bank: {Bank}", userId, bankCode);
 
-            await Task.Delay(100, ct);
-
-            var isValid = !string.IsNullOrEmpty(accountNumber) && accountNumber.Length >= 10;
-
-            await _auditTrail.LogAsync("BANK_ACCOUNT_VERIFIED", new
+            try
             {
-                userId,
-                bankCode,
-                accountNumber = $"***{accountNumber.Substring(accountNumber.Length - 4)}",
-                isValid,
-                timestamp = DateTime.UtcNow
-            });
+                var requestUrl = $"{OpenBankingEndpoint}/verify";
+                var payload = new
+                {
+                    user_id = userId,
+                    bank_code = bankCode,
+                    account_number = accountNumber,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                };
 
+                var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+                var response = await _httpClient.PostAsync(requestUrl, content, ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+                    var verified = result.TryGetProperty("verified", out var verifiedProp) && verifiedProp.GetBoolean();
+                    var maskedAccount = result.TryGetProperty("masked_account", out var maskedProp) ? maskedProp.GetString() : $"****{accountNumber[^4..]}";
+
+                    await _auditTrail.LogAsync("BANK_ACCOUNT_VERIFIED", new { userId, bankCode, verified, timestamp = DateTime.UtcNow });
+
+                    return new BankVerificationResult
+                    {
+                        Success = verified,
+                        BankCode = bankCode,
+                        AccountNumberMasked = maskedAccount ?? string.Empty,
+                        AccountHolderVerified = verified,
+                        VerifiedAt = DateTime.UtcNow
+                    };
+                }
+
+                _logger.LogWarning("Bank verification API returned {StatusCode} for user {UserId}, bank {BankCode}", response.StatusCode, userId, bankCode);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to verify bank account via API for user {UserId}, bank {BankCode} - using fail-safe", userId, bankCode);
+            }
+
+            // Fail-safe: Return unverified result rather than throwing
             return new BankVerificationResult
             {
-                Success = isValid,
+                Success = false,
                 BankCode = bankCode,
-                AccountNumberMasked = $"***{accountNumber.Substring(accountNumber.Length - 4)}",
-                AccountHolderVerified = true,
+                AccountNumberMasked = accountNumber.Length > 4 ? $"****{accountNumber[^4..]}" : "****",
+                AccountHolderVerified = false,
                 VerifiedAt = DateTime.UtcNow
             };
         }
 
         private async Task<LinkedBankAccount?> LinkBankAccountAsync(string userId, string bank, CancellationToken ct)
         {
-            await Task.Delay(100, ct);
+            _logger.LogInformation("Linking bank account for user {UserId}, bank: {Bank}", userId, bank);
 
-            var accountNumber = bank switch
+            try
             {
-                "CAPITEC" => "1234567890",
-                "FNB" => "62123456789",
-                "NEDBANK" => "1234567890",
-                "ABSA" => "4012345678",
-                _ => null
-            };
+                var requestUrl = $"{OpenBankingEndpoint}/link";
+                var payload = new
+                {
+                    user_id = userId,
+                    bank_code = bank,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                };
 
-            if (accountNumber == null)
+                var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+                var response = await _httpClient.PostAsync(requestUrl, content, ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+                    var accountNumber = result.TryGetProperty("account_number", out var accProp) ? accProp.GetString() : null;
+                    var accountType = result.TryGetProperty("account_type", out var typeProp) ? typeProp.GetString() : "Current";
+                    var holderName = result.TryGetProperty("account_holder_name", out var nameProp) ? nameProp.GetString() : null;
+
+                    if (!string.IsNullOrEmpty(accountNumber))
+                    {
+                        await _auditTrail.LogAsync("BANK_ACCOUNT_LINKED_VIA_API", new { userId, bank, timestamp = DateTime.UtcNow });
+
+                        return new LinkedBankAccount
+                        {
+                            BankCode = bank,
+                            BankName = GetBankName(bank),
+                            AccountNumber = accountNumber,
+                            AccountType = accountType ?? "Current",
+                            AccountHolderName = holderName ?? string.Empty,
+                            LinkedAt = DateTime.UtcNow,
+                            Status = "Active"
+                        };
+                    }
+                }
+
+                _logger.LogWarning("Bank linking API returned {StatusCode} for user {UserId}, bank {Bank}", response.StatusCode, userId, bank);
+            }
+            catch (Exception ex)
             {
-                return null;
+                _logger.LogWarning(ex, "Failed to link bank account via API for user {UserId}, bank {Bank}", userId, bank);
             }
 
-            return new LinkedBankAccount
-            {
-                BankCode = bank,
-                BankName = GetBankName(bank),
-                AccountNumber = accountNumber,
-                AccountType = "CURRENT",
-                AccountHolderName = "Production User",
-                LinkedAt = DateTime.UtcNow,
-                Status = "ACTIVE"
-            };
+            // Fail-safe: Return null to indicate linking failed (will be added to failedLinks)
+            return null;
         }
 
         private string GetBankName(string bankCode)

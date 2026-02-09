@@ -1,0 +1,23 @@
+apiVersion: v2
+name: grandmaster
+description: JPM Primeval Grandmaster Orchestrator - Comprehensive deployment package coordinator for Primeval Source Codex
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - primeval
+  - grandmaster
+  - jpm
+  - financial
+  - orchestration
+  - deployment
+maintainers:
+  - name: Kore Collective Pty Ltd
+    email: support@korenet.cloud
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+annotations:
+  category: Financial Services
+  licenses: Proprietary

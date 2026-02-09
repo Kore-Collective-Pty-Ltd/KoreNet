@@ -1,0 +1,408 @@
+@page "/koreops-console"
+@using OmegaOmega.KoreNet.Infrastructure.Services.Integration
+@inject IKoreOpsClient OpsClient
+@inject IULLClient ULLClient
+
+<h1>KoreOps / HQ / Quest Console</h1>
+<p class="subtitle">Operational Task Management & ULL Operations</p>
+
+<div class="dashboard-grid">
+    <section class="ops-dashboard-panel">
+        <h2>Operations Dashboard</h2>
+        @if (_opsDashboard is null)
+        {
+            <p>Loading operations data...</p>
+        }
+        else
+        {
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <span class="stat-value">@_opsDashboard.TotalTasks</span>
+                    <span class="stat-label">Total Tasks</span>
+                </div>
+                <div class="stat-card status-active">
+                    <span class="stat-value">@_opsDashboard.PendingTasks</span>
+                    <span class="stat-label">Pending</span>
+                </div>
+                <div class="stat-card status-warning">
+                    <span class="stat-value">@_opsDashboard.InProgressTasks</span>
+                    <span class="stat-label">In Progress</span>
+                </div>
+                <div class="stat-card status-completed">
+                    <span class="stat-value">@_opsDashboard.Metrics.TasksCompletedToday</span>
+                    <span class="stat-label">Completed Today</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">@_opsDashboard.Metrics.AverageCompletionTime.ToString("F1")h</span>
+                    <span class="stat-label">Avg Time</span>
+                </div>
+            </div>
+        }
+    </section>
+
+    <section class="ull-dashboard-panel">
+        <h2>Universal Liquidity Ledger</h2>
+        @if (_ullDashboard is null)
+        {
+            <p>Loading ULL data...</p>
+        }
+        else
+        {
+            <div class="ull-overview">
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <span class="stat-value">@_ullDashboard.TotalBroadcastsToday</span>
+                        <span class="stat-label">Total Broadcasts</span>
+                    </div>
+                    <div class="stat-card status-active">
+                        <span class="stat-value">@_ullDashboard.TargetSystems.Count</span>
+                        <span class="stat-label">Active Targets</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value">@_ullDashboard.SuccessfulBroadcasts</span>
+                        <span class="stat-label">Successful</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value">@(_ullDashboard.SuccessRate.ToString("P0"))</span>
+                        <span class="stat-label">Success Rate</span>
+                    </div>
+                </div>
+            </div>
+        }
+    </section>
+
+    <section class="tasks-panel">
+        <h2>Operational Tasks</h2>
+        <div class="task-filters">
+            <select @bind="_taskFilter.Status">
+                <option value="">All Status</option>
+                <option value="OPEN">Open</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="COMPLETED">Completed</option>
+                <option value="BLOCKED">Blocked</option>
+            </select>
+            <select @bind="_taskFilter.Priority">
+                <option value="">All Priority</option>
+                <option value="CRITICAL">Critical</option>
+                <option value="HIGH">High</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="LOW">Low</option>
+            </select>
+            <button class="btn" @onclick="LoadTasks">Filter</button>
+        </div>
+        @if (_tasks is null)
+        {
+            <p>Loading tasks...</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Task ID</th>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Assignee</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var task in _tasks)
+                {
+                    <tr class="@GetPriorityClass(task.Priority)">
+                        <td>@task.TaskId</td>
+                        <td>@task.Title</td>
+                        <td>@task.TaskType</td>
+                        <td><span class="badge @GetPriorityBadge(task.Priority)">@task.Priority</span></td>
+                        <td><span class="badge @GetStatusBadge(task.Status)">@task.Status</span></td>
+                        <td>@(task.AssigneeId ?? "Unassigned")</td>
+                        <td>
+                            @if (task.Status == "OPEN")
+                            {
+                                <button class="btn btn-sm" @onclick="() => AssignTask(task.TaskId)">Assign</button>
+                            }
+                            @if (task.Status == "IN_PROGRESS")
+                            {
+                                <button class="btn btn-sm btn-success" @onclick="() => CompleteTask(task.TaskId)">Complete</button>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    <section class="create-task-panel">
+        <h2>Create Task</h2>
+        <div class="form-group">
+            <label>Title</label>
+            <input type="text" @bind="_newTask.Title" placeholder="Task title" />
+        </div>
+        <div class="form-group">
+            <label>Description</label>
+            <textarea @bind="_newTask.Description" placeholder="Task description"></textarea>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Type</label>
+                <select @bind="_newTask.TaskType">
+                    <option value="SETTLEMENT">Settlement</option>
+                    <option value="COMPLIANCE">Compliance</option>
+                    <option value="RECONCILIATION">Reconciliation</option>
+                    <option value="SUPPORT">Support</option>
+                    <option value="MAINTENANCE">Maintenance</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Priority</label>
+                <select @bind="_newTask.Priority">
+                    <option value="LOW">Low</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="HIGH">High</option>
+                    <option value="CRITICAL">Critical</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn btn-primary" @onclick="CreateTask">Create Task</button>
+    </section>
+
+    <section class="queues-panel">
+        <h2>Operational Queues</h2>
+        @if (_queues is null)
+        {
+            <p>Loading queues...</p>
+        }
+        else
+        {
+            <div class="queues-grid">
+                @foreach (var queue in _queues)
+                {
+                    <div class="queue-card">
+                        <div class="queue-header">
+                            <strong>@queue.Name</strong>
+                            <span class="queue-count">@queue.PendingTasks pending</span>
+                        </div>
+                        <div class="queue-stats">
+                            <div>Processing: @queue.InProgressTasks</div>
+                            <div>Total: @queue.TotalTasks</div>
+                            <div>Teams: @queue.AssignedTeams.Count</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="ull-targets-panel">
+        <h2>ULL Target Systems</h2>
+        @if (_ullTargets is null)
+        {
+            <p>Loading ULL targets...</p>
+        }
+        else
+        {
+            <div class="targets-grid">
+                @foreach (var target in _ullTargets)
+                {
+                    <div class="target-card @GetTargetStatusClass(target.Status)">
+                        <div class="target-header">
+                            <strong>@target.Name</strong>
+                            <span class="status-badge @GetTargetStatusClass(target.Status)">@target.Status</span>
+                        </div>
+                        <div class="target-details">
+                            <div>Type: @target.Type</div>
+                            <div>Last Sync: @target.LastSyncAt.ToLocalTime().ToString("g")</div>
+                            <div>Latency: @target.Latency.ToString("F1")ms</div>
+                        </div>
+                        <button class="btn btn-sm" @onclick="() => SyncTarget(target.TargetId)">Sync Now</button>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="broadcast-panel">
+        <h2>ULL Broadcast</h2>
+        <div class="form-group">
+            <label>Transaction ID</label>
+            <input type="text" @bind="_broadcastPayload.TransactionId" placeholder="TXN-XXX" />
+        </div>
+        <div class="form-group">
+            <label>Event Type</label>
+            <select @bind="_broadcastPayload.EventType">
+                <option value="SETTLEMENT_COMPLETE">Settlement Complete</option>
+                <option value="ESCROW_RELEASED">Escrow Released</option>
+                <option value="PAYMENT_PROCESSED">Payment Processed</option>
+                <option value="COMPLIANCE_CLEARED">Compliance Cleared</option>
+            </select>
+        </div>
+        <button class="btn btn-primary" @onclick="BroadcastToULL">Broadcast to ULL</button>
+    </section>
+
+    <section class="reports-panel">
+        <h2>Operational Reports</h2>
+        <div class="report-actions">
+            <button class="btn" @onclick='() => GenerateReport("DAILY_SUMMARY")'>Daily Summary</button>
+            <button class="btn" @onclick='() => GenerateReport("SETTLEMENT_REPORT")'>Settlement Report</button>
+            <button class="btn" @onclick='() => GenerateReport("COMPLIANCE_REPORT")'>Compliance Report</button>
+            <button class="btn" @onclick='() => GenerateReport("RECONCILIATION_REPORT")'>Reconciliation Report</button>
+        </div>
+        @if (_reports is not null && _reports.Count > 0)
+        {
+            <div class="reports-list">
+                @foreach (var report in _reports.Take(5))
+                {
+                    <div class="report-item">
+                        <span class="report-type">@report.ReportType</span>
+                        <span class="report-date">@report.GeneratedAt.ToLocalTime().ToString("g")</span>
+                        <span class="badge @GetReportStatusBadge(report.Status)">@report.Status</span>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>
+
+@if (!string.IsNullOrEmpty(_statusMessage))
+{
+    <div class="status-message @_statusClass">@_statusMessage</div>
+}
+
+@code {
+    private KoreOpsDashboard? _opsDashboard;
+    private ULLDashboard? _ullDashboard;
+    private List<OperationalTask>? _tasks;
+    private List<OperationalQueue>? _queues;
+    private List<ULLTarget>? _ullTargets;
+    private List<OperationalReport>? _reports;
+    private TaskQuery _taskFilter = new() { PageSize = 20 };
+    private CreateTaskRequest _newTask = new() { Priority = "MEDIUM", TaskType = "SETTLEMENT" };
+    private ULLBroadcastPayload _broadcastPayload = new() { EventType = "SETTLEMENT_COMPLETE" };
+    private string _statusMessage = string.Empty;
+    private string _statusClass = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+    }
+
+    private async Task LoadDataAsync()
+    {
+        var opsTask = OpsClient.GetDashboardAsync();
+        var ullTask = ULLClient.GetDashboardAsync();
+        var tasksTask = OpsClient.GetTasksAsync(_taskFilter);
+        var queuesTask = OpsClient.GetQueuesAsync();
+        var targetsTask = ULLClient.GetTargetSystemsAsync();
+        var reportsTask = OpsClient.GetReportsAsync(new ReportQuery { PageSize = 5 });
+
+        await Task.WhenAll(opsTask, ullTask, tasksTask, queuesTask, targetsTask, reportsTask);
+
+        _opsDashboard = await opsTask;
+        _ullDashboard = await ullTask;
+        _tasks = await tasksTask;
+        _queues = await queuesTask;
+        _ullTargets = await targetsTask;
+        _reports = await reportsTask;
+    }
+
+    private async Task LoadTasks()
+    {
+        _tasks = await OpsClient.GetTasksAsync(_taskFilter);
+    }
+
+    private async Task CreateTask()
+    {
+        var result = await OpsClient.CreateTaskAsync(_newTask);
+        ShowStatus(result.Success, result.Success ? $"Task {result.TaskId} created" : result.ErrorMessage);
+        if (result.Success)
+        {
+            _newTask = new CreateTaskRequest { Priority = "MEDIUM", TaskType = "SETTLEMENT" };
+            await LoadTasks();
+        }
+    }
+
+    private async Task AssignTask(string taskId)
+    {
+        var result = await OpsClient.AssignTaskAsync(taskId, "omega-portal-user");
+        ShowStatus(result.Success, result.Success ? $"Task {taskId} assigned" : result.ErrorMessage);
+        if (result.Success) await LoadTasks();
+    }
+
+    private async Task CompleteTask(string taskId)
+    {
+        var request = new TaskCompletionRequest { Resolution = "Completed via OmegaOmega Portal" };
+        var result = await OpsClient.CompleteTaskAsync(taskId, request);
+        ShowStatus(result.Success, result.Success ? $"Task {taskId} completed" : result.ErrorMessage);
+        if (result.Success) await LoadTasks();
+    }
+
+    private async Task SyncTarget(string targetId)
+    {
+        var result = await ULLClient.SyncWithTargetAsync(targetId);
+        ShowStatus(result.Success, result.Success ? $"Target {targetId} synced" : result.ErrorMessage);
+    }
+
+    private async Task BroadcastToULL()
+    {
+        var result = await ULLClient.BroadcastAsync(_broadcastPayload);
+        ShowStatus(result.Success, result.Success ? $"Broadcast {result.BroadcastId} sent" : result.ErrorMessage);
+    }
+
+    private async Task GenerateReport(string reportType)
+    {
+        var request = new GenerateReportRequest { ReportType = reportType };
+        var result = await OpsClient.GenerateReportAsync(request);
+        ShowStatus(result.Status != "FAILED", $"Report {reportType}: {result.Status}");
+        await LoadDataAsync();
+    }
+
+    private void ShowStatus(bool success, string message)
+    {
+        _statusMessage = message;
+        _statusClass = success ? "status-success" : "status-error";
+        StateHasChanged();
+    }
+
+    private static string GetPriorityClass(string priority) => priority.ToUpper() switch
+    {
+        "CRITICAL" => "priority-critical",
+        "HIGH" => "priority-high",
+        "MEDIUM" => "priority-medium",
+        _ => "priority-low"
+    };
+
+    private static string GetPriorityBadge(string priority) => priority.ToUpper() switch
+    {
+        "CRITICAL" => "badge-danger",
+        "HIGH" => "badge-warning",
+        "MEDIUM" => "badge-info",
+        _ => "badge-default"
+    };
+
+    private static string GetStatusBadge(string status) => status.ToUpper() switch
+    {
+        "COMPLETED" => "badge-success",
+        "IN_PROGRESS" => "badge-info",
+        "BLOCKED" => "badge-danger",
+        _ => "badge-default"
+    };
+
+    private static string GetTargetStatusClass(string status) => status.ToUpper() switch
+    {
+        "ACTIVE" or "ONLINE" => "status-active",
+        "DEGRADED" => "status-warning",
+        "OFFLINE" => "status-error",
+        _ => "status-unknown"
+    };
+
+    private static string GetReportStatusBadge(string status) => status.ToUpper() switch
+    {
+        "COMPLETED" or "READY" => "badge-success",
+        "GENERATING" => "badge-info",
+        "FAILED" => "badge-danger",
+        _ => "badge-default"
+    };
+}

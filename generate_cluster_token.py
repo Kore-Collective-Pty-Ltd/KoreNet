@@ -22,7 +22,7 @@ payload = {
     "transfer_authority": "superadmin",
     "multi_signature_override": True,
     "force_credit_enabled": True,
-    "emergency_override": True
+    "emergency_override": True,
 }
 
 token = jwt.encode(payload, JWT_SECRET, algorithm="HS256")

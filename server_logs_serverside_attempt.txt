@@ -1,0 +1,32 @@
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?' (DbType = Decimal), @p2='?' (DbType = DateTime), @p3='?' (DbType = Decimal)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "ULLSnapshots" ("Id", "Aggregated", "Timestamp", "UllValue")
+      VALUES (@p0, @p1, @p2, @p3);
+info: Common.Fabric.Security.MilitaryGradeSecurity[0]
+      🔒 [MILITARY-GRADE SECURITY] [Info] ZeroTrust_Request: RequestId: 3342a883-ec6f-4840-997b-31d7abb5b300, IP: ::ffff:10.224.2.123, Endpoint: GET /v1/settlement/pending_for_post at 10/17/2025 10:17:11
+fail: Common.Fabric.Security.MilitaryGradeSecurity[0]
+      🔒 [MILITARY-GRADE SECURITY] [High] ZeroTrust_Blocked: RequestId: 3342a883-ec6f-4840-997b-31d7abb5b300, IP: ::ffff:10.224.2.123, Endpoint: GET /v1/settlement/pending_for_post at 10/17/2025 10:17:11
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?' (DbType = Decimal), @p2='?' (DbType = DateTime), @p3='?' (DbType = Decimal)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "ULLSnapshots" ("Id", "Aggregated", "Timestamp", "UllValue")
+      VALUES (@p0, @p1, @p2, @p3);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?' (DbType = Decimal), @p2='?' (DbType = DateTime), @p3='?' (DbType = Decimal)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "ULLSnapshots" ("Id", "Aggregated", "Timestamp", "UllValue")
+      VALUES (@p0, @p1, @p2, @p3);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?' (DbType = Decimal), @p2='?' (DbType = DateTime), @p3='?' (DbType = Decimal)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "ULLSnapshots" ("Id", "Aggregated", "Timestamp", "UllValue")
+      VALUES (@p0, @p1, @p2, @p3);
+info: Common.Fabric.Security.MilitaryGradeSecurity[0]
+      🔒 [MILITARY-GRADE SECURITY] [Info] ZeroTrust_Request: RequestId: 9213b0c0-a514-4d60-a064-feb40f4a5dcd, IP: ::ffff:10.224.2.123, Endpoint: GET /v1/settlement/pending_for_post at 10/17/2025 10:17:11
+fail: Common.Fabric.Security.MilitaryGradeSecurity[0]
+      🔒 [MILITARY-GRADE SECURITY] [High] ZeroTrust_Blocked: RequestId: 9213b0c0-a514-4d60-a064-feb40f4a5dcd, IP: ::ffff:10.224.2.123, Endpoint: GET /v1/settlement/pending_for_post at 10/17/2025 10:17:11
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (5ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?' (DbType = Decimal), @p2='?' (DbType = DateTime), @p3='?' (DbType = Decimal)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "ULLSnapshots" ("Id", "Aggregated", "Timestamp", "UllValue")
+      VALUES (@p0, @p1, @p2, @p3);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?' (DbType = Decimal), @p2='?' (DbType = DateTime), @p3='?' (DbType = Decimal)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "ULLSnapshots" ("Id", "Aggregated", "Timestamp", "UllValue")
+      VALUES (@p0, @p1, @p2, @p3);

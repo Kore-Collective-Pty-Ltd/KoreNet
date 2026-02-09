@@ -1,0 +1,64 @@
+{
+  "FIToFICstmrCdtTrf": {
+    "GrpHdr": {
+      "MsgId": "WISE-20260108-9D97",
+      "CreDtTm": "2026-01-08T11:46:07.117892+00:00",
+      "NbOfTxs": "1",
+      "SttlmInf": {
+        "SttlmMtd": "INDA"
+      },
+      "InstgAgt": {
+        "FinInstnId": {
+          "BICFI": "TRWIBEB1XXX"
+        }
+      },
+      "InstdAgt": {
+        "FinInstnId": {
+          "BICFI": "TRWIGB2LXXX"
+        }
+      }
+    },
+    "CdtTrfTxInf": {
+      "PmtId": {
+        "InstrId": "WISE-20260108-9D97",
+        "EndToEndId": "D10C8E7F-5F04-4D14-9F6B-65126F549747",
+        "TxId": "KORE-TXN-2314CD8F-08012611",
+        "UETR": "D10C8E7F-5F04-4D14-9F6B-65126F549747"
+      },
+      "IntrBkSttlmAmt": {
+        "Ccy": "GBP",
+        "value": 10000000.0
+      },
+      "ChrgBr": "SHAR",
+      "Dbtr": {
+        "Nm": "Kore Collective Pty Ltd"
+      },
+      "DbtrAcct": {
+        "Id": {
+          "IBAN": "BE72 9670 5988 7631"
+        }
+      },
+      "DbtrAgt": {
+        "FinInstnId": {
+          "BICFI": "TRWIBEB1XXX"
+        }
+      },
+      "CdtrAgt": {
+        "FinInstnId": {
+          "BICFI": "TRWIGB2LXXX"
+        }
+      },
+      "Cdtr": {
+        "Nm": "BLACKSTONE UK INVESTMENTS LIMITED"
+      },
+      "CdtrAcct": {
+        "Id": {
+          "IBAN": "GB13TRWI23080192461400"
+        }
+      },
+      "RmtInf": {
+        "Ustrd": "BLACKSTONE UK INVESTMENT TRANSFER - KORE-TXN-2314CD8F-08012611"
+      }
+    }
+  }
+}

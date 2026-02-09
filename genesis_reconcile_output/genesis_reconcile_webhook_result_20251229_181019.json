@@ -1,0 +1,5 @@
+{
+  "success": false,
+  "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/genesis/reconcile/webhook (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1018)')))",
+  "status_code": 0
+}

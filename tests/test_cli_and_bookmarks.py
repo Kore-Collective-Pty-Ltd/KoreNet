@@ -9,18 +9,39 @@ def test_cli_generation(tmp_path):
     outdir = tmp_path / "cli_reports"
     outdir.mkdir(parents=True, exist_ok=True)
     # Run the CLI via module path
-    cmd = [sys.executable, "scripts/generate_kip_reports.py", "-o", str(outdir), "-f", "pdf,xlsx,csv,json", "--overwrite"]
+    cmd = [
+        sys.executable,
+        "scripts/generate_kip_reports.py",
+        "-o",
+        str(outdir),
+        "-f",
+        "pdf,xlsx,csv,json",
+        "--overwrite",
+    ]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     assert proc.returncode == 0, proc.stderr
     # Verify expected files
-    for fname in ("kip_workflow_full_integration.json", "kip_workflow_report.pdf", "kip_workflow_report.xlsx", "kip_workflow_report.csv"):
+    for fname in (
+        "kip_workflow_full_integration.json",
+        "kip_workflow_report.pdf",
+        "kip_workflow_report.xlsx",
+        "kip_workflow_report.csv",
+    ):
         assert (outdir / fname).exists()
 
 
 def test_pdf_bookmarks_present(tmp_path):
     outdir = tmp_path / "pdf_bookmarks"
     outdir.mkdir(parents=True, exist_ok=True)
-    cmd = [sys.executable, "scripts/generate_kip_reports.py", "-o", str(outdir), "-f", "pdf", "--overwrite"]
+    cmd = [
+        sys.executable,
+        "scripts/generate_kip_reports.py",
+        "-o",
+        str(outdir),
+        "-f",
+        "pdf",
+        "--overwrite",
+    ]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     assert proc.returncode == 0, proc.stderr
     pdf_path = outdir / "kip_workflow_report.pdf"

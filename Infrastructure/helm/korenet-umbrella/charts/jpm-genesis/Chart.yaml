@@ -1,0 +1,33 @@
+apiVersion: v2
+name: jpm-genesis
+description: JPM SOVEREIGN GENESIS Codex - Military-Grade Sovereign Financial Genesis Infrastructure
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+
+keywords:
+  - korenet
+  - jpm
+  - genesis
+  - sovereign
+  - financial
+  - infrastructure
+  - military-grade
+
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+
+maintainers:
+  - name: KoreNet Team
+    email: devops@korenet.cloud
+
+annotations:
+  category: Financial Infrastructure
+  compliance: "SARB, BoA, AFRA, ACB, BIS Basel V"
+  security: Military-Grade
+  genesis-volumes: "33"
+  genesis-steps: "333"
+  genesis-engines: "7"
+  genesis-integrations: "4"
+  genesis-regulators: "5"
