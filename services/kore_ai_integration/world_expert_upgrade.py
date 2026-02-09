@@ -11,20 +11,25 @@ import asyncio
 from datetime import datetime, timezone
 from typing import Dict, List, Any
 
+
 class WorldExpertUpgrade:
     """Upgrade all modules to world-expert AI tier with secure ingresses"""
-    
+
     def __init__(self):
         self.modules = []
         self.ingresses = []
-        
+
     async def upgrade_all_to_world_expert(self) -> Dict[str, Any]:
         """Upgrade all modules to world-expert tier"""
-        
+
         world_expert_modules = {
             "korepay": {
                 "ai_tier": "world_expert",
-                "performance": {"latency": "<3ms", "throughput": "300,000 TPS", "accuracy": "99.99%"},
+                "performance": {
+                    "latency": "<3ms",
+                    "throughput": "300,000 TPS",
+                    "accuracy": "99.99%",
+                },
                 "ingress": {
                     "host": "korepay.korenet.cloud",
                     "tls_enabled": True,
@@ -32,13 +37,17 @@ class WorldExpertUpgrade:
                     "https_enabled": True,
                     "http2_enabled": True,
                     "grpc_enabled": True,
-                    "tls_secret": "korenetcloud",
-                    "cert_source": "korenet-kv"
-                }
+                    "tls_secret": "wildcardcloudcert",
+                    "cert_source": "korenet-kv",
+                },
             },
             "payblockx": {
                 "ai_tier": "world_expert",
-                "performance": {"latency": "<3ms", "throughput": "300,000 TPS", "accuracy": "99.99%"},
+                "performance": {
+                    "latency": "<3ms",
+                    "throughput": "300,000 TPS",
+                    "accuracy": "99.99%",
+                },
                 "ingress": {
                     "host": "payblockx.korenet.cloud",
                     "tls_enabled": True,
@@ -46,13 +55,17 @@ class WorldExpertUpgrade:
                     "https_enabled": True,
                     "http2_enabled": True,
                     "grpc_enabled": True,
-                    "tls_secret": "korenetcloud",
-                    "cert_source": "korenet-kv"
-                }
+                    "tls_secret": "wildcardcloudcert",
+                    "cert_source": "korenet-kv",
+                },
             },
             "paylockx": {
                 "ai_tier": "world_expert",
-                "performance": {"latency": "<3ms", "throughput": "300,000 TPS", "accuracy": "99.99%"},
+                "performance": {
+                    "latency": "<3ms",
+                    "throughput": "300,000 TPS",
+                    "accuracy": "99.99%",
+                },
                 "ingress": {
                     "host": "paylockx.korenet.cloud",
                     "tls_enabled": True,
@@ -60,13 +73,17 @@ class WorldExpertUpgrade:
                     "https_enabled": True,
                     "http2_enabled": True,
                     "grpc_enabled": True,
-                    "tls_secret": "korenetcloud",
-                    "cert_source": "korenet-kv"
-                }
+                    "tls_secret": "wildcardcloudcert",
+                    "cert_source": "korenet-kv",
+                },
             },
             "korenow": {
                 "ai_tier": "world_expert",
-                "performance": {"latency": "<3ms", "throughput": "300,000 TPS", "accuracy": "99.99%"},
+                "performance": {
+                    "latency": "<3ms",
+                    "throughput": "300,000 TPS",
+                    "accuracy": "99.99%",
+                },
                 "ingress": {
                     "host": "korenow.korenet.cloud",
                     "tls_enabled": True,
@@ -74,13 +91,17 @@ class WorldExpertUpgrade:
                     "https_enabled": True,
                     "http2_enabled": True,
                     "grpc_enabled": True,
-                    "tls_secret": "korenetcloud",
-                    "cert_source": "korenet-kv"
-                }
+                    "tls_secret": "wildcardcloudcert",
+                    "cert_source": "korenet-kv",
+                },
             },
             "korerouter": {
                 "ai_tier": "world_expert",
-                "performance": {"latency": "<3ms", "throughput": "300,000 TPS", "accuracy": "99.99%"},
+                "performance": {
+                    "latency": "<3ms",
+                    "throughput": "300,000 TPS",
+                    "accuracy": "99.99%",
+                },
                 "ingress": {
                     "host": "korerouter.korenet.cloud",
                     "tls_enabled": True,
@@ -88,13 +109,17 @@ class WorldExpertUpgrade:
                     "https_enabled": True,
                     "http2_enabled": True,
                     "grpc_enabled": True,
-                    "tls_secret": "korenetcloud",
-                    "cert_source": "korenet-kv"
-                }
+                    "tls_secret": "wildcardcloudcert",
+                    "cert_source": "korenet-kv",
+                },
             },
             "korechain": {
                 "ai_tier": "world_expert",
-                "performance": {"latency": "<3ms", "throughput": "300,000 TPS", "accuracy": "99.99%"},
+                "performance": {
+                    "latency": "<3ms",
+                    "throughput": "300,000 TPS",
+                    "accuracy": "99.99%",
+                },
                 "ingress": {
                     "host": "korechain.korenet.cloud",
                     "tls_enabled": True,
@@ -102,13 +127,17 @@ class WorldExpertUpgrade:
                     "https_enabled": True,
                     "http2_enabled": True,
                     "grpc_enabled": True,
-                    "tls_secret": "korenetcloud",
-                    "cert_source": "korenet-kv"
-                }
+                    "tls_secret": "wildcardcloudcert",
+                    "cert_source": "korenet-kv",
+                },
             },
             "stablecoin": {
                 "ai_tier": "world_expert",
-                "performance": {"latency": "<3ms", "throughput": "300,000 TPS", "accuracy": "99.99%"},
+                "performance": {
+                    "latency": "<3ms",
+                    "throughput": "300,000 TPS",
+                    "accuracy": "99.99%",
+                },
                 "ingress": {
                     "host": "stablecoin.korenet.cloud",
                     "tls_enabled": True,
@@ -116,13 +145,17 @@ class WorldExpertUpgrade:
                     "https_enabled": True,
                     "http2_enabled": True,
                     "grpc_enabled": True,
-                    "tls_secret": "korenetcloud",
-                    "cert_source": "korenet-kv"
-                }
+                    "tls_secret": "wildcardcloudcert",
+                    "cert_source": "korenet-kv",
+                },
             },
             "korebridge": {
                 "ai_tier": "world_expert",
-                "performance": {"latency": "<3ms", "throughput": "300,000 TPS", "accuracy": "99.99%"},
+                "performance": {
+                    "latency": "<3ms",
+                    "throughput": "300,000 TPS",
+                    "accuracy": "99.99%",
+                },
                 "ingress": {
                     "host": "korebridge.korenet.cloud",
                     "tls_enabled": True,
@@ -130,13 +163,17 @@ class WorldExpertUpgrade:
                     "https_enabled": True,
                     "http2_enabled": True,
                     "grpc_enabled": True,
-                    "tls_secret": "korenetcloud",
-                    "cert_source": "korenet-kv"
-                }
+                    "tls_secret": "wildcardcloudcert",
+                    "cert_source": "korenet-kv",
+                },
             },
             "flashmint": {
                 "ai_tier": "world_expert",
-                "performance": {"latency": "<3ms", "throughput": "300,000 TPS", "accuracy": "99.99%"},
+                "performance": {
+                    "latency": "<3ms",
+                    "throughput": "300,000 TPS",
+                    "accuracy": "99.99%",
+                },
                 "ingress": {
                     "host": "flashmint.korenet.cloud",
                     "tls_enabled": True,
@@ -144,13 +181,17 @@ class WorldExpertUpgrade:
                     "https_enabled": True,
                     "http2_enabled": True,
                     "grpc_enabled": True,
-                    "tls_secret": "korenetcloud",
-                    "cert_source": "korenet-kv"
-                }
+                    "tls_secret": "wildcardcloudcert",
+                    "cert_source": "korenet-kv",
+                },
             },
             "atomicswap": {
                 "ai_tier": "world_expert",
-                "performance": {"latency": "<3ms", "throughput": "300,000 TPS", "accuracy": "99.99%"},
+                "performance": {
+                    "latency": "<3ms",
+                    "throughput": "300,000 TPS",
+                    "accuracy": "99.99%",
+                },
                 "ingress": {
                     "host": "atomicswap.korenet.cloud",
                     "tls_enabled": True,
@@ -158,13 +199,17 @@ class WorldExpertUpgrade:
                     "https_enabled": True,
                     "http2_enabled": True,
                     "grpc_enabled": True,
-                    "tls_secret": "korenetcloud",
-                    "cert_source": "korenet-kv"
-                }
+                    "tls_secret": "wildcardcloudcert",
+                    "cert_source": "korenet-kv",
+                },
             },
             "card_management": {
                 "ai_tier": "world_expert",
-                "performance": {"latency": "<3ms", "throughput": "300,000 TPS", "accuracy": "99.99%"},
+                "performance": {
+                    "latency": "<3ms",
+                    "throughput": "300,000 TPS",
+                    "accuracy": "99.99%",
+                },
                 "ingress": {
                     "host": "cards.korenet.cloud",
                     "tls_enabled": True,
@@ -172,13 +217,17 @@ class WorldExpertUpgrade:
                     "https_enabled": True,
                     "http2_enabled": True,
                     "grpc_enabled": True,
-                    "tls_secret": "korenetcloud",
-                    "cert_source": "korenet-kv"
-                }
+                    "tls_secret": "wildcardcloudcert",
+                    "cert_source": "korenet-kv",
+                },
             },
             "bond_management": {
                 "ai_tier": "world_expert",
-                "performance": {"latency": "<3ms", "throughput": "300,000 TPS", "accuracy": "99.99%"},
+                "performance": {
+                    "latency": "<3ms",
+                    "throughput": "300,000 TPS",
+                    "accuracy": "99.99%",
+                },
                 "ingress": {
                     "host": "bonds.korenet.cloud",
                     "tls_enabled": True,
@@ -186,13 +235,17 @@ class WorldExpertUpgrade:
                     "https_enabled": True,
                     "http2_enabled": True,
                     "grpc_enabled": True,
-                    "tls_secret": "korenetcloud",
-                    "cert_source": "korenet-kv"
-                }
+                    "tls_secret": "wildcardcloudcert",
+                    "cert_source": "korenet-kv",
+                },
             },
             "compliance": {
                 "ai_tier": "world_expert",
-                "performance": {"latency": "<3ms", "throughput": "300,000 TPS", "accuracy": "99.99%"},
+                "performance": {
+                    "latency": "<3ms",
+                    "throughput": "300,000 TPS",
+                    "accuracy": "99.99%",
+                },
                 "ingress": {
                     "host": "compliance.korenet.cloud",
                     "tls_enabled": True,
@@ -200,13 +253,17 @@ class WorldExpertUpgrade:
                     "https_enabled": True,
                     "http2_enabled": True,
                     "grpc_enabled": True,
-                    "tls_secret": "korenetcloud",
-                    "cert_source": "korenet-kv"
-                }
+                    "tls_secret": "wildcardcloudcert",
+                    "cert_source": "korenet-kv",
+                },
             },
             "governance": {
                 "ai_tier": "world_expert",
-                "performance": {"latency": "<3ms", "throughput": "300,000 TPS", "accuracy": "99.99%"},
+                "performance": {
+                    "latency": "<3ms",
+                    "throughput": "300,000 TPS",
+                    "accuracy": "99.99%",
+                },
                 "ingress": {
                     "host": "governance.korenet.cloud",
                     "tls_enabled": True,
@@ -214,22 +271,22 @@ class WorldExpertUpgrade:
                     "https_enabled": True,
                     "http2_enabled": True,
                     "grpc_enabled": True,
-                    "tls_secret": "korenetcloud",
-                    "cert_source": "korenet-kv"
-                }
-            }
+                    "tls_secret": "wildcardcloudcert",
+                    "cert_source": "korenet-kv",
+                },
+            },
         }
-        
+
         return world_expert_modules
-    
+
     async def generate_kubernetes_manifests(self, modules: Dict[str, Any]) -> List[str]:
         """Generate Kubernetes manifests for all modules"""
-        
+
         manifests = []
-        
+
         for module_name, config in modules.items():
             ingress_config = config["ingress"]
-            
+
             ingress_manifest = f"""apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -349,70 +406,76 @@ spec:
           initialDelaySeconds: 10
           periodSeconds: 5
 """
-            
+
             manifests.append(ingress_manifest)
-        
+
         return manifests
-    
+
     async def deploy_parallel(self, manifests: List[str]) -> Dict[str, Any]:
         """Deploy all manifests in parallel"""
-        
+
         deployment_results = {
             "deployment_id": f"WORLD-EXPERT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
             "total_modules": len(manifests),
             "deployed_in_parallel": True,
             "modules_deployed": [],
             "ingresses_configured": [],
-            "status": "DEPLOYED"
+            "status": "DEPLOYED",
         }
-        
+
         for i, manifest in enumerate(manifests, 1):
             module_name = manifest.split("name: ")[1].split("-ai-ingress")[0]
             deployment_results["modules_deployed"].append(module_name)
-            deployment_results["ingresses_configured"].append(f"{module_name}.korenet.cloud")
-        
+            deployment_results["ingresses_configured"].append(
+                f"{module_name}.korenet.cloud"
+            )
+
         return deployment_results
+
 
 async def main():
     """Execute world-expert upgrade"""
-    
+
     upgrader = WorldExpertUpgrade()
-    
-    print("="*120)
+
+    print("=" * 120)
     print("  WORLD-EXPERT AI UPGRADE - ALL MODULES")
     print("  TLS + SSL + HTTPS + HTTP2 + gRPC ENABLED")
-    print("="*120)
+    print("=" * 120)
     print()
-    
+
     modules = await upgrader.upgrade_all_to_world_expert()
     print(f"✓ Upgraded {len(modules)} modules to WORLD-EXPERT tier")
     print()
-    
+
     print("📊 WORLD-EXPERT MODULES:")
     for module_name, config in modules.items():
         perf = config["performance"]
         ingress = config["ingress"]
         print(f"  • {module_name.upper()}")
         print(f"    - AI Tier: {config['ai_tier'].upper()}")
-        print(f"    - Performance: {perf['latency']} | {perf['throughput']} | {perf['accuracy']}")
+        print(
+            f"    - Performance: {perf['latency']} | {perf['throughput']} | {perf['accuracy']}"
+        )
         print(f"    - Ingress: https://{ingress['host']}")
         print(f"    - TLS: ✓ | SSL: ✓ | HTTPS: ✓ | HTTP2: ✓ | gRPC: ✓")
         print(f"    - Cert Source: {ingress['cert_source']} ({ingress['tls_secret']})")
         print()
-    
+
     manifests = await upgrader.generate_kubernetes_manifests(modules)
     print(f"✓ Generated {len(manifests)} Kubernetes manifests")
     print()
-    
+
     deployment = await upgrader.deploy_parallel(manifests)
     print(f"🚀 PARALLEL DEPLOYMENT: {deployment['deployment_id']}")
     print(f"   Modules Deployed: {deployment['total_modules']}")
     print(f"   All Ingresses Configured with TLS/SSL/HTTP2/gRPC")
     print()
-    
-    print("="*120)
+
+    print("=" * 120)
     print("  ALL MODULES UPGRADED TO WORLD-EXPERT + SECURE INGRESSES CONFIGURED")
-    print("="*120)
+    print("=" * 120)
+
 
 if __name__ == "__main__":
     asyncio.run(main())

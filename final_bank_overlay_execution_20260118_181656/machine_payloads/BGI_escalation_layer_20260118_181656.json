@@ -1,0 +1,64 @@
+{
+  "document_id": "ESC-BGI-20260118_181656-7B3D4FF5",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "BGI",
+    "name": "3 BANKEN- GENERALI INVESTMENT- GESELLSCHAFT M.B.H.",
+    "swift": "GEINATW1",
+    "region": "EUROPE_WEST",
+    "currency": "EUR"
+  },
+  "internal_responsibility_domain": "3 BANKEN- GENERALI INVESTMENT- GESELLSCHAFT M.B.H. Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "3 BANKEN- GENERALI INVESTMENT- GESELLSCHAFT M.B.H. Treasury",
+    "compliance": "3 BANKEN- GENERALI INVESTMENT- GESELLSCHAFT M.B.H. Compliance",
+    "operations": "3 BANKEN- GENERALI INVESTMENT- GESELLSCHAFT M.B.H. Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 24,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 24,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 48,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 72,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 96,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 120,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 144,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "ECB",
+    "FCA",
+    "BaFin",
+    "DNB"
+  ],
+  "lick_signature": "LICK-6BE3DF50524F6887AB7365721986B077",
+  "confirmation_hash": "6721d79f35ee8acb2f3a96ae88d5f76c574a10f1bf1075e8f29cb427f9ffa69f"
+}

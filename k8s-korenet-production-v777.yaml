@@ -1,4 +1,4 @@
-# KoreNet v7.7.7 Production AKS Deployment
+# KoreNet v10.7.7 Production AKS Deployment
 # Follows Azure best practices for security, scalability, and reliability
 # Multi-service deployment with proper resource management and monitoring
 
@@ -8,7 +8,7 @@ metadata:
   name: korenet-production
   labels:
     app: korenet
-    version: v7.7.7
+    version: v10.7.7
     environment: production
     tier: financial-services
   annotations:
@@ -25,7 +25,7 @@ metadata:
     component: configuration
 data:
   # Application configuration
-  KORENET_VERSION: "7.7.7"
+  KORENET_VERSION: "10.7.7"
   KORENET_ENVIRONMENT: "production"
   NODE_ENV: "production"
   
@@ -91,7 +91,7 @@ spec:
     metadata:
       labels:
         app: ledger-watcher
-        version: v7.7.7
+        version: v10.7.7
         component: monitoring
       annotations:
         prometheus.io/scrape: "true"
@@ -107,7 +107,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: ledger-watcher
-        image: korenetsacrv7.azurecr.io/korenet/ledger-watcher:v7.7.7
+        image: korenetsacrv7.azurecr.io/korenet/ledger-watcher:v10.7.7
         imagePullPolicy: Always
         ports:
         - containerPort: 9100
@@ -235,7 +235,7 @@ spec:
     metadata:
       labels:
         app: payment-processor
-        version: v7.7.7
+        version: v10.7.7
         component: payments
       annotations:
         prometheus.io/scrape: "true"
@@ -251,7 +251,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: payment-processor
-        image: korenetsacrv7.azurecr.io/korenet/payment-processor:v7.7.7
+        image: korenetsacrv7.azurecr.io/korenet/payment-processor:v10.7.7
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
@@ -374,7 +374,7 @@ spec:
     metadata:
       labels:
         app: transaction-processor
-        version: v7.7.7
+        version: v10.7.7
         component: transactions
       annotations:
         prometheus.io/scrape: "true"
@@ -390,7 +390,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: transaction-processor
-        image: korenetsacrv7.azurecr.io/korenet/transaction-processor:v7.7.7
+        image: korenetsacrv7.azurecr.io/korenet/transaction-processor:v10.7.7
         imagePullPolicy: Always
         ports:
         - containerPort: 8081

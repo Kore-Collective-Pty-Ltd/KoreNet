@@ -133,9 +133,9 @@ public class BondController : ControllerBase
             {
                 BondType = "sovereign_surety",
                 Value = 60_000_000m,
-                BeneficiaryId = Guid.NewGuid(),
-                GuarantorId = Guid.NewGuid(),
-                CustodianId = Guid.NewGuid(),
+                BeneficiaryId = Guid.Empty,
+                GuarantorId = Guid.Empty,
+                CustodianId = Guid.Empty,
                 AutoInsurance = true,
                 NotarizedSurety = true
             };
@@ -146,9 +146,9 @@ public class BondController : ControllerBase
             {
                 BondType = "sovereign_surety",
                 Value = 60_000_000m,
-                BeneficiaryId = Guid.NewGuid(),
-                GuarantorId = Guid.NewGuid(), 
-                CustodianId = Guid.NewGuid(),
+                BeneficiaryId = Guid.Empty,
+                GuarantorId = Guid.Empty, 
+                CustodianId = Guid.Empty,
                 AutoInsurance = true,
                 NotarizedSurety = true
             };
@@ -159,9 +159,9 @@ public class BondController : ControllerBase
             {
                 BondType = "sovereign_surety", 
                 Value = 180_000_000m,
-                BeneficiaryId = Guid.NewGuid(),
-                GuarantorId = Guid.NewGuid(),
-                CustodianId = Guid.NewGuid(),
+                BeneficiaryId = Guid.Empty,
+                GuarantorId = Guid.Empty,
+                CustodianId = Guid.Empty,
                 AutoInsurance = true,
                 NotarizedSurety = true
             };
@@ -172,9 +172,9 @@ public class BondController : ControllerBase
             {
                 BondType = "sovereign_surety",
                 Value = 150_000_000m, 
-                BeneficiaryId = Guid.NewGuid(),
-                GuarantorId = Guid.NewGuid(),
-                CustodianId = Guid.NewGuid(),
+                BeneficiaryId = Guid.Empty,
+                GuarantorId = Guid.Empty,
+                CustodianId = Guid.Empty,
                 AutoInsurance = true,
                 NotarizedSurety = true
             };

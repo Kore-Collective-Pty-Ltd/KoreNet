@@ -18,16 +18,18 @@ PATTERN = re.compile(
 
 MOD_FILES = []
 
+
 def normalize_repo(repo: str) -> str:
     # remove -module suffix where it appears in path segments
-    parts = repo.split('/')
-    parts = [p[:-7] if p.endswith('-module') else p for p in parts]
-    repo = '/'.join(parts)
+    parts = repo.split("/")
+    parts = [p[:-7] if p.endswith("-module") else p for p in parts]
+    repo = "/".join(parts)
     return repo
 
 
 def fix_line(line: str) -> (str, bool):
     changed = False
+
     def repl(m):
         nonlocal changed
         prefix = m.group(1)
@@ -38,12 +40,13 @@ def fix_line(line: str) -> (str, bool):
         if out != m.group(0):
             changed = True
         return out
+
     new_line = PATTERN.sub(repl, line)
     return new_line, changed
 
 
 def process_file(path: Path):
-    text = path.read_text(encoding='utf-8')
+    text = path.read_text(encoding="utf-8")
     new_lines = []
     dirty = False
     for line in text.splitlines(keepends=True):
@@ -52,26 +55,27 @@ def process_file(path: Path):
             dirty = True
         new_lines.append(new_line)
     if dirty:
-        bak = path.with_suffix(path.suffix + '.bak')
+        bak = path.with_suffix(path.suffix + ".bak")
         path.rename(bak)
-        path.write_text(''.join(new_lines), encoding='utf-8')
+        path.write_text("".join(new_lines), encoding="utf-8")
         MOD_FILES.append(str(path.relative_to(ROOT)))
 
 
 def main():
-    exts = ['.yaml', '.yml', '.sh', '.py', '.json', '.md', '.txt']
-    for p in ROOT.rglob('*'):
+    exts = [".yaml", ".yml", ".sh", ".py", ".json", ".md", ".txt"]
+    for p in ROOT.rglob("*"):
         if p.is_file() and p.suffix.lower() in exts:
             try:
                 process_file(p)
             except Exception as e:
                 print(f"Skipping {p}: {e}")
     if MOD_FILES:
-        print('Modified files:')
+        print("Modified files:")
         for f in MOD_FILES:
-            print(' -', f)
+            print(" -", f)
     else:
-        print('No modifications made.')
+        print("No modifications made.")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

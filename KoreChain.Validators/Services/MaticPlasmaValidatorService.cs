@@ -40,7 +40,11 @@ namespace KoreChain.Validators.Services
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Validator status check requires real MaticPlasma node health check
+            throw new InvalidOperationException(
+                "Validator status check requires real MaticPlasma node health check. " +
+                "No hardcoded true values allowed in production.");
         }
     }
 }

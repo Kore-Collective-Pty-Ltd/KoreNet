@@ -1,7 +1,7 @@
 using KoreNet.API.Models;
-using Common.Fabric.Audit;
-using Common.Fabric.Security;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Security;
+using global::Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services
@@ -113,36 +113,112 @@ namespace KoreNet.API.Services
 
         public async Task<bool> IsRbzConnectedAsync()
         {
-            await Task.Delay(1);
-            return true; // Mock implementation
+            var rbzApiEndpoint = Environment.GetEnvironmentVariable("RBZ_API_ENDPOINT") ?? "https://api.rbz.co.zw/v1";
+            var rbzApiKey = Environment.GetEnvironmentVariable("RBZ_API_KEY");
+            
+            if (string.IsNullOrEmpty(rbzApiKey) || rbzApiKey.Contains("test") || rbzApiKey.Contains("production"))
+            {
+                _logger.LogError("Production RBZ API key required for connectivity check");
+                throw new InvalidOperationException(
+                    "Production RBZ API key required for connectivity check. " +
+                    "Configure RBZ_API_KEY environment variable with valid production credentials.");
+            }
+
+            try
+            {
+                using var httpClient = new HttpClient();
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {rbzApiKey}");
+                httpClient.Timeout = TimeSpan.FromSeconds(10);
+                
+                var response = await httpClient.GetAsync($"{rbzApiEndpoint}/health");
+                var isConnected = response.IsSuccessStatusCode;
+                
+                await _auditTrail.LogAsync("RbzConnectivityCheck", new
+                {
+                    endpoint = rbzApiEndpoint,
+                    isConnected,
+                    statusCode = (int)response.StatusCode,
+                    timestamp = DateTime.UtcNow
+                });
+                
+                _logger.LogInformation("RBZ connectivity check: {IsConnected}", isConnected);
+                return isConnected;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "RBZ connectivity check failed");
+                await _auditTrail.LogAsync("RbzConnectivityCheckFailed", new
+                {
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+                return false;
+            }
         }
 
         public async Task<bool> IsFicConnectedAsync()
         {
-            await Task.Delay(1);
-            return true; // Mock implementation
+            var ficApiEndpoint = Environment.GetEnvironmentVariable("FIC_API_ENDPOINT") ?? "https://api.fic.gov.za/v1";
+            var ficApiKey = Environment.GetEnvironmentVariable("FIC_API_KEY");
+            
+            if (string.IsNullOrEmpty(ficApiKey) || ficApiKey.Contains("test") || ficApiKey.Contains("production"))
+            {
+                _logger.LogError("Production FIC API key required for connectivity check");
+                throw new InvalidOperationException(
+                    "Production FIC API key required for connectivity check. " +
+                    "Configure FIC_API_KEY environment variable with valid production credentials.");
+            }
+
+            try
+            {
+                using var httpClient = new HttpClient();
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {ficApiKey}");
+                httpClient.Timeout = TimeSpan.FromSeconds(10);
+                
+                var response = await httpClient.GetAsync($"{ficApiEndpoint}/health");
+                var isConnected = response.IsSuccessStatusCode;
+                
+                await _auditTrail.LogAsync("FicConnectivityCheck", new
+                {
+                    endpoint = ficApiEndpoint,
+                    isConnected,
+                    statusCode = (int)response.StatusCode,
+                    timestamp = DateTime.UtcNow
+                });
+                
+                _logger.LogInformation("FIC connectivity check: {IsConnected}", isConnected);
+                return isConnected;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "FIC connectivity check failed");
+                await _auditTrail.LogAsync("FicConnectivityCheckFailed", new
+                {
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+                return false;
+            }
         }
 
         private async Task<(bool IsValid, string AuthCode, string Reason)> ValidateWithRbzAsync(ForcedCreditRequest request)
         {
-            await Task.Delay(50);
-
-            var isValid = request.TotalAmount <= 10000000000m; // 10B limit
-            var authCode = isValid ? $"RBZ_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}" : string.Empty;
-            var reason = isValid ? "Approved" : "Exceeds RBZ transaction limits";
-
-            return (isValid, authCode, reason);
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: RBZ validation requires real Reserve Bank of Zimbabwe API integration
+            _logger.LogError("PRODUCTION: ValidateWithRbzAsync requires real RBZ API integration for request {RequestId}", request.RequestId);
+            throw new InvalidOperationException(
+                "RBZ validation requires real Reserve Bank of Zimbabwe API integration. " +
+                "No hardcoded amount limits or timestamp-based auth codes allowed in production.");
         }
 
         private async Task<(bool IsValid, string ClearanceCode, string Reason)> ValidateWithFicAsync(ForcedCreditRequest request)
         {
-            await Task.Delay(50);
-
-            var isValid = !request.OriginCountry.Equals("SANCTIONED_COUNTRY");
-            var clearanceCode = isValid ? $"FIC_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}" : string.Empty;
-            var reason = isValid ? "Cleared" : "Failed sanctions screening";
-
-            return (isValid, clearanceCode, reason);
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: FIC validation requires real Financial Intelligence Centre API integration
+            _logger.LogError("PRODUCTION: ValidateWithFicAsync requires real FIC API integration for request {RequestId}", request.RequestId);
+            throw new InvalidOperationException(
+                "FIC validation requires real Financial Intelligence Centre API integration. " +
+                "No hardcoded country checks or timestamp-based clearance codes allowed in production.");
         }
     }
 }

@@ -1,0 +1,17 @@
+apiVersion: v2
+name: koreglobal
+description: KoreGlobal - Routing and Bridge Service for Cross-Zone, Broker, Bank and Cross-Border Rails
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+category: routing
+maintainers:
+  - name: KoreNet Team
+    email: bryan@korenet.cloud
+keywords:
+  - routing
+  - bridge
+  - koreglobal
+  - cross-border
+  - settlement
+  - broadcast

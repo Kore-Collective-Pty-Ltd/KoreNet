@@ -1,0 +1,100 @@
+{
+  "$schema": "https://korenet.cloud/schemas/treasury-transfer-request.json",
+  "description": "Sample CELESTIAL_QUANTUM profile treasury transfer request - Enhanced anomaly detection with global audit broadcast",
+  "version": "7.7.7",
+  "request": {
+    "issuingBankName": "Citibank",
+    "issuingBankCountry": "US",
+    "issuingBankTreasuryAccountRef": "TREASURY-USD-CITI-SOVEREIGN-001",
+    "railPreference": "SWIFT",
+    "amount": 100000000.00,
+    "currency": "USD",
+    "valueDate": "2025-12-18",
+    "beneficiary": {
+      "name": "Kore Collective Sovereign Treasury",
+      "bankName": "JPMorgan Chase",
+      "accountType": "Current",
+      "accountNumberOrIban": "000000012345678",
+      "branchCodeOrSortCodeOrRouting": "021000021",
+      "branchName": "New York Main",
+      "bankBicSwift": "CHASUS33",
+      "beneficiaryCountry": "US",
+      "beneficiaryAddress": "383 Madison Avenue, New York, NY 10179, United States"
+    },
+    "referenceLine": "Treasury Transfer - CELESTIAL_QUANTUM Profile - Sovereign Settlement SVN-2025-001",
+    "suspensiveConditions": {
+      "requireAccountConfirmation": true,
+      "requireNameMatch": true,
+      "allowPartial": false,
+      "maxRetries": 5
+    },
+    "approvals": {
+      "requiredApprovers": 4,
+      "approverIds": [
+        "general-benjii",
+        "bw-maiden",
+        "treasury-manager-001",
+        "compliance-officer-001"
+      ]
+    },
+    "complianceTags": {
+      "purposeOfPayment": "Sovereign Treasury Settlement - Institutional Transfer",
+      "invoiceOrCaseId": "SVN-2025-001",
+      "kycReference": "KYC-KORE-SOVEREIGN-2024-001",
+      "amlScreeningRequired": true
+    },
+    "executionProfile": "CELESTIAL_QUANTUM",
+    "correlationId": "CORR-CELESTIAL-20251218-001",
+    "requestedBy": "sovereign.treasury@korenet.vip",
+    "metadata": {
+      "source": "KoreNet.API",
+      "department": "Sovereign Treasury",
+      "costCenter": "CC-SOVEREIGN-001",
+      "riskCategory": "SOVEREIGN",
+      "approvalChain": "QUAD_CONTROL",
+      "securityLevel": "CELESTIAL_QUANTUM",
+      "broadcastTargets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault"
+      ]
+    }
+  },
+  "expectedBehavior": {
+    "railDetermination": "SWIFT (institutional US -> US via SWIFT for audit trail)",
+    "validationSteps": [
+      "S0: Parameter validation + strict schema validation + anomaly detection",
+      "S1: Beneficiary confirmation (mandatory with enhanced verification)",
+      "S2: Compliance checks (KYC/AML/Sanctions/FATF - maximum scrutiny)",
+      "S3: LICK signing with multi-signature validation (4 signers - quad control)",
+      "S4: UV + OmniVision pre-check (mandatory snapshot with anomaly hooks)",
+      "S5: Bank execution via SWIFT MT103 with UETR tracking",
+      "S6: Acknowledgement receipt with full SWIFT gpi tracking",
+      "S7: Ledger write with forced merge and blockchain anchoring",
+      "S8: OmniVision post-check (mandatory snapshot with anomaly detection)",
+      "S9: Ledger merge & sync (CoreLedger + KoreData + Cosmos + KoreChain)",
+      "S10: Audit pack generation (maximum verbosity + global broadcast)"
+    ],
+    "auditVerbosity": "Maximum + Global Broadcast",
+    "multiSignatureRequired": true,
+    "multiSignatureThreshold": 4,
+    "globalBroadcast": true,
+    "globalBroadcastTargets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "BALKC",
+      "MasterVault"
+    ],
+    "forcedLedgerMerge": true,
+    "retriesWithEscalation": true,
+    "prePostSnapshotsMandatory": true,
+    "anomalyDetectionEnabled": true,
+    "blockchainAnchoring": true
+  }
+}

@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Messaging;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Messaging;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using KoreNet.API.Handlers;
 using KoreNet.API.Models;
 using Prometheus;

@@ -1,0 +1,39 @@
+{
+  "koreId": "KORE-TXN-AA58C83C-1317",
+  "uetr": "d3d3167d-c8ff-48bb-9f5f-660e015f5602",
+  "timestamp": "2025-11-29T13:17:46.667646",
+  "endpoints": {
+    "/api/orchestrator/execute": {
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    "/api/orchestrator/transfer": {
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    "/api/kip/execute": {
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    "/api/AutoApproval/execute": {
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    "/api/AutoApproval/force-execute": {
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    "/api/transfer/nostro-transfer": {
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    "/api/transfer/execute-internal": {
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    "/api/transfer/fnb-direct": {
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    }
+  }
+}

@@ -28,36 +28,38 @@ EXIM_BANK = {
     "name": "Exim Bank U Ltd",
     "swift_code": "EXTNUGKA",
     "location": "Kampala Uganda",
-    "currency": "USD"
+    "currency": "USD",
 }
 
 CORRESPONDENT_BANK = {
     "name": "Citibank, New York",
     "swift_code": "CITIUS33",
-    "account": "36948573"
+    "account": "36948573",
 }
 
 SASFIN_BANK = {
     "name": "Sasfin Bank Limited",
     "swift_code": "SASFZAJJ",
-    "country": "South Africa"
+    "country": "South Africa",
 }
+
 
 def generate_transaction_identifiers():
     """Generate TRN and UETR identifiers following ISO 20022 standards"""
-    timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
-    
+    timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
+
     trn = f"SASFIN-EXIM-{timestamp}-{TRANSFER_AMOUNT:.0f}USD"
-    
+
     uetr = str(uuid.uuid4())
-    
+
     return trn, uetr
+
 
 def generate_mt103_message():
     """Generate SWIFT MT103 message for the payment"""
     trn, uetr = generate_transaction_identifiers()
-    value_date = datetime.now().strftime('%y%m%d')
-    
+    value_date = datetime.now().strftime("%y%m%d")
+
     mt103_message = f"""
 :20:{trn}
 :23B:CRED
@@ -83,50 +85,51 @@ ACCOUNT: {BENEFICIARY_ACCOUNT}
 /SETTLEMENT/T+0
 /CORRESPONDENT/{CORRESPONDENT_BANK['swift_code']}
     """.strip()
-    
+
     return mt103_message, trn, uetr
+
 
 def generate_payment_documentation():
     """Generate comprehensive payment documentation"""
     mt103_message, trn, uetr = generate_mt103_message()
     timestamp = datetime.now(timezone.utc)
-    
+
     documentation = {
         "payment_instruction": {
             "instruction_id": f"SASFIN-EXIM-{timestamp.strftime('%Y%m%d%H%M%S')}",
             "creation_date_time": timestamp.isoformat(),
             "settlement_method": "T+0",
-            "priority": "HIGH"
+            "priority": "HIGH",
         },
         "payment_details": {
             "amount": {
                 "value": TRANSFER_AMOUNT,
                 "currency": CURRENCY,
-                "formatted": f"{CURRENCY} {TRANSFER_AMOUNT:,.2f}"
+                "formatted": f"{CURRENCY} {TRANSFER_AMOUNT:,.2f}",
             },
             "transaction_reference": trn,
             "uetr": uetr,
-            "settlement_date": timestamp.strftime('%Y-%m-%d'),
-            "value_date": timestamp.strftime('%Y-%m-%d')
+            "settlement_date": timestamp.strftime("%Y-%m-%d"),
+            "value_date": timestamp.strftime("%Y-%m-%d"),
         },
         "ordering_customer": {
             "name": "Sasfin Bank Limited",
-            "swift_code": SASFIN_BANK['swift_code'],
-            "country": SASFIN_BANK['country'],
-            "account_type": "Corporate Banking"
+            "swift_code": SASFIN_BANK["swift_code"],
+            "country": SASFIN_BANK["country"],
+            "account_type": "Corporate Banking",
         },
         "beneficiary": {
             "name": BENEFICIARY_NAME,
             "account_number": BENEFICIARY_ACCOUNT,
-            "bank_name": EXIM_BANK['name'],
-            "bank_swift": EXIM_BANK['swift_code'],
-            "bank_location": EXIM_BANK['location']
+            "bank_name": EXIM_BANK["name"],
+            "bank_swift": EXIM_BANK["swift_code"],
+            "bank_location": EXIM_BANK["location"],
         },
         "correspondent_banking": {
-            "correspondent_bank": CORRESPONDENT_BANK['name'],
-            "correspondent_swift": CORRESPONDENT_BANK['swift_code'],
-            "correspondent_account": CORRESPONDENT_BANK['account'],
-            "routing_path": f"{SASFIN_BANK['swift_code']} → {CORRESPONDENT_BANK['swift_code']} → {EXIM_BANK['swift_code']}"
+            "correspondent_bank": CORRESPONDENT_BANK["name"],
+            "correspondent_swift": CORRESPONDENT_BANK["swift_code"],
+            "correspondent_account": CORRESPONDENT_BANK["account"],
+            "routing_path": f"{SASFIN_BANK['swift_code']} → {CORRESPONDENT_BANK['swift_code']} → {EXIM_BANK['swift_code']}",
         },
         "swift_mt103": {
             "message_type": "MT103",
@@ -141,36 +144,59 @@ def generate_payment_documentation():
                 "field_59": f"Beneficiary: {BENEFICIARY_NAME}",
                 "field_70": "Remittance Information: T+0 Settlement Payment",
                 "field_71A": "Details of Charges: OUR (Our charges)",
-                "field_72": f"Sender to Receiver Info: UETR/{uetr}"
-            }
+                "field_72": f"Sender to Receiver Info: UETR/{uetr}",
+            },
         },
         "compliance": {
             "settlement_type": "T+0",
             "regulatory_compliance": "ISO 20022 Compliant",
             "aml_status": "CLEARED",
             "kyc_status": "VERIFIED",
-            "sanctions_check": "CLEAR"
+            "sanctions_check": "CLEAR",
         },
         "processing_details": {
             "generated_by": "KoreNet Payment System",
             "generation_timestamp": timestamp.isoformat(),
             "document_status": "OFFICIAL_PAYMENT_INSTRUCTION",
             "authorization_required": True,
-            "multi_signature_required": True
-        }
+            "multi_signature_required": True,
+        },
     }
-    
+
     return documentation
+
 
 def setup_pdf_styles():
     """Setup PDF styles following KoreNet patterns"""
     s = getSampleStyleSheet()
     return {
-        "title": ParagraphStyle('TitleCustom', parent=s['Heading1'], fontSize=18, spaceAfter=18, alignment=TA_CENTER, textColor=colors.darkblue),
-        "header": ParagraphStyle('HeaderCustom', parent=s['Heading2'], fontSize=14, spaceAfter=10, textColor=colors.darkblue),
-        "body": ParagraphStyle('BodyCustom', parent=s['Normal'], fontSize=10, spaceAfter=6),
-        "small": ParagraphStyle('SmallCustom', parent=s['Normal'], fontSize=8, spaceAfter=4, textColor=colors.grey),
+        "title": ParagraphStyle(
+            "TitleCustom",
+            parent=s["Heading1"],
+            fontSize=18,
+            spaceAfter=18,
+            alignment=TA_CENTER,
+            textColor=colors.darkblue,
+        ),
+        "header": ParagraphStyle(
+            "HeaderCustom",
+            parent=s["Heading2"],
+            fontSize=14,
+            spaceAfter=10,
+            textColor=colors.darkblue,
+        ),
+        "body": ParagraphStyle(
+            "BodyCustom", parent=s["Normal"], fontSize=10, spaceAfter=6
+        ),
+        "small": ParagraphStyle(
+            "SmallCustom",
+            parent=s["Normal"],
+            fontSize=8,
+            spaceAfter=4,
+            textColor=colors.grey,
+        ),
     }
+
 
 def create_settlement_identifiers_table(trn: str, uetr: str) -> Table:
     """Create settlement identifiers table for PDF"""
@@ -178,45 +204,76 @@ def create_settlement_identifiers_table(trn: str, uetr: str) -> Table:
         ["Transaction Reference (TRN)", trn],
         ["UETR", uetr],
         ["Settlement Method", "T+0 (Same Day)"],
-        ["Processing Status", "API Response: 200 OK; Settlement Status: Ready for Execution; SWIFT Network: Processing Initiated"],
+        [
+            "Processing Status",
+            "API Response: 200 OK; Settlement Status: Ready for Execution; SWIFT Network: Processing Initiated",
+        ],
         ["Digital Signature", "RSA-SHA256"],
         ["Authorization", "Multi-signature validation required"],
     ]
-    tbl = Table(rows, colWidths=[2.5*inch, 4*inch])
-    tbl.setStyle(TableStyle([
-        ('BACKGROUND',(0,0),(0,-1),colors.whitesmoke),
-        ('GRID',(0,0),(-1,-1),1,colors.black),
-        ('FONTNAME',(0,0),(-1,-1),'Helvetica'),
-        ('FONTSIZE',(0,0),(-1,-1),9),
-    ]))
+    tbl = Table(rows, colWidths=[2.5 * inch, 4 * inch])
+    tbl.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     return tbl
+
 
 def create_mt103_table(trn: str, uetr: str) -> Table:
     """Create SWIFT MT103 message table for PDF"""
     mt103_message, _, _ = generate_mt103_message()
-    
+
     rows = [
         ["Field 20 (Reference)", trn],
         ["Field 23B (Bank Operation)", "CRED (Credit Transfer)"],
-        ["Field 32A (Value Date/Currency/Amount)", f"{datetime.now().strftime('%y%m%d')}{CURRENCY}{TRANSFER_AMOUNT:.2f}"],
-        ["Field 50K (Ordering Customer)", f"{SASFIN_BANK['name']}\n{SASFIN_BANK['swift_code']}\nJohannesburg, South Africa"],
-        ["Field 52A (Ordering Institution)", CORRESPONDENT_BANK['swift_code']],
-        ["Field 53B (Sender's Correspondent)", f"/{CORRESPONDENT_BANK['account']}\n{CORRESPONDENT_BANK['name']}\nNew York, USA"],
-        ["Field 57A (Account With Institution)", EXIM_BANK['swift_code']],
-        ["Field 59 (Beneficiary)", f"/{BENEFICIARY_ACCOUNT}\n{BENEFICIARY_NAME}\n{EXIM_BANK['name']}\n{EXIM_BANK['location']}"],
-        ["Field 70 (Remittance Information)", f"T+0 SETTLEMENT PAYMENT\nBENEFICIARY: {BENEFICIARY_NAME}\nACCOUNT: {BENEFICIARY_ACCOUNT}"],
+        [
+            "Field 32A (Value Date/Currency/Amount)",
+            f"{datetime.now().strftime('%y%m%d')}{CURRENCY}{TRANSFER_AMOUNT:.2f}",
+        ],
+        [
+            "Field 50K (Ordering Customer)",
+            f"{SASFIN_BANK['name']}\n{SASFIN_BANK['swift_code']}\nJohannesburg, South Africa",
+        ],
+        ["Field 52A (Ordering Institution)", CORRESPONDENT_BANK["swift_code"]],
+        [
+            "Field 53B (Sender's Correspondent)",
+            f"/{CORRESPONDENT_BANK['account']}\n{CORRESPONDENT_BANK['name']}\nNew York, USA",
+        ],
+        ["Field 57A (Account With Institution)", EXIM_BANK["swift_code"]],
+        [
+            "Field 59 (Beneficiary)",
+            f"/{BENEFICIARY_ACCOUNT}\n{BENEFICIARY_NAME}\n{EXIM_BANK['name']}\n{EXIM_BANK['location']}",
+        ],
+        [
+            "Field 70 (Remittance Information)",
+            f"T+0 SETTLEMENT PAYMENT\nBENEFICIARY: {BENEFICIARY_NAME}\nACCOUNT: {BENEFICIARY_ACCOUNT}",
+        ],
         ["Field 71A (Details of Charges)", "OUR (Ordering customer pays all charges)"],
-        ["Field 72 (Sender to Receiver Info)", f"/UETR/{uetr}\n/SETTLEMENT/T+0\n/CORRESPONDENT/{CORRESPONDENT_BANK['swift_code']}"],
+        [
+            "Field 72 (Sender to Receiver Info)",
+            f"/UETR/{uetr}\n/SETTLEMENT/T+0\n/CORRESPONDENT/{CORRESPONDENT_BANK['swift_code']}",
+        ],
     ]
-    tbl = Table(rows, colWidths=[2.2*inch, 4.3*inch])
-    tbl.setStyle(TableStyle([
-        ('BACKGROUND',(0,0),(0,-1),colors.lightblue),
-        ('GRID',(0,0),(-1,-1),1,colors.black),
-        ('FONTNAME',(0,0),(-1,-1),'Helvetica'),
-        ('FONTSIZE',(0,0),(-1,-1),9),
-        ('VALIGN',(0,0),(-1,-1),'TOP'),
-    ]))
+    tbl = Table(rows, colWidths=[2.2 * inch, 4.3 * inch])
+    tbl.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightblue),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ]
+        )
+    )
     return tbl
+
 
 def create_payment_details_table(trn: str, uetr: str) -> Table:
     """Create payment details table for PDF"""
@@ -224,23 +281,40 @@ def create_payment_details_table(trn: str, uetr: str) -> Table:
         ["Payment Amount", f"{CURRENCY} {TRANSFER_AMOUNT:,.2f}"],
         ["Beneficiary Name", BENEFICIARY_NAME],
         ["Beneficiary Account", BENEFICIARY_ACCOUNT],
-        ["Beneficiary Bank", f"{EXIM_BANK['name']}\n{EXIM_BANK['swift_code']}\n{EXIM_BANK['location']}"],
-        ["Ordering Bank", f"{SASFIN_BANK['name']}\n{SASFIN_BANK['swift_code']}\n{SASFIN_BANK['country']}"],
-        ["Correspondent Bank", f"{CORRESPONDENT_BANK['name']}\n{CORRESPONDENT_BANK['swift_code']}\nAccount: {CORRESPONDENT_BANK['account']}"],
-        ["Routing Path", f"{SASFIN_BANK['swift_code']} → {CORRESPONDENT_BANK['swift_code']} → {EXIM_BANK['swift_code']}"],
+        [
+            "Beneficiary Bank",
+            f"{EXIM_BANK['name']}\n{EXIM_BANK['swift_code']}\n{EXIM_BANK['location']}",
+        ],
+        [
+            "Ordering Bank",
+            f"{SASFIN_BANK['name']}\n{SASFIN_BANK['swift_code']}\n{SASFIN_BANK['country']}",
+        ],
+        [
+            "Correspondent Bank",
+            f"{CORRESPONDENT_BANK['name']}\n{CORRESPONDENT_BANK['swift_code']}\nAccount: {CORRESPONDENT_BANK['account']}",
+        ],
+        [
+            "Routing Path",
+            f"{SASFIN_BANK['swift_code']} → {CORRESPONDENT_BANK['swift_code']} → {EXIM_BANK['swift_code']}",
+        ],
         ["Settlement Type", "T+0 (Same Day Settlement)"],
         ["Transaction Reference", trn],
         ["UETR", uetr],
     ]
-    tbl = Table(rows, colWidths=[2.2*inch, 4.3*inch])
-    tbl.setStyle(TableStyle([
-        ('BACKGROUND',(0,0),(0,-1),colors.lightgrey),
-        ('GRID',(0,0),(-1,-1),1,colors.black),
-        ('FONTNAME',(0,0),(-1,-1),'Helvetica'),
-        ('FONTSIZE',(0,0),(-1,-1),9),
-        ('VALIGN',(0,0),(-1,-1),'TOP'),
-    ]))
+    tbl = Table(rows, colWidths=[2.2 * inch, 4.3 * inch])
+    tbl.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ]
+        )
+    )
     return tbl
+
 
 def create_compliance_table() -> Table:
     """Create compliance verification table for PDF"""
@@ -253,14 +327,19 @@ def create_compliance_table() -> Table:
         ["Authorization Status", "Multi-signature Required"],
         ["Document Status", "OFFICIAL PAYMENT INSTRUCTION"],
     ]
-    tbl = Table(rows, colWidths=[2.2*inch, 4.3*inch])
-    tbl.setStyle(TableStyle([
-        ('BACKGROUND',(0,0),(0,-1),colors.lightgreen),
-        ('GRID',(0,0),(-1,-1),1,colors.black),
-        ('FONTNAME',(0,0),(-1,-1),'Helvetica'),
-        ('FONTSIZE',(0,0),(-1,-1),9),
-    ]))
+    tbl = Table(rows, colWidths=[2.2 * inch, 4.3 * inch])
+    tbl.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgreen),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     return tbl
+
 
 def create_footer_paragraph(styles) -> Paragraph:
     """Create footer paragraph for PDF"""
@@ -274,14 +353,20 @@ def create_footer_paragraph(styles) -> Paragraph:
     """
     return Paragraph(txt, styles["small"])
 
+
 def generate_mt103_pdf(outdir: Path, trn: str, uetr: str, styles) -> str:
     """Generate SWIFT MT103 confirmation PDF"""
-    filename = outdir / f"SWIFT_MT103_Sasfin_Exim_{TRANSFER_AMOUNT:.0f}USD_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+    filename = (
+        outdir
+        / f"SWIFT_MT103_Sasfin_Exim_{TRANSFER_AMOUNT:.0f}USD_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+    )
     doc = SimpleDocTemplate(str(filename), pagesize=A4)
     elems: List = []
-    
+
     elems.append(Paragraph("SWIFT MT103 PAYMENT CONFIRMATION", styles["title"]))
-    elems.append(Paragraph("Sasfin Bank to Exim Bank Uganda - T+0 Settlement", styles["header"]))
+    elems.append(
+        Paragraph("Sasfin Bank to Exim Bank Uganda - T+0 Settlement", styles["header"])
+    )
     elems.append(Spacer(1, 10))
     elems.append(create_payment_details_table(trn, uetr))
     elems.append(Spacer(1, 10))
@@ -292,18 +377,27 @@ def generate_mt103_pdf(outdir: Path, trn: str, uetr: str, styles) -> str:
     elems.append(create_compliance_table())
     elems.append(Spacer(1, 10))
     elems.append(create_footer_paragraph(styles))
-    
+
     doc.build(elems)
     return str(filename)
 
+
 def generate_proof_of_payment_pdf(outdir: Path, trn: str, uetr: str, styles) -> str:
     """Generate proof of payment PDF"""
-    filename = outdir / f"Proof_of_Payment_Sasfin_Exim_{TRANSFER_AMOUNT:.0f}USD_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+    filename = (
+        outdir
+        / f"Proof_of_Payment_Sasfin_Exim_{TRANSFER_AMOUNT:.0f}USD_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+    )
     doc = SimpleDocTemplate(str(filename), pagesize=A4)
     elems: List = []
-    
+
     elems.append(Paragraph("KORENET PROOF OF PAYMENT", styles["title"]))
-    elems.append(Paragraph("International USD Transfer - Sasfin Bank to Exim Bank Uganda", styles["header"]))
+    elems.append(
+        Paragraph(
+            "International USD Transfer - Sasfin Bank to Exim Bank Uganda",
+            styles["header"],
+        )
+    )
     elems.append(Spacer(1, 10))
     elems.append(create_payment_details_table(trn, uetr))
     elems.append(Spacer(1, 10))
@@ -312,57 +406,69 @@ def generate_proof_of_payment_pdf(outdir: Path, trn: str, uetr: str, styles) -> 
     elems.append(create_compliance_table())
     elems.append(Spacer(1, 10))
     elems.append(create_footer_paragraph(styles))
-    
+
     doc.build(elems)
     return str(filename)
 
+
 def generate_payment_slip_pdf(outdir: Path, trn: str, uetr: str, styles) -> str:
     """Generate payment slip PDF"""
-    filename = outdir / f"Payment_Slip_Sasfin_Exim_{TRANSFER_AMOUNT:.0f}USD_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+    filename = (
+        outdir
+        / f"Payment_Slip_Sasfin_Exim_{TRANSFER_AMOUNT:.0f}USD_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+    )
     doc = SimpleDocTemplate(str(filename), pagesize=A4)
-    
+
     rows = [
         ["Reference", trn],
         ["Date", datetime.now().strftime("%Y-%m-%d")],
         ["Payer", "Sasfin Bank Limited"],
         ["Payee", BENEFICIARY_NAME],
-        ["Bank", EXIM_BANK['name']],
-        ["Bank Address", EXIM_BANK['location']],
+        ["Bank", EXIM_BANK["name"]],
+        ["Bank Address", EXIM_BANK["location"]],
         ["Account", BENEFICIARY_ACCOUNT],
         ["Amount", f"{CURRENCY} {TRANSFER_AMOUNT:,.2f}"],
-        ["SWIFT", EXIM_BANK['swift_code']],
-        ["Correspondent Bank", f"{CORRESPONDENT_BANK['name']} ({CORRESPONDENT_BANK['swift_code']})"],
-        ["Correspondent Account", CORRESPONDENT_BANK['account']],
+        ["SWIFT", EXIM_BANK["swift_code"]],
+        [
+            "Correspondent Bank",
+            f"{CORRESPONDENT_BANK['name']} ({CORRESPONDENT_BANK['swift_code']})",
+        ],
+        ["Correspondent Account", CORRESPONDENT_BANK["account"]],
         ["Remittance/Purpose", "T+0 Settlement Payment"],
         ["Settlement Type", "T+0 (Same Day)"],
         ["UETR", uetr],
         ["Originating Bank", f"{SASFIN_BANK['name']} ({SASFIN_BANK['swift_code']})"],
     ]
-    
-    tbl = Table(rows, colWidths=[2.2*inch, 4.4*inch])
-    tbl.setStyle(TableStyle([
-        ('GRID',(0,0),(-1,-1),1,colors.black),
-        ('FONTNAME',(0,0),(-1,-1),'Helvetica'),
-        ('FONTSIZE',(0,0),(-1,-1),9),
-        ('BACKGROUND',(0,0),(0,-1),colors.lightblue),
-    ]))
-    
+
+    tbl = Table(rows, colWidths=[2.2 * inch, 4.4 * inch])
+    tbl.setStyle(
+        TableStyle(
+            [
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightblue),
+            ]
+        )
+    )
+
     elems = [
         Paragraph("PAYMENT SLIP", styles["title"]),
-        Spacer(1,10),
+        Spacer(1, 10),
         tbl,
-        Spacer(1,10),
-        create_footer_paragraph(styles)
+        Spacer(1, 10),
+        create_footer_paragraph(styles),
     ]
-    
+
     doc.build(elems)
     return str(filename)
+
 
 def generate_html_confirmation():
     """Generate HTML confirmation document"""
     documentation = generate_payment_documentation()
     mt103_message, trn, uetr = generate_mt103_message()
-    
+
     html_content = f"""<!DOCTYPE html>
 <html>
 <head>
@@ -462,8 +568,9 @@ def generate_html_confirmation():
     </div>
 </body>
 </html>"""
-    
+
     return html_content
+
 
 def main():
     """Generate complete payment documentation package including PDFs"""
@@ -474,59 +581,61 @@ def main():
     print(f"Account: {BENEFICIARY_ACCOUNT}")
     print(f"Settlement: T+0")
     print("=" * 80)
-    
+
     pdf_outdir = Path("payment_confirmations")
     pdf_outdir.mkdir(exist_ok=True)
-    
+
     pdf_styles = setup_pdf_styles()
-    
+
     # Generate documentation
     documentation = generate_payment_documentation()
     html_content = generate_html_confirmation()
-    
+
     # Get TRN and UETR from documentation
-    trn = documentation['payment_details']['transaction_reference']
-    uetr = documentation['payment_details']['uetr']
-    
+    trn = documentation["payment_details"]["transaction_reference"]
+    uetr = documentation["payment_details"]["uetr"]
+
     # Generate JSON documentation
     json_filename = f"Sasfin_Exim_Payment_Documentation_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-    with open(json_filename, 'w') as f:
+    with open(json_filename, "w") as f:
         json.dump(documentation, f, indent=2)
-    
+
     html_filename = f"SWIFT_MT103_Sasfin_Exim_{TRANSFER_AMOUNT:.0f}USD_{datetime.now().strftime('%Y%m%d_%H%M%S')}.html"
-    with open(html_filename, 'w') as f:
+    with open(html_filename, "w") as f:
         f.write(html_content)
-    
+
     pdf_files = []
     try:
         mt103_pdf = generate_mt103_pdf(pdf_outdir, trn, uetr, pdf_styles)
         pdf_files.append(mt103_pdf)
-        
+
         proof_pdf = generate_proof_of_payment_pdf(pdf_outdir, trn, uetr, pdf_styles)
         pdf_files.append(proof_pdf)
-        
+
         slip_pdf = generate_payment_slip_pdf(pdf_outdir, trn, uetr, pdf_styles)
         pdf_files.append(slip_pdf)
-        
+
         print(f"\n📄 DOCUMENTATION GENERATED:")
         print(f"✅ JSON Documentation: {json_filename}")
         print(f"✅ HTML Confirmation: {html_filename}")
         print(f"\n📋 PDF PACKAGE GENERATED:")
         for pdf_file in pdf_files:
             print(f"✅ PDF: {pdf_file}")
-        
+
         print(f"\n🔑 IDENTIFIERS:")
         print(f"✅ TRN: {trn}")
         print(f"✅ UETR: {uetr}")
-        
+
         print(f"\n🎯 SWIFT MT103 MESSAGE:")
-        print(documentation['swift_mt103']['message'])
-        
+        print(documentation["swift_mt103"]["message"])
+
         print(f"\n🏦 ROUTING PATH:")
-        print(f"✅ {SASFIN_BANK['swift_code']} → {CORRESPONDENT_BANK['swift_code']} → {EXIM_BANK['swift_code']}")
-        
+        print(
+            f"✅ {SASFIN_BANK['swift_code']} → {CORRESPONDENT_BANK['swift_code']} → {EXIM_BANK['swift_code']}"
+        )
+
         return documentation, json_filename, html_filename, pdf_files
-        
+
     except Exception as e:
         print(f"❌ Error generating PDF files: {e}")
         print(f"\n📄 DOCUMENTATION GENERATED (JSON/HTML only):")
@@ -534,8 +643,9 @@ def main():
         print(f"✅ HTML Confirmation: {html_filename}")
         print(f"✅ TRN: {trn}")
         print(f"✅ UETR: {uetr}")
-        
+
         return documentation, json_filename, html_filename, []
+
 
 if __name__ == "__main__":
     main()

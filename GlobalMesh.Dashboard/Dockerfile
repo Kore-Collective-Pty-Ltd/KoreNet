@@ -1,5 +1,6 @@
 # Multi-stage build for React/Vite application
 FROM node:20-alpine AS builder
+LABEL version="7.7.7"
 
 WORKDIR /app
 
