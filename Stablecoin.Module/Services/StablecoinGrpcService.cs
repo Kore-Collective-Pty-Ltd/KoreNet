@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace Stablecoin.Module.Services;
 
-public class StablecoinGrpcService : StablecoinService.StablecoinServiceBase
+public class StablecoinGrpcService : global::Stablecoin.Module.StablecoinService.StablecoinServiceBase
 {
     private readonly IStablecoinService _service;
 

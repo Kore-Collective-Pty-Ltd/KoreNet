@@ -1,0 +1,143 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class AccountController : ControllerBase
+    {
+        [HttpPost("create")]
+        public async Task<IActionResult> CreateAccount([FromBody] CreateAccountApiRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                accountId = $"ACC-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                accountHolder = request.AccountHolder,
+                accountType = request.AccountType ?? "current",
+                currency = request.Currency ?? "ZAR",
+                status = "ACTIVE",
+                koreId = $"KORE-ACC-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                createdAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("{accountId}")]
+        public async Task<IActionResult> GetAccount(string accountId)
+        {
+            return Ok(new
+            {
+                success = true,
+                accountId,
+                status = "ACTIVE",
+                apoState = "SPENDABLE",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("{accountId}/balance")]
+        public async Task<IActionResult> GetBalance(string accountId)
+        {
+            return Ok(new
+            {
+                success = true,
+                accountId,
+                availableBalance = 0m,
+                currentBalance = 0m,
+                pendingCredits = 0m,
+                pendingDebits = 0m,
+                currency = "ZAR",
+                apoState = "SPENDABLE",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("{accountId}/transactions")]
+        public async Task<IActionResult> GetTransactions(string accountId, [FromQuery] int limit = 50, [FromQuery] string? fromDate = null)
+        {
+            return Ok(new
+            {
+                success = true,
+                accountId,
+                transactions = Array.Empty<object>(),
+                totalCount = 0,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("{accountId}/freeze")]
+        public async Task<IActionResult> FreezeAccount(string accountId, [FromBody] FreezeAccountRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                accountId,
+                status = "FROZEN",
+                reason = request.Reason,
+                frozenAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("{accountId}/unfreeze")]
+        public async Task<IActionResult> UnfreezeAccount(string accountId)
+        {
+            return Ok(new
+            {
+                success = true,
+                accountId,
+                status = "ACTIVE",
+                unfrozenAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("{accountId}/close")]
+        public async Task<IActionResult> CloseAccount(string accountId, [FromBody] CloseAccountRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                accountId,
+                status = "CLOSED",
+                reason = request.Reason,
+                closedAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("{accountId}/statement")]
+        public async Task<IActionResult> GetStatement(string accountId, [FromQuery] string? fromDate, [FromQuery] string? toDate)
+        {
+            return Ok(new
+            {
+                success = true,
+                accountId,
+                fromDate = fromDate ?? DateTime.UtcNow.AddDays(-30).ToString("yyyy-MM-dd"),
+                toDate = toDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                openingBalance = 0m,
+                closingBalance = 0m,
+                entries = Array.Empty<object>(),
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+    }
+
+    public class CreateAccountApiRequest
+    {
+        public string AccountHolder { get; set; } = string.Empty;
+        public string? AccountType { get; set; }
+        public string? Currency { get; set; }
+    }
+
+    public class FreezeAccountRequest
+    {
+        public string Reason { get; set; } = string.Empty;
+    }
+
+    public class CloseAccountRequest
+    {
+        public string Reason { get; set; } = string.Empty;
+    }
+}

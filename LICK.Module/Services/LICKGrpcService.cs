@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace LICK.Module.Services;
 
-public class LICKGrpcService : LICKService.LICKServiceBase
+public class LICKGrpcService : global::LICK.Module.LICKService.LICKServiceBase
 {
     private readonly ILICKService _service;
 
