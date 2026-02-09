@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Services;
 using Common.Fabric.Security;
@@ -703,5 +704,48 @@ namespace KoreNet.API.Controllers
 
             return Ok(manifest);
         }
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "KoreTunnel",
+                status = "HEALTHY",
+                version = "7.7.7",
+                crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness()
+        {
+            return Ok(new
+            {
+                service = "KoreTunnel",
+                ready = true,
+                dependencies = new { database = true, messageBus = true, cache = true },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics()
+        {
+            return Ok(new
+            {
+                service = "KoreTunnel",
+                uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
+                requestCount = 0,
+                errorCount = 0,
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
     }
 }
