@@ -302,6 +302,80 @@ def build_mt103_fields(kore_id: str, uetr: str, message_id: str, end_to_end_id: 
     }
 
 
+def build_pacs008_pasa_eft(creation_dt: str, uetr: str) -> Dict[str, Any]:
+    settlement_date = (datetime.now(timezone.utc)).strftime("%Y-%m-%d")
+    eft_msg_id = f"PACS008-ABSA-EFT-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
+    instr_id = f"EFT-ABSA-{datetime.now(timezone.utc).strftime('%Y%m%d')}-01"
+    end_to_end_id = f"ZOLATAXI-EFT-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    tx_id = f"ABSA-EFT-259M-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    return {
+        "Document": {
+            "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.10",
+            "FIToFICstmrCdtTrf": {
+                "GrpHdr": {
+                    "MsgId": eft_msg_id,
+                    "CreDtTm": creation_dt,
+                    "NbOfTxs": 1,
+                    "SttlmInf": {"SttlmMtd": "CLRG", "ClrSys": {"Prtry": "PASA-EFT"}},
+                    "InstgAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                    "InstdAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                },
+                "CdtTrfTxInf": {
+                    "PmtId": {
+                        "InstrId": instr_id,
+                        "EndToEndId": end_to_end_id,
+                        "TxId": tx_id,
+                        "UETR": uetr,
+                    },
+                    "PmtTpInf": {"SvcLvl": {"Prtry": "EFT"}},
+                    "IntrBkSttlmAmt": {"Ccy": PAYMENT_CURRENCY, "Amount": PAYMENT_AMOUNT},
+                    "IntrBkSttlmDt": settlement_date,
+                    "ChrgBr": "SLEV",
+                    "Dbtr": {"Nm": "ABSA Bank Limited", "PstlAdr": {"Ctry": "ZA"}},
+                    "DbtrAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                    "CdtrAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                    "Cdtr": {"Nm": BENEFICIARY["name"], "Id": {"OrgId": {"Othr": {"Id": CREDITOR_REG}}}},
+                    "CdtrAcct": {"Id": {"Othr": {"Id": BENEFICIARY["account_number"]}}},
+                    "RmtInf": {"Ustrd": "PASA EFT credit – standard deferred clearing"},
+                },
+            },
+        }
+    }
+
+
+def build_pacs002_pasa_eft(uetr: str) -> Dict[str, Any]:
+    response_msg_id = f"PACS002-ABSA-EFT-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
+    orig_msg_id = f"PACS008-ABSA-EFT-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
+    instr_id = f"EFT-ABSA-{datetime.now(timezone.utc).strftime('%Y%m%d')}-01"
+    end_to_end_id = f"ZOLATAXI-EFT-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    tx_id = f"ABSA-EFT-259M-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    acceptance_dt = datetime.now(timezone.utc).isoformat()
+    return {
+        "Document": {
+            "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.002.001.12",
+            "FIToFIPmtStsRpt": {
+                "GrpHdr": {"MsgId": response_msg_id, "CreDtTm": datetime.now(timezone.utc).isoformat()},
+                "OrgnlGrpInfAndSts": {
+                    "OrgnlMsgId": orig_msg_id,
+                    "OrgnlMsgNmId": "pacs.008.001.10",
+                    "GrpSts": "ACSC",
+                },
+                "TxInfAndSts": {
+                    "OrgnlInstrId": instr_id,
+                    "OrgnlEndToEndId": end_to_end_id,
+                    "OrgnlTxId": tx_id,
+                    "UETR": uetr,
+                    "TxSts": "ACSC",
+                    "StsRsnInf": {"Rsn": {"Cd": "CLRD"}, "AddtlInf": "PASA EFT batch clearing completed successfully"},
+                    "AccptncDtTm": acceptance_dt,
+                    "InstgAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                    "InstdAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                },
+            },
+        }
+    }
+
+
 def build_mt199_acknowledgment(kore_id: str, uetr: str, message_id: str) -> Dict[str, Any]:
     return {
         "MessageType": "MT199",
@@ -547,6 +621,11 @@ def main() -> int:
         completion = {"skipped": True, "reason": "transfer_failed", "transfer_result": transfer_result}
 
     ts_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    eft_pacs008 = build_pacs008_pasa_eft(creation_dt, uetr)
+    eft_pacs002 = build_pacs002_pasa_eft(uetr)
+    rtc_pacs008 = build_pacs008_pasa_rtc(kore_id, uetr, creation_dt)
+    rtc_pacs002 = build_pacs002_pasa_rtc(creation_dt, uetr)
+
     output = {
         "operation": "ABSA_TREASURY_T0_TRANSFER_R259M_ZOLA_TAXI_OMNIFINAL_MX",
         "kore_id": kore_id,
@@ -561,6 +640,10 @@ def main() -> int:
         "post_transfer_completion": completion,
         "pacs008_payload": pacs008,
         "pacs002_response": pacs002,
+        "pacs008_pasa_rtc": rtc_pacs008,
+        "pacs002_pasa_rtc": rtc_pacs002,
+        "pacs008_pasa_eft": eft_pacs008,
+        "pacs002_pasa_eft": eft_pacs002,
         "mt103_fields": mt103,
         "mt199_acknowledgment": mt199,
         "signatures": signatures,
