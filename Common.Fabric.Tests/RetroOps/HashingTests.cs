@@ -2,13 +2,15 @@ using System;
 using System.Collections.Generic;
 using Common.Fabric.RetroOps.Hashing;
 using Common.Fabric.RetroOps.Models;
+using Microsoft.Extensions.Logging;
+using Moq;
 using Xunit;
 
 namespace Common.Fabric.Tests.RetroOps
 {
     public class HashingTests
     {
-        private readonly DeterministicReceiptHasher _hasher = new();
+        private readonly DeterministicReceiptHasher _hasher = new(new Mock<ILogger<DeterministicReceiptHasher>>().Object);
 
         [Fact]
         public void ComputeReceiptHash_SameReceipt_ProducesSameHash()
