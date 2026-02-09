@@ -7,7 +7,12 @@ from datetime import datetime
 import argparse
 import requests
 
-DEFAULT_API = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_URL") or "https://api.korenet.cloud/api"
+DEFAULT_API = (
+    os.getenv("KORE_VAULT_ENDPOINT")
+    or os.getenv("KORENET_API_URL")
+    or "https://api.korenet.cloud/api"
+)
+
 
 def load_token(token_path: str) -> str:
     if token_path and os.path.exists(token_path):
@@ -17,7 +22,10 @@ def load_token(token_path: str) -> str:
     env_tok = os.getenv("KORE_API_KEY") or os.getenv("KORENET_PROD_TOKEN", "")
     if env_tok:
         return env_tok
-    raise SystemExit("Missing bearer token. Provide --token or KORENET_PROD_TOKEN or a token file with --token-file")
+    raise SystemExit(
+        "Missing bearer token. Provide --token or KORENET_PROD_TOKEN or a token file with --token-file"
+    )
+
 
 def req(method: str, url: str, token: str, **kwargs):
     headers = kwargs.pop("headers", {})
@@ -26,10 +34,13 @@ def req(method: str, url: str, token: str, **kwargs):
     timeout = kwargs.pop("timeout", 30)
     verify = kwargs.pop("verify", True)
     try:
-        r = requests.request(method, url, headers=headers, timeout=timeout, verify=verify, **kwargs)
+        r = requests.request(
+            method, url, headers=headers, timeout=timeout, verify=verify, **kwargs
+        )
         return r
     except requests.exceptions.RequestException as e:
         raise SystemExit(f"Request failed: {e}")
+
 
 def check_health(api_base: str, token: str):
     urls = [
@@ -42,10 +53,12 @@ def check_health(api_base: str, token: str):
         results[u] = (r.status_code, r.text[:500])
     return results
 
+
 def post_wise_gbp(api_base: str, token: str, payload: dict):
     url = f"{api_base.rstrip('/')}/Transfer/wise-gbp"
     r = req("POST", url, token, data=json.dumps(payload), timeout=60)
     return r
+
 
 def fetch_mt103_pdf(api_base: str, token: str, transfer_id: str, out_path: str):
     candidates = [
@@ -55,11 +68,14 @@ def fetch_mt103_pdf(api_base: str, token: str, transfer_id: str, out_path: str):
     ]
     for url in candidates:
         r = req("GET", url, token, timeout=60)
-        if r.status_code == 200 and r.headers.get("content-type", "").lower().startswith("application/pdf"):
+        if r.status_code == 200 and r.headers.get(
+            "content-type", ""
+        ).lower().startswith("application/pdf"):
             with open(out_path, "wb") as f:
                 f.write(r.content)
             return url
     return None
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -113,7 +129,9 @@ def main():
     if r.status_code >= 300:
         sys.exit(1)
 
-    transfer_id = str(body.get("transferId") or body.get("TransferId") or body.get("id") or "")
+    transfer_id = str(
+        body.get("transferId") or body.get("TransferId") or body.get("id") or ""
+    )
     if not transfer_id:
         sys.exit("No transferId returned")
 
@@ -132,6 +150,7 @@ def main():
         print("MT103 PDF not available yet")
         print(f"transferId={transfer_id}")
         sys.exit(2)
+
 
 if __name__ == "__main__":
     main()

@@ -242,9 +242,9 @@ The KoreISO SuperPak is a patented 6-layer global financial infrastructure platf
 **SSL/TLS Configuration**:
 - Certificate Source: Azure Key Vault `korenet-kv`
 - Wildcard Certificates:
-  - `korenetcloud` for *.korenet.cloud
+  - `wildcardcloudcert` for *.korenet.cloud
   - `korenetvip` for *.korenet.vip
-- All ingresses use standard TLS secret: `korenetcloud`
+- All ingresses use standard TLS secret: `wildcardcloudcert`
 
 **Protocol Configuration** (All Public Services):
 - TLS: Enabled with wildcard certificates

@@ -1,0 +1,45 @@
+{
+  "kore_id": "KORE-TXN-10082559/7A0A-E05A",
+  "uetr": "ce82d41d-6a6a-4b93-b22e-187c18447fc1",
+  "transfer_id": "PROD-4B-FC8851F4",
+  "amount": "4,000,000,000.00 ZAR",
+  "beneficiary": {
+    "name": "BW MAIDEN",
+    "account": "63143136273",
+    "branch_code": "250655",
+    "bank": "FIRST NATIONAL BANK",
+    "swift": "FIRNZAJJ",
+    "account_type": "CHEQUE_ACCOUNT"
+  },
+  "settlement_status": "COMPLETED",
+  "apo_status": "POSTED_FINAL",
+  "visibility_status": "VISIBLE_SPENDABLE",
+  "ledger_status": {
+    "core_status": "SETTLED",
+    "kore_status": "VERIFIED"
+  },
+  "gfo_protocol": {
+    "total_operations": 16,
+    "completed_operations": 16,
+    "tail_operations_complete": true,
+    "clsl_status": "FINALIZED",
+    "lcr_status": "COMMITTED",
+    "shade_tags": "CLEARED"
+  },
+  "patched_operations": {
+    "customer_layer_posting": "PATCHED_SUCCESS",
+    "general_ledger_posting": "PATCHED_SUCCESS"
+  },
+  "ull_broadcast": {
+    "total_hubs": 6,
+    "acknowledged_hubs": 6,
+    "all_acks_positive": true
+  },
+  "compliance": {
+    "aml_screening": "PASSED",
+    "kyc_verification": "CONFIRMED",
+    "sanctions_check": "PASSED",
+    "sarb_compliance": "CONFIRMED"
+  },
+  "timestamp": "2026-01-08T19:34:19.706028+00:00"
+}

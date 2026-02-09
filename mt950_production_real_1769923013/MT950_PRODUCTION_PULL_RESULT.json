@@ -1,0 +1,94 @@
+{
+  "timestamp": "2026-02-01T05:17:35.313815Z",
+  "account": "T0-SETTLEMENT-24B-USD",
+  "account_holder": "Michael Ma",
+  "swift_bic": "CSCHUS6S",
+  "bank": "Charles Schwab & Co., Inc.",
+  "api_calls": [
+    {
+      "endpoint": "/api/v1/swift/mt950/T0-SETTLEMENT-24B-USD",
+      "result": {
+        "status_code": 401,
+        "success": false,
+        "data": "LICK authentication failed: invalid signature",
+        "headers": {
+          "Date": "Sun, 01 Feb 2026 05:17:35 GMT",
+          "Transfer-Encoding": "chunked",
+          "Connection": "keep-alive",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+        }
+      }
+    },
+    {
+      "endpoint": "/api/v1/statements/mt950/T0-SETTLEMENT-24B-USD",
+      "result": {
+        "status_code": 401,
+        "success": false,
+        "data": "LICK authentication failed: invalid signature",
+        "headers": {
+          "Date": "Sun, 01 Feb 2026 05:17:35 GMT",
+          "Transfer-Encoding": "chunked",
+          "Connection": "keep-alive",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+        }
+      }
+    },
+    {
+      "endpoint": "/api/v1/ledger/statement/T0-SETTLEMENT-24B-USD",
+      "result": {
+        "status_code": 401,
+        "success": false,
+        "data": "LICK authentication failed: invalid signature",
+        "headers": {
+          "Date": "Sun, 01 Feb 2026 05:17:36 GMT",
+          "Transfer-Encoding": "chunked",
+          "Connection": "keep-alive",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+        }
+      }
+    },
+    {
+      "endpoint": "/api/v1/vault/statement/T0-SETTLEMENT-24B-USD",
+      "result": {
+        "status_code": 401,
+        "success": false,
+        "data": "LICK authentication failed: invalid signature",
+        "headers": {
+          "Date": "Sun, 01 Feb 2026 05:17:36 GMT",
+          "Transfer-Encoding": "chunked",
+          "Connection": "keep-alive",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+        }
+      }
+    },
+    {
+      "endpoint": "/api/swift/mt950/generate",
+      "result": {
+        "status_code": 401,
+        "success": false,
+        "data": "LICK authentication failed: invalid signature",
+        "headers": {
+          "Date": "Sun, 01 Feb 2026 05:17:36 GMT",
+          "Transfer-Encoding": "chunked",
+          "Connection": "keep-alive",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+        }
+      }
+    },
+    {
+      "endpoint": "/api/settlement/statement/T0-SETTLEMENT-24B-USD",
+      "result": {
+        "status_code": 404,
+        "success": false,
+        "data": "",
+        "headers": {
+          "Date": "Sun, 01 Feb 2026 05:17:36 GMT",
+          "Content-Length": "0",
+          "Connection": "keep-alive",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+        }
+      }
+    }
+  ],
+  "mt950_data": null
+}

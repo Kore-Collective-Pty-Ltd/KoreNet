@@ -18,7 +18,7 @@ spec:
       serviceAccountName: Korenet-deploy
       containers:
         - name: korechain-explorer
-          image: korenetsacr.azurecr.io/korenet/korechainexplorer:7.7.7
+          image: korenetsacr.azurecr.io/korenet/korechainexplorer:10.7.7
           imagePullPolicy: Always
           ports:
             - name: http
@@ -29,6 +29,18 @@ spec:
               value: production
             - name: PORT
               value: "8080"
+        - name: SUPERSONIC_ENABLED
+          value: "true"
+        - name: SUPERSONIC_PARALLEL_PROCESSING
+          value: "true"
+        - name: SUPERSONIC_BATCH_SIZE
+          value: "1000"
+        - name: SUPERSONIC_CACHE_ENABLED
+          value: "true"
+        - name: SUPERSONIC_COMPRESSION
+          value: "true"
+        - name: SUPERSONIC_ASYNC_OPERATIONS
+          value: "true"
           resources:
             requests:
               cpu: "200m"

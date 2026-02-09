@@ -2,23 +2,23 @@
 
 Add the following A records in GoDaddy DNS management:
 
-- **vault** → 4.236.240.87
-- **admin** → 4.236.240.87
-- **monitor** → 4.236.240.87
-- **globalmesh** → 4.236.240.87
-- **btc** → 4.236.240.87
-- **ledger** → 4.236.240.87
-- **korenow** → 4.236.240.87
-- **cryptohost** → 4.236.240.87
-- **payments** → 4.236.240.87
-- **control** → 4.236.240.87
-- **command** → 4.236.240.87
-- **stripe** → 4.236.240.87
-- **koretreasury** → 4.236.240.87
-- **openbanking** → 4.236.240.87
-- **settlement** → 4.236.240.87
-- **auth** → 4.236.240.87
-- **korevault** → 4.236.240.87
+- **vault** → 4.157.37.241
+- **admin** → 4.157.37.241
+- **monitor** → 4.157.37.241
+- **globalmesh** → 4.157.37.241
+- **btc** → 4.157.37.241
+- **ledger** → 4.157.37.241
+- **korenow** → 4.157.37.241
+- **cryptohost** → 4.157.37.241
+- **payments** → 4.157.37.241
+- **control** → 4.157.37.241
+- **command** → 4.157.37.241
+- **stripe** → 4.157.37.241
+- **koretreasury** → 4.157.37.241
+- **openbanking** → 4.157.37.241
+- **settlement** → 4.157.37.241
+- **auth** → 4.157.37.241
+- **korevault** → 4.157.37.241
 
 
 1. Log in to GoDaddy account
@@ -27,7 +27,7 @@ Add the following A records in GoDaddy DNS management:
 4. Set:
    - Type: A
    - Name: [subdomain name]
-   - Value: 4.236.240.87
+   - Value: 4.157.37.241
    - TTL: 600 (10 minutes)
 5. Save changes
 6. Wait 10-60 minutes for DNS propagation
@@ -52,4 +52,4 @@ dig +short auth.korenet.cloud
 dig +short korevault.korenet.cloud
 ```
 
-All should return: 4.236.240.87
+All should return: 4.157.37.241

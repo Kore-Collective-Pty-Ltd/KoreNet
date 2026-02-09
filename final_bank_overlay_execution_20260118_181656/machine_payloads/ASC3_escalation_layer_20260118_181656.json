@@ -1,0 +1,64 @@
+{
+  "document_id": "ESC-ASC3-20260118_181656-24051F7C",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ASC3",
+    "name": "ACE SECURITIES CO., LTD.",
+    "swift": "ACSRJPJ1",
+    "region": "ASIA_EAST",
+    "currency": "USD"
+  },
+  "internal_responsibility_domain": "ACE SECURITIES CO., LTD. Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "ACE SECURITIES CO., LTD. Treasury",
+    "compliance": "ACE SECURITIES CO., LTD. Compliance",
+    "operations": "ACE SECURITIES CO., LTD. Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 12,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 12,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 24,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 36,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 48,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 60,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 72,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "PBOC",
+    "CBIRC",
+    "MAS",
+    "HKMA"
+  ],
+  "lick_signature": "LICK-B004AE579C87E5C67865D88934150EC6",
+  "confirmation_hash": "01ff63007fa01803d4dfc7652ef42ecdf748fcfca808f670ae3affc1cd2faee4"
+}

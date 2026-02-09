@@ -2,9 +2,9 @@ syntax = "proto3";
 
 option csharp_namespace = "SignalR.Integration.Module";
 
-package signalr-integration;
+package signalr_integration;
 
-service SignalR.IntegrationService {
+service SignalRIntegrationService {
   rpc GetHealth (HealthRequest) returns (HealthResponse);
 }
 

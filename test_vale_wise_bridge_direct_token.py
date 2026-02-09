@@ -12,6 +12,7 @@ FRESH_JWT_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNs
 
 NEW_WISE_TOKEN = "98b819fc-c185-4a69-ab95-08eb5737dcf7"
 
+
 def test_vale_wise_bridge_direct():
     """Test Vale-Wise bridge with direct JWT token and new Wise credentials"""
     print("🎯 DIRECT Vale-Wise Bridge Test")
@@ -20,13 +21,13 @@ def test_vale_wise_bridge_direct():
     print(f"Wise Profile ID: Infinitepowersystemsllc")
     print(f"Fresh JWT Token: {FRESH_JWT_TOKEN[:50]}...")
     print("=" * 70)
-    
+
     headers = {
-        'Authorization': f'Bearer {FRESH_JWT_TOKEN}',
-        'Content-Type': 'application/json',
-        'X-KoreNet-Client': 'vale-wise-direct/v1.0'
+        "Authorization": f"Bearer {FRESH_JWT_TOKEN}",
+        "Content-Type": "application/json",
+        "X-KoreNet-Client": "vale-wise-direct/v1.0",
     }
-    
+
     test_payload = {
         "accountHolder": "Vale Bridge Direct Token Test",
         "currency": "GBP",
@@ -42,21 +43,21 @@ def test_vale_wise_bridge_direct():
         "settlementMode": "T+0",
         "dryRun": False,
         "approvedExecution": True,
-        "signers": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"]
+        "signers": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"],
     }
-    
+
     try:
         print(f"\n🔄 Testing https://api.korenet.cloud...")
         response = requests.post(
             "https://api.korenet.cloud/api/transfer/wise-gbp",
             json=test_payload,
             headers=headers,
-            timeout=60
+            timeout=60,
         )
-        
+
         print(f"📡 Status: {response.status_code}")
         print(f"📄 Response Headers: {dict(response.headers)}")
-        
+
         if response.status_code == 200:
             result = response.json()
             print("✅ VALE-WISE BRIDGE TEST SUCCESSFUL!")
@@ -75,87 +76,96 @@ def test_vale_wise_bridge_direct():
         elif response.status_code == 401:
             print(f"❌ Still getting 401 authentication error with fresh token")
             print(f"📝 Full Response: {response.text}")
-            
+
             if "signature key was not found" in response.text:
                 print("🔍 JWT signature validation still failing")
                 print("🔍 This indicates infrastructure/configuration issue")
                 print("🔍 Possible ingress controller accessibility issue")
-            elif "Live Wise GBP execution requires production credentials" in response.text:
-                print("❌ Hardcoded limitation still present - bridge not fully reworked")
+            elif (
+                "Live Wise GBP execution requires production credentials"
+                in response.text
+            ):
+                print(
+                    "❌ Hardcoded limitation still present - bridge not fully reworked"
+                )
             elif "invalid_token" in response.text:
                 print("🔍 Token format or claims issue")
-                
+
         elif response.status_code == 403:
             print(f"❌ Authorization failed - insufficient permissions")
             print(f"📝 Response: {response.text}")
         else:
             print(f"⚠️ Unexpected status: {response.status_code}")
             print(f"📝 Response: {response.text}")
-            
+
     except RequestException as e:
         print(f"⚠️ Connection error: {str(e)}")
-    
+
     return False
+
 
 def test_basic_endpoints_with_direct_token():
     """Test basic endpoints to verify JWT token works"""
     print(f"\n🔧 Testing Basic Endpoints with Direct JWT Token")
     print("=" * 60)
-    
+
     headers = {
-        'Authorization': f'Bearer {FRESH_JWT_TOKEN}',
-        'Content-Type': 'application/json'
+        "Authorization": f"Bearer {FRESH_JWT_TOKEN}",
+        "Content-Type": "application/json",
     }
-    
+
     test_endpoints = [
         ("Health Check", "GET", "https://api.korenet.cloud/health"),
         ("API Info", "GET", "https://api.korenet.cloud/api/info"),
-        ("Generate API Key", "POST", "https://api.korenet.cloud/api/onboarding/generate-api-key")
+        (
+            "Generate API Key",
+            "POST",
+            "https://api.korenet.cloud/api/onboarding/generate-api-key",
+        ),
     ]
-    
+
     auth_working = False
-    
+
     for name, method, url in test_endpoints:
         try:
             print(f"🔄 Testing {name}...")
-            
+
             if method == "GET":
                 response = requests.get(url, headers=headers, timeout=15)
             else:
                 response = requests.post(url, json={}, headers=headers, timeout=15)
-            
+
             print(f"   📡 Status: {response.status_code}")
-            
+
             if response.status_code == 200:
                 print(f"   ✅ SUCCESS")
                 auth_working = True
             else:
                 print(f"   ❌ FAILED: {response.text[:100]}...")
-                
+
         except RequestException as e:
             print(f"   ⚠️ Connection error: {str(e)[:100]}...")
-    
+
     return auth_working
+
 
 def test_new_wise_token_directly():
     """Test new Wise API token directly"""
     print(f"\n💰 Testing New Wise API Token Directly")
     print("=" * 50)
-    
+
     headers = {
-        'Authorization': f'Bearer {NEW_WISE_TOKEN}',
-        'Content-Type': 'application/json'
+        "Authorization": f"Bearer {NEW_WISE_TOKEN}",
+        "Content-Type": "application/json",
     }
-    
+
     try:
         response = requests.get(
-            "https://api.wise.com/v1/profiles",
-            headers=headers,
-            timeout=30
+            "https://api.wise.com/v1/profiles", headers=headers, timeout=30
         )
-        
+
         print(f"📡 Wise API Status: {response.status_code}")
-        
+
         if response.status_code == 200:
             profiles = response.json()
             print("✅ New Wise API token is valid")
@@ -166,28 +176,29 @@ def test_new_wise_token_directly():
         else:
             print(f"❌ Wise API error: {response.text[:200]}...")
             return False
-            
+
     except RequestException as e:
         print(f"⚠️ Wise API connection error: {str(e)[:100]}...")
         return False
+
 
 def main():
     """Main test function"""
     print("🚀 Direct Vale-Wise Bridge Test with Known Good JWT Token")
     print("🎯 Testing New Wise Token + Fresh JWT Authentication")
     print()
-    
+
     wise_ok = test_new_wise_token_directly()
-    
+
     auth_ok = test_basic_endpoints_with_direct_token()
-    
+
     bridge_ok = test_vale_wise_bridge_direct()
-    
+
     print(f"\n🏁 Final Test Results:")
     print(f"New Wise Token: {'✅ VALID' if wise_ok else '❌ INVALID'}")
     print(f"Basic Authentication: {'✅ PASS' if auth_ok else '❌ FAIL'}")
     print(f"Vale-Wise Bridge: {'✅ PASS' if bridge_ok else '❌ FAIL'}")
-    
+
     if bridge_ok:
         print("\n🎉 VALE-WISE BRIDGE DIRECT TEST SUCCESSFUL!")
         print("✅ New Wise token (98b819fc-c185-4a69-ab95-08eb5737dcf7) working")
@@ -200,7 +211,7 @@ def main():
         return True
     else:
         print("\n💥 VALE-WISE BRIDGE AUTHENTICATION ISSUES PERSIST!")
-        
+
         if wise_ok and auth_ok:
             print("✅ New Wise token valid")
             print("✅ Basic JWT authentication working")
@@ -211,7 +222,7 @@ def main():
             print("❌ New Wise API token invalid")
         elif not auth_ok:
             print("❌ JWT authentication failing")
-        
+
         print("\n🚨 INFRASTRUCTURE DIAGNOSIS:")
         print("1. JWT signature validation failing on TransferController")
         print("2. Possible ingress controller accessibility issue")
@@ -221,8 +232,9 @@ def main():
         print("Bridge implementation is complete and correct")
         print("Authentication issues are infrastructure-related")
         print("Requires infrastructure team intervention to resolve")
-        
+
         return False
+
 
 if __name__ == "__main__":
     success = main()

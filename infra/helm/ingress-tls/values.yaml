@@ -1,0 +1,104 @@
+global:
+  namespace: "korenet"
+  tlsSecretName: "korenetcloud"
+  tlsVipSecretName: "korenetvip"
+
+ingress-nginx:
+  enabled: true
+  controller:
+    replicaCount: 3
+    service:
+      type: LoadBalancer
+      annotations:
+        service.beta.kubernetes.io/azure-load-balancer-health-probe-request-path: /healthz
+    config:
+      enable-http2: "true"
+      use-gzip: "true"
+      ssl-redirect: "true"
+      hsts: "true"
+      hsts-max-age: "31536000"
+      proxy-body-size: "50m"
+      proxy-read-timeout: "300"
+      proxy-send-timeout: "300"
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 1000m
+        memory: 1Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 10
+      targetCPUUtilizationPercentage: 70
+
+clusterIssuer:
+  name: "akv-issuer"
+  email: "ssl@korenet.cloud"
+  server: "https://acme-v02.api.letsencrypt.org/directory"
+  privateKeySecretRef: "letsencrypt-prod"
+  ingressClass: "nginx"
+
+domains:
+  korenetCloud:
+    - api.korenet.cloud
+    - hooks.korenet.cloud
+    - settlement.korenet.cloud
+    - openbanking.korenet.cloud
+    - fabric.korenet.cloud
+    - koretreasury.korenet.cloud
+    - sentinel.korenet.cloud
+    - sentinelapi.korenet.cloud
+    - sentinelmobile.korenet.cloud
+    - governance.korenet.cloud
+    - compliance.korenet.cloud
+    - s2siban.korenet.cloud
+    - lick.korenet.cloud
+    - pulse.korenet.cloud
+    - ids.korenet.cloud
+    - id.korenet.cloud
+    - values.korenet.cloud
+    - control.korenet.cloud
+    - admin.korenet.cloud
+    - command.korenet.cloud
+    - payments.korenet.cloud
+    - watchdog.korenet.cloud
+    - doctor.korenet.cloud
+    - ledger.korenet.cloud
+    - verify.korenet.cloud
+    - explorer.korenet.cloud
+    - audit.korenet.cloud
+    - bond.korenet.cloud
+    - cryptohost.korenet.cloud
+    - btc.korenet.cloud
+    - bitcoin.korenet.cloud
+    - one.korenet.cloud
+    - globalmesh.korenet.cloud
+    - security.korenet.cloud
+    - quest.korenet.cloud
+    - keymanager.korenet.cloud
+    - unify.korenet.cloud
+    - korehq.korenet.cloud
+    - docs.korenet.cloud
+    - charts.korenet.cloud
+    - isdo.korenet.cloud
+    - flashloan.korenet.cloud
+    - flashmint.korenet.cloud
+    - sovereign.korenet.cloud
+    - monitor.korenet.cloud
+    - benjii.korenet.cloud
+    - sahara.korenet.cloud
+    - chain.korenet.cloud
+    - auth.korenet.cloud
+    - onboarding.korenet.cloud
+    - rrr.korenet.cloud
+
+  korenetVip:
+    - api.korenet.vip
+    - admin.korenet.vip
+    - portal.korenet.vip

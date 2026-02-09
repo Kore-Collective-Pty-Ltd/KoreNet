@@ -1,0 +1,24 @@
+{
+  "kore_id": "KORE-TXN-E0DAA3EF-1236",
+  "uetr": "c5f657e1-3ace-4513-9678-e0f50e86a5ba",
+  "timestamp": "2025-11-29T13:12:36.847388+00:00",
+  "endpoints_tried": [
+    {
+      "endpoint": "vault-to-account",
+      "status": 200,
+      "response": "{\"success\":true,\"koreId\":\"KORE-TXN-050E7A67-08BD\",\"transferId\":\"KORE-TXN-050E7A67-08BD\",\"status\":\"initiated\",\"amount\":100000.0,\"currency\":\"ZAR\",\"fromVaultId\":\"OMEGA-OMEGA-PRIME-INFINITY-UV\",\"toAccountNumber\":\"63137403232\",\"toAccountName\":\"Ambient Morrison Connect\",\"toRoutingNumber\":\"\",\"settlementType\":\"T+0\",\"paymentMethod\":\"ACH\",\"pdfEnqueued\":true,\"message\":\"Vault-to-account transfer initiated: 100000.0 ZAR from OMEGA-OMEGA-PRIME-INFINITY-UV to account 63137403232\",\"timestamp\":\"2025-11-29T13:12:37.2123269Z\"}"
+    },
+    {
+      "endpoint": "fnb-from-vault",
+      "status": 400,
+      "response": "{\"success\":false,\"error\":\"Vault lookup failed: 42703: column v.Custodian does not exist\\n\\nPOSITION: 126\"}"
+    },
+    {
+      "endpoint": "nostro-transfer",
+      "status": 400,
+      "response": "{\"success\":false,\"error\":\"Vault identifier cannot be null or empty (Parameter 'identifier')\"}"
+    }
+  ],
+  "success": true,
+  "api_kore_id": "KORE-TXN-050E7A67-08BD"
+}

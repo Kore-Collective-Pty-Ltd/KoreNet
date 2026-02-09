@@ -16,9 +16,11 @@ app.add_middleware(
 
 bank_registry = KoreNetV13GlobalBankRegistry()
 
+
 @app.get("/")
 async def root():
     return {"message": "KoreNet v13.0 API Integration Service"}
+
 
 @app.get("/health")
 async def health():
@@ -26,28 +28,32 @@ async def health():
         "status": "healthy",
         "version": "13.0.0",
         "global_banks": len(bank_registry.banks),
-        "quantum_secured": True
+        "quantum_secured": True,
     }
+
 
 @app.get("/api/v13/banks")
 async def get_global_banks():
     banks_data = []
     for swift_code, bank in bank_registry.banks.items():
-        banks_data.append({
-            "name": bank.name,
-            "swift_code": bank.swift_code,
-            "country": bank.country,
-            "region": bank.region,
-            "kore_vault_id": bank.kore_vault_id,
-            "quantum_enabled": bank.quantum_enabled
-        })
-    
+        banks_data.append(
+            {
+                "name": bank.name,
+                "swift_code": bank.swift_code,
+                "country": bank.country,
+                "region": bank.region,
+                "kore_vault_id": bank.kore_vault_id,
+                "quantum_enabled": bank.quantum_enabled,
+            }
+        )
+
     return {
         "banks": banks_data,
         "total_banks": len(banks_data),
         "global_coverage": "197 Nations",
-        "quantum_secured": True
+        "quantum_secured": True,
     }
+
 
 @app.post("/api/v13/route-transaction")
 async def route_transaction(transaction_data: dict):

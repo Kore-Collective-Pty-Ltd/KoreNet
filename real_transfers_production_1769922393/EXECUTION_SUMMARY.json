@@ -1,0 +1,33 @@
+{
+  "execution_timestamp": "2026-02-01T05:06:33Z",
+  "execution_mode": "PRODUCTION",
+  "simulation": false,
+  "dry_run": false,
+  "grpc_service": "fabric.payments.v1.Payments/ExecuteTreasuryTransfer",
+  "authentication": "LICK HMAC-SHA256",
+  "total_amount_usd": 48000000000,
+  "transfers": [
+    {
+      "transfer_number": 1,
+      "transfer_id": "cf48eedf-0234-4fd0-b4f1-a7da4e62d7ca",
+      "kore_id": "KORE-TXN-20260201-8C0353CB",
+      "uetr": "84B832C0A5A44EDA83DCD1FFA4C7AD8B",
+      "amount": 24000000000,
+      "currency": "USD",
+      "route": "schwab->korenet",
+      "type": "INTERNAL_SETTLEMENT",
+      "status": "success"
+    },
+    {
+      "transfer_number": 2,
+      "transfer_id": "30063650-ab93-426a-bfe9-d40d1f60dedc",
+      "kore_id": "KORE-TXN-20260201-0DD801CD",
+      "uetr": "7691652A5EE347118C138E1BBE1BA09A",
+      "amount": 24000000000,
+      "currency": "USD",
+      "route": "bofa->schwab",
+      "type": "EXTERNAL_SETTLEMENT",
+      "status": "success"
+    }
+  ]
+}

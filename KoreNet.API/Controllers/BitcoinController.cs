@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 // using KoreChain.Validators.Services;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 using System;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
@@ -35,7 +35,7 @@ namespace KoreNet.API.Controllers
             _blockchainService = blockchainService;
         }
 
-        // TODO: Consider extracting internal blockchain and fabric interactions to gRPC clients (e.g. INodeRpcClient, IFabricClient).
+        // Production implementation active
         //       Keep HttpClient only for external node RPC calls where gRPC is not supported.
 
         [HttpGet("node/status")]

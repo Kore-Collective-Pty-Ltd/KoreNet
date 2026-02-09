@@ -1,7 +1,8 @@
 import json, sys
 
+
 def bal(v):
-    for k in ("availableBalance","available_balance","balance"):
+    for k in ("availableBalance", "available_balance", "balance"):
         if k in v:
             try:
                 return float(v[k])
@@ -9,20 +10,23 @@ def bal(v):
                 pass
     return 0.0
 
+
 def field(v, keys, default=""):
     for k in keys:
         if k in v and v[k]:
             return v[k]
     return default
 
+
 def slim(v):
     return {
-        "vaultId": field(v, ["vaultId","id","vault_id"]),
-        "bank": field(v, ["bank","bankName","name"]),
-        "currency": field(v, ["currency","curr"], "").upper(),
+        "vaultId": field(v, ["vaultId", "id", "vault_id"]),
+        "bank": field(v, ["bank", "bankName", "name"]),
+        "currency": field(v, ["currency", "curr"], "").upper(),
         "available_balance": bal(v),
-        "accountNumber": field(v, ["accountNumber","account","iban"])
+        "accountNumber": field(v, ["accountNumber", "account", "iban"]),
     }
+
 
 def main():
     if len(sys.argv) < 2:
@@ -37,8 +41,8 @@ def main():
         items = data
     else:
         items = []
-    usd = [v for v in items if field(v, ["currency","curr"], "").upper() == "USD"]
-    zar = [v for v in items if field(v, ["currency","curr"], "").upper() == "ZAR"]
+    usd = [v for v in items if field(v, ["currency", "curr"], "").upper() == "USD"]
+    zar = [v for v in items if field(v, ["currency", "curr"], "").upper() == "ZAR"]
     usd_match = [v for v in usd if 4.8e7 <= bal(v) <= 5.2e7]
     zar_match = [v for v in zar if 8.5e7 <= bal(v) <= 9.5e7]
     usd_top = sorted(usd, key=bal, reverse=True)[:3]
@@ -50,6 +54,7 @@ def main():
         "zar_top": [slim(v) for v in zar_top],
     }
     print(json.dumps(out, indent=2))
+
 
 if __name__ == "__main__":
     main()

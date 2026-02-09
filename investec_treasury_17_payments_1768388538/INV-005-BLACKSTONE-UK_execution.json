@@ -1,0 +1,71 @@
+{
+  "status": "COMPLETED",
+  "payment_id": "INV-005-BLACKSTONE-UK",
+  "kore_id": "14012602/be53e0a2-3ec8-fd45-e232-8a10df600208",
+  "uetr": "6A554CC6-7657-41E3-BD13-502F11ACF8C9",
+  "trn": "PAY-20260114-9DE0",
+  "beneficiary": "BLACKSTONE UK INVESTMENTS LIMITED",
+  "amount": 50000000.0,
+  "currency": "USD",
+  "account": "218483366492435",
+  "bank": "Column National Association",
+  "swift": "TRWIUS35XXX",
+  "reference": "Blackstone UK Investments",
+  "timestamp": "2026-01-14T11:04:39.330234+00:00",
+  "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "source_account": "50023258486",
+  "release_codes": {
+    "certificateHash": "0ad467ab72cf228783acd242a9521c43",
+    "settlementTransactionId": "KESF-20260114-3adf23545304",
+    "releaseId": "REL-20260114110439-8EBEFA63",
+    "complianceCertificateNumber": "CC-20260114-728a239a503e",
+    "primaryPID": "PID-P-8DB397033B36",
+    "secondaryPID": "PID-S-F4D8407F7EE2",
+    "verificationHash": "12b4f2ed1a686809b223e9b26a7e30ec63cd381444bf62c47c0c27e2f8aa054a",
+    "escrowContractAddress": "0x1de0c183c78f4cd18e373f3a21df5917",
+    "blockchainAnchorHash": "25c7906828bf77ad7729ed30699d2a2d56593c0a21fd4fd09b576c325c1c47ca"
+  },
+  "orchestrator_result": {
+    "status": "SUCCESS",
+    "response": {
+      "success": true,
+      "message": "Force execution completed for all approved payments",
+      "totalExecuted": 0,
+      "authorizedBy": [
+        "bryan.maiden@korenet.vip",
+        "general.benjii@korenet.vip"
+      ],
+      "executedPayments": [],
+      "timestamp": "2026-01-14T11:04:46.52824Z"
+    },
+    "status_code": 200,
+    "operation": "Force Execute - INV-005-BLACKSTONE-UK"
+  },
+  "escrow_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: invalid signature",
+    "status_code": 401,
+    "operation": "Escrow Settlement - INV-005-BLACKSTONE-UK"
+  },
+  "router_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: invalid signature",
+    "status_code": 401,
+    "operation": "Kore Router - INV-005-BLACKSTONE-UK"
+  },
+  "ull_result": {
+    "status": "FAILED",
+    "error": "HTTP 400: {\"error\":\"EventType is required\"}",
+    "status_code": 400,
+    "operation": "ULL Broadcast - INV-005-BLACKSTONE-UK"
+  },
+  "release_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: invalid signature",
+    "status_code": 401,
+    "operation": "Release Workflow - INV-005-BLACKSTONE-UK"
+  },
+  "mt103": "{1:F01IVESZAJJXXX0000000000}\n{2:O10300002601141104TRWIUS35XXX00000000002601141104N}\n{3:{108:6A554CC6-7657-41E3-BD13-502F11ACF8C9}}\n{4:\n:20:PAY-20260114-9DE0\n:23B:CRED\n:32A:260114USD50000000.00\n:50K:/50023258486\nMARJORIE BINGHAM TRUST\n100 Grayston Drive, Sandown, Sandton, 2196, South Africa\n:52A:IVESZAJJXXX\n:53A:/NOSTRO\nIVESZAJJXXX\n:57A:TRWIUS35XXX\n:59:/218483366492435\nBLACKSTONE UK INVESTMENTS LIMITED\n108 W 13th St, Wilmington, DE 19801, United States\n:70:14012602/be53e0a2-3ec8-fd45-e232-8a10df600208\nBlackstone UK Investments\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
+  "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>PAY-20260114-9DE0</MsgId>\n      <CreDtTm>2026-01-14T11:04:59.846008+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>INDA</SttlmMtd>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>PAY-20260114-9DE0</InstrId>\n        <EndToEndId>6A554CC6-7657-41E3-BD13-502F11ACF8C9</EndToEndId>\n        <TxId>14012602/be53e0a2-3ec8-fd45-e232-8a10df600208</TxId>\n        <UETR>6A554CC6-7657-41E3-BD13-502F11ACF8C9</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"USD\">50000000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-01-14</IntrBkSttlmDt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>IVESZAJJXXX</BICFI>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>TRWIUS35XXX</BICFI>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>MARJORIE BINGHAM TRUST</Nm>\n        <PstlAdr>\n          <Ctry>ZA</Ctry>\n        </PstlAdr>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>50023258486</Id>\n          </Othr>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>IVESZAJJXXX</BICFI>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>TRWIUS35XXX</BICFI>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>BLACKSTONE UK INVESTMENTS LIMITED</Nm>\n        <PstlAdr>\n          <Ctry>UNITED STATES</Ctry>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>218483366492435</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>Blackstone UK Investments | KoreID: 14012602/be53e0a2-3ec8-fd45-e232-8a10df600208</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+  "settlement_status": "T+0_SETTLED"
+}

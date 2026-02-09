@@ -14,9 +14,10 @@ from datetime import datetime
 
 API_BASE = "https://api.korenet.cloud/api"
 
+
 def execute_nomfc_capitec_transfer():
     """Execute 3000 ZAR transfer using NOMFC pattern"""
-    
+
     print("=" * 80)
     print("💸 NOMFC INTERNAL TRANSFER - CARD 5456 FUNDING")
     print("=" * 80)
@@ -26,14 +27,14 @@ def execute_nomfc_capitec_transfer():
     print(f"Purpose: Enable card 5456 transactions")
     print(f"Transfer Pattern: NOMFC crypto-transfer-legacy with auto-approval")
     print("=" * 80)
-    
+
     jwt_token = os.getenv("JWT_BEARER")
     if not jwt_token:
         print("\n❌ ERROR: JWT_BEARER not found in environment")
         return False
-    
+
     print(f"\n✅ Using JWT_BEARER token from environment")
-    
+
     transfer_payload = {
         "fromVaultId": "1560706447",
         "toAddress": "CAPITEC-BUSINESS-CABLZAJJ-1053597150-CARD-5456-FUNDING",
@@ -48,59 +49,64 @@ def execute_nomfc_capitec_transfer():
             "accountNumber": "1053597150",
             "beneficiaryName": "KORE COLLECTIVE (PTY)LTD",
             "branch": "470010",
-            "country": "South Africa"
+            "country": "South Africa",
         },
         "transferType": "BANK_INTERNAL_NOMFC",
-        "reference": "#NOMFC - Internal Transfer - Card 5456 Funding - 3000 ZAR"
+        "reference": "#NOMFC - Internal Transfer - Card 5456 Funding - 3000 ZAR",
     }
-    
+
     headers = {
         "Authorization": f"Bearer {jwt_token}",
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
     }
-    
+
     print(f"\n📋 Transfer Details:")
     print(f"   From Vault: {transfer_payload['fromVaultId']}")
-    print(f"   Amount: R {transfer_payload['amount']:,.2f} {transfer_payload['currency']}")
+    print(
+        f"   Amount: R {transfer_payload['amount']:,.2f} {transfer_payload['currency']}"
+    )
     print(f"   To Account: {transfer_payload['bankDetails']['accountNumber']}")
     print(f"   Bank: {transfer_payload['bankDetails']['bankName']}")
     print(f"   SWIFT: {transfer_payload['bankDetails']['swiftCode']}")
     print(f"   Auto-Approved: {transfer_payload['approvedExecution']}")
-    
+
     try:
         print(f"\n📡 Calling /api/transfer/crypto-transfer-legacy...")
-        
+
         response = requests.post(
             f"{API_BASE}/transfer/crypto-transfer-legacy",
             json=transfer_payload,
             headers=headers,
-            timeout=30
+            timeout=30,
         )
-        
+
         print(f"   Response Status: {response.status_code}")
-        
+
         if response.status_code == 200:
             result = response.json()
             print("\n✅ TRANSFER SUCCESSFUL!")
             print(f"   Transfer ID: {result.get('transferId', 'N/A')}")
             print(f"   Status: {result.get('status', 'N/A')}")
-            print(f"   Amount: R {result.get('amount', 0):,.2f} {result.get('currency', 'ZAR')}")
+            print(
+                f"   Amount: R {result.get('amount', 0):,.2f} {result.get('currency', 'ZAR')}"
+            )
             return True
         else:
             print(f"\n❌ API Transfer Failed: {response.status_code}")
             print(f"   Response: {response.text}")
             return False
-            
+
     except Exception as e:
         print(f"\n❌ Transfer Error: {str(e)}")
         return False
+
 
 def execute_sql_fallback():
     """Execute transfer via SQL as fallback"""
     print(f"\n{'=' * 80}")
     print("🔄 EXECUTING SQL FALLBACK TRANSFER")
     print("=" * 80)
-    
+
     sql_script = """
 BEGIN;
 
@@ -185,17 +191,31 @@ LIMIT 1;
 
 COMMIT;
 """
-    
+
     cmd = [
-        "kubectl", "exec", "-n", "korenet-prod", "postgres-0", "--",
-        "psql", "-U", "korenet", "-d", "korenet", "-c", sql_script
+        "kubectl",
+        "exec",
+        "-n",
+        "korenet-prod",
+        "postgres-0",
+        "--",
+        "psql",
+        "-U",
+        "korenet",
+        "-d",
+        "korenet",
+        "-c",
+        sql_script,
     ]
-    
+
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
         print(result.stdout)
-        
-        if result.returncode == 0 and "SQL TRANSFER EXECUTED SUCCESSFULLY" in result.stdout:
+
+        if (
+            result.returncode == 0
+            and "SQL TRANSFER EXECUTED SUCCESSFULLY" in result.stdout
+        ):
             print("\n✅ SQL transfer completed successfully")
             return True
         else:
@@ -203,26 +223,37 @@ COMMIT;
             if result.stderr:
                 print(f"Error: {result.stderr}")
             return False
-            
+
     except Exception as e:
         print(f"\n❌ SQL execution error: {str(e)}")
         return False
+
 
 def verify_transfer_in_database():
     """Verify transfer execution by checking vault balance"""
     print(f"\n{'=' * 80}")
     print("🔍 VERIFYING TRANSFER IN DATABASE")
     print("=" * 80)
-    
+
     cmd = [
-        "kubectl", "exec", "-n", "korenet-prod", "postgres-0", "--",
-        "psql", "-U", "korenet", "-d", "korenet", "-c",
-        "SELECT \"Id\", \"Balance\", \"Currency\", \"LastModified\" FROM \"Vaults\" WHERE \"Id\" = '1560706447'"
+        "kubectl",
+        "exec",
+        "-n",
+        "korenet-prod",
+        "postgres-0",
+        "--",
+        "psql",
+        "-U",
+        "korenet",
+        "-d",
+        "korenet",
+        "-c",
+        'SELECT "Id", "Balance", "Currency", "LastModified" FROM "Vaults" WHERE "Id" = \'1560706447\'',
     ]
-    
+
     result = subprocess.run(cmd, capture_output=True, text=True)
     print(result.stdout)
-    
+
     if "999997000" in result.stdout or "999,997,000" in result.stdout:
         print("\n✅ Vault balance reduced by 3000 ZAR - transfer confirmed!")
         return True
@@ -233,22 +264,23 @@ def verify_transfer_in_database():
         print("\n⚠️  Could not determine vault balance status")
         return False
 
+
 def main():
     print("\n🚀 STARTING 3000 ZAR NOMFC TRANSFER EXECUTION")
     print(f"Timestamp: {datetime.utcnow().isoformat()}Z\n")
-    
+
     api_success = execute_nomfc_capitec_transfer()
-    
+
     if not api_success:
         print("\n⚠️  API transfer failed, attempting SQL fallback...")
         sql_success = execute_sql_fallback()
-        
+
         if not sql_success:
             print("\n❌ Both API and SQL methods failed")
             return 1
-    
+
     transfer_verified = verify_transfer_in_database()
-    
+
     if transfer_verified:
         print("\n" + "=" * 80)
         print("✅ TRANSFER COMPLETE AND VERIFIED")
@@ -269,6 +301,7 @@ def main():
         print(f"Please check database manually or review errors above")
         print("=" * 80)
         return 2
+
 
 if __name__ == "__main__":
     sys.exit(main())

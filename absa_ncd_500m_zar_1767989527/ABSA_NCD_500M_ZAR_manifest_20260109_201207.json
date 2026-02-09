@@ -1,0 +1,17 @@
+{
+  "ncd_id": "NCD-ABSA-ZAR-500M-1767989527",
+  "isin": "ZANCDABS2604",
+  "issue_number": "ABSA/NCD/20260109/A50B80",
+  "issuer": "Absa Bank Limited",
+  "principal_amount": 500000000,
+  "currency": "ZAR",
+  "formatted_amount": "ZAR 500,000,000.00",
+  "issue_date": "2026-01-09",
+  "maturity_date": "2031-01-08",
+  "interest_rate": "8.25%",
+  "clearstream_reference": "CLR-1C94EFFD",
+  "ull_reference": "ULL-NCD-ABSA-1767989527",
+  "blockchain_anchor": "5573d03513e6389a5faa698ffbc782ee5536654978141242c7e1de14d011269d",
+  "status": "ISSUED",
+  "generated_at": "2026-01-09T20:12:07.665581Z"
+}
