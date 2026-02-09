@@ -41,7 +41,12 @@ namespace KoreChain.Validators.Services
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            var nodeUrl = _configuration["KoreChain:Validators:ZkSyncEra:NodeUrl"] ?? "https://mainnet.era.zksync.io";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            var rpcRequest = new { jsonrpc = "2.0", method = "eth_blockNumber", @params = Array.Empty<object>(), id = 1 };
+            var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(rpcRequest), System.Text.Encoding.UTF8, "application/json");
+            var response = await httpClient.PostAsync(nodeUrl, content);
+            return response.IsSuccessStatusCode;
         }
     }
 }

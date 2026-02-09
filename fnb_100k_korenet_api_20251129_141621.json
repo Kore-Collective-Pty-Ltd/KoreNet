@@ -1,0 +1,27 @@
+{
+  "kore_id": "KORE-TXN-DE7C4666-5777",
+  "uetr": "e24f5fb6-5382-419b-7a16-1ec6d30645e1",
+  "timestamp": "2025-11-29T14:16:20.214871+00:00",
+  "amount": 100000.0,
+  "currency": "ZAR",
+  "beneficiary": "Ambient Morrison Connect",
+  "account": "63137403232",
+  "bank": "FNB",
+  "endpoints_tried": [
+    {
+      "endpoint": "vault-to-account (korenet-api)",
+      "status": 404,
+      "response": ""
+    },
+    {
+      "endpoint": "fnb-from-vault (korenet-api)",
+      "status": 404,
+      "response": ""
+    },
+    {
+      "endpoint": "nostro-transfer (korenet-api)",
+      "status": 400,
+      "response": "{\"success\":false,\"error\":\"Vault lookup failed: 42703: column v.EnableDrawdownManagement does not exist\\n\\nPOSITION: 157\"}"
+    }
+  ]
+}

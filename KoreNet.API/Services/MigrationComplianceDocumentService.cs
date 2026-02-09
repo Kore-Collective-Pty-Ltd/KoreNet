@@ -4,7 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Services
 {
@@ -40,9 +40,9 @@ namespace KoreNet.API.Services
             string migrationId,
             CancellationToken ct = default)
         {
+            var certificateId = $"CERT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Generating migration certificate for {MigrationId}", migrationId);
 
-            var certificateId = Guid.NewGuid().ToString("N");
             var documentContent = GenerateCertificateContent(migrationId, certificateId);
 
             var contentBytes = System.Text.Encoding.UTF8.GetBytes(documentContent);
@@ -85,9 +85,9 @@ namespace KoreNet.API.Services
             string userId,
             CancellationToken ct = default)
         {
+            var reportId = $"RPT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Generating KYC/AML report for user {UserId}", userId);
 
-            var reportId = Guid.NewGuid().ToString("N");
             var documentContent = GenerateKycAmlReportContent(userId, reportId);
 
             var contentBytes = System.Text.Encoding.UTF8.GetBytes(documentContent);
@@ -123,9 +123,9 @@ namespace KoreNet.API.Services
             string migrationId,
             CancellationToken ct = default)
         {
+            var reportId = $"RPT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Generating audit trail report for migration {MigrationId}", migrationId);
 
-            var reportId = Guid.NewGuid().ToString("N");
             var documentContent = GenerateAuditTrailContent(migrationId, reportId);
 
             var contentBytes = System.Text.Encoding.UTF8.GetBytes(documentContent);
@@ -172,7 +172,7 @@ namespace KoreNet.API.Services
             return new ComplianceDocumentPackResult
             {
                 Success = true,
-                PackId = Guid.NewGuid().ToString("N"),
+                PackId = Guid.Empty.ToString("N"),
                 MigrationId = migrationId,
                 Documents = new List<ComplianceDocumentResult>(documents),
                 GeneratedAt = DateTime.UtcNow

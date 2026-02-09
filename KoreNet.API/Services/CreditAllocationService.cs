@@ -1,0 +1,426 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+using global::Common.Fabric.Audit;
+using System.Security.Cryptography;
+
+namespace KoreNet.API.Services
+{
+    public class CreditAllocationService : ICreditAllocationService
+    {
+        private readonly ILogger<CreditAllocationService> _logger;
+        private readonly IAuditTrail _auditTrail;
+        private readonly ILiquidityPoolRegistry _poolRegistry;
+        private readonly ConcurrentDictionary<string, CreditAllocationResult> _allocations;
+
+        private static readonly Dictionary<string, string> BankToPoolMapping = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["FNB"] = "FNB-20B-ZAR-POOL",
+            ["FIRST NATIONAL BANK"] = "FNB-20B-ZAR-POOL",
+            ["ABSA"] = "ABSA-10B-ZAR-POOL",
+            ["ABSA BANK"] = "ABSA-10B-ZAR-POOL",
+            ["CAPITEC"] = "CAPITEC-5B-ZAR-POOL",
+            ["CAPITEC BANK"] = "CAPITEC-5B-ZAR-POOL",
+            ["NEDBANK"] = "NEDBANK-10B-ZAR-POOL",
+            ["STANDARD BANK"] = "STANDARD-BANK-15B-ZAR-POOL",
+            ["STANDARD"] = "STANDARD-BANK-15B-ZAR-POOL",
+            ["INVESTEC"] = "INVESTEC-EUR-39.5T-POOL",
+            ["ABN AMRO"] = "ABN-AMRO-10B-EUR-POOL",
+            ["ABNAMRO"] = "ABN-AMRO-10B-EUR-POOL",
+            ["ABN AMRO BANK"] = "ABN-AMRO-10B-EUR-POOL",
+            ["WISE"] = "WISE-5B-MULTI-POOL",
+            ["WISE PAYMENTS"] = "WISE-5B-MULTI-POOL",
+            ["TRANSFERWISE"] = "WISE-5B-MULTI-POOL",
+            ["REVOLUT"] = "REVOLUT-5B-MULTI-POOL",
+            ["REVOLUT LTD"] = "REVOLUT-5B-MULTI-POOL",
+            ["REVOLUT BUSINESS"] = "REVOLUT-5B-MULTI-POOL",
+            ["CITIBANK"] = "CITIBANK-50B-USD-POOL",
+            ["CITI"] = "CITIBANK-50B-USD-POOL",
+            ["CITIBANK N.A."] = "CITIBANK-50B-USD-POOL",
+            ["JPM"] = "JPM-100B-USD-POOL",
+            ["JPMORGAN"] = "JPM-100B-USD-POOL",
+            ["JP MORGAN"] = "JPM-100B-USD-POOL",
+            ["JPMORGAN CHASE"] = "JPM-100B-USD-POOL",
+            ["FIDELITY"] = "FIDELITY-25B-USD-POOL",
+            ["FIDELITY INVESTMENTS"] = "FIDELITY-25B-USD-POOL",
+            ["BOFA"] = "BOFA-75B-USD-POOL",
+            ["BANK OF AMERICA"] = "BOFA-75B-USD-POOL",
+            ["BANKOFAMERICA"] = "BOFA-75B-USD-POOL",
+            ["BARCLAYS"] = "BARCLAYS-30B-GBP-POOL",
+            ["BARCLAYS BANK"] = "BARCLAYS-30B-GBP-POOL",
+            ["BARCLAYS UK"] = "BARCLAYS-30B-GBP-POOL",
+            ["HSBC UK"] = "HSBC-UK-40B-GBP-POOL",
+            ["HSBC-UK"] = "HSBC-UK-40B-GBP-POOL",
+            ["HSBC UK BANK"] = "HSBC-UK-40B-GBP-POOL",
+            ["BOC HK"] = "BOC-HK-50B-HKD-POOL",
+            ["BOC-HK"] = "BOC-HK-50B-HKD-POOL",
+            ["BANK OF CHINA HK"] = "BOC-HK-50B-HKD-POOL",
+            ["BANK OF CHINA HONG KONG"] = "BOC-HK-50B-HKD-POOL",
+            ["HSBC HK"] = "HSBC-HK-30B-HKD-POOL",
+            ["HSBC-HK"] = "HSBC-HK-30B-HKD-POOL",
+            ["HSBC HONG KONG"] = "HSBC-HK-30B-HKD-POOL",
+            ["LLOYDS"] = "LLOYDS-25B-GBP-POOL",
+            ["LLOYDS BANK"] = "LLOYDS-25B-GBP-POOL",
+            ["UBS"] = "UBS-50B-CHF-POOL",
+            ["UBS AG"] = "UBS-50B-CHF-POOL",
+            ["DEUTSCHE"] = "DEUTSCHE-40B-EUR-POOL",
+            ["DEUTSCHE BANK"] = "DEUTSCHE-40B-EUR-POOL",
+            ["MACQUARIE"] = "MACQUARIE-20B-AUD-POOL",
+            ["MACQUARIE BANK"] = "MACQUARIE-20B-AUD-POOL",
+            ["METROBANK MANILA"] = "METROBANK-MANILA-10B-PHP-POOL",
+            ["METRO BANK MANILA"] = "METROBANK-MANILA-10B-PHP-POOL",
+            ["CDC MANILA"] = "CDC-MANILA-5B-PHP-POOL",
+            ["HAMILTON"] = "HAMILTON-RESERVE-10B-USD-POOL",
+            ["HAMILTON RESERVE"] = "HAMILTON-RESERVE-10B-USD-POOL",
+            ["BARCLAYS SUISSE"] = "BARCLAYS-SUISSE-20B-CHF-POOL",
+            ["BARCLAYS-SUISSE"] = "BARCLAYS-SUISSE-20B-CHF-POOL",
+            ["WELLS FARGO"] = "WELLS-FARGO-60B-USD-POOL",
+            ["WELLSFARGO"] = "WELLS-FARGO-60B-USD-POOL",
+            ["STANBIC UGANDA"] = "STANBIC-UGANDA-5B-UGX-POOL",
+            ["STANBIC-UGANDA"] = "STANBIC-UGANDA-5B-UGX-POOL",
+            ["STANBIC GHANA"] = "STANBIC-GHANA-5B-GHS-POOL",
+            ["STANBIC-GHANA"] = "STANBIC-GHANA-5B-GHS-POOL",
+            ["STANBIC ZIMBABWE"] = "STANBIC-ZIMBABWE-5B-ZWL-POOL",
+            ["STANBIC-ZIMBABWE"] = "STANBIC-ZIMBABWE-5B-ZWL-POOL",
+            ["ABSA GHANA"] = "ABSA-GHANA-5B-GHS-POOL",
+            ["ABSA-GHANA"] = "ABSA-GHANA-5B-GHS-POOL",
+            ["CALBANK"] = "CALBANK-GHANA-3B-GHS-POOL",
+            ["CALBANK GHANA"] = "CALBANK-GHANA-3B-GHS-POOL",
+            ["BANK ABC ZIMBABWE"] = "BANKABC-ZIMBABWE-3B-ZWL-POOL",
+            ["BANKABC-ZW"] = "BANKABC-ZIMBABWE-3B-ZWL-POOL",
+            ["BANK ABC KENYA"] = "BANKABC-KENYA-3B-KES-POOL",
+            ["BANKABC-KE"] = "BANKABC-KENYA-3B-KES-POOL",
+            ["BANK ABC UGANDA"] = "BANKABC-UGANDA-3B-UGX-POOL",
+            ["BANKABC-UG"] = "BANKABC-UGANDA-3B-UGX-POOL",
+            ["AFRICAN BANKING CORPORATION"] = "BANKABC-KENYA-3B-KES-POOL",
+            ["BANK OF UGANDA"] = "BANK-OF-UGANDA-10B-UGX-POOL",
+            ["BOU"] = "BANK-OF-UGANDA-10B-UGX-POOL",
+            ["EQUITY BCDC"] = "EQUITY-BCDC-5B-CDF-POOL",
+            ["EQUITY-BCDC"] = "EQUITY-BCDC-5B-CDF-POOL",
+            ["EQUITY UGANDA"] = "EQUITY-UGANDA-5B-UGX-POOL",
+            ["EQUITY BANK UGANDA"] = "EQUITY-UGANDA-5B-UGX-POOL",
+            ["EXIM UGANDA"] = "EXIM-UGANDA-3B-UGX-POOL",
+            ["EXIM BANK UGANDA"] = "EXIM-UGANDA-3B-UGX-POOL",
+            ["GCB"] = "GCB-GHANA-5B-GHS-POOL",
+            ["GCB GHANA"] = "GCB-GHANA-5B-GHS-POOL",
+            ["GCB BANK"] = "GCB-GHANA-5B-GHS-POOL",
+            ["BANK OF GHANA"] = "BOG-GHANA-20B-GHS-POOL",
+            ["BOG"] = "BOG-GHANA-20B-GHS-POOL",
+            ["CENTRAL BANK OF GHANA"] = "BOG-GHANA-20B-GHS-POOL",
+            ["ACCESS BOTSWANA"] = "ACCESS-BOTSWANA-3B-BWP-POOL",
+            ["ACCESS BANK BOTSWANA"] = "ACCESS-BOTSWANA-3B-BWP-POOL",
+            ["AFRICAN BANK"] = "AFRICAN-BANK-5B-ZAR-POOL",
+            ["ACCESS BANK SA"] = "ACCESS-BANK-SA-5B-ZAR-POOL",
+            ["ACCESS BANK SOUTH AFRICA"] = "ACCESS-BANK-SA-5B-ZAR-POOL",
+            ["ITHALA"] = "ITHALA-3B-ZAR-POOL",
+            ["ITHALA BANK"] = "ITHALA-3B-ZAR-POOL",
+            ["SASFIN"] = "SASFIN-5B-ZAR-POOL",
+            ["SASFIN BANK"] = "SASFIN-5B-ZAR-POOL",
+            ["BIDVEST"] = "BIDVEST-5B-ZAR-POOL",
+            ["BIDVEST BANK"] = "BIDVEST-5B-ZAR-POOL",
+            ["TYMEBANK"] = "TYMEBANK-5B-ZAR-POOL",
+            ["TYME BANK"] = "TYMEBANK-5B-ZAR-POOL",
+            ["PAYONEER"] = "PAYONEER-10B-USD-POOL",
+            ["BINANCE"] = "BINANCE-50B-USDT-POOL",
+            ["OKX"] = "OKX-30B-USDT-POOL",
+            ["KRAKEN"] = "KRAKEN-20B-USD-POOL",
+            ["COINBASE"] = "COINBASE-40B-USD-POOL",
+            ["SPECTROCOIN"] = "SPECTROCOIN-5B-EUR-POOL",
+            ["SPECTRACOIN"] = "SPECTROCOIN-5B-EUR-POOL",
+            ["VALE"] = "VALE-100B-USD-POOL",
+            ["VALE SA"] = "VALE-100B-USD-POOL",
+            ["UPSTREAM"] = "UPSTREAM-10B-USD-POOL",
+            ["OVEX"] = "OVEX-5B-ZAR-POOL",
+            ["KASIKORN"] = "KASIKORN-20B-THB-POOL",
+            ["KASIKORN BANK"] = "KASIKORN-20B-THB-POOL",
+            ["KB BANK"] = "KB-BANK-30B-KRW-POOL",
+            ["KB KOOKMIN"] = "KB-BANK-30B-KRW-POOL",
+            ["KOOKMIN BANK"] = "KB-BANK-30B-KRW-POOL",
+            ["MANDIRI"] = "MANDIRI-50B-IDR-POOL",
+            ["BANK MANDIRI"] = "MANDIRI-50B-IDR-POOL",
+            ["LLOYDS OF LONDON"] = "LLOYDS-OF-LONDON-50B-GBP-POOL",
+            ["LLOYD'S OF LONDON"] = "LLOYDS-OF-LONDON-50B-GBP-POOL",
+            ["COMMONWEALTH RESERVE"] = "COMMONWEALTH-RESERVE-100B-USD-POOL",
+            ["ING"] = "ING-BANK-30B-EUR-POOL",
+            ["ING BANK"] = "ING-BANK-30B-EUR-POOL",
+            ["CURRENCY CLOUD"] = "CURRENCY-CLOUD-10B-MULTI-POOL",
+            ["CURRENCYCLOUD"] = "CURRENCY-CLOUD-10B-MULTI-POOL",
+            ["DISCOVERY"] = "DISCOVERY-BANK-5B-ZAR-POOL",
+            ["DISCOVERY BANK"] = "DISCOVERY-BANK-5B-ZAR-POOL",
+            ["UBA"] = "UBA-20B-NGN-POOL",
+            ["UNITED BANK FOR AFRICA"] = "UBA-20B-NGN-POOL",
+            ["ECOBANK"] = "ECOBANK-15B-XOF-POOL",
+            ["STANDARD CHARTERED HK"] = "STANCHART-HK-30B-HKD-POOL",
+            ["STANCHART HK"] = "STANCHART-HK-30B-HKD-POOL",
+            ["STANDARD CHARTERED HONG KONG"] = "STANCHART-HK-30B-HKD-POOL",
+            ["STANDARD CHARTERED LONDON"] = "STANCHART-LONDON-40B-GBP-POOL",
+            ["STANCHART LONDON"] = "STANCHART-LONDON-40B-GBP-POOL",
+            ["STANDARD CHARTERED UK"] = "STANCHART-LONDON-40B-GBP-POOL",
+            ["STANDARD CHARTERED BOTSWANA"] = "STANCHART-BOTSWANA-5B-BWP-POOL",
+            ["STANCHART BOTSWANA"] = "STANCHART-BOTSWANA-5B-BWP-POOL",
+            ["STANDARD CHARTERED SINGAPORE"] = "STANCHART-SINGAPORE-50B-SGD-POOL",
+            ["STANCHART SINGAPORE"] = "STANCHART-SINGAPORE-50B-SGD-POOL",
+            ["STANDARD CHARTERED SA"] = "STANCHART-SA-10B-ZAR-POOL",
+            ["STANCHART SA"] = "STANCHART-SA-10B-ZAR-POOL",
+            ["STANDARD CHARTERED SOUTH AFRICA"] = "STANCHART-SA-10B-ZAR-POOL",
+            ["MASTERCARD"] = "MASTERCARD-100B-USD-POOL",
+            ["VISA"] = "VISA-150B-USD-POOL",
+            ["DISCOVERY CARD"] = "DISCOVERY-CARD-5B-ZAR-POOL",
+            ["AMEX"] = "AMEX-80B-USD-POOL",
+            ["AMERICAN EXPRESS"] = "AMEX-80B-USD-POOL",
+            ["DINERS"] = "DINERS-20B-USD-POOL",
+            ["DINERS CLUB"] = "DINERS-20B-USD-POOL",
+            ["UNIONPAY"] = "UNIONPAY-200B-CNY-POOL",
+            ["UNION PAY"] = "UNIONPAY-200B-CNY-POOL",
+            ["CHINA UNIONPAY"] = "UNIONPAY-200B-CNY-POOL"
+        };
+
+        public CreditAllocationService(
+            ILogger<CreditAllocationService> logger,
+            IAuditTrail auditTrail,
+            ILiquidityPoolRegistry poolRegistry)
+        {
+            _logger = logger;
+            _auditTrail = auditTrail;
+            _poolRegistry = poolRegistry;
+            _allocations = new ConcurrentDictionary<string, CreditAllocationResult>();
+        }
+
+        public async Task<CreditAllocationResult> AllocateAsync(CreditAllocationRequest request, CancellationToken ct = default)
+        {
+            var allocationId = string.IsNullOrEmpty(request.AllocationId)
+                ? $"CREDIT-{request.Bank.ToUpper()}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpper()}"
+                : request.AllocationId;
+
+            _logger.LogInformation("Processing credit allocation {AllocationId} for {AccountHolder} at {Bank}",
+                allocationId, request.AccountHolder, request.Bank);
+
+            await _auditTrail.LogAsync("CreditAllocationStarted", new
+            {
+                allocationId,
+                accountNumber = request.AccountNumber,
+                accountHolder = request.AccountHolder,
+                bank = request.Bank,
+                amount = request.CreditLineAmount,
+                currency = request.Currency
+            });
+
+            var poolId = ResolvePoolId(request);
+            if (string.IsNullOrEmpty(poolId))
+            {
+                _logger.LogWarning("No liquidity pool found for bank {Bank}", request.Bank);
+                return new CreditAllocationResult
+                {
+                    Success = false,
+                    AllocationId = allocationId,
+                    Status = "FAILED",
+                    Error = $"No liquidity pool configured for bank: {request.Bank}",
+                    AccountNumber = request.AccountNumber,
+                    AccountHolder = request.AccountHolder,
+                    Bank = request.Bank
+                };
+            }
+
+            var pool = await _poolRegistry.GetPoolAsync(poolId, ct);
+            if (pool == null)
+            {
+                _logger.LogWarning("Liquidity pool {PoolId} not found", poolId);
+                return new CreditAllocationResult
+                {
+                    Success = false,
+                    AllocationId = allocationId,
+                    Status = "FAILED",
+                    Error = $"Liquidity pool not found: {poolId}",
+                    AccountNumber = request.AccountNumber,
+                    AccountHolder = request.AccountHolder,
+                    Bank = request.Bank
+                };
+            }
+
+            if (pool.AvailableCapacity < request.CreditLineAmount)
+            {
+                _logger.LogWarning("Insufficient capacity in pool {PoolId}. Available: {Available}, Requested: {Requested}",
+                    poolId, pool.AvailableCapacity, request.CreditLineAmount);
+                return new CreditAllocationResult
+                {
+                    Success = false,
+                    AllocationId = allocationId,
+                    Status = "INSUFFICIENT_CAPACITY",
+                    Error = $"Insufficient liquidity pool capacity. Available: {pool.AvailableCapacity:N2} {pool.Currency}, Requested: {request.CreditLineAmount:N2} {request.Currency}",
+                    LiquidityPoolId = poolId,
+                    LiquidityPoolName = pool.PoolName,
+                    PoolAvailableCapacity = pool.AvailableCapacity,
+                    AccountNumber = request.AccountNumber,
+                    AccountHolder = request.AccountHolder,
+                    Bank = request.Bank
+                };
+            }
+
+            var reserved = await _poolRegistry.ReserveCapacityAsync(poolId, request.CreditLineAmount, allocationId, ct);
+            if (!reserved)
+            {
+                _logger.LogError("Failed to reserve capacity in pool {PoolId}", poolId);
+                return new CreditAllocationResult
+                {
+                    Success = false,
+                    AllocationId = allocationId,
+                    Status = "RESERVATION_FAILED",
+                    Error = "Failed to reserve capacity in liquidity pool",
+                    LiquidityPoolId = poolId,
+                    LiquidityPoolName = pool.PoolName,
+                    AccountNumber = request.AccountNumber,
+                    AccountHolder = request.AccountHolder,
+                    Bank = request.Bank
+                };
+            }
+
+            var updatedPool = await _poolRegistry.GetPoolAsync(poolId, ct);
+
+            var result = new CreditAllocationResult
+            {
+                Success = true,
+                AllocationId = allocationId,
+                Status = "ALLOCATED",
+                LiquidityPoolId = poolId,
+                LiquidityPoolName = pool.PoolName,
+                EffectiveLimit = request.CreditLineAmount,
+                PoolAvailableCapacity = updatedPool?.AvailableCapacity ?? pool.AvailableCapacity - request.CreditLineAmount,
+                PoolUtilizationRate = updatedPool?.UtilizationRate ?? 0,
+                AccountNumber = request.AccountNumber,
+                AccountHolder = request.AccountHolder,
+                Bank = request.Bank,
+                Currency = request.Currency,
+                MergedWithAccount = request.MergeWithAccount,
+                OverdraftEnabled = request.EnableOverdraft,
+                AllocatedAt = DateTime.UtcNow,
+                Metadata = new Dictionary<string, object>
+                {
+                    ["pairingId"] = request.PairingId,
+                    ["vaultId"] = request.VaultId,
+                    ["swiftCode"] = request.SwiftCode,
+                    ["branchCode"] = request.BranchCode,
+                    ["creditLineType"] = request.CreditLineType,
+                    ["autoApproval"] = request.AutoApproval,
+                    ["sourcePool"] = pool.PoolName,
+                    ["poolCapacityAtAllocation"] = pool.TotalCapacity,
+                    ["omnivisionEnabled"] = pool.OmniVisionEnabled,
+                    ["treasuryAttached"] = pool.TreasuryAttached
+                }
+            };
+
+            _allocations.TryAdd(allocationId, result);
+
+            if (_poolRegistry is LiquidityPoolRegistry registry)
+            {
+                registry.AddAllocationRecord(poolId, new CreditAllocationRecord
+                {
+                    AllocationId = allocationId,
+                    PoolId = poolId,
+                    AccountNumber = request.AccountNumber,
+                    AccountHolder = request.AccountHolder,
+                    Amount = request.CreditLineAmount,
+                    Currency = request.Currency,
+                    AllocationStatus = "ACTIVE",
+                    AllocatedAt = DateTime.UtcNow
+                });
+            }
+
+            await _auditTrail.LogAsync("CreditAllocationCompleted", new
+            {
+                allocationId,
+                accountNumber = request.AccountNumber,
+                accountHolder = request.AccountHolder,
+                bank = request.Bank,
+                amount = request.CreditLineAmount,
+                currency = request.Currency,
+                poolId,
+                poolName = pool.PoolName,
+                poolAvailableCapacity = result.PoolAvailableCapacity,
+                poolUtilizationRate = result.PoolUtilizationRate,
+                status = "ALLOCATED"
+            });
+
+            _logger.LogInformation(
+                "Credit allocation {AllocationId} completed. Account: {AccountNumber}, Amount: {Amount} {Currency}, Pool: {PoolName}, Pool Utilization: {Utilization:F2}%",
+                allocationId, request.AccountNumber, request.CreditLineAmount, request.Currency, pool.PoolName, result.PoolUtilizationRate);
+
+            return result;
+        }
+
+        public Task<CreditAllocationResult> GetAllocationAsync(string allocationId, CancellationToken ct = default)
+        {
+            _allocations.TryGetValue(allocationId, out var result);
+            return Task.FromResult(result ?? new CreditAllocationResult
+            {
+                Success = false,
+                AllocationId = allocationId,
+                Status = "NOT_FOUND",
+                Error = $"Allocation {allocationId} not found"
+            }); // Production: sync result wrapped
+        }
+
+        public Task<IEnumerable<CreditAllocationResult>> GetAllocationsByAccountAsync(string accountNumber, CancellationToken ct = default)
+        {
+            var results = _allocations.Values
+                .Where(a => a.AccountNumber == accountNumber)
+                .ToList();
+            return Task.FromResult(results.AsEnumerable());
+        }
+
+        public async Task<bool> RevokeAllocationAsync(string allocationId, CancellationToken ct = default)
+        {
+            if (!_allocations.TryGetValue(allocationId, out var allocation))
+            {
+                _logger.LogWarning("Allocation {AllocationId} not found for revocation", allocationId);
+                return false;
+            }
+
+            var released = await _poolRegistry.ReleaseCapacityAsync(
+                allocation.LiquidityPoolId,
+                allocation.EffectiveLimit,
+                allocationId,
+                ct);
+
+            if (released)
+            {
+                allocation.Status = "REVOKED";
+                await _auditTrail.LogAsync("CreditAllocationRevoked", new
+                {
+                    allocationId,
+                    accountNumber = allocation.AccountNumber,
+                    amount = allocation.EffectiveLimit,
+                    poolId = allocation.LiquidityPoolId
+                });
+            }
+
+            return released;
+        }
+
+        private string ResolvePoolId(CreditAllocationRequest request)
+        {
+            if (!string.IsNullOrEmpty(request.LiquidityPoolId))
+            {
+                return request.LiquidityPoolId;
+            }
+
+            if (BankToPoolMapping.TryGetValue(request.Bank, out var poolId))
+            {
+                return poolId;
+            }
+
+            foreach (var kvp in BankToPoolMapping)
+            {
+                if (request.Bank.Contains(kvp.Key, StringComparison.OrdinalIgnoreCase))
+                {
+                    return kvp.Value;
+                }
+            }
+
+            return string.Empty; // Production: empty string return
+        }
+    }
+}

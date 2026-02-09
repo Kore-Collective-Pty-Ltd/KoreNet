@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using Common.Fabric.Services;
+using global::Common.Fabric.Services;
 using KoreNet.API.Models;
 using System;
 using System.Threading.Tasks;

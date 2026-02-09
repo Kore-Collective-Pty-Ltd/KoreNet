@@ -1,0 +1,31 @@
+{
+  "transfer_id": "FDW-20260107-B952",
+  "kore_id": "KORE-TXN-45933A47-26010720",
+  "uetr": "071AF3CA-126F-4472-A02B-0BB249E4BB20",
+  "amount": 2000000.0,
+  "currency": "USD",
+  "beneficiary_name": "9CAPITAL LP",
+  "beneficiary_account": "325123495701",
+  "beneficiary_bank": "Bank of America N.A.",
+  "fedwire_confirmation": "FW1767817520CA2ECF",
+  "execution_timestamp": "2026-01-07T20:25:20.738302+00:00",
+  "core_ledger_state": "SETTLED",
+  "kore_ledger_state": "VERIFIED",
+  "apo_status": "SPENDABLE",
+  "bank_ack_received": true,
+  "bank_ack_timestamp": "2026-01-07T20:28:20.738302+00:00",
+  "escalation_tier": 0,
+  "escalation_timestamp": null,
+  "sla_deadline": "2026-01-08T20:25:20.738302+00:00",
+  "error_buckets": {
+    "compliance_blocked": 0,
+    "schema_reject": 0,
+    "beneficiary_unmapped": 0,
+    "duplicate_detected": 0,
+    "timeout_errors": 0
+  },
+  "human_gate_triggered": false,
+  "audit_artifacts_generated": 19,
+  "last_check_timestamp": "2026-01-08T07:05:30.276635+00:00",
+  "monitoring_hash": "7045d82c2149b4b6a9d965e3732dd13d6e36327697f9481947bcc7402acf9903"
+}

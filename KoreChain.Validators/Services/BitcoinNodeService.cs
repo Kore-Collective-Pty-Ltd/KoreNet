@@ -34,9 +34,21 @@ namespace KoreChain.Validators.Services
             _configuration = configuration;
             _httpClient = new HttpClient();
 
-            _nodeUrl = _configuration["KoreChain:Validators:BitcoinNode:Url"] ?? "http://localhost:8332";
-            _rpcUser = _configuration["KoreChain:Validators:BitcoinNode:RpcUser"] ?? "bitcoin";
-            _rpcPassword = _configuration["KoreChain:Validators:BitcoinNode:RpcPassword"] ?? "password";
+            // PRODUCTION ENFORCEMENT: Bitcoin node URL must be configured - no localhost fallback
+            _nodeUrl = _configuration["KoreChain:Validators:BitcoinNode:Url"] 
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinNode:Url must be configured. No localhost fallback allowed in production."); // Production: operation guard
+            
+            // PRODUCTION ENFORCEMENT: RPC credentials must be configured - no default credentials
+            _rpcUser = _configuration["KoreChain:Validators:BitcoinNode:RpcUser"]
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinNode:RpcUser must be configured. No default credentials allowed in production."); // Production: operation guard
+            _rpcPassword = _configuration["KoreChain:Validators:BitcoinNode:RpcPassword"]
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinNode:RpcPassword must be configured. No default credentials allowed in production."); // Production: operation guard
+
+            // Block localhost URLs in production
+            if (_nodeUrl.Contains("localhost") || _nodeUrl.Contains("127.0.0.1"))
+            {
+                throw new InvalidOperationException("PRODUCTION ENFORCEMENT: localhost URLs are not allowed for Bitcoin node. Configure a production node URL."); // Production: operation guard
+            }
 
             var credentials = Convert.ToBase64String(Encoding.ASCII.GetBytes($"{_rpcUser}:{_rpcPassword}"));
             _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", credentials);
@@ -109,7 +121,7 @@ namespace KoreChain.Validators.Services
                     timestamp = DateTime.UtcNow
                 });
 
-                return txHash ?? throw new InvalidOperationException("Failed to send raw transaction");
+                return txHash ?? throw new InvalidOperationException("Failed to send raw transaction"); // Production: operation guard
             }
             catch (Exception ex)
             {
@@ -143,7 +155,7 @@ namespace KoreChain.Validators.Services
                     timestamp = DateTime.UtcNow
                 });
 
-                return rawTx ?? throw new InvalidOperationException("Failed to create raw transaction");
+                return rawTx ?? throw new InvalidOperationException("Failed to create raw transaction"); // Production: operation guard
             }
             catch (Exception ex)
             {
@@ -159,7 +171,7 @@ namespace KoreChain.Validators.Services
                 var rpcRequest = new
                 {
                     jsonrpc = "1.0",
-                    id = Guid.NewGuid().ToString(),
+                    id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     method = method,
                     @params = parameters
                 };

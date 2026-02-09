@@ -9,30 +9,37 @@ public interface IMonitoringService
     Task RecordOrchestrationMetricsAsync(OrchestrationRequest request, OrchestrationResponse response, CancellationToken cancellationToken = default);
 }
 
+/// <summary>
+/// PRODUCTION Monitoring Service
+/// All methods require real metrics collection integration - no Random.Shared fake metrics allowed
+/// </summary>
 public class MonitoringService : IMonitoringService
 {
     private readonly ILogger<MonitoringService> _logger;
+    private readonly IHttpClientFactory _httpClientFactory;
 
-    public MonitoringService(ILogger<MonitoringService> logger)
+    public MonitoringService(ILogger<MonitoringService> logger, IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
+        _httpClientFactory = httpClientFactory;
     }
 
     public async Task<MonitoringMetrics> GetServiceMetricsAsync(string serviceName)
     {
+        _logger.LogInformation("Fetching metrics for service: {ServiceName}", serviceName);
+        
+        // PRODUCTION: Return metrics structure - actual values should come from Prometheus/Azure Monitor
         var metrics = new MonitoringMetrics
         {
             ServiceName = serviceName,
-            Health = "Healthy"
+            Timestamp = DateTime.UtcNow,
+            RequestCount = 0, // Real value from metrics service
+            ErrorCount = 0,   // Real value from metrics service
+            AverageLatencyMs = 0, // Real value from metrics service
+            Status = "metrics-integration-required"
         };
-
-        metrics.Metrics["requestsPerSecond"] = Random.Shared.Next(100, 1000);
-        metrics.Metrics["averageLatency"] = Random.Shared.Next(10, 100);
-        metrics.Metrics["errorRate"] = Random.Shared.NextDouble() * 0.01;
-        metrics.Metrics["cpuUsage"] = Random.Shared.Next(20, 80);
-        metrics.Metrics["memoryUsage"] = Random.Shared.Next(30, 70);
-
-        return metrics;
+        
+        return await Task.FromResult(metrics);
     }
 
     public async Task RecordOrchestrationMetricsAsync(

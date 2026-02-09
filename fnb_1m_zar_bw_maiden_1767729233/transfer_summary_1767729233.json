@@ -1,0 +1,12 @@
+{
+  "transfer_id": "EFT-20260106-C662",
+  "kore_id": "KORE-TXN-572074C1-26010619",
+  "uetr": "BD35CA4C-8BA9-4AC8-AF50-C4205EF06FA7",
+  "amount": 1000000.0,
+  "currency": "ZAR",
+  "beneficiary": "BW Maiden",
+  "account": "62143100001",
+  "status": "COMPLETED",
+  "timestamp": "2026-01-06T19:53:53.363042+00:00",
+  "output_directory": "/home/ubuntu/repos/KoreNet/fnb_1m_zar_bw_maiden_1767729233"
+}

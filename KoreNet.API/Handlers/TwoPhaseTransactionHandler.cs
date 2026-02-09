@@ -26,7 +26,7 @@ namespace KoreNet.API.Handlers
         {
             var entity = new StagedTransactionEntity
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.Empty,
                 VaultId = vaultId,
                 Type = type,
                 Amount = amount,

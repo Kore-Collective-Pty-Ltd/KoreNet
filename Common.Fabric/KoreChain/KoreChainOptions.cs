@@ -11,7 +11,7 @@ namespace Common.Fabric.KoreChain
         public string? ClientCertPath { get; set; }
         public string? ClientKeyPath { get; set; }
         public string? CaCertPath { get; set; }
-        public int TimeoutSeconds { get; set; } = 15;
+        public int TimeoutSeconds { get; set; } = 120;
         public string? ApiKeySecretName { get; set; } = "JWT-API-KEY";
     }
 }

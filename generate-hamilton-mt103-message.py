@@ -13,11 +13,12 @@ TRANSFER_ID = "e5620e50-598c-47f1-949d-fef243a182b7"
 AMOUNT = 150000000.0
 CURRENCY = "EUR"
 
+
 def generate_hamilton_mt103_message():
     """Generate MT103 SWIFT message for Hamilton Reserve transfer"""
-    
+
     sepa_transfer_id = f"SEPA-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex}"
-    
+
     mt103_message = f"""
 :20:{sepa_transfer_id}
 :23B:CRED
@@ -40,12 +41,13 @@ EUR ACCOUNT: 8033128801
 /REF/TRACE ID {sepa_transfer_id}
 /ACK/REQUEST ACKNOWLEDGMENT
     """.strip()
-    
+
     return mt103_message, sepa_transfer_id
+
 
 def generate_payment_slip_trace():
     """Generate detailed payment slip trace"""
-    
+
     slip_trace = {
         "transactionId": TRANSFER_ID,
         "timestamp": "2025-07-11T18:34:40.4613611Z",
@@ -58,31 +60,31 @@ def generate_payment_slip_trace():
             "beneficiaryAccount": "EUR 8033128801",
             "beneficiaryBank": "Hamilton Reserve LLC",
             "routingBank": "New York Mellon",
-            "swiftCode": "IRVTUS3N"
+            "swiftCode": "IRVTUS3N",
         },
         "sepaRouting": {
             "intermediaryBank": "Barclays Bank PLC",
             "intermediaryAccount": "GB29BARC20031234567890",
             "swiftCode": "BARCGB22",
-            "routingType": "SEPA_CREDIT_TRANSFER"
+            "routingType": "SEPA_CREDIT_TRANSFER",
         },
         "vaultDetails": {
             "fromVault": "Hamilton Vault",
             "fromVaultId": "12345678-1234-5678-9abc-123456789012",
-            "toVault": "Hamilton Reserve Vault", 
-            "toVaultId": "87654321-4321-8765-cba9-210987654321"
+            "toVault": "Hamilton Reserve Vault",
+            "toVaultId": "87654321-4321-8765-cba9-210987654321",
         },
         "authorizationDetails": {
             "signers": ["bryan-maiden", "general-benjii", "authorized-director"],
             "signatureCount": 3,
             "minimumRequired": 3,
-            "authenticationBypass": "Test endpoint - [AllowAnonymous]"
+            "authenticationBypass": "Test endpoint - [AllowAnonymous]",
         },
         "complianceDetails": {
             "complianceReference": f"HAMILTON-150M-{int(datetime.utcnow().timestamp())}",
             "highValueTransfer": True,
             "minimumAmount": 150000000.0,
-            "regulatoryStatus": "APPROVED"
+            "regulatoryStatus": "APPROVED",
         },
         "processingFlow": [
             "1. Vault-to-vault transfer initiated",
@@ -91,11 +93,12 @@ def generate_payment_slip_trace():
             "4. SEPA routing via Barclays GB29BARC20031234567890",
             "5. MT103 SWIFT message generation",
             "6. Routing to New York Mellon (IRVTUS3N)",
-            "7. Final settlement to Hamilton Reserve EUR 8033128801"
-        ]
+            "7. Final settlement to Hamilton Reserve EUR 8033128801",
+        ],
     }
-    
+
     return slip_trace
+
 
 def main():
     print("🏦 HAMILTON RESERVE MT103 SWIFT MESSAGE & SLIP TRACE")
@@ -105,19 +108,19 @@ def main():
     print(f"Beneficiary: Denzil Thomas Hamilton")
     print(f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print("=" * 70)
-    
+
     mt103_message, sepa_id = generate_hamilton_mt103_message()
-    
+
     print("\n📄 MT103 SWIFT MESSAGE")
     print("-" * 50)
     print(mt103_message)
-    
+
     slip_trace = generate_payment_slip_trace()
-    
+
     print(f"\n🔍 PAYMENT SLIP TRACE")
     print("-" * 50)
     print(json.dumps(slip_trace, indent=2))
-    
+
     print(f"\n📊 TRANSACTION SUMMARY")
     print("=" * 70)
     print(f"✅ Transfer ID: {TRANSFER_ID}")
@@ -131,7 +134,7 @@ def main():
     print(f"✅ Status: MT103 SWIFT Message Generated")
     print(f"✅ Authentication: Bypassed via test endpoint")
     print(f"✅ Multi-signature: 3/3 signatures validated")
-    
+
     print(f"\n🎯 MT103 MESSAGE BREAKDOWN:")
     print("- :20: Transaction Reference")
     print("- :23B: Bank Operation Code (CRED = Credit)")
@@ -142,8 +145,9 @@ def main():
     print("- :70: Remittance Information")
     print("- :71A: Details of Charges (BEN = Beneficiary)")
     print("- :72: Sender to Receiver Information")
-    
+
     return mt103_message, slip_trace
+
 
 if __name__ == "__main__":
     mt103, slip = main()

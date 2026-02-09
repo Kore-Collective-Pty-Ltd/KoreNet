@@ -1,0 +1,21 @@
+{
+  "escrow_id": "ESC-MX-20260114-348C253592C7",
+  "escrow_address": "0xc6d88b8dc3f6417dba79dd2586db8ab3",
+  "contract_hash": "91b084826c6c10e42d7aee210cc0bfb4de118e39a5263eb3e3c38b40e322b708",
+  "platform": "KoreNet Escrow Framework",
+  "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+  "currency_handling": "fiat-rail with on-chain stablecoin mirror",
+  "settlement_policy": "T+0 subject to bank confirmation",
+  "required_signers": 2,
+  "signer_roles": [
+    "Treasury_Signer",
+    "Legal_Signer"
+  ],
+  "release_conditions": [
+    "bank_credit_confirmation_received",
+    "treasury_release_approved",
+    "client_portal_visibility_flag_set"
+  ],
+  "dispute_window_hours": 24,
+  "audit_trail": "always-on, immutable, LICK signature"
+}

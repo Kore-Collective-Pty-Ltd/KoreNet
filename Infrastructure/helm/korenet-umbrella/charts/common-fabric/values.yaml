@@ -1,72 +1,104 @@
-replicaCount: 1
-
-image:
-  repository: korenetsacr.azurecr.io/korenet/common-fabric
-  pullPolicy: IfNotPresent
-  tag: "7.7.7"
-
-nameOverride: ""
-fullnameOverride: ""
-
-serviceAccount:
-  create: true
-  annotations: {}
-  name: ""
-
-podAnnotations: {}
-
-podSecurityContext:
-  fsGroup: 2000
-
-securityContext:
-  allowPrivilegeEscalation: false
-  capabilities:
-    drop:
-    - ALL
-  readOnlyRootFilesystem: true
-  runAsNonRoot: true
-  runAsUser: 1000
-  seccompProfile:
-    type: RuntimeDefault
-
-service:
-  type: ClusterIP
-  port: 80
-
-resources:
-  limits:
-    cpu: 500m
-    memory: 512Mi
-  requests:
-    cpu: 250m
-    memory: 256Mi
-
-autoscaling:
-  enabled: true
-  minReplicas: 1
-  maxReplicas: 100
-  targetCPUUtilizationPercentage: 80
-
-nodeSelector: {}
-
-tolerations: []
-
-affinity: {}
-
-config:
-  logging:
-    level: "Information"
-  security:
-    encryption:
-      enabled: true
-  audit:
-    enabled: true
-    retention: "P2555D"
-
-ingress:
-  enabled: true
-  className: "nginx"
-  host: "common-fabric.korenet.cloud"
-  tls:
-    enabled: true
-    secretName: korenet-wildcard-cloud-tls
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/common-fabric
+  pullPolicy: IfNotPresent
+  tag: 7.7.7
+nameOverride: ''
+fullnameOverride: ''
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ''
+podAnnotations: {}
+podSecurityContext:
+  fsGroup: 2000
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+  seccompProfile:
+    type: RuntimeDefault
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 80
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+nodeSelector: {}
+tolerations: []
+affinity: {}
+config:
+  logging:
+    level: Information
+  security:
+    encryption:
+      enabled: true
+  audit:
+    enabled: true
+    retention: P2555D
+
+env:
+  # Microsoft Graph API for email notifications (GBCC, Sentinel, Treasury Ops)
+  - name: AZURE_TENANT_ID
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-tenant-id
+  - name: AZURE_CLIENT_ID
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-id
+  - name: AZURE_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-secret
+  - name: MicrosoftGraph__TenantId
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-tenant-id
+  - name: MicrosoftGraph__ClientId
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-id
+  - name: MicrosoftGraph__ClientSecret
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-secret
+  - name: MicrosoftGraph__OpsMailbox
+    value: "ops@korenet.cloud"
+  - name: MicrosoftGraph__TreasuryOpsMailbox
+    value: "treasuryops@korenet.cloud"
+  - name: MicrosoftGraph__BankOpsMailbox
+    value: "bankops@korenet.cloud"
+ingress:
+  enabled: true
+  className: nginx
+  host: common-fabric.korenet.cloud
+  tls:
+    enabled: true
+    secretName: korenetcloud
+  backend:
+    service:
+      name: '{{ include "common-fabric.fullname" . }}'
+      port:
+        number: 8080

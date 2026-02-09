@@ -1,0 +1,17 @@
+apiVersion: v2
+name: acquisition-bond
+description: KoreChain.io + KoreConex $225M Joint Acquisition Surety Bond Service
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - surety-bond
+  - acquisition
+  - lloyds-insurance
+  - blockchain
+  - korechain
+  - koreconex
+maintainers:
+  - name: KoreNet Team
+    email: devops@korenet.cloud

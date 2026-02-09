@@ -12,7 +12,7 @@ print("=" * 80)
 print("🔍 ANALYZING KORENET-API BUILD FAILURE")
 print("=" * 80)
 
-with open(log_file, 'r', encoding='utf-8', errors='ignore') as f:
+with open(log_file, "r", encoding="utf-8", errors="ignore") as f:
     lines = f.readlines()
 
 print(f"\nTotal log lines: {len(lines)}")
@@ -34,19 +34,19 @@ print("COMPILATION ERRORS:")
 print("=" * 80)
 
 error_patterns = [
-    r'error CS\d+:',
-    r'Error:',
-    r'ERROR:',
-    r'\[ERROR\]',
-    r'Build FAILED',
-    r'exited with code',
-    r'The command.*failed'
+    r"error CS\d+:",
+    r"Error:",
+    r"ERROR:",
+    r"\[ERROR\]",
+    r"Build FAILED",
+    r"exited with code",
+    r"The command.*failed",
 ]
 
 errors_found = []
 for i in range(build_start, len(lines)):
     line = lines[i]
-    
+
     for pattern in error_patterns:
         if re.search(pattern, line, re.IGNORECASE):
             errors_found.append((i + 1, line.strip()))
@@ -54,7 +54,7 @@ for i in range(build_start, len(lines)):
 
 if errors_found:
     print(f"\n🔴 Found {len(errors_found)} error lines:")
-    
+
     current_group = []
     for line_num, line_text in errors_found[-100:]:  # Show last 100 errors
         if not current_group or line_num - current_group[-1][0] <= 3:
@@ -64,7 +64,7 @@ if errors_found:
                 print(f"{ln}: {lt}")
             print()
             current_group = [(line_num, line_text)]
-    
+
     for ln, lt in current_group:
         print(f"{ln}: {lt}")
 else:

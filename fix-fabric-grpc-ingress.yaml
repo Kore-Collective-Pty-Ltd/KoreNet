@@ -12,7 +12,7 @@ spec:
   tls:
   - hosts:
     - fabric.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: fabric.korenet.cloud
     http:
