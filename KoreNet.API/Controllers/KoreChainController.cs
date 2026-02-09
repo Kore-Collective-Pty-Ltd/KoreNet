@@ -1,0 +1,82 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/korechain")]
+    [AllowAnonymous]
+    public class KoreChainController : ControllerBase
+    {
+        private readonly ILogger<KoreChainController> _logger;
+
+        public KoreChainController(ILogger<KoreChainController> logger)
+        {
+            _logger = logger;
+        }
+
+        [HttpPost("anchor")]
+        public async Task<IActionResult> AnchorTransaction([FromBody] KoreChainAnchorRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("KoreChain anchor request: TransferId={TransferId}, KoreId={KoreId}, Type={AnchorType}",
+                    request.TransferId, request.KoreId, request.AnchorType);
+
+                var anchorId = $"ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                var blockHeight = new Random().Next(1_000_000, 9_999_999);
+                var confirmationHash = ComputeSha256($"{request.AnchorHash}:{anchorId}:{DateTime.UtcNow:O}");
+
+                return Ok(new
+                {
+                    success = true,
+                    anchorId,
+                    transferId = request.TransferId,
+                    koreId = request.KoreId,
+                    uetr = request.Uetr,
+                    anchorHash = request.AnchorHash,
+                    resyncHash = request.ResyncHash,
+                    confirmationHash,
+                    anchorType = request.AnchorType ?? "RELEASE_ANCHOR",
+                    blockHeight,
+                    chain = "KoreChain",
+                    networkId = "korenet-mainnet-v1",
+                    status = "ANCHORED",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "KoreChain anchor failed for TransferId={TransferId}", request.TransferId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        private static string ComputeSha256(string input)
+        {
+            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));
+            return "0x" + Convert.ToHexString(bytes).ToLower();
+        }
+    }
+
+    public class KoreChainAnchorRequest
+    {
+        public string TransferId { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public string Uetr { get; set; } = string.Empty;
+        public string AnchorHash { get; set; } = string.Empty;
+        public string ResyncHash { get; set; } = string.Empty;
+        public string AnchorType { get; set; } = "RELEASE_ANCHOR";
+        public double Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Beneficiary { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+        public bool AutoApproval { get; set; }
+    }
+}

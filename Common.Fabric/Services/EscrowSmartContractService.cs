@@ -12,11 +12,11 @@ namespace Common.Fabric.Services
     /// </summary>
     public interface IEscrowSmartContractService
     {
-        Task<EscrowCreationResult> CreateEscrowAsync(CreateEscrowRequest request, CancellationToken ct = default);
+        Task<ContractEscrowCreationResult> CreateEscrowAsync(CreateEscrowRequest request, CancellationToken ct = default);
         Task<EscrowFundingResult> FundEscrowAsync(string escrowId, CancellationToken ct = default);
-        Task<EscrowConditionResult> VerifyConditionAsync(string escrowId, string conditionHash, CancellationToken ct = default);
+        Task<ContractEscrowConditionResult> VerifyConditionAsync(string escrowId, string conditionHash, CancellationToken ct = default);
         Task<EscrowComplianceResult> VerifyComplianceAsync(string escrowId, string complianceHash, CancellationToken ct = default);
-        Task<EscrowReleaseResult> ReleaseEscrowAsync(string escrowId, CancellationToken ct = default);
+        Task<ContractEscrowReleaseResult> ReleaseEscrowAsync(string escrowId, CancellationToken ct = default);
         Task<EscrowDetails> GetEscrowDetailsAsync(string escrowId, CancellationToken ct = default);
         Task<EscrowSystemStats> GetSystemStatisticsAsync(CancellationToken ct = default);
     }
@@ -48,7 +48,7 @@ namespace Common.Fabric.Services
             _settlementService = settlementService;
         }
 
-        public async Task<EscrowCreationResult> CreateEscrowAsync(
+        public async Task<ContractEscrowCreationResult> CreateEscrowAsync(
             CreateEscrowRequest request, 
             CancellationToken ct = default)
         {
@@ -64,7 +64,7 @@ namespace Common.Fabric.Services
 
                 if (!authResult)
                 {
-                    return new EscrowCreationResult
+                    return new ContractEscrowCreationResult
                     {
                         Success = false,
                         ErrorMessage = "LICK authentication failed for escrow creation"
@@ -93,7 +93,7 @@ namespace Common.Fabric.Services
                     purpose = request.Purpose
                 });
 
-                return new EscrowCreationResult
+                return new ContractEscrowCreationResult
                 {
                     Success = true,
                     EscrowId = escrowId,
@@ -107,7 +107,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create escrow smart contract");
-                return new EscrowCreationResult
+                return new ContractEscrowCreationResult
                 {
                     Success = false,
                     ErrorMessage = ex.Message
@@ -148,7 +148,7 @@ namespace Common.Fabric.Services
             }
         }
 
-        public async Task<EscrowConditionResult> VerifyConditionAsync(
+        public async Task<ContractEscrowConditionResult> VerifyConditionAsync(
             string escrowId, 
             string conditionHash, 
             CancellationToken ct = default)
@@ -162,9 +162,9 @@ namespace Common.Fabric.Services
 
                 await _auditTrail.LogAsync("EscrowConditionVerified", new { escrowId, conditionHash, transactionHash });
 
-                return new EscrowConditionResult
-                {
-                    Success = true,
+                                return new ContractEscrowConditionResult
+                                {
+                                    Success = true,
                     EscrowId = escrowId,
                     ConditionHash = conditionHash,
                     TransactionHash = transactionHash,
@@ -175,9 +175,9 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify condition for escrow {EscrowId}", escrowId);
-                return new EscrowConditionResult
-                {
-                    Success = false,
+                                return new ContractEscrowConditionResult
+                                {
+                                    Success = false,
                     EscrowId = escrowId,
                     ErrorMessage = ex.Message
                 };
@@ -219,7 +219,7 @@ namespace Common.Fabric.Services
             }
         }
 
-        public async Task<EscrowReleaseResult> ReleaseEscrowAsync(
+        public async Task<ContractEscrowReleaseResult> ReleaseEscrowAsync(
             string escrowId, 
             CancellationToken ct = default)
         {
@@ -227,7 +227,7 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Releasing escrow {EscrowId}", escrowId);
 
-                var settlementRequest = new EscrowReleaseRequest
+                var settlementRequest = new UniversalEscrowReleaseRequest
                 {
                     EscrowId = escrowId,
                     SignerIds = new List<string> { "system-release-authority" },
@@ -238,7 +238,7 @@ namespace Common.Fabric.Services
 
                 if (!settlementResult.Success)
                 {
-                    return new EscrowReleaseResult
+                    return new ContractEscrowReleaseResult
                     {
                         Success = false,
                         EscrowId = escrowId,
@@ -255,7 +255,7 @@ namespace Common.Fabric.Services
                     settlementId = settlementResult.SettlementId
                 });
 
-                return new EscrowReleaseResult
+                return new ContractEscrowReleaseResult
                 {
                     Success = true,
                     EscrowId = escrowId,
@@ -268,7 +268,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to release escrow {EscrowId}", escrowId);
-                return new EscrowReleaseResult
+                return new ContractEscrowReleaseResult
                 {
                     Success = false,
                     EscrowId = escrowId,
@@ -382,7 +382,7 @@ namespace Common.Fabric.Services
         public List<string> AuthorizedSigners { get; set; } = new();
     }
 
-    public class EscrowCreationResult
+    public class ContractEscrowCreationResult
     {
         public bool Success { get; set; }
         public string EscrowId { get; set; } = string.Empty;
@@ -404,7 +404,7 @@ namespace Common.Fabric.Services
         public string ErrorMessage { get; set; } = string.Empty;
     }
 
-    public class EscrowConditionResult
+    public class ContractEscrowConditionResult
     {
         public bool Success { get; set; }
         public string EscrowId { get; set; } = string.Empty;
@@ -426,7 +426,7 @@ namespace Common.Fabric.Services
         public string ErrorMessage { get; set; } = string.Empty;
     }
 
-    public class EscrowReleaseResult
+    public class ContractEscrowReleaseResult
     {
         public bool Success { get; set; }
         public string EscrowId { get; set; } = string.Empty;
