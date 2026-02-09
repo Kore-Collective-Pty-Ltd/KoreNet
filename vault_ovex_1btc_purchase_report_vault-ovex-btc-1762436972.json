@@ -1,0 +1,21 @@
+{
+  "operation_id": "vault-ovex-btc-1762436972",
+  "timestamp": "2025-11-06T13:49:32.935945",
+  "operation_type": "VAULT_TO_OVEX_BTC_PURCHASE",
+  "blockchain_mode": "PRODUCTION",
+  "summary": {
+    "purchase_amount": "1 BTC",
+    "payment_method": "KoreNet Vault Funds (Standard Bank Infinity)",
+    "exchange": "OVEX",
+    "vault_balance_check": false,
+    "transfer_execution": false
+  },
+  "details": {
+    "vault_balance": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/balance?vaultId=standard-bank-infinity-vault (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate (_ssl.c:1018)')))"
+    },
+    "transfer_result": {}
+  },
+  "status": "FAILED"
+}

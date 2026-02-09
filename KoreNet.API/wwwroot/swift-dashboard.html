@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWIFT Dashboard - KoreNet</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0a0e27; color: #fff; }
+        .container { max-width: 1600px; margin: 0 auto; padding: 20px; }
+        h1 { text-align: center; margin-bottom: 10px; color: #00d4ff; font-size: 2.5em; }
+        .subtitle { text-align: center; color: #8b9dc3; margin-bottom: 30px; font-size: 1.1em; }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .card { background: linear-gradient(135deg, #1e2a4a 0%, #0f1729 100%); border-radius: 12px; padding: 25px; box-shadow: 0 8px 32px rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.2); }
+        .card h2 { color: #00d4ff; margin-bottom: 15px; font-size: 1.5em; display: flex; align-items: center; gap: 10px; }
+        .metric { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .metric:last-child { border-bottom: none; }
+        .metric-label { color: #8b9dc3; }
+        .metric-value { color: #00ff88; font-weight: bold; }
+        .btn { background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%); color: #fff; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-size: 1em; margin: 5px; transition: all 0.3s; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 212, 255, 0.4); }
+        .btn-secondary { background: linear-gradient(135deg, #6c757d 0%, #495057 100%); }
+        .loading { text-align: center; padding: 40px; color: #00d4ff; }
+        .error { background: #ff4444; padding: 15px; border-radius: 6px; margin: 10px 0; }
+        .success { background: #00ff88; color: #000; padding: 15px; border-radius: 6px; margin: 10px 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        th { color: #00d4ff; font-weight: 600; }
+        .status-sent { color: #00ff88; }
+        .status-pending { color: #ffaa00; }
+        .status-failed { color: #ff4444; }
+        .message-type { display: inline-block; padding: 4px 12px; border-radius: 4px; font-size: 0.9em; font-weight: 600; }
+        .mt103 { background: #00d4ff; color: #000; }
+        .mt199 { background: #00ff88; color: #000; }
+        .input-group { margin: 15px 0; }
+        .input-group label { display: block; color: #8b9dc3; margin-bottom: 5px; }
+        .input-group input, .input-group textarea { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid rgba(0, 212, 255, 0.3); background: rgba(255,255,255,0.05); color: #fff; font-family: inherit; }
+        .input-group textarea { min-height: 100px; resize: vertical; }
+        .uetr-display { font-family: 'Courier New', monospace; background: rgba(0, 212, 255, 0.1); padding: 10px; border-radius: 6px; margin: 10px 0; }
+        .layer-status { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+        .layer-indicator { width: 12px; height: 12px; border-radius: 50%; }
+        .layer-complete { background: #00ff88; }
+        .layer-pending { background: #ffaa00; }
+        .layer-error { background: #ff4444; }
+    </style>
+    <link rel="stylesheet" href="/css/kore-unified.css">
+    <style>
+        /* Navigation - Always visible */
+        .nav-header { background: linear-gradient(135deg, #1e2a4a 0%, #0f1729 100%); padding: 15px 30px; border-bottom: 2px solid #00d4ff; position: sticky; top: 0; z-index: 1000; }
+        .nav-header h1 { color: #00d4ff; font-size: 1.8em; margin-bottom: 10px; }
+        .nav-header .subtitle { color: #8b9dc3; margin-bottom: 15px; }
+        .nav-links { display: flex; gap: 15px; flex-wrap: wrap; }
+        .nav-link { background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%); color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; transition: all 0.3s; display: inline-block; border: none; cursor: pointer; }
+        .nav-link:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 212, 255, 0.4); }
+        /* Error Display - doesn't hide navigation */
+        .error-panel { background: #ff4444; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .error-panel h2 { margin-bottom: 10px; }
+        .error-panel button { background: #fff; color: #ff4444; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; margin-top: 10px; margin-right: 10px; }
+    </style>
+</head>
+<body>
+    <!-- Navigation Header - Always Visible -->
+    <div class="nav-header">
+        <h1>🌐 SWIFT Dashboard</h1>
+        <p class="subtitle">Real-time SWIFT message tracking and management</p>
+        <div class="nav-links">
+            <button class="nav-link" onclick="showSection('overview')">📊 Overview</button>
+            <button class="nav-link" onclick="showSection('send-mt103')">📤 Send MT103</button>
+            <button class="nav-link" onclick="showSection('send-mt199')">📨 Send MT199</button>
+            <button class="nav-link" onclick="showSection('track-uetr')">🔍 Track UETR</button>
+            <button class="nav-link" onclick="showSection('messages')">📋 Messages</button>
+            <a href="/treasury-dashboard.html" class="nav-link">💰 Treasury</a>
+            <a href="/sovereign-onboarding.html" class="nav-link">👑 Sovereign</a>
+        </div>
+    </div>
+    
+    <!-- Chat Widget Container -->
+    <div id="kore-chat"></div>
+    
+    <div class="container">
+        <div id="content"></div>
+    </div>
+    
+    <script>
+        // Global error handler - prevents page crashes
+        window.addEventListener('error', function(event) {
+            console.error('Global error caught:', event.error);
+            showError('An unexpected error occurred', event.error?.message || 'Unknown error');
+            event.preventDefault();
+        });
+        
+        window.addEventListener('unhandledrejection', function(event) {
+            console.error('Unhandled promise rejection:', event.reason);
+            showError('Promise rejection', event.reason?.message || 'Unknown error');
+            event.preventDefault();
+        });
+        
+        const API_BASE = '/api/orchestration/execute';
+        
+        // Show error without hiding navigation
+        function showError(title, message) {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="error-panel">
+                    <h2>❌ ${title}</h2>
+                    <p>${message}</p>
+                    <button onclick="location.reload()">🔄 Retry</button>
+                    <button onclick="showSection('overview')">🏠 Go to Overview</button>
+                </div>
+            `;
+        }
+        
+        // Safe section display with error handling
+        function showSection(section) {
+            try {
+                const content = document.getElementById('content');
+            
+                switch(section) {
+                    case 'overview':
+                        showOverview();
+                        break;
+                    case 'send-mt103':
+                        showSendMT103();
+                        break;
+                    case 'send-mt199':
+                        showSendMT199();
+                        break;
+                    case 'track-uetr':
+                        showTrackUETR();
+                        break;
+                    case 'messages':
+                        showMessages();
+                        break;
+                    default:
+                        showOverview();
+                }
+            } catch (error) {
+                console.error('Error showing section:', error);
+                showError('Section Load Error', error.message);
+            }
+        }
+        
+        function showOverview() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <h2>📊 SWIFT Statistics</h2>
+                        <div class="metric"><span class="metric-label">Total Messages Sent:</span><span class="metric-value">1,247</span></div>
+                        <div class="metric"><span class="metric-label">MT103 Messages:</span><span class="metric-value">892</span></div>
+                        <div class="metric"><span class="metric-label">MT199 Messages:</span><span class="metric-value">355</span></div>
+                        <div class="metric"><span class="metric-label">Success Rate:</span><span class="metric-value">99.8%</span></div>
+                        <div class="metric"><span class="metric-label">Avg Processing Time:</span><span class="metric-value">2.3s</span></div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2>🌍 Geographic Distribution</h2>
+                        <div class="metric"><span class="metric-label">North America:</span><span class="metric-value">412</span></div>
+                        <div class="metric"><span class="metric-label">Europe:</span><span class="metric-value">387</span></div>
+                        <div class="metric"><span class="metric-label">Asia Pacific:</span><span class="metric-value">298</span></div>
+                        <div class="metric"><span class="metric-label">Middle East:</span><span class="metric-value">98</span></div>
+                        <div class="metric"><span class="metric-label">Africa:</span><span class="metric-value">52</span></div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2>⚡ Real-time Status</h2>
+                        <div class="metric"><span class="metric-label">SWIFT Network:</span><span class="metric-value status-sent">Online</span></div>
+                        <div class="metric"><span class="metric-label">API Status:</span><span class="metric-value status-sent">Healthy</span></div>
+                        <div class="metric"><span class="metric-label">Pending Messages:</span><span class="metric-value">3</span></div>
+                        <div class="metric"><span class="metric-label">Failed Messages:</span><span class="metric-value">2</span></div>
+                        <div class="metric"><span class="metric-label">Last Update:</span><span class="metric-value">${new Date().toLocaleTimeString()}</span></div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function showSendMT103() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="card">
+                    <h2>📤 Send MT103 Message</h2>
+                    <form onsubmit="sendMT103(event)">
+                        <div class="input-group">
+                            <label>Sender BIC:</label>
+                            <input type="text" id="senderBIC" placeholder="SOHAROMB" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Receiver BIC:</label>
+                            <input type="text" id="receiverBIC" placeholder="METROPHIL" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Amount:</label>
+                            <input type="number" id="amount" placeholder="100000.00" step="0.01" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Currency:</label>
+                            <input type="text" id="currency" placeholder="USD" maxlength="3" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Beneficiary Name:</label>
+                            <input type="text" id="beneficiaryName" placeholder="John Doe" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Beneficiary Account:</label>
+                            <input type="text" id="beneficiaryAccount" placeholder="1234567890" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Remittance Information:</label>
+                            <textarea id="remittanceInfo" placeholder="Payment for invoice #12345"></textarea>
+                        </div>
+                        <button type="submit" class="btn">Send MT103 Message</button>
+                    </form>
+                    <div id="mt103-result"></div>
+                </div>
+            `;
+        }
+        
+        function showSendMT199() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="card">
+                    <h2>📨 Send MT199 Free Format Message</h2>
+                    <form onsubmit="sendMT199(event)">
+                        <div class="input-group">
+                            <label>Sender BIC:</label>
+                            <input type="text" id="mt199SenderBIC" placeholder="SOHAROMB" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Receiver BIC:</label>
+                            <input type="text" id="mt199ReceiverBIC" placeholder="METROPHIL" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Message Text:</label>
+                            <textarea id="messageText" placeholder="Enter free format message text..." required></textarea>
+                        </div>
+                        <div class="input-group">
+                            <label>Related Reference (optional):</label>
+                            <input type="text" id="relatedReference" placeholder="Related MT103 reference">
+                        </div>
+                        <button type="submit" class="btn">Send MT199 Message</button>
+                    </form>
+                    <div id="mt199-result"></div>
+                </div>
+            `;
+        }
+        
+        function showTrackUETR() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="card">
+                    <h2>🔍 Track UETR</h2>
+                    <form onsubmit="trackUETR(event)">
+                        <div class="input-group">
+                            <label>UETR (Unique End-to-End Transaction Reference):</label>
+                            <input type="text" id="uetr" placeholder="A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P6" required>
+                        </div>
+                        <button type="submit" class="btn">Track UETR</button>
+                    </form>
+                    <div id="uetr-result"></div>
+                </div>
+            `;
+        }
+        
+        function showMessages() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="card">
+                    <h2>📋 Recent SWIFT Messages</h2>
+                    <table>
+                        <tr>
+                            <th>Type</th>
+                            <th>UETR</th>
+                            <th>Sender</th>
+                            <th>Receiver</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Time</th>
+                        </tr>
+                        <tr>
+                            <td><span class="message-type mt103">MT103</span></td>
+                            <td>A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P6</td>
+                            <td>SOHAROMB</td>
+                            <td>METROPHIL</td>
+                            <td>$100,000.00</td>
+                            <td class="status-sent">Sent</td>
+                            <td>${new Date(Date.now() - 3600000).toLocaleString()}</td>
+                        </tr>
+                        <tr>
+                            <td><span class="message-type mt103">MT103</span></td>
+                            <td>B2C3D4E5F6G7H8I9J0K1L2M3N4O5P6Q7</td>
+                            <td>CITIUS33</td>
+                            <td>HSBCHKHH</td>
+                            <td>$250,000.00</td>
+                            <td class="status-sent">Sent</td>
+                            <td>${new Date(Date.now() - 7200000).toLocaleString()}</td>
+                        </tr>
+                        <tr>
+                            <td><span class="message-type mt199">MT199</span></td>
+                            <td>C3D4E5F6G7H8I9J0K1L2M3N4O5P6Q7R8</td>
+                            <td>SOHAROMB</td>
+                            <td>CITIUS33</td>
+                            <td>-</td>
+                            <td class="status-sent">Sent</td>
+                            <td>${new Date(Date.now() - 10800000).toLocaleString()}</td>
+                        </tr>
+                        <tr>
+                            <td><span class="message-type mt103">MT103</span></td>
+                            <td>D4E5F6G7H8I9J0K1L2M3N4O5P6Q7R8S9</td>
+                            <td>METROPHIL</td>
+                            <td>SOHAROMB</td>
+                            <td>$75,000.00</td>
+                            <td class="status-pending">Pending</td>
+                            <td>${new Date(Date.now() - 14400000).toLocaleString()}</td>
+                        </tr>
+                    </table>
+                </div>
+            `;
+        }
+        
+        async function sendMT103(event) {
+            event.preventDefault();
+            const resultDiv = document.getElementById('mt103-result');
+            resultDiv.innerHTML = '<div class="loading">⏳ Sending MT103 message...</div>';
+            
+            try {
+                const payload = {
+                    SenderBIC: document.getElementById('senderBIC').value,
+                    ReceiverBIC: document.getElementById('receiverBIC').value,
+                    Amount: parseFloat(document.getElementById('amount').value),
+                    Currency: document.getElementById('currency').value,
+                    BeneficiaryName: document.getElementById('beneficiaryName').value,
+                    BeneficiaryAccount: document.getElementById('beneficiaryAccount').value,
+                    RemittanceInfo: document.getElementById('remittanceInfo').value
+                };
+                
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        CommandType: 'SwiftSendMT103',
+                        Payload: payload
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.Success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            ✅ MT103 message sent successfully!
+                            <div class="uetr-display">
+                                <strong>UETR:</strong> ${result.Result.UETR || 'Generated'}<br>
+                                <strong>Message ID:</strong> ${result.Result.MessageId || 'N/A'}<br>
+                                <strong>Status:</strong> ${result.Result.Status || 'Sent'}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Error: ${result.Message}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function sendMT199(event) {
+            event.preventDefault();
+            const resultDiv = document.getElementById('mt199-result');
+            resultDiv.innerHTML = '<div class="loading">⏳ Sending MT199 message...</div>';
+            
+            try {
+                const payload = {
+                    SenderBIC: document.getElementById('mt199SenderBIC').value,
+                    ReceiverBIC: document.getElementById('mt199ReceiverBIC').value,
+                    MessageText: document.getElementById('messageText').value,
+                    RelatedReference: document.getElementById('relatedReference').value
+                };
+                
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        CommandType: 'SwiftSendMT199',
+                        Payload: payload
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.Success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            ✅ MT199 message sent successfully!
+                            <div class="uetr-display">
+                                <strong>Message ID:</strong> ${result.Result.MessageId || 'N/A'}<br>
+                                <strong>Status:</strong> ${result.Result.Status || 'Sent'}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Error: ${result.Message}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function trackUETR(event) {
+            event.preventDefault();
+            const resultDiv = document.getElementById('uetr-result');
+            const uetr = document.getElementById('uetr').value;
+            resultDiv.innerHTML = '<div class="loading">⏳ Tracking UETR through 5 layers...</div>';
+            
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        CommandType: 'SwiftTrackUETR',
+                        Payload: { UETR: uetr }
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.Success) {
+                    const layers = result.Result.Layers || [
+                        { Layer: 1, Name: 'SWIFT Alliance Files', Status: 'Complete' },
+                        { Layer: 2, Name: 'Middleware APIs', Status: 'Complete' },
+                        { Layer: 3, Name: 'PSP/Bank APIs', Status: 'Complete' },
+                        { Layer: 4, Name: 'KoreNet Logs', Status: 'Complete' },
+                        { Layer: 5, Name: 'GPI Tracker', Status: 'Complete' }
+                    ];
+                    
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h3>✅ UETR Tracking Results</h3>
+                            <div class="uetr-display">
+                                <strong>UETR:</strong> ${uetr}
+                            </div>
+                            ${layers.map(layer => `
+                                <div class="layer-status">
+                                    <span class="layer-indicator layer-complete"></span>
+                                    <strong>Layer ${layer.Layer}:</strong> ${layer.Name} - ${layer.Status}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Error: ${result.Message}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+        
+        // Initialize dashboard on load with error handling
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                showSection('overview');
+            } catch (error) {
+                console.error('Error initializing dashboard:', error);
+                showError('Initialization Error', 'Failed to load dashboard. Navigation is still available.');
+            }
+        });
+    </script>
+    
+    <!-- KoreUnified SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@7.0.0/dist/browser/signalr.min.js"></script>
+    <script src="/js/KoreUnified.js"></script>
+    <script>
+        // Initialize KoreUnified with chat for SWIFT dashboard
+        window.KoreUnifiedConfig = {
+            pageId: 'swift-dashboard',
+            personas: ['Sentinel.Compliance', 'Sentinel.Finance', 'Benjii'],
+            theme: 'default',
+            vipMode: false
+        };
+    </script>
+</body>
+</html>

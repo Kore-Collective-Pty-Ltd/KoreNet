@@ -35,7 +35,9 @@ def load_transactions_from_files(files: List[str]) -> List[Dict[str, Any]]:
     return txs
 
 
-def transactions_from_recent_files(path: str = ".", days: int = 7) -> List[Dict[str, Any]]:
+def transactions_from_recent_files(
+    path: str = ".", days: int = 7
+) -> List[Dict[str, Any]]:
     # Use timezone-aware UTC datetimes
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     files = find_ledger_files(path)
@@ -61,13 +63,19 @@ def build_recon_report(txs: List[Dict[str, Any]]) -> Dict[str, Any]:
             txn = t.get("transaction", t)
             amount = float(txn.get("amount", 0))
             currency = txn.get("currency", "UNKNOWN")
-            totals_by_currency[currency] = totals_by_currency.get(currency, 0.0) + amount
+            totals_by_currency[currency] = (
+                totals_by_currency.get(currency, 0.0) + amount
+            )
         except Exception:
             issues.append({"tx": t, "error": "malformed amount/currency"})
 
         # validate transaction and collect issues
         try:
-            v_issues = validate_tx.validate_tx(t) if hasattr(validate_tx, "validate_tx") else validate_tx(t)
+            v_issues = (
+                validate_tx.validate_tx(t)
+                if hasattr(validate_tx, "validate_tx")
+                else validate_tx(t)
+            )
             if v_issues:
                 issues.append({"tx": t, "validation": v_issues})
         except Exception:
@@ -88,12 +96,17 @@ def resync_kip_visibility_payload(tx: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def force_post_to_core(payload: Dict[str, Any], endpoint: str, token: str, timeout: int = 10) -> Dict[str, Any]:
+def force_post_to_core(
+    payload: Dict[str, Any], endpoint: str, token: str, timeout: int = 10
+) -> Dict[str, Any]:
     # Do an HTTP post to the core endpoint. Keep minimal dependency to requests.
     try:
         import requests
 
-        headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+        }
         idempotency = payload.get("koreId") or payload.get("uetr")
         if idempotency:
             headers["Idempotency-Key"] = str(idempotency)
@@ -106,12 +119,29 @@ def force_post_to_core(payload: Dict[str, Any], endpoint: str, token: str, timeo
 if __name__ == "__main__":
     import argparse
 
-    parser = argparse.ArgumentParser(description="Release manager: dry-run by default; --force to post to core")
-    parser.add_argument("--path", default=".", help="Path to search for ledger JSON files")
-    parser.add_argument("--days", type=int, default=7, help="How many days back to include")
-    parser.add_argument("--force", action="store_true", help="Actually post to core (requires endpoint and token) )")
-    parser.add_argument("--endpoint", help="Core endpoint URL (optional, can be provided via CORE_ENDPOINT env var)")
-    parser.add_argument("--token-env", default="CORE_TOKEN", help="Environment variable name that holds the token")
+    parser = argparse.ArgumentParser(
+        description="Release manager: dry-run by default; --force to post to core"
+    )
+    parser.add_argument(
+        "--path", default=".", help="Path to search for ledger JSON files"
+    )
+    parser.add_argument(
+        "--days", type=int, default=7, help="How many days back to include"
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Actually post to core (requires endpoint and token) )",
+    )
+    parser.add_argument(
+        "--endpoint",
+        help="Core endpoint URL (optional, can be provided via CORE_ENDPOINT env var)",
+    )
+    parser.add_argument(
+        "--token-env",
+        default="CORE_TOKEN",
+        help="Environment variable name that holds the token",
+    )
     args = parser.parse_args()
 
     txs = transactions_from_recent_files(args.path, args.days)

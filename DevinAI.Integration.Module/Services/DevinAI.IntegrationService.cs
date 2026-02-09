@@ -4,14 +4,14 @@ using Microsoft.Extensions.Logging;
 
 namespace DevinAI.Integration.Module.Services;
 
-public class DevinAI.IntegrationService : IDevinAI.IntegrationService
+public class DevinAIIntegrationService : IDevinAIIntegrationService
 {
-    private readonly ILogger<DevinAI.IntegrationService> _logger;
+    private readonly ILogger<DevinAIIntegrationService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
-    public DevinAI.IntegrationService(
-        ILogger<DevinAI.IntegrationService> logger,
+    public DevinAIIntegrationService(
+        ILogger<DevinAIIntegrationService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)
     {

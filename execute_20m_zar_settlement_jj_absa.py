@@ -26,13 +26,13 @@ SETTLEMENT_DATA = {
     "priority": "HIGH",
     "settlementRail": "SWIFT",
     "settlementMethod": "CLRG",
-    "chargeBearer": "OUR"
+    "chargeBearer": "OUR",
 }
 
 DEBTOR_INFO = {
     "name": "KoreNet INF-01-SOV Vault Custody",
     "address": "KoreNet Primary Settlement Node",
-    "country": "ZA"
+    "country": "ZA",
 }
 
 CREDITOR_INFO = {
@@ -42,16 +42,13 @@ CREDITOR_INFO = {
     "state": "ZA",
     "postalCode": "",
     "country": "ZA",
-    "accountId": "9155652600"
+    "accountId": "9155652600",
 }
 
-REQUIRED_SIGNERS = [
-    "General Benjii",
-    "BW Maiden", 
-    "settlement.executor@korenet.vip"
-]
+REQUIRED_SIGNERS = ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"]
 
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
+
 
 def test_api_connectivity():
     """Test API connectivity"""
@@ -68,6 +65,7 @@ def test_api_connectivity():
         print(f"API connectivity test failed: {e}")
         return False
 
+
 def execute_20m_zar_settlement():
     """Execute R20M ZAR settlement to JJ PERREIRA at ABSA Bank via PACS webhook"""
     print("🚨 EXECUTING REAL R20M ZAR SETTLEMENT TO JJ PERREIRA AT ABSA BANK 🚨")
@@ -83,11 +81,11 @@ def execute_20m_zar_settlement():
     print(f"Required Signers: {', '.join(REQUIRED_SIGNERS)}")
     print(f"Vault ID: {KCSA_VAULT_ID}")
     print("-" * 80)
-    
+
     if not test_api_connectivity():
         print("❌ API connectivity test failed")
         return None
-    
+
     settlement_request = {
         "vaultId": KCSA_VAULT_ID,
         "bankAccountId": CREDITOR_INFO["accountId"],
@@ -113,12 +111,12 @@ def execute_20m_zar_settlement():
         "purpose": "BUSINESS",
         "remittanceInfo": "Corporate payment from KoreNet Vault INF-01-SOV",
         "debtorInfo": DEBTOR_INFO,
-        "creditorInfo": CREDITOR_INFO
+        "creditorInfo": CREDITOR_INFO,
     }
-    
+
     try:
         print(f"Executing settlement via PACS webhook at: {PACS_WEBHOOK_ENDPOINT}")
-        
+
         pacs_headers = {
             "Content-Type": "application/json",
             "X-PACS-Message-Type": "pacs.008.001.08",
@@ -134,30 +132,33 @@ def execute_20m_zar_settlement():
             "X-Debtor-BIC": SETTLEMENT_DATA["debtorBIC"],
             "X-Creditor-BIC": SETTLEMENT_DATA["creditorBIC"],
             "X-Settlement-Method": SETTLEMENT_DATA["settlementMethod"],
-            "X-Charge-Bearer": SETTLEMENT_DATA["chargeBearer"]
+            "X-Charge-Bearer": SETTLEMENT_DATA["chargeBearer"],
         }
-        
+
         response = requests.post(
             PACS_WEBHOOK_ENDPOINT,
             json=settlement_request,
             headers=pacs_headers,
-            timeout=60
+            timeout=60,
         )
-        
+
         print(f"PACS Webhook Response Status: {response.status_code}")
         print(f"PACS Webhook Response Headers: {dict(response.headers)}")
         print(f"PACS Webhook Response: {response.text}")
-        
+
         if response.status_code == 200:
-            print("✅ R20M ZAR SETTLEMENT TO JJ PERREIRA AT ABSA BANK EXECUTED SUCCESSFULLY")
+            print(
+                "✅ R20M ZAR SETTLEMENT TO JJ PERREIRA AT ABSA BANK EXECUTED SUCCESSFULLY"
+            )
             return {"status": "success", "response": response.text}
         else:
             print(f"❌ Settlement failed with status {response.status_code}")
             return {"status": "failed", "response": response.text}
-            
+
     except Exception as e:
         print(f"Settlement execution failed: {e}")
         return None
+
 
 if __name__ == "__main__":
     result = execute_20m_zar_settlement()
@@ -175,6 +176,3 @@ if __name__ == "__main__":
     else:
         print("\n💥 SETTLEMENT EXECUTION FAILED")
         print("Check KoreNet API configuration and try again")
-||||||| merged common ancestors
-
-

@@ -49,7 +49,7 @@ Enable hooks
 - git config core.hooksPath .githooks
 TLS/HTTP2/gRPC hardening (GitOps)
 - SSL certificates source: Azure Key Vault "korenet-kv" only.
-  - korenetcloud => *.korenet.cloud => Kubernetes secret: wildcardcloudcert
+  - wildcardcloudcert => *.korenet.cloud => Kubernetes secret: wildcardcloudcert
   - korenetvip   => *.korenet.vip   => Kubernetes secret: wildcardvipcert
 - Default ingress annotations (umbrella values.yaml):
   - nginx.ingress.kubernetes.io/ssl-redirect: "true"

@@ -5,17 +5,22 @@ import json
 from pathlib import Path
 import jwt
 
+
 def main():
     secret = os.getenv("KORENET_JWT_SECRET", "")
     if not secret:
         appsettings = Path("KoreNet.API/appsettings.json")
         if not appsettings.exists():
-            raise SystemExit("KORENET_JWT_SECRET not set and appsettings.json not found")
+            raise SystemExit(
+                "KORENET_JWT_SECRET not set and appsettings.json not found"
+            )
         data = json.loads(appsettings.read_text())
         jwt_cfg = data.get("JWT", {})
         secret = jwt_cfg.get("SecretKey", "")
         if not secret:
-            raise SystemExit("KORENET_JWT_SECRET not set and JWT.SecretKey missing in appsettings.json")
+            raise SystemExit(
+                "KORENET_JWT_SECRET not set and JWT.SecretKey missing in appsettings.json"
+            )
     key_bytes = hashlib.sha256(secret.encode("utf-8")).digest()
     now = int(time.time())
     payload = {
@@ -33,6 +38,7 @@ def main():
     }
     token = jwt.encode(payload, key_bytes, algorithm="HS256")
     print(token)
+
 
 if __name__ == "__main__":
     main()

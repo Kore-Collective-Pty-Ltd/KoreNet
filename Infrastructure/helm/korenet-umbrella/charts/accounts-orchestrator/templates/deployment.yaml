@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "accounts-orchestrator.fullname" . }}
+  labels:
+    {{- include "accounts-orchestrator.labels" . | nindent 4 }}
+    orchestration: military
+    category: {{ .Values.category | default "infrastructure" }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "accounts-orchestrator.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "accounts-orchestrator.selectorLabels" . | nindent 8 }}
+        orchestration: military
+        personas: enabled
+    spec:
+      serviceAccountName: {{ include "accounts-orchestrator.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+      - name: {{ .Chart.Name }}
+        securityContext:
+          {{- toYaml .Values.securityContext | nindent 12 }}
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        ports:
+        - name: http
+          containerPort: 8081
+          protocol: TCP
+        - name: grpc
+          containerPort: 50051
+          protocol: TCP
+        env:
+          {{- toYaml .Values.env | nindent 10 }}
+          {{- if .Values.database.enabled }}
+          - name: ACCOUNTS_ORCHESTRATOR_DB_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: fabricdb-connection-string
+                optional: true
+          - name: ConnectionStrings__AccountsOrchestratorDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: fabricdb-connection-string
+                optional: true
+          {{- end }}
+        envFrom:
+        - configMapRef:
+            name: {{ include "accounts-orchestrator.fullname" . }}-config
+        - secretRef:
+            name: {{ include "accounts-orchestrator.fullname" . }}-secrets
+            optional: true
+        resources:
+          {{- toYaml .Values.resources | nindent 10 }}
+        volumeMounts:
+        - name: tmp-volume
+          mountPath: /tmp
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: {{ .Values.livenessProbe.initialDelaySeconds }}
+          periodSeconds: {{ .Values.livenessProbe.periodSeconds }}
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds }}
+          periodSeconds: {{ .Values.readinessProbe.periodSeconds }}
+      volumes:
+      - name: tmp-volume
+        emptyDir: {}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

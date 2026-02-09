@@ -1,0 +1,62 @@
+{
+  "document_id": "ESC-BSS-20260118_181656-7218A7B7",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "BSS",
+    "name": "BOND STREET SECURITIES (PTY) LTD",
+    "swift": "BSSYZAJ1",
+    "region": "AFRICA_SOUTH",
+    "currency": "ZAR"
+  },
+  "internal_responsibility_domain": "BOND STREET SECURITIES (PTY) LTD Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "BOND STREET SECURITIES (PTY) LTD Treasury",
+    "compliance": "BOND STREET SECURITIES (PTY) LTD Compliance",
+    "operations": "BOND STREET SECURITIES (PTY) LTD Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 12,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 12,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 24,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 36,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 48,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 60,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 72,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "SARB",
+    "FSCA"
+  ],
+  "lick_signature": "LICK-9A27967E04BC427692A6CF0DEF3BAA27",
+  "confirmation_hash": "0d52a4f463df136bf1045a4c13109e94297f5fff66b1e09a3ce83924dc99a66e"
+}

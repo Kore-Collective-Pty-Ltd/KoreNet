@@ -8,24 +8,33 @@ from requests.exceptions import RequestException
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 KORENET_ROOT_URL = os.getenv("KORENET_ROOT_URL", "https://api.korenet.cloud")
-FLASHLOAN_API_BASE = os.getenv("KORENET_FLASHLOAN_API_URL", "https://flashloan.korenet.cloud")
+FLASHLOAN_API_BASE = os.getenv(
+    "KORENET_FLASHLOAN_API_URL", "https://flashloan.korenet.cloud"
+)
 ENVIRONMENT = os.getenv("ENVIRONMENT", "production")
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
 BITCOIN_NETWORK = os.getenv("BITCOIN_NETWORK", "mainnet")
 
-TARGET_WITHDRAW_ADDRESS = os.getenv("TARGET_WITHDRAW_ADDRESS", "bc1q2s8yyhd0mqquu3kaszmpwzdxv7jz5k900zs5y3")
-DISSOLVE_WALLET_ADDRESS = os.getenv("DISSOLVE_WALLET_ADDRESS", "12PpzLTHNWCLsHPgHMNd9ebj7bwbTxs33u")
+TARGET_WITHDRAW_ADDRESS = os.getenv(
+    "TARGET_WITHDRAW_ADDRESS", "bc1q2s8yyhd0mqquu3kaszmpwzdxv7jz5k900zs5y3"
+)
+DISSOLVE_WALLET_ADDRESS = os.getenv(
+    "DISSOLVE_WALLET_ADDRESS", "12PpzLTHNWCLsHPgHMNd9ebj7bwbTxs33u"
+)
 
 FLASH_LOAN_AMOUNT_BTC = float(os.getenv("FLASH_LOAN_AMOUNT_BTC", "156"))
 OVEX_PURCHASE_AMOUNT_BTC = float(os.getenv("OVEX_PURCHASE_AMOUNT_BTC", "155"))
 
-REPORT_PATH = os.getenv("OPERATION_REPORT_PATH", "./operation_report_156btc_flashloan_ovex.json")
+REPORT_PATH = os.getenv(
+    "OPERATION_REPORT_PATH", "./operation_report_156btc_flashloan_ovex.json"
+)
 
 FLASHLOAN_INITIATE_PATH = os.getenv("FLASHLOAN_INITIATE_PATH", "")
 FLASHLOAN_SETTLE_PATH = os.getenv("FLASHLOAN_SETTLE_PATH", "")
 FLASHLOAN_HOST_HEADER = os.getenv("FLASHLOAN_HOST_HEADER", "")
 SKIP_TLS_VERIFY = os.getenv("SKIP_TLS_VERIFY", "false").lower() in ("1", "true", "yes")
 VERIFY_SSL = not SKIP_TLS_VERIFY
+
 
 def auth_headers(url=None):
     token = os.getenv("KORENET_PROD_TOKEN", "")
@@ -36,39 +45,66 @@ def auth_headers(url=None):
         "X-KoreNet-Client": "flashloan-ovex/1.0",
         "Content-Type": "application/json",
     }
-    if url and FLASHLOAN_HOST_HEADER and (url.startswith(FLASHLOAN_API_BASE) or url.startswith("https://"+FLASHLOAN_HOST_HEADER) or url.startswith("http://"+FLASHLOAN_HOST_HEADER)):
+    if (
+        url
+        and FLASHLOAN_HOST_HEADER
+        and (
+            url.startswith(FLASHLOAN_API_BASE)
+            or url.startswith("https://" + FLASHLOAN_HOST_HEADER)
+            or url.startswith("http://" + FLASHLOAN_HOST_HEADER)
+        )
+    ):
         headers["Host"] = FLASHLOAN_HOST_HEADER
     return headers
 
+
 def post(url, payload, timeout=60):
     try:
-        r = requests.post(url, headers=auth_headers(url), json=payload, timeout=timeout, verify=VERIFY_SSL)
+        r = requests.post(
+            url,
+            headers=auth_headers(url),
+            json=payload,
+            timeout=timeout,
+            verify=VERIFY_SSL,
+        )
         return r
     except RequestException as e:
         err = str(e)
+
         class Resp:
             status_code = 0
+
             def json(self_inner):
                 return {"error": f"request_exception: {err}"}
+
             @property
             def text(self_inner):
                 return f"request_exception: {err}"
+
         return Resp()
+
 
 def get(url, timeout=30):
     try:
-        r = requests.get(url, headers=auth_headers(url), timeout=timeout, verify=VERIFY_SSL)
+        r = requests.get(
+            url, headers=auth_headers(url), timeout=timeout, verify=VERIFY_SSL
+        )
         return r
     except RequestException as e:
         err = str(e)
+
         class Resp:
             status_code = 0
+
             def json(self_inner):
                 return {"error": f"request_exception: {err}"}
+
             @property
             def text(self_inner):
                 return f"request_exception: {err}"
+
         return Resp()
+
 
 def first_2xx_response(urls, payload=None, timeout=60, method="POST"):
     for u in urls:
@@ -87,6 +123,7 @@ def first_2xx_response(urls, payload=None, timeout=60, method="POST"):
         last = get(urls[-1], timeout=timeout)
     return last, urls[-1]
 
+
 def initiate_flash_loan(amount_btc, operation_id):
     payload = {
         "amountBTC": amount_btc,
@@ -101,17 +138,20 @@ def initiate_flash_loan(amount_btc, operation_id):
     attempt_paths = []
     if FLASHLOAN_INITIATE_PATH:
         attempt_paths.append(FLASHLOAN_INITIATE_PATH)
-    attempt_paths.extend([
-        "/api/flashloan/initiate",
-        "/flashloan/initiate",
-        "/initiate",
-    ])
+    attempt_paths.extend(
+        [
+            "/api/flashloan/initiate",
+            "/flashloan/initiate",
+            "/initiate",
+        ]
+    )
     urls = [f"{FLASHLOAN_API_BASE.rstrip('/')}{p}" for p in attempt_paths] + [
         f"{API_BASE_URL}/flashloan/initiate",
         f"{API_BASE_URL}/v1/flashloan/initiate",
     ]
     r, used = first_2xx_response(urls, payload, timeout=90, method="POST")
     return r, used
+
 
 def settle_flash_loan(loan_id, operation_id):
     payload = {
@@ -124,17 +164,20 @@ def settle_flash_loan(loan_id, operation_id):
     attempt_paths = []
     if FLASHLOAN_SETTLE_PATH:
         attempt_paths.append(FLASHLOAN_SETTLE_PATH)
-    attempt_paths.extend([
-        "/api/flashloan/settle",
-        "/flashloan/settle",
-        "/settle",
-    ])
+    attempt_paths.extend(
+        [
+            "/api/flashloan/settle",
+            "/flashloan/settle",
+            "/settle",
+        ]
+    )
     urls = [f"{FLASHLOAN_API_BASE.rstrip('/')}{p}" for p in attempt_paths] + [
         f"{API_BASE_URL}/flashloan/settle",
         f"{API_BASE_URL}/v1/flashloan/settle",
     ]
     r, used = first_2xx_response(urls, payload, timeout=90, method="POST")
     return r, used
+
 
 def execute_ovex_purchase(amount_btc, operation_id):
     payload = {
@@ -156,6 +199,7 @@ def execute_ovex_purchase(amount_btc, operation_id):
     r, used = first_2xx_response(urls, payload, timeout=120, method="POST")
     return r, used
 
+
 def withdraw_ovex_to_external(amount_btc, to_address, operation_id):
     payload_primary = {
         "provider": "OVEX",
@@ -173,7 +217,9 @@ def withdraw_ovex_to_external(amount_btc, to_address, operation_id):
         f"{API_BASE_URL}/ovex/withdraw-bitcoin",
         f"{API_BASE_URL}/v1/ovex/withdraw-bitcoin",
     ]
-    r, used = first_2xx_response(urls_primary, payload_primary, timeout=120, method="POST")
+    r, used = first_2xx_response(
+        urls_primary, payload_primary, timeout=120, method="POST"
+    )
     if getattr(r, "status_code", 0) and 200 <= r.status_code < 300:
         return r, used
     payload_fallback = {
@@ -192,8 +238,11 @@ def withdraw_ovex_to_external(amount_btc, to_address, operation_id):
         f"{API_BASE_URL}/Transfer/bitcoin-transfer",
         f"{API_BASE_URL}/v1/Transfer/bitcoin-transfer",
     ]
-    r2, used2 = first_2xx_response(urls_fallback, payload_fallback, timeout=120, method="POST")
+    r2, used2 = first_2xx_response(
+        urls_fallback, payload_fallback, timeout=120, method="POST"
+    )
     return r2, used2
+
 
 def dissolve_wallet(address, target_amount_btc, operation_id):
     payload = {
@@ -213,13 +262,16 @@ def dissolve_wallet(address, target_amount_btc, operation_id):
     r, used = first_2xx_response(urls, payload, timeout=180, method="POST")
     return r, used
 
+
 def save_report(report):
     with open(REPORT_PATH, "w") as f:
         json.dump(report, f, indent=2)
 
+
 def ensure_prod_ready():
     s = get(f"{KORENET_ROOT_URL}/btc/node/status", timeout=20)
     return s
+
 
 def main():
     operation_id = os.getenv("OPERATION_ID", str(uuid.uuid4()))
@@ -242,7 +294,11 @@ def main():
             sys.exit(1)
 
         r1, url1 = initiate_flash_loan(FLASH_LOAN_AMOUNT_BTC, operation_id)
-        step1 = {"action": "flashloan_initiate", "status_code": r1.status_code, "url": url1}
+        step1 = {
+            "action": "flashloan_initiate",
+            "status_code": r1.status_code,
+            "url": url1,
+        }
         try:
             step1["response"] = r1.json()
         except Exception:
@@ -252,7 +308,11 @@ def main():
             save_report(report)
             print("Flash loan initiation failed")
             sys.exit(1)
-        loan_id = step1["response"].get("loanId") if isinstance(step1["response"], dict) else None
+        loan_id = (
+            step1["response"].get("loanId")
+            if isinstance(step1["response"], dict)
+            else None
+        )
 
         r2, url2 = execute_ovex_purchase(OVEX_PURCHASE_AMOUNT_BTC, operation_id)
         step2 = {"action": "ovex_purchase", "status_code": r2.status_code, "url": url2}
@@ -266,7 +326,9 @@ def main():
             print("OVEX purchase failed")
             sys.exit(1)
 
-        r3, url3 = withdraw_ovex_to_external(OVEX_PURCHASE_AMOUNT_BTC, TARGET_WITHDRAW_ADDRESS, operation_id)
+        r3, url3 = withdraw_ovex_to_external(
+            OVEX_PURCHASE_AMOUNT_BTC, TARGET_WITHDRAW_ADDRESS, operation_id
+        )
         step3 = {"action": "ovex_withdraw", "status_code": r3.status_code, "url": url3}
         try:
             step3["response"] = r3.json()
@@ -279,12 +341,16 @@ def main():
             sys.exit(1)
         withdraw_txid = None
         if isinstance(step3["response"], dict):
-            withdraw_txid = step3["response"].get("txid") or step3["response"].get("transactionId")
+            withdraw_txid = step3["response"].get("txid") or step3["response"].get(
+                "transactionId"
+            )
         report["withdraw_txid"] = withdraw_txid
         if withdraw_txid:
             report["withdraw_explorer"] = f"https://mempool.space/tx/{withdraw_txid}"
 
-        r4, url4 = dissolve_wallet(DISSOLVE_WALLET_ADDRESS, FLASH_LOAN_AMOUNT_BTC, operation_id)
+        r4, url4 = dissolve_wallet(
+            DISSOLVE_WALLET_ADDRESS, FLASH_LOAN_AMOUNT_BTC, operation_id
+        )
         step4 = {"action": "vault_dissolve", "status_code": r4.status_code, "url": url4}
         try:
             step4["response"] = r4.json()
@@ -297,7 +363,11 @@ def main():
             sys.exit(1)
 
         r5, url5 = settle_flash_loan(loan_id, operation_id)
-        step5 = {"action": "flashloan_settle", "status_code": r5.status_code, "url": url5}
+        step5 = {
+            "action": "flashloan_settle",
+            "status_code": r5.status_code,
+            "url": url5,
+        }
         try:
             step5["response"] = r5.json()
         except Exception:
@@ -318,6 +388,7 @@ def main():
         save_report(report)
         print(str(e))
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

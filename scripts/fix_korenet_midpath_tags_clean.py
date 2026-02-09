@@ -8,7 +8,9 @@ import difflib
 import re
 from pathlib import Path
 
-PATTERN = re.compile(r"korenetsacr\.azurecr\.io/korenet:7\.7\.7/([A-Za-z0-9_.\-]+)(?::[A-Za-z0-9_.\-]+|@[A-Za-z0-9:]+)?")
+PATTERN = re.compile(
+    r"korenetsacr\.azurecr\.io/korenet:7\.7\.7/([A-Za-z0-9_.\-]+)(?::[A-Za-z0-9_.\-]+|@[A-Za-z0-9:]+)?"
+)
 
 
 def fix_text(text: str):
@@ -21,21 +23,25 @@ def fix_text(text: str):
     lines = text.splitlines(keepends=True)
     out = []
     i = 0
-    repo_re = re.compile(r"^(?P<prefix>\s*repository:\s*)(?P<quote>[\"']?)(?P<repo>korenetsacr\.azurecr\.io/korenet:7\.7\.7/(?P<svc>[A-Za-z0-9_.\-]+))(?(quote)(?P=quote))\s*$")
-    tag_re = re.compile(r"^(?P<prefix>\s*tag:\s*)(?P<quote>[\"']?)(?P<tag>[^\"']+)(?(quote)(?P=quote))\s*$")
+    repo_re = re.compile(
+        r"^(?P<prefix>\s*repository:\s*)(?P<quote>[\"']?)(?P<repo>korenetsacr\.azurecr\.io/korenet:7\.7\.7/(?P<svc>[A-Za-z0-9_.\-]+))(?(quote)(?P=quote))\s*$"
+    )
+    tag_re = re.compile(
+        r"^(?P<prefix>\s*tag:\s*)(?P<quote>[\"']?)(?P<tag>[^\"']+)(?(quote)(?P=quote))\s*$"
+    )
 
     while i < len(lines):
         line = lines[i]
         m = repo_re.match(line)
         if m:
-            prefix = m.group('prefix')
-            quote = m.group('quote') or '"'
-            svc = m.group('svc')
+            prefix = m.group("prefix")
+            quote = m.group("quote") or '"'
+            svc = m.group("svc")
             out.append(f"{prefix}{quote}korenetsacr.azurecr.io/korenet/{svc}{quote}\n")
             changed = True
 
             j = i + 1
-            while j < len(lines) and lines[j].strip() == '':
+            while j < len(lines) and lines[j].strip() == "":
                 out.append(lines[j])
                 j += 1
 
@@ -43,15 +49,15 @@ def fix_text(text: str):
             if j < len(lines):
                 tm = tag_re.match(lines[j])
                 if tm:
-                    tprefix = tm.group('prefix')
-                    tquote = tm.group('quote') or '"'
+                    tprefix = tm.group("prefix")
+                    tquote = tm.group("quote") or '"'
                     out.append(f"{tprefix}{tquote}7.7.7{tquote}\n")
                     j += 1
                     inserted = True
 
             if not inserted:
-                base_indent = re.match(r"^(\s*)", m.group('prefix')).group(1)
-                out.append(f"{base_indent}tag: \"7.7.7\"\n")
+                base_indent = re.match(r"^(\s*)", m.group("prefix")).group(1)
+                out.append(f'{base_indent}tag: "7.7.7"\n')
 
             i = j
             continue
@@ -59,7 +65,7 @@ def fix_text(text: str):
         out.append(line)
         i += 1
 
-    return ''.join(out), changed
+    return "".join(out), changed
 
 
 def process_file(path: Path, apply: bool):
@@ -70,10 +76,10 @@ def process_file(path: Path, apply: bool):
     if b"\0" in data:
         return False, "<binary-skip>"
     try:
-        text = data.decode('utf-8')
+        text = data.decode("utf-8")
     except Exception:
         try:
-            text = data.decode('latin-1')
+            text = data.decode("latin-1")
         except Exception:
             return False, "<decode-skip>"
 
@@ -81,13 +87,25 @@ def process_file(path: Path, apply: bool):
     if not changed:
         return False, "<no-change>"
     if not apply:
-        diff = '\n'.join(difflib.unified_diff(text.splitlines(), new_text.splitlines(), fromfile=str(path), tofile=str(path) + " (fixed)", lineterm=''))
+        diff = "\n".join(
+            difflib.unified_diff(
+                text.splitlines(),
+                new_text.splitlines(),
+                fromfile=str(path),
+                tofile=str(path) + " (fixed)",
+                lineterm="",
+            )
+        )
         return True, diff
 
-    bak = path.with_suffix(path.suffix + '.bak') if path.suffix else Path(str(path) + '.bak')
+    bak = (
+        path.with_suffix(path.suffix + ".bak")
+        if path.suffix
+        else Path(str(path) + ".bak")
+    )
     try:
         bak.write_bytes(data)
-        path.write_text(new_text, encoding='utf-8')
+        path.write_text(new_text, encoding="utf-8")
     except Exception as e:
         return False, f"<write-error:{e}>"
     return True, "<updated>"
@@ -95,21 +113,21 @@ def process_file(path: Path, apply: bool):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--apply', action='store_true')
-    p.add_argument('--path', default='.')
-    p.add_argument('--max-diff-files', type=int, default=20)
+    p.add_argument("--apply", action="store_true")
+    p.add_argument("--path", default=".")
+    p.add_argument("--max-diff-files", type=int, default=20)
     args = p.parse_args()
 
     root = Path(args.path)
-    files = list(root.rglob('*'))
+    files = list(root.rglob("*"))
     modified = []
     diffs = []
     for fp in files:
         if fp.is_dir():
             continue
-        if any(part.startswith('.git') for part in fp.parts):
+        if any(part.startswith(".git") for part in fp.parts):
             continue
-        if fp.suffix == '.bak' or fp.name.endswith('.bak'):
+        if fp.suffix == ".bak" or fp.name.endswith(".bak"):
             continue
         if fp.samefile(Path(__file__)):
             continue
@@ -121,15 +139,17 @@ def main():
                 diffs.append(info)
 
     if args.apply:
-        print(f"Applied fixes to {len(modified)} files (backups created with .bak suffix).")
+        print(
+            f"Applied fixes to {len(modified)} files (backups created with .bak suffix)."
+        )
         for f in modified[:200]:
             print(f)
     else:
         print(f"Dry-run: {len(diffs)} files would be changed.")
-        for i, d in enumerate(diffs[:args.max_diff_files]):
-            print('--- diff #{} ---'.format(i+1))
+        for i, d in enumerate(diffs[: args.max_diff_files]):
+            print("--- diff #{} ---".format(i + 1))
             print(d)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

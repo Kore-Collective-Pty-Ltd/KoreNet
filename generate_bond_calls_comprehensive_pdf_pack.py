@@ -8,11 +8,19 @@ import json
 import datetime
 import hashlib
 from reportlab.lib.pagesizes import A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    PageBreak,
+)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+
 
 class BondCallComprehensivePDFGenerator:
     def __init__(self, bond_data, release_data=None):
@@ -21,91 +29,106 @@ class BondCallComprehensivePDFGenerator:
         self.timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         self.generation_date = datetime.datetime.now().strftime("%d %B %Y")
         self.generation_time = datetime.datetime.now().strftime("%H:%M:%S UTC")
-        
+
     def _setup_styles(self):
         """Setup custom styles for the PDF"""
         styles = getSampleStyleSheet()
-        
-        styles.add(ParagraphStyle(
-            name='KoreCollectiveTitle',
-            parent=styles['Heading1'],
-            fontSize=24,
-            textColor=colors.HexColor('#0563C1'),
-            alignment=TA_CENTER,
-            spaceAfter=0.3*inch,
-            fontName='Helvetica-Bold'
-        ))
-        
-        styles.add(ParagraphStyle(
-            name='KoreTagline',
-            parent=styles['Normal'],
-            fontSize=12,
-            textColor=colors.HexColor('#0563C1'),
-            alignment=TA_CENTER,
-            fontName='Helvetica-Oblique',
-            spaceAfter=0.2*inch
-        ))
-        
-        styles.add(ParagraphStyle(
-            name='SectionHeader',
-            parent=styles['Heading2'],
-            fontSize=16,
-            textColor=colors.HexColor('#0563C1'),
-            alignment=TA_LEFT,
-            fontName='Helvetica-Bold',
-            spaceBefore=0.3*inch,
-            spaceAfter=0.2*inch
-        ))
-        
-        styles.add(ParagraphStyle(
-            name='BondAmount',
-            parent=styles['Normal'],
-            fontSize=18,
-            textColor=colors.red,
-            alignment=TA_CENTER,
-            fontName='Helvetica-Bold',
-            spaceBefore=0.2*inch,
-            spaceAfter=0.2*inch
-        ))
-        
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreCollectiveTitle",
+                parent=styles["Heading1"],
+                fontSize=24,
+                textColor=colors.HexColor("#0563C1"),
+                alignment=TA_CENTER,
+                spaceAfter=0.3 * inch,
+                fontName="Helvetica-Bold",
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreTagline",
+                parent=styles["Normal"],
+                fontSize=12,
+                textColor=colors.HexColor("#0563C1"),
+                alignment=TA_CENTER,
+                fontName="Helvetica-Oblique",
+                spaceAfter=0.2 * inch,
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="SectionHeader",
+                parent=styles["Heading2"],
+                fontSize=16,
+                textColor=colors.HexColor("#0563C1"),
+                alignment=TA_LEFT,
+                fontName="Helvetica-Bold",
+                spaceBefore=0.3 * inch,
+                spaceAfter=0.2 * inch,
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="BondAmount",
+                parent=styles["Normal"],
+                fontSize=18,
+                textColor=colors.red,
+                alignment=TA_CENTER,
+                fontName="Helvetica-Bold",
+                spaceBefore=0.2 * inch,
+                spaceAfter=0.2 * inch,
+            )
+        )
+
         return styles
-    
+
     def _create_letterhead(self, styles):
         """Create Kore Collective letterhead"""
         story = []
-        
-        story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles['KoreCollectiveTitle']))
-        story.append(Paragraph("Shaping the Character of Africa and now the story is Ours", styles['KoreTagline']))
-        
+
+        story.append(
+            Paragraph("KORE COLLECTIVE PTY LTD", styles["KoreCollectiveTitle"])
+        )
+        story.append(
+            Paragraph(
+                "Shaping the Character of Africa and now the story is Ours",
+                styles["KoreTagline"],
+            )
+        )
+
         contact_info = """
         <b>Registration Number:</b> 2020/118214/07<br/>
         <b>Address:</b> 1 Kyalami Boulevard, Kyalami Business Park, Midrand, 1685<br/>
         <b>Phone:</b> +27 73 855 5959 | <b>Email:</b> bryan@korenet.cloud<br/>
         <b>Website:</b> www.korecollective.co.za
         """
-        
+
         contact_style = ParagraphStyle(
-            name='ContactInfo',
-            parent=styles['Normal'],
+            name="ContactInfo",
+            parent=styles["Normal"],
             fontSize=10,
             textColor=colors.black,
             alignment=TA_CENTER,
-            fontName='Helvetica'
+            fontName="Helvetica",
         )
-        
+
         story.append(Paragraph(contact_info, contact_style))
-        story.append(Spacer(1, 0.3*inch))
-        
+        story.append(Spacer(1, 0.3 * inch))
+
         return story
-    
+
     def _create_executive_summary(self, styles):
         """Create executive summary section"""
         story = []
-        
-        story.append(Paragraph("EXECUTIVE SUMMARY", styles['SectionHeader']))
-        
+
+        story.append(Paragraph("EXECUTIVE SUMMARY", styles["SectionHeader"]))
+
         bond_type_display = self.bond_data["bond_type"].replace("_", " ").title()
-        
+
         summary_text = f"""
         This document provides comprehensive documentation for the execution of a <b>{bond_type_display}</b> 
         in the amount of <b>USD {self.bond_data['net_amount']:,.2f}</b> to <b>{self.bond_data['beneficiary']['company_name']}</b> 
@@ -122,121 +145,153 @@ class BondCallComprehensivePDFGenerator:
         • Settlement: T+0 Flash Settlement with Force Credit<br/>
         • Escrow Contract: {self.bond_data['escrow_contract']['escrow_id']}<br/>
         """
-        
-        story.append(Paragraph(summary_text, styles['Normal']))
-        story.append(Spacer(1, 0.2*inch))
-        
+
+        story.append(Paragraph(summary_text, styles["Normal"]))
+        story.append(Spacer(1, 0.2 * inch))
+
         return story
-    
+
     def _create_bond_details(self, styles):
         """Create detailed bond information section"""
         story = []
-        
-        story.append(Paragraph("BOND CALL DETAILS", styles['SectionHeader']))
-        
-        story.append(Paragraph(f"USD {self.bond_data['net_amount']:,.2f}", styles['BondAmount']))
-        
+
+        story.append(Paragraph("BOND CALL DETAILS", styles["SectionHeader"]))
+
+        story.append(
+            Paragraph(f"USD {self.bond_data['net_amount']:,.2f}", styles["BondAmount"])
+        )
+
         bond_details = [
-            ["Bond ID", self.bond_data['bond_id']],
-            ["Transfer ID", self.bond_data['transfer_id']],
-            ["KoreID", self.bond_data['kore_id']],
-            ["Bond Type", self.bond_data['bond_type'].replace("_", " ").title()],
+            ["Bond ID", self.bond_data["bond_id"]],
+            ["Transfer ID", self.bond_data["transfer_id"]],
+            ["KoreID", self.bond_data["kore_id"]],
+            ["Bond Type", self.bond_data["bond_type"].replace("_", " ").title()],
             ["Gross Amount", f"USD {self.bond_data['gross_amount']:,.2f}"],
             ["Deduction Rate", "10% (2 x 5% as per agreement)"],
             ["Deduction Amount", f"USD {self.bond_data['deduction_amount']:,.2f}"],
             ["Net Amount", f"USD {self.bond_data['net_amount']:,.2f}"],
             ["Currency", "USD"],
-            ["Execution Date", self.bond_data['execution_timestamp'][:10]],
+            ["Execution Date", self.bond_data["execution_timestamp"][:10]],
             ["Settlement Mode", "T+0 Real-Time"],
             ["Force Credit", "Enabled"],
-            ["Status", self.bond_data['status']]
+            ["Status", self.bond_data["status"]],
         ]
-        
-        if self.bond_data['bond_type'] == 'PROMISSORY_BOND_CALL':
-            bond_details.extend([
-                ["Interest Rate", f"{self.bond_data.get('interest_rate', 0.0)}% per annum"],
-                ["Maturity Date", self.bond_data.get('maturity_date', 'N/A')[:10]],
-                ["Governing Law", self.bond_data.get('governing_law', 'N/A')]
-            ])
-        
+
+        if self.bond_data["bond_type"] == "PROMISSORY_BOND_CALL":
+            bond_details.extend(
+                [
+                    [
+                        "Interest Rate",
+                        f"{self.bond_data.get('interest_rate', 0.0)}% per annum",
+                    ],
+                    ["Maturity Date", self.bond_data.get("maturity_date", "N/A")[:10]],
+                    ["Governing Law", self.bond_data.get("governing_law", "N/A")],
+                ]
+            )
+
         formatted_data = []
         for label, value in bond_details:
-            formatted_data.append([
-                Paragraph(f"<b>{label}</b>", styles['Normal']),
-                Paragraph(str(value), styles['Normal'])
-            ])
-        
-        bond_table = Table(formatted_data, colWidths=[2.5*inch, 4.5*inch])
-        bond_table.setStyle(TableStyle([
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('ROWBACKGROUNDS', (0, 0), (-1, -1), [colors.white, colors.lightgrey]),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            ('LEFTPADDING', (0, 0), (-1, -1), 8),
-            ('RIGHTPADDING', (0, 0), (-1, -1), 8),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-        ]))
-        
+            formatted_data.append(
+                [
+                    Paragraph(f"<b>{label}</b>", styles["Normal"]),
+                    Paragraph(str(value), styles["Normal"]),
+                ]
+            )
+
+        bond_table = Table(formatted_data, colWidths=[2.5 * inch, 4.5 * inch])
+        bond_table.setStyle(
+            TableStyle(
+                [
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 0),
+                        (-1, -1),
+                        [colors.white, colors.lightgrey],
+                    ),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
+
         story.append(bond_table)
-        story.append(Spacer(1, 0.2*inch))
-        
+        story.append(Spacer(1, 0.2 * inch))
+
         return story
-    
+
     def _create_beneficiary_details(self, styles):
         """Create beneficiary information section"""
         story = []
-        
-        story.append(Paragraph("BENEFICIARY INFORMATION", styles['SectionHeader']))
-        
+
+        story.append(Paragraph("BENEFICIARY INFORMATION", styles["SectionHeader"]))
+
         beneficiary_details = [
-            ["Company Name", self.bond_data['beneficiary']['company_name']],
-            ["Registration Number", self.bond_data['beneficiary']['registration_number']],
-            ["Business Activity", self.bond_data['beneficiary']['business_activity']],
-            ["Company Address", self.bond_data['beneficiary']['beneficiary_address']],
-            ["Signatory Name", self.bond_data['beneficiary']['signatory_name']],
-            ["Signatory Title", self.bond_data['beneficiary']['signatory_title']],
-            ["Bank Name", self.bond_data['beneficiary']['bank_name']],
-            ["Bank Address", self.bond_data['beneficiary']['bank_address']],
-            ["Account Number", self.bond_data['beneficiary']['account_number']],
-            ["Routing Number", self.bond_data['beneficiary']['routing_number']],
-            ["SWIFT Code", self.bond_data['beneficiary']['swift_code']]
+            ["Company Name", self.bond_data["beneficiary"]["company_name"]],
+            [
+                "Registration Number",
+                self.bond_data["beneficiary"]["registration_number"],
+            ],
+            ["Business Activity", self.bond_data["beneficiary"]["business_activity"]],
+            ["Company Address", self.bond_data["beneficiary"]["beneficiary_address"]],
+            ["Signatory Name", self.bond_data["beneficiary"]["signatory_name"]],
+            ["Signatory Title", self.bond_data["beneficiary"]["signatory_title"]],
+            ["Bank Name", self.bond_data["beneficiary"]["bank_name"]],
+            ["Bank Address", self.bond_data["beneficiary"]["bank_address"]],
+            ["Account Number", self.bond_data["beneficiary"]["account_number"]],
+            ["Routing Number", self.bond_data["beneficiary"]["routing_number"]],
+            ["SWIFT Code", self.bond_data["beneficiary"]["swift_code"]],
         ]
-        
+
         formatted_data = []
         for label, value in beneficiary_details:
-            formatted_data.append([
-                Paragraph(f"<b>{label}</b>", styles['Normal']),
-                Paragraph(str(value), styles['Normal'])
-            ])
-        
-        beneficiary_table = Table(formatted_data, colWidths=[2.5*inch, 4.5*inch])
-        beneficiary_table.setStyle(TableStyle([
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('ROWBACKGROUNDS', (0, 0), (-1, -1), [colors.white, colors.lightgrey]),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            ('LEFTPADDING', (0, 0), (-1, -1), 8),
-            ('RIGHTPADDING', (0, 0), (-1, -1), 8),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-        ]))
-        
+            formatted_data.append(
+                [
+                    Paragraph(f"<b>{label}</b>", styles["Normal"]),
+                    Paragraph(str(value), styles["Normal"]),
+                ]
+            )
+
+        beneficiary_table = Table(formatted_data, colWidths=[2.5 * inch, 4.5 * inch])
+        beneficiary_table.setStyle(
+            TableStyle(
+                [
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 0),
+                        (-1, -1),
+                        [colors.white, colors.lightgrey],
+                    ),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
+
         story.append(beneficiary_table)
-        story.append(Spacer(1, 0.2*inch))
-        
+        story.append(Spacer(1, 0.2 * inch))
+
         return story
-    
+
     def _create_escrow_details(self, styles):
         """Create escrow contract details section"""
         story = []
-        
-        story.append(Paragraph("ESCROW SMART CONTRACT", styles['SectionHeader']))
-        
-        escrow_data = self.bond_data['escrow_contract']
-        
+
+        story.append(Paragraph("ESCROW SMART CONTRACT", styles["SectionHeader"]))
+
+        escrow_data = self.bond_data["escrow_contract"]
+
         escrow_text = f"""
         <b>Escrow Contract ID:</b> {escrow_data['escrow_id']}<br/>
         <b>Smart Contract Address:</b> {escrow_data['smart_contract_address']}<br/>
@@ -263,18 +318,22 @@ class BondCallComprehensivePDFGenerator:
         • Real-time monitoring<br/>
         • Dispute resolution mechanism<br/>
         """
-        
-        story.append(Paragraph(escrow_text, styles['Normal']))
-        story.append(Spacer(1, 0.2*inch))
-        
+
+        story.append(Paragraph(escrow_text, styles["Normal"]))
+        story.append(Spacer(1, 0.2 * inch))
+
         return story
-    
+
     def _create_ull_confirmation(self, styles):
         """Create ULL broadcast confirmation section"""
         story = []
-        
-        story.append(Paragraph("UNIVERSAL LEDGER LAYER (ULL) CONFIRMATION", styles['SectionHeader']))
-        
+
+        story.append(
+            Paragraph(
+                "UNIVERSAL LEDGER LAYER (ULL) CONFIRMATION", styles["SectionHeader"]
+            )
+        )
+
         ull_text = f"""
         <b>ULL Broadcasting Status:</b> COMPLETED<br/>
         <b>Transaction ID:</b> {self.bond_data['transfer_id']}<br/>
@@ -295,20 +354,20 @@ class BondCallComprehensivePDFGenerator:
         • Instant settlement confirmation<br/>
         • Regulatory compliance tracking<br/>
         """
-        
-        story.append(Paragraph(ull_text, styles['Normal']))
-        story.append(Spacer(1, 0.2*inch))
-        
+
+        story.append(Paragraph(ull_text, styles["Normal"]))
+        story.append(Spacer(1, 0.2 * inch))
+
         return story
-    
+
     def _create_release_documentation(self, styles):
         """Create release workflow documentation if available"""
         story = []
-        
+
         if self.release_data:
             story.append(PageBreak())
-            story.append(Paragraph("VAULT RELEASE WORKFLOW", styles['SectionHeader']))
-            
+            story.append(Paragraph("VAULT RELEASE WORKFLOW", styles["SectionHeader"]))
+
             release_text = f"""
             <b>Release ID:</b> {self.release_data['release_id']}<br/>
             <b>Workflow Status:</b> {self.release_data['status']}<br/>
@@ -317,10 +376,10 @@ class BondCallComprehensivePDFGenerator:
             <br/>
             <b>Workflow Steps Completed:</b><br/>
             """
-            
-            for step in self.release_data['steps']:
+
+            for step in self.release_data["steps"]:
                 release_text += f"• Step {step['step']}: {step['action'].replace('_', ' ').title()} - {step['status'].upper()}<br/>"
-            
+
             release_text += """
             <br/>
             <b>Release Workflow Summary:</b><br/>
@@ -331,36 +390,46 @@ class BondCallComprehensivePDFGenerator:
             5. <b>PAIRING REINSTATEMENT:</b> Restoration of vault pairing configurations<br/>
             6. <b>SYSTEM INITIALIZATION:</b> Complete vault system reinitialization and verification<br/>
             """
-            
-            story.append(Paragraph(release_text, styles['Normal']))
-            story.append(Spacer(1, 0.2*inch))
-        
+
+            story.append(Paragraph(release_text, styles["Normal"]))
+            story.append(Spacer(1, 0.2 * inch))
+
         return story
-    
+
     def _create_compliance_certification(self, styles):
         """Create compliance certification section with comprehensive release codes"""
         story = []
-        
-        story.append(Paragraph("COMPLIANCE CERTIFICATION & RELEASE CODES", styles['SectionHeader']))
-        
+
+        story.append(
+            Paragraph(
+                "COMPLIANCE CERTIFICATION & RELEASE CODES", styles["SectionHeader"]
+            )
+        )
+
         # Generate comprehensive release codes
-        bond_id = self.bond_data['bond_id']
-        transfer_id = self.bond_data['transfer_id']
-        timestamp = datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')
-        
-        certificate_hash = hashlib.sha256(f"{bond_id}{transfer_id}".encode()).hexdigest()[:32]
-        
+        bond_id = self.bond_data["bond_id"]
+        transfer_id = self.bond_data["transfer_id"]
+        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+
+        certificate_hash = hashlib.sha256(
+            f"{bond_id}{transfer_id}".encode()
+        ).hexdigest()[:32]
+
         settlement_tx_id = f"KESF-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{bond_id[:8].upper()}"
-        
+
         release_id = f"REL-{timestamp}-{bond_id[:8].upper()}"
-        
+
         compliance_cert_number = f"CC-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{hashlib.sha256(bond_id.encode()).hexdigest()[:8].upper()}"
-        
+
         primary_pid = f"PID-{bond_id[:4].upper()}-{transfer_id[-4:].upper()}"
-        secondary_pid = f"SPID-{hashlib.sha256(transfer_id.encode()).hexdigest()[:8].upper()}"
-        
-        verification_hash = hashlib.sha256(f"{bond_id}{transfer_id}{timestamp}".encode()).hexdigest()
-        
+        secondary_pid = (
+            f"SPID-{hashlib.sha256(transfer_id.encode()).hexdigest()[:8].upper()}"
+        )
+
+        verification_hash = hashlib.sha256(
+            f"{bond_id}{transfer_id}{timestamp}".encode()
+        ).hexdigest()
+
         compliance_text = f"""
         <b>Regulatory Compliance Status:</b> VERIFIED AND APPROVED<br/>
         <b>Compliance Framework:</b> KoreNet LICK Engine v1.0<br/>
@@ -400,30 +469,40 @@ class BondCallComprehensivePDFGenerator:
         transfer ID, and timestamp validation. These codes serve as unique identifiers for 
         audit trails, compliance verification, and regulatory reporting requirements.
         """
-        
-        story.append(Paragraph(compliance_text, styles['Normal']))
-        story.append(Spacer(1, 0.2*inch))
-        
+
+        story.append(Paragraph(compliance_text, styles["Normal"]))
+        story.append(Spacer(1, 0.2 * inch))
+
         return story
-    
+
     def _create_digital_notarization(self, styles):
         """Create digital notarization section with enhanced release code integration"""
         story = []
-        
-        story.append(Paragraph("DIGITAL NOTARIZATION & BLOCKCHAIN ANCHORING", styles['SectionHeader']))
-        
-        bond_id = self.bond_data['bond_id']
-        transfer_id = self.bond_data['transfer_id']
+
+        story.append(
+            Paragraph(
+                "DIGITAL NOTARIZATION & BLOCKCHAIN ANCHORING", styles["SectionHeader"]
+            )
+        )
+
+        bond_id = self.bond_data["bond_id"]
+        transfer_id = self.bond_data["transfer_id"]
         notary_timestamp = datetime.datetime.utcnow().isoformat()
-        
-        notarization_hash = hashlib.sha256(f"{bond_id}{self.generation_date}{notary_timestamp}".encode()).hexdigest()
-        
-        blockchain_tx_hash = hashlib.sha256(f"KORE-CHAIN-{bond_id}-{transfer_id}".encode()).hexdigest()
-        
-        digital_seal_code = f"DSC-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{bond_id[:8].upper()}"
-        
-        notary_cert_number = f"NCN-{hashlib.sha256(f"{bond_id}{notary_timestamp}".encode()).hexdigest()[:12].upper()}"
-        
+
+        notarization_hash = hashlib.sha256(
+            f"{bond_id}{self.generation_date}{notary_timestamp}".encode()
+        ).hexdigest()
+
+        blockchain_tx_hash = hashlib.sha256(
+            f"KORE-CHAIN-{bond_id}-{transfer_id}".encode()
+        ).hexdigest()
+
+        digital_seal_code = (
+            f"DSC-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{bond_id[:8].upper()}"
+        )
+
+        notary_cert_number = f"NCN-{hashlib.sha256((bond_id + notary_timestamp).encode()).hexdigest()[:12].upper()}"
+
         notarization_text = f"""
         <b>Digital Notarization Authority:</b> KoreNet-Sovereign-Authority<br/>
         <b>Notarization Date:</b> {self.generation_date} at {self.generation_time}<br/>
@@ -464,32 +543,34 @@ class BondCallComprehensivePDFGenerator:
         certificate is legally binding and enforceable under international financial law 
         with blockchain-anchored immutability.
         """
-        
-        story.append(Paragraph(notarization_text, styles['Normal']))
-        story.append(Spacer(1, 0.2*inch))
-        
+
+        story.append(Paragraph(notarization_text, styles["Normal"]))
+        story.append(Spacer(1, 0.2 * inch))
+
         return story
-    
+
     def generate_comprehensive_pack(self):
         """Generate comprehensive PDF pack with all documentation"""
         bond_type = self.bond_data["bond_type"].replace("_", " ").title()
-        filename = f"COMPREHENSIVE_{self.bond_data['bond_type']}_PACK_{self.timestamp}.pdf"
+        filename = (
+            f"COMPREHENSIVE_{self.bond_data['bond_type']}_PACK_{self.timestamp}.pdf"
+        )
         filepath = os.path.join("/tmp", filename)
-        
+
         print(f"📄 Generating {bond_type} comprehensive PDF pack...")
-        
+
         doc = SimpleDocTemplate(
             filepath,
             pagesize=A4,
-            rightMargin=0.75*inch,
-            leftMargin=0.75*inch,
-            topMargin=1*inch,
-            bottomMargin=1*inch
+            rightMargin=0.75 * inch,
+            leftMargin=0.75 * inch,
+            topMargin=1 * inch,
+            bottomMargin=1 * inch,
         )
-        
+
         story = []
         styles = self._setup_styles()
-        
+
         story.extend(self._create_letterhead(styles))
         story.extend(self._create_executive_summary(styles))
         story.extend(self._create_bond_details(styles))
@@ -499,55 +580,66 @@ class BondCallComprehensivePDFGenerator:
         story.extend(self._create_release_documentation(styles))
         story.extend(self._create_compliance_certification(styles))
         story.extend(self._create_digital_notarization(styles))
-        
+
         try:
             doc.build(story)
             print(f"✅ Comprehensive PDF pack generated: {filepath}")
-            
+
             # Generate comprehensive release codes for metadata
-            bond_id = self.bond_data['bond_id']
-            transfer_id = self.bond_data['transfer_id']
-            timestamp_code = datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')
+            bond_id = self.bond_data["bond_id"]
+            transfer_id = self.bond_data["transfer_id"]
+            timestamp_code = datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")
             notary_timestamp = datetime.datetime.utcnow().isoformat()
-            
+
             metadata = {
                 "document_type": f"{self.bond_data['bond_type']}_COMPREHENSIVE_PACK",
                 "bond_id": bond_id,
                 "transfer_id": transfer_id,
-                "kore_id": self.bond_data['kore_id'],
-                "bond_type": self.bond_data['bond_type'],
-                "net_amount": self.bond_data['net_amount'],
-                "beneficiary": self.bond_data['beneficiary']['company_name'],
+                "kore_id": self.bond_data["kore_id"],
+                "bond_type": self.bond_data["bond_type"],
+                "net_amount": self.bond_data["net_amount"],
+                "beneficiary": self.bond_data["beneficiary"]["company_name"],
                 "generation_date": self.generation_date,
                 "generation_time": self.generation_time,
                 "filepath": filepath,
                 "timestamp": self.timestamp,
-                "document_hash": hashlib.sha256(f"{bond_id}{self.timestamp}".encode()).hexdigest(),
+                "document_hash": hashlib.sha256(
+                    f"{bond_id}{self.timestamp}".encode()
+                ).hexdigest(),
                 "release_codes": {
-                    "certificate_hash": hashlib.sha256(f"{bond_id}{transfer_id}".encode()).hexdigest()[:32],
+                    "certificate_hash": hashlib.sha256(
+                        f"{bond_id}{transfer_id}".encode()
+                    ).hexdigest()[:32],
                     "settlement_transaction_id": f"KESF-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{bond_id[:8].upper()}",
                     "release_id": f"REL-{timestamp_code}-{bond_id[:8].upper()}",
                     "compliance_certificate_number": f"CC-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{hashlib.sha256(bond_id.encode()).hexdigest()[:8].upper()}",
                     "primary_pid_code": f"PID-{bond_id[:4].upper()}-{transfer_id[-4:].upper()}",
                     "secondary_pid_code": f"SPID-{hashlib.sha256(transfer_id.encode()).hexdigest()[:8].upper()}",
-                    "verification_hash": hashlib.sha256(f"{bond_id}{transfer_id}{timestamp_code}".encode()).hexdigest(),
-                    "notarization_hash": hashlib.sha256(f"{bond_id}{self.generation_date}{notary_timestamp}".encode()).hexdigest(),
+                    "verification_hash": hashlib.sha256(
+                        f"{bond_id}{transfer_id}{timestamp_code}".encode()
+                    ).hexdigest(),
+                    "notarization_hash": hashlib.sha256(
+                        f"{bond_id}{self.generation_date}{notary_timestamp}".encode()
+                    ).hexdigest(),
                     "digital_seal_code": f"DSC-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{bond_id[:8].upper()}",
-                    "notary_certificate_number": f"NCN-{hashlib.sha256(f"{bond_id}{notary_timestamp}".encode()).hexdigest()[:12].upper()}",
-                    "blockchain_transaction_hash": hashlib.sha256(f"KORE-CHAIN-{bond_id}-{transfer_id}".encode()).hexdigest()
-                }
+                    "notary_certificate_number": f"NCN-{hashlib.sha256((bond_id + notary_timestamp).encode()).hexdigest()[:12].upper()}",
+                    "blockchain_transaction_hash": hashlib.sha256(
+                        f"KORE-CHAIN-{bond_id}-{transfer_id}".encode()
+                    ).hexdigest(),
+                },
             }
-            
+
             metadata_file = f"/tmp/{self.bond_data['bond_type']}_pack_metadata_{self.timestamp}.json"
-            with open(metadata_file, 'w') as f:
+            with open(metadata_file, "w") as f:
                 json.dump(metadata, f, indent=2)
-            
+
             print(f"📋 Metadata saved: {metadata_file}")
             return filepath, metadata_file
-            
+
         except Exception as e:
             print(f"❌ Failed to generate PDF pack: {e}")
             return None, None
+
 
 def main():
     """Test the PDF generator with sample data"""
@@ -572,7 +664,7 @@ def main():
             "bank_address": "4724 13th Avenue, Brooklyn NY 11219",
             "account_number": "570179302",
             "routing_number": "021000021",
-            "swift_code": "CHASUS33"
+            "swift_code": "CHASUS33",
         },
         "escrow_contract": {
             "escrow_id": "KOREHOST_ESCROW_123",
@@ -584,18 +676,19 @@ def main():
             "status": "CREATED",
             "created_at": datetime.datetime.utcnow().isoformat(),
             "compliance_verified": True,
-            "quantum_secured": True
-        }
+            "quantum_secured": True,
+        },
     }
-    
+
     generator = BondCallComprehensivePDFGenerator(sample_bond_data)
     pdf_file, metadata_file = generator.generate_comprehensive_pack()
-    
+
     if pdf_file:
         print(f"\n✅ Test PDF generated: {pdf_file}")
         print(f"📋 Test metadata: {metadata_file}")
-    
+
     return pdf_file
+
 
 if __name__ == "__main__":
     main()

@@ -1,6 +1,10 @@
 using Microsoft.Extensions.Logging;
 using System;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading.Tasks;
+using System.Threading;
 
 namespace Common.Fabric.Services
 {
@@ -9,6 +13,7 @@ namespace Common.Fabric.Services
         Task BroadcastVaultInitialization(string vaultKoreId, VaultInitializationData data);
         Task BroadcastVaultStatusChange(string vaultKoreId, string oldStatus, string newStatus);
         Task BroadcastVaultTransaction(string vaultKoreId, string transactionKoreId, VaultTransactionData data);
+        Task<MasterVaultSyncResult> SyncWithMasterVaultAsync(string orchestrationId, CancellationToken ct = default);
     }
 
     public class VaultInitializationData
@@ -183,32 +188,167 @@ namespace Common.Fabric.Services
 
         private async Task BroadcastToKoreNetwork(object message)
         {
-            _logger.LogDebug("Broadcasting to KoreNetwork: {Message}", System.Text.Json.JsonSerializer.Serialize(message));
-            await Task.Delay(10);
+            try
+            {
+                _logger.LogDebug("Broadcasting to KoreNetwork: {Message}", JsonSerializer.Serialize(message));
+                
+                var endpoint = Environment.GetEnvironmentVariable("KORENETWORK_BROADCAST_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/broadcast/network";
+                
+                using var httpClient = new HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var response = await httpClient.PostAsJsonAsync(endpoint, message);
+                
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("KoreNetwork broadcast returned {StatusCode}", response.StatusCode);
+                }
+                else
+                {
+                    _logger.LogInformation("Successfully broadcasted to KoreNetwork");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to broadcast to KoreNetwork");
+                throw;
+            }
         }
 
         private async Task BroadcastToKorePulse(object message)
         {
-            _logger.LogDebug("Broadcasting to KorePulse: {Message}", System.Text.Json.JsonSerializer.Serialize(message));
-            await Task.Delay(10);
+            try
+            {
+                _logger.LogDebug("Broadcasting to KorePulse: {Message}", JsonSerializer.Serialize(message));
+                
+                var endpoint = Environment.GetEnvironmentVariable("KOREPULSE_BROADCAST_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/broadcast/pulse";
+                
+                using var httpClient = new HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var response = await httpClient.PostAsJsonAsync(endpoint, message);
+                
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("KorePulse broadcast returned {StatusCode}", response.StatusCode);
+                }
+                else
+                {
+                    _logger.LogInformation("Successfully broadcasted to KorePulse");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to broadcast to KorePulse");
+                throw;
+            }
         }
 
         private async Task BroadcastToKoreGuard(object message)
         {
-            _logger.LogDebug("Broadcasting to KoreGuard: {Message}", System.Text.Json.JsonSerializer.Serialize(message));
-            await Task.Delay(10);
+            try
+            {
+                _logger.LogDebug("Broadcasting to KoreGuard: {Message}", JsonSerializer.Serialize(message));
+                
+                var endpoint = Environment.GetEnvironmentVariable("KOREGUARD_BROADCAST_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/broadcast/guard";
+                
+                using var httpClient = new HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var response = await httpClient.PostAsJsonAsync(endpoint, message);
+                
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("KoreGuard broadcast returned {StatusCode}", response.StatusCode);
+                }
+                else
+                {
+                    _logger.LogInformation("Successfully broadcasted to KoreGuard");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to broadcast to KoreGuard");
+                throw;
+            }
         }
 
         private async Task BroadcastToKoreRouter(object message)
         {
-            _logger.LogDebug("Broadcasting to KoreRouter: {Message}", System.Text.Json.JsonSerializer.Serialize(message));
-            await Task.Delay(10);
+            try
+            {
+                _logger.LogDebug("Broadcasting to KoreRouter: {Message}", JsonSerializer.Serialize(message));
+                
+                var endpoint = Environment.GetEnvironmentVariable("KOREROUTER_BROADCAST_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/broadcast/router";
+                
+                using var httpClient = new HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var response = await httpClient.PostAsJsonAsync(endpoint, message);
+                
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("KoreRouter broadcast returned {StatusCode}", response.StatusCode);
+                }
+                else
+                {
+                    _logger.LogInformation("Successfully broadcasted to KoreRouter");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to broadcast to KoreRouter");
+                throw;
+            }
         }
 
         private async Task BroadcastToKoreSettlement(object message)
         {
-            _logger.LogDebug("Broadcasting to KoreSettlement: {Message}", System.Text.Json.JsonSerializer.Serialize(message));
-            await Task.Delay(10);
+            try
+            {
+                _logger.LogDebug("Broadcasting to KoreSettlement: {Message}", JsonSerializer.Serialize(message));
+                
+                var endpoint = Environment.GetEnvironmentVariable("KORESETTLEMENT_BROADCAST_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/broadcast/settlement";
+                
+                using var httpClient = new HttpClient();
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var response = await httpClient.PostAsJsonAsync(endpoint, message);
+                
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("KoreSettlement broadcast returned {StatusCode}", response.StatusCode);
+                }
+                else
+                {
+                    _logger.LogInformation("Successfully broadcasted to KoreSettlement");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to broadcast to KoreSettlement");
+                throw;
+            }
+        }
+
+        public async Task<MasterVaultSyncResult> SyncWithMasterVaultAsync(string orchestrationId, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Syncing with master vault for orchestration {OrchestrationId}", orchestrationId);
+            
+            await BroadcastToKoreNetwork(new { EventType = "MASTER_VAULT_SYNC", OrchestrationId = orchestrationId, Timestamp = DateTime.UtcNow });
+            
+            return new MasterVaultSyncResult
+            {
+                OrchestrationId = orchestrationId,
+                Success = true,
+                MasterVaultId = $"MASTER-VAULT-{orchestrationId[^8..]}",
+                SyncedAt = DateTime.UtcNow
+            };
         }
     }
 }

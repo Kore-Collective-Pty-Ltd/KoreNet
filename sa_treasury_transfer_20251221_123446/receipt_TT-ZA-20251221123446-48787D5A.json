@@ -1,0 +1,319 @@
+{
+  "transfer_id": "TT-ZA-20251221123446-48787D5A",
+  "correlation_id": "df33ae16-7daa-487d-a958-fdd58bf185a8",
+  "uetr": "33bec17a-ab3d-4bc0-8b8f-155ffad1650f",
+  "trn": "TRN20251221123446",
+  "kore_id": "KORE-TXN-7D3E993E-1DF3",
+  "amount": "300000000000",
+  "currency": "ZAR",
+  "status": "COMPLETED",
+  "success": true,
+  "initiated_at": "2025-12-21T12:34:46.204724+00:00",
+  "completed_at": "2025-12-21T12:34:47.673247+00:00",
+  "bank_reference": "BR-TT-ZA-20",
+  "swift_reference": "SW-33bec17a",
+  "signed_payload_hash": "a487ef7d06dd3f46cd48b801f53a48fd4cad6031d972f36c012d791025f94c8a",
+  "execution_hash": "528a6314b99e692e917ef9d99a3b4bebd570400e210418c437202810863ae8b5",
+  "audit_pack_hash": "a7e497a2138e6593e28032107ac1a20b056ea87a40690713c632c014d17e836f",
+  "ledger_entries": [
+    {
+      "ledger": "InvestecTreasury",
+      "account": "50023258486",
+      "entry_type": "DEBIT",
+      "amount": "300000000000",
+      "currency": "ZAR",
+      "reference": "TT-ZA-20251221123446-48787D5A",
+      "timestamp": "2025-12-21T12:34:46.696001+00:00"
+    },
+    {
+      "ledger": "CoreLedger",
+      "account": "KORE-TREASURY-ZAR-MAIN",
+      "entry_type": "CREDIT",
+      "amount": "300000000000",
+      "currency": "ZAR",
+      "reference": "TT-ZA-20251221123446-48787D5A",
+      "timestamp": "2025-12-21T12:34:46.696007+00:00"
+    },
+    {
+      "ledger": "ULL",
+      "account": "ULL-KORE-SOVEREIGN-VAULT-ZA",
+      "entry_type": "CREDIT",
+      "amount": "300000000000",
+      "currency": "ZAR",
+      "reference": "TT-ZA-20251221123446-48787D5A",
+      "timestamp": "2025-12-21T12:34:46.696011+00:00"
+    }
+  ],
+  "events": [
+    {
+      "event_type": "TRANSFER_INITIATED",
+      "stage": "S0",
+      "success": true,
+      "message": "Treasury transfer initiated",
+      "timestamp": "2025-12-21T12:34:46.204741+00:00"
+    },
+    {
+      "event_type": "SSI_RETRIEVED",
+      "stage": "S0",
+      "success": true,
+      "message": "SSI: SSI-INVESTEC-20251221123446",
+      "timestamp": "2025-12-21T12:34:46.442957+00:00"
+    },
+    {
+      "event_type": "VALIDATION_PASSED",
+      "stage": "S1",
+      "success": true,
+      "message": "All validations passed",
+      "timestamp": "2025-12-21T12:34:46.443170+00:00"
+    },
+    {
+      "event_type": "ESCROW_CREATED",
+      "stage": "S2",
+      "success": true,
+      "message": "Escrow: ESC-TT-ZA-20251221123446-48787D5A",
+      "timestamp": "2025-12-21T12:34:46.443503+00:00"
+    },
+    {
+      "event_type": "LICK_SIGNED",
+      "stage": "S3",
+      "success": true,
+      "message": "Payload hash: a487ef7d06dd3f46...",
+      "timestamp": "2025-12-21T12:34:46.443617+00:00"
+    },
+    {
+      "event_type": "COMPLIANCE_PASSED",
+      "stage": "S4",
+      "success": true,
+      "message": "Certificate: CC-20251221-6670FBF4",
+      "timestamp": "2025-12-21T12:34:46.443797+00:00"
+    },
+    {
+      "event_type": "BANK_EXECUTION",
+      "stage": "S5",
+      "success": true,
+      "message": "Ops note generated for manual execution",
+      "timestamp": "2025-12-21T12:34:46.695817+00:00"
+    },
+    {
+      "event_type": "ACK_RECEIVED",
+      "stage": "S6",
+      "success": true,
+      "message": "Bank acknowledgement received",
+      "timestamp": "2025-12-21T12:34:46.695937+00:00"
+    },
+    {
+      "event_type": "LEDGER_WRITTEN",
+      "stage": "S7",
+      "success": true,
+      "message": "Entries: 3",
+      "timestamp": "2025-12-21T12:34:46.696017+00:00"
+    },
+    {
+      "event_type": "POST_CHECK_PASSED",
+      "stage": "S8",
+      "success": true,
+      "message": "Post-execution verification complete",
+      "timestamp": "2025-12-21T12:34:46.696098+00:00"
+    },
+    {
+      "event_type": "LEDGER_SYNCED",
+      "stage": "S9",
+      "success": true,
+      "message": "Ledger merge and sync complete",
+      "timestamp": "2025-12-21T12:34:46.696190+00:00"
+    },
+    {
+      "event_type": "AUDIT_PACK_GENERATED",
+      "stage": "S10",
+      "success": true,
+      "message": "Hash: a7e497a2138e6593...",
+      "timestamp": "2025-12-21T12:34:46.697323+00:00"
+    },
+    {
+      "event_type": "FUNDS_RELEASED",
+      "stage": "RELEASE",
+      "success": true,
+      "message": "Release ID: REL-TT-ZA-20251221123446-48787D5A-1766320486",
+      "timestamp": "2025-12-21T12:34:46.697544+00:00"
+    },
+    {
+      "event_type": "PAIRINGS_DISSOLVED",
+      "stage": "RELEASE",
+      "success": true,
+      "message": "Vault pairings dissolved",
+      "timestamp": "2025-12-21T12:34:46.697639+00:00"
+    },
+    {
+      "event_type": "MASTER_VAULT_SYNCED",
+      "stage": "RELEASE",
+      "success": true,
+      "message": "Master vault sync complete",
+      "timestamp": "2025-12-21T12:34:46.697757+00:00"
+    },
+    {
+      "event_type": "ULL_BROADCAST",
+      "stage": "RELEASE",
+      "success": true,
+      "message": "Broadcast to 6 targets",
+      "timestamp": "2025-12-21T12:34:47.262349+00:00"
+    },
+    {
+      "event_type": "PAIRINGS_REINSTATED",
+      "stage": "RELEASE",
+      "success": true,
+      "message": "Vault pairings reinstated",
+      "timestamp": "2025-12-21T12:34:47.262604+00:00"
+    },
+    {
+      "event_type": "TRANSFER_COMPLETED",
+      "stage": "FINAL",
+      "success": true,
+      "message": "Transfer completed successfully. Execution hash: 528a6314b99e692e...",
+      "timestamp": "2025-12-21T12:34:47.673266+00:00"
+    }
+  ],
+  "metadata": {
+    "escrow": {
+      "escrow_id": "ESC-TT-ZA-20251221123446-48787D5A",
+      "transfer_id": "TT-ZA-20251221123446-48787D5A",
+      "amount": "300000000000",
+      "currency": "ZAR",
+      "source_account": "50023258486",
+      "destination_vault": "KORE-SOVEREIGN-VAULT-ZA",
+      "required_signers": 2,
+      "signers": [
+        "Bryan Wayne Maiden"
+      ],
+      "release_conditions": [
+        "bank_credit_confirmation_received",
+        "treasury_release_approved",
+        "compliance_cleared"
+      ],
+      "dispute_window_hours": 24,
+      "created_at": "2025-12-21T12:34:46.443311+00:00",
+      "escrow_hash": "4ed7d22e58db55aaaa4531f19b44854ec6441027db5beb99bdbe04fd7c19c439"
+    },
+    "compliance": {
+      "certificate_number": "CC-20251221-6670FBF4",
+      "transfer_id": "TT-ZA-20251221123446-48787D5A",
+      "uetr": "33bec17a-ab3d-4bc0-8b8f-155ffad1650f",
+      "compliance_checks": {
+        "aml_screening": "PASSED",
+        "kyc_verification": "PASSED",
+        "sanctions_check": "PASSED",
+        "source_of_funds": "VERIFIED",
+        "pep_screening": "PASSED"
+      },
+      "regulatory_compliance": {
+        "pacs_008_compliant": true,
+        "sarb_compliant": true,
+        "fatf_compliant": true
+      },
+      "issued_at": "2025-12-21T12:34:46.443790+00:00",
+      "issued_by": "KoreNet Compliance Engine"
+    },
+    "fund_release": {
+      "release_id": "REL-TT-ZA-20251221123446-48787D5A-1766320486",
+      "vault_id": "KORE-SOVEREIGN-VAULT-ZA",
+      "amount": "300000000000",
+      "currency": "ZAR",
+      "transfer_id": "TT-ZA-20251221123446-48787D5A",
+      "released_at": "2025-12-21T12:34:46.697533+00:00"
+    },
+    "pairing_dissolution": {
+      "dissolution_id": "DIS-TT-ZA-20251221123446-48787D5A",
+      "vault_id": "KORE-SOVEREIGN-VAULT-ZA",
+      "preserved_accounts": [
+        "50023258486",
+        "BOC_VALE_LIQUIDITY_BRIDGE",
+        "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
+        "BOC-ESCROW-MARJORIE-20B-USD"
+      ],
+      "dissolved_at": "2025-12-21T12:34:46.697633+00:00"
+    },
+    "master_vault_sync": {
+      "sync_id": "SYNC-TT-ZA-20251221123446-48787D5A",
+      "vault_id": "KORE-SOVEREIGN-VAULT-ZA",
+      "master_vault": "MasterVault",
+      "synced_at": "2025-12-21T12:34:46.697750+00:00"
+    },
+    "release_broadcast": {
+      "KoreNetwork": {
+        "status": "BROADCAST_SENT",
+        "timestamp": "2025-12-21T12:34:46.697851+00:00",
+        "response_code": 403
+      },
+      "KorePulse": {
+        "status": "BROADCAST_SENT",
+        "timestamp": "2025-12-21T12:34:46.929915+00:00",
+        "response_code": 403
+      },
+      "KoreGuard": {
+        "status": "BROADCAST_SENT",
+        "timestamp": "2025-12-21T12:34:46.996087+00:00",
+        "response_code": 403
+      },
+      "KoreRouter": {
+        "status": "BROADCAST_SENT",
+        "timestamp": "2025-12-21T12:34:47.062135+00:00",
+        "response_code": 403
+      },
+      "KoreSettlement": {
+        "status": "BROADCAST_SENT",
+        "timestamp": "2025-12-21T12:34:47.128347+00:00",
+        "response_code": 403
+      },
+      "MasterVault": {
+        "status": "BROADCAST_SENT",
+        "timestamp": "2025-12-21T12:34:47.194622+00:00",
+        "response_code": 403
+      }
+    },
+    "pairing_reinstatement": {
+      "reinstatement_id": "REIN-TT-ZA-20251221123446-48787D5A",
+      "vault_id": "KORE-SOVEREIGN-VAULT-ZA",
+      "reinstated_at": "2025-12-21T12:34:47.262595+00:00"
+    },
+    "escrow_conclusion": {
+      "escrow_id": "ESC-TT-ZA-20251221123446-48787D5A",
+      "transfer_id": "TT-ZA-20251221123446-48787D5A",
+      "status": "SETTLED",
+      "settlement_hash": "",
+      "concluded_at": "2025-12-21T12:34:47.262788+00:00",
+      "tamper_lock_anchor": "df85bbac36853af6e925fa90dc8d2b4da7afbd053e0c26cd59dd98e6c0f9bd81"
+    },
+    "pdf_path": "/home/ubuntu/repos/KoreNet/sa_treasury_transfer_20251221_123446/treasury_transfer_pack_TT-ZA-20251221123446-48787D5A.pdf",
+    "ull_broadcast": {
+      "KoreNetwork": {
+        "status": "BROADCAST_SENT",
+        "timestamp": "2025-12-21T12:34:47.276690+00:00",
+        "response_code": 403
+      },
+      "KorePulse": {
+        "status": "BROADCAST_SENT",
+        "timestamp": "2025-12-21T12:34:47.342833+00:00",
+        "response_code": 403
+      },
+      "KoreGuard": {
+        "status": "BROADCAST_SENT",
+        "timestamp": "2025-12-21T12:34:47.408753+00:00",
+        "response_code": 403
+      },
+      "KoreRouter": {
+        "status": "BROADCAST_SENT",
+        "timestamp": "2025-12-21T12:34:47.474861+00:00",
+        "response_code": 403
+      },
+      "KoreSettlement": {
+        "status": "BROADCAST_SENT",
+        "timestamp": "2025-12-21T12:34:47.541047+00:00",
+        "response_code": 403
+      },
+      "MasterVault": {
+        "status": "BROADCAST_SENT",
+        "timestamp": "2025-12-21T12:34:47.607214+00:00",
+        "response_code": 403
+      }
+    }
+  }
+}

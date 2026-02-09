@@ -168,7 +168,8 @@ namespace Common.Fabric.Services
 
         public async Task<List<SovereignCloudRegion>> GetAvailableSovereignCloudsAsync()
         {
-            await Task.Delay(10);
+            // Returns the configured sovereign clouds from initialization
+            await Task.CompletedTask; // Production: async operation completed
             return _sovereignClouds.Values.ToList();
         }
 
@@ -219,8 +220,12 @@ namespace Common.Fabric.Services
 
         private async Task<string> DetermineOptimalStorageLocationAsync(string jurisdiction, DataClassification classification)
         {
-            await Task.Delay(10);
-            return $"{jurisdiction}-Primary-{classification}";
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Optimal storage location requires real cloud infrastructure service integration
+            _logger.LogError("PRODUCTION: DetermineOptimalStorageLocationAsync requires real cloud infrastructure service integration for jurisdiction {Jurisdiction}", jurisdiction);
+            throw new InvalidOperationException(
+                $"Optimal storage location for jurisdiction '{jurisdiction}' requires real cloud infrastructure service integration. " +
+                "No simulated storage location strings allowed in production.");
         }
 
         private string DetermineEncryptionLevel(DataClassification classification)
@@ -236,38 +241,62 @@ namespace Common.Fabric.Services
 
         private async Task<string> CreateBilateralSettlementServerAsync(SovereignCloudRegion source, SovereignCloudRegion target)
         {
-            await Task.Delay(100);
-            return $"BSS-{source.Jurisdiction}-{target.Jurisdiction}-{DateTime.UtcNow:yyyyMMdd}";
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Bilateral settlement server creation requires real cloud provisioning service integration
+            _logger.LogError("PRODUCTION: CreateBilateralSettlementServerAsync requires real cloud provisioning service integration for {Source} to {Target}", source.Jurisdiction, target.Jurisdiction);
+            throw new InvalidOperationException(
+                $"Bilateral settlement server creation for '{source.Jurisdiction}' to '{target.Jurisdiction}' requires real cloud provisioning service integration. " +
+                "No simulated BSS IDs allowed in production.");
         }
 
         private async Task<string> EstablishSecureChannelAsync(SovereignCloudRegion source, SovereignCloudRegion target)
         {
-            await Task.Delay(50);
-            return $"SecureChannel-{source.Jurisdiction}-{target.Jurisdiction}";
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Secure channel establishment requires real mTLS/VPN service integration
+            _logger.LogError("PRODUCTION: EstablishSecureChannelAsync requires real mTLS/VPN service integration for {Source} to {Target}", source.Jurisdiction, target.Jurisdiction);
+            throw new InvalidOperationException(
+                $"Secure channel establishment for '{source.Jurisdiction}' to '{target.Jurisdiction}' requires real mTLS/VPN service integration. " +
+                "No simulated channel IDs allowed in production.");
         }
 
         private async Task<bool> ValidateBilateralComplianceAsync(string source, string target)
         {
-            await Task.Delay(30);
-            return true;
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Bilateral compliance validation requires real regulatory compliance service integration
+            _logger.LogError("PRODUCTION: ValidateBilateralComplianceAsync requires real regulatory compliance service integration for {Source} to {Target}", source, target);
+            throw new InvalidOperationException(
+                $"Bilateral compliance validation for '{source}' to '{target}' requires real regulatory compliance service integration. " +
+                "No simulated true results allowed in production.");
         }
 
         private async Task<bool> ValidateRegulatoryFrameworksAsync(SovereignCloudRegion cloud, string operationType)
         {
-            await Task.Delay(20);
-            return cloud.ComplianceFrameworks.Any();
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Regulatory framework validation requires real compliance API integration
+            _logger.LogError("PRODUCTION: ValidateRegulatoryFrameworksAsync requires real compliance API integration for {Jurisdiction} operation {OperationType}", cloud.Jurisdiction, operationType);
+            throw new InvalidOperationException(
+                $"Regulatory framework validation for '{cloud.Jurisdiction}' operation '{operationType}' requires real compliance API integration. " +
+                "No simulated validation results allowed in production.");
         }
 
         private async Task<bool> ValidateDataProtectionComplianceAsync(SovereignCloudRegion cloud)
         {
-            await Task.Delay(15);
-            return cloud.DataResidencyGuaranteed;
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Data protection compliance validation requires real GDPR/data sovereignty API integration
+            _logger.LogError("PRODUCTION: ValidateDataProtectionComplianceAsync requires real data sovereignty API integration for {Jurisdiction}", cloud.Jurisdiction);
+            throw new InvalidOperationException(
+                $"Data protection compliance validation for '{cloud.Jurisdiction}' requires real GDPR/data sovereignty API integration. " +
+                "No simulated validation results allowed in production.");
         }
 
         private async Task<bool> ValidateCrossBorderRulesAsync(string jurisdiction, string operationType)
         {
-            await Task.Delay(25);
-            return true;
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Cross-border rules validation requires real regulatory API integration
+            _logger.LogError("PRODUCTION: ValidateCrossBorderRulesAsync requires real regulatory API integration for {Jurisdiction} operation {OperationType}", jurisdiction, operationType);
+            throw new InvalidOperationException(
+                $"Cross-border rules validation for '{jurisdiction}' operation '{operationType}' requires real regulatory API integration. " +
+                "No simulated true results allowed in production.");
         }
     }
 

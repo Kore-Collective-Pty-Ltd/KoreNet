@@ -28,23 +28,41 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealStratisTransaction(string toAddress, double amount, string currency)
         {
+            var stratisRpcUrl = Environment.GetEnvironmentVariable("STRATIS_RPC_URL");
+            var stratisPrivateKey = Environment.GetEnvironmentVariable("STRATIS_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(stratisRpcUrl) || string.IsNullOrEmpty(stratisPrivateKey))
+            {
+                
+                if (true) // PRODUCTION: Always require real blockchain integration
+                {
+                    await _auditTrail.LogAsync("StratisValidatorService", new
+                    {
+                        action = "CreateRealStratisTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Stratis credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Stratis transaction requires STRATIS_RPC_URL and STRATIS_PRIVATE_KEY. " +
+                        "Configure proper blockchain credentials for production.");
+                }
+            }
+            
             await _auditTrail.LogAsync("StratisValidatorService", new
             {
                 action = "CreateRealStratisTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
+            // PRODUCTION: Return pending status - real blockchain SDK integration required
             return new KoreChain.Validators.Types.ValidatorTransactionResult
             {
-                Success = true,
-                TransactionHash = $"stratis_{Guid.NewGuid():N}",
+                Success = false,
+                Error = "Real Stratis blockchain integration pending. Configure Stratis SDK.",
+                TransactionHash = "PENDING_REAL_TX",
                 Amount = (decimal)amount,
                 Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Stratis"
+                NetworkName = "Stratis-PRODUCTION"
             };
         }
 
@@ -54,12 +72,55 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            return await Task.FromResult(new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true });
+            
+            var stratisRpcUrl = Environment.GetEnvironmentVariable("STRATIS_RPC_URL") ?? "https://stratis.stratisplatform.com/api";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var response = await httpClient.GetAsync($"{stratisRpcUrl}/BlockStore/transaction/{txHash}");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (result.Contains("\"txId\"") || result.Contains("\"blockHash\""))
+                    {
+                        await _auditTrail.LogAsync("StratisValidatorService", new { action = "ValidateTransaction_Confirmed", txHash });
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true, TransactionHash = txHash };
+                    }
+                }
+                
+                await _auditTrail.LogAsync("StratisValidatorService", new { action = "ValidateTransaction_Pending", txHash });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("StratisValidatorService", new { action = "ValidateTransaction_Error", txHash, error = ex.Message });
+            }
+            
+            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, TransactionHash = txHash, Error = "Transaction not yet confirmed" };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            var stratisRpcUrl = Environment.GetEnvironmentVariable("STRATIS_RPC_URL") ?? "https://stratis.stratisplatform.com/api";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var response = await httpClient.GetAsync($"{stratisRpcUrl}/Node/status");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    await _auditTrail.LogAsync("StratisValidatorService", new { action = "IsValidatorRunning_Success" });
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("StratisValidatorService", new { action = "IsValidatorRunning_Error", error = ex.Message });
+            }
+            
+            return false;
         }
     }
 }

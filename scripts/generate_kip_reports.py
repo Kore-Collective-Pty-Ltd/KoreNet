@@ -6,7 +6,14 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from reportlab.lib.pagesizes import A4
-from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Table,
+    TableStyle,
+    Paragraph,
+    Spacer,
+    PageBreak,
+)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
 from reportlab.lib.units import mm
@@ -30,7 +37,7 @@ kip_workflow = {
             "architecture_version": "6-Layer-Universal-Gateway",
             "system_version": "7.7.7",
             "module_tag": "7.7.7",
-            "escrow_mode": "hybrid"
+            "escrow_mode": "hybrid",
         },
         "documentation": {
             "0_universal_payment_gateway_architecture": {
@@ -38,98 +45,179 @@ kip_workflow = {
                     "description": "Zero-value test transaction to confirm account exists/active. Validates account status, routing capabilities, and accessibility before processing.",
                     "escrow_integration": "AccountValidationEscrow.sol - Creates commitment escrow for validation guarantee",
                     "smart_contract_address": "0x1A2B3C4D...ValidationEscrow",
-                    "escrow_functions": ["lockValidationFunds", "confirmAccount", "releaseValidationEscrow", "refundOnFailure"]
+                    "escrow_functions": [
+                        "lockValidationFunds",
+                        "confirmAccount",
+                        "releaseValidationEscrow",
+                        "refundOnFailure",
+                    ],
                 },
                 "layer_1_settlement_posting": {
                     "domestic_sarb_samos": {
                         "description": "Settlement Amount → Bank Settlement Account → Bank clears → Core Banking Ledger Update",
                         "escrow_integration": "SARBSettlementEscrow.sol - Holds funds until SARB/SAMOS confirmation",
                         "smart_contract_address": "0x2B3C4D5E...SARBEscrow",
-                        "escrow_functions": ["lockSettlementFunds", "confirmSARBClearing", "releaseToBank", "handleSettlementFailure"]
+                        "escrow_functions": [
+                            "lockSettlementFunds",
+                            "confirmSARBClearing",
+                            "releaseToBank",
+                            "handleSettlementFailure",
+                        ],
                     },
                     "cross_border_usd_uganda": {
                         "description": "Settlement Amount → Nostro/Corresponding Bank Account → Funds stay in USD → Local Account Credit Triggered → Core Banking Ledger Update",
                         "escrow_integration": "CrossBorderEscrow.sol - Manages USD→UGX conversion with rate lock and nostro coordination",
                         "smart_contract_address": "0x3C4D5E6F...CrossBorderEscrow",
-                        "escrow_functions": ["lockCrossBorderFunds", "lockExchangeRate", "confirmNostroCredit", "releaseLocalCurrency"]
-                    }
+                        "escrow_functions": [
+                            "lockCrossBorderFunds",
+                            "lockExchangeRate",
+                            "confirmNostroCredit",
+                            "releaseLocalCurrency",
+                        ],
+                    },
                 },
                 "layer_2_ledger_posting": {
                     "description": "Common Ledger/Common Pool Account - Post only after settlement cleared. Ledger reflects actual settled value. MT910/Remittance already confirmed.",
                     "escrow_integration": "LedgerPostingEscrow.sol - Ensures atomic ledger updates and consistency",
                     "smart_contract_address": "0x4D5E6F7A...LedgerEscrow",
-                    "escrow_functions": ["lockLedgerUpdate", "validateMT910", "confirmLedgerConsistency", "commitLedgerChanges"]
+                    "escrow_functions": [
+                        "lockLedgerUpdate",
+                        "validateMT910",
+                        "confirmLedgerConsistency",
+                        "commitLedgerChanges",
+                    ],
                 },
                 "layer_3_merge_reconcile": {
                     "description": "Ledger Merge with Account - Only after settlement posted. Reconciliation confirms balance matches settled funds. Account correctly shows updated funds.",
                     "escrow_integration": "ReconciliationEscrow.sol - Validates balance consistency and prevents double-spending",
                     "smart_contract_address": "0x5E6F7A8B...ReconciliationEscrow",
-                    "escrow_functions": ["lockForReconciliation", "validateBalanceMatch", "confirmReconciliation", "finalizeAccountUpdate"]
+                    "escrow_functions": [
+                        "lockForReconciliation",
+                        "validateBalanceMatch",
+                        "confirmReconciliation",
+                        "finalizeAccountUpdate",
+                    ],
                 },
                 "layer_4_payment_execution": {
                     "description": "Payment Triggered - Payment references ledger transaction. Funds flow to target account. Core banking updates payment status.",
                     "escrow_integration": "PaymentExecutionEscrow.sol - Guarantees atomic payment delivery or refund",
                     "smart_contract_address": "0x6F7A8B9C...ExecutionEscrow",
-                    "escrow_functions": ["lockPaymentFunds", "validateLedgerReference", "executePayment", "confirmDelivery", "handleExecutionFailure"]
+                    "escrow_functions": [
+                        "lockPaymentFunds",
+                        "validateLedgerReference",
+                        "executePayment",
+                        "confirmDelivery",
+                        "handleExecutionFailure",
+                    ],
                 },
                 "layer_5_product_integration": {
                     "description": "KoreVault/KoreNet/Other Products - Pull from reconciled ledger. Account balance reflects settled + paid funds. Product systems fully synchronized.",
                     "escrow_integration": "ProductSyncEscrow.sol - Coordinates multi-system updates and ensures ecosystem consistency",
                     "smart_contract_address": "0x7A8B9C0D...ProductSyncEscrow",
-                    "escrow_functions": ["lockForSync", "validateSystemConsistency", "coordinateUpdates", "confirmSynchronization"]
-                }
+                    "escrow_functions": [
+                        "lockForSync",
+                        "validateSystemConsistency",
+                        "coordinateUpdates",
+                        "confirmSynchronization",
+                    ],
+                },
             },
             "1_escrow_smart_contract_orchestration": {
                 "master_escrow_controller": {
                     "description": "MasterEscrowController.sol - Orchestrates all escrow contracts throughout payment lifecycle",
                     "smart_contract_address": "0x0A1B2C3D...MasterController",
-                    "functions": ["initializePaymentEscrow", "progressThroughLayers", "validateAllEscrows", "finalizeTransaction", "handleGlobalFailure"]
+                    "functions": [
+                        "initializePaymentEscrow",
+                        "progressThroughLayers",
+                        "validateAllEscrows",
+                        "finalizeTransaction",
+                        "handleGlobalFailure",
+                    ],
                 },
                 "escrow_state_management": {
-                    "states": ["INITIATED", "VALIDATED", "SETTLED", "POSTED", "RECONCILED", "EXECUTED", "INTEGRATED", "COMPLETED"],
+                    "states": [
+                        "INITIATED",
+                        "VALIDATED",
+                        "SETTLED",
+                        "POSTED",
+                        "RECONCILED",
+                        "EXECUTED",
+                        "INTEGRATED",
+                        "COMPLETED",
+                    ],
                     "state_transitions": "Each layer must complete successfully before progressing to next",
                     "rollback_capability": "Atomic rollback to any previous state on failure",
-                    "audit_logging": "Immutable state change logging with Merkle tree verification"
+                    "audit_logging": "Immutable state change logging with Merkle tree verification",
                 },
                 "cross_escrow_coordination": {
                     "description": "Ensures all escrows work together to guarantee transaction completion",
                     "coordination_contract": "EscrowCoordinator.sol",
-                    "functions": ["lockAllEscrows", "validateCrossEscrowConsistency", "coordinateReleases", "handlePartialFailures"]
+                    "functions": [
+                        "lockAllEscrows",
+                        "validateCrossEscrowConsistency",
+                        "coordinateReleases",
+                        "handlePartialFailures",
+                    ],
                 },
                 "escrow_failure_recovery": {
                     "description": "Comprehensive failure recovery and funds protection",
                     "recovery_contract": "EscrowRecovery.sol",
-                    "functions": ["detectFailures", "initiateRecovery", "redistributeFunds", "generateFailureReport"]
-                }
+                    "functions": [
+                        "detectFailures",
+                        "initiateRecovery",
+                        "redistributeFunds",
+                        "generateFailureReport",
+                    ],
+                },
             },
             "2_kip_resync_comprehensive_workflow": {
                 "kip_resync_initiation": {
                     "description": "Triggers comprehensive resync across all KoreNet systems (KoreVault, KoreGuard, KorePulse, KoreRouter, KoreSettlement)",
                     "escrow_integration": "ResyncEscrow.sol ensures atomic system synchronization",
-                    "escrow_functions": ["lockSystemsForResync", "validateConsistency", "commitChanges", "rollbackOnFailure"]
+                    "escrow_functions": [
+                        "lockSystemsForResync",
+                        "validateConsistency",
+                        "commitChanges",
+                        "rollbackOnFailure",
+                    ],
                 },
                 "comprehensive_release_workflow": {
                     "description": "Post-settlement release workflow with ULL broadcasting, LICK signoff, and multi-signature validation",
                     "escrow_integration": "ReleaseWorkflowEscrow.sol manages multi-signature releases",
-                    "escrow_functions": ["lockForRelease", "validateSignatures", "broadcastULL", "confirmLICKSignoff"]
+                    "escrow_functions": [
+                        "lockForRelease",
+                        "validateSignatures",
+                        "broadcastULL",
+                        "confirmLICKSignoff",
+                    ],
                 },
                 "final_settlement_processing": {
                     "description": "Final settlement marking with automatic clearing, compliance validation, and regulatory reporting",
                     "escrow_integration": "FinalSettlementEscrow.sol ensures complete transaction closure",
-                    "escrow_functions": ["lockFinalSettlement", "validateCompliance", "generateReports", "markComplete"]
+                    "escrow_functions": [
+                        "lockFinalSettlement",
+                        "validateCompliance",
+                        "generateReports",
+                        "markComplete",
+                    ],
                 },
                 "post_settlement_reconciliation": {
                     "description": "Complete ledger reconciliation with hash verification and audit trail generation",
                     "escrow_integration": "PostReconciliationEscrow.sol validates final state consistency",
-                    "escrow_functions": ["lockForFinalReconciliation", "validateHashChain", "generateAuditTrail", "confirmFinalState"]
-                }
+                    "escrow_functions": [
+                        "lockForFinalReconciliation",
+                        "validateHashChain",
+                        "generateAuditTrail",
+                        "confirmFinalState",
+                    ],
+                },
             },
             "2_core_workflow_layers": {
                 "data_input_layer": "Accepts raw transaction data (JSON, CSV, API feeds). Normalizes into unified KIP schema. Applies validation rules (amount, date, ISO20022 format).",
                 "processing_layer": "Maps validated data into KIP General Ledger. Runs accounting logic (debits/credits). Triggers posting to Core Banking System (CBS).",
                 "compliance_and_regulatory_layer": "Runs AML checks, applies KYC validation, ensures FATF, OFAC, SEC, EU-ESMA, MAS, FCA, BIS standards. UCC-1, IBOE, and Smart Contracts Bill of Lading included.",
                 "approval_layer": "Multi-signatory workflow (checker/maker/approver). Audit trails logged in immutable blockchain record. Regulatory reporting hooks enabled (SWIFT, SEPA, Fedwire, RTGS).",
-                "composite_alliance_layer": "Connects with Central Banks, Private Banks, Forex desks. Integrates with TradeFi, Wise, Revolut, Amex, Visa, Mastercard, UnionPay. Supports Digital Asset Custody (USDT, BNB, ETH, BTC, Sovereign Coins)."
+                "composite_alliance_layer": "Connects with Central Banks, Private Banks, Forex desks. Integrates with TradeFi, Wise, Revolut, Amex, Visa, Mastercard, UnionPay. Supports Digital Asset Custody (USDT, BNB, ETH, BTC, Sovereign Coins).",
             },
             "3_universal_payment_sequencing": {
                 "payment_processing_sequence": [
@@ -140,31 +228,56 @@ kip_workflow = {
                     "5. Payment Execution (fund transfer)",
                     "6. Product Integration (system sync)",
                     "7. KIP Resync (comprehensive update)",
-                    "8. Final Settlement (completion marking)"
+                    "8. Final Settlement (completion marking)",
                 ],
                 "gateway_routing": {
                     "domestic_rails": ["SARB", "SAMOS", "RTC", "SASWITCH"],
-                    "international_rails": ["SWIFT", "Nostro", "Correspondent Banking", "RTGS"],
-                    "digital_rails": ["Blockchain", "Digital Assets", "Stablecoins", "CBDCs"]
+                    "international_rails": [
+                        "SWIFT",
+                        "Nostro",
+                        "Correspondent Banking",
+                        "RTGS",
+                    ],
+                    "digital_rails": [
+                        "Blockchain",
+                        "Digital Assets",
+                        "Stablecoins",
+                        "CBDCs",
+                    ],
                 },
                 "reconciler_functions": [
                     "Real-time balance tracking",
-                    "Multi-ledger synchronization", 
+                    "Multi-ledger synchronization",
                     "Settlement confirmation",
                     "Exception handling",
-                    "Audit trail generation"
-                ]
+                    "Audit trail generation",
+                ],
             },
             "4_reporting_layer": {
                 "formats": ["PDF", "XLSX", "JSON", "CSV"],
                 "table_formatting": "Word-wrapped cells to prevent overflow.",
-                "headers": ["ReportID", "GeneratedBy", "Timestamp", "ComplianceStatus", "ArchitectureVersion"]
+                "headers": [
+                    "ReportID",
+                    "GeneratedBy",
+                    "Timestamp",
+                    "ComplianceStatus",
+                    "ArchitectureVersion",
+                ],
             },
             "5_integration_modules": {
                 "universal_payment_gateway": {
-                    "gateway_types": ["Banking", "Digital Assets", "Cross-border", "Domestic"],
+                    "gateway_types": [
+                        "Banking",
+                        "Digital Assets",
+                        "Cross-border",
+                        "Domestic",
+                    ],
                     "settlement_engines": ["Real-time", "Batch", "Hybrid", "Instant"],
-                    "reconciliation_systems": ["Auto-reconciler", "Manual review", "Exception handling"]
+                    "reconciliation_systems": [
+                        "Auto-reconciler",
+                        "Manual review",
+                        "Exception handling",
+                    ],
                 },
                 "api_gateway": ["REST", "gRPC", "GraphQL", "WebSocket"],
                 "smart_contracts": ["Ethereum", "BSC", "Solana", "Hyperledger"],
@@ -174,8 +287,8 @@ kip_workflow = {
                     "digital_asset_settlement": True,
                     "hybrid_cross_border_instant_settlement": True,
                     "universal_reconciliation": True,
-                    "comprehensive_release_workflow": True
-                }
+                    "comprehensive_release_workflow": True,
+                },
             },
             "6_security_and_audit": {
                 "encryption": ["AES-256", "Quantum-Resistant", "End-to-End"],
@@ -186,23 +299,28 @@ kip_workflow = {
                     "settlement_tracking": "Complete payment lifecycle tracking",
                     "reconciliation_logs": "Real-time balance and ledger reconciliation",
                     "compliance_records": "AML, KYC, sanctions, and regulatory compliance",
-                    "gateway_monitoring": "Universal payment gateway transaction monitoring"
-                }
+                    "gateway_monitoring": "Universal payment gateway transaction monitoring",
+                },
             },
             "5_json_generator_integration": {
                 "produces": [
                     "ISO20022 messages (pacs.008, pain.001)",
                     "Compliance metadata (AML/KYC flags)",
                     "Approval workflow states (Draft → Pending → Approved → Settled)",
-                    "Report schema with word wrapping enabled"
+                    "Report schema with word wrapping enabled",
                 ]
             },
             "6_compliance_and_approval": {
                 "basel_alignment": "Basel III / IV",
                 "jurisdictional_scope": ["US", "EU", "APAC", "MENA"],
                 "audit_ready": ["SEC", "ESMA", "MAS", "FCA", "BIS"],
-                "composite_alliance_coverage": ["Centralized Banks", "DeFi Protocols", "Private Equity", "Trade Finance"]
-            }
+                "composite_alliance_coverage": [
+                    "Centralized Banks",
+                    "DeFi Protocols",
+                    "Private Equity",
+                    "Trade Finance",
+                ],
+            },
         },
         "runtime_config": {
             "word_wrap_enabled": True,
@@ -212,9 +330,9 @@ kip_workflow = {
             "security": {
                 "enable_encryption": True,
                 "enable_multisig": True,
-                "audit_trail": True
-            }
-        }
+                "audit_trail": True,
+            },
+        },
     }
 }
 
@@ -247,21 +365,30 @@ def generate_pdf(output_dir, data):
     def _footer(canvas_obj, doc_obj):
         canvas_obj.saveState()
         footer_text = f"Page {doc_obj.page}"
-        canvas_obj.setFont('Helvetica', 8)
+        canvas_obj.setFont("Helvetica", 8)
         canvas_obj.setFillColor(colors.grey)
         width, height = A4
         canvas_obj.drawCentredString(width / 2.0, 12 * mm, footer_text)
         canvas_obj.restoreState()
 
     doc = SimpleDocTemplate(
-        pdf_path, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, topMargin=15 * mm, bottomMargin=20 * mm
+        pdf_path,
+        pagesize=A4,
+        leftMargin=15 * mm,
+        rightMargin=15 * mm,
+        topMargin=15 * mm,
+        bottomMargin=20 * mm,
     )
     styles = getSampleStyleSheet()
     body_style = styles["Normal"]
     body_style.fontSize = 9
     body_style.leading = 11
-    title_style = ParagraphStyle("Title", parent=styles["Heading1"], alignment=1, spaceAfter=6)
-    meta_style = ParagraphStyle("Meta", parent=styles["Normal"], fontSize=8, textColor=colors.darkgrey)
+    title_style = ParagraphStyle(
+        "Title", parent=styles["Heading1"], alignment=1, spaceAfter=6
+    )
+    meta_style = ParagraphStyle(
+        "Meta", parent=styles["Normal"], fontSize=8, textColor=colors.darkgrey
+    )
 
     elements = []
     # Title
@@ -291,7 +418,10 @@ def generate_pdf(output_dir, data):
     # We'll add outline/bookmark entries during build using the canvas available in afterFlowable
     def _after_flowable(flowable):
         try:
-            if hasattr(flowable, "getPlainText") and getattr(flowable, "style", None) is not None:
+            if (
+                hasattr(flowable, "getPlainText")
+                and getattr(flowable, "style", None) is not None
+            ):
                 txt = flowable.getPlainText()
                 if flowable.style.name == "Heading2":
                     # create a safe key for the bookmark
@@ -340,7 +470,8 @@ def generate_pdf(output_dir, data):
 def _post_process_pdf_add_bookmarks(pdf_path: str, section_titles):
     """Post-process a PDF to add bookmark entries for each section title.
     This function searches each page for the section title text and adds a bookmark to that page.
-    It uses PyPDF2 and attempts to call either modern or legacy API (`add_outline_item` or `addBookmark`)."""
+    It uses PyPDF2 and attempts to call either modern or legacy API (`add_outline_item` or `addBookmark`).
+    """
     try:
         reader = PyPDF2.PdfReader(pdf_path)
     except Exception:
@@ -442,8 +573,10 @@ def generate_tabular_outputs(output_dir, data, formats=("xlsx", "csv")):
                             value = ""
                         if len(value) > max_length:
                             max_length = len(value)
-                    adjusted_width = (max_length + 2)
-                    ws.column_dimensions[get_column_letter(column)].width = adjusted_width
+                    adjusted_width = max_length + 2
+                    ws.column_dimensions[get_column_letter(column)].width = (
+                        adjusted_width
+                    )
             wb.save(excel_path)
         except Exception as e:
             logger.warning("Failed to post-process XLSX formatting: %s", e)
@@ -463,19 +596,41 @@ def generate_tabular_outputs(output_dir, data, formats=("xlsx", "csv")):
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="Generate KIP workflow reports (JSON, PDF, XLSX, CSV)")
-    parser.add_argument(
-        "--output-dir", "-o", default=os.path.join(os.path.dirname(__file__), "..", "kip_reports"), help="Output directory for reports"
+    parser = argparse.ArgumentParser(
+        description="Generate KIP workflow reports (JSON, PDF, XLSX, CSV)"
     )
-    parser.add_argument("--formats", "-f", default="pdf,xlsx,csv,json", help="Comma-separated list of formats to generate: pdf,xlsx,csv,json")
-    parser.add_argument("--overwrite", action="store_true", help="Overwrite existing outputs if present")
-    parser.add_argument("--data-file", type=str, help="Path to a JSON file to load data from instead of built-in sample")
-    parser.add_argument("--sections", type=str, help="Comma-separated list of top-level documentation sections to include (by key)")
+    parser.add_argument(
+        "--output-dir",
+        "-o",
+        default=os.path.join(os.path.dirname(__file__), "..", "kip_reports"),
+        help="Output directory for reports",
+    )
+    parser.add_argument(
+        "--formats",
+        "-f",
+        default="pdf,xlsx,csv,json",
+        help="Comma-separated list of formats to generate: pdf,xlsx,csv,json",
+    )
+    parser.add_argument(
+        "--overwrite", action="store_true", help="Overwrite existing outputs if present"
+    )
+    parser.add_argument(
+        "--data-file",
+        type=str,
+        help="Path to a JSON file to load data from instead of built-in sample",
+    )
+    parser.add_argument(
+        "--sections",
+        type=str,
+        help="Comma-separated list of top-level documentation sections to include (by key)",
+    )
     return parser.parse_args()
 
 
 def main():
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
+    )
     logger = logging.getLogger(__name__)
     args = parse_args()
     output_dir = os.path.abspath(args.output_dir)
@@ -504,7 +659,12 @@ def main():
                 new_docs[sec] = all_docs[sec]
             else:
                 logger.warning("Requested section '%s' not found in documentation", sec)
-        data = {"kip_workflow_full_integration": {**data["kip_workflow_full_integration"], "documentation": new_docs}}
+        data = {
+            "kip_workflow_full_integration": {
+                **data["kip_workflow_full_integration"],
+                "documentation": new_docs,
+            }
+        }
 
     written = {}
     # JSON
@@ -513,7 +673,10 @@ def main():
         if overwrite or not os.path.exists(json_path):
             written["json"] = save_json(output_dir, data)
         else:
-            logger.info("JSON exists at %s and --overwrite not set; skipping JSON write", json_path)
+            logger.info(
+                "JSON exists at %s and --overwrite not set; skipping JSON write",
+                json_path,
+            )
 
     # PDF
     if "pdf" in formats:
@@ -521,7 +684,10 @@ def main():
         if overwrite or not os.path.exists(pdf_path):
             written["pdf"] = generate_pdf(output_dir, data)
         else:
-            logger.info("PDF exists at %s and --overwrite not set; skipping PDF generation", pdf_path)
+            logger.info(
+                "PDF exists at %s and --overwrite not set; skipping PDF generation",
+                pdf_path,
+            )
 
     # xlsx/csv
     tab_formats = [f for f in ("xlsx", "csv") if f in formats]
@@ -534,7 +700,7 @@ def main():
         logger.info("- %s : %s", k, v)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
 
 

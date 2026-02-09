@@ -4,14 +4,14 @@ using Microsoft.Extensions.Logging;
 
 namespace MicrosoftFabric.Integration.Module.Services;
 
-public class MicrosoftFabric.IntegrationService : IMicrosoftFabric.IntegrationService
+public class MicrosoftFabricIntegrationService : IMicrosoftFabricIntegrationService
 {
-    private readonly ILogger<MicrosoftFabric.IntegrationService> _logger;
+    private readonly ILogger<MicrosoftFabricIntegrationService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
-    public MicrosoftFabric.IntegrationService(
-        ILogger<MicrosoftFabric.IntegrationService> logger,
+    public MicrosoftFabricIntegrationService(
+        ILogger<MicrosoftFabricIntegrationService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)
     {

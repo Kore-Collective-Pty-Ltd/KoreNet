@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Services
 {
@@ -40,7 +40,7 @@ namespace KoreNet.API.Services
 
         public async Task<BatchMigrationResult> MigrateBatchAsync(BatchMigrationRequest request, CancellationToken ct = default)
         {
-            var batchId = Guid.NewGuid().ToString();
+            var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Starting batch migration {BatchId} with {Count} users",
                 batchId, request.Users.Count);
 
