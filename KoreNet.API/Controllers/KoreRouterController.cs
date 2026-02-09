@@ -1,0 +1,105 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/korerouter")]
+    [Authorize]
+    public class KoreRouterController : ControllerBase
+    {
+        [HttpPost("route")]
+        public async Task<IActionResult> RoutePayment([FromBody] RoutePaymentRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                routeId = $"KR-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                selectedRoute = new
+                {
+                    corridor = $"{request.SourceCountry}->{request.DestinationCountry}",
+                    rail = request.PreferredRail ?? "SWIFT",
+                    intermediaryBank = "CITIBANK",
+                    estimatedTime = "T+0",
+                    estimatedFee = request.Amount * 0.001m
+                },
+                alternativeRoutes = new[]
+                {
+                    new { rail = "WISE", estimatedTime = "T+0", fee = request.Amount * 0.005m },
+                    new { rail = "RTGS", estimatedTime = "T+0", fee = request.Amount * 0.0005m }
+                },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("routes")]
+        public async Task<IActionResult> GetRoutes([FromQuery] string? corridor)
+        {
+            return Ok(new
+            {
+                success = true,
+                routes = new[]
+                {
+                    new { corridor = "ZA->US", rails = new[] { "SWIFT", "WISE", "RTGS" }, status = "ACTIVE" },
+                    new { corridor = "ZA->GB", rails = new[] { "SWIFT", "WISE" }, status = "ACTIVE" },
+                    new { corridor = "ZA->HK", rails = new[] { "SWIFT" }, status = "ACTIVE" },
+                    new { corridor = "ZA->CN", rails = new[] { "SWIFT", "BOC" }, status = "ACTIVE" },
+                    new { corridor = "US->GB", rails = new[] { "SWIFT", "WISE", "FEDWIRE" }, status = "ACTIVE" },
+                    new { corridor = "HK->CN", rails = new[] { "SWIFT", "CNAPS" }, status = "ACTIVE" }
+                },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public async Task<IActionResult> Health()
+        {
+            return Ok(new
+            {
+                service = "KoreRouter",
+                status = "HEALTHY",
+                version = "7.7.7",
+                activeRoutes = 12,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("optimize")]
+        public async Task<IActionResult> OptimizeRoute([FromBody] OptimizeRouteRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                optimizationId = $"OPT-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                originalRoute = request.CurrentRoute,
+                optimizedRoute = new
+                {
+                    rail = "SWIFT",
+                    corridor = request.Corridor,
+                    savings = request.Amount * 0.002m,
+                    timeImprovement = "2h faster"
+                },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+    }
+
+    public class RoutePaymentRequest
+    {
+        public string SourceCountry { get; set; } = "ZA";
+        public string DestinationCountry { get; set; } = "US";
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "USD";
+        public string? PreferredRail { get; set; }
+    }
+
+    public class OptimizeRouteRequest
+    {
+        public string Corridor { get; set; } = string.Empty;
+        public string CurrentRoute { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+    }
+}

@@ -1,0 +1,120 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class NostroController : ControllerBase
+    {
+        [HttpPost("register")]
+        public async Task<IActionResult> RegisterNostroAccount([FromBody] NostroRegisterRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                nostroId = $"NST-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                bankName = request.BankName,
+                swiftCode = request.SwiftCode,
+                accountNumber = request.AccountNumber,
+                currency = request.Currency,
+                status = "REGISTERED",
+                createdAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("{nostroId}/balance")]
+        public async Task<IActionResult> GetBalance(string nostroId)
+        {
+            return Ok(new
+            {
+                success = true,
+                nostroId,
+                balance = 0m,
+                availableBalance = 0m,
+                pendingCredits = 0m,
+                pendingDebits = 0m,
+                currency = "USD",
+                lastReconciled = DateTime.UtcNow.ToString("O"),
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("{nostroId}/reconcile")]
+        public async Task<IActionResult> Reconcile(string nostroId)
+        {
+            return Ok(new
+            {
+                success = true,
+                nostroId,
+                reconciliationId = $"RECON-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                status = "RECONCILED",
+                discrepancies = 0,
+                reconciledAt = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("{nostroId}/transfer")]
+        public async Task<IActionResult> Transfer(string nostroId, [FromBody] NostroTransferRequest request)
+        {
+            return Ok(new
+            {
+                success = true,
+                transferId = $"NSTT-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                fromNostro = nostroId,
+                toAccount = request.ToAccount,
+                amount = request.Amount,
+                currency = request.Currency,
+                uetr = Guid.NewGuid().ToString().ToUpper(),
+                status = "INITIATED",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("accounts")]
+        public async Task<IActionResult> ListAccounts()
+        {
+            return Ok(new
+            {
+                success = true,
+                accounts = Array.Empty<object>(),
+                totalCount = 0,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("{nostroId}/statement")]
+        public async Task<IActionResult> GetStatement(string nostroId, [FromQuery] string? fromDate, [FromQuery] string? toDate)
+        {
+            return Ok(new
+            {
+                success = true,
+                nostroId,
+                fromDate = fromDate ?? DateTime.UtcNow.AddDays(-30).ToString("yyyy-MM-dd"),
+                toDate = toDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                entries = Array.Empty<object>(),
+                openingBalance = 0m,
+                closingBalance = 0m,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+    }
+
+    public class NostroRegisterRequest
+    {
+        public string BankName { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string Currency { get; set; } = "USD";
+    }
+
+    public class NostroTransferRequest
+    {
+        public string ToAccount { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "USD";
+    }
+}
