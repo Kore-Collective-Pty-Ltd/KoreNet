@@ -10,6 +10,7 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(title="KoreChain Listener Service")
 
+
 @app.get("/health")
 async def health_check():
     networks = os.getenv("NETWORKS", "ethereum,tron,bsc,solana")
@@ -19,12 +20,14 @@ async def health_check():
         "service": "korechain-listener",
         "version": "7.7.7",
         "networks": networks,
-        "tokens": tokens
+        "tokens": tokens,
     }
+
 
 @app.get("/")
 async def root():
     return {"message": "KoreChain Listener Service", "version": "7.7.7"}
+
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "80"))

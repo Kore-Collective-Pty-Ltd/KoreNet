@@ -1,0 +1,36 @@
+{
+  "document_type": "MT950_STATEMENT",
+  "account_holder": "EQUITY ASSETS INTERNATIONAL",
+  "account_number": "1301599765",
+  "account_type": "Business Account",
+  "bank": "Wells Fargo",
+  "swift_code": "WFBIUS6SXXX",
+  "routing_number": "121000248",
+  "bank_address": "1408 Lake Tapps Pkwy SE Ste 101, Auburn, WA 98092",
+  "beneficiary_address": "18306 DRIFTWOOD DRIVE E, LAKE TAPPS WA 98391",
+  "currency": "USD",
+  "statement_period": {
+    "start": "2025-12-28T14:06:51.456617",
+    "end": "2026-01-27T14:06:51.456617"
+  },
+  "balances": {
+    "opening": 500000.0,
+    "closing": 1599650.0,
+    "available": 1599650.0,
+    "total_credits": 1270000.0,
+    "total_debits": 170350.0
+  },
+  "transaction_count": 9,
+  "authentication": {
+    "lick_enabled": true,
+    "lick_variants": 21,
+    "uv_enabled": true,
+    "uv_variants": 16,
+    "omnivision_enabled": true
+  },
+  "generated_at": "2026-01-27T14:06:51.456617",
+  "files": {
+    "swift_message": "MT950_Equity_Assets_Wells_Fargo_20260127_140651.txt",
+    "pdf_statement": "MT950_Equity_Assets_Wells_Fargo_20260127_140651.pdf"
+  }
+}

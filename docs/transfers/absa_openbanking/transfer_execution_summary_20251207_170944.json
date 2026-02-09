@@ -1,0 +1,96 @@
+{
+  "executionTimestamp": "2025-12-07T17:09:44.524370+00:00",
+  "mode": "PRODUCTION",
+  "paymentType": "BANK_PAYMENT",
+  "orchestrator": "FSO",
+  "settlementType": "T+0",
+  "paymentRail": "DOMESTIC_EFT",
+  "koreId": "07122501/A05ECC6C-C6C5-41F0-972B-584E",
+  "uetr": "02e74901-9648-45e9-8756-da3b027e4ddf",
+  "trn": "ABSA-OB-20251207-F8CE",
+  "source": {
+    "accountName": "Kore Collective Pty Ltd - Commercial Treasury",
+    "accountNumber": "4095419033",
+    "bankName": "ABSA Bank Limited",
+    "swiftCode": "ABSAZAJJ",
+    "branchCode": "632005",
+    "branchName": "ABSA Private Wealth Banking",
+    "bankAddress": "Absa, South Campus, Ground Floor, 15 Alice Lane, Sandton, 2196, South Africa",
+    "currency": "ZAR",
+    "accountType": "Commercial Treasury Account",
+    "coreledgerId": "KC-CORELEDGER-ABSA-TREASURY",
+    "iban": ""
+  },
+  "sourceFromCoreledger": {
+    "bank": "ABSA",
+    "swift": "ABSAZAJJ",
+    "currency": "ZAR",
+    "type": "NOSTRO",
+    "account": "4110296083",
+    "relationship_manager": "Francois Venter",
+    "bank_officer": "Zanele Khumalo"
+  },
+  "beneficiary": {
+    "accountName": "Bryan Wayne Maiden",
+    "accountNumber": "63143136273",
+    "bankName": "First National Bank",
+    "swiftCode": "FIRNZAJJ",
+    "branchCode": "250655",
+    "bankAddress": "FNB Bank City, Simmonds Street, Johannesburg, South Africa",
+    "accountHolder": "Bryan Wayne Maiden",
+    "currency": "ZAR"
+  },
+  "amount": {
+    "value": 50000.0,
+    "currency": "ZAR",
+    "formatted": "ZAR 50,000.00"
+  },
+  "reference": "KC-TREASURY-BWM-T0",
+  "purpose": "Treasury Distribution - T+0 Settlement",
+  "paymentResult": {
+    "status": "PENDING_BANK_EXECUTION",
+    "paymentId": "07122501/A05ECC6C-C6C5-41F0-972B-584E",
+    "koreId": "07122501/A05ECC6C-C6C5-41F0-972B-584E",
+    "uetr": "02e74901-9648-45e9-8756-da3b027e4ddf",
+    "trn": "ABSA-OB-20251207-F8CE",
+    "mt103Message": "{1:F01ABSAZAJJXXXX0000000000}\n{2:I103FIRNZAJJXXXXN}\n{3:{108:02e74901-9648-45e9-8756-da3b027e4ddf}}\n{4:\n:20:ABSA-OB-20251207-F8CE\n:23B:CRED\n:32A:251207ZAR50000.00\n:33B:ZAR50000.00\n:50K:/4095419033\nKore Collective Pty Ltd - Commercial Treasury\n70 Kruger Street President Park AH,\n:52A:ABSAZAJJ\n:53A:ABSAZAJJ\n:57A:FIRNZAJJ\n:59:/63143136273\nBryan Wayne Maiden\nFNB Bank City, Simmonds Street, Joh\n:70:KC-TREASURY-BWM-T0\n07122501/A05ECC6C-C6C5-41F0-972B-584E\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n/REC/DOMESTIC EFT T+0 SETTLEMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
+    "message": "Payment queued for execution via ABSA OpenBanking",
+    "executionMethod": "LOCAL_QUEUE_FSO",
+    "timestamp": "2025-12-07T17:09:43.119062+00:00",
+    "orchestrator": "FSO",
+    "rail": "DOMESTIC_EFT"
+  },
+  "settlementResult": {
+    "status": "PENDING_SETTLEMENT",
+    "settlementId": "ABSA-OB-20251207-F8CE",
+    "koreId": "07122501/A05ECC6C-C6C5-41F0-972B-584E",
+    "uetr": "02e74901-9648-45e9-8756-da3b027e4ddf",
+    "message": "Settlement queued for T+0 execution",
+    "executionMethod": "LOCAL_QUEUE",
+    "timestamp": "2025-12-07T17:09:43.801848+00:00"
+  },
+  "uvResult": {
+    "trackingId": "UV-07122501/A05ECC6C-C6C5-41F0-972B-584E",
+    "status": "TRACKED",
+    "syncTargets": [
+      "omnivision",
+      "korePulse",
+      "koreGuard",
+      "koreRouter",
+      "koreSettlement",
+      "ull",
+      "masterVault"
+    ],
+    "timestamp": "2025-12-07T17:09:44.507680+00:00"
+  },
+  "pdfDocument": "/home/ubuntu/repos/KoreNet/docs/transfers/absa_openbanking/ABSA_OpenBanking_Transfer_Confirmation_20251207_170944.pdf",
+  "relationshipManager": {
+    "fullName": "Mphakong Matsomane",
+    "title": "Family Office Banker",
+    "department": "Private Wealth Banking",
+    "email": "Mphakong.Matsomane@absa.africa",
+    "phone": "+27 82 867 9484"
+  },
+  "webhookUrl": "https://api.korenet.cloud/api/open-banking/webhooks/absa",
+  "note": "Bank payment initiated. Escrow smart contract will be updated when bank confirms payment via webhook."
+}

@@ -1,0 +1,41 @@
+{
+  "document_id": "EU-ABA-20260118_181656-70C30E7C",
+  "document_type": "TARGET2_CUSTOMER_POSTING_ASSERTION",
+  "region": "EUROPE_WEST",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ABA",
+    "name": "AACHENER BAUSPARKASSE AG",
+    "swift": "AABSDE31",
+    "country": "DE",
+    "currency": "EUR",
+    "region": "EUROPE_WEST",
+    "risk_class": "MEDIUM_LOW",
+    "sla_posting_max_hours": 24,
+    "settlement_rail": "TARGET2/SEPA/CHAPS/BACS/FPS"
+  },
+  "settlement_system": "TARGET2",
+  "settlement_finality": {
+    "status": "FINAL_IRREVOCABLE",
+    "legal_basis": "Settlement Finality Directive 98/26/EC",
+    "cannot_be_unwound": true
+  },
+  "customer_posting": {
+    "status": "OVERDUE",
+    "compliance_blocking_permitted": false,
+    "exceptions": [
+      "REGULATORY_INSTRUCTION",
+      "COURT_ORDER",
+      "SAR_FILED"
+    ]
+  },
+  "diversion_emphasis": [
+    "TARGET2 confirmation vs internal posting",
+    "Compliance desk post-settlement blocking"
+  ],
+  "default_action": "ESCALATE BEFORE WITHDRAWAL",
+  "lick_signature": "LICK-0909A7CFD84541B85FB7E67BA5417DD0",
+  "confirmation_hash": "5aa9444934b8f1f1605ababa57500141bba39a27e481449b1b54f5aaf8bddabf"
+}

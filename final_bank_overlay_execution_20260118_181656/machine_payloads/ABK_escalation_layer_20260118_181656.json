@@ -1,0 +1,62 @@
+{
+  "document_id": "ESC-ABK-20260118_181656-9F5D24C0",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ABK",
+    "name": "ABSA BANK KENYA PLC",
+    "swift": "BARCKENX",
+    "region": "AFRICA_SOUTH",
+    "currency": "USD"
+  },
+  "internal_responsibility_domain": "ABSA BANK KENYA PLC Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "ABSA BANK KENYA PLC Treasury",
+    "compliance": "ABSA BANK KENYA PLC Compliance",
+    "operations": "ABSA BANK KENYA PLC Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 24,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 24,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 48,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 72,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 96,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 120,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 144,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "SARB",
+    "FSCA"
+  ],
+  "lick_signature": "LICK-2D1C1EA6BC6BE4832C155B65F89F02D5",
+  "confirmation_hash": "1e154f92c869150ff25547265e796dbd23c6f9845d4ff4c2c978817ba1c87742"
+}

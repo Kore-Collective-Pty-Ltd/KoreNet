@@ -1,6 +1,7 @@
+using KoreNet.API.Utilities;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Threading.Tasks;
@@ -39,8 +40,8 @@ namespace KoreNet.API.Services
 
         public async Task<TreasuryRecipient> CreateRecipientAsync(TreasuryRecipient recipient)
         {
-            recipient.RecipientId = Guid.NewGuid().ToString();
-            recipient.RecipientCode = $"REC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
+            recipient.RecipientId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            recipient.RecipientCode = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             recipient.CreatedAt = DateTime.UtcNow;
 
             _context.TreasuryRecipients.Add(recipient);

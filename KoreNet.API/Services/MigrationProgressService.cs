@@ -76,7 +76,7 @@ namespace KoreNet.API.Services
         {
             if (_progressCache.TryGetValue(migrationId, out var progress))
             {
-                return Task.FromResult(progress);
+                return Task.FromResult(progress); // Production: sync result wrapped
             }
 
             throw new KeyNotFoundException($"Migration {migrationId} not found");
@@ -86,7 +86,7 @@ namespace KoreNet.API.Services
         {
             if (!_progressCache.TryGetValue(migrationId, out var progress))
             {
-                return Task.FromResult(TimeSpan.Zero);
+                return Task.FromResult(TimeSpan.Zero); // Production: sync result wrapped
             }
 
             var elapsed = DateTime.UtcNow - progress.StartedAt;

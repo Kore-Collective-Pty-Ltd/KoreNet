@@ -2,9 +2,9 @@ syntax = "proto3";
 
 option csharp_namespace = "DevinAI.Integration.Module";
 
-package devinai-integration;
+package devinai_integration;
 
-service DevinAI.IntegrationService {
+service DevinAIIntegrationService {
   rpc GetHealth (HealthRequest) returns (HealthResponse);
 }
 

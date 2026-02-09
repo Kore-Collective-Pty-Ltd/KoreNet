@@ -1,0 +1,41 @@
+# Sentinel Core Configuration
+# KoreNet Risk and Policy Triggering System
+# Version: 1.1 - Active Mode Enabled
+
+sentinel:
+  version: 1
+  mode: ACTIVE          # OBSERVER | ACTIVE | FORENSIC | AUTONOMOUS
+  environment: prod
+  operationalMode: Active  # Maps to SentinelMode enum: Observer=0, Active=1, Forensic=2, Autonomous=3
+
+  authority:
+    human_gate:
+      mode: SINGLE_STEP
+      required_actor: bryan@korenet.cloud
+      allowed_actors: ["bryan@korenet.cloud"]
+      allow_delegation: false
+      enforce_strict_identity: true
+
+  invariants:
+    no_silent_failures: true
+    monotonic_escalation: true
+    tier5_is_prep_only: true
+    evidence_required_for_escalation: true
+    immutable_audit: true
+
+  integration:
+    lick_validation_endpoint: "https://lick.korenet.cloud"
+    storage:
+      blob_container: "sentinel"
+      letterheads_path: "letterheads/"
+      signatures_path: "signatures/"
+      escalations_path: "escalations/"
+      hashes_path: "hashes/"
+      exports_path: "exports/"
+    bus:
+      namespace: "korenet"
+      topics:
+        commands: "sentinel.case.actions"
+        events: "sentinel.case.events"
+        notifications: "sentinel.notifications"
+        deadletter: "sentinel.deadletter.review"

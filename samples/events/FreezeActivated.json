@@ -1,0 +1,26 @@
+{
+  "eventId": "evt-sample-freeze-activated-001",
+  "eventType": "FreezeActivated",
+  "eventVersion": "1.0",
+  "timestampUtc": "2026-01-05T14:00:30.000Z",
+  "source": "freeze-kill-switch-control",
+  "severity": "CRITICAL",
+  "koreId": "050126TX/33333333-3333-3333-3333-333333333333",
+  "correlationId": "corr-sample-003",
+  "stateHint": "FROZEN",
+  "payload": {
+    "controlType": "FREEZE",
+    "action": "ACTIVATE",
+    "reason": "Beneficiary change detected on high-value transaction",
+    "approvalId": "appr-freeze-sample-001",
+    "requestedBy": "sentinel-worker",
+    "triggerRule": "BENEFICIARY_CHANGE_FREEZE",
+    "transactionDetails": {
+      "amount": "500000.00",
+      "currency": "ZAR",
+      "beneficiaryChanged": true
+    },
+    "approvalChain": ["OPS_LEAD", "COMPLIANCE_OFFICER"],
+    "notificationsSent": ["teams", "email", "sms"]
+  }
+}

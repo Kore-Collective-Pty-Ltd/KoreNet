@@ -5,22 +5,22 @@ namespace KoreVault.Master.Models
 {
     public class VaultSystemStatus
     {
-        public string Version { get; set; }
-        public string Status { get; set; }
+        public string Version { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
         public DateTime LastAudit { get; set; }
-        public MasterVaultInfo MasterVault { get; set; }
-        public PaymentRailsStatus PaymentRails { get; set; }
-        public QuantumSecurityStatus QuantumSecurity { get; set; }
-        public ArbitrageEngineStatus ArbitrageEngine { get; set; }
-        public ComplianceControlsStatus ComplianceControls { get; set; }
-        public OperationalParametersStatus OperationalParameters { get; set; }
+        public MasterVaultInfo MasterVault { get; set; } = new();
+        public PaymentRailsStatus PaymentRails { get; set; } = new();
+        public QuantumSecurityStatus QuantumSecurity { get; set; } = new();
+        public ArbitrageEngineStatus ArbitrageEngine { get; set; } = new();
+        public ComplianceControlsStatus ComplianceControls { get; set; } = new();
+        public OperationalParametersStatus OperationalParameters { get; set; } = new();
     }
 
     public class MasterVaultInfo
     {
-        public string VaultId { get; set; }
-        public string CurrentBalance { get; set; }
-        public Dictionary<string, string> SubVaults { get; set; }
+        public string VaultId { get; set; } = string.Empty;
+        public string CurrentBalance { get; set; } = string.Empty;
+        public Dictionary<string, string> SubVaults { get; set; } = new();
     }
 
     public class PaymentRailsStatus
@@ -33,73 +33,73 @@ namespace KoreVault.Master.Models
 
     public class QuantumSecurityStatus
     {
-        public string CurrentAlgorithm { get; set; }
+        public string CurrentAlgorithm { get; set; } = string.Empty;
         public DateTime NextRotation { get; set; }
-        public Dictionary<string, string> KeyRotationSchedule { get; set; }
+        public Dictionary<string, string> KeyRotationSchedule { get; set; } = new();
     }
 
     public class ArbitrageEngineStatus
     {
-        public string Algorithm { get; set; }
-        public string MaxExposure { get; set; }
-        public string SlippageControl { get; set; }
-        public string[] LiquidityGates { get; set; }
+        public string Algorithm { get; set; } = string.Empty;
+        public string MaxExposure { get; set; } = string.Empty;
+        public string SlippageControl { get; set; } = string.Empty;
+        public string[] LiquidityGates { get; set; } = Array.Empty<string>();
     }
 
     public class ComplianceControlsStatus
     {
-        public string[] RealTimeMonitoring { get; set; }
-        public string RefreshRate { get; set; }
-        public Dictionary<string, object> ApprovalWorkflows { get; set; }
+        public string[] RealTimeMonitoring { get; set; } = Array.Empty<string>();
+        public string RefreshRate { get; set; } = string.Empty;
+        public Dictionary<string, object> ApprovalWorkflows { get; set; } = new();
     }
 
     public class OperationalParametersStatus
     {
-        public Dictionary<string, string> SettlementFinality { get; set; }
-        public DisasterRecoveryStatus DisasterRecovery { get; set; }
+        public Dictionary<string, string> SettlementFinality { get; set; } = new();
+        public DisasterRecoveryStatus DisasterRecovery { get; set; } = new();
     }
 
     public class DisasterRecoveryStatus
     {
-        public string[] GeoRedundancy { get; set; }
-        public string RTO { get; set; }
-        public string RPO { get; set; }
+        public string[] GeoRedundancy { get; set; } = Array.Empty<string>();
+        public string RTO { get; set; } = string.Empty;
+        public string RPO { get; set; } = string.Empty;
     }
 
     public class MasterVaultRequest
     {
-        public string VaultId { get; set; }
-        public string SeedLiquidity { get; set; }
-        public string AuthMethod { get; set; }
-        public string[] Modules { get; set; }
-        public string ConfirmationCode { get; set; }
+        public string VaultId { get; set; } = string.Empty;
+        public string SeedLiquidity { get; set; } = string.Empty;
+        public string AuthMethod { get; set; } = string.Empty;
+        public string[] Modules { get; set; } = Array.Empty<string>();
+        public string ConfirmationCode { get; set; } = string.Empty;
     }
 
     public class VaultInitializationResult
     {
-        public string InitializationId { get; set; }
-        public string VaultId { get; set; }
-        public string Status { get; set; }
-        public string SeedLiquidity { get; set; }
-        public List<string> EnabledModules { get; set; }
-        public string ComplianceLevel { get; set; }
+        public string InitializationId { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string SeedLiquidity { get; set; } = string.Empty;
+        public List<string> EnabledModules { get; set; } = new();
+        public string ComplianceLevel { get; set; } = string.Empty;
         public bool QuantumSecurityEnabled { get; set; }
-        public Dictionary<string, string> VerificationEndpoints { get; set; }
+        public Dictionary<string, string> VerificationEndpoints { get; set; } = new();
     }
 
     public class ArbitrageRequest
     {
-        public string[] LiquiditySources { get; set; }
-        public Dictionary<string, object> TriggerConditions { get; set; }
-        public string MaxExposure { get; set; }
-        public string SlippageControl { get; set; }
+        public string[] LiquiditySources { get; set; } = Array.Empty<string>();
+        public Dictionary<string, object> TriggerConditions { get; set; } = new();
+        public string MaxExposure { get; set; } = string.Empty;
+        public string SlippageControl { get; set; } = string.Empty;
     }
 
     public class CrossVaultArbitrageResult
     {
-        public string ArbitrageId { get; set; }
-        public string Status { get; set; }
-        public string Message { get; set; }
+        public string ArbitrageId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
         public double ProfitRealized { get; set; }
         public int SwapsExecuted { get; set; }
         public TimeSpan ExecutionTime { get; set; }
@@ -109,56 +109,56 @@ namespace KoreVault.Master.Models
 
     public class ComplianceRequest
     {
-        public string TransactionId { get; set; }
+        public string TransactionId { get; set; } = string.Empty;
         public double Amount { get; set; }
-        public string Currency { get; set; }
-        public string Jurisdiction { get; set; }
-        public string SourceAccount { get; set; }
-        public string DestinationAccount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Jurisdiction { get; set; } = string.Empty;
+        public string SourceAccount { get; set; } = string.Empty;
+        public string DestinationAccount { get; set; } = string.Empty;
     }
 
     public class ComplianceValidationResult
     {
-        public string ValidationId { get; set; }
+        public string ValidationId { get; set; } = string.Empty;
         public bool IsCompliant { get; set; }
         public double ComplianceScore { get; set; }
-        public List<ComplianceCheckResult> ValidationResults { get; set; }
+        public List<ComplianceCheckResult> ValidationResults { get; set; } = new();
         public TimeSpan ProcessingTime { get; set; }
-        public string[] RegulatoryFrameworks { get; set; }
+        public string[] RegulatoryFrameworks { get; set; } = Array.Empty<string>();
     }
 
     public class ComplianceCheckResult
     {
-        public string CheckType { get; set; }
+        public string CheckType { get; set; } = string.Empty;
         public bool IsCompliant { get; set; }
         public double Score { get; set; }
-        public string[] Systems { get; set; }
-        public string Result { get; set; }
+        public string[] Systems { get; set; } = Array.Empty<string>();
+        public string Result { get; set; } = string.Empty;
     }
 
     public class VaultCreationResult
     {
-        public string VaultId { get; set; }
-        public string Balance { get; set; }
-        public string Status { get; set; }
+        public string VaultId { get; set; } = string.Empty;
+        public string Balance { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
     }
 
     public class ModuleActivationResult
     {
-        public List<string> EnabledModules { get; set; }
+        public List<string> EnabledModules { get; set; } = new();
         public DateTime ActivationTime { get; set; }
     }
 
     public class ComplianceSetupResult
     {
-        public string ComplianceLevel { get; set; }
-        public string[] MonitoringSystems { get; set; }
+        public string ComplianceLevel { get; set; } = string.Empty;
+        public string[] MonitoringSystems { get; set; } = Array.Empty<string>();
     }
 
     public class QuantumInitResult
     {
         public bool IsEnabled { get; set; }
-        public string Algorithm { get; set; }
+        public string Algorithm { get; set; } = string.Empty;
         public bool KeyRotationScheduled { get; set; }
     }
 
@@ -166,14 +166,14 @@ namespace KoreVault.Master.Models
     {
         public bool OpportunityExists { get; set; }
         public double ExpectedProfit { get; set; }
-        public string RiskLevel { get; set; }
+        public string RiskLevel { get; set; } = string.Empty;
     }
 
     public class PreApprovalResult
     {
         public bool IsApproved { get; set; }
-        public string ApprovalLevel { get; set; }
-        public string DenialReason { get; set; }
+        public string ApprovalLevel { get; set; } = string.Empty;
+        public string DenialReason { get; set; } = string.Empty;
     }
 
     public class AtomicSwapResult
@@ -198,25 +198,25 @@ namespace KoreVault.Master.Models
 
     public class SwiftMT103Transaction
     {
-        public string TransactionReference { get; set; }
-        public string ValueDate { get; set; }
-        public string Currency { get; set; }
+        public string TransactionReference { get; set; } = string.Empty;
+        public string ValueDate { get; set; } = string.Empty;
+        public string Currency { get; set; } = string.Empty;
         public double Amount { get; set; }
-        public string OrderingCustomer { get; set; }
-        public string BeneficiaryCustomer { get; set; }
-        public string SwiftMessage { get; set; }
+        public string OrderingCustomer { get; set; } = string.Empty;
+        public string BeneficiaryCustomer { get; set; } = string.Empty;
+        public string SwiftMessage { get; set; } = string.Empty;
     }
 
     public class QuantumKeyRotationSchedule
     {
         public DateTime CurrentCycleStart { get; set; }
         public DateTime CurrentCycleEnd { get; set; }
-        public string CurrentAuthAlgorithm { get; set; }
-        public string CurrentEncryptionAlgorithm { get; set; }
+        public string CurrentAuthAlgorithm { get; set; } = string.Empty;
+        public string CurrentEncryptionAlgorithm { get; set; } = string.Empty;
         public DateTime NextRotation { get; set; }
-        public string NextAuthAlgorithm { get; set; }
-        public string NextEncryptionAlgorithm { get; set; }
-        public QuantumMigrationPlan MigrationPlan { get; set; }
+        public string NextAuthAlgorithm { get; set; } = string.Empty;
+        public string NextEncryptionAlgorithm { get; set; } = string.Empty;
+        public QuantumMigrationPlan MigrationPlan { get; set; } = new();
     }
 
     public class QuantumMigrationPlan
@@ -251,22 +251,22 @@ namespace KoreVault.Master.Models
 
     public class RegulatoryTestResult
     {
-        public string TestId { get; set; }
-        public string Description { get; set; }
-        public string Throughput { get; set; }
-        public string ComplianceRate { get; set; }
-        public string Certificate { get; set; }
+        public string TestId { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string Throughput { get; set; } = string.Empty;
+        public string ComplianceRate { get; set; } = string.Empty;
+        public string Certificate { get; set; } = string.Empty;
     }
 
     public class SystemValidationReport
     {
-        public string ValidationId { get; set; }
+        public string ValidationId { get; set; } = string.Empty;
         public DateTime ValidationTime { get; set; }
-        public string[] ModulesValidated { get; set; }
-        public string ComplianceLevel { get; set; }
-        public string VaultId { get; set; }
+        public string[] ModulesValidated { get; set; } = Array.Empty<string>();
+        public string ComplianceLevel { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
         public bool AllSystemsOperational { get; set; }
-        public Dictionary<string, object> ValidationResults { get; set; }
+        public Dictionary<string, object> ValidationResults { get; set; } = new();
     }
 
     public class SystemValidationResult
@@ -463,24 +463,24 @@ namespace KoreVault.Master.Models
 
     public class ForceCreditRequest
     {
-        public string Reference { get; set; }
+        public string Reference { get; set; } = string.Empty;
         public decimal Amount { get; set; }
-        public string Currency { get; set; }
-        public string BeneficiaryBank { get; set; }
-        public string BeneficiaryAccount { get; set; }
-        public string OrderingBank { get; set; }
-        public string Purpose { get; set; }
-        public string Priority { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string BeneficiaryBank { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string OrderingBank { get; set; } = string.Empty;
+        public string Purpose { get; set; } = string.Empty;
+        public string Priority { get; set; } = string.Empty;
     }
 
     public class ForceCreditResponse
     {
-        public string TransactionId { get; set; }
-        public string Status { get; set; }
-        public string Reference { get; set; }
+        public string TransactionId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string Reference { get; set; } = string.Empty;
         public decimal Amount { get; set; }
-        public string Currency { get; set; }
+        public string Currency { get; set; } = string.Empty;
         public DateTime Timestamp { get; set; }
-        public string Message { get; set; }
+        public string Message { get; set; } = string.Empty;
     }
 }

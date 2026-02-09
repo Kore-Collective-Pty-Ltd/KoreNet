@@ -15,7 +15,11 @@ namespace KoreNet.API.Services
     {
         public async Task<SettlementResult> ProcessRealTimeSettlementAsync(SettlementRequest request)
         {
-            return await Task.FromResult(new SettlementResult { Success = true, SettlementId = Guid.NewGuid().ToString() });
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Real-time settlement requires real settlement rail integration
+            throw new InvalidOperationException(
+                $"Real-time settlement requires real settlement rail integration for transaction {request.TransactionId}. " +
+                "No simulated Success=true settlement results allowed in production.");
         }
 
         public async Task<SettlementResult> ProcessSettlementAsync(SettlementRequest request)
@@ -25,17 +29,29 @@ namespace KoreNet.API.Services
 
         public async Task<bool> ValidateSettlementEligibilityAsync(string transactionId)
         {
-            return await Task.FromResult(true);
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Settlement eligibility validation requires real compliance/ledger integration
+            throw new InvalidOperationException(
+                $"Settlement eligibility validation requires real compliance/ledger integration for transaction {transactionId}. " +
+                "No simulated true validation results allowed in production.");
         }
 
         public async Task<SettlementStatus> GetSettlementStatusAsync(string settlementId)
         {
-            return await Task.FromResult(new SettlementStatus { Status = "COMPLETED" });
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Settlement status requires real settlement tracking integration
+            throw new InvalidOperationException(
+                $"Settlement status requires real settlement tracking integration for settlement {settlementId}. " +
+                "No simulated COMPLETED status allowed in production.");
         }
 
         public async Task<decimal> CalculateFinalityAsync(string transactionId)
         {
-            return await Task.FromResult(1.0m);
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Finality calculation requires real blockchain/settlement confirmation
+            throw new InvalidOperationException(
+                $"Finality calculation requires real blockchain/settlement confirmation for transaction {transactionId}. " +
+                "No simulated 1.0 finality values allowed in production.");
         }
     }
 
@@ -47,14 +63,19 @@ namespace KoreNet.API.Services
         public string Currency { get; set; } = string.Empty;
         public string SettlementRail { get; set; } = string.Empty;
         public string Priority { get; set; } = string.Empty;
+        public Dictionary<string, object> ComplianceChecks { get; set; } = new();
     }
 
     public class SettlementResult
     {
         public bool Success { get; set; }
         public string SettlementId { get; set; } = string.Empty;
+        public string Reference { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
+        public double FinalityTimeSeconds { get; set; }
+        public string BlockchainTxHash { get; set; } = string.Empty;
     }
 
     public class SettlementStatus

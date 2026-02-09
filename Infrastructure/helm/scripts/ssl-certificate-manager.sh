@@ -41,7 +41,7 @@ check_tls_secrets() {
 check_key_vault_certificates() {
     echo "=== Checking Azure Key Vault certificates ==="
     
-    if az keyvault certificate list --vault-name "$VAULT_NAME" --query "[].{name:name,enabled:attributes.enabled}" -o table 2>/dev/null | grep -q "korenetcloud\|korenetvip"; then
+    if az keyvault certificate list --vault-name "$VAULT_NAME" --query "[].{name:name,enabled:attributes.enabled}" -o table 2>/dev/null | grep -q "wildcardcloudcert\|korenetvip"; then
         echo "✅ Certificates found in Key Vault $VAULT_NAME"
         az keyvault certificate list --vault-name "$VAULT_NAME" --query "[].{name:name,enabled:attributes.enabled}" -o table
     else

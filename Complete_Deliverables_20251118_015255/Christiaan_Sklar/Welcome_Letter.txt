@@ -1,0 +1,98 @@
+
+================================================================================
+                        INVESTEC BANK ACCOUNT CONFIRMATION
+                              WELCOME LETTER
+================================================================================
+
+Date: 18 November 2025
+
+Dear Christiaan Sklar,
+
+Welcome to Investec Bank Limited!
+
+We are pleased to confirm that your account has been successfully opened and 
+activated. Below are your account details and access information.
+
+================================================================================
+ACCOUNT DETAILS
+================================================================================
+
+Account Holder:     Christiaan Sklar
+Account Number:     1048564939
+KoreID:             KORE-ENT-015D6E85-1A92
+Region:             ZA
+
+Bank Name:          Investec Bank Limited
+SWIFT Code:         IVESZAJJ
+IBAN:               N/A (Not applicable for South Africa)
+Jurisdiction:       SOUTH_AFRICA
+Country:            South Africa
+
+================================================================================
+VAULT PAIRING INFORMATION
+================================================================================
+
+Your account has been paired with a secure KoreNet vault for enhanced security
+and multi-currency capabilities.
+
+Vault ID:           KORE-VLT-01DB54E4-1B9A
+Pairing ID:         PAIR-C28C3C0A4CA6A789
+Authorized Signers: christiaan-sklar
+
+================================================================================
+ONLINE BANKING ACCESS
+================================================================================
+
+You can access your account online 24/7 through our secure banking portal.
+
+Online Banking URL: https://login.secure.investec.com
+Username:           christiaan.sklar@korenet.cloud
+Initial Password:   ChangeMe123!@#
+PIN:                1234
+
+IMPORTANT: Please change your password immediately upon first login.
+
+================================================================================
+SUPPORT CONTACT INFORMATION
+================================================================================
+
+If you need assistance, our support team is available to help:
+
+Email:              support@investec.co.za
+Phone:              +27 11 286 7000
+
+================================================================================
+NEXT STEPS
+================================================================================
+
+1. Visit https://login.secure.investec.com to activate your online banking
+2. Change your initial password to a secure password
+3. Set up two-factor authentication (2FA) for enhanced security
+4. Review your account limits and settings
+5. Download the Investec mobile banking app (if available in your region)
+
+================================================================================
+IMPORTANT SECURITY INFORMATION
+================================================================================
+
+- Never share your password or PIN with anyone
+- Always verify you are on the official Investec website before logging in
+- Enable all available security features including 2FA
+- Monitor your account regularly for unauthorized transactions
+- Contact us immediately if you suspect any unauthorized access
+
+================================================================================
+
+Thank you for choosing Investec Bank Limited.
+
+We look forward to serving your banking needs.
+
+Sincerely,
+
+Investec Bank Limited
+Member of the Investec Group
+
+================================================================================
+This document is digitally signed and verified by KoreNet
+Generated: 2025-11-18T01:51:36.198550
+================================================================================

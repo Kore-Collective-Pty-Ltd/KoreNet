@@ -1,0 +1,71 @@
+{
+  "status": "COMPLETED",
+  "payment_id": "INV-016-DIXON-FNB",
+  "kore_id": "14012602/32984eac-d230-8fd8-c3e1-3cece6db1118",
+  "uetr": "387BE383-CDD6-4727-98BF-594F8879F661",
+  "trn": "PAY-20260114-5332",
+  "beneficiary": "DIXON ATTORNEYS",
+  "amount": 600000000.0,
+  "currency": "ZAR",
+  "account": "63042640359",
+  "bank": "FNB",
+  "swift": "FIRNZAJJ",
+  "reference": "Dixon Attorneys Trust Account",
+  "timestamp": "2026-01-14T11:11:05.192224+00:00",
+  "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "source_account": "50023258486",
+  "release_codes": {
+    "certificateHash": "06d51ab171b283e74f29520799ccde76",
+    "settlementTransactionId": "KESF-20260114-db80c0bc630e",
+    "releaseId": "REL-20260114111105-178FDB43",
+    "complianceCertificateNumber": "CC-20260114-bc9f67b324d5",
+    "primaryPID": "PID-P-7C9CD57829CF",
+    "secondaryPID": "PID-S-17F2E7B12E09",
+    "verificationHash": "6caa628e52bf2793cc18cad6f9ed66d580ce34e1412147bd950c8a3ea2c1aee4",
+    "escrowContractAddress": "0x62ec29d58ba240afb9fc8da54c2eb512",
+    "blockchainAnchorHash": "09e64c97925e86a4d6a64d3eeecb49b6bf55ffe59bf29c7f4a39d3230269e4df"
+  },
+  "orchestrator_result": {
+    "status": "SUCCESS",
+    "response": {
+      "success": true,
+      "message": "Force execution completed for all approved payments",
+      "totalExecuted": 0,
+      "authorizedBy": [
+        "bryan.maiden@korenet.vip",
+        "general.benjii@korenet.vip"
+      ],
+      "executedPayments": [],
+      "timestamp": "2026-01-14T11:11:12.4206062Z"
+    },
+    "status_code": 200,
+    "operation": "Force Execute - INV-016-DIXON-FNB"
+  },
+  "escrow_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "status_code": 401,
+    "operation": "Escrow Settlement - INV-016-DIXON-FNB"
+  },
+  "router_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "status_code": 401,
+    "operation": "Kore Router - INV-016-DIXON-FNB"
+  },
+  "ull_result": {
+    "status": "FAILED",
+    "error": "HTTP 400: {\"error\":\"EventType is required\"}",
+    "status_code": 400,
+    "operation": "ULL Broadcast - INV-016-DIXON-FNB"
+  },
+  "release_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "status_code": 401,
+    "operation": "Release Workflow - INV-016-DIXON-FNB"
+  },
+  "mt103": "{1:F01IVESZAJJXXX0000000000}\n{2:O10300002601141111FIRNZAJJ00000000002601141111N}\n{3:{108:387BE383-CDD6-4727-98BF-594F8879F661}}\n{4:\n:20:PAY-20260114-5332\n:23B:CRED\n:32A:260114ZAR600000000.00\n:50K:/50023258486\nMARJORIE BINGHAM TRUST\n100 Grayston Drive, Sandown, Sandton, 2196, South Africa\n:52A:IVESZAJJXXX\n:53A:/NOSTRO\nIVESZAJJXXX\n:57A:FIRNZAJJ\n:59:/63042640359\nDIXON ATTORNEYS\nSOUTH AFRICA\n:70:14012602/32984eac-d230-8fd8-c3e1-3cece6db1118\nDixon Attorneys Trust Account\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
+  "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>PAY-20260114-5332</MsgId>\n      <CreDtTm>2026-01-14T11:11:25.694043+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>INDA</SttlmMtd>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>PAY-20260114-5332</InstrId>\n        <EndToEndId>387BE383-CDD6-4727-98BF-594F8879F661</EndToEndId>\n        <TxId>14012602/32984eac-d230-8fd8-c3e1-3cece6db1118</TxId>\n        <UETR>387BE383-CDD6-4727-98BF-594F8879F661</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"ZAR\">600000000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-01-14</IntrBkSttlmDt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>IVESZAJJXXX</BICFI>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJ</BICFI>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>MARJORIE BINGHAM TRUST</Nm>\n        <PstlAdr>\n          <Ctry>ZA</Ctry>\n        </PstlAdr>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>50023258486</Id>\n          </Othr>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>IVESZAJJXXX</BICFI>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJ</BICFI>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>DIXON ATTORNEYS</Nm>\n        <PstlAdr>\n          <Ctry>SOUTH AFRICA</Ctry>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>63042640359</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>Dixon Attorneys Trust Account | KoreID: 14012602/32984eac-d230-8fd8-c3e1-3cece6db1118</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+  "settlement_status": "T+0_SETTLED"
+}

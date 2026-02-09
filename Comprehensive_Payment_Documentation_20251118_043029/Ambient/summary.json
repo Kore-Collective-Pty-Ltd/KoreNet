@@ -1,0 +1,16 @@
+{
+  "entity": "Ambient",
+  "account_number": "7799839834",
+  "region": "ZA",
+  "uetr": "4a2bc693-6730-4b98-9b34-f6c1af861bf6",
+  "trn": "PAY-20251118-9834",
+  "test_payment_amount": "ZAR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T04:30:29.509687"
+}

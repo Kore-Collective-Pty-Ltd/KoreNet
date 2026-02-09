@@ -51,6 +51,8 @@ namespace KoreNet.API.Models
 
         public bool? BankAck { get; set; }
 
+        public string? BankReference { get; set; }
+
         public Dictionary<string, object>? Metadata { get; set; }
     }
 

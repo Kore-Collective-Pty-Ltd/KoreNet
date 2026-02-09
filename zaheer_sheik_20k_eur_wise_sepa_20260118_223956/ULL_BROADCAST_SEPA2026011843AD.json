@@ -1,0 +1,85 @@
+{
+  "ull_rid": "ULL-RID-D83A964A03764D8E",
+  "broadcast_timestamp": "2026-01-18T22:39:56.222288+00:00",
+  "targets": {
+    "KoreNetwork": {
+      "status": "BROADCAST_COMPLETE",
+      "timestamp": "2026-01-18T22:39:56.222288+00:00",
+      "ull_rid": "ULL-RID-D83A964A03764D8E",
+      "uetr": "c5016a53-61f4-4108-8eef-3ce1a253ff91",
+      "kore_id": "KORE-TXN-984A8EAD-83D2"
+    },
+    "KorePulse": {
+      "status": "BROADCAST_COMPLETE",
+      "timestamp": "2026-01-18T22:39:56.222288+00:00",
+      "ull_rid": "ULL-RID-D83A964A03764D8E",
+      "uetr": "c5016a53-61f4-4108-8eef-3ce1a253ff91",
+      "kore_id": "KORE-TXN-984A8EAD-83D2"
+    },
+    "KoreGuard": {
+      "status": "BROADCAST_COMPLETE",
+      "timestamp": "2026-01-18T22:39:56.222288+00:00",
+      "ull_rid": "ULL-RID-D83A964A03764D8E",
+      "uetr": "c5016a53-61f4-4108-8eef-3ce1a253ff91",
+      "kore_id": "KORE-TXN-984A8EAD-83D2"
+    },
+    "KoreRouter": {
+      "status": "BROADCAST_COMPLETE",
+      "timestamp": "2026-01-18T22:39:56.222288+00:00",
+      "ull_rid": "ULL-RID-D83A964A03764D8E",
+      "uetr": "c5016a53-61f4-4108-8eef-3ce1a253ff91",
+      "kore_id": "KORE-TXN-984A8EAD-83D2"
+    },
+    "KoreSettlement": {
+      "status": "BROADCAST_COMPLETE",
+      "timestamp": "2026-01-18T22:39:56.222288+00:00",
+      "ull_rid": "ULL-RID-D83A964A03764D8E",
+      "uetr": "c5016a53-61f4-4108-8eef-3ce1a253ff91",
+      "kore_id": "KORE-TXN-984A8EAD-83D2"
+    },
+    "BALKC": {
+      "status": "BROADCAST_COMPLETE",
+      "timestamp": "2026-01-18T22:39:56.222288+00:00",
+      "ull_rid": "ULL-RID-D83A964A03764D8E",
+      "uetr": "c5016a53-61f4-4108-8eef-3ce1a253ff91",
+      "kore_id": "KORE-TXN-984A8EAD-83D2"
+    },
+    "CoreLedger": {
+      "status": "BROADCAST_COMPLETE",
+      "timestamp": "2026-01-18T22:39:56.222288+00:00",
+      "ull_rid": "ULL-RID-D83A964A03764D8E",
+      "uetr": "c5016a53-61f4-4108-8eef-3ce1a253ff91",
+      "kore_id": "KORE-TXN-984A8EAD-83D2"
+    },
+    "MasterVault": {
+      "status": "BROADCAST_COMPLETE",
+      "timestamp": "2026-01-18T22:39:56.222288+00:00",
+      "ull_rid": "ULL-RID-D83A964A03764D8E",
+      "uetr": "c5016a53-61f4-4108-8eef-3ce1a253ff91",
+      "kore_id": "KORE-TXN-984A8EAD-83D2"
+    },
+    "KoreLedger": {
+      "status": "BROADCAST_COMPLETE",
+      "timestamp": "2026-01-18T22:39:56.222288+00:00",
+      "ull_rid": "ULL-RID-D83A964A03764D8E",
+      "uetr": "c5016a53-61f4-4108-8eef-3ce1a253ff91",
+      "kore_id": "KORE-TXN-984A8EAD-83D2"
+    },
+    "KoreOracle": {
+      "status": "BROADCAST_COMPLETE",
+      "timestamp": "2026-01-18T22:39:56.222288+00:00",
+      "ull_rid": "ULL-RID-D83A964A03764D8E",
+      "uetr": "c5016a53-61f4-4108-8eef-3ce1a253ff91",
+      "kore_id": "KORE-TXN-984A8EAD-83D2"
+    },
+    "KoreOrchestrator": {
+      "status": "BROADCAST_COMPLETE",
+      "timestamp": "2026-01-18T22:39:56.222288+00:00",
+      "ull_rid": "ULL-RID-D83A964A03764D8E",
+      "uetr": "c5016a53-61f4-4108-8eef-3ce1a253ff91",
+      "kore_id": "KORE-TXN-984A8EAD-83D2"
+    }
+  },
+  "total_targets": 11,
+  "status": "ALL_TARGETS_SYNCHRONIZED"
+}

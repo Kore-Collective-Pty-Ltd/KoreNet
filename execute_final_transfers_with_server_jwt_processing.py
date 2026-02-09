@@ -30,9 +30,13 @@ WISE_TRANSFER_ENDPOINT = f"{API_BASE_URL}/api/transfer/wise-gbp"
 
 JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade"
 
-SPECTROCOIN_API_KEY = "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77"
+SPECTROCOIN_API_KEY = (
+    "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77"
+)
 SPECTROCOIN_CLIENT_ID = "korenet"
-SPECTROCOIN_CLIENT_SECRET = "Ybe19TZLPhdJhaepvCivEeRkl707WcacczzbJwxafrnYnOi4G76rRaNIdqGSBg92"
+SPECTROCOIN_CLIENT_SECRET = (
+    "Ybe19TZLPhdJhaepvCivEeRkl707WcacczzbJwxafrnYnOi4G76rRaNIdqGSBg92"
+)
 SPECTROCOIN_DESTINATION_ADDRESS = "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87"
 SPECTROCOIN_BTC_ADDRESS = "bc1qqaf334wjnmg2lug4ppyzvr9dlzqryvd46m7fya"
 
@@ -41,50 +45,56 @@ BLACKSTONE_SWIFT = "TRWIGB2LXXX"
 BLACKSTONE_ACCOUNT = "92461400"
 BLACKSTONE_NAME = "Blackstone UK Investigations Limited"
 
+
 def process_jwt_secret_server_logic(jwt_secret: str) -> bytes:
     """
     Process JWT secret using the EXACT logic from KoreNet API server (Program.cs lines 227-258)
     """
     print(f"🔑 Processing JWT secret using server logic: {jwt_secret[:50]}...")
-    
+
     try:
         print("🔄 Attempting double base64 decoding...")
         decoded_secret = base64.b64decode(jwt_secret)
-        secret_string = decoded_secret.decode('utf-8')
+        secret_string = decoded_secret.decode("utf-8")
         print(f"✅ Decoded K8s secret: {secret_string[:50]}...")
-        
+
         key_bytes = base64.b64decode(secret_string)
-        print(f"✅ Successfully decoded double base64 secret, final length: {len(key_bytes)} bytes")
-        
+        print(
+            f"✅ Successfully decoded double base64 secret, final length: {len(key_bytes)} bytes"
+        )
+
     except Exception as ex:
         print(f"❌ Failed to decode double base64: {ex}")
         try:
             print("🔄 Attempting single base64 decoding...")
             key_bytes = base64.b64decode(jwt_secret)
-            print(f"✅ Successfully decoded single base64 secret, length: {len(key_bytes)} bytes")
-            
+            print(
+                f"✅ Successfully decoded single base64 secret, length: {len(key_bytes)} bytes"
+            )
+
         except Exception as ex2:
             print(f"❌ Failed to decode single base64: {ex2}")
             print("🔄 Using UTF8 encoding...")
-            key_bytes = jwt_secret.encode('utf-8')
+            key_bytes = jwt_secret.encode("utf-8")
             print(f"✅ Using UTF8 secret, length: {len(key_bytes)} bytes")
-    
+
     if len(key_bytes) != 16 and len(key_bytes) != 24 and len(key_bytes) != 32:
         print(f"🔄 Invalid key size {len(key_bytes)}, using SHA256 hash")
         key_bytes = hashlib.sha256(key_bytes).digest()
         print(f"✅ Final key size after SHA256: {len(key_bytes)} bytes")
-    
+
     return key_bytes
+
 
 def generate_server_compatible_jwt_token():
     """Generate JWT token using the EXACT server processing logic"""
     print(f"🔑 Generating JWT token with server-compatible processing...")
-    
+
     key_bytes = process_jwt_secret_server_logic(JWT_SECRET)
-    
+
     payload = {
         "iss": "korenet.cloud",
-        "aud": "api.korenet.cloud", 
+        "aud": "api.korenet.cloud",
         "exp": int(time.time()) + 172800,  # 48 hours
         "iat": int(time.time()),
         "sub": "bryan@korenet.cloud",
@@ -95,38 +105,42 @@ def generate_server_compatible_jwt_token():
         "roles": "transfers.read,transfers.write,korevault.write",
         "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
         "vault_access": ["*"],
-        "blockchain_mode": "PRODUCTION"
+        "blockchain_mode": "PRODUCTION",
     }
-    
+
     token = jwt.encode(payload, key_bytes, algorithm="HS256")
-    
+
     print(f"✅ JWT token generated using server-compatible processing")
     print(f"🔑 Final key bytes length: {len(key_bytes)} bytes")
     print(f"🔑 Key bytes (hex): {key_bytes.hex()[:64]}...")
     return token
+
 
 def check_api_health():
     """Check if the KoreNet API is healthy"""
     try:
         print(f"🏥 Checking API health at {HEALTH_ENDPOINT}...")
         response = requests.get(HEALTH_ENDPOINT, timeout=10)
-        
+
         if response.status_code == 200:
             print(f"✅ API is healthy: {response.status_code} - {response.text}")
             return True
         else:
-            print(f"❌ API health check failed: {response.status_code} - {response.text}")
+            print(
+                f"❌ API health check failed: {response.status_code} - {response.text}"
+            )
             return False
-            
+
     except Exception as e:
         print(f"❌ API health check error: {str(e)}")
         return False
 
+
 def execute_spectrocoin_transfer(amount, currency, description, jwt_token):
     """Execute SpectroCoin transfer using server-compatible JWT processing"""
-    
+
     reference_id = f"SPEC-{currency}-{int(time.time())}-{str(uuid.uuid4())[:8].upper()}"
-    
+
     payload = {
         "amount": amount,
         "currency": currency,
@@ -143,32 +157,31 @@ def execute_spectrocoin_transfer(amount, currency, description, jwt_token):
         "requiresMultiSig": True,
         "blockchainMode": "PRODUCTION",
         "transferType": "EXTERNAL_EXCHANGE",
-        "exchangeName": "SpectroCoin"
+        "exchangeName": "SpectroCoin",
     }
-    
+
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
         "X-KoreNet-Client": "transfer-execution/v1.0",
-        "X-Request-ID": reference_id
+        "X-Request-ID": reference_id,
     }
-    
+
     print(f"\n💰 Executing {amount:,} {currency} transfer to SpectroCoin...")
     print(f"📋 Reference ID: {reference_id}")
     print(f"🎯 Destination: {SPECTROCOIN_DESTINATION_ADDRESS}")
     print(f"🔐 Using server-compatible JWT processing")
-    
+
     try:
         print(f"🚀 Attempting crypto-transfer with server-compatible JWT...")
-        response = requests.post(CRYPTO_TRANSFER_ENDPOINT, 
-                               json=payload, 
-                               headers=headers, 
-                               timeout=30)
-        
+        response = requests.post(
+            CRYPTO_TRANSFER_ENDPOINT, json=payload, headers=headers, timeout=30
+        )
+
         print(f"📡 Response Status: {response.status_code}")
         print(f"📄 Response Headers: {dict(response.headers)}")
         print(f"📄 Response Body: {response.text}")
-        
+
         if response.status_code == 200:
             result = response.json()
             print(f"✅ SpectroCoin transfer successful!")
@@ -177,16 +190,18 @@ def execute_spectrocoin_transfer(amount, currency, description, jwt_token):
             return True, result
         elif response.status_code == 401:
             print(f"❌ Authentication failed - analyzing error...")
-            auth_header = response.headers.get('WWW-Authenticate', 'N/A')
+            auth_header = response.headers.get("WWW-Authenticate", "N/A")
             print(f"🔍 WWW-Authenticate: {auth_header}")
-            
+
             if "signature key not found" in auth_header.lower():
                 print(f"🔍 ERROR: JWT signature validation failed")
-                print(f"🔍 Server JWT processing may still differ from our implementation")
-            
+                print(
+                    f"🔍 Server JWT processing may still differ from our implementation"
+                )
+
     except Exception as e:
         print(f"❌ SpectroCoin transfer error: {str(e)}")
-    
+
     try:
         print(f"🔄 Attempting nostro-transfer with server-compatible JWT...")
         nostro_payload = {
@@ -203,34 +218,34 @@ def execute_spectrocoin_transfer(amount, currency, description, jwt_token):
             "signers": ["bryan-maiden", "general-benjii"],
             "requiresMultiSig": True,
             "transferType": "CORRESPONDENT_BANK",
-            "correspondentBank": "SpectroCoin"
+            "correspondentBank": "SpectroCoin",
         }
-        
-        response = requests.post(NOSTRO_TRANSFER_ENDPOINT, 
-                               json=nostro_payload, 
-                               headers=headers, 
-                               timeout=30)
-        
+
+        response = requests.post(
+            NOSTRO_TRANSFER_ENDPOINT, json=nostro_payload, headers=headers, timeout=30
+        )
+
         print(f"📡 Nostro Response Status: {response.status_code}")
         print(f"📄 Nostro Response Body: {response.text}")
-        
+
         if response.status_code == 200:
             result = response.json()
             print(f"✅ Nostro transfer successful!")
             print(f"🆔 Transaction ID: {result.get('transactionId', 'N/A')}")
             return True, result
-            
+
     except Exception as e:
         print(f"❌ Nostro transfer error: {str(e)}")
-    
+
     print(f"❌ Both transfer methods failed for {amount:,} {currency}")
     return False, None
 
+
 def execute_blackstone_transfer(jwt_token):
     """Execute 250k GBP transfer to Blackstone using server-compatible JWT"""
-    
+
     reference_id = f"BLCK-GBP-{int(time.time())}-{str(uuid.uuid4())[:8].upper()}"
-    
+
     payload = {
         "amount": 250000,
         "currency": "GBP",
@@ -245,33 +260,32 @@ def execute_blackstone_transfer(jwt_token):
         "requiresMultiSig": True,
         "transferType": "WISE_GBP",
         "routingMethod": "WISE",
-        "complianceRequired": True
+        "complianceRequired": True,
     }
-    
+
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
         "X-KoreNet-Client": "transfer-execution/v1.0",
-        "X-Request-ID": reference_id
+        "X-Request-ID": reference_id,
     }
-    
+
     print(f"\n💷 Executing 250,000 GBP transfer to Blackstone...")
     print(f"📋 Reference ID: {reference_id}")
     print(f"🏦 Beneficiary: {BLACKSTONE_NAME}")
     print(f"🎯 IBAN: {BLACKSTONE_IBAN}")
     print(f"🔐 Using server-compatible JWT processing")
-    
+
     try:
         print(f"🚀 Attempting Wise GBP transfer with server-compatible JWT...")
-        response = requests.post(WISE_TRANSFER_ENDPOINT, 
-                               json=payload, 
-                               headers=headers, 
-                               timeout=30)
-        
+        response = requests.post(
+            WISE_TRANSFER_ENDPOINT, json=payload, headers=headers, timeout=30
+        )
+
         print(f"📡 Response Status: {response.status_code}")
         print(f"📄 Response Headers: {dict(response.headers)}")
         print(f"📄 Response Body: {response.text}")
-        
+
         if response.status_code == 200:
             result = response.json()
             print(f"✅ Blackstone transfer successful!")
@@ -281,14 +295,15 @@ def execute_blackstone_transfer(jwt_token):
             return True, result
         elif response.status_code == 401:
             print(f"❌ Authentication failed - analyzing error...")
-            auth_header = response.headers.get('WWW-Authenticate', 'N/A')
+            auth_header = response.headers.get("WWW-Authenticate", "N/A")
             print(f"🔍 WWW-Authenticate: {auth_header}")
-            
+
     except Exception as e:
         print(f"❌ Blackstone transfer error: {str(e)}")
-    
+
     print(f"❌ Blackstone transfer failed")
     return False, None
+
 
 def main():
     """Main execution function"""
@@ -297,57 +312,78 @@ def main():
     print("💰 5M USDT + 5M USD to SpectroCoin + 250k GBP to Blackstone")
     print("🔐 Using EXACT JWT Processing Logic from KoreNet API Server (Program.cs)")
     print("=" * 120)
-    
+
     if not check_api_health():
         print("❌ API is not healthy. Cannot proceed with transfers.")
         return
-    
+
     jwt_token = generate_server_compatible_jwt_token()
-    
+
     transfers = [
-        ("SpectroCoin", 5000000, "USDT", "5M USDT transfer to SpectroCoin via Vale liquidity bridge"),
-        ("SpectroCoin", 5000000, "USD", "5M USD transfer to SpectroCoin via Vale liquidity bridge"),
-        ("Blackstone", 250000, "GBP", "250k GBP transfer to Blackstone UK Investigations via Wise")
+        (
+            "SpectroCoin",
+            5000000,
+            "USDT",
+            "5M USDT transfer to SpectroCoin via Vale liquidity bridge",
+        ),
+        (
+            "SpectroCoin",
+            5000000,
+            "USD",
+            "5M USD transfer to SpectroCoin via Vale liquidity bridge",
+        ),
+        (
+            "Blackstone",
+            250000,
+            "GBP",
+            "250k GBP transfer to Blackstone UK Investigations via Wise",
+        ),
     ]
-    
+
     successful_transfers = 0
     failed_transfers = 0
     transaction_results = []
-    
+
     for recipient, amount, currency, description in transfers:
         print(f"\n{'='*80}")
-        
+
         if recipient == "SpectroCoin":
-            success, result = execute_spectrocoin_transfer(amount, currency, description, jwt_token)
+            success, result = execute_spectrocoin_transfer(
+                amount, currency, description, jwt_token
+            )
         else:  # Blackstone
             success, result = execute_blackstone_transfer(jwt_token)
-        
+
         if success:
             successful_transfers += 1
-            transaction_results.append({
-                "recipient": recipient,
-                "amount": amount,
-                "currency": currency,
-                "status": "SUCCESS",
-                "result": result
-            })
+            transaction_results.append(
+                {
+                    "recipient": recipient,
+                    "amount": amount,
+                    "currency": currency,
+                    "status": "SUCCESS",
+                    "result": result,
+                }
+            )
         else:
             failed_transfers += 1
-            transaction_results.append({
-                "recipient": recipient,
-                "amount": amount,
-                "currency": currency,
-                "status": "FAILED",
-                "result": None
-            })
-        
+            transaction_results.append(
+                {
+                    "recipient": recipient,
+                    "amount": amount,
+                    "currency": currency,
+                    "status": "FAILED",
+                    "result": None,
+                }
+            )
+
         if recipient == "SpectroCoin" and currency == "USDT":
             print("⏳ Waiting 5 seconds before next transfer...")
             time.sleep(5)
         elif recipient == "SpectroCoin" and currency == "USD":
             print("⏳ Waiting 3 seconds before Blackstone transfer...")
             time.sleep(3)
-    
+
     print("\n" + "=" * 120)
     print("📊 FINAL TRANSFER EXECUTION SUMMARY")
     print("=" * 120)
@@ -358,16 +394,22 @@ def main():
     print(f"🎯 SpectroCoin Destination: {SPECTROCOIN_DESTINATION_ADDRESS}")
     print(f"🏦 Blackstone IBAN: {BLACKSTONE_IBAN}")
     print(f"📅 Execution Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    
+
     print(f"\n📋 DETAILED RESULTS:")
     for i, result in enumerate(transaction_results, 1):
-        print(f"  {i}. {result['recipient']}: {result['amount']:,} {result['currency']} - {result['status']}")
-        if result['result']:
-            print(f"     Transaction ID: {result['result'].get('transactionId', 'N/A')}")
+        print(
+            f"  {i}. {result['recipient']}: {result['amount']:,} {result['currency']} - {result['status']}"
+        )
+        if result["result"]:
+            print(
+                f"     Transaction ID: {result['result'].get('transactionId', 'N/A')}"
+            )
             print(f"     Status: {result['result'].get('status', 'N/A')}")
-            if 'swiftReference' in result['result']:
-                print(f"     SWIFT Reference: {result['result'].get('swiftReference', 'N/A')}")
-    
+            if "swiftReference" in result["result"]:
+                print(
+                    f"     SWIFT Reference: {result['result'].get('swiftReference', 'N/A')}"
+                )
+
     if successful_transfers == 3:
         print("\n🎉 ALL TRANSFERS COMPLETED SUCCESSFULLY!")
         print("🔗 SpectroCoin transfers processed via Vale liquidity bridge")
@@ -381,8 +423,9 @@ def main():
         print("🔍 JWT processing logic may still differ from server implementation")
         print("🔧 Consider checking actual production JWT secret configuration")
         print("📝 May need direct server access or alternative authentication")
-    
+
     print("=" * 120)
+
 
 if __name__ == "__main__":
     main()

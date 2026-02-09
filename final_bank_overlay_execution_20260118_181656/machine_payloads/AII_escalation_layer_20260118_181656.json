@@ -1,0 +1,63 @@
+{
+  "document_id": "ESC-AII-20260118_181656-67FC5E4D",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "AII",
+    "name": "AGF INVESTMENTS INC.",
+    "swift": "AIVVCATT",
+    "region": "AMERICAS_NORTH",
+    "currency": "USD"
+  },
+  "internal_responsibility_domain": "AGF INVESTMENTS INC. Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "AGF INVESTMENTS INC. Treasury",
+    "compliance": "AGF INVESTMENTS INC. Compliance",
+    "operations": "AGF INVESTMENTS INC. Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 24,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 24,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 48,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 72,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 96,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 120,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 144,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "OCC",
+    "FED",
+    "FDIC"
+  ],
+  "lick_signature": "LICK-7D35B74B9452BB7FD8A826984BBE7D07",
+  "confirmation_hash": "5d8d00b9a832b084d7918affcf91028e8090d041e637d005b9635ef286fea0bb"
+}
