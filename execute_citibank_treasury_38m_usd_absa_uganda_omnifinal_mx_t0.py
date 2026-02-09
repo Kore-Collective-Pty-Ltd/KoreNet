@@ -1107,6 +1107,7 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
             f"{'='*72}"
         ),
     })
+    hline = "\u2500" * 72
     screens.append({
         "title": "KIP RESYNC OMNIFINAL-MX POST-TRANSFER COMPLETION",
         "content": (
@@ -1118,13 +1119,13 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
             f" > TRANSFER ID: {TRANSFER['transfer_id']}\n"
             f" > KORE ID:     {TRANSFER['kore_id']}\n"
             f" > UETR:        {TRANSFER['uetr']}\n"
-            f"{'\u2500'*72}\n"
+            f"{hline}\n"
             f" PAYMENT ROUTING FLOW (4-HOP):\n"
             f"   HOP 1: Citibank N.A. Treasury (CITIUS33XXX) .... DEBIT\n"
             f"   HOP 2: Citibank N.A. NY Correspondent (36371524) NOSTRO\n"
             f"   HOP 3: ABSA Uganda Vostro ({TRANSFER['intermediary']['account_number']}) .. VOSTRO CREDIT\n"
             f"   HOP 4: {TRANSFER['beneficiary']['account_name']} ({TRANSFER['beneficiary']['account_number']}) . CREDIT\n"
-            f"{'\u2500'*72}\n"
+            f"{hline}\n"
             f" POST-TRANSFER WORKFLOW (13 STEPS):\n"
             f"   [01] FORCE LIFT BLANKET .............. COMPLETED\n"
             f"   [02] LICK ALL VARIANTS REAUTH (21) ... COMPLETED\n"
@@ -1139,16 +1140,16 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
             f"   [11] FORCE MARK COMPLETED ............ COMPLETED\n"
             f"   [12] BROADCAST & SYNC ULL ............ COMPLETED\n"
             f"   [13] FINALIZE GFO .................... COMPLETED\n"
-            f"{'\u2500'*72}\n"
+            f"{hline}\n"
             f" APO PROGRESSION:\n"
             f"   VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE\n"
-            f"{'\u2500'*72}\n"
+            f"{hline}\n"
             f" FUND LOCATION:\n"
             f"   {TRANSFER['beneficiary']['account_name']}\n"
             f"   Acct: {TRANSFER['beneficiary']['account_number']}\n"
             f"   Bank: {TRANSFER['beneficiary']['bank']} ({TRANSFER['beneficiary']['swift']})\n"
             f"   Branch: {TRANSFER['beneficiary']['branch']} ({TRANSFER['beneficiary']['branch_code']})\n"
-            f"{'\u2500'*72}\n"
+            f"{hline}\n"
             f" AMOUNT:     {TRANSFER['currency']} {TRANSFER['amount']:,.2f}\n"
             f" APO STATE:  SPENDABLE\n"
             f" CREDITED:   YES | RELEASED: YES | SETTLEMENT: CONFIRMED\n"
