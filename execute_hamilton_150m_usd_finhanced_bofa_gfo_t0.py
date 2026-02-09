@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
 """
-Hamilton Reserve 150M USD -> FINHANCED INC (Hamilton Reserve Bank) GFO T+0 Transfer
-====================================================================================
+FINHANCED INC 150M USD -> Denzil Thomas Hamilton (Hamilton Reserve Bank) GFO T+0 Transfer
+==========================================================================================
 
-Execute 150,000,000 USD production LOCAL BOOK TRANSFER from Denzil Thomas Hamilton
-account to FINHANCED INC account, BOTH at Hamilton Reserve Bank (same bank transfer).
+Execute 150,000,000 USD production LOCAL BOOK TRANSFER from FINHANCED INC
+account to Denzil Thomas Hamilton account, BOTH at Hamilton Reserve Bank (same bank transfer).
 
 Source Account:
-- Account Holder: Denzil Thomas Hamilton
+- Account Holder: FINHANCED INC
 - Bank: Hamilton Reserve Bank
-- SWIFT: IRVTUS3N
-- Account: 8033128801
+- SWIFT: NIBTKNNE
+- Account: 483111870953
 - Vault: KORENET-HAMILTON-VAULT-USD-001
 
 Destination Account:
-- Account Name: FINHANCED INC
-- Account Number: 483111870953
+- Account Name: Denzil Thomas Hamilton
+- Account Number: 8033128801
 - Bank: Hamilton Reserve Bank
-- SWIFT: IRVTUS3N
+- SWIFT: NIBTKNNE
 - Transfer Type: LOCAL BOOK TRANSFER (same bank)
 
 GFO Protocol Requirements:
@@ -140,10 +140,10 @@ TAIL_OPERATIONS = [
 ]
 
 SOURCE_ACCOUNT = {
-    "name": "Denzil Thomas Hamilton",
-    "account": "8033128801",
+    "name": "FINHANCED INC",
+    "account": "483111870953",
     "bank": "Hamilton Reserve Bank",
-    "swift": "IRVTUS3N",
+    "swift": "NIBTKNNE",
     "vault_id": "KORENET-HAMILTON-VAULT-USD-001",
     "correspondent_bank": "THE BANK OF NEW YORK MELLON",
     "correspondent_swift": "IRVTUS3N",
@@ -152,10 +152,10 @@ SOURCE_ACCOUNT = {
 }
 
 DESTINATION_ACCOUNT = {
-    "name": "FINHANCED INC",
-    "account": "483111870953",
+    "name": "Denzil Thomas Hamilton",
+    "account": "8033128801",
     "bank": "HAMILTON RESERVE BANK",
-    "swift": "IRVTUS3N",
+    "swift": "NIBTKNNE",
     "routing": "026009593",
     "bank_address": "New York, NY, United States",
     "beneficiary_address": "64 Ketchum Avenue, Hicksville, NY 11801",
@@ -250,8 +250,8 @@ class GFOOperationResult:
 
 class Hamilton150MFinhancedGFOTransfer:
     """
-    150M USD GFO production transfer from Denzil Thomas Hamilton (Hamilton Reserve)
-    to FINHANCED INC (Bank of America) with complete 16 LICK operations and T+0 settlement.
+    150M USD GFO production transfer from FINHANCED INC (Hamilton Reserve Bank)
+    to Denzil Thomas Hamilton (Hamilton Reserve Bank) with complete 16 LICK operations and T+0 settlement.
     """
 
     def __init__(self):
@@ -333,7 +333,7 @@ class Hamilton150MFinhancedGFOTransfer:
 
         logger.info("=" * 100)
         logger.info(
-            "HAMILTON 150M USD -> FINHANCED INC (BANK OF AMERICA) GFO T+0 TRANSFER"
+            "FINHANCED INC 150M USD -> DENZIL THOMAS HAMILTON (HAMILTON RESERVE BANK) GFO T+0 TRANSFER"
         )
         logger.info("=" * 100)
         logger.info(f"Session ID: {self.session_id}")
@@ -1806,7 +1806,7 @@ class Hamilton150MFinhancedGFOTransfer:
         logger.info("")
         logger.info("=" * 100)
         logger.info(
-            "HAMILTON 150M USD -> FINHANCED INC (BANK OF AMERICA) GFO T+0 TRANSFER"
+            "FINHANCED INC 150M USD -> DENZIL THOMAS HAMILTON (HAMILTON RESERVE BANK) GFO T+0 TRANSFER"
         )
         logger.info("=" * 100)
         logger.info(f"Session ID: {self.session_id}")
@@ -1914,7 +1914,7 @@ def main():
 
         print("\n" + "=" * 100)
         print(
-            "HAMILTON 150M USD -> FINHANCED INC (BANK OF AMERICA) GFO T+0 TRANSFER COMPLETE"
+            "FINHANCED INC 150M USD -> DENZIL THOMAS HAMILTON (HAMILTON RESERVE BANK) GFO T+0 TRANSFER COMPLETE"
         )
         print("=" * 100)
         print(f"Status: {result['status']}")
