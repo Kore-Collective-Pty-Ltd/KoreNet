@@ -3,11 +3,14 @@ using Azure.Security.KeyVault.Keys.Cryptography;
 using Azure.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Text;
 
 namespace Common.Fabric.Security
 {
-    public class LICKKeyService : ILICKKeyService
+    public class LICKKeyService : ILickKeyService
     {
         private readonly KeyClient _keyClient;
         private readonly ILogger<LICKKeyService> _logger;
@@ -178,6 +181,11 @@ namespace Common.Fabric.Security
                 _logger.LogError(ex, $"Error validating key integrity for {keyId}");
                 return false;
             }
+        }
+        public async Task<string> GetLickKeyAsync(string signerId, CancellationToken ct = default)
+        {
+            var keys = await ListLICKKeysAsync();
+            return keys.FirstOrDefault() ?? string.Empty;
         }
     }
 }

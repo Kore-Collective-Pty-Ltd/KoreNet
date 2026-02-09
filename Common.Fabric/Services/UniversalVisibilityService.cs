@@ -83,7 +83,7 @@ namespace Common.Fabric.Services
                     Beneficiary = "0xABCD...EFGH",
                     Agent = "0x9876...5432",
                     CreatedAt = DateTime.UtcNow.AddDays(-7),
-                    ReleaseConditions = new List<EscrowCondition>
+                    ReleaseConditions = new List<VisibilityEscrowCondition>
                     {
                         new() { ConditionId = "COND-001", Description = "Delivery confirmation", Status = "MET" },
                         new() { ConditionId = "COND-002", Description = "Compliance validation", Status = "MET" },
@@ -399,13 +399,13 @@ namespace Common.Fabric.Services
         public string Beneficiary { get; set; } = string.Empty;
         public string Agent { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
-        public List<EscrowCondition> ReleaseConditions { get; set; } = new();
+        public List<VisibilityEscrowCondition> ReleaseConditions { get; set; } = new();
         public List<EscrowEvent> Timeline { get; set; } = new();
         public string ComplianceStatus { get; set; } = string.Empty;
         public List<string> BlockchainAnchors { get; set; } = new();
     }
 
-    public class EscrowCondition
+    public class VisibilityEscrowCondition
     {
         public string ConditionId { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
