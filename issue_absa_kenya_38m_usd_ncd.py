@@ -19,7 +19,7 @@ Issues a bank-issued NCD for ABSA Kenya:
   - UV Variants
   - Fund Location Instructions
 
-Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)
+Owner: MESHACK ODUNGA
 Authorized Signatory: Bryan Wayne Maiden A10475783 (Governor)
 """
 
@@ -87,7 +87,7 @@ ABSA_KENYA_NCD = {
 
 # Kore Collective Official Details
 KORE_COLLECTIVE = {
-    "name": "Kore Collective Pty Ltd",
+    "name": "MESHACK ODUNGA",
     "registration": "2020/118214/07",
     "address": "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa",
     "swift": "KORECOZA",
