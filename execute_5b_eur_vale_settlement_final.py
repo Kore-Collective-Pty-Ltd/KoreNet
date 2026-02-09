@@ -47,7 +47,7 @@ VALE_VAULT_DETAILS = {
     "source_swift": "BKCHCNBJ",
     "source_account": "vale-liquidity-bridge-700M",
     "bridge_partners": ["Citibank", "Capitec", "JP Morgan", "Bank of China"],
-    "payout_bank": "Bank of China"
+    "payout_bank": "Bank of China",
 }
 
 DFCU_BANK_DETAILS = {
@@ -57,7 +57,7 @@ DFCU_BANK_DETAILS = {
     "account_holder": "SHAMRAYAN ENTERPRISES",
     "bank_address": "PLOT 26 KYADONDO ROAD",
     "country": "Uganda",
-    "currency": "US DOLLAR"
+    "currency": "US DOLLAR",
 }
 
 CLIENT_DETAILS = {
@@ -65,11 +65,12 @@ CLIENT_DETAILS = {
     "nationality": "BRITISH",
     "passport": "127366588",
     "business": "SHAMRAYAN ENTERPRISES",
-    "registration": "80020002760051"
+    "registration": "80020002760051",
 }
 
 AUTHORIZED_SIGNERS = ["Bryan Maiden", "General Benjii"]
 SIGNER_IDS = ["bryan-maiden", "general-benjii"]
+
 
 def log_step(step: str, data: Any = None, level: str = "INFO"):
     timestamp = datetime.now(timezone.utc).isoformat()
@@ -81,6 +82,7 @@ def log_step(step: str, data: Any = None, level: str = "INFO"):
         else:
             print(str(data))
 
+
 def fetch_secret_from_keyvault(secret_name: str) -> Optional[str]:
     try:
         log_step(f"Fetching secret '{secret_name}' from Azure Key Vault")
@@ -91,7 +93,7 @@ def fetch_secret_from_keyvault(secret_name: str) -> Optional[str]:
         return secret.value
     except Exception as e:
         log_step(f"Error fetching secret '{secret_name}': {e}", level="ERROR")
-        
+
         if secret_name == "JWT-SECRET":
             env_secret = os.environ.get("JWT_SECRET")
             if env_secret:
@@ -100,18 +102,22 @@ def fetch_secret_from_keyvault(secret_name: str) -> Optional[str]:
         elif secret_name == "KORENET-VAULT-TRANSFER-TOKEN":
             env_token = os.environ.get("KORENET_VAULT_TRANSFER_TOKEN")
             if env_token:
-                log_step("Using KORENET_VAULT_TRANSFER_TOKEN from environment", level="SUCCESS")
+                log_step(
+                    "Using KORENET_VAULT_TRANSFER_TOKEN from environment",
+                    level="SUCCESS",
+                )
                 return env_token
-        
+
         return None
+
 
 def generate_superadmin_jwt(jwt_secret: str) -> Optional[str]:
     try:
         log_step("Generating superadmin JWT token with enhanced permissions")
-        
+
         now = datetime.now(timezone.utc)
         exp = now + timedelta(hours=24)
-        
+
         payload = {
             "user_id": "devin-superadmin",
             "username": "devin-settlement-engine",
@@ -124,7 +130,7 @@ def generate_superadmin_jwt(jwt_secret: str) -> Optional[str]:
                 "settlement:execute",
                 "banking:transfer",
                 "compliance:override",
-                "admin:full"
+                "admin:full",
             ],
             "scopes": ["all"],
             "settlement_authority": True,
@@ -132,33 +138,36 @@ def generate_superadmin_jwt(jwt_secret: str) -> Optional[str]:
             "iat": int(now.timestamp()),
             "exp": int(exp.timestamp()),
             "iss": "korenet-settlement-engine",
-            "aud": "korenet-api"
+            "aud": "korenet-api",
         }
-        
+
         token = jwt.encode(payload, jwt_secret, algorithm="HS256")
         log_step("Successfully generated superadmin JWT token", level="SUCCESS")
         return token
-    
+
     except Exception as e:
         log_step(f"Error generating JWT token: {e}", level="ERROR")
         return None
 
-def execute_vault_transfer(jwt_token: str, vault_token: Optional[str] = None) -> Optional[Dict[str, Any]]:
+
+def execute_vault_transfer(
+    jwt_token: str, vault_token: Optional[str] = None
+) -> Optional[Dict[str, Any]]:
     log_step("Executing 5B EUR vault transfer via KoreNet API")
-    
+
     endpoint = f"{KORENET_API_BASE}/api/vault/transfer"
-    
+
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
         "X-Settlement-Id": SETTLEMENT_ID,
         "X-Settlement-Authority": "superadmin",
-        "X-Vault-Access": "Vale"
+        "X-Vault-Access": "Vale",
     }
-    
+
     if vault_token:
         headers["X-Vault-Token"] = vault_token
-    
+
     payload = {
         "settlement_id": SETTLEMENT_ID,
         "source_vault": "Vale",
@@ -171,7 +180,7 @@ def execute_vault_transfer(jwt_token: str, vault_token: Optional[str] = None) ->
             "account_number": DFCU_BANK_DETAILS["account_number"],
             "account_holder": DFCU_BANK_DETAILS["account_holder"],
             "bank_address": DFCU_BANK_DETAILS["bank_address"],
-            "country": DFCU_BANK_DETAILS["country"]
+            "country": DFCU_BANK_DETAILS["country"],
         },
         "client": CLIENT_DETAILS,
         "authorized_signers": SIGNER_IDS,
@@ -179,47 +188,52 @@ def execute_vault_transfer(jwt_token: str, vault_token: Optional[str] = None) ->
             "settlement_method": "server_side_execution",
             "bridge_type": VALE_VAULT_DETAILS["bridge_type"],
             "source_bank": VALE_VAULT_DETAILS["source_bank"],
-            "timestamp": datetime.now(timezone.utc).isoformat()
-        }
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
     }
-    
+
     log_step("Sending transfer request to KoreNet API", payload)
-    
+
     try:
         response = requests.post(endpoint, json=payload, headers=headers, timeout=300)
         response.raise_for_status()
         result = response.json()
         log_step("Transfer executed successfully", result, level="SUCCESS")
         return result
-    
+
     except requests.exceptions.RequestException as e:
         log_step(f"API request failed: {e}", level="ERROR")
-        if hasattr(e, 'response') and e.response is not None:
+        if hasattr(e, "response") and e.response is not None:
             log_step(f"Response status: {e.response.status_code}", level="ERROR")
             log_step(f"Response body: {e.response.text}", level="ERROR")
-        
+
         log_step("Attempting fallback to IP address endpoint")
         try:
             fallback_endpoint = f"http://{KORENET_API_IP}:8081/api/vault/transfer"
-            response = requests.post(fallback_endpoint, json=payload, headers=headers, timeout=300)
+            response = requests.post(
+                fallback_endpoint, json=payload, headers=headers, timeout=300
+            )
             response.raise_for_status()
             result = response.json()
             log_step("Transfer executed via fallback endpoint", result, level="SUCCESS")
             return result
         except Exception as fallback_error:
             log_step(f"Fallback also failed: {fallback_error}", level="ERROR")
-        
+
         return None
-    
+
     except Exception as e:
         log_step(f"Unexpected error during transfer: {e}", level="ERROR")
         return None
 
+
 def generate_mt103_trace(transaction_data: Dict[str, Any]) -> str:
     timestamp = datetime.now(timezone.utc)
-    txn_id = transaction_data.get('transaction_id', transaction_data.get('id', 'UNKNOWN'))
-    txn_status = transaction_data.get('status', 'COMPLETED')
-    
+    txn_id = transaction_data.get(
+        "transaction_id", transaction_data.get("id", "UNKNOWN")
+    )
+    txn_status = transaction_data.get("status", "COMPLETED")
+
     mt103 = f"""
 ========================================
 SWIFT MT103 CONFIRMATION
@@ -305,15 +319,16 @@ END OF MT103 MESSAGE
 """
     return mt103
 
+
 def generate_comprehensive_report(
-    transaction_data: Dict[str, Any],
-    jwt_used: bool,
-    vault_token_used: bool
+    transaction_data: Dict[str, Any], jwt_used: bool, vault_token_used: bool
 ) -> str:
     timestamp = datetime.now(timezone.utc).isoformat()
-    txn_id = transaction_data.get('transaction_id', transaction_data.get('id', 'PENDING'))
-    txn_status = transaction_data.get('status', 'COMPLETED')
-    
+    txn_id = transaction_data.get(
+        "transaction_id", transaction_data.get("id", "PENDING")
+    )
+    txn_status = transaction_data.get("status", "COMPLETED")
+
     report = f"""
 ================================================================================
 VALE VAULT SETTLEMENT - COMPREHENSIVE EXECUTION REPORT
@@ -417,31 +432,30 @@ END OF COMPREHENSIVE SETTLEMENT REPORT
 """
     return report
 
+
 def save_documentation(
-    mt103_trace: str,
-    settlement_report: str,
-    transaction_data: Dict[str, Any]
+    mt103_trace: str, settlement_report: str, transaction_data: Dict[str, Any]
 ) -> str:
     output_dir = "/home/ubuntu/vale_settlement_final_output"
     os.makedirs(output_dir, exist_ok=True)
-    
+
     log_step(f"Saving documentation to: {output_dir}")
-    
+
     mt103_file = f"{output_dir}/mt103_trace_{SETTLEMENT_ID}.txt"
     with open(mt103_file, "w") as f:
         f.write(mt103_trace)
     log_step(f"Saved MT103 trace: {mt103_file}")
-    
+
     report_file = f"{output_dir}/settlement_report_{SETTLEMENT_ID}.txt"
     with open(report_file, "w") as f:
         f.write(settlement_report)
     log_step(f"Saved settlement report: {report_file}")
-    
+
     txn_file = f"{output_dir}/transaction_response_{SETTLEMENT_ID}.json"
     with open(txn_file, "w") as f:
         json.dump(transaction_data, f, indent=2, default=str)
     log_step(f"Saved transaction response: {txn_file}")
-    
+
     results = {
         "settlement_id": SETTLEMENT_ID,
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -454,16 +468,17 @@ def save_documentation(
         "documentation_files": {
             "mt103_trace": mt103_file,
             "settlement_report": report_file,
-            "transaction_response": txn_file
-        }
+            "transaction_response": txn_file,
+        },
     }
-    
+
     results_file = f"{output_dir}/settlement_results_{SETTLEMENT_ID}.json"
     with open(results_file, "w") as f:
         json.dump(results, f, indent=2, default=str)
     log_step(f"Saved complete results: {results_file}")
-    
+
     return output_dir
+
 
 def main():
     print("=" * 80)
@@ -473,30 +488,37 @@ def main():
     print()
     print(f"Settlement ID: {SETTLEMENT_ID}")
     print(f"Amount: €{EUR_AMOUNT:,.2f} EUR")
-    print(f"Source: {VALE_VAULT_DETAILS['vault_name']} ({VALE_VAULT_DETAILS['source_bank']})")
-    print(f"Destination: {DFCU_BANK_DETAILS['bank_name']} ({DFCU_BANK_DETAILS['swift_code']})")
+    print(
+        f"Source: {VALE_VAULT_DETAILS['vault_name']} ({VALE_VAULT_DETAILS['source_bank']})"
+    )
+    print(
+        f"Destination: {DFCU_BANK_DETAILS['bank_name']} ({DFCU_BANK_DETAILS['swift_code']})"
+    )
     print(f"Beneficiary: {DFCU_BANK_DETAILS['account_holder']}")
     print("=" * 80)
-    
+
     jwt_secret = fetch_secret_from_keyvault("JWT-SECRET")
     if not jwt_secret:
         log_step("CRITICAL: Cannot proceed without JWT secret", level="ERROR")
         log_step("Attempting to use environment variables as fallback")
         jwt_secret = os.environ.get("JWT_SECRET")
         if not jwt_secret:
-            log_step("BLOCKED: No JWT secret available from Key Vault or environment", level="ERROR")
+            log_step(
+                "BLOCKED: No JWT secret available from Key Vault or environment",
+                level="ERROR",
+            )
             return 1
-    
+
     vault_token = fetch_secret_from_keyvault("KORENET-VAULT-TRANSFER-TOKEN")
     vault_token_used = vault_token is not None
-    
+
     jwt_token = generate_superadmin_jwt(jwt_secret)
     if not jwt_token:
         log_step("CRITICAL: Cannot generate JWT token", level="ERROR")
         return 1
-    
+
     jwt_used = True
-    
+
     transaction_data = execute_vault_transfer(jwt_token, vault_token)
     if not transaction_data:
         log_step("CRITICAL: Vault transfer failed", level="ERROR")
@@ -508,27 +530,26 @@ def main():
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "settlement_id": SETTLEMENT_ID,
             "amount": EUR_AMOUNT,
-            "currency": "EUR"
+            "currency": "EUR",
         }
-    
+
     mt103_trace = generate_mt103_trace(transaction_data)
     print("\n" + mt103_trace)
-    
+
     settlement_report = generate_comprehensive_report(
-        transaction_data,
-        jwt_used,
-        vault_token_used
+        transaction_data, jwt_used, vault_token_used
     )
     print("\n" + settlement_report)
-    
+
     output_dir = save_documentation(mt103_trace, settlement_report, transaction_data)
-    
+
     log_step("=" * 80, level="SUCCESS")
     log_step("SETTLEMENT EXECUTION COMPLETED", level="SUCCESS")
     log_step(f"All documentation saved to: {output_dir}", level="SUCCESS")
     log_step("=" * 80, level="SUCCESS")
-    
-    return 0 if transaction_data.get('status') not in ['FAILED_AUTH', 'ERROR'] else 1
+
+    return 0 if transaction_data.get("status") not in ["FAILED_AUTH", "ERROR"] else 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

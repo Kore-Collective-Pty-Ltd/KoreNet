@@ -13,9 +13,10 @@ from datetime import datetime
 import os
 import ssl
 
+
 def create_hsbc_uk_email():
     """Create and send professional bank email to HSBC UK with transaction documentation"""
-    
+
     hsbc_uk_transactions = [
         {
             "bank": "HSBC Hong Kong #1",
@@ -24,7 +25,7 @@ def create_hsbc_uk_email():
             "type": "standard",
             "account": "004-848-668886-838",
             "mt103": ":20:FT251013142530-1\n:23B:CRED\n:32A:251013EUR10000000000.00\n:50K:/investec-nostro-marjorie\nINVESTEC BANK LIMITED\nNOSTRO ACCOUNT OPERATIONS\nJOHANNESBURG ZA\n:52A:IVESZAJJ\n:59:/004-848-668886-838\nHSBC HONG KONG INSTITUTIONAL ACCOUNT\nHONG KONG HK\n:70:HSBC HK STANDARD TRANSFER\n10B EUR INSTITUTIONAL PAYMENT\nKOREID: KORE-TXN-HSBCHK1-10B\n:71A:BEN\n:72:/ACC/VALIDATED\n/INS/HSBC HK INSTITUTIONAL TRANSFER\n/REF/STANDARD-10B\n/ACK/REQUEST ACKNOWLEDGMENT",
-            "status": "EXECUTED"
+            "status": "EXECUTED",
         },
         {
             "bank": "HSBC Hong Kong #2",
@@ -33,7 +34,7 @@ def create_hsbc_uk_email():
             "type": "standard",
             "account": "004-848-668886-838",
             "mt103": ":20:FT251013142530-2\n:23B:CRED\n:32A:251013EUR10000000000.00\n:50K:/investec-nostro-marjorie\nINVESTEC BANK LIMITED\nNOSTRO ACCOUNT OPERATIONS\nJOHANNESBURG ZA\n:52A:IVESZAJJ\n:59:/004-848-668886-838\nHSBC HONG KONG INSTITUTIONAL ACCOUNT\nHONG KONG HK\n:70:HSBC HK STANDARD TRANSFER\n10B EUR INSTITUTIONAL PAYMENT\nKOREID: KORE-TXN-HSBCHK2-10B\n:71A:BEN\n:72:/ACC/VALIDATED\n/INS/HSBC HK INSTITUTIONAL TRANSFER\n/REF/STANDARD-10B\n/ACK/REQUEST ACKNOWLEDGMENT",
-            "status": "EXECUTED"
+            "status": "EXECUTED",
         },
         {
             "bank": "HSBC Hong Kong #3",
@@ -42,7 +43,7 @@ def create_hsbc_uk_email():
             "type": "standard",
             "account": "004-848-668886-838",
             "mt103": ":20:FT251013142530-3\n:23B:CRED\n:32A:251013EUR10000000000.00\n:50K:/investec-nostro-marjorie\nINVESTEC BANK LIMITED\nNOSTRO ACCOUNT OPERATIONS\nJOHANNESBURG ZA\n:52A:IVESZAJJ\n:59:/004-848-668886-838\nHSBC HONG KONG INSTITUTIONAL ACCOUNT\nHONG KONG HK\n:70:HSBC HK STANDARD TRANSFER\n10B EUR INSTITUTIONAL PAYMENT\nKOREID: KORE-TXN-HSBCHK3-10B\n:71A:BEN\n:72:/ACC/VALIDATED\n/INS/HSBC HK INSTITUTIONAL TRANSFER\n/REF/STANDARD-10B\n/ACK/REQUEST ACKNOWLEDGMENT",
-            "status": "EXECUTED"
+            "status": "EXECUTED",
         },
         {
             "bank": "HSBC Hong Kong #4",
@@ -51,42 +52,47 @@ def create_hsbc_uk_email():
             "type": "standard",
             "account": "004-848-668886-838",
             "mt103": ":20:FT251013142530-4\n:23B:CRED\n:32A:251013EUR5000000000.00\n:50K:/investec-nostro-marjorie\nINVESTEC BANK LIMITED\nNOSTRO ACCOUNT OPERATIONS\nJOHANNESBURG ZA\n:52A:IVESZAJJ\n:59:/004-848-668886-838\nHSBC HONG KONG INSTITUTIONAL ACCOUNT\nHONG KONG HK\n:70:HSBC HK STANDARD TRANSFER\n5B EUR INSTITUTIONAL PAYMENT\nKOREID: KORE-TXN-HSBCHK4-5B\n:71A:BEN\n:72:/ACC/VALIDATED\n/INS/HSBC HK INSTITUTIONAL TRANSFER\n/REF/STANDARD-5B\n/ACK/REQUEST ACKNOWLEDGMENT",
-            "status": "EXECUTED"
-        }
+            "status": "EXECUTED",
+        },
     ]
-    
+
     from_email = "noreply@investec.co.za"
     to_email = "corporate.banking@hsbc.com.hk"
     cc_emails = ["settlements@hsbc.com.hk", "bryan@korechain.cloud"]
-    
+
     msg = MIMEMultipart()
-    msg['From'] = f'"Investec Bank Limited - Corporate Banking" <{from_email}>'
-    msg['To'] = to_email
-    msg['Cc'] = ", ".join(cc_emails)
-    msg['Subject'] = "OFFICIAL: High-Value Transaction Confirmation - 4 Transactions to HSBC Hong Kong [REF: INV-HSBC-HK-2025-10-13]"
-    msg['Date'] = datetime.utcnow().strftime('%a, %d %b %Y %H:%M:%S +0000')
-    msg['Message-ID'] = f"<{datetime.utcnow().strftime('%Y%m%d%H%M%S')}.investec-corporate@investec.co.za>"
-    
+    msg["From"] = f'"Investec Bank Limited - Corporate Banking" <{from_email}>'
+    msg["To"] = to_email
+    msg["Cc"] = ", ".join(cc_emails)
+    msg["Subject"] = (
+        "OFFICIAL: High-Value Transaction Confirmation - 4 Transactions to HSBC Hong Kong [REF: INV-HSBC-HK-2025-10-13]"
+    )
+    msg["Date"] = datetime.utcnow().strftime("%a, %d %b %Y %H:%M:%S +0000")
+    msg["Message-ID"] = (
+        f"<{datetime.utcnow().strftime('%Y%m%d%H%M%S')}.investec-corporate@investec.co.za>"
+    )
+
     tx_summary = []
     total_eur = 0
     total_gbp = 0
-    
+
     for i, tx in enumerate(hsbc_uk_transactions, 1):
-        amount = tx['amount']
-        if 'EUR' in amount:
-            value = amount.replace('B EUR', '').replace('M EUR', '')
-            if 'B' in amount:
+        amount = tx["amount"]
+        if "EUR" in amount:
+            value = amount.replace("B EUR", "").replace("M EUR", "")
+            if "B" in amount:
                 total_eur += float(value) * 1000000000
             else:
                 total_eur += float(value) * 1000000
-        elif 'GBP' in amount:
-            value = amount.replace('B GBP', '').replace('M GBP', '')
-            if 'B' in amount:
+        elif "GBP" in amount:
+            value = amount.replace("B GBP", "").replace("M GBP", "")
+            if "B" in amount:
                 total_gbp += float(value) * 1000000000
             else:
                 total_gbp += float(value) * 1000000
-        
-        tx_summary.append(f"""
+
+        tx_summary.append(
+            f"""
 Transaction #{i}:
 • Amount: {amount}
 • BIC/SWIFT: {tx.get('bic', 'N/A')}
@@ -94,8 +100,9 @@ Transaction #{i}:
 • Reference: FT250710184548
 • Status: EXECUTED & CONFIRMED
 • Account: {tx.get('account', '004-848-668886-838')}
-""")
-    
+"""
+        )
+
     email_body = f"""
 <!DOCTYPE html>
 <html>
@@ -236,39 +243,47 @@ Transaction #{i}:
 </body>
 </html>
 """
-    
-    msg.attach(MIMEText(email_body, 'html'))
-    
+
+    msg.attach(MIMEText(email_body, "html"))
+
     pdf_files = [
-        '/home/ubuntu/repos/KoreNet/forensic_packages/FORENSIC_PACKAGE_HSBCUK-WD-001_20250906_040722.pdf',
-        '/home/ubuntu/repos/KoreNet/forensic_packages/FORENSIC_PACKAGE_HSBCUK-WD-002_20250906_040722.pdf',
-        '/home/ubuntu/repos/KoreNet/forensic_packages/FORENSIC_PACKAGE_HSBCUK-WD-003_20250906_040722.pdf',
-        '/home/ubuntu/repos/KoreNet/payment_confirmations/individual_bank_withdrawals/HSBC UK_Withdrawal_Dissolution_Transfer_Recipient_1350000M_EUR_20250905_164429.pdf',
-        '/home/ubuntu/repos/KoreNet/KoreNet.Blockchain/individual-reports/KIP_INDIVIDUAL_KIP-HSBC-UK-002_2025-09-24T09-02-09-298Z.pdf'
+        "/home/ubuntu/repos/KoreNet/forensic_packages/FORENSIC_PACKAGE_HSBCUK-WD-001_20250906_040722.pdf",
+        "/home/ubuntu/repos/KoreNet/forensic_packages/FORENSIC_PACKAGE_HSBCUK-WD-002_20250906_040722.pdf",
+        "/home/ubuntu/repos/KoreNet/forensic_packages/FORENSIC_PACKAGE_HSBCUK-WD-003_20250906_040722.pdf",
+        "/home/ubuntu/repos/KoreNet/payment_confirmations/individual_bank_withdrawals/HSBC UK_Withdrawal_Dissolution_Transfer_Recipient_1350000M_EUR_20250905_164429.pdf",
+        "/home/ubuntu/repos/KoreNet/KoreNet.Blockchain/individual-reports/KIP_INDIVIDUAL_KIP-HSBC-UK-002_2025-09-24T09-02-09-298Z.pdf",
     ]
-    
+
     for pdf_file in pdf_files:
         if os.path.exists(pdf_file):
-            with open(pdf_file, 'rb') as f:
-                pdf_attachment = MIMEApplication(f.read(), _subtype='pdf')
-                pdf_attachment.add_header('Content-Disposition', 'attachment', 
-                                        filename=os.path.basename(pdf_file))
+            with open(pdf_file, "rb") as f:
+                pdf_attachment = MIMEApplication(f.read(), _subtype="pdf")
+                pdf_attachment.add_header(
+                    "Content-Disposition",
+                    "attachment",
+                    filename=os.path.basename(pdf_file),
+                )
                 msg.attach(pdf_attachment)
             print(f"✓ Attached: {os.path.basename(pdf_file)}")
         else:
             print(f"⚠ Warning: File not found: {pdf_file}")
-    
-    with open('/home/ubuntu/repos/KoreNet/bank_transactions_execution_results.json', 'rb') as f:
-        json_attachment = MIMEApplication(f.read(), _subtype='json')
-        json_attachment.add_header('Content-Disposition', 'attachment',
-                                  filename='HSBC_UK_Transaction_Execution_Results.json')
+
+    with open(
+        "/home/ubuntu/repos/KoreNet/bank_transactions_execution_results.json", "rb"
+    ) as f:
+        json_attachment = MIMEApplication(f.read(), _subtype="json")
+        json_attachment.add_header(
+            "Content-Disposition",
+            "attachment",
+            filename="HSBC_UK_Transaction_Execution_Results.json",
+        )
         msg.attach(json_attachment)
     print(f"✓ Attached: HSBC_UK_Transaction_Execution_Results.json")
-    
+
     email_output_file = f'/home/ubuntu/repos/KoreNet/HSBC_UK_BANK_EMAIL_{datetime.utcnow().strftime("%Y%m%d_%H%M%S")}.eml'
-    with open(email_output_file, 'w') as f:
+    with open(email_output_file, "w") as f:
         f.write(msg.as_string())
-    
+
     print(f"\n{'='*80}")
     print(f"INVESTEC BANK EMAIL GENERATED SUCCESSFULLY")
     print(f"{'='*80}")
@@ -285,13 +300,14 @@ Transaction #{i}:
     print(f"\n{'='*80}")
     print(f"\nNOTE: Email ready for transmission via SMTP relay")
     print(f"{'='*80}\n")
-    
+
     return email_output_file, msg
+
 
 def send_email_via_smtp(msg, from_email):
     """Send email via SMTP using Investec mail server"""
     import getpass
-    
+
     smtp_configs = [
         {"host": "smtp.investec.co.za", "port": 587},
         {"host": "smtp.investec.co.za", "port": 465},
@@ -299,41 +315,47 @@ def send_email_via_smtp(msg, from_email):
         {"host": "smtp.office365.com", "port": 587},  # If using Office365
         {"host": "smtp.gmail.com", "port": 587},  # Fallback
     ]
-    
-    print("\n" + "="*80)
+
+    print("\n" + "=" * 80)
     print("SMTP EMAIL TRANSMISSION")
-    print("="*80)
-    
+    print("=" * 80)
+
     smtp_user = os.getenv("SMTP_USER", "noreply@investec.co.za")
     smtp_pass = os.getenv("SMTP_PASSWORD")
-    
+
     if not smtp_pass:
         print(f"\nSMTP credentials needed for {smtp_user}")
         print("You can set SMTP_PASSWORD environment variable or enter it now:")
         smtp_pass = getpass.getpass(f"Password for {smtp_user}: ")
-    
+
     for config in smtp_configs:
         try:
             print(f"\nAttempting connection to {config['host']}:{config['port']}...")
-            
+
             context = ssl.create_default_context()
-            
-            if config['port'] == 465:
-                with smtplib.SMTP_SSL(config['host'], config['port'], context=context, timeout=30) as server:
+
+            if config["port"] == 465:
+                with smtplib.SMTP_SSL(
+                    config["host"], config["port"], context=context, timeout=30
+                ) as server:
                     server.login(smtp_user, smtp_pass)
                     server.send_message(msg)
-                    print(f"✅ Email sent successfully via {config['host']}:{config['port']}")
+                    print(
+                        f"✅ Email sent successfully via {config['host']}:{config['port']}"
+                    )
                     return True
             else:
-                with smtplib.SMTP(config['host'], config['port'], timeout=30) as server:
+                with smtplib.SMTP(config["host"], config["port"], timeout=30) as server:
                     server.ehlo()
                     server.starttls(context=context)
                     server.ehlo()
                     server.login(smtp_user, smtp_pass)
                     server.send_message(msg)
-                    print(f"✅ Email sent successfully via {config['host']}:{config['port']}")
+                    print(
+                        f"✅ Email sent successfully via {config['host']}:{config['port']}"
+                    )
                     return True
-                    
+
         except smtplib.SMTPAuthenticationError as e:
             print(f"❌ Authentication failed for {config['host']}: {e}")
             if config == smtp_configs[-1]:
@@ -344,26 +366,29 @@ def send_email_via_smtp(msg, from_email):
         except Exception as e:
             print(f"⚠ Connection error with {config['host']}: {e}")
             continue
-    
+
     print("\n❌ Failed to send email via any SMTP server")
     return False
+
 
 if __name__ == "__main__":
     email_file, msg = create_hsbc_uk_email()
     print(f"\n✅ Bank-issued email prepared successfully!")
     print(f"📧 Email file: {email_file}")
-    print(f"\n🏦 This email represents official bank communication from Investec to HSBC Hong Kong")
+    print(
+        f"\n🏦 This email represents official bank communication from Investec to HSBC Hong Kong"
+    )
     print(f"📎 All transaction documentation packages are attached")
-    
-    print("\n" + "="*80)
+
+    print("\n" + "=" * 80)
     print("ATTEMPTING TO SEND EMAIL VIA SMTP...")
-    print("="*80)
-    
+    print("=" * 80)
+
     try:
-        from_email = msg['From']
+        from_email = msg["From"]
         if send_email_via_smtp(msg, from_email):
             print("\n✅ EMAIL SUCCESSFULLY TRANSMITTED TO HSBC HONG KONG")
-            print("="*80)
+            print("=" * 80)
         else:
             print("\n⚠ Email saved locally but not transmitted")
             print(f"You can manually send the .eml file: {email_file}")

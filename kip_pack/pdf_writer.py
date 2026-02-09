@@ -1,27 +1,46 @@
 import io
 from typing import Dict, Any, List
 from reportlab.lib.pagesizes import A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Image
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    PageBreak,
+    Image,
+)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from .letterhead import LetterheadConfig
+
 
 def _kv_table(data: Dict[str, Any], col1=160, col2=360, font_size=8):
     rows = [["Field", "Value"]]
     for k, v in data.items():
         rows.append([str(k), str(v)])
     t = Table(rows, colWidths=[col1, col2])
-    t.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.black),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("FONTSIZE", (0, 0), (-1, -1), font_size),
-    ]))
+    t.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.black),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("FONTSIZE", (0, 0), (-1, -1), font_size),
+            ]
+        )
+    )
     return t
 
-def write_pdf(path: str, letterhead: LetterheadConfig, manifest: Dict[str, Any], slip: bool = False) -> None:
+
+def write_pdf(
+    path: str,
+    letterhead: LetterheadConfig,
+    manifest: Dict[str, Any],
+    slip: bool = False,
+) -> None:
     styles = getSampleStyleSheet()
     accent = colors.HexColor(letterhead.accent_color or letterhead.theme_color)
     title_style = ParagraphStyle(
@@ -56,7 +75,9 @@ def write_pdf(path: str, letterhead: LetterheadConfig, manifest: Dict[str, Any],
             canvas.setFillColor(colors.HexColor(letterhead.header_bar_color))
             bar_h = 18 if letterhead.header_compact else 28
             canvas.rect(0, A4[1] - bar_h, A4[0], bar_h, fill=True, stroke=False)
-        canvas.setFont(letterhead.font_family or "Helvetica", letterhead.footer_font_size or 8)
+        canvas.setFont(
+            letterhead.font_family or "Helvetica", letterhead.footer_font_size or 8
+        )
         canvas.setFillColor(colors.grey)
         footer = f"{letterhead.bank_display_name} — {letterhead.footer_text}"
         canvas.drawCentredString(A4[0] / 2.0, 15, footer)
@@ -74,10 +95,16 @@ def write_pdf(path: str, letterhead: LetterheadConfig, manifest: Dict[str, Any],
     el.append(Paragraph(f"Registration No: {letterhead.registration_number}", normal))
     el.append(Paragraph(letterhead.header_title, h2))
     el.append(Spacer(1, 10))
-    el.append(_kv_table(
-        {"Report ID": manifest["metadata"]["report_id"], "Timestamp": manifest["metadata"]["timestamp"], "Compliance": manifest["metadata"]["compliance_status"]},
-        font_size=letterhead.body_font_size or 9,
-    ))
+    el.append(
+        _kv_table(
+            {
+                "Report ID": manifest["metadata"]["report_id"],
+                "Timestamp": manifest["metadata"]["timestamp"],
+                "Compliance": manifest["metadata"]["compliance_status"],
+            },
+            font_size=letterhead.body_font_size or 9,
+        )
+    )
     el.append(Spacer(1, 10))
 
     if slip:
@@ -85,7 +112,8 @@ def write_pdf(path: str, letterhead: LetterheadConfig, manifest: Dict[str, Any],
         core = manifest["transaction_core"]
         key_rows = {
             "PID": core.get("pid", ""),
-            "UETR": core.get("uetr", "") or manifest["transaction_core"].get("uetr", ""),
+            "UETR": core.get("uetr", "")
+            or manifest["transaction_core"].get("uetr", ""),
             "TRN": manifest["transaction_core"].get("trn", ""),
             "Amount": core.get("amount", ""),
             "Beneficiary": core.get("beneficiary", ""),
@@ -98,10 +126,15 @@ def write_pdf(path: str, letterhead: LetterheadConfig, manifest: Dict[str, Any],
         el.append(Paragraph("Messaging Evidence (Summary)", h3))
         mt = manifest["messaging"].get("mt103", "")
         px = manifest["messaging"].get("pacs008", "")
-        el.append(_kv_table({
-            "MT103": (mt[:300] + "...") if mt else "",
-            "PACS.008": (px[:300] + "...") if px else "",
-        }, font_size=letterhead.body_font_size or 9))
+        el.append(
+            _kv_table(
+                {
+                    "MT103": (mt[:300] + "...") if mt else "",
+                    "PACS.008": (px[:300] + "...") if px else "",
+                },
+                font_size=letterhead.body_font_size or 9,
+            )
+        )
         el.append(Spacer(1, 8))
         el.append(Paragraph("Signatories", h3))
         _sign_data = {"Signers": ", ".join(manifest.get("signatures", []))}
@@ -111,31 +144,66 @@ def write_pdf(path: str, letterhead: LetterheadConfig, manifest: Dict[str, Any],
         el.append(PageBreak())
 
     el.append(Paragraph("Transaction Core", h3))
-    el.append(_kv_table(manifest["transaction_core"], font_size=letterhead.body_font_size or 9))
+    el.append(
+        _kv_table(
+            manifest["transaction_core"], font_size=letterhead.body_font_size or 9
+        )
+    )
     el.append(Spacer(1, 10))
     el.append(Paragraph("Messaging Evidence", h3))
-    el.append(_kv_table({
-        "MT103": manifest["messaging"]["mt103"][:200] + "..." if manifest["messaging"]["mt103"] else "",
-        "PACS.008": manifest["messaging"]["pacs008"][:200] + "..." if manifest["messaging"]["pacs008"] else "",
-    }, font_size=letterhead.body_font_size or 9))
+    el.append(
+        _kv_table(
+            {
+                "MT103": (
+                    manifest["messaging"]["mt103"][:200] + "..."
+                    if manifest["messaging"]["mt103"]
+                    else ""
+                ),
+                "PACS.008": (
+                    manifest["messaging"]["pacs008"][:200] + "..."
+                    if manifest["messaging"]["pacs008"]
+                    else ""
+                ),
+            },
+            font_size=letterhead.body_font_size or 9,
+        )
+    )
     el.append(Spacer(1, 10))
     el.append(Paragraph("Vault Evidence", h3))
-    el.append(_kv_table(manifest["vault_evidence"], font_size=letterhead.body_font_size or 9))
+    el.append(
+        _kv_table(manifest["vault_evidence"], font_size=letterhead.body_font_size or 9)
+    )
     el.append(Spacer(1, 10))
     el.append(Paragraph("Compliance & Approvals", h3))
-    el.append(_kv_table(manifest["compliance"], font_size=letterhead.body_font_size or 9))
+    el.append(
+        _kv_table(manifest["compliance"], font_size=letterhead.body_font_size or 9)
+    )
     el.append(Spacer(1, 10))
     el.append(Paragraph("Ledger & Notifications", h3))
     el.append(_kv_table(manifest["ledgers"], font_size=letterhead.body_font_size or 9))
     el.append(PageBreak())
     el.append(Paragraph("Traces", h3))
-    el.append(_kv_table({"Summary": str(manifest["traces"].get("sections", []))}, font_size=letterhead.body_font_size or 9))
+    el.append(
+        _kv_table(
+            {"Summary": str(manifest["traces"].get("sections", []))},
+            font_size=letterhead.body_font_size or 9,
+        )
+    )
     el.append(Spacer(1, 10))
     el.append(Paragraph("Confirmations", h3))
-    el.append(_kv_table(manifest["confirmations"], font_size=letterhead.body_font_size or 9))
+    el.append(
+        _kv_table(manifest["confirmations"], font_size=letterhead.body_font_size or 9)
+    )
     el.append(Spacer(1, 10))
     el.append(Paragraph("Assurance & Anchors", h3))
-    el.append(_kv_table(manifest["assurance"], font_size=letterhead.body_font_size or 9))
+    el.append(
+        _kv_table(manifest["assurance"], font_size=letterhead.body_font_size or 9)
+    )
     el.append(Spacer(1, 10))
-    el.append(Paragraph(letterhead.footer_text, ParagraphStyle("I", parent=normal, textColor=colors.grey)))
+    el.append(
+        Paragraph(
+            letterhead.footer_text,
+            ParagraphStyle("I", parent=normal, textColor=colors.grey),
+        )
+    )
     doc.build(el, onFirstPage=_on_page, onLaterPages=_on_page)

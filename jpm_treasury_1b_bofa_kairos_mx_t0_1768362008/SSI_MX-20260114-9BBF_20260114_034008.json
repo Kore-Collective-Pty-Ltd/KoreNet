@@ -1,0 +1,27 @@
+{
+  "ssi_id": "SSI-20260114-180B70AC",
+  "source_ssi": {
+    "bank_name": "JP Morgan Chase Bank N.A.",
+    "swift_code": "CHASUS33",
+    "account_number": "JPM-TREASURY-SOVEREIGN",
+    "aba_routing": "021000021",
+    "account_holder": "KORE COLLECTIVE PTY LTD",
+    "account_type": "Treasury Sovereign Perpetual",
+    "currency": "USD",
+    "nostro_account": "JPM-NOSTRO-USD-001"
+  },
+  "beneficiary_ssi": {
+    "bank_name": "Bank of America, N.A.",
+    "swift_code": "BOFAUS3N",
+    "account_number": "325187123637",
+    "aba_routing": "026009593",
+    "account_holder": "Kairos Solutions, Inc",
+    "account_type": "Corporate",
+    "currency": "USD"
+  },
+  "settlement_method": "FEDWIRE",
+  "settlement_type": "T+0",
+  "internal_transfer": false,
+  "same_bank": false,
+  "requested_at": "2026-01-14T03:40:08.982021+00:00"
+}

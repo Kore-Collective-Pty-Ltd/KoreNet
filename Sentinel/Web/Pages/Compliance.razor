@@ -350,8 +350,8 @@
             var response = await Http.GetAsync("/api/compliance/audit-trail");
             if (response.IsSuccessStatusCode)
             {
-                // Simulate audit events
-                recentAuditEvents = GenerateAuditEvents(20);
+                    // PendingIntegration: Real audit events require actual compliance service integration
+                    recentAuditEvents = GenerateAuditEvents(20);
             }
         }
         catch (Exception ex)

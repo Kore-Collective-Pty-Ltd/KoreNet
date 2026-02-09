@@ -1,0 +1,64 @@
+{
+  "document_id": "ESC-ACB-20260118_181656-1B4CA49A",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ACB",
+    "name": "ABANCA CORPORACION BANCARIA, S.A.",
+    "swift": "CAGLESMM",
+    "region": "EUROPE_WEST",
+    "currency": "EUR"
+  },
+  "internal_responsibility_domain": "ABANCA CORPORACION BANCARIA, S.A. Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "ABANCA CORPORACION BANCARIA, S.A. Treasury",
+    "compliance": "ABANCA CORPORACION BANCARIA, S.A. Compliance",
+    "operations": "ABANCA CORPORACION BANCARIA, S.A. Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 24,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 24,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 48,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 72,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 96,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 120,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 144,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "ECB",
+    "FCA",
+    "BaFin",
+    "DNB"
+  ],
+  "lick_signature": "LICK-D55FFBC99BA9950906E99AC374740539",
+  "confirmation_hash": "94013438ce709ef9c0cc1903fd9b30ceab8b8e1d2419392a7c1b59cea3279043"
+}

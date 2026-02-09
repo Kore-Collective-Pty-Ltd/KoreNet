@@ -19,7 +19,7 @@
 
 ## TLS Certificate Status ✅
 - **Current Status**: Wildcard certificates managed through Azure Key Vault
-- **Certificate Names**: korenetcloud (*.korenet.cloud), korenetvip (*.korenet.vip)
+- **Certificate Names**: wildcardcloudcert (*.korenet.cloud), korenetvip (*.korenet.vip)
 - **Key Vault**: korenet-kv
 - **Expected Behavior**: TLS secrets automatically created from Key Vault certificates
 

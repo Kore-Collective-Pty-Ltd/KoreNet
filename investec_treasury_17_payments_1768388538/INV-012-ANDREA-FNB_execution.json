@@ -1,0 +1,71 @@
+{
+  "status": "COMPLETED",
+  "payment_id": "INV-012-ANDREA-FNB",
+  "kore_id": "14012602/a44f72fe-74a9-c1b7-fc4c-9eaed19f9270",
+  "uetr": "2F5F75E0-D1E3-4067-9685-59FAAC7E552E",
+  "trn": "PAY-20260114-C526",
+  "beneficiary": "Andrea Rahme",
+  "amount": 33000000.0,
+  "currency": "ZAR",
+  "account": "62780639319",
+  "bank": "FNB",
+  "swift": "FIRNZAJJ",
+  "reference": "Andrea Rahme",
+  "timestamp": "2026-01-14T11:08:45.079197+00:00",
+  "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "source_account": "50023258486",
+  "release_codes": {
+    "certificateHash": "299f731340703f35eb3c220c0c303b6d",
+    "settlementTransactionId": "KESF-20260114-3283dc5bb9a7",
+    "releaseId": "REL-20260114110845-6295713D",
+    "complianceCertificateNumber": "CC-20260114-44e148258bd7",
+    "primaryPID": "PID-P-B05835787C66",
+    "secondaryPID": "PID-S-9782DAF5E9D5",
+    "verificationHash": "9aebd166c5273fa0d3a5721af39a66ee9f770c7dc2748521b59f7a26fde51d5a",
+    "escrowContractAddress": "0x14eaabcfe50b4a2cba037a8a35ea57fd",
+    "blockchainAnchorHash": "0626a4acad3c13d463c826b2c6ad94f848e1096970f88c428b156a6bf457f0b5"
+  },
+  "orchestrator_result": {
+    "status": "SUCCESS",
+    "response": {
+      "success": true,
+      "message": "Force execution completed for all approved payments",
+      "totalExecuted": 0,
+      "authorizedBy": [
+        "bryan.maiden@korenet.vip",
+        "general.benjii@korenet.vip"
+      ],
+      "executedPayments": [],
+      "timestamp": "2026-01-14T11:08:52.3309383Z"
+    },
+    "status_code": 200,
+    "operation": "Force Execute - INV-012-ANDREA-FNB"
+  },
+  "escrow_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "status_code": 401,
+    "operation": "Escrow Settlement - INV-012-ANDREA-FNB"
+  },
+  "router_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "status_code": 401,
+    "operation": "Kore Router - INV-012-ANDREA-FNB"
+  },
+  "ull_result": {
+    "status": "FAILED",
+    "error": "HTTP 400: {\"error\":\"EventType is required\"}",
+    "status_code": 400,
+    "operation": "ULL Broadcast - INV-012-ANDREA-FNB"
+  },
+  "release_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "status_code": 401,
+    "operation": "Release Workflow - INV-012-ANDREA-FNB"
+  },
+  "mt103": "{1:F01IVESZAJJXXX0000000000}\n{2:O10300002601141109FIRNZAJJ00000000002601141109N}\n{3:{108:2F5F75E0-D1E3-4067-9685-59FAAC7E552E}}\n{4:\n:20:PAY-20260114-C526\n:23B:CRED\n:32A:260114ZAR33000000.00\n:50K:/50023258486\nMARJORIE BINGHAM TRUST\n100 Grayston Drive, Sandown, Sandton, 2196, South Africa\n:52A:IVESZAJJXXX\n:53A:/NOSTRO\nIVESZAJJXXX\n:57A:FIRNZAJJ\n:59:/62780639319\nAndrea Rahme\nSOUTH AFRICA\n:70:14012602/a44f72fe-74a9-c1b7-fc4c-9eaed19f9270\nAndrea Rahme\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
+  "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>PAY-20260114-C526</MsgId>\n      <CreDtTm>2026-01-14T11:09:05.608256+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>INDA</SttlmMtd>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>PAY-20260114-C526</InstrId>\n        <EndToEndId>2F5F75E0-D1E3-4067-9685-59FAAC7E552E</EndToEndId>\n        <TxId>14012602/a44f72fe-74a9-c1b7-fc4c-9eaed19f9270</TxId>\n        <UETR>2F5F75E0-D1E3-4067-9685-59FAAC7E552E</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"ZAR\">33000000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-01-14</IntrBkSttlmDt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>IVESZAJJXXX</BICFI>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJ</BICFI>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>MARJORIE BINGHAM TRUST</Nm>\n        <PstlAdr>\n          <Ctry>ZA</Ctry>\n        </PstlAdr>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>50023258486</Id>\n          </Othr>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>IVESZAJJXXX</BICFI>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJ</BICFI>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>Andrea Rahme</Nm>\n        <PstlAdr>\n          <Ctry>SOUTH AFRICA</Ctry>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>62780639319</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>Andrea Rahme | KoreID: 14012602/a44f72fe-74a9-c1b7-fc4c-9eaed19f9270</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+  "settlement_status": "T+0_SETTLED"
+}

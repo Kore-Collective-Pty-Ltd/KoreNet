@@ -15,9 +15,9 @@ import argparse
 import subprocess
 from pathlib import Path
 
-MARK_START = '<<<<<<<'
-MARK_MID = '======='
-MARK_END = '>>>>>>>'
+MARK_START = "<<<<<<<"
+MARK_MID = "======="
+MARK_END = ">>>>>>>"
 
 
 def resolve_text_preferring_head(text: str) -> tuple[bool, str]:
@@ -51,18 +51,18 @@ def resolve_text_preferring_head(text: str) -> tuple[bool, str]:
         else:
             out.append(line)
             i += 1
-    return changed, ''.join(out)
+    return changed, "".join(out)
 
 
 def find_conflicted_files(root: Path) -> list[Path]:
     candidates = []
-    for p in root.rglob('*.py'):
+    for p in root.rglob("*.py"):
         # skip venvs and hidden dirs
         parts = {x.lower() for x in p.parts}
-        if '.venv' in parts or 'venv' in parts or '.git' in parts:
+        if ".venv" in parts or "venv" in parts or ".git" in parts:
             continue
         try:
-            txt = p.read_text(encoding='utf-8', errors='ignore')
+            txt = p.read_text(encoding="utf-8", errors="ignore")
         except Exception:
             continue
         if MARK_START in txt and MARK_END in txt:
@@ -71,47 +71,59 @@ def find_conflicted_files(root: Path) -> list[Path]:
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Auto-resolve git conflict markers preferring HEAD (top) block.')
-    ap.add_argument('--apply', action='store_true', help='Apply changes in place.')
-    ap.add_argument('--commit', action='store_true', help='git add/commit after applying.')
+    ap = argparse.ArgumentParser(
+        description="Auto-resolve git conflict markers preferring HEAD (top) block."
+    )
+    ap.add_argument("--apply", action="store_true", help="Apply changes in place.")
+    ap.add_argument(
+        "--commit", action="store_true", help="git add/commit after applying."
+    )
     args = ap.parse_args()
 
-    root = Path('.').resolve()
+    root = Path(".").resolve()
     files = find_conflicted_files(root)
     if not files:
-        print('No files with conflict markers found.')
+        print("No files with conflict markers found.")
         return
 
-    print(f'Found {len(files)} files with conflict markers:')
+    print(f"Found {len(files)} files with conflict markers:")
     for f in files:
-        print(f' - {f}')
+        print(f" - {f}")
 
     if not args.apply:
-        print('\nDry run complete. Re-run with --apply to write changes.')
+        print("\nDry run complete. Re-run with --apply to write changes.")
         return
 
     changed_any = False
     for f in files:
-        txt = f.read_text(encoding='utf-8', errors='ignore')
+        txt = f.read_text(encoding="utf-8", errors="ignore")
         changed, new_txt = resolve_text_preferring_head(txt)
         if changed and new_txt != txt:
-            backup = f.with_suffix(f.suffix + '.orig')
+            backup = f.with_suffix(f.suffix + ".orig")
             try:
                 if not backup.exists():
-                    backup.write_text(txt, encoding='utf-8')
+                    backup.write_text(txt, encoding="utf-8")
             except Exception:
                 pass
-            f.write_text(new_txt, encoding='utf-8')
-            print(f'Resolved: {f} (backup: {backup.name})')
+            f.write_text(new_txt, encoding="utf-8")
+            print(f"Resolved: {f} (backup: {backup.name})")
             changed_any = True
 
     if args.commit and changed_any:
-        subprocess.run(['git', 'add', '-A'], check=False)
-        subprocess.run(['git', 'commit', '-m', 'chore: auto-resolve conflicts preferring main (HEAD)'], check=False)
-        print('Changes committed.')
+        subprocess.run(["git", "add", "-A"], check=False)
+        subprocess.run(
+            [
+                "git",
+                "commit",
+                "-m",
+                "chore: auto-resolve conflicts preferring main (HEAD)",
+            ],
+            check=False,
+        )
+        print("Changes committed.")
     elif args.commit:
-        print('No changes to commit.')
+        print("No changes to commit.")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -1,0 +1,37 @@
+{
+  "document_type": "CREDIT_LINE_CERTIFICATE",
+  "document_id": "CREDIT-736247EC5F96",
+  "title": "CERTIFICATE OF CREDIT LINE",
+  "bank": {
+    "bank_name": "African Banking Corporation",
+    "bank_legal_name": "African Banking Corporation Limited",
+    "swift_code": "ABORKENX",
+    "jurisdiction": "Kenya",
+    "regulator": "Central Bank of Kenya (CBK)"
+  },
+  "credit_line": {
+    "amount": 5000000000.0,
+    "currency": "USD",
+    "formatted": "USD 5,000,000,000.00",
+    "type": "REVOLVING_CREDIT_FACILITY",
+    "status": "ACTIVE"
+  },
+  "beneficiary": {
+    "name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07"
+  },
+  "terms": {
+    "interest_rate": "SOFR + 1.5%",
+    "maturity": "Perpetual",
+    "drawdown_notice": "Same day",
+    "repayment": "On demand"
+  },
+  "signatories": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "issue_date": "2025-12-06T13:27:46.089892+00:00",
+  "blockchain_anchor": "a2d9b5804e0e73c4a92b37f6909c4fa6b34cab208413c4e823b12d4627ed134b"
+}

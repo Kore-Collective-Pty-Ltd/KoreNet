@@ -1,0 +1,52 @@
+
+================================================================================
+SWIFT MT103 - SINGLE CUSTOMER CREDIT TRANSFER
+================================================================================
+
+MESSAGE TYPE: MT103
+UETR: c4027de3-b8a2-4d8a-aa67-5a592bbc1bf7
+TRANSACTION REFERENCE: KCSA-SASFIN-TO-INCESTEC-30B-20250908
+TRANSFER ID: TXN-KCSA-INCESTEC-20251029011609
+
+SENDER INFORMATION:
+Bank: Sasfin Bank Limited
+SWIFT: SASFZAJJ
+Account: KCSA-SASFIN-TREASURY-001
+Vault ID: kcsa-sasfin-vault-30b-zar
+
+RECEIVER INFORMATION:
+Bank: Investec Bank Limited
+SWIFT: IVESZAJJXXX
+Account: INCESTEC-NOSTRO-001
+Vault ID: incestec-nostro-vault-zar
+
+TRANSACTION DETAILS:
+Value Date: 2025-09-08
+Currency: ZAR
+Amount: 30,000,000,000.00
+Settlement Mode: T+0
+Real-Time Settlement: True
+
+PURPOSE: Treasury Operations - Nostro Account Funding
+DESCRIPTION: 30 Billion ZAR Transfer from KCSA Sasfin Vault to Incestec Nostro Vault
+
+COMPLIANCE:
+Jurisdiction: SARB (South African Reserve Bank)
+Regulatory Level: TIER_1_INSTITUTIONAL
+AML Screening: PASSED
+Sanctions Check: PASSED
+FATF Compliance: VERIFIED
+
+AUTHORIZATION:
+Authorized Signers: bryan-maiden, general-benjii
+Approval Status: AUTO-APPROVED
+Timestamp: 2025-10-29T01:16:09.895651Z
+
+STATUS: SCHEDULED
+SCHEDULED EXECUTION: 2025-09-08 09:00:00 SAST
+
+================================================================================
+DIGITAL SIGNATURE
+Signed by: BW Maiden & General Benjii
+KoreNet Production System
+================================================================================

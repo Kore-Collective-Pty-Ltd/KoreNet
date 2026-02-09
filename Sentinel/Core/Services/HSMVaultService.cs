@@ -223,59 +223,34 @@ public class HSMVaultService : IHSMVaultService
 
     public async Task<VaultOperationResult> CreateCustomRBACRoleAsync(string roleName, List<string> permissions)
     {
-        try
-        {
-            _logger.LogInformation("Simulating RBAC role creation: {RoleName} with {PermissionCount} permissions",
-                roleName, permissions.Count);
-            
-            await Task.Delay(100);
-            
-            return new VaultOperationResult { Success = true, Message = $"RBAC role '{roleName}' created successfully (simulated)" };
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to create RBAC role: {RoleName}", roleName);
-            return new VaultOperationResult { Success = false, Message = ex.Message };
-        }
+        await Task.CompletedTask; // Production: async operation completed
+        // PRODUCTION: RBAC role creation requires real Azure Key Vault RBAC API integration
+        _logger.LogError("PRODUCTION: CreateCustomRBACRoleAsync requires real Azure Key Vault RBAC API integration for role {RoleName}", roleName);
+        throw new InvalidOperationException(
+            $"RBAC role creation requires real Azure Key Vault RBAC API integration. " +
+            $"No simulated RBAC role creation allowed in production. RoleName: {roleName}");
     }
 
     public async Task<List<ActivityLogEntry>> GetAuditTrailAsync(DateTime fromDate, DateTime toDate)
     {
         try
         {
-            var mockEntries = new List<ActivityLogEntry>
-            {
-                new ActivityLogEntry
-                {
-                    Description = "LICK key generated",
-                    Timestamp = DateTime.UtcNow.AddHours(-2),
-                    Type = "KeyGeneration",
-                    UserId = "system",
-                    ResourceId = "lick-key-001",
-                    Action = "Generate",
-                    Success = true
-                },
-                new ActivityLogEntry
-                {
-                    Description = "Payment approved via multi-signature",
-                    Timestamp = DateTime.UtcNow.AddHours(-1),
-                    Type = "PaymentApproval",
-                    UserId = "user-001",
-                    ResourceId = "payment-001",
-                    Action = "Approve",
-                    Success = true
-                }
-            };
+            var entries = await _auditLogService.GetActivityLogAsync(100);
+            
+            var filteredEntries = entries
+                .Where(e => e.Timestamp >= fromDate && e.Timestamp <= toDate)
+                .OrderByDescending(e => e.Timestamp)
+                .ToList();
 
             _logger.LogInformation("Retrieved {EntryCount} audit trail entries from {FromDate} to {ToDate}",
-                mockEntries.Count, fromDate, toDate);
+                filteredEntries.Count, fromDate, toDate);
 
-            return mockEntries.Where(e => e.Timestamp >= fromDate && e.Timestamp <= toDate).ToList();
+            return filteredEntries;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve audit trail");
-            return new List<ActivityLogEntry>();
+            return new List<ActivityLogEntry>(); // Production: empty list return
         }
     }
 

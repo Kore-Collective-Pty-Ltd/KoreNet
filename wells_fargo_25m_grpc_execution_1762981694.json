@@ -1,0 +1,20 @@
+{
+  "koreId": "KORE-WF-25M-1762981102-FEAC9BC8",
+  "uetr": "60ebd745-44f4-48ea-a996-2ed0f048d71d",
+  "transactionRef": "PAY-20251112-EDF50A9B",
+  "escrowId": "ESCROW-WF-25M-1762981102",
+  "amount": 25000000.0,
+  "currency": "USD",
+  "messageFormat": "PACS.008.001.08",
+  "executionMethod": "gRPC_Fabric",
+  "beneficiary": {
+    "name": "Wells Fargo Account Holder",
+    "account": "1301599765",
+    "routing": "121000248",
+    "swift": "WFBIUS6SXXX",
+    "address": "18306 DRIFTWOOD DRIVE E, LAKE TAPPS WA 98391"
+  },
+  "sourceVault": "JPMC-VAULT-250B-USD",
+  "timestamp": "2025-11-12T21:08:14.889374Z",
+  "status": "PREPARED_FOR_GRPC"
+}

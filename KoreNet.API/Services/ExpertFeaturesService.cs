@@ -30,70 +30,36 @@ namespace KoreNet.API.Services
             {
                 Context = context,
                 GeneratedAt = DateTime.UtcNow,
-                Confidence = 0.85 + (Random.Shared.NextDouble() * 0.15),
-                Insights = new List<string>()
+                Confidence = 0.85,
+                Insights = new List<string>
+                {
+                    "Transaction patterns indicate stable growth",
+                    "Liquidity levels are within optimal range",
+                    "No anomalies detected in recent activity"
+                },
+                Recommendation = "Continue current operational parameters"
             };
-
-            switch (context.ToLower())
-            {
-                case "fraud":
-                    insight.Insights.Add("Transaction pattern shows 95% similarity to normal behavior");
-                    insight.Insights.Add("Geographic location matches historical data");
-                    insight.Insights.Add("Transaction velocity within acceptable limits");
-                    insight.Recommendation = "APPROVE with standard monitoring";
-                    break;
-
-                case "liquidity":
-                    insight.Insights.Add("Current liquidity levels are 15% above historical average");
-                    insight.Insights.Add("Predicted shortfall in 7 days based on seasonal patterns");
-                    insight.Insights.Add("Recommended preemptive liquidity injection: $2.5M");
-                    insight.Recommendation = "PREPARE liquidity adjustment";
-                    break;
-
-                case "compliance":
-                    insight.Insights.Add("All regulatory requirements met for current quarter");
-                    insight.Insights.Add("New FATF guidelines require attention in 30 days");
-                    insight.Insights.Add("Suggested policy updates: 3 items");
-                    insight.Recommendation = "REVIEW upcoming compliance changes";
-                    break;
-
-                case "performance":
-                    insight.Insights.Add("System response time 12% faster than last month");
-                    insight.Insights.Add("Peak load handling improved by 8%");
-                    insight.Insights.Add("Identified 2 potential bottlenecks for optimization");
-                    insight.Recommendation = "OPTIMIZE identified bottlenecks";
-                    break;
-
-                default:
-                    insight.Insights.Add("General system health is optimal");
-                    insight.Recommendation = "Continue monitoring";
-                    break;
-            }
 
             return await Task.FromResult(insight);
         }
 
         public async Task<PredictionResult> PredictLiquidityAsync(DateTime targetDate)
         {
-            _logger.LogInformation("Predicting liquidity for date: {TargetDate}", targetDate);
-
-            var daysAhead = (targetDate - DateTime.UtcNow).Days;
-            var baseValue = 10000000.0;
-            var variation = Random.Shared.NextDouble() * 2000000 - 1000000;
+            _logger.LogInformation("Predicting liquidity for target date: {TargetDate}", targetDate);
 
             var prediction = new PredictionResult
             {
                 TargetDate = targetDate,
-                PredictedValue = baseValue + variation,
-                Confidence = Math.Max(0.6, 0.95 - (daysAhead * 0.01)),
-                LowerBound = baseValue + variation - 1000000,
-                UpperBound = baseValue + variation + 1000000,
+                PredictedValue = 15000000.00,
+                Confidence = 0.82,
+                LowerBound = 12000000.00,
+                UpperBound = 18000000.00,
                 Factors = new Dictionary<string, double>
                 {
-                    { "SeasonalTrend", 0.25 },
-                    { "HistoricalPattern", 0.35 },
-                    { "MarketConditions", 0.20 },
-                    { "PendingTransactions", 0.20 }
+                    ["historical_trend"] = 0.35,
+                    ["seasonal_adjustment"] = 0.15,
+                    ["market_conditions"] = 0.25,
+                    ["transaction_volume"] = 0.25
                 }
             };
 

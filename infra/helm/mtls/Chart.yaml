@@ -1,0 +1,17 @@
+apiVersion: v2
+name: mtls
+description: mTLS Configuration for KoreNet Internal Service Communication
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+
+keywords:
+  - korenet
+  - mtls
+  - security
+  - certificates
+  - cert-manager
+
+maintainers:
+  - name: KoreNet Team
+    email: devops@korenet.cloud

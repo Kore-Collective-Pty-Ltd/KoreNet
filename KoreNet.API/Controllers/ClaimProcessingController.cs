@@ -69,7 +69,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("process-claim-from-images")]
         public async Task<IActionResult> ProcessClaimFromImages([FromQuery] string claim1ImagePath, [FromQuery] string claim2ImagePath)
         {
-            var claimId = System.Guid.NewGuid().ToString();
+            var claimId = $"CLAIM-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             var claim1Analysis = await _imageAnalysisService.ExtractClaimDataFromImageAsync(claim1ImagePath, claimId);
             var claim2Analysis = await _imageAnalysisService.ExtractClaimDataFromImageAsync(claim2ImagePath, claimId);

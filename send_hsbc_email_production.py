@@ -10,25 +10,26 @@ from datetime import datetime
 import uuid
 import sys
 
+
 def send_email():
     print("=" * 80)
     print("PRODUCTION EMAIL TRANSMISSION - HSBC HONG KONG EUR 35 BILLION")
     print("=" * 80)
-    
+
     # Email configuration
     from_addr = "noreply@investec.co.za"
     to_addrs = ["corporatebanking@hsbc.com.hk"]
     cc_addrs = ["treasuryops@investec.co.za", "compliance@investec.co.za"]
-    
+
     # SMTP configuration - using standard ports
     smtp_servers = [
         ("smtp.investec.co.za", 587),
         ("smtp.office365.com", 587),
         ("smtp.gmail.com", 587),
     ]
-    
+
     subject = "Investec Corporate Treasury Transfer - EUR 35,000,000,000.00 - 4 Transactions to HSBC Hong Kong Account 004-848-668886-838"
-    
+
     html_body = """<!DOCTYPE html>
 <html><head><meta charset="UTF-8"><style>
 body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
@@ -91,21 +92,21 @@ Treasury Operations: treasuryops@investec.co.za<br>Compliance: compliance@invest
 <p>This communication is confidential and may contain privileged information intended solely for the addressee.</p>
 <p><strong>LICK Authenticated:</strong> ✓ Verified | <strong>Compliance:</strong> FATF, FICA, AMLD5, OFAC</p></div>
 </body></html>"""
-    
+
     # Create message
-    msg = MIMEMultipart('alternative')
-    msg['From'] = from_addr
-    msg['To'] = ', '.join(to_addrs)
-    msg['Cc'] = ', '.join(cc_addrs)
-    msg['Subject'] = subject
-    msg['Message-ID'] = f"<{uuid.uuid4()}@investec.co.za>"
-    msg['Date'] = datetime.utcnow().strftime("%a, %d %b %Y %H:%M:%S +0000")
-    
-    html_part = MIMEText(html_body, 'html')
+    msg = MIMEMultipart("alternative")
+    msg["From"] = from_addr
+    msg["To"] = ", ".join(to_addrs)
+    msg["Cc"] = ", ".join(cc_addrs)
+    msg["Subject"] = subject
+    msg["Message-ID"] = f"<{uuid.uuid4()}@investec.co.za>"
+    msg["Date"] = datetime.utcnow().strftime("%a, %d %b %Y %H:%M:%S +0000")
+
+    html_part = MIMEText(html_body, "html")
     msg.attach(html_part)
-    
+
     all_recipients = to_addrs + cc_addrs
-    
+
     print(f"\n📧 EMAIL DETAILS:")
     print(f"From: {from_addr}")
     print(f"To: {', '.join(to_addrs)}")
@@ -113,43 +114,45 @@ Treasury Operations: treasuryops@investec.co.za<br>Compliance: compliance@invest
     print(f"Subject: {subject[:80]}...")
     print(f"Message-ID: {msg['Message-ID']}")
     print("=" * 80)
-    
+
     # Try to send via SMTP servers
     email_sent = False
     for smtp_host, smtp_port in smtp_servers:
         try:
             print(f"\n🔄 Attempting SMTP connection to {smtp_host}:{smtp_port}...")
-            
+
             # Try without authentication first (for relay servers)
             with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as server:
                 server.set_debuglevel(0)
                 server.ehlo()
-                
-                if server.has_extn('STARTTLS'):
+
+                if server.has_extn("STARTTLS"):
                     print("   Starting TLS...")
                     server.starttls()
                     server.ehlo()
-                
+
                 print(f"   Sending email...")
                 server.sendmail(from_addr, all_recipients, msg.as_string())
-                
+
                 print(f"\n✅ EMAIL SENT SUCCESSFULLY via {smtp_host}!")
                 email_sent = True
                 break
-                
+
         except Exception as e:
             print(f"   ❌ Failed: {str(e)}")
             continue
-    
+
     if not email_sent:
         print("\n⚠️  Could not send via standard SMTP servers")
         print("   Reason: Production SMTP requires authorized banking relay")
-        
+
         # Save email for manual transmission
-        eml_file = f"PRODUCTION_EMAIL_HSBC_HK_{datetime.now().strftime('%Y%m%d_%H%M%S')}.eml"
-        with open(eml_file, 'w') as f:
+        eml_file = (
+            f"PRODUCTION_EMAIL_HSBC_HK_{datetime.now().strftime('%Y%m%d_%H%M%S')}.eml"
+        )
+        with open(eml_file, "w") as f:
             f.write(msg.as_string())
-        
+
         print(f"\n📄 Email saved to: {eml_file}")
         print("   Ready for transmission via authorized banking SMTP relay")
         print("\n   For EUR 35B transaction, production requires:")
@@ -157,8 +160,9 @@ Treasury Operations: treasuryops@investec.co.za<br>Compliance: compliance@invest
         print("   • Compliance approval for transaction amount")
         print("   • Verification through proper banking channels")
         return False
-    
+
     return True
+
 
 if __name__ == "__main__":
     try:

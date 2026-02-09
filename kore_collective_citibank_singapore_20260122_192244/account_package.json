@@ -1,0 +1,910 @@
+{
+  "packageId": "PKG-CITI-SG-1077A4EA",
+  "createdAt": "2026-01-22T19:22:44.552323Z",
+  "entityName": "Kore Collective Pty Ltd",
+  "entityRegistration": "2020/118214/07",
+  "accounts": {
+    "sovereignTreasury": {
+      "accountId": "CITI-SG-SOV-16C03FFF",
+      "accountNumber": "038B313251",
+      "accountName": "Kore Collective Pty Ltd - Sovereign Treasury",
+      "accountType": "SOVEREIGN_TREASURY",
+      "currency": "USD",
+      "bank": {
+        "name": "Citibank Singapore",
+        "swiftCode": "CITISGSG",
+        "branchCode": "7214",
+        "branchName": "Singapore Main",
+        "address": "8 Marina View, Asia Square Tower 1, Singapore 018960",
+        "country": "Singapore"
+      },
+      "signatory": {
+        "name": "Bryan Wayne Maiden",
+        "role": "Sole Signatory",
+        "mandate": "FULL_AUTHORITY",
+        "primaryContact": true,
+        "telephone": "+27 73 8555959",
+        "email": "bryan@korecollective.co.za",
+        "idNumber": "7506255091083",
+        "passport": "A10475783",
+        "nationality": "South African",
+        "dateOfBirth": "1975-06-25"
+      },
+      "bankOfficer": {
+        "name": "Joel Giam",
+        "title": "Vice President",
+        "department": "Citi Commercial Bank Singapore",
+        "email": "Joel.giam@citi.com",
+        "bank": "Citibank Singapore"
+      },
+      "features": {
+        "access_platform": {
+          "treasury_management": true,
+          "liquidity_management": true,
+          "cash_management": true,
+          "enhanced_orchestrated": true,
+          "integrated": true,
+          "cross_integrated": true,
+          "validated": true,
+          "monitored": true
+        },
+        "sovereign_tiers": [
+          "infinity",
+          "prime",
+          "omega",
+          "ultra",
+          "global",
+          "world",
+          "expert",
+          "primeval",
+          "grandmaster",
+          "passport",
+          "symbolic",
+          "apex",
+          "sovereign",
+          "military",
+          "universal",
+          "omniversal",
+          "multiversal",
+          "omega-celestial",
+          "omega-quantum",
+          "omega-ultra",
+          "omega-omega",
+          "omega-celestial-sovereign",
+          "omega777",
+          "transcendental"
+        ],
+        "kore_modules": [
+          "korehq",
+          "korequest",
+          "onekore",
+          "quantum",
+          "audit-global",
+          "koreexchange",
+          "koresafe",
+          "koredex",
+          "kore-settlement",
+          "kore-router",
+          "koreoracle",
+          "korenation",
+          "koreup",
+          "korenow",
+          "koreid",
+          "koreidentity",
+          "global-passport",
+          "korecard",
+          "korepulse",
+          "korevalues",
+          "kore-treasury",
+          "koreledger",
+          "governance",
+          "compliance"
+        ],
+        "ai_ml": {
+          "nvidia_ai_foundry": true,
+          "ai_ml_enabled": true,
+          "personas": true
+        },
+        "blockchain": {
+          "kore_bridge": true,
+          "atomicswap": true,
+          "mass": true,
+          "ull": true,
+          "ubl": true,
+          "ual": true,
+          "korechain": true,
+          "kore_explorer": true,
+          "all_blockchain": true,
+          "bridges": true,
+          "validators": true,
+          "nodes": true,
+          "core_nodes": true,
+          "coreledger": true
+        },
+        "financial_instruments": {
+          "escrow_smart_contract": true,
+          "stablecoin": true,
+          "flashloan": true,
+          "flashmint": true,
+          "bonds": true,
+          "ufg": true
+        },
+        "vault_services": {
+          "korevault": true,
+          "korevault_master": true,
+          "korevault_service": true
+        },
+        "payment_services": {
+          "paylockx": true,
+          "payblockx": true,
+          "korepay": true,
+          "korepayx": true,
+          "koreiso": true,
+          "e2e": true,
+          "swiftnet": true
+        },
+        "integrations": {
+          "sahara_sands": true,
+          "rrr": true,
+          "iso20022": true,
+          "swift": true,
+          "stripe": true,
+          "wise": true,
+          "stripe_webhook": true
+        },
+        "network": {
+          "koremesh": true,
+          "satellite_network": true,
+          "globalmesh": true,
+          "infinitymesh": true,
+          "omega": true
+        },
+        "security": {
+          "koreguard": true,
+          "frontliners": true,
+          "watchdog": true,
+          "supersonic": true
+        },
+        "authentication": {
+          "all_forms_of_lick": [
+            "standard",
+            "uv",
+            "omni-view",
+            "omega-celestial",
+            "omega-ultra-sovereign-universal",
+            "omega-celestial-sovereign-quantum",
+            "omega-ultra-prime-infinity+++",
+            "primeval-grandmaster",
+            "genesis",
+            "celestial-sovereign-quantum",
+            "totality-imax-global-audit-korenation-koreiso"
+          ],
+          "all_forms_of_uv": [
+            "universal-visibility",
+            "omnivision",
+            "novision",
+            "celestial-sovereign-quantum",
+            "prime-infinity+++"
+          ]
+        }
+      },
+      "coreLedger": {
+        "balance": 100000000000.0,
+        "currency": "USD",
+        "status": "ACTIVE"
+      },
+      "creditLine": {
+        "limit": 1000000000000.0,
+        "utilized": 0.0,
+        "available": 1000000000000.0,
+        "type": "REVOLVING_CREDIT_FACILITY",
+        "status": "ACTIVE"
+      },
+      "courtesyDeposit": {
+        "amount": 1000000000.0,
+        "purpose": "OVERDRAFT_CONVERSION",
+        "status": "DEPOSITED"
+      },
+      "overdraft": {
+        "enabled": true,
+        "limit": 1000000000000.0,
+        "status": "ACTIVE"
+      },
+      "status": "ACTIVE",
+      "createdAt": "2026-01-22T19:22:44.552191Z"
+    },
+    "corporate": {
+      "accountId": "CITI-SG-CORP-5D5DC31B",
+      "accountNumber": "0167F2E295",
+      "accountName": "Kore Collective Pty Ltd - Corporate Account",
+      "accountType": "CORPORATE",
+      "currency": "USD",
+      "bank": {
+        "name": "Citibank Singapore",
+        "swiftCode": "CITISGSG",
+        "branchCode": "7214",
+        "branchName": "Singapore Main",
+        "address": "8 Marina View, Asia Square Tower 1, Singapore 018960",
+        "country": "Singapore"
+      },
+      "signatory": {
+        "name": "Bryan Wayne Maiden",
+        "role": "Sole Signatory",
+        "mandate": "FULL_AUTHORITY",
+        "primaryContact": true,
+        "telephone": "+27 73 8555959",
+        "email": "bryan@korecollective.co.za",
+        "idNumber": "7506255091083",
+        "passport": "A10475783",
+        "nationality": "South African",
+        "dateOfBirth": "1975-06-25"
+      },
+      "bankOfficer": {
+        "name": "Joel Giam",
+        "title": "Vice President",
+        "department": "Citi Commercial Bank Singapore",
+        "email": "Joel.giam@citi.com",
+        "bank": "Citibank Singapore"
+      },
+      "features": {
+        "access_platform": {
+          "treasury_management": true,
+          "liquidity_management": true,
+          "cash_management": true,
+          "enhanced_orchestrated": true,
+          "integrated": true,
+          "cross_integrated": true,
+          "validated": true,
+          "monitored": true
+        },
+        "sovereign_tiers": [
+          "infinity",
+          "prime",
+          "omega",
+          "ultra",
+          "global",
+          "world",
+          "expert",
+          "primeval",
+          "grandmaster",
+          "passport",
+          "symbolic",
+          "apex",
+          "sovereign",
+          "military",
+          "universal",
+          "omniversal",
+          "multiversal",
+          "omega-celestial",
+          "omega-quantum",
+          "omega-ultra",
+          "omega-omega",
+          "omega-celestial-sovereign",
+          "omega777",
+          "transcendental"
+        ],
+        "kore_modules": [
+          "korehq",
+          "korequest",
+          "onekore",
+          "quantum",
+          "audit-global",
+          "koreexchange",
+          "koresafe",
+          "koredex",
+          "kore-settlement",
+          "kore-router",
+          "koreoracle",
+          "korenation",
+          "koreup",
+          "korenow",
+          "koreid",
+          "koreidentity",
+          "global-passport",
+          "korecard",
+          "korepulse",
+          "korevalues",
+          "kore-treasury",
+          "koreledger",
+          "governance",
+          "compliance"
+        ],
+        "ai_ml": {
+          "nvidia_ai_foundry": true,
+          "ai_ml_enabled": true,
+          "personas": true
+        },
+        "blockchain": {
+          "kore_bridge": true,
+          "atomicswap": true,
+          "mass": true,
+          "ull": true,
+          "ubl": true,
+          "ual": true,
+          "korechain": true,
+          "kore_explorer": true,
+          "all_blockchain": true,
+          "bridges": true,
+          "validators": true,
+          "nodes": true,
+          "core_nodes": true,
+          "coreledger": true
+        },
+        "financial_instruments": {
+          "escrow_smart_contract": true,
+          "stablecoin": true,
+          "flashloan": true,
+          "flashmint": true,
+          "bonds": true,
+          "ufg": true
+        },
+        "vault_services": {
+          "korevault": true,
+          "korevault_master": true,
+          "korevault_service": true
+        },
+        "payment_services": {
+          "paylockx": true,
+          "payblockx": true,
+          "korepay": true,
+          "korepayx": true,
+          "koreiso": true,
+          "e2e": true,
+          "swiftnet": true
+        },
+        "integrations": {
+          "sahara_sands": true,
+          "rrr": true,
+          "iso20022": true,
+          "swift": true,
+          "stripe": true,
+          "wise": true,
+          "stripe_webhook": true
+        },
+        "network": {
+          "koremesh": true,
+          "satellite_network": true,
+          "globalmesh": true,
+          "infinitymesh": true,
+          "omega": true
+        },
+        "security": {
+          "koreguard": true,
+          "frontliners": true,
+          "watchdog": true,
+          "supersonic": true
+        },
+        "authentication": {
+          "all_forms_of_lick": [
+            "standard",
+            "uv",
+            "omni-view",
+            "omega-celestial",
+            "omega-ultra-sovereign-universal",
+            "omega-celestial-sovereign-quantum",
+            "omega-ultra-prime-infinity+++",
+            "primeval-grandmaster",
+            "genesis",
+            "celestial-sovereign-quantum",
+            "totality-imax-global-audit-korenation-koreiso"
+          ],
+          "all_forms_of_uv": [
+            "universal-visibility",
+            "omnivision",
+            "novision",
+            "celestial-sovereign-quantum",
+            "prime-infinity+++"
+          ]
+        }
+      },
+      "linkedToTreasury": "038B313251",
+      "status": "ACTIVE",
+      "createdAt": "2026-01-22T19:22:44.552205Z"
+    },
+    "operations": {
+      "accountId": "CITI-SG-OPS-52BB7FF0",
+      "accountNumber": "079CDC5215",
+      "accountName": "Kore Collective Pty Ltd - Operations",
+      "accountType": "OPS_SUB_ACCOUNT",
+      "currency": "USD",
+      "bank": {
+        "name": "Citibank Singapore",
+        "swiftCode": "CITISGSG",
+        "branchCode": "7214",
+        "branchName": "Singapore Main",
+        "address": "8 Marina View, Asia Square Tower 1, Singapore 018960",
+        "country": "Singapore"
+      },
+      "signatory": {
+        "name": "Bryan Wayne Maiden",
+        "role": "Sole Signatory",
+        "mandate": "FULL_AUTHORITY",
+        "primaryContact": true,
+        "telephone": "+27 73 8555959",
+        "email": "bryan@korecollective.co.za",
+        "idNumber": "7506255091083",
+        "passport": "A10475783",
+        "nationality": "South African",
+        "dateOfBirth": "1975-06-25"
+      },
+      "linkedToTreasury": "038B313251",
+      "status": "ACTIVE",
+      "createdAt": "2026-01-22T19:22:44.552213Z"
+    },
+    "personal": {
+      "accountId": "CITI-SG-PERS-B637C9E8",
+      "accountNumber": "09AB62ED6E",
+      "accountName": "Bryan Wayne Maiden - Personal",
+      "accountType": "PERSONAL",
+      "currency": "USD",
+      "bank": {
+        "name": "Citibank Singapore",
+        "swiftCode": "CITISGSG",
+        "branchCode": "7214",
+        "branchName": "Singapore Main",
+        "address": "8 Marina View, Asia Square Tower 1, Singapore 018960",
+        "country": "Singapore"
+      },
+      "accountHolder": {
+        "name": "Bryan Wayne Maiden",
+        "role": "Sole Signatory",
+        "mandate": "FULL_AUTHORITY",
+        "primaryContact": true,
+        "telephone": "+27 73 8555959",
+        "email": "bryan@korecollective.co.za",
+        "idNumber": "7506255091083",
+        "passport": "A10475783",
+        "nationality": "South African",
+        "dateOfBirth": "1975-06-25"
+      },
+      "linkedToTreasury": "038B313251",
+      "status": "ACTIVE",
+      "createdAt": "2026-01-22T19:22:44.552221Z"
+    }
+  },
+  "bankingServices": {
+    "internetBanking": {
+      "enabled": true,
+      "userId": "KORE-091083",
+      "status": "ACTIVE",
+      "features": [
+        "transfers",
+        "payments",
+        "statements",
+        "fx",
+        "trade_finance"
+      ]
+    },
+    "mobileBanking": {
+      "enabled": true,
+      "appName": "Citi Mobile",
+      "status": "ACTIVE"
+    },
+    "cards": {
+      "treasuryLinked": [
+        {
+          "cardType": "CORPORATE_PLATINUM",
+          "cardNumber": "4000-****-****-457C",
+          "linkedAccount": "038B313251",
+          "status": "ACTIVE"
+        },
+        {
+          "cardType": "KOREONE_BLACK_SERIES",
+          "cardNumber": "5000-****-****-3CA8",
+          "linkedAccount": "038B313251",
+          "subBinRange": "500000-500099",
+          "status": "ACTIVE"
+        }
+      ],
+      "koreOneCards": [
+        {
+          "cardType": "KOREONE_BLACK_SERIES",
+          "cardNumber": "5000-****-****-E1A0",
+          "linkedAccount": "0167F2E295",
+          "status": "ACTIVE"
+        },
+        {
+          "cardType": "KOREONE_BLACK_SERIES",
+          "cardNumber": "5000-****-****-9A66",
+          "linkedAccount": "09AB62ED6E",
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    "subBinRange": {
+      "range": "500000-500099",
+      "series": "KOREONE_BLACK_SERIES",
+      "issuer": "Citibank Singapore",
+      "status": "ALLOCATED"
+    }
+  },
+  "bankLinkages": {
+    "citibankNY": {
+      "linkId": "LINK-CITI-NY-6E89B938",
+      "bank": "Citibank N.A.",
+      "swiftCode": "CITIUS33",
+      "location": "New York, USA",
+      "linkType": "CORRESPONDENT_BANKING",
+      "status": "ACTIVE",
+      "authentication": {
+        "allFormsOfLick": [
+          "standard",
+          "uv",
+          "omni-view",
+          "omega-celestial",
+          "omega-ultra-sovereign-universal",
+          "omega-celestial-sovereign-quantum",
+          "omega-ultra-prime-infinity+++",
+          "primeval-grandmaster",
+          "genesis",
+          "celestial-sovereign-quantum",
+          "totality-imax-global-audit-korenation-koreiso"
+        ],
+        "allFormsOfUv": [
+          "universal-visibility",
+          "omnivision",
+          "novision",
+          "celestial-sovereign-quantum",
+          "prime-infinity+++"
+        ]
+      }
+    },
+    "jpMorganTreasury": {
+      "linkId": "LINK-JPM-D6C21914",
+      "bank": "JPMorgan Chase Bank N.A.",
+      "swiftCode": "CHASUS33",
+      "location": "New York, USA",
+      "linkType": "TREASURY_LINKAGE",
+      "status": "ACTIVE",
+      "authentication": {
+        "allFormsOfLick": [
+          "standard",
+          "uv",
+          "omni-view",
+          "omega-celestial",
+          "omega-ultra-sovereign-universal",
+          "omega-celestial-sovereign-quantum",
+          "omega-ultra-prime-infinity+++",
+          "primeval-grandmaster",
+          "genesis",
+          "celestial-sovereign-quantum",
+          "totality-imax-global-audit-korenation-koreiso"
+        ],
+        "allFormsOfUv": [
+          "universal-visibility",
+          "omnivision",
+          "novision",
+          "celestial-sovereign-quantum",
+          "prime-infinity+++"
+        ]
+      }
+    },
+    "valeLiquidityBridge": {
+      "linkId": "LINK-VALE-ACB94DFE",
+      "bridgeName": "Vale Liquidity Bridge",
+      "connectedBanks": [
+        {
+          "bank": "Citibank",
+          "swiftCode": "CITIUS33"
+        },
+        {
+          "bank": "Capitec",
+          "swiftCode": "CABORAZJ"
+        },
+        {
+          "bank": "JP Morgan",
+          "swiftCode": "CHASUS33"
+        },
+        {
+          "bank": "Bank of China",
+          "swiftCode": "BKCHCNBJ"
+        }
+      ],
+      "payoutBank": "Bank of China",
+      "capacity": {
+        "DCCNY": 400000000,
+        "USD": 150000000,
+        "ZAR": 100000000,
+        "CNY": 50000000,
+        "totalCapacityDCCNY": 700000000
+      },
+      "status": "ACTIVE",
+      "authentication": {
+        "allFormsOfLick": [
+          "standard",
+          "uv",
+          "omni-view",
+          "omega-celestial",
+          "omega-ultra-sovereign-universal",
+          "omega-celestial-sovereign-quantum",
+          "omega-ultra-prime-infinity+++",
+          "primeval-grandmaster",
+          "genesis",
+          "celestial-sovereign-quantum",
+          "totality-imax-global-audit-korenation-koreiso"
+        ],
+        "allFormsOfUv": [
+          "universal-visibility",
+          "omnivision",
+          "novision",
+          "celestial-sovereign-quantum",
+          "prime-infinity+++"
+        ]
+      }
+    }
+  },
+  "vaultConfiguration": {
+    "vaultId": "VAULT-CITI-SG-742032C9",
+    "vaultName": "Kore Collective Citibank Singapore Vault",
+    "linkedAccounts": [
+      "038B313251",
+      "0167F2E295",
+      "079CDC5215",
+      "09AB62ED6E"
+    ],
+    "coreLedgerBalance": 100000000000.0,
+    "creditLineLimit": 1000000000000.0,
+    "courtesyDeposit": 1000000000.0,
+    "status": "ACTIVE",
+    "releaseWorkflow": {
+      "status": "COMPLETED",
+      "steps": [
+        {
+          "step": 1,
+          "action": "VAULT_INITIALIZATION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 2,
+          "action": "ACCOUNT_LINKING",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 3,
+          "action": "CREDIT_LINE_MERGE",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 4,
+          "action": "OVERDRAFT_CONVERSION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 5,
+          "action": "BANK_LINKAGE_ACTIVATION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 6,
+          "action": "PRODUCTION_DEPLOYMENT",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 7,
+          "action": "GLOBAL_LEDGER_SYNC",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 8,
+          "action": "ULL_BROADCAST",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 9,
+          "action": "MASTER_VAULT_SYNC",
+          "status": "COMPLETED"
+        }
+      ]
+    }
+  },
+  "ullBroadcast": {
+    "broadcastId": "ULL-20260122192244-235C15",
+    "broadcastTimestamp": "2026-01-22T19:22:44.552291Z",
+    "targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "MasterVault",
+      "BALKC",
+      "KoreChain.Validators",
+      "EscrowRegistry",
+      "ComplianceEngine",
+      "KoreLedger",
+      "GlobalLedger",
+      "ValeBridge",
+      "CitibankNY",
+      "JPMorganTreasury"
+    ],
+    "payload": {
+      "accountCreation": true,
+      "vaultRelease": true,
+      "creditLineMerge": true,
+      "bankLinkages": true
+    },
+    "status": "BROADCAST_COMPLETE"
+  },
+  "masterVaultSync": {
+    "syncId": "SYNC-MV-20260122192244-E16432",
+    "syncTimestamp": "2026-01-22T19:22:44.552305Z",
+    "masterVaultId": "MASTER-VAULT-KORENET-001",
+    "linkedVault": "VAULT-CITI-SG-742032C9",
+    "syncedData": [
+      "accounts",
+      "balances",
+      "creditLines",
+      "bankLinkages",
+      "features"
+    ],
+    "status": "SYNCED"
+  },
+  "welcomeEmail": {
+    "emailId": "EMAIL-3B8F25A4",
+    "timestamp": "2026-01-22T19:22:44.552313Z",
+    "from": "noreply@citibank.com.sg",
+    "to": [
+      "bryan@korecollective.co.za",
+      "Joel.giam@citi.com"
+    ],
+    "cc": [
+      "ops@korenet.cloud",
+      "bryan@korenet.cloud"
+    ],
+    "subject": "Welcome to Citibank Singapore - Kore Collective Pty Ltd Account Activation",
+    "body": "\nDear Bryan Wayne Maiden,\n\nWelcome to Citibank Singapore!\n\nWe are pleased to confirm the successful activation of your accounts:\n\nSOVEREIGN TREASURY ACCOUNT\nAccount Number: 038B313251\nAccount Name: Kore Collective Pty Ltd - Sovereign Treasury\nCore Ledger Balance: USD 100,000,000,000.00\nCredit Line: USD 1,000,000,000,000.00\nCourtesy Deposit: USD 1,000,000,000.00\n\nCORPORATE ACCOUNT\nAccount Number: 0167F2E295\nAccount Name: Kore Collective Pty Ltd - Corporate Account\n\nOPERATIONS SUB-ACCOUNT\nAccount Number: 079CDC5215\nAccount Name: Kore Collective Pty Ltd - Operations\n\nPERSONAL ACCOUNT\nAccount Number: 09AB62ED6E\nAccount Name: Bryan Wayne Maiden - Personal\n\nBANKING SERVICES ACTIVATED:\n- Internet Banking\n- Mobile Banking (Citi Mobile App)\n- Treasury-Linked Cards\n- KoreOne Black Series Cards (Sub-BIN Range: 500000-500099)\n\nBANK LINKAGES ESTABLISHED:\n- Citibank N.A. (New York)\n- JPMorgan Chase Bank N.A.\n- Vale Liquidity Bridge (Citibank, Capitec, JP Morgan, Bank of China)\n\nYour dedicated relationship manager is:\nJoel Giam\nVice President\nCiti Commercial Bank Singapore\nEmail: Joel.giam@citi.com\n\nAll KoreNet features and integrations have been activated for your accounts.\n\nBest regards,\nCitibank Singapore\n",
+    "status": "SENT"
+  },
+  "korenetFeatures": {
+    "access_platform": {
+      "treasury_management": true,
+      "liquidity_management": true,
+      "cash_management": true,
+      "enhanced_orchestrated": true,
+      "integrated": true,
+      "cross_integrated": true,
+      "validated": true,
+      "monitored": true
+    },
+    "sovereign_tiers": [
+      "infinity",
+      "prime",
+      "omega",
+      "ultra",
+      "global",
+      "world",
+      "expert",
+      "primeval",
+      "grandmaster",
+      "passport",
+      "symbolic",
+      "apex",
+      "sovereign",
+      "military",
+      "universal",
+      "omniversal",
+      "multiversal",
+      "omega-celestial",
+      "omega-quantum",
+      "omega-ultra",
+      "omega-omega",
+      "omega-celestial-sovereign",
+      "omega777",
+      "transcendental"
+    ],
+    "kore_modules": [
+      "korehq",
+      "korequest",
+      "onekore",
+      "quantum",
+      "audit-global",
+      "koreexchange",
+      "koresafe",
+      "koredex",
+      "kore-settlement",
+      "kore-router",
+      "koreoracle",
+      "korenation",
+      "koreup",
+      "korenow",
+      "koreid",
+      "koreidentity",
+      "global-passport",
+      "korecard",
+      "korepulse",
+      "korevalues",
+      "kore-treasury",
+      "koreledger",
+      "governance",
+      "compliance"
+    ],
+    "ai_ml": {
+      "nvidia_ai_foundry": true,
+      "ai_ml_enabled": true,
+      "personas": true
+    },
+    "blockchain": {
+      "kore_bridge": true,
+      "atomicswap": true,
+      "mass": true,
+      "ull": true,
+      "ubl": true,
+      "ual": true,
+      "korechain": true,
+      "kore_explorer": true,
+      "all_blockchain": true,
+      "bridges": true,
+      "validators": true,
+      "nodes": true,
+      "core_nodes": true,
+      "coreledger": true
+    },
+    "financial_instruments": {
+      "escrow_smart_contract": true,
+      "stablecoin": true,
+      "flashloan": true,
+      "flashmint": true,
+      "bonds": true,
+      "ufg": true
+    },
+    "vault_services": {
+      "korevault": true,
+      "korevault_master": true,
+      "korevault_service": true
+    },
+    "payment_services": {
+      "paylockx": true,
+      "payblockx": true,
+      "korepay": true,
+      "korepayx": true,
+      "koreiso": true,
+      "e2e": true,
+      "swiftnet": true
+    },
+    "integrations": {
+      "sahara_sands": true,
+      "rrr": true,
+      "iso20022": true,
+      "swift": true,
+      "stripe": true,
+      "wise": true,
+      "stripe_webhook": true
+    },
+    "network": {
+      "koremesh": true,
+      "satellite_network": true,
+      "globalmesh": true,
+      "infinitymesh": true,
+      "omega": true
+    },
+    "security": {
+      "koreguard": true,
+      "frontliners": true,
+      "watchdog": true,
+      "supersonic": true
+    },
+    "authentication": {
+      "all_forms_of_lick": [
+        "standard",
+        "uv",
+        "omni-view",
+        "omega-celestial",
+        "omega-ultra-sovereign-universal",
+        "omega-celestial-sovereign-quantum",
+        "omega-ultra-prime-infinity+++",
+        "primeval-grandmaster",
+        "genesis",
+        "celestial-sovereign-quantum",
+        "totality-imax-global-audit-korenation-koreiso"
+      ],
+      "all_forms_of_uv": [
+        "universal-visibility",
+        "omnivision",
+        "novision",
+        "celestial-sovereign-quantum",
+        "prime-infinity+++"
+      ]
+    }
+  },
+  "status": "FULLY_ACTIVATED"
+}

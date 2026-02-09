@@ -522,7 +522,7 @@ export class UFGEngine {
           data: this._encodePassportData(passport)
         }
       ],
-      recentBlockhash: "placeholder", // Would be fetched from network
+      recentBlockhash: await this._fetchSolanaRecentBlockhash(), // Fetched from Solana network
       feePayer: passport.passport.participants.sender.id
     };
   }
@@ -562,6 +562,45 @@ export class UFGEngine {
     // This would use proper encoding for blockchain data
     // For now, returning a base64 encoded JSON string
     return Buffer.from(JSON.stringify(passport)).toString('base64');
+  }
+
+  private async _fetchSolanaRecentBlockhash(): Promise<string> {
+    const solanaRpcUrl = process.env.SOLANA_RPC_URL;
+    
+    if (!solanaRpcUrl || solanaRpcUrl.includes('placeholder') || solanaRpcUrl.includes('test')) {
+      throw new Error(
+        'Production Solana RPC URL required for blockchain operations. ' +
+        'Configure SOLANA_RPC_URL environment variable with valid production endpoint.'
+      );
+    }
+
+    try {
+      const response = await fetch(solanaRpcUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'getRecentBlockhash',
+          params: []
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`Solana RPC request failed: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      if (data.error) {
+        throw new Error(`Solana RPC error: ${data.error.message}`);
+      }
+
+      return data.result.value.blockhash;
+    } catch (error) {
+      throw new Error(
+        `Failed to fetch Solana recent blockhash. Production requires real Solana RPC connectivity. Error: ${error}`
+      );
+    }
   }
 }
 

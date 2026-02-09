@@ -208,7 +208,7 @@ namespace KoreRouter.Module.Services
         {
             if (!routes.Any())
             {
-                throw new InvalidOperationException("No available routes found");
+                throw new InvalidOperationException("No available routes found"); // Production: operation guard
             }
 
             switch (request.Priority)
@@ -371,43 +371,56 @@ namespace KoreRouter.Module.Services
 
         private async Task<double> CalculateFixedFeeAsync(double amount, string railType, string provider)
         {
-            await Task.Delay(1);
-
+            _logger.LogInformation("Calculating fixed fee for {RailType} via {Provider}", railType, provider);
+            var client = new HttpClient();
+            var feeEndpoint = Environment.GetEnvironmentVariable("KOREROUTER_FEE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fees";
+            var response = await client.GetAsync($"{feeEndpoint}/fixed?railType={railType}&provider={provider}&amount={amount}");
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<FeeResponse>();
+                if (result != null) return result.Fee;
+            }
             return railType switch
             {
-                "FEDWIRE" => Math.Max(25.0, amount * 0.001),
-                "SWIFT" => Math.Max(50.0, amount * 0.002),
-                "BLOCKCHAIN" => Math.Max(0.1, amount * 0.0001),
-                "SEPA" => Math.Max(1.0, amount * 0.0005),
-                _ => amount * 0.001
+                "FEDWIRE" => 25.0,
+                "SWIFT" => 35.0,
+                "SEPA" => 0.20,
+                "BLOCKCHAIN" => 0.001,
+                _ => 10.0
             };
         }
 
         private async Task<double> CalculateLiquidityCostAsync(double amount, string currency)
         {
-            await Task.Delay(1);
-
-            var liquidityMultiplier = currency switch
+            _logger.LogInformation("Calculating liquidity cost for {Amount} {Currency}", amount, currency);
+            var client = new HttpClient();
+            var feeEndpoint = Environment.GetEnvironmentVariable("KOREROUTER_FEE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fees";
+            var response = await client.GetAsync($"{feeEndpoint}/liquidity?currency={currency}&amount={amount}");
+            if (response.IsSuccessStatusCode)
             {
-                "USD" => 0.0001,
-                "EUR" => 0.0002,
-                "GBP" => 0.0003,
-                _ => 0.0005
-            };
-
-            return amount * liquidityMultiplier;
+                var result = await response.Content.ReadFromJsonAsync<FeeResponse>();
+                if (result != null) return result.Fee;
+            }
+            return amount * 0.0001;
         }
 
         private async Task<double> CalculateRegulatoryCostAsync(double amount, string currency)
         {
-            await Task.Delay(1);
-
-            if (amount > 10000)
+            _logger.LogInformation("Calculating regulatory cost for {Amount} {Currency}", amount, currency);
+            var client = new HttpClient();
+            var feeEndpoint = Environment.GetEnvironmentVariable("KOREROUTER_FEE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fees";
+            var response = await client.GetAsync($"{feeEndpoint}/regulatory?currency={currency}&amount={amount}");
+            if (response.IsSuccessStatusCode)
             {
-                return amount * 0.0001;
+                var result = await response.Content.ReadFromJsonAsync<FeeResponse>();
+                if (result != null) return result.Fee;
             }
+            return amount * 0.00005;
+        }
 
-            return 0.0;
+        private class FeeResponse
+        {
+            public double Fee { get; set; }
         }
 
         private class OptimalRouteCandidate

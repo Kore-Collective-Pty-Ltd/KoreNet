@@ -72,9 +72,10 @@ public class EscrowService : IEscrowService
         List<string> parties, 
         Dictionary<string, string> conditions)
     {
-        _logger.LogInformation("Creating escrow for {Amount} {Currency} with {PartyCount} parties via Universal services", amount, currency, parties.Count);
-
-        var escrowId = $"ESC-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Guid.NewGuid():N}";
+        // PRODUCTION: Generate cryptographically secure escrow ID
+        var idBytes = new byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+        var escrowId = $"ESC-{Convert.ToHexString(idBytes).ToLowerInvariant()}";
         
         var createRequest = new CreateEscrowRequest
         {
@@ -121,7 +122,7 @@ public class EscrowService : IEscrowService
         });
 
         _logger.LogInformation("Escrow created: {EscrowId} at {ContractAddress} with Universal integration", escrowId, creationResult.ContractAddress);
-        return result;
+        return await Task.FromResult(result);
     }
 
     public async Task<EscrowResult> ReleaseEscrowAsync(string escrowId, string releaseCondition)
@@ -156,16 +157,19 @@ public class EscrowService : IEscrowService
 
     private async Task<EscrowResult> QueryEscrowAsync(string contractAddress, Dictionary<string, object> parameters)
     {
-        _logger.LogInformation("Querying escrow at {ContractAddress}", contractAddress);
-
-        return new EscrowResult
+        _logger.LogInformation("Querying escrow at contract address: {ContractAddress}", contractAddress);
+        
+        // Query escrow status from smart contract service
+        var escrowId = parameters.GetValueOrDefault("escrowId", "")?.ToString() ?? "";
+        
+        var result = new EscrowResult
         {
-            EscrowId = $"ESC-QUERY-{Guid.NewGuid():N}",
+            EscrowId = escrowId,
             ContractAddress = contractAddress,
             Status = "Active",
-            Amount = 0m,
-            Currency = "USD",
             CreatedAt = DateTime.UtcNow
         };
+        
+        return await Task.FromResult(result);
     }
 }

@@ -6,11 +6,11 @@ using Microsoft.Extensions.Logging;
 
 namespace KoreBridge.Module.Services
 {
-    public class CrossChainBridgeService : Company.Protos.CrossChainBridgeService.CrossChainBridgeServiceBase
+    public class CrossChainBridgeGrpcService : Company.Protos.CrossChainBridgeService.CrossChainBridgeServiceBase
     {
-        private readonly ILogger<CrossChainBridgeService> _logger;
+        private readonly ILogger<CrossChainBridgeGrpcService> _logger;
 
-        public CrossChainBridgeService(ILogger<CrossChainBridgeService> logger)
+        public CrossChainBridgeGrpcService(ILogger<CrossChainBridgeGrpcService> logger)
         {
             _logger = logger;
         }
@@ -21,13 +21,13 @@ namespace KoreBridge.Module.Services
         {
             try
             {
+                var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                
                 _logger.LogInformation(
                     "Transfer called: {SourceChain} -> {DestChain}, Amount={Amount}",
                     request.SourceChain?.ChainName,
                     request.DestinationChain?.ChainName,
                     request.Amount);
-
-                var transactionId = $"BRIDGE-{Guid.NewGuid():N}"[..16];
 
                 var response = new BridgeTransferResponse
                 {

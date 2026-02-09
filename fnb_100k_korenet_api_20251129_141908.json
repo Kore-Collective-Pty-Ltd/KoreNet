@@ -1,0 +1,27 @@
+{
+  "kore_id": "KORE-TXN-C743E1D0-5944",
+  "uetr": "1ff3a3b5-142a-0134-0316-1ba82a28d7fa",
+  "timestamp": "2025-11-29T14:19:07.677124+00:00",
+  "amount": 100000.0,
+  "currency": "ZAR",
+  "beneficiary": "Ambient Morrison Connect",
+  "account": "63137403232",
+  "bank": "FNB",
+  "endpoints_tried": [
+    {
+      "endpoint": "vault-to-account (korenet-api)",
+      "status": 404,
+      "response": ""
+    },
+    {
+      "endpoint": "fnb-from-vault (korenet-api)",
+      "status": 404,
+      "response": ""
+    },
+    {
+      "endpoint": "nostro-transfer (korenet-api)",
+      "status": 400,
+      "response": "{\"success\":false,\"error\":\"Vault lookup failed: Reading as 'System.Int32' is not supported for fields having DataTypeName 'text'\"}"
+    }
+  ]
+}
