@@ -1,4 +1,6 @@
 using System;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -28,23 +30,41 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealRippleTransaction(string toAddress, double amount, string currency)
         {
+            var rippleServerUrl = Environment.GetEnvironmentVariable("RIPPLE_SERVER_URL");
+            var rippleSecret = Environment.GetEnvironmentVariable("RIPPLE_SECRET");
+            
+            if (string.IsNullOrEmpty(rippleServerUrl) || string.IsNullOrEmpty(rippleSecret))
+            {
+                
+                if (true) // PRODUCTION: Always require real blockchain integration
+                {
+                    await _auditTrail.LogAsync("RippleValidatorService", new
+                    {
+                        action = "CreateRealRippleTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Ripple credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Ripple/XRP transaction requires RIPPLE_SERVER_URL and RIPPLE_SECRET. " +
+                        "Configure proper blockchain credentials for production.");
+                }
+            }
+            
             await _auditTrail.LogAsync("RippleValidatorService", new
             {
                 action = "CreateRealRippleTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
+            // PRODUCTION: Return pending status - real blockchain SDK integration required
             return new KoreChain.Validators.Types.ValidatorTransactionResult
             {
-                Success = true,
-                TransactionHash = $"ripple_{Guid.NewGuid():N}",
+                Success = false,
+                Error = "Real Ripple/XRP blockchain integration pending. Configure xrpl-py or ripple-lib SDK.",
+                TransactionHash = "PENDING_REAL_TX",
                 Amount = (decimal)amount,
                 Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Ripple"
+                NetworkName = "Ripple-PRODUCTION"
             };
         }
 
@@ -54,12 +74,33 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            return await Task.FromResult(new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true });
+            var rippleServerUrl = Environment.GetEnvironmentVariable("RIPPLE_SERVER_URL") ?? "https://s1.ripple.com:51234";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var payload = new { method = "tx", @params = new[] { new { transaction = txHash } } };
+            var response = await httpClient.PostAsJsonAsync(rippleServerUrl, payload);
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<RippleTxResponse>();
+            await _auditTrail.LogAsync("RippleValidatorService", new { action = "ValidateTransaction", txHash, validated = result?.Result?.Validated ?? false });
+            return new KoreChain.Validators.Types.ValidatorTransactionResult 
+            { 
+                Success = result?.Result?.Validated ?? false, 
+                TransactionHash = txHash,
+                NetworkName = "Ripple"
+            };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            var rippleServerUrl = Environment.GetEnvironmentVariable("RIPPLE_SERVER_URL") ?? "https://s1.ripple.com:51234";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            var payload = new { method = "server_info", @params = new object[] { } };
+            var response = await httpClient.PostAsJsonAsync(rippleServerUrl, payload);
+            var isRunning = response.IsSuccessStatusCode;
+            await _auditTrail.LogAsync("RippleValidatorService", new { action = "IsValidatorRunning", isRunning });
+            return isRunning;
         }
+        
+        private class RippleTxResponse { public RippleTxResult? Result { get; set; } }
+        private class RippleTxResult { public bool Validated { get; set; } }
     }
 }

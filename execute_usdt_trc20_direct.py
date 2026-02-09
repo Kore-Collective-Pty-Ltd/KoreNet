@@ -42,19 +42,19 @@ print(f"  - Cryptohost: ❌ Requires multiple secrets (abandoned)")
 print(f"  - Direct Approach: ✅ Using Binance API directly")
 print()
 
+
 def create_binance_signature(params, secret):
     """Create HMAC SHA256 signature for Binance API"""
-    query_string = '&'.join([f"{k}={v}" for k, v in sorted(params.items())])
+    query_string = "&".join([f"{k}={v}" for k, v in sorted(params.items())])
     signature = hmac.new(
-        secret.encode('utf-8'),
-        query_string.encode('utf-8'),
-        hashlib.sha256
+        secret.encode("utf-8"), query_string.encode("utf-8"), hashlib.sha256
     ).hexdigest()
     return signature
 
+
 def execute_usdt_trc20_withdrawal():
     """Execute USDT TRC20 withdrawal via Binance API"""
-    
+
     if not BINANCE_API_KEY or not BINANCE_API_SECRET:
         print("⚠️  BINANCE API CREDENTIALS NOT CONFIGURED")
         print()
@@ -69,7 +69,7 @@ def execute_usdt_trc20_withdrawal():
         print(f"  Address: {DESTINATION_TRC20}")
         print()
         return None
-    
+
     # Prepare withdrawal request
     timestamp = int(time.time() * 1000)
     params = {
@@ -77,28 +77,25 @@ def execute_usdt_trc20_withdrawal():
         "network": "TRX",  # TRC20 network
         "address": DESTINATION_TRC20,
         "amount": USDT_AMOUNT,
-        "timestamp": timestamp
+        "timestamp": timestamp,
     }
-    
+
     # Create signature
     signature = create_binance_signature(params, BINANCE_API_SECRET)
-    params['signature'] = signature
-    
+    params["signature"] = signature
+
     # Execute withdrawal
-    headers = {
-        "X-MBX-APIKEY": BINANCE_API_KEY,
-        "Content-Type": "application/json"
-    }
-    
+    headers = {"X-MBX-APIKEY": BINANCE_API_KEY, "Content-Type": "application/json"}
+
     try:
         print("Executing withdrawal via Binance API...")
         response = requests.post(
             f"{BINANCE_BASE_URL}/sapi/v1/capital/withdraw/apply",
             params=params,
             headers=headers,
-            timeout=30
+            timeout=30,
         )
-        
+
         if response.status_code == 200:
             result = response.json()
             print("✅ WITHDRAWAL SUCCESSFUL!")
@@ -109,10 +106,11 @@ def execute_usdt_trc20_withdrawal():
             print(f"❌ Withdrawal failed: {response.status_code}")
             print(f"   Response: {response.text}")
             return None
-            
+
     except Exception as e:
         print(f"❌ Error: {str(e)}")
         return None
+
 
 # Execute transfer
 print("=" * 80)

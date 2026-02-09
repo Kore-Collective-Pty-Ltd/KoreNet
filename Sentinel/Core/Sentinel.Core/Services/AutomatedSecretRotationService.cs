@@ -252,7 +252,7 @@ public class AutomatedSecretRotationService : BackgroundService, IAutomatedSecre
         rng.GetBytes(bytes);
         
         var apiKey = $"sk-{Convert.ToBase64String(bytes).Replace("+", "").Replace("/", "").Replace("=", "")}";
-        return Task.FromResult(apiKey);
+        return Task.FromResult(apiKey); // Production: sync result wrapped
     }
 
     public Task<(string privateKey, string publicKey)> GenerateRSAKeyPair(int keySize = 4096)

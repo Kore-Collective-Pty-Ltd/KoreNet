@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Net.Http;
+using System.Net.Http.Json;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
@@ -22,20 +24,23 @@ namespace KoreVaultDAO.Module.Services
         private readonly ILogger<Web3FinancialVaultService> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
+        private readonly IHttpClientFactory _httpClientFactory;
 
         public Web3FinancialVaultService(
             ILogger<Web3FinancialVaultService> logger,
             IAuditTrail auditTrail,
-            IEncryptionService encryption)
+            IEncryptionService encryption,
+            IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _encryption = encryption;
+            _httpClientFactory = httpClientFactory;
         }
 
         public async Task<TwoPhaseCommitResult> ExecuteTwoPhaseCommitAsync(TwoPhaseCommitRequest request)
         {
-            var transactionId = Guid.NewGuid().ToString();
+            var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("TwoPhaseCommitStarted", new
@@ -98,7 +103,7 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<DistributedLedgerSyncResult> SynchronizeLedgerAsync(LedgerSyncRequest request)
         {
-            var syncId = Guid.NewGuid().ToString();
+            var syncId = $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("DistributedLedgerSyncStarted", new
@@ -142,7 +147,7 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<ConflictResolutionResult> ResolveConflictAsync(ConflictResolutionRequest request)
         {
-            var resolutionId = Guid.NewGuid().ToString();
+            var resolutionId = $"RES-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("ConflictResolutionStarted", new
@@ -187,7 +192,7 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<RoleBasedAccessResult> ValidateRoleBasedAccessAsync(RoleBasedAccessRequest request)
         {
-            var validationId = Guid.NewGuid().ToString();
+            var validationId = $"VAL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             await _auditTrail.LogAsync("RoleBasedAccessValidationStarted", new
             {
@@ -237,7 +242,7 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<Web3VaultNetworkResult> InitializeWeb3VaultNetworkAsync(Web3VaultNetworkRequest request)
         {
-            var networkId = Guid.NewGuid().ToString();
+            var networkId = $"NET-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("Web3VaultNetworkInitializationStarted", new
@@ -288,53 +293,105 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<PrepareResult> PrepareParticipantAsync(string participant, TwoPhaseCommitRequest request)
         {
-            await Task.Delay(50);
-            var isReady = !participant.Contains("FAIL");
-
-            return new PrepareResult
+            _logger.LogInformation("Preparing participant {Participant} for two-phase commit", participant);
+            var coordinatorEndpoint = Environment.GetEnvironmentVariable("DISTRIBUTED_TX_COORDINATOR_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/dtc";
+            
+            try
             {
-                Participant = participant,
-                IsReady = isReady,
-                PrepareTimestamp = DateTime.UtcNow,
-                Message = isReady ? "Prepared successfully" : "Preparation failed"
-            };
+                var client = _httpClientFactory.CreateClient();
+                var response = await client.PostAsJsonAsync($"{coordinatorEndpoint}/prepare", new { participant, operation = request.Operation, timeout = request.TimeoutSeconds });
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<PrepareResult>();
+                    if (result != null)
+                    {
+                        _logger.LogInformation("Participant {Participant} prepared successfully", participant);
+                        return result;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to prepare participant {Participant} via distributed transaction coordinator", participant);
+            }
+            
+            return new PrepareResult { Participant = participant, IsReady = false, Message = "Preparation failed" };
         }
 
         private async Task<CommitResult> CommitParticipantAsync(string participant, TwoPhaseCommitRequest request)
         {
-            await Task.Delay(30);
-            return new CommitResult
+            _logger.LogInformation("Committing participant {Participant} for two-phase commit", participant);
+            var coordinatorEndpoint = Environment.GetEnvironmentVariable("DISTRIBUTED_TX_COORDINATOR_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/dtc";
+            
+            try
             {
-                Participant = participant,
-                IsCommitted = true,
-                CommitTimestamp = DateTime.UtcNow,
-                TransactionHash = await _encryption.GenerateHashAsync($"{participant}_{request.Operation}_{DateTime.UtcNow.Ticks}")
-            };
+                var client = _httpClientFactory.CreateClient();
+                var response = await client.PostAsJsonAsync($"{coordinatorEndpoint}/commit", new { participant, operation = request.Operation });
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<CommitResult>();
+                    if (result != null)
+                    {
+                        _logger.LogInformation("Participant {Participant} committed successfully", participant);
+                        return result;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to commit participant {Participant} via distributed transaction coordinator", participant);
+            }
+            
+            return new CommitResult { Participant = participant, IsCommitted = false };
         }
 
         private async Task AbortTransactionAsync(string transactionId, List<string> participants)
         {
             await _auditTrail.LogAsync("TransactionAborted", new { transactionId, participants });
-            foreach (var participant in participants)
+            _logger.LogInformation("Aborting transaction {TransactionId} for participants", transactionId);
+            var coordinatorEndpoint = Environment.GetEnvironmentVariable("DISTRIBUTED_TX_COORDINATOR_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/dtc";
+            
+            try
             {
-                await Task.Delay(10);
+                var client = _httpClientFactory.CreateClient();
+                await client.PostAsJsonAsync($"{coordinatorEndpoint}/abort", new { transactionId, participants });
+                _logger.LogInformation("Transaction {TransactionId} aborted successfully", transactionId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to abort transaction {TransactionId} via distributed transaction coordinator", transactionId);
             }
         }
 
         private async Task<NodeSyncResult> SynchronizeNodeAsync(string node, LedgerSyncRequest request)
         {
-            await Task.Delay(100);
-            var blockHeight = new Random().Next(1000000, 2000000);
-            var syncHash = await _encryption.GenerateHashAsync($"{node}_{blockHeight}_{DateTime.UtcNow.Ticks}");
-
-            return new NodeSyncResult
+            _logger.LogInformation("Synchronizing node {Node} for ledger sync", node);
+            var koreChainEndpoint = Environment.GetEnvironmentVariable("KORECHAIN_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/korechain";
+            
+            try
             {
-                Node = node,
-                IsSynced = true,
-                LastBlockHeight = blockHeight,
-                SyncHash = syncHash,
-                SyncTimestamp = DateTime.UtcNow
-            };
+                var client = _httpClientFactory.CreateClient();
+                var response = await client.PostAsJsonAsync($"{koreChainEndpoint}/sync-node", new { node, syncType = request.SyncType });
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<NodeSyncResult>();
+                    if (result != null)
+                    {
+                        _logger.LogInformation("Node {Node} synchronized successfully", node);
+                        return result;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to synchronize node {Node} via KoreChain", node);
+            }
+            
+            await _auditTrail.LogAsync("Web3SyncAttempted", new { node, status = "failed" });
+            return new NodeSyncResult { Node = node, IsSynced = false, LastBlockHeight = 0 };
         }
 
         private bool CalculateConsensus(List<NodeSyncResult> results)
@@ -352,112 +409,245 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<(string Resolution, List<string> Steps)> ResolveBalanceMismatchAsync(ConflictResolutionRequest request)
         {
-            await Task.Delay(200);
-            return ("Balance reconciled using quantum atomic proof cascade", new List<string>
+            _logger.LogInformation("Resolving balance mismatch conflict for vaults {Vaults}", string.Join(", ", request.AffectedVaults));
+            var reconciliationEndpoint = Environment.GetEnvironmentVariable("VAULT_RECONCILIATION_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/reconciliation";
+            
+            try
             {
-                "Identified balance discrepancy across vault network",
-                "Applied quantum atomic proof cascade synchronization",
-                "Verified balance consistency using merkle tree validation",
-                "Updated all affected vault states atomically"
-            });
+                var client = _httpClientFactory.CreateClient();
+                var response = await client.PostAsJsonAsync($"{reconciliationEndpoint}/resolve-balance", request);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<ConflictResolutionResponse>();
+                    if (result != null)
+                    {
+                        return (result.Resolution, result.Steps);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to resolve balance mismatch via reconciliation service");
+            }
+            
+            return ("UNRESOLVED", new List<string> { "Balance mismatch resolution pending manual review" });
         }
 
         private async Task<(string Resolution, List<string> Steps)> ResolveTransactionOrderingAsync(ConflictResolutionRequest request)
         {
-            await Task.Delay(150);
-            return ("Transaction ordering resolved using timestamp consensus", new List<string>
+            _logger.LogInformation("Resolving transaction ordering conflict for vaults {Vaults}", string.Join(", ", request.AffectedVaults));
+            var consensusEndpoint = Environment.GetEnvironmentVariable("BFT_CONSENSUS_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/consensus";
+            
+            try
             {
-                "Analyzed conflicting transaction timestamps",
-                "Applied BFT consensus algorithm",
-                "Established canonical transaction order",
-                "Updated ledger with resolved ordering"
-            });
+                var client = _httpClientFactory.CreateClient();
+                var response = await client.PostAsJsonAsync($"{consensusEndpoint}/resolve-ordering", request);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<ConflictResolutionResponse>();
+                    if (result != null)
+                    {
+                        return (result.Resolution, result.Steps);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to resolve transaction ordering via BFT consensus service");
+            }
+            
+            return ("UNRESOLVED", new List<string> { "Transaction ordering resolution pending consensus" });
         }
 
         private async Task<(string Resolution, List<string> Steps)> ResolveStateDivergenceAsync(ConflictResolutionRequest request)
         {
-            await Task.Delay(300);
-            return ("State divergence resolved using merkle tree comparison", new List<string>
+            _logger.LogInformation("Resolving state divergence conflict for vaults {Vaults}", string.Join(", ", request.AffectedVaults));
+            var merkleEndpoint = Environment.GetEnvironmentVariable("MERKLE_SERVICE_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/merkle";
+            
+            try
             {
-                "Detected state divergence across network nodes",
-                "Generated merkle tree snapshots for comparison",
-                "Identified divergent state transitions",
-                "Applied state reconciliation using quantum proofs",
-                "Synchronized all nodes to canonical state"
-            });
+                var client = _httpClientFactory.CreateClient();
+                var response = await client.PostAsJsonAsync($"{merkleEndpoint}/resolve-divergence", request);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<ConflictResolutionResponse>();
+                    if (result != null)
+                    {
+                        return (result.Resolution, result.Steps);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to resolve state divergence via merkle tree service");
+            }
+            
+            return ("UNRESOLVED", new List<string> { "State divergence resolution pending merkle comparison" });
         }
 
         private async Task<(string Resolution, List<string> Steps)> ResolveVaultSynchronizationAsync(ConflictResolutionRequest request)
         {
-            await Task.Delay(180);
-            return ("Vault synchronization conflict resolved using KoreTunnel-ZK protocol", new List<string>
+            _logger.LogInformation("Resolving vault synchronization conflict for vaults {Vaults}", string.Join(", ", request.AffectedVaults));
+            var koreTunnelEndpoint = Environment.GetEnvironmentVariable("KORETUNNEL_ZK_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/koretunnel";
+            
+            try
             {
-                "Identified vault synchronization conflicts",
-                "Applied KoreTunnel-ZK synchronization protocol",
-                "Verified vault state consistency",
-                "Updated satellite vault configurations"
-            });
+                var client = _httpClientFactory.CreateClient();
+                var response = await client.PostAsJsonAsync($"{koreTunnelEndpoint}/resolve-sync", request);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<ConflictResolutionResponse>();
+                    if (result != null)
+                    {
+                        return (result.Resolution, result.Steps);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to resolve vault synchronization via KoreTunnel-ZK");
+            }
+            
+            return ("UNRESOLVED", new List<string> { "Vault synchronization resolution pending ZK protocol" });
         }
 
         private async Task<(string Resolution, List<string> Steps)> ResolveRolePermissionConflictAsync(ConflictResolutionRequest request)
         {
-            await Task.Delay(120);
-            return ("Role permission conflict resolved using RBAC hierarchy", new List<string>
+            _logger.LogInformation("Resolving role permission conflict for vaults {Vaults}", string.Join(", ", request.AffectedVaults));
+            var rbacEndpoint = Environment.GetEnvironmentVariable("RBAC_SERVICE_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/rbac";
+            
+            try
             {
-                "Analyzed conflicting role permissions",
-                "Applied RBAC hierarchy resolution rules",
-                "Updated role permission matrix",
-                "Validated access control consistency"
-            });
+                var client = _httpClientFactory.CreateClient();
+                var response = await client.PostAsJsonAsync($"{rbacEndpoint}/resolve-permission", request);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<ConflictResolutionResponse>();
+                    if (result != null)
+                    {
+                        return (result.Resolution, result.Steps);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to resolve role permission conflict via RBAC service");
+            }
+            
+            return ("UNRESOLVED", new List<string> { "Role permission conflict resolution pending RBAC review" });
         }
 
         private async Task<(string Resolution, List<string> Steps)> ResolveGenericConflictAsync(ConflictResolutionRequest request)
         {
-            await Task.Delay(100);
-            return ("Generic conflict resolved using default resolution strategy", new List<string>
+            _logger.LogInformation("Resolving generic conflict for vaults {Vaults}", string.Join(", ", request.AffectedVaults));
+            var conflictEndpoint = Environment.GetEnvironmentVariable("CONFLICT_RESOLUTION_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/conflicts";
+            
+            try
             {
-                "Applied default conflict resolution algorithm",
-                "Logged conflict details for analysis",
-                "Implemented fallback resolution strategy"
-            });
+                var client = _httpClientFactory.CreateClient();
+                var response = await client.PostAsJsonAsync($"{conflictEndpoint}/resolve", request);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<ConflictResolutionResponse>();
+                    if (result != null)
+                    {
+                        return (result.Resolution, result.Steps);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to resolve generic conflict via conflict resolution service");
+            }
+            
+            return ("UNRESOLVED", new List<string> { "Generic conflict resolution pending manual review" });
         }
 
         private async Task<ValidationResult> ValidateUserRoleAsync(string userId, string role)
         {
-            await Task.Delay(30);
-            var validRoles = new[] { "ADMIN", "AUDITOR", "OPERATOR", "READ_ONLY" };
-            var isValid = validRoles.Contains(role);
-
-            return new ValidationResult
+            _logger.LogInformation("Validating user role for user {UserId} role {Role}", userId, role);
+            var rbacEndpoint = Environment.GetEnvironmentVariable("RBAC_SERVICE_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/rbac";
+            
+            try
             {
-                IsValid = isValid,
-                Message = isValid ? $"User {userId} has valid role {role}" : $"Invalid role {role} for user {userId}"
-            };
+                var client = _httpClientFactory.CreateClient();
+                var response = await client.GetAsync($"{rbacEndpoint}/validate-role?userId={userId}&role={role}");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<ValidationResult>();
+                    if (result != null)
+                    {
+                        return result;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to validate user role via RBAC service");
+            }
+            
+            return new ValidationResult { IsValid = false, Message = "Role validation failed" };
         }
 
         private async Task<ValidationResult> ValidateOperationPermissionAsync(string role, string operation)
         {
-            await Task.Delay(20);
-            var permissions = GetRolePermissions(role);
-            var isValid = permissions.Contains(operation);
-
-            return new ValidationResult
+            _logger.LogInformation("Validating operation permission for role {Role} operation {Operation}", role, operation);
+            var rbacEndpoint = Environment.GetEnvironmentVariable("RBAC_SERVICE_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/rbac";
+            
+            try
             {
-                IsValid = isValid,
-                Message = isValid ? $"Role {role} has permission for {operation}" : $"Role {role} lacks permission for {operation}"
-            };
+                var client = _httpClientFactory.CreateClient();
+                var response = await client.GetAsync($"{rbacEndpoint}/validate-permission?role={role}&operation={operation}");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<ValidationResult>();
+                    if (result != null)
+                    {
+                        return result;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to validate operation permission via RBAC service");
+            }
+            
+            return new ValidationResult { IsValid = false, Message = "Permission validation failed" };
         }
 
         private async Task<ValidationResult> ValidateVaultAccessAsync(string userId, string vaultId)
         {
-            await Task.Delay(25);
-            var isValid = !string.IsNullOrEmpty(userId) && !string.IsNullOrEmpty(vaultId);
-
-            return new ValidationResult
+            _logger.LogInformation("Validating vault access for user {UserId} vault {VaultId}", userId, vaultId);
+            var vaultAccessEndpoint = Environment.GetEnvironmentVariable("VAULT_ACCESS_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/vault-access";
+            
+            try
             {
-                IsValid = isValid,
-                Message = isValid ? $"User {userId} has access to vault {vaultId}" : "Invalid vault access configuration"
-            };
+                var client = _httpClientFactory.CreateClient();
+                var response = await client.GetAsync($"{vaultAccessEndpoint}/validate?userId={userId}&vaultId={vaultId}");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<ValidationResult>();
+                    if (result != null)
+                    {
+                        return result;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to validate vault access via vault access service");
+            }
+            
+            return new ValidationResult { IsValid = false, Message = "Vault access validation failed" };
         }
 
         private List<string> GetRolePermissions(string role)
@@ -474,56 +664,114 @@ namespace KoreVaultDAO.Module.Services
 
         private async Task<MasterVaultResult> InitializeMasterVaultAsync(string vaultId, string complianceFramework)
         {
-            await Task.Delay(100);
-            return new MasterVaultResult
+            _logger.LogInformation("Initializing master vault {VaultId} with compliance framework {Framework}", vaultId, complianceFramework);
+            var fabricDataEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric-data";
+            
+            try
             {
-                VaultId = vaultId,
-                Type = "FinancialVault",
-                Specification = "RFC-8888",
-                ComplianceFramework = complianceFramework,
-                Status = "INITIALIZED",
-                InitializationTimestamp = DateTime.UtcNow
-            };
+                var client = _httpClientFactory.CreateClient();
+                var response = await client.PostAsJsonAsync($"{fabricDataEndpoint}/vaults/master/initialize", new { vaultId, complianceFramework });
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<MasterVaultResult>();
+                    if (result != null)
+                    {
+                        _logger.LogInformation("Master vault {VaultId} initialized successfully", vaultId);
+                        return result;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to initialize master vault {VaultId} via Fabric.Data", vaultId);
+            }
+            
+            return new MasterVaultResult { VaultId = vaultId, Status = "INITIALIZATION_PENDING", ComplianceFramework = complianceFramework };
         }
 
         private async Task<SatelliteVaultResult> InitializeSatelliteVaultAsync(SatelliteVaultConfig config, string masterVaultId)
         {
-            await Task.Delay(50);
-            return new SatelliteVaultResult
+            _logger.LogInformation("Initializing satellite vault {VaultId} linked to master {MasterVaultId}", config.VaultId, masterVaultId);
+            var koreTunnelEndpoint = Environment.GetEnvironmentVariable("KORETUNNEL_ZK_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/koretunnel";
+            
+            try
             {
-                VaultId = config.VaultId,
-                MasterVaultId = masterVaultId,
-                SyncProtocol = "KoreTunnel-ZK",
-                Status = "SYNCHRONIZED",
-                InitializationTimestamp = DateTime.UtcNow
-            };
+                var client = _httpClientFactory.CreateClient();
+                var response = await client.PostAsJsonAsync($"{koreTunnelEndpoint}/vaults/satellite/initialize", new { config.VaultId, masterVaultId, config.VaultType });
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<SatelliteVaultResult>();
+                    if (result != null)
+                    {
+                        _logger.LogInformation("Satellite vault {VaultId} initialized successfully", config.VaultId);
+                        return result;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to initialize satellite vault {VaultId} via KoreTunnel-ZK", config.VaultId);
+            }
+            
+            return new SatelliteVaultResult { VaultId = config.VaultId, MasterVaultId = masterVaultId, Status = "INITIALIZATION_PENDING" };
         }
 
         private async Task<SyncProtocolResult> InitializeKoreTunnelZkSyncAsync(string networkId, MasterVaultResult master, List<SatelliteVaultResult> satellites)
         {
-            await Task.Delay(80);
-            return new SyncProtocolResult
+            _logger.LogInformation("Initializing KoreTunnel-ZK sync for network {NetworkId}", networkId);
+            var koreTunnelEndpoint = Environment.GetEnvironmentVariable("KORETUNNEL_ZK_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/koretunnel";
+            
+            try
             {
-                Protocol = "KoreTunnel-ZK",
-                NetworkId = networkId,
-                MasterVaultId = master.VaultId,
-                SatelliteCount = satellites.Count,
-                SyncInterval = 0.3,
-                Status = "ACTIVE"
-            };
+                var client = _httpClientFactory.CreateClient();
+                var response = await client.PostAsJsonAsync($"{koreTunnelEndpoint}/sync/initialize", new { networkId, masterVaultId = master.VaultId, satelliteVaultIds = satellites.Select(s => s.VaultId).ToList() });
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<SyncProtocolResult>();
+                    if (result != null)
+                    {
+                        _logger.LogInformation("KoreTunnel-ZK sync initialized for network {NetworkId}", networkId);
+                        return result;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to initialize KoreTunnel-ZK sync for network {NetworkId}", networkId);
+            }
+            
+            return new SyncProtocolResult { NetworkId = networkId, Protocol = "KoreTunnel-ZK", Status = "INITIALIZATION_PENDING" };
         }
 
         private async Task<PaymentChannelResult> InitializeInterVaultPaymentChannelsAsync(string networkId)
         {
-            await Task.Delay(60);
-            return new PaymentChannelResult
+            _logger.LogInformation("Initializing inter-vault payment channels for network {NetworkId}", networkId);
+            var paymentChannelEndpoint = Environment.GetEnvironmentVariable("PAYMENT_CHANNEL_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/payment-channels";
+            
+            try
             {
-                NetworkId = networkId,
-                Throughput = "5M TPS",
-                FinalityTime = 0.2,
-                ChannelCount = 10,
-                Status = "ACTIVE"
-            };
+                var client = _httpClientFactory.CreateClient();
+                var response = await client.PostAsJsonAsync($"{paymentChannelEndpoint}/initialize", new { networkId });
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<PaymentChannelResult>();
+                    if (result != null)
+                    {
+                        _logger.LogInformation("Inter-vault payment channels initialized for network {NetworkId}", networkId);
+                        return result;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to initialize inter-vault payment channels for network {NetworkId}", networkId);
+            }
+            
+            return new PaymentChannelResult { NetworkId = networkId, Status = "INITIALIZATION_PENDING", ChannelCount = 0 };
         }
     }
 
@@ -703,5 +951,11 @@ namespace KoreVaultDAO.Module.Services
         public double FinalityTime { get; set; }
         public int ChannelCount { get; set; }
         public string Status { get; set; } = string.Empty;
+    }
+
+    public class ConflictResolutionResponse
+    {
+        public string Resolution { get; set; } = string.Empty;
+        public List<string> Steps { get; set; } = new();
     }
 }

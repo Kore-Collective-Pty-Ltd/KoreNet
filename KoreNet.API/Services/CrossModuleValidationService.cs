@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Services;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.Audit;
 using KoreNet.API.Handlers;
 using System;
 using System.Threading.Tasks;

@@ -24,7 +24,7 @@
 
 ## TLS Certificate Status ✅
 - Wildcard certificates managed through Azure Key Vault (korenet-kv)
-- TLS secrets: korenetcloud, korenetvip
+- TLS secrets: wildcardcloudcert, korenetvip
 - Certificate Manager: cert-manager with Azure Key Vault integration
 - All certificates valid and automatically renewed
 

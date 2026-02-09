@@ -1,0 +1,182 @@
+# Nedbank - South Africa
+# KoreNet Bank Profile Configuration
+# Config-Only Architecture - No code changes required to add this bank
+
+bankCode: NEDBANK
+bankName: "Nedbank Limited"
+swiftCode: "ABORJJXX"
+
+jurisdiction:
+  country: "ZA"
+  regulator: "SARB"
+  region: "AFRICA"
+  timezone: "Africa/Johannesburg"
+  complianceFrameworks:
+    - "FATF"
+    - "Basel III"
+    - "FICA"
+    - "POPIA"
+    - "NCA"
+
+ledgerModel:
+  type: "NOSTRO_VOSTRO"
+  accountingStandard: "IFRS"
+  baseCurrency: "ZAR"
+  supportedCurrencies:
+    - "ZAR"
+    - "USD"
+    - "EUR"
+    - "GBP"
+    - "BWP"
+    - "NAD"
+    - "SZL"
+    - "MZN"
+    - "ZMW"
+    - "ZWL"
+  reconciliationMode: "REAL_TIME"
+  ledgerSyncTargets:
+    - "ULL"
+    - "UBL"
+    - "CoreLedger"
+    - "KoreLedger"
+    - "TreasuryLedger"
+
+debitSource:
+  primarySource: "VAULT"
+  fallbackSource: "NOSTRO"
+  prefundingRequired: false
+  minimumBalance: 20000
+  overdraftAllowed: true
+  overdraftLimit: 75000000
+
+creditGLGuidance:
+  defaultCreditGL: "GL-NED-CR-001"
+  glMappings:
+    SWIFT_INCOMING: "GL-NED-CR-SWIFT"
+    EFT_INCOMING: "GL-NED-CR-EFT"
+    RTGS_INCOMING: "GL-NED-CR-RTGS"
+    INTERNAL_TRANSFER: "GL-NED-CR-INT"
+  postingRules:
+    - transactionType: "SWIFT_INCOMING"
+      glCode: "GL-NED-CR-SWIFT"
+      requiresApproval: true
+      approvalThreshold: 12000000
+    - transactionType: "EFT_INCOMING"
+      glCode: "GL-NED-CR-EFT"
+      requiresApproval: false
+      approvalThreshold: 0
+    - transactionType: "RTGS_INCOMING"
+      glCode: "GL-NED-CR-RTGS"
+      requiresApproval: true
+      approvalThreshold: 6000000
+
+prohibitedRoutes:
+  blockedCountries:
+    - "KP"
+    - "IR"
+    - "SY"
+    - "CU"
+    - "VE"
+  blockedBanks: []
+  blockedTransactionTypes:
+    - "CRYPTO_DIRECT"
+  sanctionsLists:
+    - "OFAC_SDN"
+    - "UN_CONSOLIDATED"
+    - "EU_SANCTIONS"
+    - "SARB_SANCTIONS"
+  highRiskJurisdictions:
+    - "AF"
+    - "MM"
+    - "YE"
+    - "LY"
+
+postingSLA:
+  domesticPayments:
+    standardSLA: "PT2H"
+    expressSLA: "PT45M"
+    cutoffTime: "16:00"
+  internationalPayments:
+    standardSLA: "P1D"
+    expressSLA: "PT5H"
+    cutoffTime: "14:00"
+  settlementWindows:
+    - name: "SARB_SAMOS"
+      startTime: "07:00"
+      endTime: "17:00"
+      daysOfWeek: [1, 2, 3, 4, 5]
+    - name: "REAL_TIME_CLEARING"
+      startTime: "00:00"
+      endTime: "23:59"
+      daysOfWeek: [1, 2, 3, 4, 5, 6, 7]
+
+sentinelThresholds:
+  transactionLimits:
+    singleTransaction: 600000000
+    dailyAggregate: 2500000000
+    weeklyAggregate: 12500000000
+    monthlyAggregate: 50000000000
+  alertThresholds:
+    tier1: 1200000
+    tier2: 12000000
+    tier3: 60000000
+    tier4: 175000000
+  velocityLimits:
+    maxTransactionsPerHour: 110
+    maxTransactionsPerDay: 550
+    maxUniqueRecipients: 55
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+
+artefactWording:
+  bankLetterhead: "/templates/letterheads/nedbank_letterhead.html"
+  legalDisclaimer: "Nedbank Limited is a registered bank in South Africa (Reg. No. 1951/000009/06). Nedbank Limited is an authorised financial services and registered credit provider. This document is confidential and intended solely for the addressee."
+  paymentConfirmationTemplate: "/templates/confirmations/nedbank_payment_confirmation.html"
+  mt103Template: "/templates/swift/nedbank_mt103.html"
+  complianceCertificateTemplate: "/templates/compliance/nedbank_compliance_cert.html"
+  brandingGuidelines:
+    primaryColor: "#006341"
+    secondaryColor: "#FFFFFF"
+    logoPath: "/assets/logos/nedbank_logo.svg"
+    fontFamily: "Nedbank Sans, Arial, sans-serif"
+
+paymentRails:
+  - type: "REAL_TIME"
+    enabled: true
+    priority: 1
+    maxAmount: 5000000
+    fees:
+      fixed: 0
+      percentage: 0
+  - type: "EFT"
+    enabled: true
+    priority: 2
+    maxAmount: 60000000
+    fees:
+      fixed: 18
+      percentage: 0
+  - type: "RTGS"
+    enabled: true
+    priority: 3
+    maxAmount: 999999999999
+    fees:
+      fixed: 525
+      percentage: 0.001
+  - type: "SWIFT"
+    enabled: true
+    priority: 4
+    maxAmount: 999999999999
+    fees:
+      fixed: 375
+      percentage: 0.0015
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_INSTITUTIONAL"
+  multiSigThreshold: 2
+  lickVariant: "sovereign"

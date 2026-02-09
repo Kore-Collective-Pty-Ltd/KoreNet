@@ -1,0 +1,64 @@
+{
+  "document_id": "ESC-ABL5-20260118_181656-19432F9D",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ABL5",
+    "name": "AEON BANK, LTD.",
+    "swift": "AEONJPJT",
+    "region": "ASIA_EAST",
+    "currency": "USD"
+  },
+  "internal_responsibility_domain": "AEON BANK, LTD. Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "AEON BANK, LTD. Treasury",
+    "compliance": "AEON BANK, LTD. Compliance",
+    "operations": "AEON BANK, LTD. Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 12,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 12,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 24,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 36,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 48,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 60,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 72,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "PBOC",
+    "CBIRC",
+    "MAS",
+    "HKMA"
+  ],
+  "lick_signature": "LICK-6E239F2F905231132D309E0D7B826DF7",
+  "confirmation_hash": "eb46e4d03a2dda6867fc3d3d5118c2730bf886ffc07d6b8cbbe4e248927da8af"
+}

@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Common.Fabric.Payments;
-using Common.Fabric.Payments.Adapters.Wise;
+using global::Common.Fabric.Payments;
+using global::Common.Fabric.Payments.Adapters.Wise;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
-using WiseBeneficiaryRequest = Common.Fabric.Payments.WiseBeneficiaryRequest;
+using WiseBeneficiaryRequest = global::Common.Fabric.Payments.WiseBeneficiaryRequest;
 
 namespace KoreNet.API.Services.Payments
 {
@@ -52,7 +52,7 @@ namespace KoreNet.API.Services.Payments
                     Amount = (decimal)request.Amount,
                     Currency = request.Currency,
                     VaultId = request.FromAccount,
-                    TransactionId = Guid.NewGuid().ToString(),
+                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Reference = request.Description ?? "Wise Euro transfer"
                 };
 
