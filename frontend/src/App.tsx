@@ -13,6 +13,7 @@ import TransactionHistory from './components/TransactionHistory';
 import OrchestratorDashboard from './components/OrchestratorDashboard';
 import AIFoundryDashboard from './components/AIFoundryDashboard';
 import AccountProperties from './components/AccountProperties';
+import JPMorganTreasuryBlackscreen from './components/JPMorganTreasuryBlackscreen';
 import './App.css';
 
 interface User {
@@ -57,6 +58,7 @@ function AppContent() {
                 <a href="/personas" className="nav-link">AI Personas</a>
               )}
               <a href="/accounts" className="nav-link">Accounts</a>
+              <a href="/jpm-treasury" className="nav-link">JPM Treasury</a>
               <a href="/chat" className="nav-link">Chat</a>
               <a href="/profile" className="nav-link">Profile</a>
             </nav>
@@ -137,6 +139,12 @@ function AppContent() {
             path="/accounts" 
             element={
               user ? <AccountProperties user={user} /> : <Navigate to="/login" />
+            } 
+          />
+          <Route 
+            path="/jpm-treasury" 
+            element={
+              user ? <JPMorganTreasuryBlackscreen /> : <Navigate to="/login" />
             } 
           />
           <Route 
