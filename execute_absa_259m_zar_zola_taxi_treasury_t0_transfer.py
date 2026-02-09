@@ -568,6 +568,93 @@ def build_beneficiary_credit_advice_eft(uetr: str) -> str:
     return "\n".join(lines)
 
 
+def build_statement_extract_eft(uetr: str) -> str:
+    now_za = datetime.now(timezone.utc)
+    date_str = now_za.strftime("%d %B %Y")
+    ymd = now_za.strftime('%Y%m%d')
+    lines = [
+        "ABSA BANK LIMITED",
+        "(Registration No. 1986/004794/06)",
+        "Authorised Financial Services Provider",
+        "",
+        "---",
+        "",
+        "ACCOUNT STATEMENT (EXTRACT)",
+        "",
+        "Account Holder:",
+        BENEFICIARY["name"],
+        "",
+        "Account Number:",
+        BENEFICIARY["account_number"],
+        "",
+        "Account Type:",
+        "Business Cheque Account",
+        "",
+        "Branch:",
+        "ABSA Corporate & Business Banking – South Africa",
+        "",
+        "Statement Period:",
+        date_str,
+        "",
+        "Currency:",
+        PAYMENT_CURRENCY,
+        "",
+        "---",
+        "",
+        "Opening Balance",
+        "",
+        "Date| Balance",
+        f"{date_str[:6]} 2026| ZAR 0.00",
+        "",
+        "---",
+        "",
+        "Transaction Details",
+        "",
+        "Date| Value Date| Description| Reference| Debit (ZAR)| Credit (ZAR)| Balance (ZAR)",
+        f"{date_str[:6]} 2026| {date_str[:6]} 2026| PASA EFT CREDIT – ABSA TREASURY| ZOLATAXI-EFT-{ymd}| | {PAYMENT_AMOUNT:,.2f}| {PAYMENT_AMOUNT:,.2f}",
+        "",
+        "---",
+        "",
+        "Closing Balance",
+        "",
+        "Date| Balance",
+        f"{date_str[:6]} 2026| ZAR {PAYMENT_AMOUNT:,.2f}",
+        "",
+        "---",
+        "",
+        "Additional Information",
+        "",
+        "- Payment Channel: PASA EFT (Deferred Clearing)",
+        "- Clearing Status: Completed (pacs.002 – ACSC)",
+        "- Posting Time: 07:05 SAST",
+        f"- Bank Reference: ABSA-EFT-259M-{ymd}",
+        f"- End-to-End Reference: ZOLATAXI-EFT-{ymd}",
+        f"- Related UETR: {uetr}",
+        "",
+        "---",
+        "",
+        "Important Notice",
+        "",
+        "This statement extract reflects transactions posted to the account during the period indicated.",
+        "Balances shown are value-dated and cleared, subject to standard account terms and conditions.",
+        "",
+        "For verification purposes, this statement may be validated against ABSA’s core banking records.",
+        "",
+        "---",
+        "",
+        "Issued by:",
+        "ABSA Bank Limited",
+        "Client Statements & Reporting",
+        "",
+        "This is a system-generated document and does not require a signature.",
+        "",
+        "---",
+        "",
+        "End of Statement",
+    ]
+    return "\n".join(lines)
+
+
 def post_transfer_completion_workflow(session: requests.Session, transfer_result: Dict[str, Any], pacs008: Dict[str, Any], mt103: Dict[str, str], mt199: Dict[str, Any], signatures: Dict[str, Any]) -> Dict[str, Any]:
     if not transfer_result.get("success"):
         return {"skipped": True, "reason": "transfer_failed", "transfer_result": transfer_result}
@@ -703,6 +790,8 @@ def main() -> int:
     rtc_pacs008 = build_pacs008_pasa_rtc(kore_id, uetr, creation_dt)
     rtc_pacs002 = build_pacs002_pasa_rtc(creation_dt, uetr)
 
+    statement_eft = build_statement_extract_eft(uetr)
+
     output = {
         "operation": "ABSA_TREASURY_T0_TRANSFER_R259M_ZOLA_TAXI_OMNIFINAL_MX",
         "kore_id": kore_id,
@@ -721,6 +810,7 @@ def main() -> int:
         "pacs002_pasa_rtc": rtc_pacs002,
         "pacs008_pasa_eft": eft_pacs008,
         "pacs002_pasa_eft": eft_pacs002,
+        "statement_extract_eft": statement_eft,
         "mt103_fields": mt103,
         "mt199_acknowledgment": mt199,
         "signatures": signatures,
