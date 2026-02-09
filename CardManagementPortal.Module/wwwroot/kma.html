@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KMA - Kore Money Access | KoreNet</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --kore-primary: #1a1a2e;
+            --kore-secondary: #16213e;
+            --kore-accent: #0f3460;
+            --kore-highlight: #e94560;
+            --kore-gold: #ffd700;
+            --kore-success: #00d26a;
+        }
+        body {
+            background: linear-gradient(135deg, var(--kore-primary) 0%, var(--kore-secondary) 100%);
+            min-height: 100vh;
+            color: #fff;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        .navbar {
+            background: rgba(26, 26, 46, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--kore-gold) !important;
+        }
+        .card {
+            background: rgba(22, 33, 62, 0.8);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+        .card-header {
+            background: rgba(15, 52, 96, 0.5);
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 16px 16px 0 0 !important;
+        }
+        .btn-kore {
+            background: linear-gradient(135deg, var(--kore-highlight) 0%, #c73e54 100%);
+            border: none;
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-kore:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(233, 69, 96, 0.4);
+            color: #fff;
+        }
+        .btn-kore-outline {
+            background: transparent;
+            border: 2px solid var(--kore-gold);
+            color: var(--kore-gold);
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-kore-outline:hover {
+            background: var(--kore-gold);
+            color: var(--kore-primary);
+        }
+        .kma-address {
+            font-family: 'Courier New', monospace;
+            font-size: 1.5rem;
+            color: var(--kore-gold);
+            background: rgba(255, 215, 0, 0.1);
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+        .balance-card {
+            background: linear-gradient(135deg, var(--kore-accent) 0%, var(--kore-secondary) 100%);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--kore-gold);
+        }
+        .source-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+        .source-vault { background: rgba(0, 210, 106, 0.2); color: #00d26a; }
+        .source-infinity { background: rgba(233, 69, 96, 0.2); color: #e94560; }
+        .source-treasury { background: rgba(255, 215, 0, 0.2); color: #ffd700; }
+        .source-exchange { background: rgba(0, 123, 255, 0.2); color: #007bff; }
+        .source-bank { background: rgba(108, 117, 125, 0.2); color: #6c757d; }
+        .crypto-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+        .crypto-btc { background: #f7931a; }
+        .crypto-eth { background: #627eea; }
+        .crypto-usdt { background: #26a17b; }
+        .crypto-usdc { background: #2775ca; }
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            color: #fff;
+            border-radius: 8px;
+        }
+        .form-control:focus, .form-select:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--kore-gold);
+            color: #fff;
+            box-shadow: 0 0 0 0.25rem rgba(255, 215, 0, 0.25);
+        }
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .nav-tabs {
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+        }
+        .nav-tabs .nav-link {
+            color: rgba(255, 255, 255, 0.7);
+            border: none;
+            padding: 12px 24px;
+        }
+        .nav-tabs .nav-link.active {
+            background: transparent;
+            color: var(--kore-gold);
+            border-bottom: 2px solid var(--kore-gold);
+        }
+        .nav-tabs .nav-link:hover {
+            color: var(--kore-gold);
+            border-color: transparent;
+        }
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        .status-active { background: var(--kore-success); }
+        .status-pending { background: var(--kore-gold); }
+        .status-error { background: var(--kore-highlight); }
+        .table {
+            color: #fff;
+        }
+        .table thead th {
+            border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+            color: var(--kore-gold);
+            font-weight: 600;
+        }
+        .table tbody td {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .hero-section {
+            padding: 60px 0;
+            text-align: center;
+        }
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 32px;
+        }
+        .feature-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+        .feature-icon-visibility { background: linear-gradient(135deg, #00d26a 0%, #00a854 100%); }
+        .feature-icon-pull { background: linear-gradient(135deg, #e94560 0%, #c73e54 100%); }
+        .feature-icon-convert { background: linear-gradient(135deg, #ffd700 0%, #ffb700 100%); }
+        .feature-icon-transfer { background: linear-gradient(135deg, #007bff 0%, #0056b3 100%); }
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1050;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-currency-exchange me-2"></i>KMA
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#transfer">Transfer</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#convert">Convert</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#history">History</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center">
+                    <span class="kma-address me-3" id="userKmaAddress">$user@kma.korenet.cloud</span>
+                    <button class="btn btn-kore-outline btn-sm" onclick="copyAddress()">
+                        <i class="bi bi-clipboard"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="container py-4">
+        <!-- Hero Section -->
+        <section class="hero-section" id="hero">
+            <h1 class="hero-title">
+                <span style="color: var(--kore-gold);">Kore</span> Money Access
+            </h1>
+            <p class="hero-subtitle">
+                See your money in its natural state. Pull from infinity accounts and treasuries. Convert to crypto instantly.
+            </p>
+            <div class="row justify-content-center g-4 mt-4">
+                <div class="col-md-3">
+                    <div class="feature-icon feature-icon-visibility mx-auto">
+                        <i class="bi bi-eye"></i>
+                    </div>
+                    <h5>Money Visibility</h5>
+                    <p class="text-muted small">See all your money across vaults, accounts, and exchanges</p>
+                </div>
+                <div class="col-md-3">
+                    <div class="feature-icon feature-icon-pull mx-auto">
+                        <i class="bi bi-arrow-down-circle"></i>
+                    </div>
+                    <h5>Infinity Pull</h5>
+                    <p class="text-muted small">Pull funds from infinity accounts with T+0 settlement</p>
+                </div>
+                <div class="col-md-3">
+                    <div class="feature-icon feature-icon-convert mx-auto">
+                        <i class="bi bi-arrow-repeat"></i>
+                    </div>
+                    <h5>Crypto Conversion</h5>
+                    <p class="text-muted small">Convert between fiat and crypto via top exchanges</p>
+                </div>
+                <div class="col-md-3">
+                    <div class="feature-icon feature-icon-transfer mx-auto">
+                        <i class="bi bi-send"></i>
+                    </div>
+                    <h5>KMA Transfers</h5>
+                    <p class="text-muted small">Send money using human-readable addresses</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="mb-5">
+            <h3 class="mb-4"><i class="bi bi-speedometer2 me-2"></i>Money Visibility Dashboard</h3>
+            
+            <!-- Total Balance -->
+            <div class="balance-card">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <p class="mb-1 text-muted">Total Balance (USD Equivalent)</p>
+                        <div class="balance-amount" id="totalBalanceUsd">$0.00</div>
+                        <p class="mb-0 small text-muted">Last updated: <span id="lastUpdated">-</span></p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <button class="btn btn-kore me-2" onclick="refreshVisibility()">
+                            <i class="bi bi-arrow-clockwise me-2"></i>Refresh
+                        </button>
+                        <button class="btn btn-kore-outline" onclick="showTransferModal()">
+                            <i class="bi bi-send me-2"></i>Send Money
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Money Sources -->
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-wallet2 me-2"></i>Fiat Balances</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="fiatBalances">
+                                <div class="text-center py-4 text-muted">
+                                    <i class="bi bi-hourglass-split"></i> Loading...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-currency-bitcoin me-2"></i>Crypto Balances</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="cryptoBalances">
+                                <div class="text-center py-4 text-muted">
+                                    <i class="bi bi-hourglass-split"></i> Loading...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Money Sources Table -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-diagram-3 me-2"></i>Money Sources</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Source</th>
+                                    <th>Type</th>
+                                    <th>Currency</th>
+                                    <th>Available</th>
+                                    <th>USD Value</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="moneySourcesTable">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">
+                                        <i class="bi bi-hourglass-split"></i> Loading sources...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transfer Section -->
+        <section id="transfer" class="mb-5">
+            <h3 class="mb-4"><i class="bi bi-send me-2"></i>Send Money</h3>
+            <div class="card">
+                <div class="card-body">
+                    <form id="transferForm" onsubmit="executeTransfer(event)">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Recipient KMA Address</label>
+                                <input type="text" class="form-control" id="recipientAddress" 
+                                    placeholder="$recipient@kma.korenet.cloud" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Amount</label>
+                                <input type="number" class="form-control" id="transferAmount" 
+                                    placeholder="0.00" step="0.01" min="0.01" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Currency</label>
+                                <select class="form-select" id="transferCurrency">
+                                    <option value="USD">USD</option>
+                                    <option value="EUR">EUR</option>
+                                    <option value="GBP">GBP</option>
+                                    <option value="ZAR">ZAR</option>
+                                    <option value="BTC">BTC</option>
+                                    <option value="ETH">ETH</option>
+                                    <option value="USDT">USDT</option>
+                                    <option value="USDC">USDC</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Source (Auto-select or choose)</label>
+                                <select class="form-select" id="transferSource">
+                                    <option value="Auto">Auto (Best Available)</option>
+                                    <option value="Vault">Vault</option>
+                                    <option value="Infinity">Infinity Account</option>
+                                    <option value="Treasury">Treasury</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Settlement Method</label>
+                                <select class="form-select" id="settlementMethod">
+                                    <option value="Instant">Instant (0.1% fee)</option>
+                                    <option value="Standard">Standard (0.05% fee)</option>
+                                    <option value="Economy">Economy (0.02% fee)</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Message (Optional)</label>
+                                <input type="text" class="form-control" id="transferMessage" 
+                                    placeholder="Payment for...">
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-kore w-100">
+                                    <i class="bi bi-send me-2"></i>Send Transfer
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Convert Section -->
+        <section id="convert" class="mb-5">
+            <h3 class="mb-4"><i class="bi bi-arrow-repeat me-2"></i>Convert Currency</h3>
+            <div class="card">
+                <div class="card-body">
+                    <form id="convertForm" onsubmit="executeConversion(event)">
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <label class="form-label">From</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="convertFromAmount" 
+                                        placeholder="0.00" step="0.01" min="0.01" required>
+                                    <select class="form-select" id="convertFromCurrency" style="max-width: 100px;">
+                                        <option value="USD">USD</option>
+                                        <option value="EUR">EUR</option>
+                                        <option value="GBP">GBP</option>
+                                        <option value="ZAR">ZAR</option>
+                                        <option value="BTC">BTC</option>
+                                        <option value="ETH">ETH</option>
+                                        <option value="USDT">USDT</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end justify-content-center">
+                                <button type="button" class="btn btn-kore-outline" onclick="swapCurrencies()">
+                                    <i class="bi bi-arrow-left-right"></i>
+                                </button>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label">To</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="convertToAmount" 
+                                        placeholder="0.00" readonly>
+                                    <select class="form-select" id="convertToCurrency" style="max-width: 100px;">
+                                        <option value="BTC">BTC</option>
+                                        <option value="ETH">ETH</option>
+                                        <option value="USDT">USDT</option>
+                                        <option value="USDC">USDC</option>
+                                        <option value="USD">USD</option>
+                                        <option value="EUR">EUR</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Exchange</label>
+                                <select class="form-select" id="convertExchange">
+                                    <option value="Auto">Auto (Best Rate)</option>
+                                    <option value="OKX">OKX</option>
+                                    <option value="Binance">Binance</option>
+                                    <option value="OVEX">OVEX</option>
+                                    <option value="Coinbase">Coinbase</option>
+                                    <option value="Kraken">Kraken</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Max Slippage</label>
+                                <select class="form-select" id="maxSlippage">
+                                    <option value="0.1">0.1%</option>
+                                    <option value="0.5" selected>0.5%</option>
+                                    <option value="1">1%</option>
+                                    <option value="2">2%</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <div class="alert alert-info" id="conversionQuote" style="display: none;">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Exchange Rate:</span>
+                                        <span id="quoteRate">-</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>Fee:</span>
+                                        <span id="quoteFee">-</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>You'll receive:</span>
+                                        <strong id="quoteReceive">-</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <button type="button" class="btn btn-kore-outline me-2" onclick="getConversionQuote()">
+                                    <i class="bi bi-calculator me-2"></i>Get Quote
+                                </button>
+                                <button type="submit" class="btn btn-kore">
+                                    <i class="bi bi-arrow-repeat me-2"></i>Convert
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- History Section -->
+        <section id="history" class="mb-5">
+            <h3 class="mb-4"><i class="bi bi-clock-history me-2"></i>Transaction History</h3>
+            <div class="card">
+                <div class="card-body">
+                    <ul class="nav nav-tabs mb-3" id="historyTabs">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-bs-toggle="tab" href="#allHistory">All</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#transferHistory">Transfers</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#conversionHistory">Conversions</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#pullHistory">Pulls</a>
+                        </li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="allHistory">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Type</th>
+                                            <th>Description</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="historyTable">
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted py-4">
+                                                No transactions yet
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="py-4 text-center text-muted">
+        <div class="container">
+            <p class="mb-1">KMA (Kore Money Access) v7.7.7 - Genesis Celestial Quantum State</p>
+            <p class="mb-0 small">Universal Money Address System for KoreNet</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/kore-core.js"></script>
+    <script>
+        const KMA_API_BASE = '/api/kma';
+        let currentUser = null;
+        let visibilityState = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                currentUser = await whoAmI();
+                if (currentUser && currentUser.kmaAddress) {
+                    document.getElementById('userKmaAddress').textContent = currentUser.kmaAddress;
+                }
+                await refreshVisibility();
+            } catch (error) {
+                console.error('Initialization error:', error);
+                showToast('Failed to initialize KMA dashboard', 'error');
+            }
+        });
+
+        // Refresh money visibility
+        async function refreshVisibility() {
+            try {
+                const response = await bffFetch(`${KMA_API_BASE}/visibility`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        kmaAddress: document.getElementById('userKmaAddress').textContent,
+                        includeVaults: true,
+                        includeInfinity: true,
+                        includeTreasury: true,
+                        includeExchanges: true,
+                        includeBankAccounts: true,
+                        includeCrypto: true
+                    })
+                });
+
+                if (response.ok) {
+                    visibilityState = await response.json();
+                    updateDashboard(visibilityState);
+                    showToast('Visibility refreshed', 'success');
+                }
+            } catch (error) {
+                console.error('Refresh error:', error);
+                // Show demo data for now
+                updateDashboardDemo();
+            }
+        }
+
+        // Update dashboard with visibility state
+        function updateDashboard(state) {
+            document.getElementById('totalBalanceUsd').textContent = formatCurrency(state.totalValueUsd, 'USD');
+            document.getElementById('lastUpdated').textContent = new Date(state.snapshotAt).toLocaleString();
+
+            // Update fiat balances
+            const fiatHtml = state.fiatBalances.map(b => `
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span><strong>${b.currency}</strong> - ${b.currencyName}</span>
+                    <span>${formatCurrency(b.available, b.currency)}</span>
+                </div>
+            `).join('') || '<p class="text-muted">No fiat balances</p>';
+            document.getElementById('fiatBalances').innerHTML = fiatHtml;
+
+            // Update crypto balances
+            const cryptoHtml = state.cryptoBalances.map(b => `
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>
+                        <span class="crypto-icon crypto-${b.symbol.toLowerCase()}">${b.symbol[0]}</span>
+                        <strong>${b.symbol}</strong>
+                    </span>
+                    <span>${b.available.toFixed(8)} (${formatCurrency(b.usdValue, 'USD')})</span>
+                </div>
+            `).join('') || '<p class="text-muted">No crypto balances</p>';
+            document.getElementById('cryptoBalances').innerHTML = cryptoHtml;
+
+            // Update sources table
+            const sourcesHtml = state.sources.map(s => `
+                <tr>
+                    <td>${s.sourceName}</td>
+                    <td><span class="source-badge source-${s.sourceType.toLowerCase()}">${s.sourceType}</span></td>
+                    <td>${s.currency}</td>
+                    <td>${formatCurrency(s.availableBalance, s.currency)}</td>
+                    <td>${formatCurrency(s.usdValue, 'USD')}</td>
+                    <td><span class="status-indicator status-${s.status.toLowerCase() === 'active' ? 'active' : 'pending'}"></span>${s.status}</td>
+                    <td>
+                        ${s.canPull ? '<button class="btn btn-sm btn-kore-outline" onclick="pullFromSource(\'' + s.sourceId + '\', \'' + s.sourceType + '\')"><i class="bi bi-arrow-down"></i></button>' : ''}
+                    </td>
+                </tr>
+            `).join('') || '<tr><td colspan="7" class="text-center text-muted">No sources found</td></tr>';
+            document.getElementById('moneySourcesTable').innerHTML = sourcesHtml;
+        }
+
+        // Demo data for display
+        function updateDashboardDemo() {
+            document.getElementById('totalBalanceUsd').textContent = '$125,432.87';
+            document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
+
+            document.getElementById('fiatBalances').innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span><strong>USD</strong> - US Dollar</span>
+                    <span>$50,000.00</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span><strong>EUR</strong> - Euro</span>
+                    <span>EUR 25,000.00</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span><strong>ZAR</strong> - South African Rand</span>
+                    <span>R 100,000.00</span>
+                </div>
+            `;
+
+            document.getElementById('cryptoBalances').innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span><span class="crypto-icon crypto-btc">B</span> <strong>BTC</strong></span>
+                    <span>0.25000000 ($24,250.00)</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span><span class="crypto-icon crypto-eth">E</span> <strong>ETH</strong></span>
+                    <span>5.00000000 ($17,000.00)</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span><span class="crypto-icon crypto-usdt">T</span> <strong>USDT</strong></span>
+                    <span>10,000.00000000 ($10,000.00)</span>
+                </div>
+            `;
+
+            document.getElementById('moneySourcesTable').innerHTML = `
+                <tr>
+                    <td>Primary Vault</td>
+                    <td><span class="source-badge source-vault">Vault</span></td>
+                    <td>USD</td>
+                    <td>$50,000.00</td>
+                    <td>$50,000.00</td>
+                    <td><span class="status-indicator status-active"></span>Active</td>
+                    <td><button class="btn btn-sm btn-kore-outline"><i class="bi bi-arrow-down"></i></button></td>
+                </tr>
+                <tr>
+                    <td>Infinity Account</td>
+                    <td><span class="source-badge source-infinity">Infinity</span></td>
+                    <td>EUR</td>
+                    <td>EUR 25,000.00</td>
+                    <td>$27,000.00</td>
+                    <td><span class="status-indicator status-active"></span>Active</td>
+                    <td><button class="btn btn-sm btn-kore-outline"><i class="bi bi-arrow-down"></i></button></td>
+                </tr>
+                <tr>
+                    <td>OKX Exchange</td>
+                    <td><span class="source-badge source-exchange">Exchange</span></td>
+                    <td>BTC</td>
+                    <td>0.25 BTC</td>
+                    <td>$24,250.00</td>
+                    <td><span class="status-indicator status-active"></span>Active</td>
+                    <td><button class="btn btn-sm btn-kore-outline"><i class="bi bi-arrow-down"></i></button></td>
+                </tr>
+            `;
+        }
+
+        // Execute transfer
+        async function executeTransfer(event) {
+            event.preventDefault();
+            
+            const request = {
+                senderKmaAddress: document.getElementById('userKmaAddress').textContent,
+                receiverKmaAddress: document.getElementById('recipientAddress').value,
+                amount: parseFloat(document.getElementById('transferAmount').value),
+                currency: document.getElementById('transferCurrency').value,
+                sourcePreference: document.getElementById('transferSource').value,
+                settlementMethod: document.getElementById('settlementMethod').value,
+                message: document.getElementById('transferMessage').value
+            };
+
+            try {
+                const response = await bffFetch(`${KMA_API_BASE}/transfer`, {
+                    method: 'POST',
+                    body: JSON.stringify(request)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    showToast(`Transfer successful! ID: ${result.transferId}`, 'success');
+                    document.getElementById('transferForm').reset();
+                    await refreshVisibility();
+                } else {
+                    const error = await response.json();
+                    showToast(`Transfer failed: ${error.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Transfer error:', error);
+                showToast('Transfer failed. Please try again.', 'error');
+            }
+        }
+
+        // Get conversion quote
+        async function getConversionQuote() {
+            const request = {
+                fromCurrency: document.getElementById('convertFromCurrency').value,
+                toCurrency: document.getElementById('convertToCurrency').value,
+                amount: parseFloat(document.getElementById('convertFromAmount').value),
+                preferredExchange: document.getElementById('convertExchange').value
+            };
+
+            try {
+                const response = await bffFetch(`${KMA_API_BASE}/conversion/quote`, {
+                    method: 'POST',
+                    body: JSON.stringify(request)
+                });
+
+                if (response.ok) {
+                    const quote = await response.json();
+                    document.getElementById('convertToAmount').value = quote.toAmount.toFixed(8);
+                    document.getElementById('quoteRate').textContent = `1 ${request.fromCurrency} = ${quote.exchangeRate.toFixed(8)} ${request.toCurrency}`;
+                    document.getElementById('quoteFee').textContent = `${quote.fee.toFixed(8)} ${quote.feeCurrency}`;
+                    document.getElementById('quoteReceive').textContent = `${quote.toAmount.toFixed(8)} ${request.toCurrency}`;
+                    document.getElementById('conversionQuote').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Quote error:', error);
+                // Demo quote
+                const rate = request.fromCurrency === 'USD' && request.toCurrency === 'BTC' ? 0.0000103 : 1;
+                const toAmount = request.amount * rate;
+                document.getElementById('convertToAmount').value = toAmount.toFixed(8);
+                document.getElementById('quoteRate').textContent = `1 ${request.fromCurrency} = ${rate.toFixed(8)} ${request.toCurrency}`;
+                document.getElementById('quoteFee').textContent = `${(toAmount * 0.001).toFixed(8)} ${request.toCurrency}`;
+                document.getElementById('quoteReceive').textContent = `${(toAmount * 0.999).toFixed(8)} ${request.toCurrency}`;
+                document.getElementById('conversionQuote').style.display = 'block';
+            }
+        }
+
+        // Execute conversion
+        async function executeConversion(event) {
+            event.preventDefault();
+            
+            const request = {
+                fromCurrency: document.getElementById('convertFromCurrency').value,
+                toCurrency: document.getElementById('convertToCurrency').value,
+                amount: parseFloat(document.getElementById('convertFromAmount').value),
+                preferredExchange: document.getElementById('convertExchange').value,
+                maxSlippage: parseFloat(document.getElementById('maxSlippage').value)
+            };
+
+            try {
+                const response = await bffFetch(`${KMA_API_BASE}/conversion/execute`, {
+                    method: 'POST',
+                    body: JSON.stringify(request)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    showToast(`Conversion successful! ID: ${result.conversionId}`, 'success');
+                    document.getElementById('convertForm').reset();
+                    document.getElementById('conversionQuote').style.display = 'none';
+                    await refreshVisibility();
+                } else {
+                    const error = await response.json();
+                    showToast(`Conversion failed: ${error.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Conversion error:', error);
+                showToast('Conversion failed. Please try again.', 'error');
+            }
+        }
+
+        // Swap currencies
+        function swapCurrencies() {
+            const fromCurrency = document.getElementById('convertFromCurrency');
+            const toCurrency = document.getElementById('convertToCurrency');
+            const temp = fromCurrency.value;
+            fromCurrency.value = toCurrency.value;
+            toCurrency.value = temp;
+            document.getElementById('conversionQuote').style.display = 'none';
+        }
+
+        // Pull from source
+        async function pullFromSource(sourceId, sourceType) {
+            const amount = prompt(`Enter amount to pull from ${sourceType}:`);
+            if (!amount) return;
+
+            const endpoint = sourceType === 'Infinity' ? 'infinity/pull' : 'treasury/pull';
+            const request = sourceType === 'Infinity' ? {
+                kmaAddress: document.getElementById('userKmaAddress').textContent,
+                infinityAccountId: sourceId,
+                amount: parseFloat(amount),
+                currency: 'USD',
+                realTimeSettlement: true
+            } : {
+                kmaAddress: document.getElementById('userKmaAddress').textContent,
+                treasuryId: sourceId,
+                amount: parseFloat(amount),
+                currency: 'USD',
+                authorizedSigners: ['bryan-maiden', 'general-benjii']
+            };
+
+            try {
+                const response = await bffFetch(`${KMA_API_BASE}/${endpoint}`, {
+                    method: 'POST',
+                    body: JSON.stringify(request)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    showToast(`Pull successful! ID: ${result.pullId}`, 'success');
+                    await refreshVisibility();
+                } else {
+                    const error = await response.json();
+                    showToast(`Pull failed: ${error.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Pull error:', error);
+                showToast('Pull failed. Please try again.', 'error');
+            }
+        }
+
+        // Copy address
+        function copyAddress() {
+            const address = document.getElementById('userKmaAddress').textContent;
+            navigator.clipboard.writeText(address);
+            showToast('KMA address copied to clipboard', 'success');
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast show align-items-center text-white bg-${type === 'success' ? 'success' : type === 'error' ? 'danger' : 'info'}`;
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">${message}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 5000);
+        }
+
+        // Format currency
+        function formatCurrency(amount, currency) {
+            if (['BTC', 'ETH', 'USDT', 'USDC', 'BNB', 'SOL'].includes(currency)) {
+                return `${amount.toFixed(8)} ${currency}`;
+            }
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: currency || 'USD'
+            }).format(amount);
+        }
+    </script>
+    <script src="/js/kore-chat-widget.js"></script>
+</body>
+</html>

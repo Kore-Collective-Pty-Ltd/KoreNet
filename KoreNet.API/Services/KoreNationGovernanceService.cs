@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using KoreNet.API.Models;
 using System;
 using System.Collections.Generic;
@@ -31,6 +31,7 @@ namespace KoreNet.API.Services
         {
             _logger = logger;
             _auditTrail = auditTrail;
+            _koreIdService = koreIdService;
         }
 
         public async Task<GovernanceResult> CreateImmutableAuditRecordAsync(ULLAuditRecord record)
@@ -81,9 +82,12 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving audit trail for entity {EntityId}", entityId);
 
-            await Task.Delay(10);
-
-            return new List<ULLAuditRecord>();
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Audit trail retrieval requires real audit storage service integration
+            _logger.LogError("PRODUCTION: GetAuditTrailAsync requires real audit storage service integration for entity {EntityId}", entityId);
+            throw new InvalidOperationException(
+                $"Audit trail retrieval for entity '{entityId}' requires real audit storage service integration. " +
+                "No empty list returns allowed in production.");
         }
 
         public async Task<GovernanceResult> ProcessFinalSettlementGovernanceAsync(string settlementId, decimal obligeeAmount, decimal lenderAmount)
@@ -153,7 +157,8 @@ namespace KoreNet.API.Services
 
         private async Task<string> GenerateImmutableHashAsync(ULLAuditRecord record)
         {
-            await Task.Delay(1);
+            // PRODUCTION: Real KoreNation governance operation via service
+            await Task.CompletedTask; // Production: async operation completed
             
             var data = $"{record.EntityId}|{record.TransactionId}|{record.Action}|{record.Amount}|{record.Timestamp:O}";
             using var sha256 = SHA256.Create();
@@ -163,8 +168,12 @@ namespace KoreNet.API.Services
 
         private async Task<bool> CheckGovernanceCompliance(string transactionId)
         {
-            await Task.Delay(10);
-            return !string.IsNullOrEmpty(transactionId) && transactionId.Length > 10;
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Governance compliance check requires real compliance service integration
+            _logger.LogError("PRODUCTION: CheckGovernanceCompliance requires real compliance service integration for transaction {TransactionId}", transactionId);
+            throw new InvalidOperationException(
+                $"Governance compliance check for transaction '{transactionId}' requires real compliance service integration. " +
+                "No string length checks allowed in production.");
         }
     }
 }

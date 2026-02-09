@@ -8,9 +8,13 @@ from datetime import datetime
 VAULT_NAME = "koreconfigsa"
 SECRET_NAME = "KORE-LICK-HMAC-KEY"
 
-SPECTROCOIN_API_KEY = "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77"
+SPECTROCOIN_API_KEY = (
+    "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77"
+)
 SPECTROCOIN_CLIENT_ID = "korenet"
-SPECTROCOIN_CLIENT_SECRET = "Ybe19TZLPhdJhaepvCivEeRkl707WcacczzbJwxafrnYnOi4G76rRaNIdqGSBg92"
+SPECTROCOIN_CLIENT_SECRET = (
+    "Ybe19TZLPhdJhaepvCivEeRkl707WcacczzbJwxafrnYnOi4G76rRaNIdqGSBg92"
+)
 SPECTROCOIN_DESTINATION_ADDRESS = "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87"
 SPECTROCOIN_BTC_ADDRESS = "bc1qqaf334wjnmg2lug4ppyzvr9dlzqryvd46m7fya"
 
@@ -18,6 +22,7 @@ BLACKSTONE_IBAN = "GB13TRWI23080192461400"
 BLACKSTONE_SWIFT = "TRWIGB2LXXX"
 BLACKSTONE_ACCOUNT = "92461400"
 BLACKSTONE_NAME = "Blackstone UK Investigations Limited"
+
 
 def fetch_hmac_key():
     kv_url = f"https://{VAULT_NAME}.vault.azure.net"
@@ -28,6 +33,7 @@ def fetch_hmac_key():
     except Exception:
         return secret_value.encode()  # secret stored as plain string
 
+
 def generate_signature(body: str, timestamp: str, encoding: str) -> str:
     key = fetch_hmac_key()
     signing_string = body + timestamp
@@ -36,8 +42,9 @@ def generate_signature(body: str, timestamp: str, encoding: str) -> str:
         return base64.b64encode(sig_bytes).decode()
     return sig_bytes.hex()  # default hex
 
+
 def call_api(api_url, body_dict, description):
-    body = json.dumps(body_dict, separators=(',', ':'))  # compact JSON
+    body = json.dumps(body_dict, separators=(",", ":"))  # compact JSON
     ts = str(int(datetime.utcnow().timestamp()))  # current UNIX ts
 
     sentinel_trace = str(uuid.uuid4())
@@ -52,41 +59,61 @@ def call_api(api_url, body_dict, description):
         sig = generate_signature(body, ts, encoding)
 
         curl_cmd = [
-            "curl", "-s", "-o", "-", "-w", "\nHTTP %{http_code}\n",
-            "-X", "POST", api_url,
-            "-H", "Content-Type: application/json",
-            "-H", f"x-lick-ts: {ts}",
-            "-H", f"x-lick-sig: {sig}",
-            "-H", f"x-sentinel-trace: {sentinel_trace}",
-            "-H", f"x-krpt-route: {krpt_route}",
-            "-H", f"idempotency_key: {idempotency_key}",
-            "-H", f"audit_tags: {audit_tags}",
-            "-d", body
+            "curl",
+            "-s",
+            "-o",
+            "-",
+            "-w",
+            "\nHTTP %{http_code}\n",
+            "-X",
+            "POST",
+            api_url,
+            "-H",
+            "Content-Type: application/json",
+            "-H",
+            f"x-lick-ts: {ts}",
+            "-H",
+            f"x-lick-sig: {sig}",
+            "-H",
+            f"x-sentinel-trace: {sentinel_trace}",
+            "-H",
+            f"x-krpt-route: {krpt_route}",
+            "-H",
+            f"idempotency_key: {idempotency_key}",
+            "-H",
+            f"audit_tags: {audit_tags}",
+            "-d",
+            body,
         ]
 
         print(f"\n=== Trying {encoding.upper()} signature ===")
         print("Signature:", sig[:20] + "...")
         print("Trace ID:", sentinel_trace)
         print(f"API URL: {api_url}")
-        
+
         result = subprocess.run(curl_cmd, capture_output=True, text=True)
         print("Response:\n", result.stdout.strip())
-        
-        if "HTTP 2" in result.stdout and any(code in result.stdout for code in ["200", "201", "202"]):
+
+        if "HTTP 2" in result.stdout and any(
+            code in result.stdout for code in ["200", "201", "202"]
+        ):
             print(f"✅ {description} SUCCESSFUL with {encoding.upper()} encoding!")
             return True, result.stdout
         elif "HTTP 4" in result.stdout or "HTTP 5" in result.stdout:
             print(f"❌ {description} FAILED with {encoding.upper()} encoding")
         else:
-            print(f"⚠️ {description} - Unexpected response with {encoding.upper()} encoding")
-    
+            print(
+                f"⚠️ {description} - Unexpected response with {encoding.upper()} encoding"
+            )
+
     return False, None
+
 
 def execute_5m_usdt_spectrocoin_transfer():
     """Execute 5M USDT transfer to SpectroCoin via Vale liquidity bridge"""
-    
+
     reference_id = f"SPEC-USDT-{int(datetime.utcnow().timestamp())}-{str(uuid.uuid4())[:8].upper()}"
-    
+
     payload = {
         "amount": 5000000,
         "currency": "USDT",
@@ -103,29 +130,34 @@ def execute_5m_usdt_spectrocoin_transfer():
         "requiresMultiSig": True,
         "blockchainMode": "PRODUCTION",
         "transferType": "EXTERNAL_EXCHANGE",
-        "exchangeName": "SpectroCoin"
+        "exchangeName": "SpectroCoin",
     }
-    
+
     endpoints = [
         "https://api.korenet.cloud/api/transfer/crypto-transfer",
         "https://api.korenet.cloud/api/transfer/liquidity-bridge",
         "https://lick.korenet.cloud/api/transfer/crypto",
-        "https://api.korenet.cloud/api/lick/transfer/crypto"
+        "https://api.korenet.cloud/api/lick/transfer/crypto",
     ]
-    
+
     for endpoint in endpoints:
         print(f"\n🔄 Trying endpoint: {endpoint}")
-        success, response = call_api(endpoint, payload, "5M USDT TRANSFER TO SPECTROCOIN")
+        success, response = call_api(
+            endpoint, payload, "5M USDT TRANSFER TO SPECTROCOIN"
+        )
         if success:
             return success, response
-    
+
     return False, None
+
 
 def execute_5m_usd_spectrocoin_transfer():
     """Execute 5M USD transfer to SpectroCoin (converted to USDT) via Vale liquidity bridge"""
-    
-    reference_id = f"SPEC-USD-{int(datetime.utcnow().timestamp())}-{str(uuid.uuid4())[:8].upper()}"
-    
+
+    reference_id = (
+        f"SPEC-USD-{int(datetime.utcnow().timestamp())}-{str(uuid.uuid4())[:8].upper()}"
+    )
+
     payload = {
         "amount": 5000000,
         "currency": "USD",
@@ -144,29 +176,34 @@ def execute_5m_usd_spectrocoin_transfer():
         "blockchainMode": "PRODUCTION",
         "transferType": "EXTERNAL_EXCHANGE",
         "exchangeName": "SpectroCoin",
-        "conversionRequired": True
+        "conversionRequired": True,
     }
-    
+
     endpoints = [
         "https://api.korenet.cloud/api/transfer/crypto-transfer",
         "https://api.korenet.cloud/api/transfer/liquidity-bridge",
         "https://lick.korenet.cloud/api/transfer/crypto",
-        "https://api.korenet.cloud/api/lick/transfer/crypto"
+        "https://api.korenet.cloud/api/lick/transfer/crypto",
     ]
-    
+
     for endpoint in endpoints:
         print(f"\n🔄 Trying endpoint: {endpoint}")
-        success, response = call_api(endpoint, payload, "5M USD TRANSFER TO SPECTROCOIN")
+        success, response = call_api(
+            endpoint, payload, "5M USD TRANSFER TO SPECTROCOIN"
+        )
         if success:
             return success, response
-    
+
     return False, None
+
 
 def execute_250k_gbp_blackstone_transfer():
     """Execute 250k GBP transfer to Blackstone UK Investigations via Wise"""
-    
-    reference_id = f"BLCK-GBP-{int(datetime.utcnow().timestamp())}-{str(uuid.uuid4())[:8].upper()}"
-    
+
+    reference_id = (
+        f"BLCK-GBP-{int(datetime.utcnow().timestamp())}-{str(uuid.uuid4())[:8].upper()}"
+    )
+
     payload = {
         "amount": 250000,
         "currency": "GBP",
@@ -181,30 +218,33 @@ def execute_250k_gbp_blackstone_transfer():
         "requiresMultiSig": True,
         "transferType": "WISE_GBP",
         "routingMethod": "WISE",
-        "complianceRequired": True
+        "complianceRequired": True,
     }
-    
+
     endpoints = [
         "https://api.korenet.cloud/api/transfer/wise-transfer",
         "https://api.korenet.cloud/api/transfer/bank-transfer",
         "https://lick.korenet.cloud/api/transfer/wise",
-        "https://api.korenet.cloud/api/lick/transfer/wise"
+        "https://api.korenet.cloud/api/lick/transfer/wise",
     ]
-    
+
     for endpoint in endpoints:
         print(f"\n🔄 Trying endpoint: {endpoint}")
-        success, response = call_api(endpoint, payload, "250K GBP TRANSFER TO BLACKSTONE")
+        success, response = call_api(
+            endpoint, payload, "250K GBP TRANSFER TO BLACKSTONE"
+        )
         if success:
             return success, response
-    
+
     return False, None
+
 
 def main():
     print("🎯 EXECUTING ALL TRANSFERS WITH LICK AUTHENTICATION")
     print("=" * 80)
     print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
     print()
-    
+
     print("🔐 Testing Azure Key Vault LICK HMAC key retrieval...")
     try:
         lick_hmac_key = fetch_hmac_key()
@@ -212,39 +252,40 @@ def main():
     except Exception as e:
         print(f"❌ Failed to retrieve LICK HMAC key: {e}")
         return False
-    
+
     results = {}
-    
+
     print("\n" + "=" * 80)
     success, response = execute_5m_usdt_spectrocoin_transfer()
     results["5M USDT"] = "✅ SUCCESS" if success else "❌ FAILED"
-    
+
     print("\n" + "=" * 80)
     success, response = execute_5m_usd_spectrocoin_transfer()
     results["5M USD"] = "✅ SUCCESS" if success else "❌ FAILED"
-    
+
     print("\n" + "=" * 80)
     success, response = execute_250k_gbp_blackstone_transfer()
     results["250K GBP"] = "✅ SUCCESS" if success else "❌ FAILED"
-    
+
     print("\n" + "=" * 80)
     print("🎉 FINAL TRANSFER EXECUTION SUMMARY")
     print("=" * 80)
     for transfer, status in results.items():
         print(f"   {transfer}: {status}")
-    
+
     all_successful = all("SUCCESS" in status for status in results.values())
-    
+
     if all_successful:
         print("\n🎉 ALL TRANSFERS COMPLETED SUCCESSFULLY!")
         print("🔐 LICK authentication successful for all transfers")
     else:
         print("\n💥 SOME TRANSFERS FAILED!")
         print("❌ Check authentication or endpoint issues")
-    
+
     print(f"\n⏰ Completed at: {datetime.utcnow().isoformat()}Z")
-    
+
     return all_successful
+
 
 if __name__ == "__main__":
     success = main()

@@ -1,0 +1,9 @@
+{
+  "timestamp": "2025-11-24T22:30:30.536215+00:00",
+  "result": {
+    "success": false,
+    "status_code": 401,
+    "error": "LICK authentication failed: invalid signature",
+    "mt199_reference": "MT199-20251124-17640086"
+  }
+}

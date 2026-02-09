@@ -1,4 +1,5 @@
 using System;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -35,12 +36,45 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            return await Task.FromResult(new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true });
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var rpcPayload = new { jsonrpc = "2.0", method = "eth_getTransactionReceipt", @params = new[] { txHash }, id = 1 };
+                var response = await httpClient.PostAsJsonAsync(_nodeUrl, rpcPayload);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (result.Contains("\"status\":\"0x1\"") || result.Contains("\"blockNumber\""))
+                    {
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true, TransactionHash = txHash };
+                    }
+                }
+                
+                await _auditTrail.LogAsync("BlastValidatorService", new { action = "ValidateTransaction_Pending", txHash });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BlastValidatorService", new { action = "ValidateTransaction_Error", txHash, error = ex.Message });
+            }
+            
+            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, TransactionHash = txHash, Error = "Transaction not yet confirmed" };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var rpcPayload = new { jsonrpc = "2.0", method = "eth_blockNumber", @params = Array.Empty<object>(), id = 1 };
+                var response = await httpClient.PostAsJsonAsync(_nodeUrl, rpcPayload);
+                return response.IsSuccessStatusCode;
+            }
+            catch
+            {
+                return false;
+            }
         }
     }
 }

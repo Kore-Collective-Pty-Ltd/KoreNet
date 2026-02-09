@@ -1,0 +1,73 @@
+messaging:
+  enabled: true
+  
+  serviceBus:
+    enabled: true
+    connectionStringSecret: korenet-servicebus-connection
+    topics:
+      - name: ledger-events
+        subscriptions:
+          - sentinel-worker
+          - omniview-ingestion
+          - audit-trail
+      - name: sentinel-alerts
+        subscriptions:
+          - sentinel-dashboard
+          - ops-notification
+          - escalation-handler
+      - name: artifact-generated
+        subscriptions:
+          - document-processor
+          - storage-archiver
+          - compliance-audit
+      - name: forensic-events
+        subscriptions:
+          - forensic-analyzer
+          - compliance-reporter
+          - immutable-ledger
+    
+  rabbitMQ:
+    enabled: true
+    host: rabbitmq
+    port: 5672
+    username: korenet
+    passwordSecret: rabbitmq-password
+    virtualHost: /
+    exchanges:
+      - name: ledger-events
+        type: fanout
+        durable: true
+      - name: sentinel-alerts
+        type: fanout
+        durable: true
+      - name: artifact-generated
+        type: fanout
+        durable: true
+      - name: forensic-events
+        type: fanout
+        durable: true
+    
+  redis:
+    enabled: true
+    host: redis
+    port: 6379
+    passwordSecret: redis-password
+    channels:
+      - korenet:ledger-events
+      - korenet:sentinel-alerts
+      - korenet:artifact-generated
+      - korenet:forensic-events
+    
+  failover:
+    enabled: true
+    order:
+      - rabbitmq
+      - redis
+      - servicebus
+    
+  encryption:
+    enabled: true
+    keySecret: messaging-encryption-key
+
+global:
+  imageTag: "7.7.7"

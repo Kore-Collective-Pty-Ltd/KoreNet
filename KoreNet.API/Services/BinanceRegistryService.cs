@@ -1,6 +1,6 @@
 using KoreNet.API.Models;
-using Common.Fabric.Services;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.Audit;
 using System.Text.Json;
 
 namespace KoreNet.API.Services
@@ -28,9 +28,9 @@ namespace KoreNet.API.Services
 
         public async Task<BinanceRegistryRecord> RegisterBondAsync(string bondId, string bondType, decimal bondAmount, string currency)
         {
+            var registryId = $"REG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var registryId = Guid.NewGuid().ToString();
                 var assetId = $"KORE-{bondType.ToUpper()}-{bondId[..8]}";
                 var contractAddress = GenerateContractAddress(bondId);
                 var transactionHash = GenerateTransactionHash(bondId, bondAmount);

@@ -4,6 +4,7 @@ import tempfile
 from datetime import datetime
 from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
+
 def _ctx(bank_style: str) -> PaymentContext:
     return PaymentContext(
         pid="PID-TEST",
@@ -22,6 +23,7 @@ def _ctx(bank_style: str) -> PaymentContext:
         beneficiary_country="US",
         bank_style=bank_style,
     )
+
 
 def test_generate_slip_pdf_docx_for_styles(tmp_path):
     for style in ["absa", "barclays", "standard_bank", "nedbank", "capitec", "fnb"]:

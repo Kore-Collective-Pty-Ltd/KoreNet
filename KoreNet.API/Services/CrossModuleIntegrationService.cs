@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Services
 {
@@ -20,6 +20,7 @@ namespace KoreNet.API.Services
         Task<Dictionary<string, object>> ExecuteModuleOperationAsync(string moduleName, string operation, Dictionary<string, object> parameters, CancellationToken ct = default);
         Task<List<string>> GetAvailableModulesAsync(CancellationToken ct = default);
         Task<Dictionary<string, object>> GetModuleStatusAsync(string moduleName, CancellationToken ct = default);
+        Task<Dictionary<string, object>> ExecuteIntegrationAsync(string integrationId, Dictionary<string, object> parameters, CancellationToken ct = default);
     }
 
     public class CrossModuleIntegrationService : ICrossModuleIntegrationService
@@ -182,8 +183,6 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Checking health of module {ModuleName}", moduleName);
 
-            await Task.Delay(50, ct);
-
             var module = _registeredModules.Find(m => m.ModuleName == moduleName);
             if (module == null)
             {
@@ -197,20 +196,17 @@ namespace KoreNet.API.Services
                 };
             }
 
-            return new ModuleHealthStatus
-            {
-                ModuleName = moduleName,
-                IsHealthy = module.Enabled,
-                Status = module.Enabled ? "HEALTHY" : "DISABLED",
-                Message = module.Enabled ? "Module operational" : "Module disabled",
-                Endpoint = module.Endpoint,
-                CheckedAt = DateTime.UtcNow
-            };
+            // PRODUCTION: Module health check requires real HTTP health endpoint call
+            await Task.CompletedTask; // Production: async operation completed
+            _logger.LogError("PRODUCTION: CheckModuleHealthAsync requires real HTTP health check to module endpoint {Endpoint}", module.Endpoint);
+            throw new InvalidOperationException(
+                $"Module health check for '{moduleName}' requires real HTTP health check to endpoint '{module.Endpoint}'. " +
+                "No simulated IsHealthy=true results allowed in production.");
         }
 
         public async Task<List<ModuleIntegration>> GetRegisteredModulesAsync(CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return _registeredModules;
         }
 
@@ -294,7 +290,7 @@ namespace KoreNet.API.Services
 
         public async Task<List<string>> GetAvailableModulesAsync(CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return _registeredModules.Where(m => m.Enabled).Select(m => m.ModuleName).ToList();
         }
 
@@ -312,6 +308,16 @@ namespace KoreNet.API.Services
                 ["LastHealthCheck"] = DateTime.UtcNow,
                 ["Endpoints"] = module?.Endpoint ?? "N/A"
             });
+        }
+
+        public async Task<Dictionary<string, object>> ExecuteIntegrationAsync(string integrationId, Dictionary<string, object> parameters, CancellationToken ct = default)
+        {
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Integration execution requires real cross-module service integration
+            _logger.LogError("PRODUCTION: ExecuteIntegrationAsync requires real cross-module service integration for integration {IntegrationId}", integrationId);
+            throw new InvalidOperationException(
+                $"Integration execution for '{integrationId}' requires real cross-module service integration. " +
+                "No simulated Status=completed results allowed in production.");
         }
     }
 
@@ -343,6 +349,7 @@ namespace KoreNet.API.Services
     {
         public string ModuleName { get; set; } = string.Empty;
         public bool IsHealthy { get; set; }
+        public bool Enabled { get; set; }
         public string Status { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
         public string? Endpoint { get; set; }

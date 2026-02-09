@@ -1,0 +1,190 @@
+====================================================================================================
+KORE COLLECTIVE PTY LTD
+Registration: 2020/118214/07
+====================================================================================================
+
+POST-SETTLEMENT MONITORING REPORT
+FNB 950M ZAR TO R. LOADER AT ABSA - DOMESTIC EFT
+
+Report Generated: 2026-01-02T14:18:25.999425+00:00
+Monitoring ID: PSM-20260102141825-A9326C55
+
+====================================================================================================
+TRANSFER DETAILS
+====================================================================================================
+KoreID: 02012601/2E57CF8E-C698-40DB-B587-FE04
+UETR: 7CC18E43-898E-4065-ABF0-DE901B1F6327
+TRN: EFT-DOM-20260102-E52C
+Amount: ZAR 950,000,000.00
+Source: First National Bank (62792142095)
+Beneficiary: R. Loader @ ABSA Bank
+Transfer Type: DOMESTIC_EFT
+Clearing Rail: SARB_ACB_RTGS
+Settlement: T+0
+Risk Classification: DOMESTIC
+
+====================================================================================================
+SETTLEMENT STATUS
+====================================================================================================
+Core Status: SETTLED
+Kore Status: VERIFIED
+SARB Status: PROCESSED
+RTGS Status: SETTLED
+Settlement Reference: SARB-20260102-E75269A9C64B
+
+====================================================================================================
+DEEP LEDGER TRACES (LEVELS 3-5)
+====================================================================================================
+
+LEVEL3: Core Banking Layer
+Description: FNB and ABSA core banking system entries
+Reconciliation Status: BALANCED
+  - FNB Core Banking: DEBIT -950000000.0
+  - ABSA Core Banking: CREDIT 950000000.0
+
+LEVEL4: SARB/RTGS Settlement Layer
+Description: South African Reserve Bank settlement entries
+Reconciliation Status: BALANCED
+  - SARB RTGS: SETTLEMENT_DEBIT -950000000.0
+  - SARB RTGS: SETTLEMENT_CREDIT 950000000.0
+
+LEVEL5: KoreNet Universal Ledger Layer
+Description: KoreNet ULL entries and blockchain anchoring
+Reconciliation Status: VERIFIED
+  - KoreNet ULL: LEDGER_ENTRY 950000000.0
+  - Blockchain Anchor: ANCHOR_PROOF N/A
+
+====================================================================================================
+HUMMINGBIRD TRACES (LEVELS 1-6)
+====================================================================================================
+
+LEVEL1: Transaction Initiation
+  Pattern: NORMAL, Risk: LOW, Anomaly: 0.02
+
+LEVEL2: Authentication Layer
+  Pattern: NORMAL, Risk: LOW, Anomaly: 0.04
+
+LEVEL3: Routing Decision
+  Pattern: NORMAL, Risk: LOW, Anomaly: 0.06
+
+LEVEL4: Settlement Execution
+  Pattern: NORMAL, Risk: LOW, Anomaly: 0.08
+
+LEVEL5: Confirmation Layer
+  Pattern: NORMAL, Risk: LOW, Anomaly: 0.10
+
+LEVEL6: Audit & Compliance
+  Pattern: NORMAL, Risk: LOW, Anomaly: 0.12
+
+Aggregate Behavior: NORMAL_DOMESTIC_EFT
+Total Anomaly Score: 0.42
+
+====================================================================================================
+SNIFFSNIFF TRACES (LEVELS 1-6)
+====================================================================================================
+
+LEVEL1: Source Account Monitor
+  Funds Located: True, Location: FNB Treasury
+
+LEVEL2: Clearing System Monitor
+  Funds Located: True, Location: SARB RTGS
+
+LEVEL3: Destination Bank Monitor
+  Funds Located: True, Location: ABSA Core
+
+LEVEL4: Beneficiary Account Monitor
+  Funds Located: True, Location: R. Loader Account
+
+LEVEL5: Compliance Monitor
+  Funds Located: True, Location: R. Loader Account
+
+LEVEL6: Audit Trail Monitor
+  Funds Located: True, Location: R. Loader Account
+
+Total Checkpoints: 12
+Passed: 12
+Funds Fully Settled: True
+
+====================================================================================================
+SENDER LEDGER (FNB TREASURY)
+====================================================================================================
+Bank: First National Bank (SWIFT: FIRNZAJJ)
+Account: 62792142095
+Debit: ZAR 950,000,000.00
+Balance After: ZAR 11,550,000,000.00
+Status: POSTED
+
+====================================================================================================
+RECEIVER LEDGER (R. LOADER @ ABSA)
+====================================================================================================
+Bank: ABSA Bank (SWIFT: ABSAZAJJ)
+Beneficiary: R. Loader
+Credit: ZAR 950,000,000.00
+Balance After: ZAR 950,000,000.00
+Status: POSTED
+
+====================================================================================================
+COMPLIANCE STATUS
+====================================================================================================
+AML Screening: CLEARED
+Risk Score: 12/70
+Sanctions Check: PASSED
+Basel III: COMPLIANT
+FATF Travel Rule: COMPLIANT
+Certificate ID: CC-20260102-93EF59C7
+
+====================================================================================================
+ULL BROADCAST STATUS
+====================================================================================================
+Broadcast Status: COMPLETED
+Recipients: 4
+Master Vault Sync: COMPLETED
+Blockchain Anchor: CONFIRMED
+TX Hash: 0x6692a0f5a127221ed16683e77afd644012be8aa4326a6157e7cda58469fdb0b3
+
+====================================================================================================
+MONITORING SUMMARY
+====================================================================================================
+Overall Status: HEALTHY
+
+Critical Signals:
+  - ledgerProgression: GREEN
+  - noDuplication: GREEN
+  - bankAcks: GREEN
+  - errorBuckets: GREEN
+  - humanGates: NOT_TRIGGERED
+  - auditArtifacts: GREEN
+
+Settlement Confirmation:
+  - Funds Debited: True
+  - Funds Credited: True
+  - Settlement Complete: True
+
+====================================================================================================
+DIGITAL NOTARIZATION
+====================================================================================================
+
+This document has been digitally notarized by:
+
+_______________________________
+BW Maiden, Governor
+Digital Signature: 447e662594148ec1f4b847325bfe1ac1
+
+_______________________________
+General Benjii
+Digital Signature: e02e26fcc1f0dc04e58ab02bd3014574
+
+_______________________________
+Kore Society Sovereign DAO Cooperative
+Digital Signature: a096ecc183eb54eb52ef7d374ee1c4b1
+
+_______________________________
+Notary Public
+Digital Signature: b4bfb9c95831000bccdc51b6724306f3
+
+Notarization Timestamp: 2026-01-02T14:18:25.999425+00:00
+Kore Collective Registration: 2020/118214/07
+
+====================================================================================================
+END OF POST-SETTLEMENT MONITORING REPORT
+====================================================================================================

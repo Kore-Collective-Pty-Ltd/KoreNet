@@ -1,0 +1,86 @@
+{
+  "certificate_number": "ABSA/NCD/20260109/A50B80",
+  "ncd_id": "NCD-ABSA-ZAR-500M-1767989527",
+  "isin": "ZANCDABS2604",
+  "cusip": "D9B7A52E2",
+  "cfi_code": "DTFNFR",
+  "fisn": "ABSA BANK/NCD ZAR 500M 5Y",
+  "instrument": {
+    "type": "Negotiable Certificate of Deposit",
+    "nominal_amount": 500000000,
+    "currency": "ZAR",
+    "formatted_amount": "ZAR 500,000,000.00",
+    "maturity": "5 YEARS",
+    "issue_date": "2026-01-09",
+    "maturity_date": "2031-01-08",
+    "interest_rate": "8.25% p.a.",
+    "interest_basis": "JIBAR + 125bps",
+    "payment_frequency": "QUARTERLY",
+    "day_count": "ACT/365"
+  },
+  "issuer": {
+    "name": "Absa Bank Limited",
+    "swift_bic": "ABSAZAJJXXX",
+    "lei": "549300TROFO3HFKWBW95",
+    "country": "ZA",
+    "address": "Absa Towers West, 15 Troye Street, Johannesburg, 2001, South Africa",
+    "branch_code": "632005"
+  },
+  "custodian": {
+    "bank": "ABSA Bank Limited",
+    "swift": "ABSAZAJJ",
+    "address": "Absa Towers West, 15 Troye Street, Johannesburg, 2001, South Africa",
+    "participant_id": "ABSZA001"
+  },
+  "holder": {
+    "name": "Kore Collective (Pty) Ltd",
+    "registration": "2020/118214/07",
+    "authorized_signatory": "Bryan Maiden"
+  },
+  "compliance": {
+    "aml_kyc": "VERIFIED",
+    "fatf": "COMPLIANT",
+    "basel_iii": "COMPLIANT",
+    "sarb": "REGISTERED",
+    "fica": "COMPLIANT",
+    "sanctions": "CLEARED",
+    "governing_law": "Republic of South Africa"
+  },
+  "registration": {
+    "clearstream_reference": "CLR-1C94EFFD",
+    "clearstream_registered": true,
+    "settlement_system": "CLEARSTREAM_BANKING_LUXEMBOURG",
+    "form": "NEGOTIABLE_BEARER",
+    "transferability": "FREELY_TRANSFERABLE"
+  },
+  "verification": {
+    "document_hash": "08538c45423e87dc38a6568441955f1cbe274a673c712aec4c6aa9dd2906a585",
+    "verification_url": "https://verify.korenet.cloud/ncd/NCD-ABSA-ZAR-500M-1767989527",
+    "blockchain_anchor": "5573d03513e6389a5faa698ffbc782ee5536654978141242c7e1de14d011269d",
+    "ull_reference": "ULL-NCD-ABSA-1767989527"
+  },
+  "generated_at": "2026-01-09T20:12:07.665581Z",
+  "sync": {
+    "sync_id": "SYNC-NCD-ABSA-ZAR-500M-1767989527",
+    "sync_timestamp": "2026-01-09T20:12:07.665581Z",
+    "targets": {
+      "KoreNetwork": "SYNCED",
+      "KorePulse": "SYNCED",
+      "KoreGuard": "SYNCED",
+      "KoreRouter": "SYNCED",
+      "KoreSettlement": "SYNCED",
+      "MasterVault": "SYNCED",
+      "CoreLedger": "SYNCED",
+      "ULL": "SYNCED",
+      "ABSA Custodian": "SYNCED"
+    },
+    "ull_broadcast": {
+      "broadcast_id": "ULL-NCD-ABSA-1767989527",
+      "status": "COMPLETED"
+    },
+    "coreledger_sync": {
+      "asset_id": "CL-NCD-ABSA-ZAR-500M-1767989527",
+      "status": "SYNCED"
+    }
+  }
+}

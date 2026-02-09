@@ -8,70 +8,84 @@ import os
 import json
 from datetime import datetime
 from reportlab.lib.pagesizes import letter
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    PageBreak,
+)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 
+
 class CLISampleLibraryGenerator:
     def __init__(self):
         self.styles = getSampleStyleSheet()
         self.setup_custom_styles()
-        
+
     def setup_custom_styles(self):
         """Setup custom styles for sample library documentation"""
-        self.styles.add(ParagraphStyle(
-            name='SampleTitle',
-            parent=self.styles['Title'],
-            fontSize=20,
-            spaceAfter=20,
-            textColor=colors.HexColor('#2b6cb0'),
-            alignment=TA_CENTER
-        ))
-        
-        self.styles.add(ParagraphStyle(
-            name='SampleHeading',
-            parent=self.styles['Heading1'],
-            fontSize=16,
-            spaceAfter=10,
-            textColor=colors.HexColor('#2d3748'),
-            borderWidth=1,
-            borderColor=colors.HexColor('#bee3f8'),
-            borderPadding=6
-        ))
-        
-        self.styles.add(ParagraphStyle(
-            name='CodeSample',
-            parent=self.styles['Code'],
-            fontSize=9,
-            fontName='Courier',
-            backgroundColor=colors.HexColor('#f0fff4'),
-            borderWidth=1,
-            borderColor=colors.HexColor('#9ae6b4'),
-            borderPadding=10,
-            leftIndent=15,
-            rightIndent=15
-        ))
+        self.styles.add(
+            ParagraphStyle(
+                name="SampleTitle",
+                parent=self.styles["Title"],
+                fontSize=20,
+                spaceAfter=20,
+                textColor=colors.HexColor("#2b6cb0"),
+                alignment=TA_CENTER,
+            )
+        )
+
+        self.styles.add(
+            ParagraphStyle(
+                name="SampleHeading",
+                parent=self.styles["Heading1"],
+                fontSize=16,
+                spaceAfter=10,
+                textColor=colors.HexColor("#2d3748"),
+                borderWidth=1,
+                borderColor=colors.HexColor("#bee3f8"),
+                borderPadding=6,
+            )
+        )
+
+        self.styles.add(
+            ParagraphStyle(
+                name="CodeSample",
+                parent=self.styles["Code"],
+                fontSize=9,
+                fontName="Courier",
+                backgroundColor=colors.HexColor("#f0fff4"),
+                borderWidth=1,
+                borderColor=colors.HexColor("#9ae6b4"),
+                borderPadding=10,
+                leftIndent=15,
+                rightIndent=15,
+            )
+        )
 
     def create_sample_scripts(self):
         """Create sample script files for both CLI tools"""
         scripts_dir = "/home/ubuntu/cli_samples"
         os.makedirs(scripts_dir, exist_ok=True)
-        
+
         self.create_sentinel_batch_scripts(scripts_dir)
-        
+
         self.create_lick_sample_scripts(scripts_dir)
-        
+
         self.create_powershell_scripts(scripts_dir)
-        
+
         self.create_config_files(scripts_dir)
-        
+
         return scripts_dir
 
     def create_sentinel_batch_scripts(self, scripts_dir):
         """Create SentinelCLI batch script samples"""
-        
+
         monitor_script = """@echo off
 REM SentinelCLI Basic Monitoring Script
 REM Monitors multiple vaults and generates status reports
@@ -111,10 +125,10 @@ echo - vault_status_treasury.json
 echo - compliance_report.json
 echo - monitoring_signature.txt
 """
-        
+
         with open(os.path.join(scripts_dir, "sentinel_monitor_vaults.bat"), "w") as f:
             f.write(monitor_script)
-        
+
         compliance_script = """@echo off
 REM SentinelCLI Advanced Compliance Monitoring
 REM Performs comprehensive compliance checks and generates audit trails
@@ -171,13 +185,13 @@ echo Reports saved to: %OUTPUT_DIR%
 echo.
 pause
 """
-        
+
         with open(os.path.join(scripts_dir, "sentinel_compliance_audit.bat"), "w") as f:
             f.write(compliance_script)
 
     def create_lick_sample_scripts(self, scripts_dir):
         """Create LICKCLI sample scripts"""
-        
+
         key_mgmt_script = """@echo off
 REM LICKCLI Key Management and Rotation Script
 REM Manages cryptographic keys for KoreNet operations
@@ -240,10 +254,10 @@ echo - test_hmac_signature.txt
 echo - test_rsa_signature.txt
 echo - test_dual_signature.json
 """
-        
+
         with open(os.path.join(scripts_dir, "lick_key_management.bat"), "w") as f:
             f.write(key_mgmt_script)
-        
+
         transfer_auth_script = """@echo off
 REM LICKCLI Transfer Authentication Script
 REM Generates LICK authentication for secure transfers
@@ -311,13 +325,13 @@ echo - transfer_auth_envelope.json
 echo.
 echo Authentication envelope ready for API submission.
 """
-        
+
         with open(os.path.join(scripts_dir, "lick_transfer_auth.bat"), "w") as f:
             f.write(transfer_auth_script)
 
     def create_powershell_scripts(self, scripts_dir):
         """Create PowerShell integration scripts"""
-        
+
         ps_monitor = """# KoreNet CLI PowerShell Integration
 
 param(
@@ -398,78 +412,69 @@ Write-Host "- $reportFile"
 Write-Host "- $complianceFile"
 Write-Host "- $signatureFile"
 """
-        
+
         with open(os.path.join(scripts_dir, "KoreNet_Monitoring.ps1"), "w") as f:
             f.write(ps_monitor)
 
     def create_config_files(self, scripts_dir):
         """Create configuration file samples"""
-        
+
         sentinel_config = {
             "api": {
                 "endpoint": "https://api.korenet.cloud",
                 "timeout": 30,
-                "retry_attempts": 3
+                "retry_attempts": 3,
             },
             "monitoring": {
                 "default_interval": 30,
                 "output_format": "json",
-                "log_level": "info"
+                "log_level": "info",
             },
             "vaults": {
-                "default_vaults": [
-                    "BSUKI_wise",
-                    "Treasury_Main",
-                    "Sasfin_Dissolution"
-                ]
+                "default_vaults": ["BSUKI_wise", "Treasury_Main", "Sasfin_Dissolution"]
             },
             "compliance": {
                 "auto_generate_reports": True,
                 "report_retention_days": 90,
-                "required_checks": [
-                    "regulatory",
-                    "aml",
-                    "kyc",
-                    "sanctions"
-                ]
+                "required_checks": ["regulatory", "aml", "kyc", "sanctions"],
             },
             "authentication": {
                 "default_key_id": "monitoring-key",
-                "signature_algorithm": "HMACSHA512"
-            }
+                "signature_algorithm": "HMACSHA512",
+            },
         }
-        
+
         with open(os.path.join(scripts_dir, "sentinel_config.json"), "w") as f:
             json.dump(sentinel_config, f, indent=2)
-        
+
         lick_config = {
             "azure": {
                 "key_vault_url": "https://korenet-vault.vault.azure.net/",
                 "tenant_id": "your-tenant-id",
-                "client_id": "your-client-id"
+                "client_id": "your-client-id",
             },
             "keys": {
                 "default_algorithm": "HMACSHA512",
                 "key_rotation_days": 90,
-                "backup_enabled": True
+                "backup_enabled": True,
             },
             "dual_signature": {
                 "bwm_key_id": "BWM_primary",
                 "benjii_key_id": "BENJII_primary",
-                "require_both": True
+                "require_both": True,
             },
             "envelope": {
                 "include_timestamp": True,
                 "include_metadata": True,
-                "compression_enabled": False
+                "compression_enabled": False,
             },
             "security": {
                 "require_confirmation": True,
                 "log_operations": True,
-                "audit_trail": True
-            }
+                "audit_trail": True,
+            },
         }
-        
+
         with open(os.path.join(scripts_dir, "lick_config.json"), "w") as f:
             json.dump(lick_config, f, indent=2)
 
@@ -481,110 +486,144 @@ Write-Host "- $signatureFile"
             rightMargin=72,
             leftMargin=72,
             topMargin=72,
-            bottomMargin=72
+            bottomMargin=72,
         )
-        
+
         story = []
-        
-        story.append(Paragraph("KoreNet CLI Tools", self.styles['SampleTitle']))
-        story.append(Paragraph("Sample Libraries & Code Examples", self.styles['Heading1']))
-        story.append(Spacer(1, 0.5*inch))
-        
-        story.append(Paragraph("Overview", self.styles['SampleHeading']))
-        story.append(Paragraph(
-            "This document provides comprehensive sample libraries, scripts, and code examples "
-            "for both SentinelCLI and LICKCLI tools. These samples demonstrate real-world usage "
-            "scenarios, best practices, and integration patterns for KoreNet operations.",
-            self.styles['Normal']
-        ))
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("Sample Files Included", self.styles['SampleHeading']))
-        
+
+        story.append(Paragraph("KoreNet CLI Tools", self.styles["SampleTitle"]))
+        story.append(
+            Paragraph("Sample Libraries & Code Examples", self.styles["Heading1"])
+        )
+        story.append(Spacer(1, 0.5 * inch))
+
+        story.append(Paragraph("Overview", self.styles["SampleHeading"]))
+        story.append(
+            Paragraph(
+                "This document provides comprehensive sample libraries, scripts, and code examples "
+                "for both SentinelCLI and LICKCLI tools. These samples demonstrate real-world usage "
+                "scenarios, best practices, and integration patterns for KoreNet operations.",
+                self.styles["Normal"],
+            )
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(Paragraph("Sample Files Included", self.styles["SampleHeading"]))
+
         sample_files_data = [
-            ['File Name', 'Type', 'Description'],
-            ['sentinel_monitor_vaults.bat', 'Batch Script', 'Basic vault monitoring automation'],
-            ['sentinel_compliance_audit.bat', 'Batch Script', 'Advanced compliance checking'],
-            ['lick_key_management.bat', 'Batch Script', 'Comprehensive key management'],
-            ['lick_transfer_auth.bat', 'Batch Script', 'Transfer authentication workflow'],
-            ['KoreNet_Monitoring.ps1', 'PowerShell', 'Advanced PowerShell integration'],
-            ['sentinel_config.json', 'Configuration', 'SentinelCLI configuration template'],
-            ['lick_config.json', 'Configuration', 'LICKCLI configuration template']
+            ["File Name", "Type", "Description"],
+            [
+                "sentinel_monitor_vaults.bat",
+                "Batch Script",
+                "Basic vault monitoring automation",
+            ],
+            [
+                "sentinel_compliance_audit.bat",
+                "Batch Script",
+                "Advanced compliance checking",
+            ],
+            ["lick_key_management.bat", "Batch Script", "Comprehensive key management"],
+            [
+                "lick_transfer_auth.bat",
+                "Batch Script",
+                "Transfer authentication workflow",
+            ],
+            ["KoreNet_Monitoring.ps1", "PowerShell", "Advanced PowerShell integration"],
+            [
+                "sentinel_config.json",
+                "Configuration",
+                "SentinelCLI configuration template",
+            ],
+            ["lick_config.json", "Configuration", "LICKCLI configuration template"],
         ]
-        
-        sample_table = Table(sample_files_data, colWidths=[2.2*inch, 1.3*inch, 2.5*inch])
-        sample_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#e6f3ff')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.HexColor('#1a365d')),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, 0), 11),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-            ('BACKGROUND', (0, 1), (-1, -1), colors.white),
-            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#bee3f8')),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP')
-        ]))
+
+        sample_table = Table(
+            sample_files_data, colWidths=[2.2 * inch, 1.3 * inch, 2.5 * inch]
+        )
+        sample_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e6f3ff")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, 0), 11),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.white),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#bee3f8")),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ]
+            )
+        )
         story.append(sample_table)
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("Common Usage Scenarios", self.styles['SampleHeading']))
-        
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(Paragraph("Common Usage Scenarios", self.styles["SampleHeading"]))
+
         scenarios = [
             {
-                'title': 'Daily Vault Monitoring',
-                'description': 'Automated monitoring of multiple vaults with status reporting and compliance checks.',
-                'script': 'sentinel_monitor_vaults.bat'
+                "title": "Daily Vault Monitoring",
+                "description": "Automated monitoring of multiple vaults with status reporting and compliance checks.",
+                "script": "sentinel_monitor_vaults.bat",
             },
             {
-                'title': 'Compliance Auditing',
-                'description': 'Comprehensive compliance verification across all vault operations.',
-                'script': 'sentinel_compliance_audit.bat'
+                "title": "Compliance Auditing",
+                "description": "Comprehensive compliance verification across all vault operations.",
+                "script": "sentinel_compliance_audit.bat",
             },
             {
-                'title': 'Key Lifecycle Management',
-                'description': 'Creation, rotation, and management of cryptographic keys.',
-                'script': 'lick_key_management.bat'
+                "title": "Key Lifecycle Management",
+                "description": "Creation, rotation, and management of cryptographic keys.",
+                "script": "lick_key_management.bat",
             },
             {
-                'title': 'Secure Transfer Authentication',
-                'description': 'LICK authentication for high-value transfer operations.',
-                'script': 'lick_transfer_auth.bat'
+                "title": "Secure Transfer Authentication",
+                "description": "LICK authentication for high-value transfer operations.",
+                "script": "lick_transfer_auth.bat",
             },
             {
-                'title': 'PowerShell Integration',
-                'description': 'Advanced automation using PowerShell with CLI tools.',
-                'script': 'KoreNet_Monitoring.ps1'
-            }
+                "title": "PowerShell Integration",
+                "description": "Advanced automation using PowerShell with CLI tools.",
+                "script": "KoreNet_Monitoring.ps1",
+            },
         ]
-        
+
         for scenario in scenarios:
-            story.append(Paragraph(scenario['title'], self.styles['Heading2']))
-            story.append(Paragraph(scenario['description'], self.styles['Normal']))
-            story.append(Paragraph(f"Script: {scenario['script']}", self.styles['CodeSample']))
-            story.append(Spacer(1, 0.2*inch))
-        
+            story.append(Paragraph(scenario["title"], self.styles["Heading2"]))
+            story.append(Paragraph(scenario["description"], self.styles["Normal"]))
+            story.append(
+                Paragraph(f"Script: {scenario['script']}", self.styles["CodeSample"])
+            )
+            story.append(Spacer(1, 0.2 * inch))
+
         story.append(PageBreak())
-        
-        story.append(Paragraph("Configuration Examples", self.styles['SampleHeading']))
-        
-        story.append(Paragraph("SentinelCLI Configuration", self.styles['Heading2']))
-        story.append(Paragraph(
-            "The sentinel_config.json file provides comprehensive configuration options "
-            "for API endpoints, monitoring intervals, vault settings, and compliance requirements.",
-            self.styles['Normal']
-        ))
-        story.append(Spacer(1, 0.2*inch))
-        
-        story.append(Paragraph("LICKCLI Configuration", self.styles['Heading2']))
-        story.append(Paragraph(
-            "The lick_config.json file configures Azure Key Vault integration, "
-            "key management policies, dual signature settings, and security parameters.",
-            self.styles['Normal']
-        ))
-        story.append(Spacer(1, 0.2*inch))
-        
-        story.append(Paragraph("Implementation Best Practices", self.styles['SampleHeading']))
-        
+
+        story.append(Paragraph("Configuration Examples", self.styles["SampleHeading"]))
+
+        story.append(Paragraph("SentinelCLI Configuration", self.styles["Heading2"]))
+        story.append(
+            Paragraph(
+                "The sentinel_config.json file provides comprehensive configuration options "
+                "for API endpoints, monitoring intervals, vault settings, and compliance requirements.",
+                self.styles["Normal"],
+            )
+        )
+        story.append(Spacer(1, 0.2 * inch))
+
+        story.append(Paragraph("LICKCLI Configuration", self.styles["Heading2"]))
+        story.append(
+            Paragraph(
+                "The lick_config.json file configures Azure Key Vault integration, "
+                "key management policies, dual signature settings, and security parameters.",
+                self.styles["Normal"],
+            )
+        )
+        story.append(Spacer(1, 0.2 * inch))
+
+        story.append(
+            Paragraph("Implementation Best Practices", self.styles["SampleHeading"])
+        )
+
         best_practices = [
             "Always test scripts in a development environment before production use",
             "Implement proper error handling and logging in all automation scripts",
@@ -592,34 +631,36 @@ Write-Host "- $signatureFile"
             "Regularly rotate cryptographic keys according to security policies",
             "Monitor script execution and maintain audit trails for compliance",
             "Implement backup and recovery procedures for critical operations",
-            "Use PowerShell for advanced automation and integration scenarios"
+            "Use PowerShell for advanced automation and integration scenarios",
         ]
-        
+
         for i, practice in enumerate(best_practices, 1):
-            story.append(Paragraph(f"{i}. {practice}", self.styles['Normal']))
-            story.append(Spacer(1, 0.1*inch))
-        
+            story.append(Paragraph(f"{i}. {practice}", self.styles["Normal"]))
+            story.append(Spacer(1, 0.1 * inch))
+
         doc.build(story)
         print(f"Sample library documentation generated: {output_path}")
+
 
 def main():
     """Generate sample libraries and documentation"""
     generator = CLISampleLibraryGenerator()
-    
+
     scripts_dir = generator.create_sample_scripts()
-    
+
     pdf_path = "/home/ubuntu/cli_samples/CLI_Sample_Libraries.pdf"
     generator.generate_sample_library_pdf(scripts_dir, pdf_path)
-    
+
     print(f"\nSample libraries generated successfully:")
     print(f"- Scripts directory: {scripts_dir}")
     print(f"- Documentation: {pdf_path}")
-    
+
     print(f"\nGenerated files:")
     for root, dirs, files in os.walk(scripts_dir):
         for file in files:
             file_path = os.path.join(root, file)
             print(f"- {file_path}")
+
 
 if __name__ == "__main__":
     main()

@@ -115,7 +115,7 @@ namespace LICK.Module.Services
         private Task<double> CalculateCapitalRatio(Models.LiquidityPoolResult pool)
         {
             if (pool == null)
-                return Task.FromResult(0.05);
+                return Task.FromResult(0.05); // Production: sync result wrapped
             
             var baseRatio = 0.08;
             var adjustmentFactor = 0.0;

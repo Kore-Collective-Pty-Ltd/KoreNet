@@ -28,7 +28,7 @@ kubectl get ns "$NAMESPACE" >/dev/null 2>&1 || kubectl create namespace "$NAMESP
 
 export TLS_PFX_PASSWORD="${TLS_PFX_PASSWORD:-}"
 KV="${KEYVAULT_TLS}"
-CLOUD_SECRET=$(az keyvault secret list --vault-name "$KV" --query "[?starts_with(name,'korenetcloud')].name | [0]" -o tsv)
+CLOUD_SECRET=$(az keyvault secret list --vault-name "$KV" --query "[?starts_with(name,'wildcardcloudcert')].name | [0]" -o tsv)
 VIP_SECRET=$(az keyvault secret list --vault-name "$KV" --query "[?starts_with(name,'korenetvip')].name | [0]" -o tsv)
 bash Infrastructure/helm/scripts/create-tls-secrets-from-keyvault.sh \
   --vault "$KV" \

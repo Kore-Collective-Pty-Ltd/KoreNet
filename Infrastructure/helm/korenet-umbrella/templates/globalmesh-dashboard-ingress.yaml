@@ -28,7 +28,7 @@ spec:
               service:
                 name: globalmesh-dashboard
                 port:
-                  number: {{ $.Values.globalmeshDashboard.service.port }}
+                  number: {{ $.Values.globalmeshDashboard.service.httpPort | default 80 }}
         {{- end }}
   {{- end }}
   {{- if .Values.globalmeshDashboard.ingress.tls }}

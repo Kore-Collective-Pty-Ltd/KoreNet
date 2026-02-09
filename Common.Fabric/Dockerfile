@@ -1,17 +1,16 @@
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
-WORKDIR /app
-EXPOSE 80 443 50051
-
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+LABEL version="7.7.7"
 WORKDIR /src
-COPY . .
-RUN dotnet restore "Common.Fabric.csproj"
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+RUN dotnet restore "Common.Fabric/Common.Fabric.csproj"
+COPY Common.Fabric/ Common.Fabric/
+COPY KoreNet.Common/ KoreNet.Common/
+WORKDIR "/src/Common.Fabric"
 RUN dotnet build "Common.Fabric.csproj" -c Release -o /app/build
-
-FROM build AS publish
 RUN dotnet publish "Common.Fabric.csproj" -c Release -o /app/publish
 
-FROM base AS final
+FROM mcr.microsoft.com/dotnet/aspnet:9.0
 WORKDIR /app
-COPY --from=publish /app/publish .
+COPY --from=build /app/publish .
 ENTRYPOINT ["dotnet", "Common.Fabric.dll"]

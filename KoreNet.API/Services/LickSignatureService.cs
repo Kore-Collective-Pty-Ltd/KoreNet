@@ -36,7 +36,7 @@ namespace KoreNet.API.Services
 
         public async Task<bool> VerifyLickSignature(string signature, string authorizedBy)
         {
-            var operationId = Guid.NewGuid().ToString();
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 if (string.IsNullOrEmpty(signature) || string.IsNullOrEmpty(authorizedBy))
@@ -89,7 +89,7 @@ namespace KoreNet.API.Services
 
         public async Task<string> GenerateLickSignature(string data, string authorizedBy)
         {
-            var operationId = Guid.NewGuid().ToString();
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();

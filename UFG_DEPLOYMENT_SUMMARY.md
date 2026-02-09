@@ -65,7 +65,7 @@ All modules deployed with 3 replicas each (33 pods total):
 - **Environment**: Production (ASPNETCORE_ENVIRONMENT=Production)
 - **Registry**: korenetsacr.azurecr.io
 - **Image Tag**: 7.7.7
-- **TLS Secret**: korenetcloud (from korenet-kv Azure Key Vault)
+- **TLS Secret**: wildcardcloudcert (from korenet-kv Azure Key Vault)
 - **HTTP/2**: Enabled on all ingresses
 - **gRPC**: v2.65.0 with health checks
 

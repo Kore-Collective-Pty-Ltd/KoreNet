@@ -1,24 +1,18 @@
 replicaCount: 2
-
 image:
-  repository: korenetsacr.azurecr.io/korenet/api
+  repository: korenetsacr.azurecr.io/api
   pullPolicy: IfNotPresent
-  tag: "7.7.7"
-
+  tag: 7.7.7
 imagePullSecrets: []
-nameOverride: ""
-fullnameOverride: ""
-
+nameOverride: ''
+fullnameOverride: ''
 serviceAccount:
   create: true
   annotations: {}
-  name: ""
-
+  name: ''
 podAnnotations: {}
-
 podSecurityContext:
   fsGroup: 2000
-
 securityContext:
   capabilities:
     drop:
@@ -29,28 +23,27 @@ securityContext:
   allowPrivilegeEscalation: false
   seccompProfile:
     type: RuntimeDefault
-
 service:
   type: ClusterIP
-  port: 5018
-  targetPort: 8081
-
+  http:
+    port: 5018
+    targetPort: 5018
 ingress:
-  enabled: false
-  className: "nginx"
+  enabled: true
+  className: nginx
+  host: korehq-backend.korenet.cloud
   annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
   hosts:
-    - host: korehq-backend.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: korehq-backend.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-    - secretName: korenet-api-tls
-      hosts:
-        - korehq-backend.korenet.cloud
-
+  - secretName: korenetcloud
+    hosts:
+    - korehq-backend.korenet.cloud
 resources:
   limits:
     cpu: 500m
@@ -58,78 +51,83 @@ resources:
   requests:
     cpu: 250m
     memory: 256Mi
-
 nodeSelector: {}
 tolerations: []
 affinity: {}
-
 env:
-  - name: ASPNETCORE_ENVIRONMENT
-    value: "Production"
-  - name: ASPNETCORE_URLS
-    value: "http://+:5018"
-  - name: BLOCKCHAIN_MODE
-    value: "PRODUCTION"
-  - name: GrpcServices__FabricData
-    value: "http://fabric-data.korenet.svc.cluster.local:50051"
-  - name: MessageBus__Host
-    value: "rabbitmq.korenet.svc.cluster.local"
-  - name: MessageBus__Port
-    value: "5672"
-  - name: MessageBus__Username
-    value: "korenet"
-  - name: Redis__Host
-    value: "redis-master.korenet.svc.cluster.local"
-  - name: Redis__Port
-    value: "6379"
-  - name: PolicyEngine__Enabled
-    value: "true"
-  - name: ComplianceCheck__Enabled
-    value: "true"
-  - name: AuditTrail__Enabled
-    value: "true"
-  - name: AuditTrail__LogLevel
-    value: "INFO"
-  - name: Orchestration__WorkflowEnabled
-    value: "true"
-  - name: Orchestration__MaxConcurrent
-    value: "10"
-  - name: Orchestration__TimeoutSeconds
-    value: "300"
-  - name: Monitoring__PrometheusEnabled
-    value: "true"
-  - name: Monitoring__MetricsPath
-    value: "/metrics"
-  - name: Monitoring__ScrapeIntervalSeconds
-    value: "15"
-  - name: Validation__CrossModuleEnabled
-    value: "true"
-  - name: Validation__CheckKoreIdConsistency
-    value: "true"
-  - name: Validation__CheckBalanceLimits
-    value: "true"
-  - name: Validation__CheckComplianceRules
-    value: "true"
-  - name: Notifications__EnableThreeTierFailover
-    value: "true"
-  - name: Notifications__RabbitMQEnabled
-    value: "true"
-  - name: Notifications__RedisEnabled
-    value: "true"
-  - name: Notifications__GrpcEnabled
-    value: "true"
-  - name: Notifications__MaxRetryAttempts
-    value: "3"
-  - name: ConnectionStrings__RabbitMQ
-    value: "amqp://korenet:korenet-prod-rabbitmq@korenet-rabbitmq:5672/"
-
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: ASPNETCORE_URLS
+  value: http://+:5018
+- name: BLOCKCHAIN_MODE
+  value: PRODUCTION
+- name: GrpcServices__FabricData
+  value: http://fabric-data.default.svc.cluster.local:50051
+# Azure Service Bus - replaces RabbitMQ
+- name: MessageBus__Type
+  value: 'AzureServiceBus'
+- name: MessageBus__Namespace
+  value: 'korenet-servicebus.servicebus.windows.net'
+- name: MessageBus__Port
+  value: '5671'
+# Azure Cache for Redis
+- name: Redis__Host
+  value: 'korenet-redis.redis.cache.windows.net'
+- name: Redis__Port
+  value: '6380'
+- name: Redis__Ssl
+  value: 'true'
+- name: PolicyEngine__Enabled
+  value: 'true'
+- name: ComplianceCheck__Enabled
+  value: 'true'
+- name: AuditTrail__Enabled
+  value: 'true'
+- name: AuditTrail__LogLevel
+  value: INFO
+- name: Orchestration__WorkflowEnabled
+  value: 'true'
+- name: Orchestration__MaxConcurrent
+  value: '10'
+- name: Orchestration__TimeoutSeconds
+  value: '300'
+- name: Monitoring__PrometheusEnabled
+  value: 'true'
+- name: Monitoring__MetricsPath
+  value: /metrics
+- name: Monitoring__ScrapeIntervalSeconds
+  value: '15'
+- name: Validation__CrossModuleEnabled
+  value: 'true'
+- name: Validation__CheckKoreIdConsistency
+  value: 'true'
+- name: Validation__CheckBalanceLimits
+  value: 'true'
+- name: Validation__CheckComplianceRules
+  value: 'true'
+- name: Notifications__EnableThreeTierFailover
+  value: 'true'
+- name: Notifications__RabbitMQEnabled
+  value: 'true'
+- name: Notifications__RedisEnabled
+  value: 'true'
+- name: Notifications__GrpcEnabled
+  value: 'true'
+- name: Notifications__MaxRetryAttempts
+  value: '3'
+# Azure Service Bus connection string from Key Vault
+- name: ConnectionStrings__AzureServiceBus
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: servicebus-connection-string
+      optional: true
 livenessProbe:
   httpGet:
     path: /health
     port: 5018
   initialDelaySeconds: 15
   periodSeconds: 10
-
 readinessProbe:
   httpGet:
     path: /health
@@ -138,5 +136,5 @@ readinessProbe:
   periodSeconds: 5
 metrics:
   enabled: true
-  path: "/metrics"
+  path: /metrics
   port: 9090

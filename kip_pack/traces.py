@@ -13,8 +13,11 @@ LEVEL_PRESETS = {
     "deep": ["hummingbird:4", "sniffsniff:4", "ledger:5"],
     "downstream": ["ledger:deep", "sniffsniff:5"],
 }
+
+
 def preset_levels(name: str) -> List[str]:
     return LEVEL_PRESETS.get(name, LEVEL_PRESETS["standard"])
+
 
 def _disabled_response(uetr: str, levels: List[str], tags: List[str]) -> Dict[str, Any]:
     return {
@@ -26,12 +29,14 @@ def _disabled_response(uetr: str, levels: List[str], tags: List[str]) -> Dict[st
         "generated_at": datetime.utcnow().isoformat() + "Z",
     }
 
+
 def _env() -> Dict[str, Optional[str]]:
     return {
         "url": os.getenv("SENTINEL_GRPC_URL", "https://sentinel.korenet.cloud:443"),
         "bearer": os.getenv("SENTINEL_BEARER"),
         "mode": os.getenv("SENTINEL_MODE", "rest"),
     }
+
 
 def fetch_traces(uetr: str, levels: List[str], tags: List[str]) -> Dict[str, Any]:
     env = _env()
@@ -51,8 +56,16 @@ def fetch_traces(uetr: str, levels: List[str], tags: List[str]) -> Dict[str, Any
             "tags": tags,
             "generated_at": now,
             "sections": [
-                {"type": "hummingbird", "level": 3, "summary": "mock behavioral analysis"},
-                {"type": "sniffsniff", "level": 3, "summary": "mock downstream ledger monitor"},
+                {
+                    "type": "hummingbird",
+                    "level": 3,
+                    "summary": "mock behavioral analysis",
+                },
+                {
+                    "type": "sniffsniff",
+                    "level": 3,
+                    "summary": "mock downstream ledger monitor",
+                },
                 {"type": "ledger", "level": 4, "summary": "mock deep ledger trace"},
             ],
         }
@@ -63,7 +76,12 @@ def fetch_traces(uetr: str, levels: List[str], tags: List[str]) -> Dict[str, Any
         try:
             if requests is None:
                 raise RuntimeError("requests not available")
-            r = requests.post(url, headers={"Authorization": f"Bearer {bearer}"}, json=payload, timeout=8)
+            r = requests.post(
+                url,
+                headers={"Authorization": f"Bearer {bearer}"},
+                json=payload,
+                timeout=8,
+            )
             r.raise_for_status()
             data = r.json()
             data["status"] = data.get("status", "ok")
@@ -72,4 +90,10 @@ def fetch_traces(uetr: str, levels: List[str], tags: List[str]) -> Dict[str, Any
             last_err = str(e)
             if attempt < 2:
                 time.sleep(1.5 * (attempt + 1))
-    return {"status": "error", "error": last_err or "unknown", "uetr": uetr, "levels": levels, "tags": tags}
+    return {
+        "status": "error",
+        "error": last_err or "unknown",
+        "uetr": uetr,
+        "levels": levels,
+        "tags": tags,
+    }

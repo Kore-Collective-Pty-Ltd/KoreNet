@@ -1,0 +1,22 @@
+{
+  "successful": [],
+  "failed": [
+    {
+      "transfer_name": "5M EUR Sohar Bank to Kings Queens TV Ltd",
+      "error": "gRPC failed: StatusCode.UNAVAILABLE - failed to connect to all addresses; last error: UNKNOWN: ipv4:76.223.54.146:443: Ssl handshake failed (TSI_PROTOCOL_FAILURE): SSL_ERROR_SSL: error:10000458:SSL routines:OPENSSL_internal:TLSV1_ALERT_UNRECOGNIZED_NAME: Invalid certificate verification context"
+    },
+    {
+      "transfer_name": "R67,045 ZAR to BW Maiden",
+      "error": "gRPC failed: StatusCode.UNAVAILABLE - failed to connect to all addresses; last error: UNKNOWN: ipv4:13.248.169.48:443: Ssl handshake failed (TSI_PROTOCOL_FAILURE): SSL_ERROR_SSL: error:10000458:SSL routines:OPENSSL_internal:TLSV1_ALERT_UNRECOGNIZED_NAME: Invalid certificate verification context"
+    },
+    {
+      "transfer_name": "2M EUR Vale to Wise to Kings Queens TV Ltd",
+      "error": "gRPC failed: StatusCode.UNAVAILABLE - failed to connect to all addresses; last error: UNKNOWN: ipv4:76.223.54.146:443: Ssl handshake failed (TSI_PROTOCOL_FAILURE): SSL_ERROR_SSL: error:10000458:SSL routines:OPENSSL_internal:TLSV1_ALERT_UNRECOGNIZED_NAME: Invalid certificate verification context"
+    }
+  ],
+  "summary": {
+    "total": 3,
+    "successful": 0,
+    "failed": 3
+  }
+}

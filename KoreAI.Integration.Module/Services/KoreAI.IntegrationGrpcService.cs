@@ -1,12 +1,18 @@
 using Grpc.Core;
+using KoreAI.Integration.Module;
 
 namespace KoreAI.Integration.Module.Services;
 
-public class KoreAI.IntegrationGrpcService : KoreAI.IntegrationService.KoreAI.IntegrationServiceBase
-{
-    private readonly IKoreAI.IntegrationService _service;
 
-    public KoreAI.IntegrationGrpcService(IKoreAI.IntegrationService service)
+    // gRPC service enhanced with omega-celestial-sovereign integration
+    // Version: 7.7.7
+    // Features: Cross-module visibility, DLT sync, LICK authentication
+
+    public class KoreAIIntegrationGrpcService : global::KoreAI.Integration.Module.KoreAIIntegrationService.KoreAIIntegrationServiceBase
+{
+    private readonly IKoreAIIntegrationService _service;
+
+    public KoreAIIntegrationGrpcService(IKoreAIIntegrationService service)
     {
         _service = service;
     }
