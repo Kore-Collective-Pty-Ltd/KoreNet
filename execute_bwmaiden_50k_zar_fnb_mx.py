@@ -108,7 +108,7 @@ BENEFICIARY_ACCOUNT = {
     "accountName": "BRYAN WAYNE MAIDEN",
     "accountNumber": "63143100001",
     "bankName": "First National Bank (FNB)",
-    "swiftCode": "FIABORGA",
+    "swiftCode": "FIRNZAJJ",
     "branchCode": "250655",
     "branchName": "FNB Private Banking",
     "bankAddress": "1 First Place, Bank City, Johannesburg, 2001, South Africa",
