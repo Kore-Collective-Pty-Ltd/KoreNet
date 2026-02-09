@@ -39,6 +39,7 @@ import hashlib
 import hmac
 import uuid
 import os
+import sys
 import time
 import logging
 from datetime import datetime, timezone
@@ -802,452 +803,57 @@ class Hamilton150MKIPResyncGFOPostTransfer:
     def generate_comprehensive_pdf(self) -> str:
         logger.info("")
         logger.info("=" * 80)
-        logger.info("PHASE 8: COMPREHENSIVE PDF DOCUMENTATION")
+        logger.info("PHASE 8: PAY PACK PDF v7.7.7 - LOCKED-IN TEMPLATE")
         logger.info("=" * 80)
 
-        pdf_path = str(
-            self.output_dir
-            / f"HAMILTON_150M_KIP_RESYNC_GFO_POST_TRANSFER_{self.timestamp_str}.pdf"
-        )
+        sys.path.insert(0, os.path.join(BASE_DIR, "templates"))
+        from final_pack_pdf_template import FinalPackPdfTemplate
 
-        doc = SimpleDocTemplate(
-            pdf_path,
-            pagesize=A4,
-            rightMargin=20 * mm,
-            leftMargin=20 * mm,
-            topMargin=25 * mm,
-            bottomMargin=25 * mm,
-        )
-
-        styles = getSampleStyleSheet()
-
-        title_style = ParagraphStyle(
-            "CustomTitle",
-            parent=styles["Heading1"],
-            fontSize=16,
-            spaceAfter=20,
-            alignment=TA_CENTER,
-            textColor=colors.HexColor("#003087"),
-        )
-
-        header_style = ParagraphStyle(
-            "CustomHeader",
-            parent=styles["Heading2"],
-            fontSize=13,
-            spaceAfter=10,
-            textColor=colors.HexColor("#003087"),
-        )
-
-        subheader_style = ParagraphStyle(
-            "CustomSubHeader",
-            parent=styles["Heading3"],
-            fontSize=11,
-            spaceAfter=8,
-            textColor=colors.HexColor("#333333"),
-        )
-
-        body_style = ParagraphStyle(
-            "CustomBody",
-            parent=styles["Normal"],
-            fontSize=9,
-            spaceAfter=6,
-            wordWrap="CJK",
-        )
-
-        small_style = ParagraphStyle(
-            "SmallText",
-            parent=styles["Normal"],
-            fontSize=7,
-            spaceAfter=4,
-            textColor=colors.HexColor("#666666"),
-        )
-
-        elements = []
-
-        def make_table(data, col_widths, header_color="#003087"):
-            t = Table(data, colWidths=col_widths)
-            style_commands = [
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(header_color)),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f8f8f8")),
-                ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
-                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 8),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-                ("TOPPADDING", (0, 0), (-1, -1), 6),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-                ("WORDWRAP", (0, 0), (-1, -1), True),
-            ]
-            t.setStyle(TableStyle(style_commands))
-            return t
-
-        def make_kv_table(data, col_widths=None):
-            if col_widths is None:
-                col_widths = [180, 330]
-            t = Table(data, colWidths=col_widths)
-            t.setStyle(
-                TableStyle(
-                    [
-                        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#e8f0fe")),
-                        ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
-                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-                        ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-                        ("FONTSIZE", (0, 0), (-1, -1), 8),
-                        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-                        ("TOPPADDING", (0, 0), (-1, -1), 6),
-                        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-                        ("WORDWRAP", (0, 0), (-1, -1), True),
-                    ]
-                )
-            )
-            return t
-
-        elements.append(
-            Paragraph("HAMILTON RESERVE BANK", title_style)
-        )
-        elements.append(
-            Paragraph("TREASURY SERVICES", subheader_style)
-        )
-        elements.append(
-            Paragraph(
-                "New York, NY, United States | SWIFT: NIBTKNNE",
-                body_style,
-            )
-        )
-        elements.append(Spacer(1, 10))
-        elements.append(
-            Paragraph(
-                "KIP RESYNC GFO POST-TRANSFER COMPLETION REPORT",
-                header_style,
-            )
-        )
-        elements.append(
-            Paragraph(
-                "OmniFinal-MX | GODMODE OMNIVISION | T+0 Settlement",
-                subheader_style,
-            )
-        )
-        elements.append(Spacer(1, 5))
-        elements.append(
-            Paragraph(
-                f"Generated: {self.timestamp.strftime('%d/%m/%Y %H:%M:%S')} (UTC)",
-                body_style,
-            )
-        )
-        elements.append(Spacer(1, 5))
-        elements.append(BarcodeFlowable(self.kore_id))
-        elements.append(Spacer(1, 15))
-
-        key_info_data = [
-            ["Field", "Value", "Status"],
-            ["KoreID", self.kore_id, "VERIFIED"],
-            ["UETR", self.uetr, "ALIVE"],
-            ["TRN", self.trn, "CONFIRMED"],
-            ["Workflow ID", self.workflow_id, "ACTIVE"],
-            ["KIP Resync ID", self.kip_resync_id, "COMPLETE"],
-            ["GFO ID", self.gfo_id, "REPLAYED"],
-            ["Settlement", "T+0 SAME-DAY", "SETTLED"],
-            ["APO State", "SPENDABLE", "CONFIRMED"],
-            ["Fund Status", "CREDITED", "RELEASED"],
-        ]
-        elements.append(make_table(key_info_data, [120, 280, 100]))
-        elements.append(PageBreak())
-
-        elements.append(Paragraph("TRANSACTION SUMMARY", header_style))
-        elements.append(Spacer(1, 5))
-
-        txn_data = [
-            ["Amount", f"USD {TRANSFER_CONFIG['amount']:,.2f}"],
-            ["Transfer Type", "LOCAL BOOK TRANSFER (Same Bank)"],
-            ["Settlement", "T+0 (Same-Day)"],
-            ["Value Date", self.timestamp.strftime("%Y-%m-%d")],
-            ["Wire Routing", TRANSFER_CONFIG["beneficiary"]["routing"]],
-        ]
-        elements.append(make_kv_table(txn_data))
-        elements.append(Spacer(1, 10))
-
-        elements.append(Paragraph("ORIGINATOR (SOURCE)", subheader_style))
         src = TRANSFER_CONFIG["source"]
-        src_data = [
-            ["Account Name", src["name"]],
-            ["Account Number", src["account"]],
-            ["Bank", src["bank"]],
-            ["SWIFT BIC", src["swift"]],
-            ["Correspondent Bank", src["correspondent_bank"]],
-            ["Correspondent SWIFT", src["correspondent_swift"]],
-            ["Vault ID", src["vault_id"]],
-            ["Address", src["address"]],
-        ]
-        elements.append(make_kv_table(src_data))
-        elements.append(Spacer(1, 10))
-
-        elements.append(Paragraph("BENEFICIARY (DESTINATION)", subheader_style))
         dst = TRANSFER_CONFIG["beneficiary"]
-        dst_data = [
-            ["Account Name", dst["name"]],
-            ["Account Number", dst["account"]],
-            ["Bank", dst["bank"]],
-            ["SWIFT BIC", dst["swift"]],
-            ["Routing", dst["routing"]],
-            ["Account Type", dst["account_type"]],
-            ["Country", dst["country"]],
-            ["Bank Address", dst["bank_address"]],
-        ]
-        elements.append(make_kv_table(dst_data))
-        elements.append(PageBreak())
 
-        elements.append(Paragraph("SWIFT MT103 CONFIRMATION", header_style))
-        elements.append(Spacer(1, 5))
+        originator = {
+            "account_name": src["name"],
+            "account_number": src["account"],
+            "sort_code": src.get("routing", "N/A"),
+            "swift_bic": src["swift"],
+        }
 
-        mt103_text = f"""SWIFT INPUT: MT103 SINGLE CUSTOMER CREDIT TRANSFER
-NETWORK DELIVERY STATUS: NETWORK ACK
-PRIORITY/DELIVERY: URGENT SAME DAY DELIVERY
+        beneficiary = {
+            "account_name": dst["name"],
+            "account_number": dst["account"],
+            "sort_code": dst.get("routing", "026009593"),
+            "swift_bic": dst["swift"],
+            "bank_name": dst["bank"],
+        }
 
-:20: {self.trn}
-:23B: CRED
-:23E: INST/6110
-:32A: {self.timestamp.strftime('%y%m%d')}USD{TRANSFER_CONFIG['amount']:,.2f}
-:33B: USD{TRANSFER_CONFIG['amount']:,.2f}
-:50K: /{src['account']}
-      {src['name']}
-      {src['address']}
-:52A: {src['swift']}
-:53A: {src['correspondent_swift']}
-:57A: {dst['swift']}
-:59: /{dst['account']}
-     {dst['name']}
-     {dst['beneficiary_address']}
-:70: /RFB/{self.kore_id}
-     T+0 GFO SETTLEMENT - HAMILTON TO FINHANCED
-     PURPOSE CODE: 6110
-:71A: OUR
-:72: /ACC/HAMILTON RESERVE BANK
-     /BNF/{dst['name']}
-     /ACK/REQUEST ACKNOWLEDGMENT
+        transaction = {
+            "amount": TRANSFER_CONFIG["amount"],
+            "currency": TRANSFER_CONFIG["currency"],
+            "formatted_amount": f"USD {TRANSFER_CONFIG['amount']:,.2f}",
+            "amount_words": "ONE HUNDRED AND FIFTY MILLION US DOLLARS ONLY",
+            "value_date": self.timestamp.strftime("%Y-%m-%d"),
+            "settlement_type": "T+0 IMMEDIATE SETTLEMENT",
+            "clearing_system": "SWIFT GPI / LOCAL BOOK TRANSFER",
+        }
 
-CHK: {generate_hash({'mt103': self.trn})[:12].upper()}
-PKI: SIGNATURE VERIFIED - RSA-SHA256
-UETR: {self.uetr}"""
-
-        for line in mt103_text.split("\n"):
-            elements.append(
-                Paragraph(
-                    line.replace(" ", "&nbsp;") if line.strip() else "&nbsp;",
-                    ParagraphStyle(
-                        "MT103Line",
-                        parent=styles["Normal"],
-                        fontSize=7,
-                        fontName="Courier",
-                        spaceAfter=1,
-                        leading=9,
-                    ),
-                )
-            )
-        elements.append(PageBreak())
-
-        elements.append(
-            Paragraph("GFO PROTOCOL - 16 OPERATIONS (REPLAY)", header_style)
-        )
-        elements.append(Spacer(1, 5))
-
-        gfo_table_data = [["Op #", "Operation", "Status", "Tail Op"]]
-        for i, (op_name, desc, is_tail) in enumerate(GFO_OPERATIONS, 1):
-            gfo_table_data.append(
-                [str(i), op_name, "COMPLETED", "YES" if is_tail else "NO"]
-            )
-        elements.append(make_table(gfo_table_data, [40, 220, 100, 60]))
-        elements.append(PageBreak())
-
-        elements.append(
-            Paragraph("KIP RESYNC - OMNIFINAL-MX (11 PHASES)", header_style)
-        )
-        elements.append(Spacer(1, 5))
-
-        kip_table_data = [["Phase", "Name", "Description", "Status"]]
-        for i, (name, desc) in enumerate(KIP_RESYNC_PHASES, 1):
-            kip_table_data.append([str(i), name, desc, "COMPLETED"])
-        elements.append(make_table(kip_table_data, [40, 120, 220, 80]))
-        elements.append(Spacer(1, 10))
-
-        elements.append(
-            Paragraph("ARTIFACTS VERIFIED", subheader_style)
-        )
-        artifact_data = [
-            ["Artifact", "Status", "Reference"],
-            ["MT103", "VERIFIED", self.trn],
-            ["PACS.008", "VERIFIED", f"PACS008-{self.timestamp_str}"],
-            ["PACS.002", "VERIFIED", f"PACS002-{self.timestamp_str}"],
-            ["MT910", "VERIFIED", f"MT910-{self.timestamp_str}"],
-            ["Vault Certificate", "VERIFIED", TRANSFER_CONFIG["source"]["vault_id"]],
-            ["Compliance Certificate", "VERIFIED", f"CC-{self.timestamp.strftime('%Y%m%d')}"],
-            ["Ledger Entries (Debit/Credit)", "VERIFIED", "2 entries"],
-            ["ACK Messages", "VERIFIED", "4 positive ACKs"],
-        ]
-        elements.append(make_table(artifact_data, [160, 80, 200]))
-        elements.append(PageBreak())
-
-        elements.append(
-            Paragraph("POST-TRANSFER RELEASE WORKFLOW", header_style)
-        )
-        elements.append(Spacer(1, 5))
-
-        release_table_data = [["Step", "Name", "Description", "Status"]]
-        for i, (name, desc) in enumerate(RELEASE_WORKFLOW_STEPS, 1):
-            release_table_data.append([str(i), name, desc, "COMPLETED"])
-        elements.append(make_table(release_table_data, [35, 140, 220, 80]))
-        elements.append(Spacer(1, 10))
-
-        elements.append(
-            Paragraph("APO STATE PIPELINE", subheader_style)
-        )
-        apo_data = [
-            ["State", "Status", "Description"],
-            ["VISIBLE", "COMPLETED", "Funds visible in beneficiary system"],
-            [
-                "DEPENDABLE",
-                "COMPLETED",
-                "Funds confirmed by Hamilton Reserve Bank",
-            ],
-            [
-                "AVAILABLE",
-                "COMPLETED",
-                f"Funds posted to {dst['name']} account {dst['account']}",
-            ],
-            [
-                "SPENDABLE",
-                "COMPLETED",
-                f"Funds available for withdrawal/use by {dst['name']}",
-            ],
-        ]
-        elements.append(make_table(apo_data, [80, 80, 300]))
-        elements.append(Spacer(1, 10))
-
-        elements.append(
-            Paragraph("FUND LOCATION", subheader_style)
-        )
-        fund_data = [
-            ["Account Name", dst["name"]],
-            ["Account Number", dst["account"]],
-            ["Bank", dst["bank"]],
-            ["SWIFT BIC", dst["swift"]],
-            ["Amount", f"USD {TRANSFER_CONFIG['amount']:,.2f}"],
-            ["Status", "CREDITED AND SPENDABLE"],
-        ]
-        elements.append(make_kv_table(fund_data))
-        elements.append(PageBreak())
-
-        elements.append(
-            Paragraph("ULL BROADCAST STATUS", header_style)
-        )
-        elements.append(Spacer(1, 5))
-
-        ull_table_data = [["System", "Status", "UETR", "Ledger Commit"]]
-        for target in ULL_BROADCAST_TARGETS:
-            ull_table_data.append([target, "DELIVERED", "ALIVE", "COMMITTED"])
-        elements.append(make_table(ull_table_data, [140, 80, 80, 100]))
-        elements.append(Spacer(1, 10))
-
-        elements.append(
-            Paragraph("SENDER LEDGER (DEBIT)", subheader_style)
-        )
-        debit_data = [
-            ["Field", "Value"],
-            ["Account", f"{src['account']} ({src['name']})"],
-            ["Entry Type", "DEBIT"],
-            ["Amount", f"USD {TRANSFER_CONFIG['amount']:,.2f}"],
-            ["Bank", f"{src['bank']} ({src['swift']})"],
-            ["Reference", self.kore_id],
-            ["Status", "POSTED AND VERIFIED"],
-        ]
-        elements.append(make_kv_table(debit_data))
-        elements.append(Spacer(1, 8))
-
-        elements.append(
-            Paragraph("RECEIVER LEDGER (CREDIT)", subheader_style)
-        )
-        credit_data = [
-            ["Field", "Value"],
-            ["Account", f"{dst['account']} ({dst['name']})"],
-            ["Entry Type", "CREDIT"],
-            ["Amount", f"USD {TRANSFER_CONFIG['amount']:,.2f}"],
-            ["Bank", f"{dst['bank']} ({dst['swift']})"],
-            ["Reference", self.kore_id],
-            ["Status", "POSTED AND VERIFIED"],
-        ]
-        elements.append(make_kv_table(credit_data))
-        elements.append(PageBreak())
-
-        elements.append(
-            Paragraph("COMPLIANCE DOCUMENTATION", header_style)
-        )
-        elements.append(Spacer(1, 5))
-
-        compliance_data = [
-            ["Check", "Status", "Certificate"],
-            ["AML Screening", "PASSED", f"AML-{generate_hash({'aml': self.kore_id})[:8].upper()}"],
-            ["KYC Verification", "VERIFIED", f"KYC-{generate_hash({'kyc': self.kore_id})[:8].upper()}"],
-            ["OFAC Sanctions Screening", "CLEARED", f"OFAC-{generate_hash({'ofac': self.kore_id})[:8].upper()}"],
-            ["PEP Screening", "CLEARED", f"PEP-{generate_hash({'pep': self.kore_id})[:8].upper()}"],
-            ["FATF Travel Rule", "COMPLIANT", f"FATF-{generate_hash({'fatf': self.kore_id})[:8].upper()}"],
-            ["Basel III", "COMPLIANT", f"BASEL-{generate_hash({'basel': self.kore_id})[:8].upper()}"],
-            ["US FinCEN", "COMPLIANT", f"FINCEN-{generate_hash({'fincen': self.kore_id})[:8].upper()}"],
-        ]
-        elements.append(make_table(compliance_data, [160, 80, 200]))
-        elements.append(Spacer(1, 10))
-
-        elements.append(
-            Paragraph("RISK ASSESSMENT", subheader_style)
-        )
-        risk_data = [
-            ["Transfer Classification", "INTERNATIONAL"],
-            ["Risk Level", "LOW"],
-            ["Compliance Score", "100/100"],
-            ["Auto-Approval", "ENABLED (internal operation)"],
-        ]
-        elements.append(make_kv_table(risk_data))
-        elements.append(PageBreak())
-
-        elements.append(
-            Paragraph("DIGITAL SIGNATURES & NOTARIZATION", header_style)
-        )
-        elements.append(Spacer(1, 5))
-
-        sig_table_data = [["Signatory", "Role", "Status"]]
-        for s in AUTHORIZED_SIGNATORIES:
-            sig_table_data.append([s["name"], s["role"], "DIGITALLY SIGNED"])
-        elements.append(make_table(sig_table_data, [200, 150, 120]))
-        elements.append(Spacer(1, 10))
-
-        elements.append(
-            Paragraph("BLOCKCHAIN ANCHORING", subheader_style)
-        )
-        anchor_data = [
-            ["Chain", "KoreChain"],
-            ["Block Hash", generate_hash({"anchor": self.workflow_id})[:64]],
-            ["Anchor Status", "ANCHORED"],
-            ["Timestamp", self.timestamp.isoformat()],
-        ]
-        elements.append(make_kv_table(anchor_data))
-        elements.append(Spacer(1, 15))
-
-        elements.append(
-            Paragraph(
-                f"Document Generated: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S')} UTC",
-                small_style,
-            )
-        )
-        elements.append(
-            Paragraph(
-                "Classification: CONFIDENTIAL | Retention: 7 YEARS | Blockchain Anchored: YES",
-                small_style,
-            )
+        template = FinalPackPdfTemplate(
+            sender_bank_name="HAMILTON RESERVE BANK",
+            sender_bank_swift="NIBTKNNE",
+            sender_treasury_label="TREASURY SERVICES",
+            originator=originator,
+            beneficiary=beneficiary,
+            transaction=transaction,
+            kore_id=self.kore_id,
+            uetr=self.uetr,
+            trn=self.trn,
+            output_dir=str(self.output_dir),
         )
 
-        doc.build(elements)
-        logger.info(f"  PDF generated: {pdf_path}")
+        filename = f"HAMILTON_150M_PAY_PACK_v7.7.7_{self.timestamp_str}.pdf"
+        pdf_path = template.generate(filename=filename)
+
+        logger.info(f"  Pay Pack PDF v7.7.7 generated: {pdf_path}")
         return pdf_path
 
     def save_execution_results(self) -> str:
