@@ -165,7 +165,7 @@ namespace Common.Fabric.Tests.RetroOps
             {
                 MaxRetries = 0,
                 TimeoutMs = 5000,
-                CircuitBreakerMinimumThroughput = 100
+                CircuitBreakerThreshold = 100
             };
             var resilience = new PollyConnectorResilience(_loggerMock.Object, config);
 
@@ -193,7 +193,7 @@ namespace Common.Fabric.Tests.RetroOps
         {
             var budget = new RetryBudget(10);
 
-            var result = budget.TryConsume();
+            var result = budget.TryConsume("run-1", ConnectorType.CoreLedger);
 
             Assert.True(result);
         }
@@ -203,9 +203,9 @@ namespace Common.Fabric.Tests.RetroOps
         {
             var budget = new RetryBudget(2);
 
-            Assert.True(budget.TryConsume());
-            Assert.True(budget.TryConsume());
-            Assert.False(budget.TryConsume());
+            Assert.True(budget.TryConsume("run-1", ConnectorType.CoreLedger));
+            Assert.True(budget.TryConsume("run-1", ConnectorType.CoreLedger));
+            Assert.False(budget.TryConsume("run-1", ConnectorType.CoreLedger));
         }
 
         [Fact]
@@ -213,11 +213,11 @@ namespace Common.Fabric.Tests.RetroOps
         {
             var budget = new RetryBudget(10);
 
-            budget.TryConsume();
-            budget.TryConsume();
-            budget.TryConsume();
+            budget.TryConsume("run-1", ConnectorType.CoreLedger);
+            budget.TryConsume("run-1", ConnectorType.CoreLedger);
+            budget.TryConsume("run-1", ConnectorType.CoreLedger);
 
-            Assert.Equal(7, budget.GetRemainingBudget());
+            Assert.Equal(7, budget.GetRemainingBudget("run-1", ConnectorType.CoreLedger));
         }
 
         [Fact]
@@ -226,13 +226,13 @@ namespace Common.Fabric.Tests.RetroOps
             var budget = new RetryBudget(10);
 
             for (int i = 0; i < 10; i++)
-                budget.TryConsume();
+                budget.TryConsume("run-1", ConnectorType.CoreLedger);
 
-            Assert.Equal(0, budget.GetRemainingBudget());
+            Assert.Equal(0, budget.GetRemainingBudget("run-1", ConnectorType.CoreLedger));
 
-            budget.Reset();
+            budget.Reset("run-1");
 
-            Assert.Equal(10, budget.GetRemainingBudget());
+            Assert.Equal(10, budget.GetRemainingBudget("run-1", ConnectorType.CoreLedger));
         }
     }
 }
