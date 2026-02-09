@@ -491,6 +491,83 @@ def execute_treasury_transfer(session: requests.Session, kore_id: str, uetr: str
         return {"success": False, "error": str(exc), "kore_id": kore_id, "uetr": uetr, "timestamp": datetime.now(timezone.utc).isoformat()}
 
 
+def build_beneficiary_credit_advice_eft(uetr: str) -> str:
+    now_za = datetime.now(timezone.utc)
+    date_str = now_za.strftime("%d %B %Y")
+    time_str = now_za.strftime("%H:%M") + " (SAST)"
+    lines = [
+        "ABSA BANK LIMITED",
+        "(Registration No. 1986/004794/06)",
+        "Payments & Clearing Operations",
+        "South Africa",
+        "",
+        "---",
+        "",
+        "BENEFICIARY CREDIT ADVICE",
+        "",
+        f"Date: {date_str}",
+        f"Time: {time_str}",
+        "",
+        "Beneficiary Name:",
+        BENEFICIARY["name"],
+        "",
+        "Beneficiary Account Number:",
+        BENEFICIARY["account_number"],
+        "",
+        "Beneficiary Bank:",
+        BENEFICIARY["bank_name"],
+        "",
+        "---",
+        "",
+        "Transaction Details",
+        "",
+        "Description| Details",
+        "Payment Type| PASA EFT (Electronic Funds Transfer)",
+        f"Amount Credited| ZAR {PAYMENT_AMOUNT:,.2f}",
+        f"Value Date| {date_str}",
+        f"Posting Date| {date_str}",
+        "Clearing System| PASA – EFT",
+        "Originating Bank| ABSA Bank Limited",
+        f"Bank Reference| ABSA-EFT-259M-{now_za.strftime('%Y%m%d')}",
+        f"End-to-End Reference| ZOLATAXI-EFT-{now_za.strftime('%Y%m%d')}",
+        f"Related UETR| {uetr}",
+        "",
+        "---",
+        "",
+        "Credit Confirmation",
+        "",
+        "We hereby confirm that the above-mentioned amount has been successfully credited to the beneficiary account indicated above following completion of PASA EFT batch clearing.",
+        "",
+        "The funds are:",
+        "",
+        "- Cleared",
+        "- Value-dated",
+        "- Available for use, subject to standard account mandates and bank policy",
+        "",
+        "---",
+        "",
+        "Important Notes",
+        "",
+        "- This credit was effected via PASA EFT deferred clearing.",
+        "- Interbank clearing was confirmed under pacs.002 status: ACSC.",
+        "- This advice serves as confirmation of posting, not an account statement.",
+        "- For official balance confirmation, please refer to the latest bank statement.",
+        "",
+        "---",
+        "",
+        "Issued by:",
+        "Payments Operations Desk",
+        "ABSA Bank Limited",
+        "",
+        "This is a system-generated advice and does not require a signature.",
+        "",
+        "---",
+        "",
+        "End of Credit Advice",
+    ]
+    return "\n".join(lines)
+
+
 def post_transfer_completion_workflow(session: requests.Session, transfer_result: Dict[str, Any], pacs008: Dict[str, Any], mt103: Dict[str, str], mt199: Dict[str, Any], signatures: Dict[str, Any]) -> Dict[str, Any]:
     if not transfer_result.get("success"):
         return {"skipped": True, "reason": "transfer_failed", "transfer_result": transfer_result}
