@@ -8,8 +8,8 @@ completion for the Hamilton Reserve Bank 150M USD FINHANCED INC transfer
 following account correction (sender/beneficiary swap fix).
 
 Transfer Details (Corrected):
-- Source: FINHANCED INC (Account: 483111870953) at Hamilton Reserve Bank
-- Beneficiary: Denzil Thomas Hamilton (Account: 8033128801) at Hamilton Reserve Bank
+- Source: Denzil Thomas Hamilton (Account: 8033128801) at Hamilton Reserve Bank
+- Beneficiary: FINHANCED INC (Account: 483111870953) at Hamilton Reserve Bank
 - Amount: USD 150,000,000.00
 - SWIFT: NIBTKNNE (Hamilton Reserve Bank)
 - Correspondent: THE BANK OF NEW YORK MELLON (IRVTUS3N)
@@ -73,23 +73,23 @@ TRANSFER_CONFIG = {
     "amount": 150000000.00,
     "currency": "USD",
     "source": {
-        "name": "FINHANCED INC",
-        "account": "483111870953",
+        "name": "Denzil Thomas Hamilton",
+        "account": "8033128801",
         "bank": "Hamilton Reserve Bank",
         "swift": "NIBTKNNE",
         "vault_id": "KORENET-HAMILTON-VAULT-USD-001",
         "correspondent_bank": "THE BANK OF NEW YORK MELLON",
         "correspondent_swift": "IRVTUS3N",
-        "address": "New York, NY, United States",
+        "address": "64 Ketchum Avenue, Hicksville, NY 11801",
     },
     "beneficiary": {
-        "name": "Denzil Thomas Hamilton",
-        "account": "8033128801",
+        "name": "FINHANCED INC",
+        "account": "483111870953",
         "bank": "HAMILTON RESERVE BANK",
         "swift": "NIBTKNNE",
         "routing": "026009593",
         "bank_address": "New York, NY, United States",
-        "beneficiary_address": "64 Ketchum Avenue, Hicksville, NY 11801",
+        "beneficiary_address": "New York, NY, United States",
         "account_type": "BUSINESS",
         "country": "US",
     },
@@ -254,7 +254,7 @@ def generate_hash(data: Any) -> str:
 class Hamilton150MKIPResyncGFOPostTransfer:
     """
     Comprehensive KIP Resync, GFO Replay, and Post-Transfer Completion Workflow
-    for the Hamilton Reserve Bank 150M USD FINHANCED INC -> Denzil Thomas Hamilton transfer.
+    for the Hamilton Reserve Bank 150M USD Denzil Thomas Hamilton -> FINHANCED INC transfer.
 
     Workflow:
     1. Lift invisibility blanket (all LICK + UV variants)
@@ -703,12 +703,12 @@ class Hamilton150MKIPResyncGFOPostTransfer:
                 {
                     "state": "AVAILABLE",
                     "status": "COMPLETED",
-                    "description": "Funds posted to Denzil Thomas Hamilton account 8033128801",
+                    "description": "Funds posted to FINHANCED INC account 483111870953",
                 },
                 {
                     "state": "SPENDABLE",
                     "status": "COMPLETED",
-                    "description": "Funds available for withdrawal/use by Denzil Thomas Hamilton",
+                    "description": "Funds available for withdrawal/use by FINHANCED INC",
                 },
             ],
             "current_state": "SPENDABLE",
@@ -720,7 +720,7 @@ class Hamilton150MKIPResyncGFOPostTransfer:
         )
         logger.info(f"  Current State: SPENDABLE")
         logger.info(
-            f"  Funds location: Denzil Thomas Hamilton account 8033128801 at Hamilton Reserve Bank"
+            f"  Funds location: FINHANCED INC account 483111870953 at Hamilton Reserve Bank"
         )
 
         release_result["fund_location"] = {
@@ -1021,7 +1021,7 @@ PRIORITY/DELIVERY: URGENT SAME DAY DELIVERY
      {dst['name']}
      {dst['beneficiary_address']}
 :70: /RFB/{self.kore_id}
-     T+0 GFO SETTLEMENT - FINHANCED TO HAMILTON
+     T+0 GFO SETTLEMENT - HAMILTON TO FINHANCED
      PURPOSE CODE: 6110
 :71A: OUR
 :72: /ACC/HAMILTON RESERVE BANK
@@ -1363,7 +1363,7 @@ def main():
     )
     logger.info(f"  LICK Variants: 17 | UV Modes: 16 | GFO Operations: 16")
     logger.info(
-        f"  Source: FINHANCED INC (483111870953) -> Beneficiary: Denzil Thomas Hamilton (8033128801)"
+        f"  Source: Denzil Thomas Hamilton (8033128801) -> Beneficiary: FINHANCED INC (483111870953)"
     )
     logger.info("=" * 100)
 
