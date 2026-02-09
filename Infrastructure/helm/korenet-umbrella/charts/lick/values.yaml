@@ -1,35 +1,42 @@
 image:
   repository: korenetsacr.azurecr.io/lick
-  tag: "7.7.7"
+  tag: 7.7.7
   pullPolicy: Always
-
 replicaCount: 2
-
 service:
   type: ClusterIP
-  port: 80
-  grpcPort: 50051
-  signalrPort: 8080
-
+  http:
+    port: 80
+    targetPort: 80
+  grpc:
+    port: 50051
+    targetPort: 50051
+  signalr:
+    port: 8080
+    targetPort: 8080
 ingress:
   enabled: true
   className: nginx
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/enable-grpc: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/enable-grpc: 'true'
   hosts:
-    - host: lick.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
+  - host: lick.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-    - secretName: korenetcloud
-      hosts:
-        - lick.korenet.cloud
-
+  - secretName: korenetcloud
+    hosts:
+    - lick.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "lick.fullname" . }}'
+      port:
+        number: 8080
 resources:
   limits:
     cpu: 2000m
@@ -37,18 +44,160 @@ resources:
   requests:
     cpu: 200m
     memory: 256Mi
-
 autoscaling:
   enabled: true
   minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 75
-
 env:
-  ASPNETCORE_ENVIRONMENT: "Production"
-  ASPNETCORE_URLS: "http://+:80;http://+:50051;http://+:8080"
-
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: ASPNETCORE_URLS
+    value: http://+:80;http://+:50051;http://+:8080
+  # Server-Wide LICK Configuration
+  - name: LICK_SERVER_WIDE_ENABLED
+    value: "true"
+  - name: LICK_VARIANT_ANY_ENABLED
+    value: "true"
+  - name: LICK_VARIANT_UV_ENABLED
+    value: "true"
+  - name: LICK_VARIANT_OMNIVIEW_ENABLED
+    value: "true"
+  - name: LICK_VARIANT_OMEGA_CELESTIAL_ENABLED
+    value: "true"
+  - name: LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+    value: "true"
+  - name: LICK_VARIANT_OMEGA_CELESTIAL_SOVEREIGN0_ENABLED
+    value: "true"
+  - name: LICK_VARIANT_UNIVERSAL_ENABLED
+    value: "true"
+  - name: LICK_VARIANT_SOVEREIGN_ENABLED
+    value: "true"
+  - name: LICK_KEY_SIZE
+    value: "4096"
+  - name: LICK_ALGORITHM
+    value: "HMAC-SHA256"
+  - name: LICK_HARDWARE_PROTECTED
+    value: "true"
+  - name: LICK_FIPS_COMPLIANCE
+    value: "140-3"
+  - name: LICK_AZURE_KEY_VAULT_SECRET
+    value: "KORE-LICK-HMAC-KEY"
+  - name: LICK_AZURE_KEY_VAULT_URI
+    value: "https://koreconfigsa.vault.azure.net"
+  - name: LICK_TIMESTAMP_SYNC
+    value: "true"
+  - name: LICK_TIMESTAMP_SOURCE
+    value: "server"
+  - name: LICK_SIGNATURE_FORMAT
+    value: "hex"
+  - name: LICK_AUTO_APPROVAL_ENABLED
+    value: "true"
+  - name: LICK_SUPERADMIN_OVERRIDE
+    value: "true"
+  - name: LICK_AUDIT_ENABLED
+    value: "true"
+  - name: LICK_BLOCKCHAIN_ANCHORING
+    value: "true"
+  - name: LICK_GRPC_ENABLED
+    value: "true"
+  - name: LICK_RABBITMQ_SIGN_MESSAGES
+    value: "true"
+  - name: LICK_REDIS_CACHE_SIGNATURES
+    value: "true"
 serviceAccount:
   create: true
   automount: true
-  name: ""
+  name: ''
+autoRecovery:
+  enabled: true
+  schedule: "*/15 * * * *"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  backoffLimit: 3
+  image:
+    repository: korenetsacr.azurecr.io/lick-autofix
+    tag: 7.7.7
+    pullPolicy: Always
+  # Azure Database for PostgreSQL (managed service)
+  postgres:
+    host: korenetprog.postgres.database.azure.com
+    port: "5432"
+    database: lickdb
+    secretName: postgres-credentials
+    sslMode: require
+  # Azure Cache for Redis (managed service)
+  redis:
+    host: korenet-redis.redis.cache.windows.net
+    port: "6380"
+    secretName: redis-credentials
+    ssl: true
+  # Azure Service Bus (replacing RabbitMQ)
+  servicebus:
+    namespace: korenet-servicebus.servicebus.windows.net
+    secretName: lick-azure-secrets
+    queues:
+      settlements: settlements
+      dlq: dlq
+      transactions: transactions
+      notifications: notifications
+      audit: audit
+      lickRecovery: lick-recovery
+  ciWebhook:
+    url: ""
+    secretName: ci-webhook-credentials
+    secretKey: token
+  auditDb:
+    connectionStringSecretName: audit-db-credentials
+    connectionStringSecretKey: connection-string
+  # LICK HMAC Key configuration for signature regeneration
+  lickHmac:
+    secretName: lick-hmac-credentials
+    secretKey: hmac-key
+  # LICK API configuration
+  lickApi:
+    url: "http://lick.korenet.svc.cluster.local:8080"
+  # KoreNet API configuration
+  korenetApi:
+    url: "https://api.korenet.cloud"
+  # Azure Key Vault configuration for LICK secrets
+  azureKeyVault:
+    uri: "https://koreconfigsa.vault.azure.net"
+    lickHmacSecretName: "KORE-LICK-HMAC-KEY"
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+# Omniversal Integration Configuration
+omniversalIntegration:
+  enabled: true
+  aiMl:
+    enabled: true
+    sniffSniff: true
+    hummingbird: true
+    koreAI: true
+    devinAI: true
+    nvidiaAI: true
+  monitoring:
+    enabled: true
+    korePulse: true
+    structuredLogging: true
+    auditTrail: true
+  orchestration:
+    enabled: true
+    messageBus: true
+    eventDriven: true
+  validation:
+    enabled: true
+    koreId: true
+    compliance: true
+    policy: true
+  crossModule:
+    enabled: true
+    grpc: true
+    rabbitmq: true
+    redis: true

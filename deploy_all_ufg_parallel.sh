@@ -115,7 +115,7 @@ spec:
   tls:
   - hosts:
     - ${module}.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: ${module}.korenet.cloud
     http:
@@ -142,7 +142,7 @@ spec:
   tls:
   - hosts:
     - grpc-${module}.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: grpc-${module}.korenet.cloud
     http:

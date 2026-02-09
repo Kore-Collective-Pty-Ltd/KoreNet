@@ -1,0 +1,71 @@
+{
+  "document_type": "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
+  "document_id": "NCD-CERT-6D255E67A0CA",
+  "ncd_id": "BARC-NCD-10BGBP-5Y-20251217-F2E48890",
+  "isin": "GBF241B52CE6",
+  "issue_number": "BARC-20251217-D9D7A8",
+  "instrument_kore_id": "KORE-NCD-E0D13DCD-C662",
+  "title": "NEGOTIABLE CERTIFICATE OF DEPOSIT",
+  "subtitle": "Barclays Bank Plc London - 5 Year Term",
+  "terms": {
+    "principal": 10000000000.0,
+    "currency": "GBP",
+    "interest_rate_percent": 5.0,
+    "day_count_convention": "365",
+    "payment_frequency": "ANNUAL",
+    "term_years": 5,
+    "issue_date": "2025-12-17T21:46:11.594986+00:00",
+    "maturity_date": "2030-12-16T21:46:11.594986+00:00",
+    "annual_interest": 500000000.0,
+    "total_interest": 2500000000.0,
+    "maturity_value": 12500000000.0
+  },
+  "issuer": {
+    "bank_name": "Barclays Bank Plc",
+    "swift_code": "BABORKENX",
+    "lei": "G5GSEF7VJP5I7OUK5573",
+    "jurisdiction": "England and Wales",
+    "regulator": "Financial Conduct Authority (FCA) / Prudential Regulation Authority (PRA)",
+    "treasury_account": "BARC-TREASURY-GBP-10B",
+    "vault_id": "BARC-SOVEREIGN-VAULT-UK-F7AD13A7"
+  },
+  "holder": {
+    "entity_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa",
+    "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4"
+  },
+  "listing": {
+    "depository": "Clearstream Banking S.A.",
+    "depository_code": "CEDELULLXXX"
+  },
+  "negotiability": {
+    "type": "FREELY_NEGOTIABLE",
+    "form": "BEARER_INSTRUMENT",
+    "transferability": "UNRESTRICTED",
+    "secondary_market": "ELIGIBLE"
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary_Authorizer",
+      "status": "SIGNED"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign_Authority",
+      "status": "SIGNED"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary_Authorizer",
+      "status": "SIGNED"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal_Notarization",
+      "status": "SIGNED"
+    }
+  ],
+  "blockchain_anchor": "af0aefc96890e0ed6ed11b0fce0e544c3374403a8a32914d7a86afa73171dff5"
+}

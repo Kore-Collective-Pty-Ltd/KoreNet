@@ -2,7 +2,12 @@ import os, sys, json, urllib.parse, time
 import requests
 import re
 
-API_BASE = os.environ.get("KORE_VAULT_ENDPOINT") or os.environ.get("KORENET_API_URL") or "https://api.korenet.cloud"
+API_BASE = (
+    os.environ.get("KORE_VAULT_ENDPOINT")
+    or os.environ.get("KORENET_API_URL")
+    or "https://api.korenet.cloud"
+)
+
 
 def _sanitize_token(raw: str) -> str:
     if not raw:
@@ -18,13 +23,17 @@ def _sanitize_token(raw: str) -> str:
         s = s[7:].strip()
     return s
 
+
 def auth_header():
     # prefer KORE_API_KEY
-    tok = _sanitize_token(os.environ.get("KORE_API_KEY") or os.environ.get("KORENET_PROD_TOKEN", ""))
+    tok = _sanitize_token(
+        os.environ.get("KORE_API_KEY") or os.environ.get("KORENET_PROD_TOKEN", "")
+    )
     return {"Authorization": f"Bearer {tok}"} if tok else {}
 
+
 def try_get(url):
-    h = {"Accept":"application/json"}
+    h = {"Accept": "application/json"}
     h.update(auth_header())
     try:
         r = requests.get(url, headers=h, timeout=60)
@@ -35,6 +44,7 @@ def try_get(url):
         return {"url": url, "status": r.status_code, "data": data}
     except Exception as e:
         return {"url": url, "status": 0, "error": str(e)}
+
 
 def build_urls(ids):
     qs = []
@@ -50,6 +60,7 @@ def build_urls(ids):
         urls.append(f"{API_BASE}{path}?{enc}")
     return urls
 
+
 def main():
     if len(sys.argv) < 3:
         print("usage: python tools/swift_lookup.py <ids.json> <out.json>")
@@ -62,15 +73,11 @@ def main():
     results = []
     for u in urls:
         results.append(try_get(u))
-    out = {
-        "ids": ids,
-        "attempted": urls,
-        "results": results,
-        "ts": int(time.time())
-    }
+    out = {"ids": ids, "attempted": urls, "results": results, "ts": int(time.time())}
     with open(outp, "w") as f:
         json.dump(out, f, indent=2)
     print(outp)
+
 
 if __name__ == "__main__":
     main()

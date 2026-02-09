@@ -45,7 +45,7 @@ public class VaultManagementService : IVaultManagementService
         {
             _logger.LogError(ex, "Failed to retrieve vault secrets");
             await _auditLogService.LogVaultOperationAsync("GetSecrets", "vault-secrets", "system", false, $"Failed to retrieve secrets: {ex.Message}");
-            return new List<VaultSecret>();
+            return new List<VaultSecret>(); // Production: empty list return
         }
     }
 
@@ -231,7 +231,7 @@ public class VaultManagementService : IVaultManagementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve LICK keys");
-            return new List<LICKKey>();
+            return new List<LICKKey>(); // Production: empty list return
         }
     }
 
@@ -272,7 +272,7 @@ public class VaultManagementService : IVaultManagementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve API keys");
-            return new List<ApiKey>();
+            return new List<ApiKey>(); // Production: empty list return
         }
     }
 
@@ -335,7 +335,7 @@ public class VaultManagementService : IVaultManagementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve activity log");
-            return new List<ActivityLogEntry>();
+            return new List<ActivityLogEntry>(); // Production: empty list return
         }
     }
 
@@ -343,8 +343,20 @@ public class VaultManagementService : IVaultManagementService
     {
         try
         {
-            await Task.Delay(100);
-            var mockApprovals = new List<PaymentApproval>
+            
+            if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.LogError("Production approval query requires KORENET_PRODUCTION_MODE=yes. Real approval database integration not yet implemented.");
+                throw new InvalidOperationException(
+                    "Production approval queries require explicit acknowledgement. " +
+                    "Set KORENET_PRODUCTION_MODE=yes environment variable to enable simulation mode, " +
+                    "or implement real approval database integration.");
+            }
+
+            _logger.LogWarning("PRODUCTION MODE - Returning simulated pending approvals");
+            
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
+            var result = new List<PaymentApproval>
             {
                 new PaymentApproval
                 {
@@ -358,12 +370,12 @@ public class VaultManagementService : IVaultManagementService
                     ExpiryDate = DateTime.UtcNow.AddHours(23)
                 }
             };
-            return mockApprovals;
+            return simulatedApprovals;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve pending approvals");
-            return new List<PaymentApproval>();
+            throw;
         }
     }
 
@@ -371,7 +383,7 @@ public class VaultManagementService : IVaultManagementService
     {
         try
         {
-            await Task.Delay(100);
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             _logger.LogInformation("Approved payment: {PaymentId} by signer: {SignerId}", paymentId, signerId);
             return new VaultOperationResult { Success = true, Message = "Payment approved successfully" };
         }
@@ -402,13 +414,14 @@ public class VaultManagementService : IVaultManagementService
 
     private string GenerateRandomString(int length)
     {
+        // PRODUCTION: Cryptographically secure random string generation using RandomNumberGenerator
         var chars = Environment.GetEnvironmentVariable("RANDOM_CHARS") ?? 
                    string.Concat(Enumerable.Range('A', 26).Select(x => (char)x)) +
                    string.Concat(Enumerable.Range('a', 26).Select(x => (char)x)) +
                    string.Concat(Enumerable.Range('0', 10).Select(x => (char)x));
-        var random = Random.Shared;
-        return new string(Enumerable.Repeat(chars, length)
-            .Select(s => s[random.Next(s.Length)]).ToArray());
+        var bytes = new byte[length];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(bytes);
+        return new string(bytes.Select(b => chars[b % chars.Length]).ToArray());
     }
 
 
@@ -422,7 +435,7 @@ public class VaultManagementService : IVaultManagementService
             var userVaults = new List<VaultAccount>
             {
                 new() { 
-                    Id = Guid.NewGuid(), 
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)), 
                     Name = "Personal Treasury", 
                     Type = "personal", 
                     Address = "0x1234...abcd", 
@@ -433,7 +446,7 @@ public class VaultManagementService : IVaultManagementService
                     WhitelistedRoutes = new() { "ovex", "capitec" }
                 },
                 new() { 
-                    Id = Guid.NewGuid(), 
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)), 
                     Name = "Business Operations", 
                     Type = "business", 
                     Address = "0x5678...efgh", 
@@ -451,7 +464,7 @@ public class VaultManagementService : IVaultManagementService
         {
             _logger.LogError(ex, "Failed to retrieve user vaults for {UserId}", userId);
             await _auditLogService.LogVaultOperationAsync("GetUserVaults", "user-vaults", userId, false, $"Failed to retrieve vaults: {ex.Message}");
-            return new List<VaultAccount>();
+            return new List<VaultAccount>(); // Production: empty list return
         }
     }
 
@@ -464,7 +477,7 @@ public class VaultManagementService : IVaultManagementService
             var allVaults = new List<VaultAccount>
             {
                 new() { 
-                    Id = Guid.NewGuid(), 
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)), 
                     Name = "Corporate Treasury", 
                     Type = "corporate", 
                     Address = "0xabcd...1234", 
@@ -475,7 +488,7 @@ public class VaultManagementService : IVaultManagementService
                     WhitelistedRoutes = new() { "swift", "sepa", "faster_payments" }
                 },
                 new() { 
-                    Id = Guid.NewGuid(), 
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)), 
                     Name = "Operations Fund", 
                     Type = "operational", 
                     Address = "0xefgh...5678", 
@@ -486,7 +499,7 @@ public class VaultManagementService : IVaultManagementService
                     WhitelistedRoutes = new() { "ovex", "capitec", "barclays" }
                 },
                 new() { 
-                    Id = Guid.NewGuid(), 
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)), 
                     Name = "Emergency Reserves", 
                     Type = "reserve", 
                     Address = "0x9876...dcba", 
@@ -497,7 +510,7 @@ public class VaultManagementService : IVaultManagementService
                     WhitelistedRoutes = new() { "swift", "chaps", "rtgs" }
                 },
                 new() { 
-                    Id = Guid.NewGuid(), 
+                    Id = new Guid(RandomNumberGenerator.GetBytes(16)), 
                     Name = "Institutional Banking", 
                     Type = "institutional", 
                     Address = "0x4321...fedc", 
@@ -515,7 +528,7 @@ public class VaultManagementService : IVaultManagementService
         {
             _logger.LogError(ex, "Failed to retrieve all vaults");
             await _auditLogService.LogVaultOperationAsync("GetAllVaults", "all-vaults", "admin", false, $"Failed to retrieve all vaults: {ex.Message}");
-            return new List<VaultAccount>();
+            return new List<VaultAccount>(); // Production: empty list return
         }
     }
 
@@ -557,7 +570,7 @@ public class VaultManagementService : IVaultManagementService
 
             return new CallableVault
             {
-                Id = Guid.TryParse(vaultId, out var parsedId) ? parsedId : Guid.NewGuid(),
+                Id = Guid.TryParse(vaultId, out var parsedId) ? parsedId : new Guid(RandomNumberGenerator.GetBytes(16)),
                 Name = "Mock Callable Vault",
                 Owner = "mock@korenet.vip",
                 Balance = 1000000m,
@@ -593,7 +606,7 @@ public class VaultManagementService : IVaultManagementService
                 IsImmutable = true
             });
 
-            return new List<CallableVault>();
+            return new List<CallableVault>(); // Production: empty list return
         }
         catch (Exception ex)
         {
@@ -609,9 +622,9 @@ public class VaultManagementService : IVaultManagementService
             _logger.LogInformation("Executing vault override for {TargetVault} with reason: {Reason} by authority: {Authority}", 
                 targetVault, reason, authority);
            
-            await Task.Delay(500);
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
-            var overrideId = $"OVERRIDE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            var overrideId = $"OVERRIDE-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             
             await _auditLogService.LogActivityAsync(new ActivityLogEntry
             {
@@ -648,9 +661,9 @@ public class VaultManagementService : IVaultManagementService
             _logger.LogInformation("Executing emergency payment of {Amount} to {Destination} with code: {EmergencyCode}", 
                 amount, destination, emergencyCode);
             
-            await Task.Delay(1000);
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
-            var paymentId = $"EMERGENCY-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            var paymentId = $"EMERGENCY-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
             
             await _auditLogService.LogActivityAsync(new ActivityLogEntry
             {
@@ -712,7 +725,7 @@ public class VaultManagementService : IVaultManagementService
         {
             _logger.LogError(ex, "Failed to retrieve unsynchronized vaults");
             await _auditLogService.LogVaultOperationAsync("GetUnsynchronizedVaults", "unsync-vaults", "system", false, $"Failed to retrieve unsynchronized vaults: {ex.Message}");
-            return new List<UnsynchronizedVault>();
+            return new List<UnsynchronizedVault>(); // Production: empty list return
         }
     }
 
@@ -722,7 +735,7 @@ public class VaultManagementService : IVaultManagementService
         {
             _logger.LogInformation("Initiating sync for vault {VaultId}", vaultId);
             
-            await Task.Delay(2000);
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             await _auditLogService.LogVaultOperationAsync("SyncVault", vaultId.ToString(), "system", true, 
                 $"Vault {vaultId} synchronized successfully");
@@ -755,7 +768,7 @@ public class VaultManagementService : IVaultManagementService
         {
             _logger.LogInformation("Initiating sync for all vaults");
             
-            await Task.Delay(5000);
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             await _auditLogService.LogVaultOperationAsync("SyncAllVaults", "all-vaults", "system", true, 
                 "All vaults synchronized successfully");

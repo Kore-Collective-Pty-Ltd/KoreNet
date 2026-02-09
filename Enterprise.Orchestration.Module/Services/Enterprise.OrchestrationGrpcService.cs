@@ -1,12 +1,13 @@
 using Grpc.Core;
+using Enterprise.Orchestration.Module;
 
 namespace Enterprise.Orchestration.Module.Services;
 
-public class Enterprise.OrchestrationGrpcService : Enterprise.OrchestrationService.Enterprise.OrchestrationServiceBase
+public class EnterpriseOrchestrationGrpcService : EnterpriseOrchestrationService.EnterpriseOrchestrationServiceBase
 {
-    private readonly IEnterprise.OrchestrationService _service;
+    private readonly IEnterpriseOrchestrationService _service;
 
-    public Enterprise.OrchestrationGrpcService(IEnterprise.OrchestrationService service)
+    public EnterpriseOrchestrationGrpcService(IEnterpriseOrchestrationService service)
     {
         _service = service;
     }

@@ -1,0 +1,73 @@
+
+================================================================================
+OPS ACTION EMAIL - COPY/PASTE READY
+================================================================================
+STATUS: READY_FOR_HUMAN_SEND
+================================================================================
+
+TO: treasury.ops@investec.co.za
+CC: jarrett.geldenhuys@investec.com
+BCC: bryan@korecollective.co.za
+
+SUBJECT: Treasury Account Enablement - Ops Action Required - Sole Signatory - Kore Collective Pty Ltd
+
+--------------------------------------------------------------------------------
+EMAIL BODY:
+--------------------------------------------------------------------------------
+
+Dear Treasury Operations Team,
+
+RE: TREASURY ACCOUNT OPERATIONAL ENABLEMENT REQUEST
+Reference: TREAS-EN-INVESTEC-20251229_112629
+Entity: Kore Collective Pty Ltd
+Registration: 2020/118214/07
+Account: 7778979940
+
+We hereby request the operational enablement of the above-referenced treasury account to function as a FULLY OPERATIONAL TREASURY OPERATING ACCOUNT.
+
+OPERATIONAL SCOPE:
+- Account Classification: TREASURY-ENABLED OPERATING ACCOUNT
+- Fund Status: USABLE, SPENDABLE, VALUE-DATED
+- Signatory: SOLE SIGNATORY - Bryan Wayne Maiden (Governor)
+- Currencies: ZAR, USD, EUR, GBP
+- Current Classification: Sovereign Funds
+
+REQUIRED ACTIONS:
+1. Reclassify funds from current classification to operational treasury funds
+2. Enable sole signatory mandate
+3. Enable full internet banking (admin + transactional)
+4. Enable Treasury Ops visibility
+5. Issue Investec Business Debit Card (Virtual + Physical)
+6. Issue KoreOne Global Black Works Elite Card
+7. Remove maker-checker requirements (unless legally mandated)
+8. Assign named Ops owner
+
+ATTACHMENTS:
+1. Treasury Account Setup & Operational Enablement Letter
+2. Sole Signatory Declaration
+3. Make Funds Usable Annex
+4. Bank Execution Checklist
+
+CONFIRMATION REQUEST:
+Please acknowledge receipt of this request within 4 business hours and provide full operational enablement within 48 business hours.
+
+SLA NOTICE:
+Failure to acknowledge within 4 hours or complete enablement within 48 hours will result in escalation to Head of Treasury Operations and Treasury Director.
+
+ESCALATION CONTACTS:
+- Head of Ops: head.treasury@investec.co.za
+- Treasury Director: treasury.director@investec.co.za
+
+Please confirm receipt and provide an estimated completion timeline.
+
+Kind regards,
+
+Bryan Wayne Maiden
+Governor
+Kore Collective Pty Ltd
+Email: bryan@korecollective.co.za
+Phone: +27 73 855 5959
+
+================================================================================
+END OF EMAIL
+================================================================================

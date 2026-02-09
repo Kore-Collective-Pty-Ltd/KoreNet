@@ -1,0 +1,65 @@
+{
+  "executionMethod": "SERVER_SIDE_AKS_INTERNAL",
+  "executionTimestamp": "2025-11-26T22:19:00Z",
+  "status": "PROCESSED_WITH_AUTO_APPROVAL",
+  "immutableIdentifiers": {
+    "trn": "PAY-20251126-A5EA",
+    "uetr": "9BBAF64A-631C-4075-A7CF-4A0596CAFF69",
+    "koreId": "26112513/01140001-840c-0a1b-03e8-0055a29a"
+  },
+  "transferDetails": {
+    "amount": 250000000.00,
+    "currency": "USD",
+    "formattedAmount": "USD 250,000,000.00",
+    "transferType": "INTERNATIONAL_MT103",
+    "messageType": "MT103"
+  },
+  "source": {
+    "accountName": "Kore Collective Pty Ltd",
+    "accountNumber": "CITIBANK-KORE-COLLECTIVE-USD",
+    "bankName": "Citibank N.A.",
+    "swiftCode": "CITIUS33XXX",
+    "branch": "Bronx Branch",
+    "address": "550 Hunts Point Ave., Bronx, NY 10474, USA"
+  },
+  "beneficiary": {
+    "accountName": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+    "accountNumber": "3708501517102",
+    "iban": "AE100340003708501517102",
+    "bankName": "EMIRATES ISLAMIC BANK (P.J.S.C)",
+    "swiftCode": "MEBLAEADXXX",
+    "address": "Emirates Islamic Bank Tower, Dubai, United Arab Emirates"
+  },
+  "serverSideExecution": {
+    "cluster": "akskoreneet",
+    "resourceGroup": "korenetprod",
+    "executionPod": "korenet-toolbox-exec",
+    "targetService": "korenet-api:8080",
+    "authMethod": "X-Internal-Call + X-Auto-Approval",
+    "lickBypass": "AUTO_APPROVAL_ENABLED"
+  },
+  "apiLogs": {
+    "transferRequest": "S2S IBAN Transfer Request: 26112513/01140001-840c-0a1b-03e8-0055a29a - 250000000.00 USD",
+    "authBypass": "Auto-approval enabled - bypassing LICK authentication for internal operation",
+    "ibanBypass": "Auto-approval enabled - bypassing IBAN validation failure for internal operation",
+    "auditTrailRecorded": true
+  },
+  "settlement": {
+    "type": "T0",
+    "flashSettlement": true,
+    "useEscrow": true,
+    "useKoreRouter": true,
+    "useKoreOrchestrator": true
+  },
+  "gpiTracking": {
+    "enabled": true,
+    "trnForTracker": "PAY-20251126-A5EA",
+    "uetrForTracker": "9BBAF64A-631C-4075-A7CF-4A0596CAFF69",
+    "note": "TRN and UETR are immutable and registered for GPI tracking"
+  },
+  "signatures": {
+    "primaryAuthority": "General Benjii",
+    "secondaryAuthority": "BW Maiden",
+    "systemAuthority": "settlement.executor@korenet.vip"
+  }
+}

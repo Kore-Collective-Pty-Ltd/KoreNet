@@ -14,9 +14,9 @@ namespace KoreNet.API.Controllers
         [HttpPost("production")]
         public async Task<IActionResult> DeployProduction([FromBody] ProductionDeploymentRequest request)
         {
+            var deploymentId = $"DEPLOY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var deploymentId = $"DEPLOY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
                 
                 var serviceStatuses = request.EnabledServices.Select(service => new
                 {

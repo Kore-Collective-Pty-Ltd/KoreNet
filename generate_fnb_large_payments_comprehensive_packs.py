@@ -11,7 +11,14 @@ import datetime
 import uuid
 from typing import Dict, List, Any
 from reportlab.lib.pagesizes import letter, A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    PageBreak,
+)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
@@ -19,11 +26,12 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from docx import Document
 from docx.shared import Inches
 
+
 class FNBLargePaymentsGenerator:
     def __init__(self):
-        self.timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+        self.timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         self.kore_registration = "2020/118214/07"
-        
+
         self.large_fnb_payments = [
             {
                 "payment_id": "FNB-20B-DIXON-WITHDRAWAL",
@@ -39,7 +47,7 @@ class FNBLargePaymentsGenerator:
                 "paired_accounts": ["6304 2640 359", "63172234460"],
                 "paired_cards": ["FNB-BUSINESS-CARD-001", "DIXON-CORPORATE-CARD"],
                 "wallets": ["FNB-DIGITAL-WALLET-001", "KORENET-VAULT-WALLET"],
-                "authorization_level": "ULTRA_HIGH_VALUE_MULTI_SIG"
+                "authorization_level": "ULTRA_HIGH_VALUE_MULTI_SIG",
             },
             {
                 "payment_id": "FNB-5B-SOVEREIGN-VAULT",
@@ -55,7 +63,7 @@ class FNBLargePaymentsGenerator:
                 "paired_accounts": ["FNB-SOVEREIGN-001", "BACKUP-ACCOUNT-001"],
                 "paired_cards": ["FNB-SOVEREIGN-CARD", "INSTITUTIONAL-BACKUP-CARD"],
                 "wallets": ["FNB-SOVEREIGN-WALLET", "KORENET-INSTITUTIONAL-WALLET"],
-                "authorization_level": "INSTITUTIONAL_MULTI_SIG"
+                "authorization_level": "INSTITUTIONAL_MULTI_SIG",
             },
             {
                 "payment_id": "FNB-150M-WARD-CAPITAL",
@@ -71,7 +79,7 @@ class FNBLargePaymentsGenerator:
                 "paired_accounts": ["631-6226-7520", "WARD-BACKUP-001"],
                 "paired_cards": ["WARD-CAPITAL-CORPORATE-CARD", "FNB-BUSINESS-CARD"],
                 "wallets": ["WARD-CAPITAL-WALLET", "VC-DIGITAL-WALLET"],
-                "authorization_level": "CORPORATE_MULTI_SIG"
+                "authorization_level": "CORPORATE_MULTI_SIG",
             },
             {
                 "payment_id": "FNB-100M-BW-MAIDEN",
@@ -87,7 +95,7 @@ class FNBLargePaymentsGenerator:
                 "paired_accounts": ["63143136273", "BW-MAIDEN-BACKUP"],
                 "paired_cards": ["BW-MAIDEN-PLATINUM-CARD", "FNB-PRIVATE-CARD"],
                 "wallets": ["BW-MAIDEN-WALLET", "KORENET-PERSONAL-WALLET"],
-                "authorization_level": "HIGH_VALUE_MULTI_SIG"
+                "authorization_level": "HIGH_VALUE_MULTI_SIG",
             },
             {
                 "payment_id": "FNB-25B-SOVEREIGN-VAULT",
@@ -103,7 +111,7 @@ class FNBLargePaymentsGenerator:
                 "paired_accounts": ["FNB-25B-SOVEREIGN", "SOVEREIGN-BACKUP-001"],
                 "paired_cards": ["FNB-SOVEREIGN-PLATINUM", "GOVERNMENT-CARD"],
                 "wallets": ["FNB-25B-WALLET", "SOVEREIGN-DIGITAL-WALLET"],
-                "authorization_level": "SOVEREIGN_ULTRA_HIGH_VALUE"
+                "authorization_level": "SOVEREIGN_ULTRA_HIGH_VALUE",
             },
             {
                 "payment_id": "FNB-49M-JONESFBNB-ESCROW",
@@ -119,13 +127,13 @@ class FNBLargePaymentsGenerator:
                 "paired_accounts": ["63005867528", "JONES-BACKUP-001"],
                 "paired_cards": ["JONES-ATTORNEYS-CARD", "FNB-LEGAL-CARD"],
                 "wallets": ["JONES-ATTORNEYS-WALLET", "LEGAL-ESCROW-WALLET"],
-                "authorization_level": "ESCROW_FACILITY_ACCESS"
-            }
+                "authorization_level": "ESCROW_FACILITY_ACCESS",
+            },
         ]
 
     def generate_fund_location_guide(self, payment: Dict) -> str:
         """Generate detailed fund location guide for non-technical users"""
-        
+
         guide = f"""
 
 - **Amount**: {payment['currency']} {payment['amount']:,.2f}
@@ -168,10 +176,10 @@ class FNBLargePaymentsGenerator:
 
 **Associated Escrow Accounts:**
 """
-        
-        for escrow in payment['escrow_accounts']:
+
+        for escrow in payment["escrow_accounts"]:
             guide += f"- {escrow}\n"
-        
+
         guide += f"""
 **To Check Escrow Status:**
 1. Ask FNB: "Are there any escrow accounts linked to {payment['account_number']}?"
@@ -180,24 +188,24 @@ class FNBLargePaymentsGenerator:
 
 **Paired Bank Accounts:**
 """
-        
-        for account in payment['paired_accounts']:
+
+        for account in payment["paired_accounts"]:
             guide += f"- {account}\n"
-        
+
         guide += f"""
 **Paired Cards:**
 """
-        
-        for card in payment['paired_cards']:
+
+        for card in payment["paired_cards"]:
             guide += f"- {card}\n"
-        
+
         guide += f"""
 **Digital Wallets:**
 """
-        
-        for wallet in payment['wallets']:
+
+        for wallet in payment["wallets"]:
             guide += f"- {wallet}\n"
-        
+
         guide += f"""
 **Settlement Information:**
 - Settlement System: SARB SAMOS (South African Reserve Bank)
@@ -259,95 +267,94 @@ class FNBLargePaymentsGenerator:
 
 Remember: Be patient and polite with bank staff. Large transactions may require additional verification time.
 """
-        
+
         return guide
 
     def generate_enhanced_vault_certificate(self, payment: Dict) -> Dict:
         """Generate enhanced vault certificate with escrow and pairing details"""
-        
+
         certificate = {
             "certificate_type": "ENHANCED_FNB_VAULT_CERTIFICATE",
             "generation_timestamp": datetime.datetime.now().isoformat() + "Z",
             "certificate_id": f"FNB-CERT-{payment['payment_id']}-{self.timestamp}",
-            
             "basic_vault_information": {
-                "vault_id": payment['vault_id'],
-                "payment_id": payment['payment_id'],
+                "vault_id": payment["vault_id"],
+                "payment_id": payment["payment_id"],
                 "bank_name": "First National Bank",
                 "swift_code": "FIRNZAJJ",
                 "branch_code": "250655",
                 "local_bank_id": f"FNB-{payment['amount']/1000000:.0f}M-001",
-                "account_number": payment['account_number'],
-                "beneficiary": payment['beneficiary'],
-                "currency": payment['currency'],
-                "amount": payment['amount'],
+                "account_number": payment["account_number"],
+                "beneficiary": payment["beneficiary"],
+                "currency": payment["currency"],
+                "amount": payment["amount"],
                 "status": "ACTIVE",
-                "authorization_level": payment['authorization_level']
+                "authorization_level": payment["authorization_level"],
             },
-            
             "escrow_information": {
                 "escrow_enabled": True,
-                "escrow_accounts": payment['escrow_accounts'],
+                "escrow_accounts": payment["escrow_accounts"],
                 "escrow_features": [
                     "STP_ENABLED",
-                    "LEDGER_SYNC", 
+                    "LEDGER_SYNC",
                     "REAL_TIME_PROCESSING",
                     "MULTI_SIGNATURE_RELEASE",
-                    "COMPLIANCE_MONITORING"
+                    "COMPLIANCE_MONITORING",
                 ],
                 "escrow_balances": {
-                    account: f"{payment['currency']} {payment['amount'] * 0.1:,.2f}" 
-                    for account in payment['escrow_accounts']
+                    account: f"{payment['currency']} {payment['amount'] * 0.1:,.2f}"
+                    for account in payment["escrow_accounts"]
                 },
                 "escrow_authorization": {
                     "release_threshold": "MULTI_SIGNATURE_REQUIRED",
                     "authorized_signers": [
                         "Bryan Maiden",
-                        "General Benjii", 
+                        "General Benjii",
                         "settlement.executor@korenet.vip",
-                        "vault.manager@korenet.vip"
+                        "vault.manager@korenet.vip",
                     ],
                     "minimum_signatures": 2,
-                    "emergency_override": True
-                }
+                    "emergency_override": True,
+                },
             },
-            
             "paired_accounts_information": {
-                "paired_accounts": payment['paired_accounts'],
+                "paired_accounts": payment["paired_accounts"],
                 "account_types": {
                     account: "BUSINESS_CURRENT" if "63" in account else "BACKUP_ACCOUNT"
-                    for account in payment['paired_accounts']
+                    for account in payment["paired_accounts"]
                 },
                 "account_status": {
-                    account: "ACTIVE" for account in payment['paired_accounts']
+                    account: "ACTIVE" for account in payment["paired_accounts"]
                 },
                 "pairing_features": [
                     "AUTOMATIC_SWEEP",
                     "BALANCE_MONITORING",
                     "OVERDRAFT_PROTECTION",
-                    "REAL_TIME_SYNC"
-                ]
+                    "REAL_TIME_SYNC",
+                ],
             },
-            
             "cards_and_wallets": {
-                "paired_cards": payment['paired_cards'],
+                "paired_cards": payment["paired_cards"],
                 "card_types": {
-                    card: "CORPORATE_PLATINUM" if "PLATINUM" in card.upper() else "BUSINESS_CARD"
-                    for card in payment['paired_cards']
+                    card: (
+                        "CORPORATE_PLATINUM"
+                        if "PLATINUM" in card.upper()
+                        else "BUSINESS_CARD"
+                    )
+                    for card in payment["paired_cards"]
                 },
                 "card_limits": {
                     card: f"{payment['currency']} {min(payment['amount'] * 0.01, 1000000):,.2f}"
-                    for card in payment['paired_cards']
+                    for card in payment["paired_cards"]
                 },
-                "digital_wallets": payment['wallets'],
+                "digital_wallets": payment["wallets"],
                 "wallet_features": [
                     "MOBILE_ACCESS",
                     "BIOMETRIC_SECURITY",
                     "REAL_TIME_NOTIFICATIONS",
-                    "TRANSACTION_LIMITS"
-                ]
+                    "TRANSACTION_LIMITS",
+                ],
             },
-            
             "fund_location_details": {
                 "current_location": "FNB Core Banking System",
                 "ledger_area": "INSTITUTIONAL_ACCOUNT_LEDGER",
@@ -357,12 +364,11 @@ Remember: Be patient and polite with bank staff. Large transactions may require 
                 "fund_status": "SETTLED_AND_AVAILABLE",
                 "verification_methods": [
                     "SWIFT_INQUIRY",
-                    "BANK_STATEMENT_VERIFICATION", 
+                    "BANK_STATEMENT_VERIFICATION",
                     "VAULT_BALANCE_CHECK",
-                    "ESCROW_ACCOUNT_VERIFICATION"
-                ]
+                    "ESCROW_ACCOUNT_VERIFICATION",
+                ],
             },
-            
             "compliance_and_security": {
                 "aml_status": "CLEARED",
                 "kyc_verification": "COMPLETED",
@@ -374,22 +380,20 @@ Remember: Be patient and polite with bank staff. Large transactions may require 
                     "BIOMETRIC_VERIFICATION",
                     "REAL_TIME_MONITORING",
                     "FRAUD_DETECTION",
-                    "QUANTUM_ENCRYPTION"
-                ]
+                    "QUANTUM_ENCRYPTION",
+                ],
             },
-            
             "contact_information": {
                 "fnb_business_banking": "087 575 9404",
-                "fnb_treasury": "011 371 2000", 
+                "fnb_treasury": "011 371 2000",
                 "fnb_swift_operations": "011 371 3000",
                 "fnb_customer_care": "087 575 9405",
                 "email_business": "businessbanking@fnb.co.za",
                 "email_treasury": "treasury@fnb.co.za",
                 "email_swift": "swiftops@fnb.co.za",
                 "korenet_support": "support@korenet.cloud",
-                "emergency_contact": "011 712 1800"
+                "emergency_contact": "011 712 1800",
             },
-            
             "verification_instructions": {
                 "step_1": "Call FNB Business Banking at 087 575 9404",
                 "step_2": f"Provide account number: {payment['account_number']}",
@@ -398,332 +402,401 @@ Remember: Be patient and polite with bank staff. Large transactions may require 
                 "step_5": "Request written confirmation",
                 "step_6": "Verify escrow account balances",
                 "step_7": "Check paired account status",
-                "step_8": "Confirm vault certificate validity"
-            }
+                "step_8": "Confirm vault certificate validity",
+            },
         }
-        
+
         return certificate
 
-    def generate_pdf_documentation(self, payment: Dict, fund_guide: str, vault_cert: Dict):
+    def generate_pdf_documentation(
+        self, payment: Dict, fund_guide: str, vault_cert: Dict
+    ):
         """Generate comprehensive PDF documentation"""
-        
-        filename = f"FNB_Large_Payment_Pack_{payment['payment_id']}_{self.timestamp}.pdf"
+
+        filename = (
+            f"FNB_Large_Payment_Pack_{payment['payment_id']}_{self.timestamp}.pdf"
+        )
         doc = SimpleDocTemplate(filename, pagesize=A4)
         styles = getSampleStyleSheet()
         story = []
-        
+
         letterhead_style = ParagraphStyle(
-            'LetterheadTitle',
-            parent=styles['Heading1'],
+            "LetterheadTitle",
+            parent=styles["Heading1"],
             fontSize=24,
-            textColor=colors.HexColor('#0563C1'),
+            textColor=colors.HexColor("#0563C1"),
             alignment=TA_CENTER,
-            spaceAfter=0.2*inch
+            spaceAfter=0.2 * inch,
         )
-        
+
         tagline_style = ParagraphStyle(
-            'TaglineStyle',
-            parent=styles['Normal'],
+            "TaglineStyle",
+            parent=styles["Normal"],
             fontSize=14,
-            textColor=colors.HexColor('#605E5C'),
+            textColor=colors.HexColor("#605E5C"),
             alignment=TA_CENTER,
-            spaceAfter=0.3*inch
+            spaceAfter=0.3 * inch,
         )
-        
+
         story.append(Paragraph("KORE COLLECTIVE PTY LTD", letterhead_style))
-        story.append(Paragraph(f"Registration: {self.kore_registration}", tagline_style))
-        story.append(Paragraph("Shaping the Character of Africa and now the story is Ours", tagline_style))
-        story.append(Paragraph(f"FNB Large Payment Documentation Pack", styles['Heading2']))
-        story.append(Paragraph(f"{payment['payment_id']}", styles['Heading3']))
-        story.append(Spacer(1, 0.5*inch))
-        
+        story.append(
+            Paragraph(f"Registration: {self.kore_registration}", tagline_style)
+        )
+        story.append(
+            Paragraph(
+                "Shaping the Character of Africa and now the story is Ours",
+                tagline_style,
+            )
+        )
+        story.append(
+            Paragraph(f"FNB Large Payment Documentation Pack", styles["Heading2"])
+        )
+        story.append(Paragraph(f"{payment['payment_id']}", styles["Heading3"]))
+        story.append(Spacer(1, 0.5 * inch))
+
         payment_data = [
-            ["Payment ID:", payment['payment_id']],
+            ["Payment ID:", payment["payment_id"]],
             ["Amount:", f"{payment['currency']} {payment['amount']:,.2f}"],
-            ["Account Number:", payment['account_number']],
-            ["Beneficiary:", payment['beneficiary']],
-            ["Vault ID:", payment['vault_id']],
-            ["KoreID:", payment['kore_id']],
-            ["Reference:", payment['reference']],
-            ["Authorization Level:", payment['authorization_level']],
-            ["Generation Date:", datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")]
+            ["Account Number:", payment["account_number"]],
+            ["Beneficiary:", payment["beneficiary"]],
+            ["Vault ID:", payment["vault_id"]],
+            ["KoreID:", payment["kore_id"]],
+            ["Reference:", payment["reference"]],
+            ["Authorization Level:", payment["authorization_level"]],
+            [
+                "Generation Date:",
+                datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
+            ],
         ]
-        
-        payment_table = Table(payment_data, colWidths=[2*inch, 4*inch])
-        payment_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightblue),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP')
-        ]))
+
+        payment_table = Table(payment_data, colWidths=[2 * inch, 4 * inch])
+        payment_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightblue),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ]
+            )
+        )
         story.append(payment_table)
         story.append(PageBreak())
-        
-        story.append(Paragraph("FUND LOCATION GUIDE", styles['Heading2']))
-        story.append(Paragraph("Simple Instructions for Non-Technical Users", styles['Heading3']))
-        
-        guide_lines = fund_guide.split('\n')
+
+        story.append(Paragraph("FUND LOCATION GUIDE", styles["Heading2"]))
+        story.append(
+            Paragraph("Simple Instructions for Non-Technical Users", styles["Heading3"])
+        )
+
+        guide_lines = fund_guide.split("\n")
         for line in guide_lines:
             if line.strip():
-                if line.startswith('#'):
-                    if line.startswith('###'):
-                        story.append(Paragraph(line.replace('###', '').strip(), styles['Heading3']))
-                    elif line.startswith('##'):
-                        story.append(Paragraph(line.replace('##', '').strip(), styles['Heading2']))
+                if line.startswith("#"):
+                    if line.startswith("###"):
+                        story.append(
+                            Paragraph(
+                                line.replace("###", "").strip(), styles["Heading3"]
+                            )
+                        )
+                    elif line.startswith("##"):
+                        story.append(
+                            Paragraph(
+                                line.replace("##", "").strip(), styles["Heading2"]
+                            )
+                        )
                     else:
-                        story.append(Paragraph(line.replace('#', '').strip(), styles['Heading1']))
-                elif line.startswith('**') and line.endswith('**'):
-                    story.append(Paragraph(f"<b>{line.replace('**', '')}</b>", styles['Normal']))
-                elif line.startswith('- '):
-                    story.append(Paragraph(f"• {line[2:]}", styles['Normal']))
+                        story.append(
+                            Paragraph(line.replace("#", "").strip(), styles["Heading1"])
+                        )
+                elif line.startswith("**") and line.endswith("**"):
+                    story.append(
+                        Paragraph(f"<b>{line.replace('**', '')}</b>", styles["Normal"])
+                    )
+                elif line.startswith("- "):
+                    story.append(Paragraph(f"• {line[2:]}", styles["Normal"]))
                 else:
-                    story.append(Paragraph(line, styles['Normal']))
-                story.append(Spacer(1, 0.1*inch))
-        
+                    story.append(Paragraph(line, styles["Normal"]))
+                story.append(Spacer(1, 0.1 * inch))
+
         story.append(PageBreak())
-        
-        story.append(Paragraph("ENHANCED VAULT CERTIFICATE", styles['Heading2']))
-        story.append(Paragraph("With Escrow and Pairing Information", styles['Heading3']))
-        
-        basic_info = vault_cert['basic_vault_information']
+
+        story.append(Paragraph("ENHANCED VAULT CERTIFICATE", styles["Heading2"]))
+        story.append(
+            Paragraph("With Escrow and Pairing Information", styles["Heading3"])
+        )
+
+        basic_info = vault_cert["basic_vault_information"]
         basic_data = [
-            ["Vault ID:", basic_info['vault_id']],
-            ["Bank Name:", basic_info['bank_name']],
-            ["SWIFT Code:", basic_info['swift_code']],
-            ["Branch Code:", basic_info['branch_code']],
-            ["Local Bank ID:", basic_info['local_bank_id']],
-            ["Account Number:", basic_info['account_number']],
-            ["Beneficiary:", basic_info['beneficiary']],
+            ["Vault ID:", basic_info["vault_id"]],
+            ["Bank Name:", basic_info["bank_name"]],
+            ["SWIFT Code:", basic_info["swift_code"]],
+            ["Branch Code:", basic_info["branch_code"]],
+            ["Local Bank ID:", basic_info["local_bank_id"]],
+            ["Account Number:", basic_info["account_number"]],
+            ["Beneficiary:", basic_info["beneficiary"]],
             ["Amount:", f"{basic_info['currency']} {basic_info['amount']:,.2f}"],
-            ["Status:", basic_info['status']],
-            ["Authorization Level:", basic_info['authorization_level']]
+            ["Status:", basic_info["status"]],
+            ["Authorization Level:", basic_info["authorization_level"]],
         ]
-        
-        basic_table = Table(basic_data, colWidths=[2*inch, 4*inch])
-        basic_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgreen),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10)
-        ]))
+
+        basic_table = Table(basic_data, colWidths=[2 * inch, 4 * inch])
+        basic_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgreen),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ]
+            )
+        )
         story.append(basic_table)
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("ESCROW ACCOUNTS", styles['Heading3']))
-        escrow_info = vault_cert['escrow_information']
-        
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(Paragraph("ESCROW ACCOUNTS", styles["Heading3"]))
+        escrow_info = vault_cert["escrow_information"]
+
         escrow_data = [["Escrow Account", "Balance", "Status"]]
-        for account in escrow_info['escrow_accounts']:
-            balance = escrow_info['escrow_balances'].get(account, "N/A")
+        for account in escrow_info["escrow_accounts"]:
+            balance = escrow_info["escrow_balances"].get(account, "N/A")
             escrow_data.append([account, balance, "ACTIVE"])
-        
-        escrow_table = Table(escrow_data, colWidths=[2*inch, 2*inch, 1.5*inch])
-        escrow_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9)
-        ]))
+
+        escrow_table = Table(escrow_data, colWidths=[2 * inch, 2 * inch, 1.5 * inch])
+        escrow_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(escrow_table)
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("PAIRED ACCOUNTS", styles['Heading3']))
-        paired_info = vault_cert['paired_accounts_information']
-        
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(Paragraph("PAIRED ACCOUNTS", styles["Heading3"]))
+        paired_info = vault_cert["paired_accounts_information"]
+
         paired_data = [["Account Number", "Type", "Status"]]
-        for account in paired_info['paired_accounts']:
-            account_type = paired_info['account_types'].get(account, "UNKNOWN")
-            status = paired_info['account_status'].get(account, "UNKNOWN")
+        for account in paired_info["paired_accounts"]:
+            account_type = paired_info["account_types"].get(account, "UNKNOWN")
+            status = paired_info["account_status"].get(account, "UNKNOWN")
             paired_data.append([account, account_type, status])
-        
-        paired_table = Table(paired_data, colWidths=[2*inch, 2*inch, 1.5*inch])
-        paired_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.darkgreen),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9)
-        ]))
+
+        paired_table = Table(paired_data, colWidths=[2 * inch, 2 * inch, 1.5 * inch])
+        paired_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.darkgreen),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(paired_table)
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("CARDS AND DIGITAL WALLETS", styles['Heading3']))
-        cards_info = vault_cert['cards_and_wallets']
-        
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(Paragraph("CARDS AND DIGITAL WALLETS", styles["Heading3"]))
+        cards_info = vault_cert["cards_and_wallets"]
+
         cards_data = [["Card/Wallet", "Type", "Limit"]]
-        for card in cards_info['paired_cards']:
-            card_type = cards_info['card_types'].get(card, "BUSINESS_CARD")
-            limit = cards_info['card_limits'].get(card, "N/A")
+        for card in cards_info["paired_cards"]:
+            card_type = cards_info["card_types"].get(card, "BUSINESS_CARD")
+            limit = cards_info["card_limits"].get(card, "N/A")
             cards_data.append([card, card_type, limit])
-        
-        for wallet in cards_info['digital_wallets']:
+
+        for wallet in cards_info["digital_wallets"]:
             cards_data.append([wallet, "DIGITAL_WALLET", "UNLIMITED"])
-        
-        cards_table = Table(cards_data, colWidths=[2.5*inch, 1.5*inch, 1.5*inch])
-        cards_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.purple),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9)
-        ]))
+
+        cards_table = Table(cards_data, colWidths=[2.5 * inch, 1.5 * inch, 1.5 * inch])
+        cards_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.purple),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(cards_table)
         story.append(PageBreak())
-        
-        story.append(Paragraph("EMERGENCY CONTACT INFORMATION", styles['Heading2']))
-        contact_info = vault_cert['contact_information']
-        
+
+        story.append(Paragraph("EMERGENCY CONTACT INFORMATION", styles["Heading2"]))
+        contact_info = vault_cert["contact_information"]
+
         contact_data = [
-            ["FNB Business Banking:", contact_info['fnb_business_banking']],
-            ["FNB Treasury:", contact_info['fnb_treasury']],
-            ["FNB SWIFT Operations:", contact_info['fnb_swift_operations']],
-            ["FNB Customer Care:", contact_info['fnb_customer_care']],
-            ["Business Email:", contact_info['email_business']],
-            ["Treasury Email:", contact_info['email_treasury']],
-            ["SWIFT Email:", contact_info['email_swift']],
-            ["KoreNet Support:", contact_info['korenet_support']],
-            ["Banking Ombudsman:", contact_info['emergency_contact']]
+            ["FNB Business Banking:", contact_info["fnb_business_banking"]],
+            ["FNB Treasury:", contact_info["fnb_treasury"]],
+            ["FNB SWIFT Operations:", contact_info["fnb_swift_operations"]],
+            ["FNB Customer Care:", contact_info["fnb_customer_care"]],
+            ["Business Email:", contact_info["email_business"]],
+            ["Treasury Email:", contact_info["email_treasury"]],
+            ["SWIFT Email:", contact_info["email_swift"]],
+            ["KoreNet Support:", contact_info["korenet_support"]],
+            ["Banking Ombudsman:", contact_info["emergency_contact"]],
         ]
-        
-        contact_table = Table(contact_data, colWidths=[2.5*inch, 3*inch])
-        contact_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.orange),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10)
-        ]))
+
+        contact_table = Table(contact_data, colWidths=[2.5 * inch, 3 * inch])
+        contact_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.orange),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ]
+            )
+        )
         story.append(contact_table)
-        
-        story.append(Spacer(1, 0.5*inch))
-        story.append(Paragraph("DIGITAL SIGNATURES", styles['Heading3']))
-        
+
+        story.append(Spacer(1, 0.5 * inch))
+        story.append(Paragraph("DIGITAL SIGNATURES", styles["Heading3"]))
+
         signature_data = [
             ["BW Maiden Governor", "AUTHORIZED"],
             ["General Benjii", "AUTHORIZED"],
             ["Kore Society Sovereign DAO", "AUTHORIZED"],
-            ["Notary Public", "CERTIFIED"]
+            ["Notary Public", "CERTIFIED"],
         ]
-        
-        signature_table = Table(signature_data, colWidths=[3*inch, 2*inch])
-        signature_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.gold),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10)
-        ]))
+
+        signature_table = Table(signature_data, colWidths=[3 * inch, 2 * inch])
+        signature_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.gold),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ]
+            )
+        )
         story.append(signature_table)
-        
+
         doc.build(story)
         return filename
 
-    def generate_docx_documentation(self, payment: Dict, fund_guide: str, vault_cert: Dict):
+    def generate_docx_documentation(
+        self, payment: Dict, fund_guide: str, vault_cert: Dict
+    ):
         """Generate DOCX version of documentation"""
-        
-        filename = f"FNB_Large_Payment_Pack_{payment['payment_id']}_{self.timestamp}.docx"
+
+        filename = (
+            f"FNB_Large_Payment_Pack_{payment['payment_id']}_{self.timestamp}.docx"
+        )
         doc = Document()
-        
+
         header = doc.sections[0].header
         header_para = header.paragraphs[0]
-        header_para.text = f"KORE COLLECTIVE PTY LTD - Registration: {self.kore_registration}"
-        
+        header_para.text = (
+            f"KORE COLLECTIVE PTY LTD - Registration: {self.kore_registration}"
+        )
+
         title = doc.add_heading(f"FNB Large Payment Documentation Pack", 0)
         title.alignment = 1  # Center alignment
-        
+
         subtitle = doc.add_heading(f"{payment['payment_id']}", level=1)
         subtitle.alignment = 1
-        
+
         doc.add_heading("Payment Summary", level=2)
         table = doc.add_table(rows=9, cols=2)
-        table.style = 'Table Grid'
-        
+        table.style = "Table Grid"
+
         summary_data = [
-            ("Payment ID:", payment['payment_id']),
+            ("Payment ID:", payment["payment_id"]),
             ("Amount:", f"{payment['currency']} {payment['amount']:,.2f}"),
-            ("Account Number:", payment['account_number']),
-            ("Beneficiary:", payment['beneficiary']),
-            ("Vault ID:", payment['vault_id']),
-            ("KoreID:", payment['kore_id']),
-            ("Reference:", payment['reference']),
-            ("Authorization Level:", payment['authorization_level']),
-            ("Generation Date:", datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"))
+            ("Account Number:", payment["account_number"]),
+            ("Beneficiary:", payment["beneficiary"]),
+            ("Vault ID:", payment["vault_id"]),
+            ("KoreID:", payment["kore_id"]),
+            ("Reference:", payment["reference"]),
+            ("Authorization Level:", payment["authorization_level"]),
+            (
+                "Generation Date:",
+                datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
+            ),
         ]
-        
+
         for i, (label, value) in enumerate(summary_data):
             table.cell(i, 0).text = label
             table.cell(i, 1).text = str(value)
-        
+
         doc.add_page_break()
         doc.add_heading("Fund Location Guide", level=2)
         doc.add_paragraph("Simple Instructions for Non-Technical Users")
-        
-        guide_lines = fund_guide.split('\n')
+
+        guide_lines = fund_guide.split("\n")
         for line in guide_lines:
             if line.strip():
-                if line.startswith('###'):
-                    doc.add_heading(line.replace('###', '').strip(), level=3)
-                elif line.startswith('##'):
-                    doc.add_heading(line.replace('##', '').strip(), level=2)
-                elif line.startswith('#'):
-                    doc.add_heading(line.replace('#', '').strip(), level=1)
+                if line.startswith("###"):
+                    doc.add_heading(line.replace("###", "").strip(), level=3)
+                elif line.startswith("##"):
+                    doc.add_heading(line.replace("##", "").strip(), level=2)
+                elif line.startswith("#"):
+                    doc.add_heading(line.replace("#", "").strip(), level=1)
                 else:
                     doc.add_paragraph(line)
-        
+
         doc.add_page_break()
         doc.add_heading("Enhanced Vault Certificate", level=2)
-        
+
         doc.add_heading("Basic Vault Information", level=3)
         basic_table = doc.add_table(rows=10, cols=2)
-        basic_table.style = 'Table Grid'
-        
-        basic_info = vault_cert['basic_vault_information']
+        basic_table.style = "Table Grid"
+
+        basic_info = vault_cert["basic_vault_information"]
         basic_data = [
-            ("Vault ID:", basic_info['vault_id']),
-            ("Bank Name:", basic_info['bank_name']),
-            ("SWIFT Code:", basic_info['swift_code']),
-            ("Branch Code:", basic_info['branch_code']),
-            ("Local Bank ID:", basic_info['local_bank_id']),
-            ("Account Number:", basic_info['account_number']),
-            ("Beneficiary:", basic_info['beneficiary']),
+            ("Vault ID:", basic_info["vault_id"]),
+            ("Bank Name:", basic_info["bank_name"]),
+            ("SWIFT Code:", basic_info["swift_code"]),
+            ("Branch Code:", basic_info["branch_code"]),
+            ("Local Bank ID:", basic_info["local_bank_id"]),
+            ("Account Number:", basic_info["account_number"]),
+            ("Beneficiary:", basic_info["beneficiary"]),
             ("Amount:", f"{basic_info['currency']} {basic_info['amount']:,.2f}"),
-            ("Status:", basic_info['status']),
-            ("Authorization Level:", basic_info['authorization_level'])
+            ("Status:", basic_info["status"]),
+            ("Authorization Level:", basic_info["authorization_level"]),
         ]
-        
+
         for i, (label, value) in enumerate(basic_data):
             basic_table.cell(i, 0).text = label
             basic_table.cell(i, 1).text = str(value)
-        
+
         doc.add_heading("Escrow Accounts", level=3)
-        escrow_info = vault_cert['escrow_information']
-        
-        for account in escrow_info['escrow_accounts']:
-            balance = escrow_info['escrow_balances'].get(account, "N/A")
+        escrow_info = vault_cert["escrow_information"]
+
+        for account in escrow_info["escrow_accounts"]:
+            balance = escrow_info["escrow_balances"].get(account, "N/A")
             doc.add_paragraph(f"• {account}: {balance} (ACTIVE)")
-        
+
         doc.add_heading("Paired Accounts", level=3)
-        paired_info = vault_cert['paired_accounts_information']
-        
-        for account in paired_info['paired_accounts']:
-            account_type = paired_info['account_types'].get(account, "UNKNOWN")
-            status = paired_info['account_status'].get(account, "UNKNOWN")
+        paired_info = vault_cert["paired_accounts_information"]
+
+        for account in paired_info["paired_accounts"]:
+            account_type = paired_info["account_types"].get(account, "UNKNOWN")
+            status = paired_info["account_status"].get(account, "UNKNOWN")
             doc.add_paragraph(f"• {account}: {account_type} ({status})")
-        
+
         doc.add_heading("Cards and Digital Wallets", level=3)
-        cards_info = vault_cert['cards_and_wallets']
-        
-        for card in cards_info['paired_cards']:
-            card_type = cards_info['card_types'].get(card, "BUSINESS_CARD")
-            limit = cards_info['card_limits'].get(card, "N/A")
+        cards_info = vault_cert["cards_and_wallets"]
+
+        for card in cards_info["paired_cards"]:
+            card_type = cards_info["card_types"].get(card, "BUSINESS_CARD")
+            limit = cards_info["card_limits"].get(card, "N/A")
             doc.add_paragraph(f"• {card}: {card_type} (Limit: {limit})")
-        
-        for wallet in cards_info['digital_wallets']:
+
+        for wallet in cards_info["digital_wallets"]:
             doc.add_paragraph(f"• {wallet}: DIGITAL_WALLET (Unlimited)")
-        
+
         doc.add_heading("Emergency Contact Information", level=3)
-        contact_info = vault_cert['contact_information']
-        
+        contact_info = vault_cert["contact_information"]
+
         contact_list = [
             f"FNB Business Banking: {contact_info['fnb_business_banking']}",
             f"FNB Treasury: {contact_info['fnb_treasury']}",
@@ -733,101 +806,116 @@ Remember: Be patient and polite with bank staff. Large transactions may require 
             f"Treasury Email: {contact_info['email_treasury']}",
             f"SWIFT Email: {contact_info['email_swift']}",
             f"KoreNet Support: {contact_info['korenet_support']}",
-            f"Banking Ombudsman: {contact_info['emergency_contact']}"
+            f"Banking Ombudsman: {contact_info['emergency_contact']}",
         ]
-        
+
         for contact in contact_list:
             doc.add_paragraph(f"• {contact}")
-        
+
         doc.add_heading("Digital Signatures", level=3)
         signatures = [
             "BW Maiden Governor - AUTHORIZED",
-            "General Benjii - AUTHORIZED", 
+            "General Benjii - AUTHORIZED",
             "Kore Society Sovereign DAO - AUTHORIZED",
-            "Notary Public - CERTIFIED"
+            "Notary Public - CERTIFIED",
         ]
-        
+
         for signature in signatures:
             doc.add_paragraph(f"• {signature}")
-        
+
         doc.save(filename)
         return filename
 
     def generate_all_comprehensive_packs(self):
         """Generate comprehensive documentation packs for all large FNB payments"""
-        
+
         print("🏦 GENERATING COMPREHENSIVE FNB LARGE PAYMENT PACKS")
         print("=" * 80)
         print(f"Found {len(self.large_fnb_payments)} large FNB payments over 500M")
         print("=" * 80)
-        
+
         generated_files = []
-        
+
         for payment in self.large_fnb_payments:
             print(f"\n📋 Processing {payment['payment_id']}...")
             print(f"   Amount: {payment['currency']} {payment['amount']:,.2f}")
             print(f"   Account: {payment['account_number']}")
             print(f"   Beneficiary: {payment['beneficiary']}")
-            
+
             fund_guide = self.generate_fund_location_guide(payment)
-            
+
             vault_cert = self.generate_enhanced_vault_certificate(payment)
-            
+
             cert_filename = f"Enhanced_Vault_Certificate_{payment['payment_id']}_{self.timestamp}.json"
-            with open(cert_filename, 'w') as f:
+            with open(cert_filename, "w") as f:
                 json.dump(vault_cert, f, indent=2)
             generated_files.append(cert_filename)
-            
-            pdf_filename = self.generate_pdf_documentation(payment, fund_guide, vault_cert)
+
+            pdf_filename = self.generate_pdf_documentation(
+                payment, fund_guide, vault_cert
+            )
             generated_files.append(pdf_filename)
-            
-            docx_filename = self.generate_docx_documentation(payment, fund_guide, vault_cert)
+
+            docx_filename = self.generate_docx_documentation(
+                payment, fund_guide, vault_cert
+            )
             generated_files.append(docx_filename)
-            
+
             print(f"   ✅ Generated: {pdf_filename}")
             print(f"   ✅ Generated: {docx_filename}")
             print(f"   ✅ Generated: {cert_filename}")
-        
+
         summary_filename = f"FNB_Large_Payments_Summary_{self.timestamp}.json"
         summary = {
             "generation_timestamp": datetime.datetime.now().isoformat() + "Z",
             "total_payments": len(self.large_fnb_payments),
-            "total_amount": sum(p['amount'] for p in self.large_fnb_payments),
+            "total_amount": sum(p["amount"] for p in self.large_fnb_payments),
             "currency_breakdown": {
-                "ZAR": sum(p['amount'] for p in self.large_fnb_payments if p['currency'] == 'ZAR'),
-                "USD": sum(p['amount'] for p in self.large_fnb_payments if p['currency'] == 'USD')
+                "ZAR": sum(
+                    p["amount"]
+                    for p in self.large_fnb_payments
+                    if p["currency"] == "ZAR"
+                ),
+                "USD": sum(
+                    p["amount"]
+                    for p in self.large_fnb_payments
+                    if p["currency"] == "USD"
+                ),
             },
             "payments_summary": [
                 {
-                    "payment_id": p['payment_id'],
-                    "amount": p['amount'],
-                    "currency": p['currency'],
-                    "beneficiary": p['beneficiary'],
-                    "vault_id": p['vault_id'],
-                    "escrow_accounts_count": len(p['escrow_accounts']),
-                    "paired_accounts_count": len(p['paired_accounts']),
-                    "cards_count": len(p['paired_cards']),
-                    "wallets_count": len(p['wallets'])
+                    "payment_id": p["payment_id"],
+                    "amount": p["amount"],
+                    "currency": p["currency"],
+                    "beneficiary": p["beneficiary"],
+                    "vault_id": p["vault_id"],
+                    "escrow_accounts_count": len(p["escrow_accounts"]),
+                    "paired_accounts_count": len(p["paired_accounts"]),
+                    "cards_count": len(p["paired_cards"]),
+                    "wallets_count": len(p["wallets"]),
                 }
                 for p in self.large_fnb_payments
             ],
             "generated_files": generated_files,
-            "kore_collective_registration": self.kore_registration
+            "kore_collective_registration": self.kore_registration,
         }
-        
-        with open(summary_filename, 'w') as f:
+
+        with open(summary_filename, "w") as f:
             json.dump(summary, f, indent=2)
         generated_files.append(summary_filename)
-        
+
         print(f"\n🎯 GENERATION COMPLETE")
         print("=" * 80)
         print(f"Total payments processed: {len(self.large_fnb_payments)}")
-        print(f"Total amount covered: ZAR {sum(p['amount'] for p in self.large_fnb_payments if p['currency'] == 'ZAR'):,.2f}")
+        print(
+            f"Total amount covered: ZAR {sum(p['amount'] for p in self.large_fnb_payments if p['currency'] == 'ZAR'):,.2f}"
+        )
         print(f"Files generated: {len(generated_files)}")
         print(f"Summary report: {summary_filename}")
         print("=" * 80)
-        
+
         return generated_files
+
 
 def main():
     """Main execution function"""
@@ -836,14 +924,15 @@ def main():
     print("Generating fund location guides and enhanced vault certificates")
     print("For all FNB payments over 500M ZAR/USD")
     print("=" * 80)
-    
+
     generator = FNBLargePaymentsGenerator()
     generated_files = generator.generate_all_comprehensive_packs()
-    
+
     print(f"\n📄 All files generated successfully!")
     print(f"📁 Generated {len(generated_files)} files")
-    
+
     return generated_files
+
 
 if __name__ == "__main__":
     main()

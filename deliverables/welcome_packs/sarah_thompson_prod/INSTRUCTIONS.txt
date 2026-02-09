@@ -1,0 +1,71 @@
+KoreNet Welcome Pack - Sarah Thompson
+--------------------------------------
+
+Welcome to Kore Collective!
+
+This directory contains your onboarding materials for KoreNet.
+
+Contents:
+---------
+1. sarah_thompson_welcome_pack_prod.md - Complete welcome documentation
+2. sarah_thompson_welcome_pack_prod.json - Structured metadata
+3. This INSTRUCTIONS.txt file
+
+Next Steps:
+-----------
+1. Review the welcome pack documentation thoroughly
+2. Set up your development environment as described
+3. Complete user registration at: https://api.korenet.cloud/api/onboarding/register
+4. Contact onboarding@korenet.cloud to confirm receipt
+5. Join team communication channels (details will be provided)
+
+Important Security Notes:
+-------------------------
+- Your credentials will be provided via secure channel
+- Never commit secrets or API keys to source control
+- Use Azure Key Vault for all production secrets
+- Enable MFA on all accounts
+- Report any security concerns to: security@korenet.cloud
+
+Support Contacts:
+-----------------
+- Technical Lead: Bryan Maiden (bryan@korechain.cloud)
+- Integration Support: kore-ops@korenet.cloud
+- Infrastructure Support: infra@korenet.cloud
+- Security Issues: security@korenet.cloud
+- Onboarding: onboarding@korenet.cloud
+
+First Week Checklist:
+---------------------
+Day 1:
+  [ ] Review welcome pack
+  [ ] Set up development environment
+  [ ] Clone KoreNet repository
+  [ ] Complete user registration
+
+Day 2:
+  [ ] Build and run KoreNet locally
+  [ ] Explore API documentation
+  [ ] Test authentication
+
+Day 3:
+  [ ] Study vault operations
+  [ ] Practice transfer workflows
+  [ ] Review compliance requirements
+
+Day 4:
+  [ ] Complete first code contribution
+  [ ] Create first pull request
+  [ ] Participate in code review
+
+Day 5:
+  [ ] Shadow production operations
+  [ ] Review monitoring dashboards
+  [ ] Meet with team members
+
+Welcome aboard!
+
+---
+Kore Collective Pty Ltd
+Registration Number: 2020/118214/07
+Generated: November 12, 2025

@@ -23,13 +23,13 @@ payload = {
         "korevault.write",
         "transfers.read",
         "transfers.write",
-        "vault_admin:access"
+        "vault_admin:access",
     ],
     "iss": "korenet.cloud",
     "aud": "api.korenet.cloud",
     "iat": datetime.now(timezone.utc),
     "exp": datetime.now(timezone.utc) + timedelta(hours=24),
-    "superadminOverride": True
+    "superadminOverride": True,
 }
 
 token = jwt.encode(payload, JWT_SECRET, algorithm="HS256")

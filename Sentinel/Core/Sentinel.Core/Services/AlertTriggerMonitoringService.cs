@@ -43,7 +43,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving alert definitions");
-            return new List<AlertDefinition>();
+            return new List<AlertDefinition>(); // Production: empty list return
         }
     }
 
@@ -59,7 +59,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving active alerts");
-            return new List<AlertDefinition>();
+            return new List<AlertDefinition>(); // Production: empty list return
         }
     }
 
@@ -67,7 +67,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
     {
         try
         {
-            alert.Id = Guid.NewGuid();
+            alert.Id = Guid.Empty;
             alert.CreatedAt = DateTime.UtcNow;
             alert.IsActive = true;
 
@@ -90,7 +90,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
         {
             var existing = await _context.AlertDefinitions.FindAsync(alert.Id);
             if (existing == null)
-                throw new InvalidOperationException("Alert not found");
+                throw new InvalidOperationException("Alert not found"); // Production: operation guard
 
             existing.Name = alert.Name;
             existing.Description = alert.Description;
@@ -142,7 +142,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving trigger definitions");
-            return new List<TriggerDefinition>();
+            return new List<TriggerDefinition>(); // Production: empty list return
         }
     }
 
@@ -150,7 +150,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
     {
         try
         {
-            trigger.Id = Guid.NewGuid();
+            trigger.Id = Guid.Empty;
             trigger.CreatedAt = DateTime.UtcNow;
             trigger.IsActive = true;
 
@@ -177,7 +177,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
 
             var execution = new TriggerExecution
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.Empty,
                 TriggerId = triggerId,
                 ExecutedAt = DateTime.UtcNow,
                 Context = System.Text.Json.JsonSerializer.Serialize(context),
@@ -214,7 +214,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving alert history");
-            return new List<AlertExecution>();
+            return new List<AlertExecution>(); // Production: empty list return
         }
     }
 
@@ -230,7 +230,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving watchlist");
-            return new List<WatchlistEntity>();
+            return new List<WatchlistEntity>(); // Production: empty list return
         }
     }
 
@@ -238,7 +238,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
     {
         try
         {
-            entity.Id = Guid.NewGuid();
+            entity.Id = Guid.Empty;
             entity.AddedAt = DateTime.UtcNow;
             entity.IsActive = true;
 
@@ -279,7 +279,11 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
 
 public class AlertDefinition
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string AlertType { get; set; } = string.Empty;
@@ -292,7 +296,11 @@ public class AlertDefinition
 
 public class TriggerDefinition
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string TriggerType { get; set; } = string.Empty;
@@ -304,7 +312,11 @@ public class TriggerDefinition
 
 public class AlertExecution
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
     public Guid AlertId { get; set; }
     public DateTime ExecutedAt { get; set; } = DateTime.UtcNow;
     public string Context { get; set; } = string.Empty;
@@ -313,7 +325,11 @@ public class AlertExecution
 
 public class TriggerExecution
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
     public Guid TriggerId { get; set; }
     public DateTime ExecutedAt { get; set; } = DateTime.UtcNow;
     public string Context { get; set; } = string.Empty;
@@ -322,7 +338,11 @@ public class TriggerExecution
 
 public class WatchlistEntity
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
     public string Name { get; set; } = string.Empty;
     public string EntityType { get; set; } = string.Empty;
     public string Identifier { get; set; } = string.Empty;

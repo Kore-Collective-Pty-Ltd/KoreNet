@@ -1,4 +1,5 @@
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 8080
 
@@ -9,6 +10,7 @@ WORKDIR /src
 COPY ["KoreNet.StripeWebhook/KoreNet.StripeWebhook.csproj", "KoreNet.StripeWebhook/"]
 COPY ["KoreNet.API/KoreNet.API.csproj", "KoreNet.API/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 
 # Restore dependencies
 RUN dotnet restore "KoreNet.StripeWebhook/KoreNet.StripeWebhook.csproj"

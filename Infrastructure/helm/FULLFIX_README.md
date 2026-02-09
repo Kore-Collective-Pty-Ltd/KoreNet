@@ -122,7 +122,7 @@ export PARALLEL_WORKERS="10"                 # Parallel validation workers
 
 ```bash
 export AZURE_KEYVAULT="koreconfigsa"         # Azure Key Vault name
-export TLS_SECRET_NAME="korenetcloud"        # Kubernetes TLS secret name
+export TLS_SECRET_NAME="wildcardcloudcert"        # Kubernetes TLS secret name
 export WILDCARD_CLOUD_CERT="wildcardcloudcert"  # Key Vault certificate name
 ```
 

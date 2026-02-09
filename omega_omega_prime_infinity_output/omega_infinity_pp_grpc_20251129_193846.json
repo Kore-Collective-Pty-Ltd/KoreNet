@@ -1,0 +1,29 @@
+{
+  "execution_id": "OMEGA-INFINITY-PP-20251129_193846",
+  "timestamp": "2025-11-29T19:38:46.496029+00:00",
+  "payment": {
+    "transfer_id": "OMEGA-INFINITY-PP-20251129193846-7A4726FF",
+    "kore_id": "KORE-TXN-20251129-A708113B",
+    "uetr": "a7ec12dc-7dc2-4601-98aa-3818cb87be53",
+    "amount": 34000,
+    "currency": "ZAR",
+    "beneficiary": {
+      "name": "DR LI STRYDOM",
+      "account": "4051895797",
+      "bank": "ABSA Bank Limited",
+      "swift": "ABSAZAJJ"
+    }
+  },
+  "lick_chain": {
+    "timestamp": 1764445126,
+    "signatures": {
+      "standard": "82174a3f786597ab05ae17835c6de507b923384c4d06fe40bd66f025582abab1",
+      "universal": "d715a2b1b16fdf1d8a0eff447caa42ba594910e6e51b55b065bbcd2d0074cb8a",
+      "sovereign": "bacb06b7097e5402fccbf45355b9c13ab5d550bbf09bfb59cbf08ae6b5519e55",
+      "infinity": "09fbd2835a285a86dba21561b810436c626e9ee9e7f33779ab7fd0952449ca1e",
+      "omega_omega_prime_infinity_pp": "97759d0d55aacc2ad72394b7f56ac147d7d2a257bb10043a9aab25f6d6326ef0"
+    },
+    "chain_complete": true
+  },
+  "uv_enforcement": true
+}

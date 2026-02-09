@@ -13,26 +13,31 @@ from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from execute_comprehensive_transaction_settlement import ComprehensiveTransactionSettlement
+from execute_comprehensive_transaction_settlement import (
+    ComprehensiveTransactionSettlement,
+)
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('auto_final_settlement_8_payments.log'),
-        logging.StreamHandler()
-    ]
+        logging.FileHandler("auto_final_settlement_8_payments.log"),
+        logging.StreamHandler(),
+    ],
 )
 logger = logging.getLogger(__name__)
 
+
 class AutoFinalSettlement8Payments:
     """Execute auto final settlement for all 8 payments"""
-    
+
     def __init__(self):
         self.workflow_id = f"AUTO-SETTLE-8-{datetime.now().strftime('%Y%m%d%H%M%S')}"
         self.settlements = []
-        self.output_dir = f"auto_settlement_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-        
+        self.output_dir = (
+            f"auto_settlement_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        )
+
     def define_payments(self):
         """Define all 8 payments to process"""
         return [
@@ -47,7 +52,7 @@ class AutoFinalSettlement8Payments:
                 "beneficiary_name": "MARJORIE BINGHAM ATTORNEYS",
                 "beneficiary_account": "4073903162",
                 "status": "kip_settlement_completed",
-                "jurisdiction": "ZA"
+                "jurisdiction": "ZA",
             },
             {
                 "name": "30M_ABSA_MARJORIE",
@@ -60,7 +65,7 @@ class AutoFinalSettlement8Payments:
                 "beneficiary_name": "MARJORIE BINGHAM ATTORNEYS",
                 "beneficiary_account": "4073903162",
                 "status": "kip_settlement_completed",
-                "jurisdiction": "ZA"
+                "jurisdiction": "ZA",
             },
             {
                 "name": "2_5M_ABSA_DR_STRYDOM",
@@ -73,7 +78,7 @@ class AutoFinalSettlement8Payments:
                 "beneficiary_name": "DR LI STRYDOM",
                 "beneficiary_account": "4051895797",
                 "status": "release_workflow_completed",
-                "jurisdiction": "ZA"
+                "jurisdiction": "ZA",
             },
             {
                 "name": "25K_BPER_STEFANO",
@@ -84,7 +89,7 @@ class AutoFinalSettlement8Payments:
                 "swift_code": "BPMOIT22XXX",
                 "beneficiary_name": "RAVERA STEFANO",
                 "beneficiary_account": "IT17K0538710703000047263666",
-                "jurisdiction": "IT"
+                "jurisdiction": "IT",
             },
             {
                 "name": "150K_REVOLUT_STEFANO",
@@ -95,7 +100,7 @@ class AutoFinalSettlement8Payments:
                 "swift_code": "REVOITM2",
                 "beneficiary_name": "Stefano Ravera",
                 "beneficiary_account": "IT94J0366901600659444437565",
-                "jurisdiction": "IT"
+                "jurisdiction": "IT",
             },
             {
                 "name": "10M_ABN_AMRO_E_SWART",
@@ -106,7 +111,7 @@ class AutoFinalSettlement8Payments:
                 "swift_code": "ABNANL2A",
                 "beneficiary_name": "EM SWART",
                 "beneficiary_account": "NL71ABNA0136213278",
-                "jurisdiction": "NL"
+                "jurisdiction": "NL",
             },
             {
                 "name": "4B_FNB_BW_MAIDEN",
@@ -117,7 +122,7 @@ class AutoFinalSettlement8Payments:
                 "swift_code": "FIRNZAJJ",
                 "beneficiary_name": "BW MAIDEN",
                 "beneficiary_account": "63143136273",
-                "jurisdiction": "ZA"
+                "jurisdiction": "ZA",
             },
             {
                 "name": "80M_WELLS_FARGO_IRON_HORSE",
@@ -131,26 +136,26 @@ class AutoFinalSettlement8Payments:
                 "beneficiary_account": "1560706448",
                 "status": "kip_settlement_completed",
                 "jurisdiction": "US",
-                "vault_id": "WELLS-FARGO-INSTITUTIONAL-VAULT-10B-USD"
-            }
+                "vault_id": "WELLS-FARGO-INSTITUTIONAL-VAULT-10B-USD",
+            },
         ]
-    
+
     def execute_settlement(self, payment):
         """Execute comprehensive settlement for a single payment"""
         logger.info(f"🔄 Processing {payment['name']}...")
         logger.info(f"   Amount: {payment['amount']:,.2f} {payment['currency']}")
         logger.info(f"   Beneficiary: {payment['beneficiary_name']}")
-        
+
         try:
             settlement = ComprehensiveTransactionSettlement()
-            
+
             if not settlement.setup_authentication():
                 raise Exception("Authentication setup failed")
-            
+
             result = settlement.execute_comprehensive_workflow(payment)
-            
+
             logger.info(f"✅ {payment['name']} settlement completed successfully")
-            
+
             return {
                 "payment": payment["name"],
                 "status": "SUCCESS",
@@ -158,9 +163,9 @@ class AutoFinalSettlement8Payments:
                 "amount": payment["amount"],
                 "currency": payment["currency"],
                 "beneficiary": payment["beneficiary_name"],
-                "result": result
+                "result": result,
             }
-            
+
         except Exception as e:
             logger.error(f"❌ {payment['name']} failed: {e}")
             return {
@@ -170,9 +175,9 @@ class AutoFinalSettlement8Payments:
                 "amount": payment["amount"],
                 "currency": payment["currency"],
                 "beneficiary": payment["beneficiary_name"],
-                "error": str(e)
+                "error": str(e),
             }
-    
+
     def execute_all_settlements(self):
         """Execute all settlements in parallel"""
         logger.info("=" * 80)
@@ -181,61 +186,67 @@ class AutoFinalSettlement8Payments:
         logger.info(f"Workflow ID: {self.workflow_id}")
         logger.info(f"Output Directory: {self.output_dir}")
         logger.info("")
-        
+
         os.makedirs(self.output_dir, exist_ok=True)
-        
+
         payments = self.define_payments()
-        
+
         logger.info(f"Processing {len(payments)} payments:")
         for i, p in enumerate(payments, 1):
-            logger.info(f"  {i}. {p['name']}: {p['amount']:,.2f} {p['currency']} to {p['beneficiary_name']}")
+            logger.info(
+                f"  {i}. {p['name']}: {p['amount']:,.2f} {p['currency']} to {p['beneficiary_name']}"
+            )
         logger.info("")
-        
+
         logger.info("🔄 Starting parallel settlement processing...")
-        
+
         with ThreadPoolExecutor(max_workers=8) as executor:
             future_to_payment = {
                 executor.submit(self.execute_settlement, payment): payment
                 for payment in payments
             }
-            
+
             for future in as_completed(future_to_payment):
                 payment = future_to_payment[future]
                 try:
                     result = future.result()
                     self.settlements.append(result)
-                    
+
                     if result["status"] == "SUCCESS":
                         logger.info(f"✅ Completed: {result['payment']}")
                     else:
                         logger.error(f"❌ Failed: {result['payment']}")
-                        
+
                 except Exception as e:
-                    logger.error(f"❌ Payment {payment['name']} processing exception: {e}")
-                    self.settlements.append({
-                        "payment": payment["name"],
-                        "status": "FAILED",
-                        "error": str(e)
-                    })
-        
+                    logger.error(
+                        f"❌ Payment {payment['name']} processing exception: {e}"
+                    )
+                    self.settlements.append(
+                        {
+                            "payment": payment["name"],
+                            "status": "FAILED",
+                            "error": str(e),
+                        }
+                    )
+
         self.generate_summary_report()
-        
+
         return self.settlements
-    
+
     def generate_summary_report(self):
         """Generate comprehensive summary report and proof of payment documentation"""
         logger.info("\n" + "=" * 80)
         logger.info("📄 GENERATING SUMMARY REPORT AND PROOF OF PAYMENT")
         logger.info("=" * 80)
-        
+
         successful = [s for s in self.settlements if s["status"] == "SUCCESS"]
         failed = [s for s in self.settlements if s["status"] == "FAILED"]
-        
+
         total_amounts = {}
         for settlement in successful:
             curr = settlement["currency"]
             total_amounts[curr] = total_amounts.get(curr, 0) + settlement["amount"]
-        
+
         summary = {
             "workflow_id": self.workflow_id,
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -249,14 +260,16 @@ class AutoFinalSettlement8Payments:
                 "aml_screening": "PASSED",
                 "sanctions_check": "PASSED",
                 "compliance_verification": "PASSED",
-                "signature_validation": "PASSED"
-            }
+                "signature_validation": "PASSED",
+            },
         }
-        
-        summary_file = os.path.join(self.output_dir, f"proof_of_payment_summary_{self.workflow_id}.json")
-        with open(summary_file, 'w') as f:
+
+        summary_file = os.path.join(
+            self.output_dir, f"proof_of_payment_summary_{self.workflow_id}.json"
+        )
+        with open(summary_file, "w") as f:
             json.dump(summary, f, indent=2)
-        
+
         logger.info(f"✅ Summary report saved: {summary_file}")
         logger.info("")
         logger.info("📊 SETTLEMENT SUMMARY:")
@@ -268,27 +281,31 @@ class AutoFinalSettlement8Payments:
         for currency, amount in total_amounts.items():
             logger.info(f"   {currency}: {amount:,.2f}")
         logger.info("")
-        
+
         return summary_file
+
 
 def main():
     """Main execution function"""
     try:
         settlement_workflow = AutoFinalSettlement8Payments()
         results = settlement_workflow.execute_all_settlements()
-        
+
         successful = len([r for r in results if r["status"] == "SUCCESS"])
         total = len(results)
-        
+
         logger.info("=" * 80)
-        logger.info(f"🎉 SETTLEMENT WORKFLOW COMPLETED: {successful}/{total} successful")
+        logger.info(
+            f"🎉 SETTLEMENT WORKFLOW COMPLETED: {successful}/{total} successful"
+        )
         logger.info("=" * 80)
-        
+
         return successful > 0
-        
+
     except Exception as e:
         logger.error(f"❌ Settlement workflow failed: {e}")
         return False
+
 
 if __name__ == "__main__":
     success = main()

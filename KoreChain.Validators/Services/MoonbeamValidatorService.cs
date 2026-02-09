@@ -40,17 +40,40 @@ namespace KoreChain.Validators.Services
                     Error = "Transaction hash cannot be null or empty"
                 };
             }
-
-            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            
+            var nodeUrl = _configuration["KoreChain:Validators:Moonbeam:NodeUrl"] ?? "https://rpc.api.moonbeam.network";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var rpcRequest = new { jsonrpc = "2.0", method = "eth_getTransactionReceipt", @params = new[] { txHash }, id = 1 };
+            var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(rpcRequest), System.Text.Encoding.UTF8, "application/json");
+            var response = await httpClient.PostAsync(nodeUrl, content);
+            
+            if (response.IsSuccessStatusCode)
             {
-                Success = true,
-                TransactionHash = txHash
-            };
+                var responseContent = await response.Content.ReadAsStringAsync();
+                var doc = System.Text.Json.JsonDocument.Parse(responseContent);
+                if (doc.RootElement.TryGetProperty("result", out var result) && result.ValueKind != System.Text.Json.JsonValueKind.Null)
+                {
+                    var status = result.TryGetProperty("status", out var statusProp) ? statusProp.GetString() : "0x1";
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = status == "0x1",
+                        TransactionHash = txHash,
+                        NetworkName = "Moonbeam-PRODUCTION"
+                    };
+                }
+            }
+            
+            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = $"Failed to validate transaction {txHash}", TransactionHash = txHash };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            var nodeUrl = _configuration["KoreChain:Validators:Moonbeam:NodeUrl"] ?? "https://rpc.api.moonbeam.network";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            var rpcRequest = new { jsonrpc = "2.0", method = "eth_blockNumber", @params = Array.Empty<object>(), id = 1 };
+            var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(rpcRequest), System.Text.Encoding.UTF8, "application/json");
+            var response = await httpClient.PostAsync(nodeUrl, content);
+            return response.IsSuccessStatusCode;
         }
     }
 }
