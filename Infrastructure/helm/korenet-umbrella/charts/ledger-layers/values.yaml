@@ -1,0 +1,263 @@
+enabled: true
+replicaCount: 3
+image:
+  repository: korenetsacr.azurecr.io/korenet/ledger-layers
+  pullPolicy: Always
+  tag: 7.7.7
+nameOverride: ''
+fullnameOverride: ''
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ''
+podAnnotations: {}
+podSecurityContext:
+  fsGroup: 2000
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+  seccompProfile:
+    type: RuntimeDefault
+service:
+  type: ClusterIP
+  http:
+    port: 8080
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+  hosts:
+  - host: ledger-layers.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: slt.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: dlt.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: bel.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: korenetcloud
+    hosts:
+    - ledger-layers.korenet.cloud
+    - slt.korenet.cloud
+    - dlt.korenet.cloud
+    - bel.korenet.cloud
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 30
+  targetCPUUtilizationPercentage: 70
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+env:
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: ASPNETCORE_URLS
+  value: http://0.0.0.0:8080;http://0.0.0.0:50051
+- name: GrpcServices__FabricData
+  value: http://fabric-data.default.svc.cluster.local:50051
+- name: GrpcServices__LedgerCore
+  value: http://ledger-core.default.svc.cluster.local:50051
+- name: ConnectionStrings__LedgerDb
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: LEDGER_DB_CONNECTION_STRING
+- name: KORE_LICK_HMAC_KEY
+  valueFrom:
+    secretKeyRef:
+      name: korenet-keyvault-secrets
+      key: KORE-LICK-HMAC-KEY
+- name: MessageBus__Type
+  value: 'AzureServiceBus'
+- name: MessageBus__Namespace
+  value: 'korenet-servicebus.servicebus.windows.net'
+- name: MessageBus__ConnectionString
+  valueFrom:
+    secretKeyRef:
+      name: korenet-keyvault-secrets
+      key: ServiceBus-ConnectionString
+- name: MessageBus__Port
+  value: '5671'
+- name: Redis__Host
+  value: 'korenet-redis.redis.cache.windows.net'
+- name: Redis__Port
+  value: '6380'
+- name: Redis__Ssl
+  value: 'true'
+- name: Redis__ConnectionString
+  valueFrom:
+    secretKeyRef:
+      name: korenet-keyvault-secrets
+      key: Redis-ConnectionString
+- name: AzureKeyVault__VaultUri
+  value: 'https://koreconfigsa.vault.azure.net'
+- name: AzureKeyVault__CertificateVaultUri
+  value: 'https://korenet-kv.vault.azure.net'
+- name: LedgerLayers__SLT__Enabled
+  value: 'true'
+- name: LedgerLayers__SLT__DoubleEntryAccounting
+  value: 'true'
+- name: LedgerLayers__SLT__SequentialOrdering
+  value: 'true'
+- name: LedgerLayers__DLT__Enabled
+  value: 'true'
+- name: LedgerLayers__DLT__ConsensusNodes
+  value: '10'
+- name: LedgerLayers__DLT__ConsensusThreshold
+  value: '6'
+- name: LedgerLayers__DLT__MerkleTreeEnabled
+  value: 'true'
+- name: LedgerLayers__BEL__Enabled
+  value: 'true'
+- name: LedgerLayers__BEL__BlockchainAnchoring
+  value: 'true'
+- name: LedgerLayers__BEL__SmartContractsEnabled
+  value: 'true'
+- name: LedgerLayers__BEL__ImmutabilityGuaranteed
+  value: 'true'
+- name: LedgerLayers__Orchestrator__ParallelPosting
+  value: 'true'
+- name: LedgerLayers__Orchestrator__CrossLayerReconciliation
+  value: 'true'
+- name: LedgerLayers__Orchestrator__CrossLayerVerification
+  value: 'true'
+- name: LedgerLayers__Orchestrator__CrossLayerSync
+  value: 'true'
+- name: BLOCKCHAIN_MODE
+  value: 'PRODUCTION'
+- name: BRIDGE_MODE
+  value: 'production'
+- name: Sentinel__Enabled
+  value: 'true'
+- name: Sentinel__Mode
+  value: 'LIVE'
+- name: Audit__HashChain__Enabled
+  value: 'true'
+- name: Audit__HashChain__Algorithm
+  value: 'SHA256'
+- name: Audit__BlockchainAnchoring
+  value: 'true'
+- name: Monitoring__PrometheusEnabled
+  value: 'true'
+- name: Monitoring__MetricsPath
+  value: /metrics
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 60
+  periodSeconds: 30
+  failureThreshold: 5
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+metrics:
+  enabled: true
+  path: /metrics
+  port: 9090
+
+azureKeyVault:
+  enabled: true
+  vaultUri: https://koreconfigsa.vault.azure.net
+  certificateVaultUri: https://korenet-kv.vault.azure.net
+  secrets:
+  - secretName: KORE-LICK-HMAC-KEY
+    envVar: KORE_LICK_HMAC_KEY
+  - secretName: ServiceBus-ConnectionString
+    envVar: MessageBus__ConnectionString
+  - secretName: Redis-ConnectionString
+    envVar: Redis__ConnectionString
+  - secretName: FabricDb-ConnectionString
+    envVar: ConnectionStrings__LedgerDb
+  certificates:
+  - certName: wildcardcloudcert
+    secretName: korenetcloud
+  - certName: wildcardvipcert
+    secretName: korenetvip
+
+azureServiceBus:
+  enabled: true
+  namespace: korenet-servicebus.servicebus.windows.net
+  topics:
+  - name: ledger-layer-postings
+    subscriptions:
+    - name: slt-processor
+    - name: dlt-processor
+    - name: bel-processor
+    - name: reconciliation-processor
+  - name: ledger-layer-events
+    subscriptions:
+    - name: orchestrator-handler
+    - name: audit-trail-handler
+    - name: sentinel-monitor
+  - name: ledger-layer-sync
+    subscriptions:
+    - name: cross-layer-sync-handler
+    - name: ull-sync-handler
+    - name: balkc-sync-handler
+  queues:
+  - name: ledger-layer-deadletter
+  - name: ledger-layer-reconciliation
+
+omniversalIntegration:
+  enabled: true
+  aiMl:
+    enabled: true
+    sniffSniff: true
+    hummingbird: true
+    koreAI: true
+  monitoring:
+    enabled: true
+    korePulse: true
+    structuredLogging: true
+    auditTrail: true
+  orchestration:
+    enabled: true
+    messageBus: true
+    eventDriven: true
+  validation:
+    enabled: true
+    koreId: true
+    compliance: true
+    policy: true
+  crossModule:
+    enabled: true
+    grpc: true
+    azureServiceBus: true
+    redis: true

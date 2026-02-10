@@ -19,7 +19,7 @@ data:
     mkdir -p /tmp/certs
     az login --service-principal -u "$AZURE_CLIENT_ID" -p "$AZURE_CLIENT_SECRET" --tenant "$AZURE_TENANT_ID"
 
-    CLOUD_CERT_NAME="korenetcloud2a355947-4abf-421a-88e0-80df83a72a94"
+    CLOUD_CERT_NAME="wildcardcloudcert2a355947-4abf-421a-88e0-80df83a72a94"
     VIP_CERT_NAME="korenetvipe7163959-e107-4c59-a9bb-34d9ee14705c"
     PFX_PASSWORD=""
     API_TLS_SECRET="korenet-api-tls"

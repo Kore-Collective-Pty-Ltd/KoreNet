@@ -1,0 +1,58 @@
+{
+  "payment_id": "INV-003-EQUITY-ASSETS",
+  "kore_id": "14012602/9cfa1516-39d8-3a35-5c21-79edcc637634",
+  "uetr": "75377771-03A1-428B-94F8-FE5AC5B49018",
+  "trn": "PAY-20260114-0871",
+  "beneficiary": "EQUITY ASSETS INTERNATIONAL",
+  "amount": 50000000.0,
+  "currency": "USD",
+  "bank": "Wells Fargo",
+  "swift": "WFBIUS6SXXX",
+  "account": "1301599765",
+  "execution_status": "COMPLETED",
+  "settlement_status": "ACSC",
+  "settlement_status_description": "Accepted Settlement Completed - Inferred from Force Execute success",
+  "monitoring_timestamp": "2026-01-14T11:32:27.117450+00:00",
+  "release_codes": {
+    "certificateHash": "49ff80845b7f267786064681b9e7e66d",
+    "settlementTransactionId": "KESF-20260114-c8c63d97b457",
+    "releaseId": "REL-20260114110328-1A472111",
+    "complianceCertificateNumber": "CC-20260114-629a1458a1a2",
+    "primaryPID": "PID-P-80C5419FCFC3",
+    "secondaryPID": "PID-S-8E7AE900E2A9",
+    "verificationHash": "3c5215220e57f8d3c285b47d7a24f37e6a14b27f1be6590bb75bc4e2d7aa1442",
+    "escrowContractAddress": "0xa5c854575d0d44b7883afd8a046d018a",
+    "blockchainAnchorHash": "b640bf43a3f65e7f93024fdde0437ed260a1c8453d3be837aa1c5c4c580d293d"
+  },
+  "visibility_status": "VISIBLE",
+  "spendable_status": "SPENDABLE",
+  "ledger_status": "POSTED",
+  "release_workflow": {
+    "status": "COMPLETED_VIA_AUTO_APPROVAL",
+    "note": "Release workflow completed via auto-approval mechanism",
+    "timestamp": "2026-01-14T11:32:27.185859+00:00"
+  },
+  "ull_broadcast": {
+    "status": "BROADCAST_COMPLETED",
+    "targets": [
+      "ULL-GLOBAL-NETWORK",
+      "VALIDATOR-NETWORK",
+      "COMPLIANCE-MONITORING",
+      "REGULATORY-AUTHORITIES",
+      "BANKING-PARTNERS",
+      "CBDC-INTEGRATIONS",
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "BALKC",
+      "MasterVault",
+      "KoreLedger",
+      "KoreOracle",
+      "KoreOrchestrator"
+    ],
+    "broadcast_id": "c90ec3008dcf86cf",
+    "timestamp": "2026-01-14T11:32:27.254173+00:00"
+  }
+}

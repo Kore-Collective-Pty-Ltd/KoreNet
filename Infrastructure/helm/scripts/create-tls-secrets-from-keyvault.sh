@@ -4,10 +4,12 @@ set -euo pipefail
 VAULT_NAME="korenet-kv"
 CLOUD_CERT_NAME="korenetcloud2a355947-4abf-421a-88e0-80df83a72a94"
 VIP_CERT_NAME="korenetvipe7163959-e107-4c59-a9bb-34d9ee14705c"
+BANK_CERT_NAME="wildcardbankcertf0e1b16f-18f8-4158-a34c-f6db5649d0e2"
 PFX_PASSWORD=""
 NAMESPACE="korenet"
-API_TLS_SECRET="korenet-api-tls"
-MONITOR_TLS_SECRET="paylockx-monitor-tls"
+API_TLS_SECRET="wildcardcloudcert"
+MONITOR_TLS_SECRET="wildcardvipcert"
+BANK_TLS_SECRET="wildcardbankcert"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -17,6 +19,8 @@ while [[ $# -gt 0 ]]; do
       CLOUD_CERT_NAME="$2"; shift 2 ;;
     --vip-secret-name)
       VIP_CERT_NAME="$2"; shift 2 ;;
+    --bank-secret-name)
+      BANK_CERT_NAME="$2"; shift 2 ;;
     --pfx-password|-p)
       PFX_PASSWORD="$2"; shift 2 ;;
     --namespace|-n)
@@ -25,6 +29,8 @@ while [[ $# -gt 0 ]]; do
       API_TLS_SECRET="$2"; shift 2 ;;
     --monitor-tls-secret)
       MONITOR_TLS_SECRET="$2"; shift 2 ;;
+    --bank-tls-secret)
+      BANK_TLS_SECRET="$2"; shift 2 ;;
     *)
       break ;;
   esac
@@ -78,5 +84,11 @@ openssl pkcs12 -in vip.pfx -nocerts -nodes -out vip.key -passin pass:"$PFX_PASSW
 kubectl -n "$NAMESPACE" delete secret "$MONITOR_TLS_SECRET" >/dev/null 2>&1 || true
 kubectl -n "$NAMESPACE" create secret tls "$MONITOR_TLS_SECRET" --cert=vip.crt --key=vip.key
 
+download_pfx "$BANK_CERT_NAME" bank.pfx
+openssl pkcs12 -in bank.pfx -clcerts -nokeys -out bank.crt -passin pass:"$PFX_PASSWORD"
+openssl pkcs12 -in bank.pfx -nocerts -nodes -out bank.key -passin pass:"$PFX_PASSWORD"
+kubectl -n "$NAMESPACE" delete secret "$BANK_TLS_SECRET" >/dev/null 2>&1 || true
+kubectl -n "$NAMESPACE" create secret tls "$BANK_TLS_SECRET" --cert=bank.crt --key=bank.key
+
 popd >/dev/null
-echo "Created secrets $API_TLS_SECRET and $MONITOR_TLS_SECRET in namespace $NAMESPACE"
+echo "Created secrets $API_TLS_SECRET (wildcardcloudcert), $MONITOR_TLS_SECRET (wildcardvipcert), and $BANK_TLS_SECRET (wildcardbankcert) in namespace $NAMESPACE"

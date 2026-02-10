@@ -1,0 +1,76 @@
+# KoreNet Bank Overlay - Qatar National Bank
+# Version: 7.7.7
+# Region: MENA (Qatar)
+
+global:
+  bankProfile: QNB
+  region: MENA
+  timezone: Asia/Qatar
+
+bankConfig:
+  bankCode: QNB
+  bankName: "Qatar National Bank"
+  swiftCode: QNBAQAQA
+  jurisdiction:
+    country: QA
+    regulator: QCB
+    region: MENA
+    timezone: Asia/Qatar
+    complianceFrameworks:
+      - QCB
+      - FATF
+      - Basel_III
+  ledgerModel:
+    type: CORRESPONDENT
+    accountingStandard: IFRS
+    baseCurrency: QAR
+    supportedCurrencies:
+      - QAR
+      - USD
+      - EUR
+      - GBP
+      - AED
+    reconciliationMode: T+1
+  postingSLA:
+    domesticPayments:
+      standardSLA: PT2H
+      expressSLA: PT30M
+      cutoffTime: "14:00"
+    internationalPayments:
+      standardSLA: P1D
+      expressSLA: PT4H
+  sentinelThresholds:
+    transactionLimits:
+      singleTransaction: 200000000
+      dailyAggregate: 2000000000
+    alertThresholds:
+      tier1: 10000000
+      tier2: 50000000
+      tier3: 200000000
+      tier4: 500000000
+    velocityLimits:
+      maxTransactionsPerHour: 2000
+      maxTransactionsPerDay: 20000
+  paymentRails:
+    - type: RTGS
+      enabled: true
+      priority: 1
+      maxAmount: 999999999
+    - type: SWIFT
+      enabled: true
+      priority: 2
+      maxAmount: 999999999
+
+recognition:
+  packGenerator:
+    enabled: true
+    outputPath: /data/artifacts/qnb
+    templates:
+      letterhead: qnb-letterhead
+      disclaimer: qnb-legal-disclaimer
+
+sentinel:
+  bankSpecificRules:
+    enabled: true
+    qcbReporting: true
+    fatfCompliance: true

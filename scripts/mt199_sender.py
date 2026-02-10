@@ -30,6 +30,7 @@ from typing import Tuple, Optional
 try:
     from azure.identity import DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
+
     AZURE_AVAILABLE = True
 except Exception:
     AZURE_AVAILABLE = False
@@ -46,7 +47,9 @@ LOG_FOLDER = os.environ.get("LOG_FOLDER", "./logs")
 SWIFT_API_URL = os.environ.get("SWIFT_API_URL", "https://api.hsbc.com/swift/send_mt199")
 
 MAX_RETRIES = int(os.environ.get("MAX_RETRIES", "3"))
-RETRY_DELAY = int(os.environ.get("RETRY_DELAY", "5"))  # seconds base delay between retries
+RETRY_DELAY = int(
+    os.environ.get("RETRY_DELAY", "5")
+)  # seconds base delay between retries
 
 os.makedirs(SIGNED_FOLDER, exist_ok=True)
 os.makedirs(MT199_OUTPUT, exist_ok=True)
@@ -61,7 +64,9 @@ def get_secret_from_keyvault(vault_name: str, secret_name: str) -> str:
     or the fetch fails.
     """
     if not AZURE_AVAILABLE:
-        raise RuntimeError("Azure SDK packages not installed (azure-identity, azure-keyvault-secrets)")
+        raise RuntimeError(
+            "Azure SDK packages not installed (azure-identity, azure-keyvault-secrets)"
+        )
 
     vault_url = f"https://{vault_name}.vault.azure.net"
     cred = DefaultAzureCredential()
@@ -71,29 +76,40 @@ def get_secret_from_keyvault(vault_name: str, secret_name: str) -> str:
 
 
 # === PFX / PEM helpers ===
-def extract_pfx_to_pems_from_bytes(pfx_bytes: bytes, password: Optional[str]) -> Tuple[str, str]:
+def extract_pfx_to_pems_from_bytes(
+    pfx_bytes: bytes, password: Optional[str]
+) -> Tuple[str, str]:
     """Extracts PFX bytes to two temporary files (cert.pem, key.pem) and returns their paths.
 
     Caller is responsible for removing the temporary files when finished.
     """
     # Try pyOpenSSL first (common), fall back to cryptography if load_pkcs12 isn't present
     try:
-        p12 = crypto.load_pkcs12(pfx_bytes, password.encode() if password is not None else None)
+        p12 = crypto.load_pkcs12(
+            pfx_bytes, password.encode() if password is not None else None
+        )
         cert_pem = crypto.dump_certificate(crypto.FILETYPE_PEM, p12.get_certificate())
         key_pem = crypto.dump_privatekey(crypto.FILETYPE_PEM, p12.get_privatekey())
     except AttributeError:
         # fallback using cryptography
         try:
-            from cryptography.hazmat.primitives.serialization import pkcs12 as pkcs12_loader
+            from cryptography.hazmat.primitives.serialization import (
+                pkcs12 as pkcs12_loader,
+            )
             from cryptography.hazmat.primitives import serialization
         except Exception as e:
-            raise RuntimeError("Neither pyOpenSSL PKCS12 nor cryptography PKCS12 loader available: %s" % e)
+            raise RuntimeError(
+                "Neither pyOpenSSL PKCS12 nor cryptography PKCS12 loader available: %s"
+                % e
+            )
 
         key_obj, cert_obj, add_certs = pkcs12_loader.load_key_and_certificates(
             pfx_bytes, password.encode() if password is not None else None
         )
         if cert_obj is None or key_obj is None:
-            raise RuntimeError("Failed to load key/certificate from PFX using cryptography")
+            raise RuntimeError(
+                "Failed to load key/certificate from PFX using cryptography"
+            )
 
         cert_pem = cert_obj.public_bytes(serialization.Encoding.PEM)
         key_pem = key_obj.private_bytes(
@@ -117,8 +133,10 @@ def extract_pfx_to_pems_from_bytes(pfx_bytes: bytes, password: Optional[str]) ->
     return cert_file.name, key_file.name
 
 
-def extract_pfx_to_pems_from_file(pfx_path: str, password: Optional[str]) -> Tuple[str, str]:
-    with open(pfx_path, 'rb') as f:
+def extract_pfx_to_pems_from_file(
+    pfx_path: str, password: Optional[str]
+) -> Tuple[str, str]:
+    with open(pfx_path, "rb") as f:
         pfx_bytes = f.read()
     return extract_pfx_to_pems_from_bytes(pfx_bytes, password)
 
@@ -129,10 +147,12 @@ def load_pfx(pfx_path: str, password: str) -> Tuple[object, object]:
 
     Returns: (private_key, cert) or raises exception on failure.
     """
-    with open(pfx_path, 'rb') as f:
+    with open(pfx_path, "rb") as f:
         pfx_data = f.read()
 
-    pfx = crypto.load_pkcs12(pfx_data, password.encode() if password is not None else None)
+    pfx = crypto.load_pkcs12(
+        pfx_data, password.encode() if password is not None else None
+    )
     return pfx.get_privatekey(), pfx.get_certificate()
 
 
@@ -144,9 +164,9 @@ def sign_payload(tx: dict, private_key: object, cert: object) -> dict:
         "automation": True,
         "algorithm": "RSA-SHA256",
         "certType": "PKCS12",
-        "certRef": getattr(cert.get_subject(), 'CN', None) or str(cert.get_subject()),
+        "certRef": getattr(cert.get_subject(), "CN", None) or str(cert.get_subject()),
         "signedHash": base64.b64encode(signature).decode(),
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
+        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
     }
     return tx
 
@@ -195,19 +215,33 @@ def prepare_mt199(tx: dict) -> str:
 
 
 # === SEND TO HSBC SWIFT API ===
-def send_mt199(mt199_text: str, tx_id: str, client_cert: Optional[Tuple[str, str]] = None, verify: bool = True) -> Tuple[bool, str]:
+def send_mt199(
+    mt199_text: str,
+    tx_id: str,
+    client_cert: Optional[Tuple[str, str]] = None,
+    verify: bool = True,
+) -> Tuple[bool, str]:
     headers = {"Content-Type": "application/json"}
     payload = {"mt199": mt199_text, "transactionId": tx_id}
 
     for attempt in range(1, MAX_RETRIES + 1):
         try:
             # pass client_cert (cert_file, key_file) to requests if provided to enable TLS client auth
-            response = requests.post(SWIFT_API_URL, json=payload, headers=headers, timeout=30, cert=client_cert, verify=verify)
+            response = requests.post(
+                SWIFT_API_URL,
+                json=payload,
+                headers=headers,
+                timeout=30,
+                cert=client_cert,
+                verify=verify,
+            )
             if response.status_code == 200:
                 print(f"✔ MT199 {tx_id} successfully sent to HSBC")
                 return True, response.text
             else:
-                print(f"⚠ Attempt {attempt}: Failed to send MT199 {tx_id}, status {response.status_code}")
+                print(
+                    f"⚠ Attempt {attempt}: Failed to send MT199 {tx_id}, status {response.status_code}"
+                )
                 msg = f"Status: {response.status_code} Body: {response.text}"
         except Exception as e:
             msg = f"Exception sending MT199 {tx_id}: {e}\n{traceback.format_exc()}"
@@ -223,14 +257,23 @@ def send_mt199(mt199_text: str, tx_id: str, client_cert: Optional[Tuple[str, str
 def log_transaction(tx_id: str, status: str, msg: str) -> None:
     log_file = os.path.join(LOG_FOLDER, f"{tx_id}.log")
     with open(log_file, "a", encoding="utf-8") as f:
-        f.write(f"{datetime.datetime.utcnow().isoformat()} - Status: {status}\n{msg}\n\n")
+        f.write(
+            f"{datetime.datetime.utcnow().isoformat()} - Status: {status}\n{msg}\n\n"
+        )
     print(f"Logged {tx_id} -> {log_file}")
 
 
 # === MAIN PROCESS ===
-def process_transactions(pfx_path: Optional[str], pfx_password: Optional[str], tx_folder: str, signed_folder: str,
-                         mt199_output: str, swift_api_url: str, dry_run: bool = False,
-                         client_cert: Optional[Tuple[str, str]] = None) -> None:
+def process_transactions(
+    pfx_path: Optional[str],
+    pfx_password: Optional[str],
+    tx_folder: str,
+    signed_folder: str,
+    mt199_output: str,
+    swift_api_url: str,
+    dry_run: bool = False,
+    client_cert: Optional[Tuple[str, str]] = None,
+) -> None:
     # If the caller passed pfx_path/password as None but wants to sign, we will fail fast when signing is required.
     # Load private key and cert only when needed.
     pkey = cert = None
@@ -267,7 +310,11 @@ def process_transactions(pfx_path: Optional[str], pfx_password: Optional[str], t
                 if non_sig_issues:
                     msg = f"Validation issues (fatal): {non_sig_issues}"
                     print(f"⚠ {file}: {msg}")
-                    log_transaction(tx.get('transaction', {}).get('koreId', file), "ValidationFailure", msg)
+                    log_transaction(
+                        tx.get("transaction", {}).get("koreId", file),
+                        "ValidationFailure",
+                        msg,
+                    )
                     signed_path = os.path.join(signed_folder, file)
                     with open(signed_path, "w", encoding="utf-8") as f:
                         json.dump(tx, f, indent=2)
@@ -287,20 +334,26 @@ def process_transactions(pfx_path: Optional[str], pfx_password: Optional[str], t
 
                 # Prepare MT199
                 mt199_text = prepare_mt199(tx)
-                mt199_file = os.path.join(mt199_output, file.replace(".json", ".mt199.txt"))
+                mt199_file = os.path.join(
+                    mt199_output, file.replace(".json", ".mt199.txt")
+                )
                 with open(mt199_file, "w", encoding="utf-8") as f:
                     f.write(mt199_text)
                 print(f"✔ MT199 prepared: {mt199_file}")
 
                 # Send MT199 to HSBC (unless dry run)
-                tx_id = tx.get('transaction', {}).get('koreId') or file
+                tx_id = tx.get("transaction", {}).get("koreId") or file
                 if dry_run:
                     msg = "Dry run: not sent"
                     print(f"(dry) Would send MT199 for {tx_id} to {swift_api_url}")
                     log_transaction(tx_id, "DryRun", msg)
                 else:
-                    success, response_msg = send_mt199(mt199_text, tx_id, client_cert=client_cert)
-                    log_transaction(tx_id, "Success" if success else "Failure", response_msg)
+                    success, response_msg = send_mt199(
+                        mt199_text, tx_id, client_cert=client_cert
+                    )
+                    log_transaction(
+                        tx_id, "Success" if success else "Failure", response_msg
+                    )
 
             except Exception as e:
                 err = f"Processing failed for {file}: {e}\n{traceback.format_exc()}"
@@ -311,19 +364,59 @@ def process_transactions(pfx_path: Optional[str], pfx_password: Optional[str], t
 
 
 def _parse_args():
-    p = argparse.ArgumentParser(description="Prepare, sign and (optionally) send MT199 messages from JSON transactions")
-    p.add_argument("--pfx", default=PFX_PATH, help="Path to PFX/PKCS12 file (or set PFX_PATH env var)")
-    p.add_argument("--pfx-password", default=PFX_PASSWORD, help="PFX password (or set PFX_PASSWORD env var)")
-    p.add_argument("--tx-folder", default=TX_FOLDER, help="Folder containing transaction JSON files")
-    p.add_argument("--signed-folder", default=SIGNED_FOLDER, help="Folder to write signed JSON files")
-    p.add_argument("--mt199-output", default=MT199_OUTPUT, help="Folder to write MT199 text files")
-    p.add_argument("--swift-api-url", default=SWIFT_API_URL, help="SWIFT API URL to send MT199 payloads")
-    p.add_argument("--dry-run", action="store_true", help="Prepare files but do not send to the SWIFT API")
+    p = argparse.ArgumentParser(
+        description="Prepare, sign and (optionally) send MT199 messages from JSON transactions"
+    )
+    p.add_argument(
+        "--pfx",
+        default=PFX_PATH,
+        help="Path to PFX/PKCS12 file (or set PFX_PATH env var)",
+    )
+    p.add_argument(
+        "--pfx-password",
+        default=PFX_PASSWORD,
+        help="PFX password (or set PFX_PASSWORD env var)",
+    )
+    p.add_argument(
+        "--tx-folder",
+        default=TX_FOLDER,
+        help="Folder containing transaction JSON files",
+    )
+    p.add_argument(
+        "--signed-folder",
+        default=SIGNED_FOLDER,
+        help="Folder to write signed JSON files",
+    )
+    p.add_argument(
+        "--mt199-output", default=MT199_OUTPUT, help="Folder to write MT199 text files"
+    )
+    p.add_argument(
+        "--swift-api-url",
+        default=SWIFT_API_URL,
+        help="SWIFT API URL to send MT199 payloads",
+    )
+    p.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Prepare files but do not send to the SWIFT API",
+    )
     # KeyVault options
-    p.add_argument("--keyvault-name", help="Azure Key Vault name (short name, not full URL)")
-    p.add_argument("--pfx-secret-name", help="Name of Key Vault secret that holds the base64-encoded PFX bytes")
-    p.add_argument("--pfx-password-secret", help="Name of Key Vault secret that holds the PFX password")
-    p.add_argument("--use-client-cert", action="store_true", help="Extract client cert/key from PFX and use TLS client auth for requests")
+    p.add_argument(
+        "--keyvault-name", help="Azure Key Vault name (short name, not full URL)"
+    )
+    p.add_argument(
+        "--pfx-secret-name",
+        help="Name of Key Vault secret that holds the base64-encoded PFX bytes",
+    )
+    p.add_argument(
+        "--pfx-password-secret",
+        help="Name of Key Vault secret that holds the PFX password",
+    )
+    p.add_argument(
+        "--use-client-cert",
+        action="store_true",
+        help="Extract client cert/key from PFX and use TLS client auth for requests",
+    )
     return p.parse_args()
 
 
@@ -344,11 +437,15 @@ if __name__ == "__main__":
     try:
         if args.keyvault_name and (args.pfx_secret_name or args.pfx_password_secret):
             if not AZURE_AVAILABLE:
-                raise RuntimeError("Azure SDK not available. Install azure-identity and azure-keyvault-secrets to use Key Vault features.")
+                raise RuntimeError(
+                    "Azure SDK not available. Install azure-identity and azure-keyvault-secrets to use Key Vault features."
+                )
 
             # Fetch PFX bytes if requested
             if args.pfx_secret_name:
-                secret_val = get_secret_from_keyvault(args.keyvault_name, args.pfx_secret_name)
+                secret_val = get_secret_from_keyvault(
+                    args.keyvault_name, args.pfx_secret_name
+                )
                 # secret expected as base64-encoded PFX
                 pfx_bytes = base64.b64decode(secret_val)
                 # write to temp file and point pfx_path to it
@@ -361,12 +458,16 @@ if __name__ == "__main__":
 
             # Fetch pfx password if requested
             if args.pfx_password_secret:
-                pfx_password = get_secret_from_keyvault(args.keyvault_name, args.pfx_password_secret)
+                pfx_password = get_secret_from_keyvault(
+                    args.keyvault_name, args.pfx_password_secret
+                )
 
         # If client cert use requested, extract PFX to PEMs
         if args.use_client_cert:
             if not pfx_path or pfx_password is None:
-                raise RuntimeError("PFX path and password required to extract client cert")
+                raise RuntimeError(
+                    "PFX path and password required to extract client cert"
+                )
             cert_pem, key_pem = extract_pfx_to_pems_from_file(pfx_path, pfx_password)
             client_cert = (cert_pem, key_pem)
             temp_files.extend([cert_pem, key_pem])

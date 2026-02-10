@@ -1,0 +1,53 @@
+{
+  "ncd_id": "NCD-LIONSGATE-20260119",
+  "isin": "US3D8C5B89D9",
+  "coreledger_isin": "CLBK20260119D0B581",
+  "instrument_type": "NCD",
+  "ncd_type": "IMMEDIATELY_CALLABLE",
+  "issuer": {
+    "legal_name": "Lionsgate Entertainment Corp.",
+    "registration_number": "CORP-US-LGFENT01",
+    "address": "2700 Colorado Avenue, Suite 200, Santa Monica, CA 90404, USA",
+    "swift_bic": "LGFTUSUSX",
+    "lei": "5493000J2LDB3W3W1X46",
+    "sector": "Entertainment/Media",
+    "country": "US",
+    "issuer_type": "CORPORATE"
+  },
+  "holder": {
+    "name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+  },
+  "principal": {
+    "amount": 10000000000,
+    "currency": "USD",
+    "amount_in_words": "10,000,000,000 USD (Ten Billion USD)"
+  },
+  "dates": {
+    "issue_date": "2026-01-19",
+    "maturity_date": "2027-01-19",
+    "term_days": 365,
+    "term_years": 1
+  },
+  "interest": {
+    "rate": 0.0,
+    "type": "ZERO_COUPON",
+    "day_count_convention": "ACT/365"
+  },
+  "call_provisions": {
+    "immediately_callable": true,
+    "call_notice_period_days": 0,
+    "call_premium": 0.0
+  },
+  "clearstream": {
+    "registration": true,
+    "depository": "Clearstream Banking S.A.",
+    "depository_code": "CEDELULLXXX",
+    "deposit_reference": "CLR-LIONSGATE-20260119"
+  },
+  "governing_law": "England and Wales",
+  "status": "ISSUED",
+  "created_at": "2026-01-19T03:42:20.254458+00:00",
+  "blockchain_anchor": "c53ad0bb1f9c1a15a70a0422f29a600867d0650d4460e91551083f68e977d623"
+}

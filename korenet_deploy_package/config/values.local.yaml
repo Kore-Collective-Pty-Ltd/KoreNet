@@ -1,5 +1,5 @@
 global:
-  imageTag: "7.7.7"
+  imageTag: "10.7.7"
   registry: "korenetsacr.azurecr.io"
 
 features:

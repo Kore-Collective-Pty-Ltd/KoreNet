@@ -1,0 +1,33 @@
+{
+  "operation_id": "ESCROW-CONCLUDE-20251230061331-799DEB3A",
+  "timestamp": "2025-12-30T06:13:31.338468+00:00",
+  "escrow_address": "0x156ba1d0da1ba8ec5c9f730f5214e79b88f213ed",
+  "escrow_hash": "408788abbfc6e4d72ccd28d584e914d3cd2b6c21c171f0a42e012abb098b5c59",
+  "certificate_hash": "f613c5b2aa62efd316cd7028cb51fbbf97ed867cb4fb93da6a5127bd057f1f57",
+  "vault_id": "BOFA-KORECOLLECTIVE-FF2CB35E",
+  "card_id": "KORE-CRD-D1D56225-B029",
+  "settlement_id": "KESF-20251229-744626498632",
+  "amount": 1000000000.0,
+  "currency": "USD",
+  "tamper_lock": true,
+  "blockchain_anchoring": true,
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Executive Director"
+    },
+    {
+      "name": "Governor",
+      "role": "Governor"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "DAO Cooperative"
+    },
+    {
+      "name": "General Benjii",
+      "role": "General"
+    }
+  ],
+  "status": "CONCLUDED"
+}

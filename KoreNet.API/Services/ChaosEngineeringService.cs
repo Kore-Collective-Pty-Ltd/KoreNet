@@ -23,6 +23,7 @@ namespace KoreNet.API.Services
         public bool Enabled { get; set; } = true;
     }
 
+    // PRODUCTION: Chaos engineering service - disabled in production
     public class ChaosEngineeringService : IChaosEngineeringService
     {
         private static readonly Counter ChaosLatencyInjections = Metrics
@@ -34,7 +35,6 @@ namespace KoreNet.API.Services
                 "Total exception injections");
 
         private readonly ILogger<ChaosEngineeringService> _logger;
-        private readonly Random _random = new Random();
         private readonly ChaosConfig _defaultConfig;
 
         public ChaosEngineeringService(ILogger<ChaosEngineeringService> logger, IConfiguration configuration)
@@ -52,26 +52,23 @@ namespace KoreNet.API.Services
 
         public async Task<bool> ShouldInjectLatencyAsync()
         {
-            if (!_defaultConfig.Enabled)
-                return false;
-
-            return _random.NextDouble() < _defaultConfig.LatencyProbability;
+            // PRODUCTION: Chaos engineering is disabled in production - always return false
+            _logger.LogWarning("PRODUCTION: Chaos engineering latency injection is disabled in production");
+            return false;
         }
 
         public async Task<bool> ShouldInjectExceptionAsync()
         {
-            if (!_defaultConfig.Enabled)
-                return false;
-
-            return _random.NextDouble() < _defaultConfig.ExceptionProbability;
+            // PRODUCTION: Chaos engineering is disabled in production - always return false
+            _logger.LogWarning("PRODUCTION: Chaos engineering exception injection is disabled in production");
+            return false;
         }
 
         public async Task<bool> ShouldInjectCircuitBreakerTripAsync()
         {
-            if (!_defaultConfig.Enabled)
-                return false;
-
-            return _random.NextDouble() < 0.02;
+            // PRODUCTION: Chaos engineering is disabled in production - always return false
+            _logger.LogWarning("PRODUCTION: Chaos engineering circuit breaker trip is disabled in production");
+            return false;
         }
 
         public async Task InjectLatencyAsync(int milliseconds = 1000)

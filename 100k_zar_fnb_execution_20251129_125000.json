@@ -1,0 +1,14 @@
+{
+  "kore_id": "KORE-TXN-F3AD7062-1250",
+  "uetr": "800d7507-eb6b-4617-ab42-23754876123d",
+  "amount": 100000.0,
+  "currency": "ZAR",
+  "beneficiary": "Ambient Morrison Connect",
+  "account": "63137403232",
+  "bank": "FNB",
+  "swift": "FIRNZAJJ",
+  "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV",
+  "endpoint": "fnb-from-vault",
+  "authentication": "AllowAnonymous",
+  "timestamp": "2025-11-29T12:50:00.757930+00:00"
+}

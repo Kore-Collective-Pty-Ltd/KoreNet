@@ -154,7 +154,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenetcloud
+    - secretName: wildcardcloudcert
       hosts:
         - ${NAME}.korenet.cloud
 
@@ -376,7 +376,7 @@ global:
   registry: $REGISTRY
   version: $VERSION
   namespace: $NAMESPACE
-  tlsSecret: korenetcloud
+  tlsSecret: wildcardcloudcert
 
 EOF
 

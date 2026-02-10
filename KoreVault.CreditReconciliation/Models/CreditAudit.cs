@@ -2,7 +2,6 @@ namespace KoreVault.CreditReconciliation.Models;
 
 public class CreditAudit
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid TransactionId { get; set; }
     public string Action { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;

@@ -11,7 +11,7 @@ REPO_ROOT="/home/ubuntu/repos/KoreNet"
 CATEGORIES_FILE="$REPO_ROOT/modules-by-category-v777.json"
 CHARTS_DIR="$REPO_ROOT/Infrastructure/helm/korenet-umbrella/charts"
 NAMESPACE="korenet"
-TLS_SECRET="korenetcloud"
+TLS_SECRET="wildcardcloudcert"
 DEPLOY_LOG="/tmp/deploy-v777.log"
 SUCCESS_LOG="/tmp/deploy-success-v777.txt"
 

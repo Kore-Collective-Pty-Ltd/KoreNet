@@ -2,15 +2,15 @@ import json
 import sys
 
 files_to_validate = [
-    'pacs008_1b_usd_gowthega_galaxy_india.json',
-    'universal_settlement_gowthega_galaxy.json'
+    "pacs008_1b_usd_gowthega_galaxy_india.json",
+    "universal_settlement_gowthega_galaxy.json",
 ]
 
 all_valid = True
 
 for filename in files_to_validate:
     try:
-        with open(filename, 'r') as f:
+        with open(filename, "r") as f:
             json.load(f)
         print(f"✅ {filename} is valid JSON")
     except FileNotFoundError:

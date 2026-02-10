@@ -1,0 +1,75 @@
+{
+  "document_type": "FUNDS_CONFIRMATION_AND_CLEARANCE",
+  "document_id": "FCC-TRUIST-20251208205638",
+  "issued_at": "2025-12-08T20:56:38.724541+00:00",
+  "kore_id": "KORE-TXN-MOCYTABA-MEUF",
+  "uetr": "d289fc73-00e0-4142-abd0-03fe0cb6dee8",
+  "issuer": {
+    "name": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07",
+    "country": "South Africa"
+  },
+  "bank_account": {
+    "bank_name": "Truist Bank",
+    "account_number": "1000410782134",
+    "swift_code": "BRBTUS33",
+    "routing_number": "061000104",
+    "account_type": "Corporate Treasury Account",
+    "currency": "USD",
+    "branch": "1000 NW Loop 410, San Antonio, TX 78213"
+  },
+  "funds_status": {
+    "account_balance": "3000000000000.00",
+    "credit_line": "1000000000000.00",
+    "total_available": "4000000000000.00",
+    "clearance_status": "CLEARED",
+    "funds_origin": "TREASURY_ALLOCATION",
+    "verification_status": "VERIFIED",
+    "aml_status": "CLEARED",
+    "kyc_status": "VERIFIED",
+    "sanctions_check": "PASSED"
+  },
+  "confirmation": {
+    "confirmed_by": "KoreNet Treasury Operations",
+    "confirmation_date": "2025-12-08",
+    "confirmation_time": "20:56:38 UTC",
+    "reference_number": "CONF-20251208-B4D2C520"
+  },
+  "relationship_manager": {
+    "name": "Andrew Pandolfi",
+    "title": "Relationship Banker",
+    "branch_location": "Blanco & 410",
+    "email": "andrew.pandolfi@truist.com",
+    "phone": "+27 73 8555959",
+    "fax": "+1 210-525-8570",
+    "client_care": "+1 844-487-8478",
+    "nmlsr": "2540353"
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Governor",
+      "signed": true,
+      "timestamp": "2025-12-08T20:56:38.724541+00:00"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign Authority",
+      "signed": true,
+      "timestamp": "2025-12-08T20:56:38.724541+00:00"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Primary Authorizer",
+      "signed": true,
+      "timestamp": "2025-12-08T20:56:38.724541+00:00"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal Notarization",
+      "signed": true,
+      "timestamp": "2025-12-08T20:56:38.724541+00:00"
+    }
+  ],
+  "certificate_hash": "f63bd0fc96a2c5abe62325e0bf4268fbd8678401ef2bd2b7c864a8abc18dabcf"
+}

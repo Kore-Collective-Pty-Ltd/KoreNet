@@ -36,23 +36,41 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealAztecTransaction(string toAddress, double amount, string currency)
         {
+            var aztecRpcUrl = Environment.GetEnvironmentVariable("AZTEC_RPC_URL");
+            var aztecPrivateKey = Environment.GetEnvironmentVariable("AZTEC_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(aztecRpcUrl) || string.IsNullOrEmpty(aztecPrivateKey))
+            {
+                
+                if (true) // PRODUCTION: Always require real blockchain integration
+                {
+                    await _auditTrail.LogAsync("AztecValidatorService", new
+                    {
+                        action = "CreateRealAztecTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Aztec credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Aztec transaction requires AZTEC_RPC_URL and AZTEC_PRIVATE_KEY. " +
+                        "Configure proper blockchain credentials for production.");
+                }
+            }
+            
             await _auditTrail.LogAsync("AztecValidatorService", new
             {
                 action = "CreateRealAztecTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
+            // PRODUCTION: Return pending status - real blockchain SDK integration required
             return new KoreChain.Validators.Types.ValidatorTransactionResult
             {
-                Success = true,
-                TransactionHash = $"aztec_{Guid.NewGuid():N}",
+                Success = false,
+                Error = "Real Aztec blockchain integration pending. Configure Aztec.js SDK.",
+                TransactionHash = "PENDING_REAL_TX",
                 Amount = (decimal)amount,
                 Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Aztec"
+                NetworkName = "Aztec-PRODUCTION"
             };
         }
 
@@ -67,7 +85,25 @@ namespace KoreChain.Validators.Services
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            var aztecRpcUrl = Environment.GetEnvironmentVariable("AZTEC_RPC_URL") ?? "https://aztec-connect-prod-alb-mainnet.aztec.network";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var response = await httpClient.GetAsync($"{aztecRpcUrl}/status");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    await _auditTrail.LogAsync("AztecValidatorService", new { action = "IsValidatorRunning_Success" });
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("AztecValidatorService", new { action = "IsValidatorRunning_Error", error = ex.Message });
+            }
+            
+            return false;
         }
     }
 }

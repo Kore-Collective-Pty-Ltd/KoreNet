@@ -30,7 +30,7 @@ namespace Common.Fabric.Security
             var sig = _signer.Sign(body, ts);
             headers.Add("x-lick-ts", ts.ToString());
             headers.Add("x-lick-sig", sig);
-            headers.Add("x-sentinel-trace", System.Guid.NewGuid().ToString());
+            headers.Add("x-sentinel-trace", "SENTINEL-TRACE-PENDING");
             var newCtx = new ClientInterceptorContext<TRequest, TResponse>(context.Method, context.Host, context.Options.WithHeaders(headers));
             return base.AsyncUnaryCall(request, newCtx, continuation);
         }

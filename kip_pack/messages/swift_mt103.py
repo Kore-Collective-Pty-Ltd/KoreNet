@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Dict
 
+
 @dataclass
 class MT103Data:
     trn: str
@@ -16,11 +17,14 @@ class MT103Data:
     remittance_lines: list[str]
     uetr: str
 
+
 def format_32a(dt: datetime, ccy: str, amount: float) -> str:
     return f"{dt.strftime('%y%m%d')}{ccy}{amount:.2f}"
 
+
 def join_lines(lines: list[str]) -> str:
     return "\n".join(lines)
+
 
 def build_mt103_text(d: MT103Data) -> str:
     b70 = join_lines(d.remittance_lines)
@@ -37,6 +41,7 @@ def build_mt103_text(d: MT103Data) -> str:
     txt.append(":72:/ACK/REQUEST ACKNOWLEDGMENT")
     txt.append(f":121:{d.uetr}")
     return "\n".join(txt)
+
 
 def build_mt103_fields(d: MT103Data) -> Dict[str, str]:
     return {

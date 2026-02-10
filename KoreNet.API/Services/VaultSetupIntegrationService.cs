@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Services;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.Audit;
 using KoreNet.API.Models;
 using System;
 using System.Threading.Tasks;
@@ -44,6 +44,7 @@ namespace KoreNet.API.Services
             _logger = logger;
             _deploymentConfigService = deploymentConfigService;
             _vaultBroadcastService = vaultBroadcastService;
+            _koreIdService = koreIdService;
             _koreNowApiService = koreNowApiService;
             _koreIdComplianceService = koreIdComplianceService;
             _koreVaultSecurityService = koreVaultSecurityService;
@@ -204,7 +205,7 @@ namespace KoreNet.API.Services
 
         public async Task<KrptGenerationResult> GenerateKrptForVaultSetupAsync(string vaultId, KoreNowDeploymentConfig config)
         {
-            var krptId = $"KRPT-{Guid.NewGuid().ToString()}";
+            var krptId = $"KRPT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             var krptPayload = new
             {
@@ -355,4 +356,5 @@ namespace KoreNet.API.Services
         public string Action { get; set; } = string.Empty;
         public object Payload { get; set; }
     }
-}
+}
+

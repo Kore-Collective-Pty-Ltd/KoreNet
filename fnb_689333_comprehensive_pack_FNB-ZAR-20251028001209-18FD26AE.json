@@ -1,0 +1,25 @@
+{
+  "transferId": "FNB-ZAR-20251028001209-18FD26AE",
+  "koreId": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+  "uetr": "f8be6ef8-6229-4cf5-a268-9eea3458307f",
+  "documentType": "KIP_REPORT_PACK",
+  "sections": [
+    "Transaction Core",
+    "Messaging Evidence (MT103, PACS.008)",
+    "Vault Evidence",
+    "Compliance & Approvals",
+    "Ledger & Notifications",
+    "Deep Ledger Traces (Levels 3-4)",
+    "SWIFT Confirmations",
+    "Assurance & Blockchain Anchors",
+    "Release Notes with Digital Notarization"
+  ],
+  "signatories": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "pdfGenerated": true,
+  "timestamp": "2025-10-28T00:12:09.715902Z"
+}

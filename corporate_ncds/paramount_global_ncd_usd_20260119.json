@@ -1,0 +1,53 @@
+{
+  "ncd_id": "NCD-PARAMOUNT-PICTURES-20260119",
+  "isin": "USE116517F25",
+  "coreledger_isin": "CLBK2026011998B734",
+  "instrument_type": "NCD",
+  "ncd_type": "IMMEDIATELY_CALLABLE",
+  "issuer": {
+    "legal_name": "Paramount Global",
+    "registration_number": "CORP-US-PARAMT01",
+    "address": "1515 Broadway, New York, NY 10036, USA",
+    "swift_bic": "PARAMUSUSX",
+    "lei": "5493006QSMH2JFTV4P32",
+    "sector": "Entertainment/Media",
+    "country": "US",
+    "issuer_type": "CORPORATE"
+  },
+  "holder": {
+    "name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+  },
+  "principal": {
+    "amount": 25000000000,
+    "currency": "USD",
+    "amount_in_words": "25,000,000,000 USD (Twenty Five Billion USD)"
+  },
+  "dates": {
+    "issue_date": "2026-01-19",
+    "maturity_date": "2027-01-19",
+    "term_days": 365,
+    "term_years": 1
+  },
+  "interest": {
+    "rate": 0.0,
+    "type": "ZERO_COUPON",
+    "day_count_convention": "ACT/365"
+  },
+  "call_provisions": {
+    "immediately_callable": true,
+    "call_notice_period_days": 0,
+    "call_premium": 0.0
+  },
+  "clearstream": {
+    "registration": true,
+    "depository": "Clearstream Banking S.A.",
+    "depository_code": "CEDELULLXXX",
+    "deposit_reference": "CLR-PARAMOUNT-PICTU-20260119"
+  },
+  "governing_law": "England and Wales",
+  "status": "ISSUED",
+  "created_at": "2026-01-19T03:42:20.258056+00:00",
+  "blockchain_anchor": "49c63e7934d5b16d565a304508cbe7fd0604b2f45915d9b4b36cc7fb9963eac1"
+}

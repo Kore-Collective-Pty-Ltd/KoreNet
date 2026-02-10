@@ -9,32 +9,37 @@ import time
 import uuid
 from typing import Dict, List, Any
 
+
 class ComprehensiveMultiTransferReleaseWorkflow:
     def __init__(self):
         self.workflow_id = f"MULTI-TRANSFER-WORKFLOW-{int(time.time())}"
         self.execution_timestamp = datetime.datetime.now(datetime.timezone.utc)
         self.transfers = []
         self.results = {}
-        
+
     def log_step(self, step: str, status: str, details: str = ""):
         timestamp = datetime.datetime.now(datetime.timezone.utc).isoformat()
         print(f"[{timestamp}] {step}: {status}")
         if details:
             print(f"    Details: {details}")
-    
+
     def generate_transfer_id(self, beneficiary: str, amount: str, currency: str) -> str:
         base_string = f"{beneficiary}-{amount}-{currency}-{int(time.time())}"
         return f"TXN-{hashlib.sha256(base_string.encode()).hexdigest()[:8].upper()}"
-    
+
     def generate_kore_id(self) -> str:
         return f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
-    
+
     def generate_uetr(self) -> str:
         return str(uuid.uuid4())
-    
+
     def execute_fnb_1m_zar_yesterday_workflow(self):
-        self.log_step("FNB 1M ZAR Yesterday Transfer", "STARTING", "Comprehensive release workflow with KIP resync")
-        
+        self.log_step(
+            "FNB 1M ZAR Yesterday Transfer",
+            "STARTING",
+            "Comprehensive release workflow with KIP resync",
+        )
+
         transfer_details = {
             "transfer_id": self.generate_transfer_id("FNB_YESTERDAY", "1000000", "ZAR"),
             "kore_id": self.generate_kore_id(),
@@ -45,32 +50,38 @@ class ComprehensiveMultiTransferReleaseWorkflow:
             "swift_code": "FIRNZAJJ",
             "transfer_date": "2025-09-28",
             "purpose": "Comprehensive Release Workflow",
-            "status": "PROCESSING"
+            "status": "PROCESSING",
         }
-        
+
         self.execute_vault_fund_release(transfer_details)
         self.execute_kip_resync_workflow(transfer_details)
         self.execute_ull_sync_and_broadcast(transfer_details)
         self.execute_master_vault_sync(transfer_details)
         self.generate_comprehensive_documentation(transfer_details)
-        
+
         transfer_details["status"] = "COMPLETED"
         self.transfers.append(transfer_details)
         self.log_step("FNB 1M ZAR Yesterday Transfer", "COMPLETED")
-        
+
         return transfer_details
-    
+
     def execute_dixon_attorneys_multi_transfers(self):
         amounts = ["5000000000", "3000000000", "1000000000"]  # 5B, 3B, 1B ZAR
         amount_labels = ["5B", "3B", "1B"]
-        
+
         dixon_transfers = []
-        
+
         for amount, label in zip(amounts, amount_labels):
-            self.log_step(f"Dixon Attorneys {label} ZAR Transfer", "STARTING", "Comprehensive release workflow with KIP resync")
-            
+            self.log_step(
+                f"Dixon Attorneys {label} ZAR Transfer",
+                "STARTING",
+                "Comprehensive release workflow with KIP resync",
+            )
+
             transfer_details = {
-                "transfer_id": self.generate_transfer_id("DIXON_ATTORNEYS", amount, "ZAR"),
+                "transfer_id": self.generate_transfer_id(
+                    "DIXON_ATTORNEYS", amount, "ZAR"
+                ),
                 "kore_id": self.generate_kore_id(),
                 "uetr": self.generate_uetr(),
                 "amount": f"ZAR {int(amount):,}.00",
@@ -80,27 +91,33 @@ class ComprehensiveMultiTransferReleaseWorkflow:
                 "branch_code": "250 655",
                 "swift_code": "FIRNZAJJ",
                 "purpose": "Legal Services - Sovereign Property Surety Bond",
-                "status": "PROCESSING"
+                "status": "PROCESSING",
             }
-            
+
             self.execute_vault_fund_release(transfer_details)
             self.execute_kip_resync_workflow(transfer_details)
             self.execute_ull_sync_and_broadcast(transfer_details)
             self.execute_master_vault_sync(transfer_details)
             self.generate_comprehensive_documentation(transfer_details)
-            
+
             transfer_details["status"] = "COMPLETED"
             dixon_transfers.append(transfer_details)
             self.transfers.append(transfer_details)
             self.log_step(f"Dixon Attorneys {label} ZAR Transfer", "COMPLETED")
-        
+
         return dixon_transfers
-    
+
     def execute_bfj_consulting_transfer(self):
-        self.log_step("BFJ Consulting 2.5M ZAR Transfer", "STARTING", "Comprehensive release workflow with KIP resync")
-        
+        self.log_step(
+            "BFJ Consulting 2.5M ZAR Transfer",
+            "STARTING",
+            "Comprehensive release workflow with KIP resync",
+        )
+
         transfer_details = {
-            "transfer_id": self.generate_transfer_id("BFJ_CONSULTING", "2500000", "ZAR"),
+            "transfer_id": self.generate_transfer_id(
+                "BFJ_CONSULTING", "2500000", "ZAR"
+            ),
             "kore_id": self.generate_kore_id(),
             "uetr": self.generate_uetr(),
             "amount": "ZAR 2,500,000.00",
@@ -108,24 +125,28 @@ class ComprehensiveMultiTransferReleaseWorkflow:
             "bank": "First National Bank",
             "swift_code": "FIRNZAJJ",
             "purpose": "Consulting Services",
-            "status": "PROCESSING"
+            "status": "PROCESSING",
         }
-        
+
         self.execute_vault_fund_release(transfer_details)
         self.execute_kip_resync_workflow(transfer_details)
         self.execute_ull_sync_and_broadcast(transfer_details)
         self.execute_master_vault_sync(transfer_details)
         self.generate_comprehensive_documentation(transfer_details)
-        
+
         transfer_details["status"] = "COMPLETED"
         self.transfers.append(transfer_details)
         self.log_step("BFJ Consulting 2.5M ZAR Transfer", "COMPLETED")
-        
+
         return transfer_details
-    
+
     def execute_bw_maiden_fnb_transfer(self):
-        self.log_step("BW Maiden 1M ZAR FNB Transfer", "STARTING", "Comprehensive release workflow with KIP resync")
-        
+        self.log_step(
+            "BW Maiden 1M ZAR FNB Transfer",
+            "STARTING",
+            "Comprehensive release workflow with KIP resync",
+        )
+
         transfer_details = {
             "transfer_id": self.generate_transfer_id("BW_MAIDEN_FNB", "1000000", "ZAR"),
             "kore_id": self.generate_kore_id(),
@@ -136,26 +157,32 @@ class ComprehensiveMultiTransferReleaseWorkflow:
             "bank": "First National Bank",
             "swift_code": "FIRNZAJJ",
             "purpose": "Executive Transfer",
-            "status": "PROCESSING"
+            "status": "PROCESSING",
         }
-        
+
         self.execute_vault_fund_release(transfer_details)
         self.execute_kip_resync_workflow(transfer_details)
         self.execute_ull_sync_and_broadcast(transfer_details)
         self.execute_master_vault_sync(transfer_details)
         self.generate_comprehensive_documentation(transfer_details)
-        
+
         transfer_details["status"] = "COMPLETED"
         self.transfers.append(transfer_details)
         self.log_step("BW Maiden 1M ZAR FNB Transfer", "COMPLETED")
-        
+
         return transfer_details
-    
+
     def execute_barclays_suisse_gbp_transfer(self):
-        self.log_step("Barclays Suisse 1B GBP Transfer", "STARTING", "Comprehensive release workflow with KIP resync")
-        
+        self.log_step(
+            "Barclays Suisse 1B GBP Transfer",
+            "STARTING",
+            "Comprehensive release workflow with KIP resync",
+        )
+
         transfer_details = {
-            "transfer_id": self.generate_transfer_id("BARCLAYS_SUISSE", "1000000000", "GBP"),
+            "transfer_id": self.generate_transfer_id(
+                "BARCLAYS_SUISSE", "1000000000", "GBP"
+            ),
             "kore_id": self.generate_kore_id(),
             "uetr": self.generate_uetr(),
             "amount": "GBP 1,000,000,000.00",
@@ -163,32 +190,38 @@ class ComprehensiveMultiTransferReleaseWorkflow:
             "bank": "Barclays Bank Suisse SA",
             "swift_code": "BARCCH22",
             "purpose": "International Investment",
-            "status": "PROCESSING"
+            "status": "PROCESSING",
         }
-        
+
         self.execute_vault_fund_release(transfer_details)
         self.execute_kip_resync_workflow(transfer_details)
         self.execute_ull_sync_and_broadcast(transfer_details)
         self.execute_master_vault_sync(transfer_details)
         self.generate_comprehensive_documentation(transfer_details)
-        
+
         transfer_details["status"] = "COMPLETED"
         self.transfers.append(transfer_details)
         self.log_step("Barclays Suisse 1B GBP Transfer", "COMPLETED")
-        
+
         return transfer_details
-    
+
     def execute_emirates_usd_transfers(self):
         amounts = ["5000000", "10000000", "5000000000"]  # 5M, 10M, 5B USD
         amount_labels = ["5M", "10M", "5B"]
-        
+
         emirates_transfers = []
-        
+
         for amount, label in zip(amounts, amount_labels):
-            self.log_step(f"Emirates {label} USD Transfer", "STARTING", "Comprehensive release workflow with KIP resync")
-            
+            self.log_step(
+                f"Emirates {label} USD Transfer",
+                "STARTING",
+                "Comprehensive release workflow with KIP resync",
+            )
+
             transfer_details = {
-                "transfer_id": self.generate_transfer_id("EMIRATES_BANK", amount, "USD"),
+                "transfer_id": self.generate_transfer_id(
+                    "EMIRATES_BANK", amount, "USD"
+                ),
                 "kore_id": self.generate_kore_id(),
                 "uetr": self.generate_uetr(),
                 "amount": f"USD {int(amount):,}.00",
@@ -196,25 +229,29 @@ class ComprehensiveMultiTransferReleaseWorkflow:
                 "bank": "Emirates NBD Bank PJSC",
                 "swift_code": "EBILAEAD",
                 "purpose": "International Investment",
-                "status": "PROCESSING"
+                "status": "PROCESSING",
             }
-            
+
             self.execute_vault_fund_release(transfer_details)
             self.execute_kip_resync_workflow(transfer_details)
             self.execute_ull_sync_and_broadcast(transfer_details)
             self.execute_master_vault_sync(transfer_details)
             self.generate_comprehensive_documentation(transfer_details)
-            
+
             transfer_details["status"] = "COMPLETED"
             emirates_transfers.append(transfer_details)
             self.transfers.append(transfer_details)
             self.log_step(f"Emirates {label} USD Transfer", "COMPLETED")
-        
+
         return emirates_transfers
-    
+
     def execute_dib_usd_transfer(self):
-        self.log_step("DIB 5B USD Transfer", "STARTING", "Comprehensive release workflow with KIP resync")
-        
+        self.log_step(
+            "DIB 5B USD Transfer",
+            "STARTING",
+            "Comprehensive release workflow with KIP resync",
+        )
+
         transfer_details = {
             "transfer_id": self.generate_transfer_id("DIB_BANK", "5000000000", "USD"),
             "kore_id": self.generate_kore_id(),
@@ -224,59 +261,75 @@ class ComprehensiveMultiTransferReleaseWorkflow:
             "bank": "Dubai Islamic Bank PJSC",
             "swift_code": "DUIBAEAA",
             "purpose": "International Investment",
-            "status": "PROCESSING"
+            "status": "PROCESSING",
         }
-        
+
         self.execute_vault_fund_release(transfer_details)
         self.execute_kip_resync_workflow(transfer_details)
         self.execute_ull_sync_and_broadcast(transfer_details)
         self.execute_master_vault_sync(transfer_details)
         self.generate_comprehensive_documentation(transfer_details)
-        
+
         transfer_details["status"] = "COMPLETED"
         self.transfers.append(transfer_details)
         self.log_step("DIB 5B USD Transfer", "COMPLETED")
-        
+
         return transfer_details
-    
+
     def execute_bofa_transfers(self):
         beneficiaries = ["MEDIA LAW", "INFINITE POWER SYSTEMS"]
-        
+
         bofa_transfers = []
-        
+
         for beneficiary in beneficiaries:
-            self.log_step(f"Bank of America 8.5M USD to {beneficiary}", "STARTING", "Comprehensive release workflow with KIP resync")
-            
+            self.log_step(
+                f"Bank of America 8.5M USD to {beneficiary}",
+                "STARTING",
+                "Comprehensive release workflow with KIP resync",
+            )
+
             transfer_details = {
-                "transfer_id": self.generate_transfer_id(f"BOFA_{beneficiary.replace(' ', '_')}", "8500000", "USD"),
+                "transfer_id": self.generate_transfer_id(
+                    f"BOFA_{beneficiary.replace(' ', '_')}", "8500000", "USD"
+                ),
                 "kore_id": self.generate_kore_id(),
                 "uetr": self.generate_uetr(),
                 "amount": "USD 8,500,000.00",
                 "beneficiary": beneficiary,
                 "bank": "Bank of America, N.A.",
                 "swift_code": "BOFAUS3N",
-                "purpose": "Professional Services" if "MEDIA LAW" in beneficiary else "Technology Services",
-                "status": "PROCESSING"
+                "purpose": (
+                    "Professional Services"
+                    if "MEDIA LAW" in beneficiary
+                    else "Technology Services"
+                ),
+                "status": "PROCESSING",
             }
-            
+
             self.execute_vault_fund_release(transfer_details)
             self.execute_kip_resync_workflow(transfer_details)
             self.execute_ull_sync_and_broadcast(transfer_details)
             self.execute_master_vault_sync(transfer_details)
             self.generate_comprehensive_documentation(transfer_details)
-            
+
             transfer_details["status"] = "COMPLETED"
             bofa_transfers.append(transfer_details)
             self.transfers.append(transfer_details)
             self.log_step(f"Bank of America 8.5M USD to {beneficiary}", "COMPLETED")
-        
+
         return bofa_transfers
-    
+
     def execute_wise_eur_transfer(self):
-        self.log_step("Wise 7,777,777.77 EUR Transfer to Luke Ly", "STARTING", "Comprehensive release workflow with KIP resync")
-        
+        self.log_step(
+            "Wise 7,777,777.77 EUR Transfer to Luke Ly",
+            "STARTING",
+            "Comprehensive release workflow with KIP resync",
+        )
+
         transfer_details = {
-            "transfer_id": self.generate_transfer_id("LUKE_LY_WISE", "7777777.77", "EUR"),
+            "transfer_id": self.generate_transfer_id(
+                "LUKE_LY_WISE", "7777777.77", "EUR"
+            ),
             "kore_id": self.generate_kore_id(),
             "uetr": self.generate_uetr(),
             "amount": "EUR 7,777,777.77",
@@ -284,92 +337,120 @@ class ComprehensiveMultiTransferReleaseWorkflow:
             "bank": "Wise Payments Limited",
             "swift_code": "TRWIGB22",
             "purpose": "International Transfer",
-            "status": "PROCESSING"
+            "status": "PROCESSING",
         }
-        
+
         self.execute_vault_fund_release(transfer_details)
         self.execute_kip_resync_workflow(transfer_details)
         self.execute_ull_sync_and_broadcast(transfer_details)
         self.execute_master_vault_sync(transfer_details)
         self.generate_comprehensive_documentation(transfer_details)
-        
+
         transfer_details["status"] = "COMPLETED"
         self.transfers.append(transfer_details)
         self.log_step("Wise 7,777,777.77 EUR Transfer to Luke Ly", "COMPLETED")
-        
+
         return transfer_details
-    
+
     def execute_vault_fund_release(self, transfer_details: Dict[str, Any]):
-        self.log_step(f"Vault Fund Release - {transfer_details['transfer_id']}", "EXECUTING")
-        
+        self.log_step(
+            f"Vault Fund Release - {transfer_details['transfer_id']}", "EXECUTING"
+        )
+
         vault_operations = {
             "vault_id": f"VAULT-{transfer_details['transfer_id']}",
             "release_amount": transfer_details["amount"],
             "escrow_preservation": "ENABLED",
             "authorization": "MULTI_SIGNATURE_VERIFIED",
-            "release_status": "FUNDS_RELEASED"
+            "release_status": "FUNDS_RELEASED",
         }
-        
+
         transfer_details["vault_operations"] = vault_operations
-        self.log_step(f"Vault Fund Release - {transfer_details['transfer_id']}", "COMPLETED")
-    
+        self.log_step(
+            f"Vault Fund Release - {transfer_details['transfer_id']}", "COMPLETED"
+        )
+
     def execute_kip_resync_workflow(self, transfer_details: Dict[str, Any]):
-        self.log_step(f"KIP Resync Workflow - {transfer_details['transfer_id']}", "EXECUTING")
-        
+        self.log_step(
+            f"KIP Resync Workflow - {transfer_details['transfer_id']}", "EXECUTING"
+        )
+
         kip_operations = {
             "kip_sync_id": f"KIP-{transfer_details['transfer_id']}",
             "resync_status": "SYNCHRONIZED",
             "documentation_generated": "TRUE",
             "compliance_verified": "PASSED",
-            "audit_trail": "BLOCKCHAIN_ANCHORED"
+            "audit_trail": "BLOCKCHAIN_ANCHORED",
         }
-        
+
         transfer_details["kip_operations"] = kip_operations
-        self.log_step(f"KIP Resync Workflow - {transfer_details['transfer_id']}", "COMPLETED")
-    
+        self.log_step(
+            f"KIP Resync Workflow - {transfer_details['transfer_id']}", "COMPLETED"
+        )
+
     def execute_ull_sync_and_broadcast(self, transfer_details: Dict[str, Any]):
-        self.log_step(f"ULL Sync and Broadcast - {transfer_details['transfer_id']}", "EXECUTING")
-        
+        self.log_step(
+            f"ULL Sync and Broadcast - {transfer_details['transfer_id']}", "EXECUTING"
+        )
+
         ull_operations = {
             "ull_sync_id": f"ULL-{transfer_details['transfer_id']}",
-            "broadcast_networks": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement"],
+            "broadcast_networks": [
+                "KoreNetwork",
+                "KorePulse",
+                "KoreGuard",
+                "KoreRouter",
+                "KoreSettlement",
+            ],
             "sync_status": "SYNCHRONIZED",
-            "broadcast_status": "COMPLETED"
+            "broadcast_status": "COMPLETED",
         }
-        
+
         transfer_details["ull_operations"] = ull_operations
-        self.log_step(f"ULL Sync and Broadcast - {transfer_details['transfer_id']}", "COMPLETED")
-    
+        self.log_step(
+            f"ULL Sync and Broadcast - {transfer_details['transfer_id']}", "COMPLETED"
+        )
+
     def execute_master_vault_sync(self, transfer_details: Dict[str, Any]):
-        self.log_step(f"Master Vault Sync - {transfer_details['transfer_id']}", "EXECUTING")
-        
+        self.log_step(
+            f"Master Vault Sync - {transfer_details['transfer_id']}", "EXECUTING"
+        )
+
         master_vault_operations = {
             "master_vault_id": f"MASTER-{transfer_details['transfer_id']}",
             "sync_status": "SYNCHRONIZED",
             "balance_updated": "TRUE",
-            "ledger_reconciled": "TRUE"
+            "ledger_reconciled": "TRUE",
         }
-        
+
         transfer_details["master_vault_operations"] = master_vault_operations
-        self.log_step(f"Master Vault Sync - {transfer_details['transfer_id']}", "COMPLETED")
-    
+        self.log_step(
+            f"Master Vault Sync - {transfer_details['transfer_id']}", "COMPLETED"
+        )
+
     def generate_comprehensive_documentation(self, transfer_details: Dict[str, Any]):
-        self.log_step(f"Comprehensive Documentation - {transfer_details['transfer_id']}", "GENERATING")
-        
+        self.log_step(
+            f"Comprehensive Documentation - {transfer_details['transfer_id']}",
+            "GENERATING",
+        )
+
         kip_filename = f"{transfer_details['transfer_id'].lower()}_kip_report_pack_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
         self.generate_kip_report_pack(transfer_details, kip_filename)
-        
+
         pdf_filename = f"{transfer_details['transfer_id'].lower()}_comprehensive_release_pack_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
         self.generate_comprehensive_release_pdf(transfer_details, pdf_filename)
-        
+
         transfer_details["documentation"] = {
             "kip_report": kip_filename,
             "comprehensive_pdf": pdf_filename,
-            "generation_status": "COMPLETED"
+            "generation_status": "COMPLETED",
         }
-        
-        self.log_step(f"Comprehensive Documentation - {transfer_details['transfer_id']}", "COMPLETED")
-    
+
+        self.log_step(
+            f"Comprehensive Documentation - {transfer_details['transfer_id']}",
+            "COMPLETED",
+        )
+
     def generate_kip_report_pack(self, transfer_details: Dict[str, Any], filename: str):
         kip_content = f"""═══════════════════════════════════════════════════════════════
                     KORE COLLECTIVE PTY LTD
@@ -571,13 +652,15 @@ Digital Signature: {hashlib.sha256(f"CERT_{transfer_details['transfer_id']}_{sel
 
 ═══════════════════════════════════════════════════════════════
 """
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             f.write(kip_content)
-        
+
         self.log_step(f"KIP Report Pack Generated", "COMPLETED", f"File: {filename}")
-    
-    def generate_comprehensive_release_pdf(self, transfer_details: Dict[str, Any], filename: str):
+
+    def generate_comprehensive_release_pdf(
+        self, transfer_details: Dict[str, Any], filename: str
+    ):
         pdf_content = f"""═══════════════════════════════════════════════════════════════
                     KORE COLLECTIVE PTY LTD
               COMPREHENSIVE RELEASE PACK - OFFICIAL
@@ -853,15 +936,21 @@ comprehensive release workflow execution for the specified transfer.
 
 ═══════════════════════════════════════════════════════════════
 """
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             f.write(pdf_content)
-        
-        self.log_step(f"Comprehensive Release PDF Generated", "COMPLETED", f"File: {filename}")
-    
+
+        self.log_step(
+            f"Comprehensive Release PDF Generated", "COMPLETED", f"File: {filename}"
+        )
+
     def execute_all_workflows(self):
-        self.log_step("Multi-Transfer Comprehensive Release Workflow", "STARTING", "Processing all requested transfers")
-        
+        self.log_step(
+            "Multi-Transfer Comprehensive Release Workflow",
+            "STARTING",
+            "Processing all requested transfers",
+        )
+
         self.execute_fnb_1m_zar_yesterday_workflow()
         self.execute_dixon_attorneys_multi_transfers()
         self.execute_bfj_consulting_transfer()
@@ -871,14 +960,18 @@ comprehensive release workflow execution for the specified transfer.
         self.execute_dib_usd_transfer()
         self.execute_bofa_transfers()
         self.execute_wise_eur_transfer()
-        
+
         self.generate_workflow_summary()
-        
-        self.log_step("Multi-Transfer Comprehensive Release Workflow", "COMPLETED", f"Processed {len(self.transfers)} transfers")
-    
+
+        self.log_step(
+            "Multi-Transfer Comprehensive Release Workflow",
+            "COMPLETED",
+            f"Processed {len(self.transfers)} transfers",
+        )
+
     def generate_workflow_summary(self):
         summary_filename = f"multi_transfer_comprehensive_release_workflow_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-        
+
         summary_data = {
             "workflow_id": self.workflow_id,
             "execution_timestamp": self.execution_timestamp.isoformat(),
@@ -886,20 +979,61 @@ comprehensive release workflow execution for the specified transfer.
             "workflow_status": "COMPLETED",
             "transfers": self.transfers,
             "summary": {
-                "fnb_transfers": len([t for t in self.transfers if "FNB" in t.get("bank", "").upper() or "FIRST NATIONAL" in t.get("bank", "").upper()]),
-                "international_transfers": len([t for t in self.transfers if "FNB" not in t.get("bank", "").upper() and "FIRST NATIONAL" not in t.get("bank", "").upper()]),
-                "total_zar_amount": sum([float(t["amount"].split()[1].replace(",", "")) for t in self.transfers if t["amount"].startswith("ZAR")]),
-                "total_usd_amount": sum([float(t["amount"].split()[1].replace(",", "")) for t in self.transfers if t["amount"].startswith("USD")]),
-                "total_gbp_amount": sum([float(t["amount"].split()[1].replace(",", "")) for t in self.transfers if t["amount"].startswith("GBP")]),
-                "total_eur_amount": sum([float(t["amount"].split()[1].replace(",", "")) for t in self.transfers if t["amount"].startswith("EUR")])
-            }
+                "fnb_transfers": len(
+                    [
+                        t
+                        for t in self.transfers
+                        if "FNB" in t.get("bank", "").upper()
+                        or "FIRST NATIONAL" in t.get("bank", "").upper()
+                    ]
+                ),
+                "international_transfers": len(
+                    [
+                        t
+                        for t in self.transfers
+                        if "FNB" not in t.get("bank", "").upper()
+                        and "FIRST NATIONAL" not in t.get("bank", "").upper()
+                    ]
+                ),
+                "total_zar_amount": sum(
+                    [
+                        float(t["amount"].split()[1].replace(",", ""))
+                        for t in self.transfers
+                        if t["amount"].startswith("ZAR")
+                    ]
+                ),
+                "total_usd_amount": sum(
+                    [
+                        float(t["amount"].split()[1].replace(",", ""))
+                        for t in self.transfers
+                        if t["amount"].startswith("USD")
+                    ]
+                ),
+                "total_gbp_amount": sum(
+                    [
+                        float(t["amount"].split()[1].replace(",", ""))
+                        for t in self.transfers
+                        if t["amount"].startswith("GBP")
+                    ]
+                ),
+                "total_eur_amount": sum(
+                    [
+                        float(t["amount"].split()[1].replace(",", ""))
+                        for t in self.transfers
+                        if t["amount"].startswith("EUR")
+                    ]
+                ),
+            },
         }
-        
-        with open(summary_filename, 'w') as f:
+
+        with open(summary_filename, "w") as f:
             json.dump(summary_data, f, indent=2)
-        
-        self.log_step("Workflow Summary Generated", "COMPLETED", f"File: {summary_filename}")
+
+        self.log_step(
+            "Workflow Summary Generated", "COMPLETED", f"File: {summary_filename}"
+        )
         return summary_filename
+
 
 def main():
     print("═══════════════════════════════════════════════════════════════")
@@ -907,12 +1041,12 @@ def main():
     print("           RELEASE WORKFLOW WITH KIP RESYNC - PRODUCTION")
     print("═══════════════════════════════════════════════════════════════")
     print()
-    
+
     workflow = ComprehensiveMultiTransferReleaseWorkflow()
-    
+
     try:
         workflow.execute_all_workflows()
-        
+
         print()
         print("═══════════════════════════════════════════════════════════════")
         print("                    WORKFLOW EXECUTION COMPLETE")
@@ -925,12 +1059,13 @@ def main():
         print("All comprehensive release workflows with KIP resync have been")
         print("successfully executed with complete documentation generation.")
         print("═══════════════════════════════════════════════════════════════")
-        
+
     except Exception as e:
         print(f"ERROR: Workflow execution failed: {str(e)}")
         return 1
-    
+
     return 0
+
 
 if __name__ == "__main__":
     exit(main())

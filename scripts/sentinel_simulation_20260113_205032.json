@@ -1,0 +1,1861 @@
+[
+  {
+    "success": true,
+    "simulation_id": "SIM-CITI-20260113205031",
+    "bank": {
+      "code": "CITI",
+      "name": "Citibank",
+      "swift": "CITIUS33",
+      "country": "US",
+      "currency": "USD"
+    },
+    "scenario": {
+      "simulation_id": "SIM-CITI-20260113205031",
+      "bank": {
+        "code": "CITI",
+        "name": "Citibank",
+        "swift": "CITIUS33",
+        "country": "US",
+        "currency": "USD"
+      },
+      "kore_id": "KORE-8444A862FDF1",
+      "uetr": "1d8f9451-47db-483e-b73e-e9b2d4a14016",
+      "correlation_id": "85a56e5b-7cf1-4145-a1a7-4b7f75639043",
+      "created_at": "2026-01-13T20:50:31.997470+00:00",
+      "scenario_type": "NON_POSTING",
+      "description": "Funds settled at bank but not posted to internal accounts",
+      "state": "VISIBLE_NOT_SPENDABLE",
+      "internal_status": {
+        "posted_internal": true,
+        "external_ack_missing": true,
+        "visible": true,
+        "spendable": false
+      }
+    },
+    "tier": {
+      "tier": 0,
+      "name": "OBSERVATION",
+      "triggered_at": "2026-01-13T20:50:31.997470+00:00",
+      "trigger_condition": "posted_internal AND external_ack_missing",
+      "actions": [
+        {
+          "action": "start_ack_timer",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "correlate_ids",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "passive_poll_external",
+          "status": "EXECUTING"
+        }
+      ],
+      "sla_hours": 24,
+      "sla_deadline": "2026-01-14T20:50:31.997470+00:00",
+      "exit_conditions": {
+        "ack_received": "CLOSE",
+        "sla_breach": "TIER_1"
+      }
+    },
+    "evidence_bundle": {
+      "bundle_id": "EVID-DD766FD4",
+      "simulation_id": "SIM-CITI-20260113205031",
+      "bank": {
+        "code": "CITI",
+        "name": "Citibank",
+        "swift": "CITIUS33",
+        "country": "US",
+        "currency": "USD"
+      },
+      "generated_at": "2026-01-13T20:50:32.010551+00:00",
+      "mandatory_evidence": {
+        "kore_id": "KORE-8444A862FDF1",
+        "correlation_id": "85a56e5b-7cf1-4145-a1a7-4b7f75639043",
+        "ledger_hash": "ae15fe3185145e55ce4ccbb0f9e9192c2e45a804b449d94b332f54d583322bd8",
+        "posting_timestamp": "2026-01-13T20:50:31.997470+00:00",
+        "absence_of_ack_proof": {
+          "last_poll_at": "2026-01-13T20:50:32.010566+00:00",
+          "poll_count": 5,
+          "ack_received": false
+        }
+      },
+      "optional_evidence": {
+        "uetr": "1d8f9451-47db-483e-b73e-e9b2d4a14016",
+        "lick_signature_hash": "a6d11de46ad6f8d6a15d3f7437ae1338e954809f1cb513311f5150e962e49ccb",
+        "uv_event_chain": [
+          {
+            "event": "INITIATED",
+            "timestamp": "2026-01-13T20:50:31.997470+00:00"
+          },
+          {
+            "event": "POSTED_INTERNAL",
+            "timestamp": "2026-01-13T20:50:31.997470+00:00"
+          },
+          {
+            "event": "AWAITING_ACK",
+            "timestamp": "2026-01-13T20:50:32.010578+00:00"
+          }
+        ]
+      },
+      "tier_data": {
+        "tier": 0,
+        "name": "OBSERVATION",
+        "triggered_at": "2026-01-13T20:50:31.997470+00:00",
+        "trigger_condition": "posted_internal AND external_ack_missing",
+        "actions": [
+          {
+            "action": "start_ack_timer",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "correlate_ids",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "passive_poll_external",
+            "status": "EXECUTING"
+          }
+        ],
+        "sla_hours": 24,
+        "sla_deadline": "2026-01-14T20:50:31.997470+00:00",
+        "exit_conditions": {
+          "ack_received": "CLOSE",
+          "sla_breach": "TIER_1"
+        }
+      },
+      "audit": {
+        "immutable_log": true,
+        "hash_algorithm": "SHA256",
+        "bundle_hash": "79c734c07d442114a132cdcb88895fd9b7c3e262cc4ab85c37d7b1faf7e26926",
+        "storage": [
+          "koreledger",
+          "blob_storage"
+        ]
+      },
+      "global_policies": {
+        "no_silent_failures": true,
+        "escalation_monotonic": true,
+        "evidence_required": true,
+        "accuse_never": true,
+        "record_always": true
+      }
+    }
+  },
+  {
+    "success": true,
+    "simulation_id": "SIM-BARCLAYS-20260113205031",
+    "bank": {
+      "code": "BARCLAYS",
+      "name": "Barclays",
+      "swift": "BARCGB22",
+      "country": "GB",
+      "currency": "GBP"
+    },
+    "scenario": {
+      "simulation_id": "SIM-BARCLAYS-20260113205031",
+      "bank": {
+        "code": "BARCLAYS",
+        "name": "Barclays",
+        "swift": "BARCGB22",
+        "country": "GB",
+        "currency": "GBP"
+      },
+      "kore_id": "KORE-439D2A57B87E",
+      "uetr": "75a16534-a898-4464-9e97-6f66b7770ff4",
+      "correlation_id": "b5f13a30-18f0-4b46-92e6-7f7f6f0ef982",
+      "created_at": "2026-01-13T20:50:31.996639+00:00",
+      "scenario_type": "NON_POSTING",
+      "description": "Funds settled at bank but not posted to internal accounts",
+      "state": "VISIBLE_NOT_SPENDABLE",
+      "internal_status": {
+        "posted_internal": true,
+        "external_ack_missing": true,
+        "visible": true,
+        "spendable": false
+      }
+    },
+    "tier": {
+      "tier": 0,
+      "name": "OBSERVATION",
+      "triggered_at": "2026-01-13T20:50:31.996639+00:00",
+      "trigger_condition": "posted_internal AND external_ack_missing",
+      "actions": [
+        {
+          "action": "start_ack_timer",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "correlate_ids",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "passive_poll_external",
+          "status": "EXECUTING"
+        }
+      ],
+      "sla_hours": 24,
+      "sla_deadline": "2026-01-14T20:50:31.996639+00:00",
+      "exit_conditions": {
+        "ack_received": "CLOSE",
+        "sla_breach": "TIER_1"
+      }
+    },
+    "evidence_bundle": {
+      "bundle_id": "EVID-A0C5C2A5",
+      "simulation_id": "SIM-BARCLAYS-20260113205031",
+      "bank": {
+        "code": "BARCLAYS",
+        "name": "Barclays",
+        "swift": "BARCGB22",
+        "country": "GB",
+        "currency": "GBP"
+      },
+      "generated_at": "2026-01-13T20:50:32.012932+00:00",
+      "mandatory_evidence": {
+        "kore_id": "KORE-439D2A57B87E",
+        "correlation_id": "b5f13a30-18f0-4b46-92e6-7f7f6f0ef982",
+        "ledger_hash": "a1c4e5e5f99a089fafb3389ff6730052d3d7666841b8c335d91ab4197261541a",
+        "posting_timestamp": "2026-01-13T20:50:31.996639+00:00",
+        "absence_of_ack_proof": {
+          "last_poll_at": "2026-01-13T20:50:32.012944+00:00",
+          "poll_count": 5,
+          "ack_received": false
+        }
+      },
+      "optional_evidence": {
+        "uetr": "75a16534-a898-4464-9e97-6f66b7770ff4",
+        "lick_signature_hash": "4b30046d9c1718aae436161a7ede9efa16d95aeb4a12a76526529c509de3f733",
+        "uv_event_chain": [
+          {
+            "event": "INITIATED",
+            "timestamp": "2026-01-13T20:50:31.996639+00:00"
+          },
+          {
+            "event": "POSTED_INTERNAL",
+            "timestamp": "2026-01-13T20:50:31.996639+00:00"
+          },
+          {
+            "event": "AWAITING_ACK",
+            "timestamp": "2026-01-13T20:50:32.012952+00:00"
+          }
+        ]
+      },
+      "tier_data": {
+        "tier": 0,
+        "name": "OBSERVATION",
+        "triggered_at": "2026-01-13T20:50:31.996639+00:00",
+        "trigger_condition": "posted_internal AND external_ack_missing",
+        "actions": [
+          {
+            "action": "start_ack_timer",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "correlate_ids",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "passive_poll_external",
+            "status": "EXECUTING"
+          }
+        ],
+        "sla_hours": 24,
+        "sla_deadline": "2026-01-14T20:50:31.996639+00:00",
+        "exit_conditions": {
+          "ack_received": "CLOSE",
+          "sla_breach": "TIER_1"
+        }
+      },
+      "audit": {
+        "immutable_log": true,
+        "hash_algorithm": "SHA256",
+        "bundle_hash": "537cec6d694453e4eeb35919d6c44f44de93e5deca07288ce78330a3b595660f",
+        "storage": [
+          "koreledger",
+          "blob_storage"
+        ]
+      },
+      "global_policies": {
+        "no_silent_failures": true,
+        "escalation_monotonic": true,
+        "evidence_required": true,
+        "accuse_never": true,
+        "record_always": true
+      }
+    }
+  },
+  {
+    "success": true,
+    "simulation_id": "SIM-FNB-20260113205031",
+    "bank": {
+      "code": "FNB",
+      "name": "First National Bank",
+      "swift": "FIRNZAJJ",
+      "country": "ZA",
+      "currency": "ZAR"
+    },
+    "scenario": {
+      "simulation_id": "SIM-FNB-20260113205031",
+      "bank": {
+        "code": "FNB",
+        "name": "First National Bank",
+        "swift": "FIRNZAJJ",
+        "country": "ZA",
+        "currency": "ZAR"
+      },
+      "kore_id": "KORE-08B2DB138C2D",
+      "uetr": "f5161d38-9a01-4271-933e-5ff04362f53e",
+      "correlation_id": "7d019858-459e-4a77-86d4-d34c8958d086",
+      "created_at": "2026-01-13T20:50:31.994433+00:00",
+      "scenario_type": "NON_POSTING",
+      "description": "Funds settled at bank but not posted to internal accounts",
+      "state": "VISIBLE_NOT_SPENDABLE",
+      "internal_status": {
+        "posted_internal": true,
+        "external_ack_missing": true,
+        "visible": true,
+        "spendable": false
+      }
+    },
+    "tier": {
+      "tier": 0,
+      "name": "OBSERVATION",
+      "triggered_at": "2026-01-13T20:50:31.994433+00:00",
+      "trigger_condition": "posted_internal AND external_ack_missing",
+      "actions": [
+        {
+          "action": "start_ack_timer",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "correlate_ids",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "passive_poll_external",
+          "status": "EXECUTING"
+        }
+      ],
+      "sla_hours": 24,
+      "sla_deadline": "2026-01-14T20:50:31.994433+00:00",
+      "exit_conditions": {
+        "ack_received": "CLOSE",
+        "sla_breach": "TIER_1"
+      }
+    },
+    "evidence_bundle": {
+      "bundle_id": "EVID-EAE83AD8",
+      "simulation_id": "SIM-FNB-20260113205031",
+      "bank": {
+        "code": "FNB",
+        "name": "First National Bank",
+        "swift": "FIRNZAJJ",
+        "country": "ZA",
+        "currency": "ZAR"
+      },
+      "generated_at": "2026-01-13T20:50:32.012759+00:00",
+      "mandatory_evidence": {
+        "kore_id": "KORE-08B2DB138C2D",
+        "correlation_id": "7d019858-459e-4a77-86d4-d34c8958d086",
+        "ledger_hash": "2d24949d0bf49a998d1a48c86054242b2f3ed88ef5598d75a3f32477364cddca",
+        "posting_timestamp": "2026-01-13T20:50:31.994433+00:00",
+        "absence_of_ack_proof": {
+          "last_poll_at": "2026-01-13T20:50:32.012771+00:00",
+          "poll_count": 5,
+          "ack_received": false
+        }
+      },
+      "optional_evidence": {
+        "uetr": "f5161d38-9a01-4271-933e-5ff04362f53e",
+        "lick_signature_hash": "b27e7b1faf2f20d1a21f72fc7b2644b234e6203c944a29ad64dc6e812d2afefb",
+        "uv_event_chain": [
+          {
+            "event": "INITIATED",
+            "timestamp": "2026-01-13T20:50:31.994433+00:00"
+          },
+          {
+            "event": "POSTED_INTERNAL",
+            "timestamp": "2026-01-13T20:50:31.994433+00:00"
+          },
+          {
+            "event": "AWAITING_ACK",
+            "timestamp": "2026-01-13T20:50:32.012780+00:00"
+          }
+        ]
+      },
+      "tier_data": {
+        "tier": 0,
+        "name": "OBSERVATION",
+        "triggered_at": "2026-01-13T20:50:31.994433+00:00",
+        "trigger_condition": "posted_internal AND external_ack_missing",
+        "actions": [
+          {
+            "action": "start_ack_timer",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "correlate_ids",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "passive_poll_external",
+            "status": "EXECUTING"
+          }
+        ],
+        "sla_hours": 24,
+        "sla_deadline": "2026-01-14T20:50:31.994433+00:00",
+        "exit_conditions": {
+          "ack_received": "CLOSE",
+          "sla_breach": "TIER_1"
+        }
+      },
+      "audit": {
+        "immutable_log": true,
+        "hash_algorithm": "SHA256",
+        "bundle_hash": "cb171ca1ff21f6db9302bc7f13481b7c13e364c952d4860e658b1b1203612b0e",
+        "storage": [
+          "koreledger",
+          "blob_storage"
+        ]
+      },
+      "global_policies": {
+        "no_silent_failures": true,
+        "escalation_monotonic": true,
+        "evidence_required": true,
+        "accuse_never": true,
+        "record_always": true
+      }
+    }
+  },
+  {
+    "success": true,
+    "simulation_id": "SIM-NEDBANK-20260113205031",
+    "bank": {
+      "code": "NEDBANK",
+      "name": "Nedbank",
+      "swift": "NEDSZAJJ",
+      "country": "ZA",
+      "currency": "ZAR"
+    },
+    "scenario": {
+      "simulation_id": "SIM-NEDBANK-20260113205031",
+      "bank": {
+        "code": "NEDBANK",
+        "name": "Nedbank",
+        "swift": "NEDSZAJJ",
+        "country": "ZA",
+        "currency": "ZAR"
+      },
+      "kore_id": "KORE-90E2EF50E955",
+      "uetr": "0a616a25-04f8-42b5-a2e8-7ebe2fcfd9fd",
+      "correlation_id": "6b2dcb15-38fa-4526-b90e-e0a1b7dd2fbd",
+      "created_at": "2026-01-13T20:50:31.996057+00:00",
+      "scenario_type": "NON_POSTING",
+      "description": "Funds settled at bank but not posted to internal accounts",
+      "state": "VISIBLE_NOT_SPENDABLE",
+      "internal_status": {
+        "posted_internal": true,
+        "external_ack_missing": true,
+        "visible": true,
+        "spendable": false
+      }
+    },
+    "tier": {
+      "tier": 0,
+      "name": "OBSERVATION",
+      "triggered_at": "2026-01-13T20:50:31.996057+00:00",
+      "trigger_condition": "posted_internal AND external_ack_missing",
+      "actions": [
+        {
+          "action": "start_ack_timer",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "correlate_ids",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "passive_poll_external",
+          "status": "EXECUTING"
+        }
+      ],
+      "sla_hours": 24,
+      "sla_deadline": "2026-01-14T20:50:31.996057+00:00",
+      "exit_conditions": {
+        "ack_received": "CLOSE",
+        "sla_breach": "TIER_1"
+      }
+    },
+    "evidence_bundle": {
+      "bundle_id": "EVID-21B49C9D",
+      "simulation_id": "SIM-NEDBANK-20260113205031",
+      "bank": {
+        "code": "NEDBANK",
+        "name": "Nedbank",
+        "swift": "NEDSZAJJ",
+        "country": "ZA",
+        "currency": "ZAR"
+      },
+      "generated_at": "2026-01-13T20:50:32.013757+00:00",
+      "mandatory_evidence": {
+        "kore_id": "KORE-90E2EF50E955",
+        "correlation_id": "6b2dcb15-38fa-4526-b90e-e0a1b7dd2fbd",
+        "ledger_hash": "2f3543d508888d6e030a1b9b9d42040b02a4d8e653f607c7e679344c4c139cc7",
+        "posting_timestamp": "2026-01-13T20:50:31.996057+00:00",
+        "absence_of_ack_proof": {
+          "last_poll_at": "2026-01-13T20:50:32.013769+00:00",
+          "poll_count": 5,
+          "ack_received": false
+        }
+      },
+      "optional_evidence": {
+        "uetr": "0a616a25-04f8-42b5-a2e8-7ebe2fcfd9fd",
+        "lick_signature_hash": "34f71448408e438f94fd9615fe552416add1b9cccf2bd8ef7b38d981a9d48b7c",
+        "uv_event_chain": [
+          {
+            "event": "INITIATED",
+            "timestamp": "2026-01-13T20:50:31.996057+00:00"
+          },
+          {
+            "event": "POSTED_INTERNAL",
+            "timestamp": "2026-01-13T20:50:31.996057+00:00"
+          },
+          {
+            "event": "AWAITING_ACK",
+            "timestamp": "2026-01-13T20:50:32.013781+00:00"
+          }
+        ]
+      },
+      "tier_data": {
+        "tier": 0,
+        "name": "OBSERVATION",
+        "triggered_at": "2026-01-13T20:50:31.996057+00:00",
+        "trigger_condition": "posted_internal AND external_ack_missing",
+        "actions": [
+          {
+            "action": "start_ack_timer",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "correlate_ids",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "passive_poll_external",
+            "status": "EXECUTING"
+          }
+        ],
+        "sla_hours": 24,
+        "sla_deadline": "2026-01-14T20:50:31.996057+00:00",
+        "exit_conditions": {
+          "ack_received": "CLOSE",
+          "sla_breach": "TIER_1"
+        }
+      },
+      "audit": {
+        "immutable_log": true,
+        "hash_algorithm": "SHA256",
+        "bundle_hash": "89590bf350a33295c23d064a659fd6742804c72193c799210a8328fac3862677",
+        "storage": [
+          "koreledger",
+          "blob_storage"
+        ]
+      },
+      "global_policies": {
+        "no_silent_failures": true,
+        "escalation_monotonic": true,
+        "evidence_required": true,
+        "accuse_never": true,
+        "record_always": true
+      }
+    }
+  },
+  {
+    "success": true,
+    "simulation_id": "SIM-CAPITEC-20260113205031",
+    "bank": {
+      "code": "CAPITEC",
+      "name": "Capitec Bank",
+      "swift": "CABORJJ",
+      "country": "ZA",
+      "currency": "ZAR"
+    },
+    "scenario": {
+      "simulation_id": "SIM-CAPITEC-20260113205031",
+      "bank": {
+        "code": "CAPITEC",
+        "name": "Capitec Bank",
+        "swift": "CABORJJ",
+        "country": "ZA",
+        "currency": "ZAR"
+      },
+      "kore_id": "KORE-96E90C2CF3E0",
+      "uetr": "45c8b844-142b-46f4-88c8-35bf76cbbe37",
+      "correlation_id": "8d833bfa-e582-4cd6-b914-5b689eae0959",
+      "created_at": "2026-01-13T20:50:31.994908+00:00",
+      "scenario_type": "NON_POSTING",
+      "description": "Funds settled at bank but not posted to internal accounts",
+      "state": "VISIBLE_NOT_SPENDABLE",
+      "internal_status": {
+        "posted_internal": true,
+        "external_ack_missing": true,
+        "visible": true,
+        "spendable": false
+      }
+    },
+    "tier": {
+      "tier": 0,
+      "name": "OBSERVATION",
+      "triggered_at": "2026-01-13T20:50:31.994908+00:00",
+      "trigger_condition": "posted_internal AND external_ack_missing",
+      "actions": [
+        {
+          "action": "start_ack_timer",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "correlate_ids",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "passive_poll_external",
+          "status": "EXECUTING"
+        }
+      ],
+      "sla_hours": 24,
+      "sla_deadline": "2026-01-14T20:50:31.994908+00:00",
+      "exit_conditions": {
+        "ack_received": "CLOSE",
+        "sla_breach": "TIER_1"
+      }
+    },
+    "evidence_bundle": {
+      "bundle_id": "EVID-A86B75D3",
+      "simulation_id": "SIM-CAPITEC-20260113205031",
+      "bank": {
+        "code": "CAPITEC",
+        "name": "Capitec Bank",
+        "swift": "CABORJJ",
+        "country": "ZA",
+        "currency": "ZAR"
+      },
+      "generated_at": "2026-01-13T20:50:32.013411+00:00",
+      "mandatory_evidence": {
+        "kore_id": "KORE-96E90C2CF3E0",
+        "correlation_id": "8d833bfa-e582-4cd6-b914-5b689eae0959",
+        "ledger_hash": "6a32e02d87ed50979f84666fda427601a2f03128647c2b7916e7fd1e9106d7e1",
+        "posting_timestamp": "2026-01-13T20:50:31.994908+00:00",
+        "absence_of_ack_proof": {
+          "last_poll_at": "2026-01-13T20:50:32.013424+00:00",
+          "poll_count": 5,
+          "ack_received": false
+        }
+      },
+      "optional_evidence": {
+        "uetr": "45c8b844-142b-46f4-88c8-35bf76cbbe37",
+        "lick_signature_hash": "bc9d3e8a0d7a7c195caf4ec68a23314d9c0af09d8a71d7d11c00c29e92c22cbc",
+        "uv_event_chain": [
+          {
+            "event": "INITIATED",
+            "timestamp": "2026-01-13T20:50:31.994908+00:00"
+          },
+          {
+            "event": "POSTED_INTERNAL",
+            "timestamp": "2026-01-13T20:50:31.994908+00:00"
+          },
+          {
+            "event": "AWAITING_ACK",
+            "timestamp": "2026-01-13T20:50:32.013434+00:00"
+          }
+        ]
+      },
+      "tier_data": {
+        "tier": 0,
+        "name": "OBSERVATION",
+        "triggered_at": "2026-01-13T20:50:31.994908+00:00",
+        "trigger_condition": "posted_internal AND external_ack_missing",
+        "actions": [
+          {
+            "action": "start_ack_timer",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "correlate_ids",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "passive_poll_external",
+            "status": "EXECUTING"
+          }
+        ],
+        "sla_hours": 24,
+        "sla_deadline": "2026-01-14T20:50:31.994908+00:00",
+        "exit_conditions": {
+          "ack_received": "CLOSE",
+          "sla_breach": "TIER_1"
+        }
+      },
+      "audit": {
+        "immutable_log": true,
+        "hash_algorithm": "SHA256",
+        "bundle_hash": "d48cb49bf63ed43667ad1f13fae8c481ca0ced03b18cefda27398d0278600a58",
+        "storage": [
+          "koreledger",
+          "blob_storage"
+        ]
+      },
+      "global_policies": {
+        "no_silent_failures": true,
+        "escalation_monotonic": true,
+        "evidence_required": true,
+        "accuse_never": true,
+        "record_always": true
+      }
+    }
+  },
+  {
+    "success": true,
+    "simulation_id": "SIM-QNB-20260113205031",
+    "bank": {
+      "code": "QNB",
+      "name": "Qatar National Bank",
+      "swift": "QNBAQAQA",
+      "country": "QA",
+      "currency": "QAR"
+    },
+    "scenario": {
+      "simulation_id": "SIM-QNB-20260113205031",
+      "bank": {
+        "code": "QNB",
+        "name": "Qatar National Bank",
+        "swift": "QNBAQAQA",
+        "country": "QA",
+        "currency": "QAR"
+      },
+      "kore_id": "KORE-C2F6A02F572B",
+      "uetr": "d0eb9a11-922a-458a-bfa1-6557b19cf842",
+      "correlation_id": "788a4776-12d6-4c37-9bc9-855c63d8f4b7",
+      "created_at": "2026-01-13T20:50:31.997249+00:00",
+      "scenario_type": "NON_POSTING",
+      "description": "Funds settled at bank but not posted to internal accounts",
+      "state": "VISIBLE_NOT_SPENDABLE",
+      "internal_status": {
+        "posted_internal": true,
+        "external_ack_missing": true,
+        "visible": true,
+        "spendable": false
+      }
+    },
+    "tier": {
+      "tier": 0,
+      "name": "OBSERVATION",
+      "triggered_at": "2026-01-13T20:50:31.997249+00:00",
+      "trigger_condition": "posted_internal AND external_ack_missing",
+      "actions": [
+        {
+          "action": "start_ack_timer",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "correlate_ids",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "passive_poll_external",
+          "status": "EXECUTING"
+        }
+      ],
+      "sla_hours": 24,
+      "sla_deadline": "2026-01-14T20:50:31.997249+00:00",
+      "exit_conditions": {
+        "ack_received": "CLOSE",
+        "sla_breach": "TIER_1"
+      }
+    },
+    "evidence_bundle": {
+      "bundle_id": "EVID-59513E3D",
+      "simulation_id": "SIM-QNB-20260113205031",
+      "bank": {
+        "code": "QNB",
+        "name": "Qatar National Bank",
+        "swift": "QNBAQAQA",
+        "country": "QA",
+        "currency": "QAR"
+      },
+      "generated_at": "2026-01-13T20:50:32.016429+00:00",
+      "mandatory_evidence": {
+        "kore_id": "KORE-C2F6A02F572B",
+        "correlation_id": "788a4776-12d6-4c37-9bc9-855c63d8f4b7",
+        "ledger_hash": "b5cb4151c1cd5ff361f9a9009d537467e8665e4330607fca276c680ced793365",
+        "posting_timestamp": "2026-01-13T20:50:31.997249+00:00",
+        "absence_of_ack_proof": {
+          "last_poll_at": "2026-01-13T20:50:32.016441+00:00",
+          "poll_count": 5,
+          "ack_received": false
+        }
+      },
+      "optional_evidence": {
+        "uetr": "d0eb9a11-922a-458a-bfa1-6557b19cf842",
+        "lick_signature_hash": "1dc76253dce813d122da3e401ff1faefe684f2dc793b1ded77687c8b07cff099",
+        "uv_event_chain": [
+          {
+            "event": "INITIATED",
+            "timestamp": "2026-01-13T20:50:31.997249+00:00"
+          },
+          {
+            "event": "POSTED_INTERNAL",
+            "timestamp": "2026-01-13T20:50:31.997249+00:00"
+          },
+          {
+            "event": "AWAITING_ACK",
+            "timestamp": "2026-01-13T20:50:32.016450+00:00"
+          }
+        ]
+      },
+      "tier_data": {
+        "tier": 0,
+        "name": "OBSERVATION",
+        "triggered_at": "2026-01-13T20:50:31.997249+00:00",
+        "trigger_condition": "posted_internal AND external_ack_missing",
+        "actions": [
+          {
+            "action": "start_ack_timer",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "correlate_ids",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "passive_poll_external",
+            "status": "EXECUTING"
+          }
+        ],
+        "sla_hours": 24,
+        "sla_deadline": "2026-01-14T20:50:31.997249+00:00",
+        "exit_conditions": {
+          "ack_received": "CLOSE",
+          "sla_breach": "TIER_1"
+        }
+      },
+      "audit": {
+        "immutable_log": true,
+        "hash_algorithm": "SHA256",
+        "bundle_hash": "2f01bac1a95a8b8d7cf060d7b5efa769c4b6fd942d37f8433cfa44a7bff79b41",
+        "storage": [
+          "koreledger",
+          "blob_storage"
+        ]
+      },
+      "global_policies": {
+        "no_silent_failures": true,
+        "escalation_monotonic": true,
+        "evidence_required": true,
+        "accuse_never": true,
+        "record_always": true
+      }
+    }
+  },
+  {
+    "success": true,
+    "simulation_id": "SIM-HSBC-20260113205031",
+    "bank": {
+      "code": "HSBC",
+      "name": "HSBC",
+      "swift": "HSBCHKHH",
+      "country": "HK",
+      "currency": "HKD"
+    },
+    "scenario": {
+      "simulation_id": "SIM-HSBC-20260113205031",
+      "bank": {
+        "code": "HSBC",
+        "name": "HSBC",
+        "swift": "HSBCHKHH",
+        "country": "HK",
+        "currency": "HKD"
+      },
+      "kore_id": "KORE-681B77E122E8",
+      "uetr": "d5d5db6e-4d10-439c-ba36-9d1113f28d80",
+      "correlation_id": "a708735f-d372-44ca-8345-eb9e9848635f",
+      "created_at": "2026-01-13T20:50:31.996372+00:00",
+      "scenario_type": "NON_POSTING",
+      "description": "Funds settled at bank but not posted to internal accounts",
+      "state": "VISIBLE_NOT_SPENDABLE",
+      "internal_status": {
+        "posted_internal": true,
+        "external_ack_missing": true,
+        "visible": true,
+        "spendable": false
+      }
+    },
+    "tier": {
+      "tier": 0,
+      "name": "OBSERVATION",
+      "triggered_at": "2026-01-13T20:50:31.996372+00:00",
+      "trigger_condition": "posted_internal AND external_ack_missing",
+      "actions": [
+        {
+          "action": "start_ack_timer",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "correlate_ids",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "passive_poll_external",
+          "status": "EXECUTING"
+        }
+      ],
+      "sla_hours": 24,
+      "sla_deadline": "2026-01-14T20:50:31.996372+00:00",
+      "exit_conditions": {
+        "ack_received": "CLOSE",
+        "sla_breach": "TIER_1"
+      }
+    },
+    "evidence_bundle": {
+      "bundle_id": "EVID-D3CCE70F",
+      "simulation_id": "SIM-HSBC-20260113205031",
+      "bank": {
+        "code": "HSBC",
+        "name": "HSBC",
+        "swift": "HSBCHKHH",
+        "country": "HK",
+        "currency": "HKD"
+      },
+      "generated_at": "2026-01-13T20:50:32.018000+00:00",
+      "mandatory_evidence": {
+        "kore_id": "KORE-681B77E122E8",
+        "correlation_id": "a708735f-d372-44ca-8345-eb9e9848635f",
+        "ledger_hash": "2b8f7e4ee491bb15faba4aa6d6cf83648d1e34a9c02479116f61edde657aaad5",
+        "posting_timestamp": "2026-01-13T20:50:31.996372+00:00",
+        "absence_of_ack_proof": {
+          "last_poll_at": "2026-01-13T20:50:32.018012+00:00",
+          "poll_count": 5,
+          "ack_received": false
+        }
+      },
+      "optional_evidence": {
+        "uetr": "d5d5db6e-4d10-439c-ba36-9d1113f28d80",
+        "lick_signature_hash": "4456aeff4f1d7be27574a5aac46ce73920d3e8d1c22b874ad28e70622448ba9d",
+        "uv_event_chain": [
+          {
+            "event": "INITIATED",
+            "timestamp": "2026-01-13T20:50:31.996372+00:00"
+          },
+          {
+            "event": "POSTED_INTERNAL",
+            "timestamp": "2026-01-13T20:50:31.996372+00:00"
+          },
+          {
+            "event": "AWAITING_ACK",
+            "timestamp": "2026-01-13T20:50:32.018021+00:00"
+          }
+        ]
+      },
+      "tier_data": {
+        "tier": 0,
+        "name": "OBSERVATION",
+        "triggered_at": "2026-01-13T20:50:31.996372+00:00",
+        "trigger_condition": "posted_internal AND external_ack_missing",
+        "actions": [
+          {
+            "action": "start_ack_timer",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "correlate_ids",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "passive_poll_external",
+            "status": "EXECUTING"
+          }
+        ],
+        "sla_hours": 24,
+        "sla_deadline": "2026-01-14T20:50:31.996372+00:00",
+        "exit_conditions": {
+          "ack_received": "CLOSE",
+          "sla_breach": "TIER_1"
+        }
+      },
+      "audit": {
+        "immutable_log": true,
+        "hash_algorithm": "SHA256",
+        "bundle_hash": "45153e352067082b9c2817da5b63f665e3c96451466ce2ab0a0c54aabff75b7e",
+        "storage": [
+          "koreledger",
+          "blob_storage"
+        ]
+      },
+      "global_policies": {
+        "no_silent_failures": true,
+        "escalation_monotonic": true,
+        "evidence_required": true,
+        "accuse_never": true,
+        "record_always": true
+      }
+    }
+  },
+  {
+    "success": true,
+    "simulation_id": "SIM-ABSA-20260113205031",
+    "bank": {
+      "code": "ABSA",
+      "name": "ABSA Bank",
+      "swift": "ABSAZAJJ",
+      "country": "ZA",
+      "currency": "ZAR"
+    },
+    "scenario": {
+      "simulation_id": "SIM-ABSA-20260113205031",
+      "bank": {
+        "code": "ABSA",
+        "name": "ABSA Bank",
+        "swift": "ABSAZAJJ",
+        "country": "ZA",
+        "currency": "ZAR"
+      },
+      "kore_id": "KORE-B187817A0762",
+      "uetr": "fd30d37a-e7ce-4b1c-ab31-9fd03402cde8",
+      "correlation_id": "d14c027e-6e2d-466b-bb2e-ffe13aa8b001",
+      "created_at": "2026-01-13T20:50:31.995309+00:00",
+      "scenario_type": "NON_POSTING",
+      "description": "Funds settled at bank but not posted to internal accounts",
+      "state": "VISIBLE_NOT_SPENDABLE",
+      "internal_status": {
+        "posted_internal": true,
+        "external_ack_missing": true,
+        "visible": true,
+        "spendable": false
+      }
+    },
+    "tier": {
+      "tier": 0,
+      "name": "OBSERVATION",
+      "triggered_at": "2026-01-13T20:50:31.995309+00:00",
+      "trigger_condition": "posted_internal AND external_ack_missing",
+      "actions": [
+        {
+          "action": "start_ack_timer",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "correlate_ids",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "passive_poll_external",
+          "status": "EXECUTING"
+        }
+      ],
+      "sla_hours": 24,
+      "sla_deadline": "2026-01-14T20:50:31.995309+00:00",
+      "exit_conditions": {
+        "ack_received": "CLOSE",
+        "sla_breach": "TIER_1"
+      }
+    },
+    "evidence_bundle": {
+      "bundle_id": "EVID-93AF651F",
+      "simulation_id": "SIM-ABSA-20260113205031",
+      "bank": {
+        "code": "ABSA",
+        "name": "ABSA Bank",
+        "swift": "ABSAZAJJ",
+        "country": "ZA",
+        "currency": "ZAR"
+      },
+      "generated_at": "2026-01-13T20:50:32.016739+00:00",
+      "mandatory_evidence": {
+        "kore_id": "KORE-B187817A0762",
+        "correlation_id": "d14c027e-6e2d-466b-bb2e-ffe13aa8b001",
+        "ledger_hash": "1befd308659d24f73c965a952148a3f717c8d737eb6de295221c1cdcec6d77a2",
+        "posting_timestamp": "2026-01-13T20:50:31.995309+00:00",
+        "absence_of_ack_proof": {
+          "last_poll_at": "2026-01-13T20:50:32.016752+00:00",
+          "poll_count": 5,
+          "ack_received": false
+        }
+      },
+      "optional_evidence": {
+        "uetr": "fd30d37a-e7ce-4b1c-ab31-9fd03402cde8",
+        "lick_signature_hash": "0c29a7d6d928abc45f83b0df30c02beafacf81edcceb764ba9d1a152ded1a726",
+        "uv_event_chain": [
+          {
+            "event": "INITIATED",
+            "timestamp": "2026-01-13T20:50:31.995309+00:00"
+          },
+          {
+            "event": "POSTED_INTERNAL",
+            "timestamp": "2026-01-13T20:50:31.995309+00:00"
+          },
+          {
+            "event": "AWAITING_ACK",
+            "timestamp": "2026-01-13T20:50:32.016760+00:00"
+          }
+        ]
+      },
+      "tier_data": {
+        "tier": 0,
+        "name": "OBSERVATION",
+        "triggered_at": "2026-01-13T20:50:31.995309+00:00",
+        "trigger_condition": "posted_internal AND external_ack_missing",
+        "actions": [
+          {
+            "action": "start_ack_timer",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "correlate_ids",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "passive_poll_external",
+            "status": "EXECUTING"
+          }
+        ],
+        "sla_hours": 24,
+        "sla_deadline": "2026-01-14T20:50:31.995309+00:00",
+        "exit_conditions": {
+          "ack_received": "CLOSE",
+          "sla_breach": "TIER_1"
+        }
+      },
+      "audit": {
+        "immutable_log": true,
+        "hash_algorithm": "SHA256",
+        "bundle_hash": "a6af79a3339424d9e5b95aabaae1080523e80e599b3954aef26eae547039ebc3",
+        "storage": [
+          "koreledger",
+          "blob_storage"
+        ]
+      },
+      "global_policies": {
+        "no_silent_failures": true,
+        "escalation_monotonic": true,
+        "evidence_required": true,
+        "accuse_never": true,
+        "record_always": true
+      }
+    }
+  },
+  {
+    "success": true,
+    "simulation_id": "SIM-LLOYDS-20260113205031",
+    "bank": {
+      "code": "LLOYDS",
+      "name": "Lloyds Bank",
+      "swift": "LOYDGB2L",
+      "country": "GB",
+      "currency": "GBP"
+    },
+    "scenario": {
+      "simulation_id": "SIM-LLOYDS-20260113205031",
+      "bank": {
+        "code": "LLOYDS",
+        "name": "Lloyds Bank",
+        "swift": "LOYDGB2L",
+        "country": "GB",
+        "currency": "GBP"
+      },
+      "kore_id": "KORE-FE09766002CC",
+      "uetr": "969b7fce-4ab4-465b-b397-938dfea7c879",
+      "correlation_id": "636afcb5-49ef-49c3-8f83-318a9903ec0e",
+      "created_at": "2026-01-13T20:50:31.996884+00:00",
+      "scenario_type": "NON_POSTING",
+      "description": "Funds settled at bank but not posted to internal accounts",
+      "state": "VISIBLE_NOT_SPENDABLE",
+      "internal_status": {
+        "posted_internal": true,
+        "external_ack_missing": true,
+        "visible": true,
+        "spendable": false
+      }
+    },
+    "tier": {
+      "tier": 0,
+      "name": "OBSERVATION",
+      "triggered_at": "2026-01-13T20:50:31.996884+00:00",
+      "trigger_condition": "posted_internal AND external_ack_missing",
+      "actions": [
+        {
+          "action": "start_ack_timer",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "correlate_ids",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "passive_poll_external",
+          "status": "EXECUTING"
+        }
+      ],
+      "sla_hours": 24,
+      "sla_deadline": "2026-01-14T20:50:31.996884+00:00",
+      "exit_conditions": {
+        "ack_received": "CLOSE",
+        "sla_breach": "TIER_1"
+      }
+    },
+    "evidence_bundle": {
+      "bundle_id": "EVID-B464A6F1",
+      "simulation_id": "SIM-LLOYDS-20260113205031",
+      "bank": {
+        "code": "LLOYDS",
+        "name": "Lloyds Bank",
+        "swift": "LOYDGB2L",
+        "country": "GB",
+        "currency": "GBP"
+      },
+      "generated_at": "2026-01-13T20:50:32.012435+00:00",
+      "mandatory_evidence": {
+        "kore_id": "KORE-FE09766002CC",
+        "correlation_id": "636afcb5-49ef-49c3-8f83-318a9903ec0e",
+        "ledger_hash": "e00dbeb8e779e61950ad2cff03b6bffe8426a04bb319fb0ef9ecaff50ff81557",
+        "posting_timestamp": "2026-01-13T20:50:31.996884+00:00",
+        "absence_of_ack_proof": {
+          "last_poll_at": "2026-01-13T20:50:32.012449+00:00",
+          "poll_count": 5,
+          "ack_received": false
+        }
+      },
+      "optional_evidence": {
+        "uetr": "969b7fce-4ab4-465b-b397-938dfea7c879",
+        "lick_signature_hash": "c162a3ed24d2a1eb6daf3f4cf7e5d1ba1d319cdb8cdb06acffd7b7a0f4586864",
+        "uv_event_chain": [
+          {
+            "event": "INITIATED",
+            "timestamp": "2026-01-13T20:50:31.996884+00:00"
+          },
+          {
+            "event": "POSTED_INTERNAL",
+            "timestamp": "2026-01-13T20:50:31.996884+00:00"
+          },
+          {
+            "event": "AWAITING_ACK",
+            "timestamp": "2026-01-13T20:50:32.012461+00:00"
+          }
+        ]
+      },
+      "tier_data": {
+        "tier": 0,
+        "name": "OBSERVATION",
+        "triggered_at": "2026-01-13T20:50:31.996884+00:00",
+        "trigger_condition": "posted_internal AND external_ack_missing",
+        "actions": [
+          {
+            "action": "start_ack_timer",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "correlate_ids",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "passive_poll_external",
+            "status": "EXECUTING"
+          }
+        ],
+        "sla_hours": 24,
+        "sla_deadline": "2026-01-14T20:50:31.996884+00:00",
+        "exit_conditions": {
+          "ack_received": "CLOSE",
+          "sla_breach": "TIER_1"
+        }
+      },
+      "audit": {
+        "immutable_log": true,
+        "hash_algorithm": "SHA256",
+        "bundle_hash": "7bc3ca81f6786e7157ac3c5f02a185e7805656df923b4dac4c1421fb308c2838",
+        "storage": [
+          "koreledger",
+          "blob_storage"
+        ]
+      },
+      "global_policies": {
+        "no_silent_failures": true,
+        "escalation_monotonic": true,
+        "evidence_required": true,
+        "accuse_never": true,
+        "record_always": true
+      }
+    }
+  },
+  {
+    "success": true,
+    "simulation_id": "SIM-STANDARD-20260113205031",
+    "bank": {
+      "code": "STANDARD",
+      "name": "Standard Bank",
+      "swift": "SBZAZAJJ",
+      "country": "ZA",
+      "currency": "ZAR"
+    },
+    "scenario": {
+      "simulation_id": "SIM-STANDARD-20260113205031",
+      "bank": {
+        "code": "STANDARD",
+        "name": "Standard Bank",
+        "swift": "SBZAZAJJ",
+        "country": "ZA",
+        "currency": "ZAR"
+      },
+      "kore_id": "KORE-5AB464FB405F",
+      "uetr": "ea11a8ce-c7ec-4f5a-96ad-5a53fd2dfd9b",
+      "correlation_id": "2c4cdd14-93a3-42d6-8f95-33ef4178f3f3",
+      "created_at": "2026-01-13T20:50:31.995993+00:00",
+      "scenario_type": "NON_POSTING",
+      "description": "Funds settled at bank but not posted to internal accounts",
+      "state": "VISIBLE_NOT_SPENDABLE",
+      "internal_status": {
+        "posted_internal": true,
+        "external_ack_missing": true,
+        "visible": true,
+        "spendable": false
+      }
+    },
+    "tier": {
+      "tier": 0,
+      "name": "OBSERVATION",
+      "triggered_at": "2026-01-13T20:50:31.995993+00:00",
+      "trigger_condition": "posted_internal AND external_ack_missing",
+      "actions": [
+        {
+          "action": "start_ack_timer",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "correlate_ids",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "passive_poll_external",
+          "status": "EXECUTING"
+        }
+      ],
+      "sla_hours": 24,
+      "sla_deadline": "2026-01-14T20:50:31.995993+00:00",
+      "exit_conditions": {
+        "ack_received": "CLOSE",
+        "sla_breach": "TIER_1"
+      }
+    },
+    "evidence_bundle": {
+      "bundle_id": "EVID-C8365532",
+      "simulation_id": "SIM-STANDARD-20260113205031",
+      "bank": {
+        "code": "STANDARD",
+        "name": "Standard Bank",
+        "swift": "SBZAZAJJ",
+        "country": "ZA",
+        "currency": "ZAR"
+      },
+      "generated_at": "2026-01-13T20:50:32.020338+00:00",
+      "mandatory_evidence": {
+        "kore_id": "KORE-5AB464FB405F",
+        "correlation_id": "2c4cdd14-93a3-42d6-8f95-33ef4178f3f3",
+        "ledger_hash": "bad10067b168ea7dd3c6f74bf7b9236a421bd39798cb97bc19568ea63a2e95b1",
+        "posting_timestamp": "2026-01-13T20:50:31.995993+00:00",
+        "absence_of_ack_proof": {
+          "last_poll_at": "2026-01-13T20:50:32.020352+00:00",
+          "poll_count": 5,
+          "ack_received": false
+        }
+      },
+      "optional_evidence": {
+        "uetr": "ea11a8ce-c7ec-4f5a-96ad-5a53fd2dfd9b",
+        "lick_signature_hash": "70d25482c4086e20b0ba83f0c2c622dc7d9fc4d15667358b2b809e7f014e5cf5",
+        "uv_event_chain": [
+          {
+            "event": "INITIATED",
+            "timestamp": "2026-01-13T20:50:31.995993+00:00"
+          },
+          {
+            "event": "POSTED_INTERNAL",
+            "timestamp": "2026-01-13T20:50:31.995993+00:00"
+          },
+          {
+            "event": "AWAITING_ACK",
+            "timestamp": "2026-01-13T20:50:32.020361+00:00"
+          }
+        ]
+      },
+      "tier_data": {
+        "tier": 0,
+        "name": "OBSERVATION",
+        "triggered_at": "2026-01-13T20:50:31.995993+00:00",
+        "trigger_condition": "posted_internal AND external_ack_missing",
+        "actions": [
+          {
+            "action": "start_ack_timer",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "correlate_ids",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "passive_poll_external",
+            "status": "EXECUTING"
+          }
+        ],
+        "sla_hours": 24,
+        "sla_deadline": "2026-01-14T20:50:31.995993+00:00",
+        "exit_conditions": {
+          "ack_received": "CLOSE",
+          "sla_breach": "TIER_1"
+        }
+      },
+      "audit": {
+        "immutable_log": true,
+        "hash_algorithm": "SHA256",
+        "bundle_hash": "724920e356ba09b3382d1fcfeeaa6cb2a5b5e8a0f9e1757768431f4f94c47b5d",
+        "storage": [
+          "koreledger",
+          "blob_storage"
+        ]
+      },
+      "global_policies": {
+        "no_silent_failures": true,
+        "escalation_monotonic": true,
+        "evidence_required": true,
+        "accuse_never": true,
+        "record_always": true
+      }
+    }
+  },
+  {
+    "success": true,
+    "simulation_id": "SIM-ABNAMRO-20260113205032",
+    "bank": {
+      "code": "ABNAMRO",
+      "name": "ABN AMRO",
+      "swift": "ABNANL2A",
+      "country": "NL",
+      "currency": "EUR"
+    },
+    "scenario": {
+      "simulation_id": "SIM-ABNAMRO-20260113205032",
+      "bank": {
+        "code": "ABNAMRO",
+        "name": "ABN AMRO",
+        "swift": "ABNANL2A",
+        "country": "NL",
+        "currency": "EUR"
+      },
+      "kore_id": "KORE-C97CE8F62785",
+      "uetr": "fa8f444a-7a5e-480a-a41a-824c51160f32",
+      "correlation_id": "eed258ee-b84b-4548-9937-a3c1be016a52",
+      "created_at": "2026-01-13T20:50:32.024224+00:00",
+      "scenario_type": "NON_POSTING",
+      "description": "Funds settled at bank but not posted to internal accounts",
+      "state": "VISIBLE_NOT_SPENDABLE",
+      "internal_status": {
+        "posted_internal": true,
+        "external_ack_missing": true,
+        "visible": true,
+        "spendable": false
+      }
+    },
+    "tier": {
+      "tier": 0,
+      "name": "OBSERVATION",
+      "triggered_at": "2026-01-13T20:50:32.024224+00:00",
+      "trigger_condition": "posted_internal AND external_ack_missing",
+      "actions": [
+        {
+          "action": "start_ack_timer",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "correlate_ids",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "passive_poll_external",
+          "status": "EXECUTING"
+        }
+      ],
+      "sla_hours": 24,
+      "sla_deadline": "2026-01-14T20:50:32.024224+00:00",
+      "exit_conditions": {
+        "ack_received": "CLOSE",
+        "sla_breach": "TIER_1"
+      }
+    },
+    "evidence_bundle": {
+      "bundle_id": "EVID-25D77E89",
+      "simulation_id": "SIM-ABNAMRO-20260113205032",
+      "bank": {
+        "code": "ABNAMRO",
+        "name": "ABN AMRO",
+        "swift": "ABNANL2A",
+        "country": "NL",
+        "currency": "EUR"
+      },
+      "generated_at": "2026-01-13T20:50:32.033701+00:00",
+      "mandatory_evidence": {
+        "kore_id": "KORE-C97CE8F62785",
+        "correlation_id": "eed258ee-b84b-4548-9937-a3c1be016a52",
+        "ledger_hash": "cc3544b2ab4686267e8caee053bc9bf840c2caf9f185e4cc7dc38f72c787ce44",
+        "posting_timestamp": "2026-01-13T20:50:32.024224+00:00",
+        "absence_of_ack_proof": {
+          "last_poll_at": "2026-01-13T20:50:32.033712+00:00",
+          "poll_count": 5,
+          "ack_received": false
+        }
+      },
+      "optional_evidence": {
+        "uetr": "fa8f444a-7a5e-480a-a41a-824c51160f32",
+        "lick_signature_hash": "4368255ddecfca9b9de51d81b20a74adb27a7ead635f19f2922be3bbc6117296",
+        "uv_event_chain": [
+          {
+            "event": "INITIATED",
+            "timestamp": "2026-01-13T20:50:32.024224+00:00"
+          },
+          {
+            "event": "POSTED_INTERNAL",
+            "timestamp": "2026-01-13T20:50:32.024224+00:00"
+          },
+          {
+            "event": "AWAITING_ACK",
+            "timestamp": "2026-01-13T20:50:32.033720+00:00"
+          }
+        ]
+      },
+      "tier_data": {
+        "tier": 0,
+        "name": "OBSERVATION",
+        "triggered_at": "2026-01-13T20:50:32.024224+00:00",
+        "trigger_condition": "posted_internal AND external_ack_missing",
+        "actions": [
+          {
+            "action": "start_ack_timer",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "correlate_ids",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "passive_poll_external",
+            "status": "EXECUTING"
+          }
+        ],
+        "sla_hours": 24,
+        "sla_deadline": "2026-01-14T20:50:32.024224+00:00",
+        "exit_conditions": {
+          "ack_received": "CLOSE",
+          "sla_breach": "TIER_1"
+        }
+      },
+      "audit": {
+        "immutable_log": true,
+        "hash_algorithm": "SHA256",
+        "bundle_hash": "f016f6258041063a90ba47b3bffcd1f08d7359d19e0a6b4e95a91f6a0a00e494",
+        "storage": [
+          "koreledger",
+          "blob_storage"
+        ]
+      },
+      "global_policies": {
+        "no_silent_failures": true,
+        "escalation_monotonic": true,
+        "evidence_required": true,
+        "accuse_never": true,
+        "record_always": true
+      }
+    }
+  },
+  {
+    "success": true,
+    "simulation_id": "SIM-BOFA-20260113205032",
+    "bank": {
+      "code": "BOFA",
+      "name": "Bank of America",
+      "swift": "BOFAUS3N",
+      "country": "US",
+      "currency": "USD"
+    },
+    "scenario": {
+      "simulation_id": "SIM-BOFA-20260113205032",
+      "bank": {
+        "code": "BOFA",
+        "name": "Bank of America",
+        "swift": "BOFAUS3N",
+        "country": "US",
+        "currency": "USD"
+      },
+      "kore_id": "KORE-3A96382963FF",
+      "uetr": "7450c11f-2690-4fdd-a3de-07131ca6058f",
+      "correlation_id": "c34e7b2e-3139-480b-920f-a49c4b47087b",
+      "created_at": "2026-01-13T20:50:32.023057+00:00",
+      "scenario_type": "NON_POSTING",
+      "description": "Funds settled at bank but not posted to internal accounts",
+      "state": "VISIBLE_NOT_SPENDABLE",
+      "internal_status": {
+        "posted_internal": true,
+        "external_ack_missing": true,
+        "visible": true,
+        "spendable": false
+      }
+    },
+    "tier": {
+      "tier": 0,
+      "name": "OBSERVATION",
+      "triggered_at": "2026-01-13T20:50:32.023057+00:00",
+      "trigger_condition": "posted_internal AND external_ack_missing",
+      "actions": [
+        {
+          "action": "start_ack_timer",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "correlate_ids",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "passive_poll_external",
+          "status": "EXECUTING"
+        }
+      ],
+      "sla_hours": 24,
+      "sla_deadline": "2026-01-14T20:50:32.023057+00:00",
+      "exit_conditions": {
+        "ack_received": "CLOSE",
+        "sla_breach": "TIER_1"
+      }
+    },
+    "evidence_bundle": {
+      "bundle_id": "EVID-44CE9AF0",
+      "simulation_id": "SIM-BOFA-20260113205032",
+      "bank": {
+        "code": "BOFA",
+        "name": "Bank of America",
+        "swift": "BOFAUS3N",
+        "country": "US",
+        "currency": "USD"
+      },
+      "generated_at": "2026-01-13T20:50:32.033251+00:00",
+      "mandatory_evidence": {
+        "kore_id": "KORE-3A96382963FF",
+        "correlation_id": "c34e7b2e-3139-480b-920f-a49c4b47087b",
+        "ledger_hash": "71a33c61068e2e8d98393c993f2c4f5a38e64caff296e316bd81b2ae71022db3",
+        "posting_timestamp": "2026-01-13T20:50:32.023057+00:00",
+        "absence_of_ack_proof": {
+          "last_poll_at": "2026-01-13T20:50:32.033262+00:00",
+          "poll_count": 5,
+          "ack_received": false
+        }
+      },
+      "optional_evidence": {
+        "uetr": "7450c11f-2690-4fdd-a3de-07131ca6058f",
+        "lick_signature_hash": "6a71e657861ac43726b3b9d38330c3682730e19b19d07182bb983f9dd6f1893e",
+        "uv_event_chain": [
+          {
+            "event": "INITIATED",
+            "timestamp": "2026-01-13T20:50:32.023057+00:00"
+          },
+          {
+            "event": "POSTED_INTERNAL",
+            "timestamp": "2026-01-13T20:50:32.023057+00:00"
+          },
+          {
+            "event": "AWAITING_ACK",
+            "timestamp": "2026-01-13T20:50:32.033270+00:00"
+          }
+        ]
+      },
+      "tier_data": {
+        "tier": 0,
+        "name": "OBSERVATION",
+        "triggered_at": "2026-01-13T20:50:32.023057+00:00",
+        "trigger_condition": "posted_internal AND external_ack_missing",
+        "actions": [
+          {
+            "action": "start_ack_timer",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "correlate_ids",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "passive_poll_external",
+            "status": "EXECUTING"
+          }
+        ],
+        "sla_hours": 24,
+        "sla_deadline": "2026-01-14T20:50:32.023057+00:00",
+        "exit_conditions": {
+          "ack_received": "CLOSE",
+          "sla_breach": "TIER_1"
+        }
+      },
+      "audit": {
+        "immutable_log": true,
+        "hash_algorithm": "SHA256",
+        "bundle_hash": "22b235be80b9c1295ed26514bc454d291f497e09d36946eefe4f642e25b15046",
+        "storage": [
+          "koreledger",
+          "blob_storage"
+        ]
+      },
+      "global_policies": {
+        "no_silent_failures": true,
+        "escalation_monotonic": true,
+        "evidence_required": true,
+        "accuse_never": true,
+        "record_always": true
+      }
+    }
+  },
+  {
+    "success": true,
+    "simulation_id": "SIM-JPM-20260113205032",
+    "bank": {
+      "code": "JPM",
+      "name": "JPMorgan Chase",
+      "swift": "CHASUS33",
+      "country": "US",
+      "currency": "USD"
+    },
+    "scenario": {
+      "simulation_id": "SIM-JPM-20260113205032",
+      "bank": {
+        "code": "JPM",
+        "name": "JPMorgan Chase",
+        "swift": "CHASUS33",
+        "country": "US",
+        "currency": "USD"
+      },
+      "kore_id": "KORE-A3D788623EEA",
+      "uetr": "f6e346f9-5aef-4b2e-8cf8-63cf9e45ef51",
+      "correlation_id": "927ece33-c262-480a-8254-c615e607b5b8",
+      "created_at": "2026-01-13T20:50:32.024265+00:00",
+      "scenario_type": "NON_POSTING",
+      "description": "Funds settled at bank but not posted to internal accounts",
+      "state": "VISIBLE_NOT_SPENDABLE",
+      "internal_status": {
+        "posted_internal": true,
+        "external_ack_missing": true,
+        "visible": true,
+        "spendable": false
+      }
+    },
+    "tier": {
+      "tier": 0,
+      "name": "OBSERVATION",
+      "triggered_at": "2026-01-13T20:50:32.024265+00:00",
+      "trigger_condition": "posted_internal AND external_ack_missing",
+      "actions": [
+        {
+          "action": "start_ack_timer",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "correlate_ids",
+          "status": "EXECUTED"
+        },
+        {
+          "action": "passive_poll_external",
+          "status": "EXECUTING"
+        }
+      ],
+      "sla_hours": 24,
+      "sla_deadline": "2026-01-14T20:50:32.024265+00:00",
+      "exit_conditions": {
+        "ack_received": "CLOSE",
+        "sla_breach": "TIER_1"
+      }
+    },
+    "evidence_bundle": {
+      "bundle_id": "EVID-1F9D8227",
+      "simulation_id": "SIM-JPM-20260113205032",
+      "bank": {
+        "code": "JPM",
+        "name": "JPMorgan Chase",
+        "swift": "CHASUS33",
+        "country": "US",
+        "currency": "USD"
+      },
+      "generated_at": "2026-01-13T20:50:32.033937+00:00",
+      "mandatory_evidence": {
+        "kore_id": "KORE-A3D788623EEA",
+        "correlation_id": "927ece33-c262-480a-8254-c615e607b5b8",
+        "ledger_hash": "dce8ea369145c5a2d8359b6aff6d1bf889b996788bebbd9d518ea50313e9148c",
+        "posting_timestamp": "2026-01-13T20:50:32.024265+00:00",
+        "absence_of_ack_proof": {
+          "last_poll_at": "2026-01-13T20:50:32.033948+00:00",
+          "poll_count": 5,
+          "ack_received": false
+        }
+      },
+      "optional_evidence": {
+        "uetr": "f6e346f9-5aef-4b2e-8cf8-63cf9e45ef51",
+        "lick_signature_hash": "89ab9df77f728d38cedd5584576db3850134378ba82bdb6567d6011197be7df3",
+        "uv_event_chain": [
+          {
+            "event": "INITIATED",
+            "timestamp": "2026-01-13T20:50:32.024265+00:00"
+          },
+          {
+            "event": "POSTED_INTERNAL",
+            "timestamp": "2026-01-13T20:50:32.024265+00:00"
+          },
+          {
+            "event": "AWAITING_ACK",
+            "timestamp": "2026-01-13T20:50:32.033956+00:00"
+          }
+        ]
+      },
+      "tier_data": {
+        "tier": 0,
+        "name": "OBSERVATION",
+        "triggered_at": "2026-01-13T20:50:32.024265+00:00",
+        "trigger_condition": "posted_internal AND external_ack_missing",
+        "actions": [
+          {
+            "action": "start_ack_timer",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "correlate_ids",
+            "status": "EXECUTED"
+          },
+          {
+            "action": "passive_poll_external",
+            "status": "EXECUTING"
+          }
+        ],
+        "sla_hours": 24,
+        "sla_deadline": "2026-01-14T20:50:32.024265+00:00",
+        "exit_conditions": {
+          "ack_received": "CLOSE",
+          "sla_breach": "TIER_1"
+        }
+      },
+      "audit": {
+        "immutable_log": true,
+        "hash_algorithm": "SHA256",
+        "bundle_hash": "e68c54ece1911318386d70cb58ec916bb9970e9b5d0f381bfa1deed7bc597811",
+        "storage": [
+          "koreledger",
+          "blob_storage"
+        ]
+      },
+      "global_policies": {
+        "no_silent_failures": true,
+        "escalation_monotonic": true,
+        "evidence_required": true,
+        "accuse_never": true,
+        "record_always": true
+      }
+    }
+  }
+]

@@ -17,30 +17,39 @@ JWT_AUDIENCE = "api.korenet.cloud"
 API_ENDPOINTS = [
     "https://api.korenet.cloud",
     "http://4.236.240.87",
-    "https://api.korenet.vip"
+    "https://api.korenet.vip",
 ]
+
 
 def generate_production_jwt_token():
     """Generate production JWT token for testing with proper roles claims"""
     payload = {
-        'iss': JWT_ISSUER,
-        'aud': JWT_AUDIENCE,
-        'exp': datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=1440),
-        'iat': datetime.datetime.now(datetime.timezone.utc),
-        'sub': 'bryan@korenet.cloud',
-        'name': 'bryan@korenet.cloud',
-        'username': 'bryan@korenet.cloud',
-        'email': 'bryan@korenet.cloud',
-        'role': 'superadmin',
-        'roles': ['transfers.read', 'transfers.write', 'pdf.view', 'korevault.read', 'korevault.write'],
-        'permissions': 'vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access',
-        'vault_access': ['*'],
-        'blockchain_mode': 'PRODUCTION',
-        'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name': 'bryan@korenet.cloud',
-        'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier': 'bryan@korenet.cloud'
+        "iss": JWT_ISSUER,
+        "aud": JWT_AUDIENCE,
+        "exp": datetime.datetime.now(datetime.timezone.utc)
+        + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(datetime.timezone.utc),
+        "sub": "bryan@korenet.cloud",
+        "name": "bryan@korenet.cloud",
+        "username": "bryan@korenet.cloud",
+        "email": "bryan@korenet.cloud",
+        "role": "superadmin",
+        "roles": [
+            "transfers.read",
+            "transfers.write",
+            "pdf.view",
+            "korevault.read",
+            "korevault.write",
+        ],
+        "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
+        "vault_access": ["*"],
+        "blockchain_mode": "PRODUCTION",
+        "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "bryan@korenet.cloud",
+        "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
     }
-    
-    return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
+
+    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+
 
 def test_reworked_bridge_small_transfer():
     """Test reworked bridge with small transfer to verify recipient creation"""
@@ -49,15 +58,15 @@ def test_reworked_bridge_small_transfer():
     print("Testing recipient creation and live transfer functionality")
     print("Amount: £10.00 GBP (test transfer)")
     print("=" * 50)
-    
+
     token = generate_production_jwt_token()
-    
+
     headers = {
-        'Authorization': f'Bearer {token}',
-        'Content-Type': 'application/json',
-        'X-KoreNet-Client': 'vale-wise-test/v2.0'
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "X-KoreNet-Client": "vale-wise-test/v2.0",
     }
-    
+
     test_payload = {
         "accountHolder": "Vale Bridge Test Recipient",
         "currency": "GBP",
@@ -73,9 +82,9 @@ def test_reworked_bridge_small_transfer():
         "settlementMode": "T+0",
         "dryRun": False,
         "approvedExecution": True,
-        "signers": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"]
+        "signers": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"],
     }
-    
+
     for api_url in API_ENDPOINTS:
         try:
             print(f"🔄 Testing {api_url}...")
@@ -83,11 +92,11 @@ def test_reworked_bridge_small_transfer():
                 f"{api_url}/api/transfer/wise-gbp",
                 json=test_payload,
                 headers=headers,
-                timeout=60
+                timeout=60,
             )
-            
+
             print(f"📡 Response: {response.status_code}")
-            
+
             if response.status_code == 200:
                 result = response.json()
                 print("✅ REWORKED BRIDGE TEST SUCCESSFUL!")
@@ -102,36 +111,43 @@ def test_reworked_bridge_small_transfer():
                 return True
             else:
                 print(f"⚠️ Response: {response.status_code} - {response.text[:200]}...")
-                
-                if "Live Wise GBP execution requires production credentials" in response.text:
-                    print("❌ STILL GETTING HARDCODED ERROR - Bridge not properly reworked")
+
+                if (
+                    "Live Wise GBP execution requires production credentials"
+                    in response.text
+                ):
+                    print(
+                        "❌ STILL GETTING HARDCODED ERROR - Bridge not properly reworked"
+                    )
                     return False
-                
+
         except RequestException as e:
             print(f"⚠️ Connection error for {api_url}: {str(e)[:100]}...")
-    
+
     print("❌ All endpoints failed - infrastructure issues")
     return False
+
 
 def test_bridge_configuration():
     """Test that bridge configuration is correct"""
     print("\n🔧 Testing Bridge Configuration")
     print("=" * 40)
-    
+
     config_tests = [
         ("Source Bridge", "vale"),
         ("Payout Route", "boc->wise-gbp"),
         ("Multi-Bank Setup", "Citibank, Capitec, JP Morgan, Bank of China"),
         ("Settlement Mode", "T+0"),
         ("Wise API Token", "ace68b08-01ed-4878-9240-28b34bea2092"),
-        ("Wise Profile ID", "Infinitepowersystemsllc")
+        ("Wise Profile ID", "Infinitepowersystemsllc"),
     ]
-    
+
     for test_name, expected_value in config_tests:
         print(f"✅ {test_name}: {expected_value}")
-    
+
     print("✅ Bridge configuration verified")
     return True
+
 
 def main():
     """Main test function"""
@@ -139,15 +155,15 @@ def main():
     print("🎯 Testing Recipient Creation & Live Transfers")
     print("🔧 Verifying Hardcoded Limitations Removed")
     print()
-    
+
     config_ok = test_bridge_configuration()
-    
+
     bridge_ok = test_reworked_bridge_small_transfer()
-    
+
     print(f"\n🏁 Test Results:")
     print(f"Configuration: {'✅ PASS' if config_ok else '❌ FAIL'}")
     print(f"Bridge Functionality: {'✅ PASS' if bridge_ok else '❌ FAIL'}")
-    
+
     if config_ok and bridge_ok:
         print("\n🎉 REWORKED VALE-WISE BRIDGE TESTS PASSED!")
         print("✅ Recipient creation implemented")
@@ -161,6 +177,7 @@ def main():
             print("❌ Bridge functionality issues detected")
             print("❌ May still have hardcoded limitations")
         return False
+
 
 if __name__ == "__main__":
     success = main()

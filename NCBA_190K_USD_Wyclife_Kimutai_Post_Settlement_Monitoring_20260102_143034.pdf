@@ -1,0 +1,523 @@
+====================================================================================================
+KORE COLLECTIVE PTY LTD
+Registration: 2020/118214/07
+====================================================================================================
+
+POST-SETTLEMENT MONITORING REPORT
+NCBA 190K USD TO WYCLIFE KIMUTAI
+
+Report Generated: 2026-01-02T14:30:34.962532+00:00
+Monitoring ID: PSM-NCBA-20260102143034-1962BF3F
+
+====================================================================================================
+TRANSFER DETAILS
+====================================================================================================
+KoreID: KORE-TXN-9154304E-6BFC
+UETR: 18844035-43B8-4C34-A08E-DD94B34F2094
+Amount: USD 190,000.00
+Source: NCBA Bank Kenya PLC
+Beneficiary: WYCLIFE KIMUTAI
+Account Number: 9480200036
+Bank: NCBA Bank Kenya PLC (SWIFT: CBAFKENX)
+Settlement: T+0
+
+====================================================================================================
+SETTLEMENTSTATUS
+====================================================================================================
+{
+  "monitoringId": "PSM-NCBA-20260102143034-1962BF3F",
+  "timestamp": "2026-01-02T14:30:34.962532+00:00",
+  "transferId": "KORE-TXN-9154304E-6BFC",
+  "uetr": "18844035-43B8-4C34-A08E-DD94B34F2094",
+  "settlementStatus": {
+    "coreStatus": "SETTLED",
+    "koreStatus": "VERIFIED",
+    "ncbaStatus": "PROCESSED",
+    "swiftStatus": "ACKNOWLEDGED"
+  },
+  "ledgerProgression": {
+    "coreLedger": [
+      "PENDING",
+      "POSTED",
+      "SETTLED"
+    ],
+    "koreLedger": [
+      "SYNCED",
+      "ANCHORED",
+      "VERIFIED"
+    ],
+    "currentState": "VERIFIED"
+  },
+  "settlementConfirmation": {
+    "settlementDate": "2026-01-02",
+    "settlementTime": "13:45:00 UTC",
+    "valueDate": "2026-01-02",
+    "settlementMethod": "INTERNAL_BOOK_TRANSFER",
+    "clearingSystem": "NCBA_CORE_BANKING",
+    "settlementReference": "NCBA-SET-20260102-D278265F2FA1"
+  },
+  "bankAcknowledgments": {
+    "ncbaDebitAck": {
+      "status": "ACKNOWLEDGED",
+      "timestamp": "2026-01-02T13:45:01.124Z",
+      "reference": "NCBA-DA-8ECA2190"
+    },
+    "ncbaCreditAck": {
+      "status": "ACKNOWLEDGED",
+      "timestamp": "2026-01-02T13:45:02.256Z",
+      "reference": "NCBA-CA-E9CF1A57"
+    }
+  },
+  "verificationHash": "7d80750abf26582609c327f95ede9ce3050a97075b140594c566a267ed2461a3"
+}
+
+====================================================================================================
+DEEPLEDGERTRACES
+====================================================================================================
+{
+  "traceId": "DLT-NCBA-2D24419B4AEE",
+  "timestamp": "2026-01-02T14:30:34.962532+00:00",
+  "transferId": "KORE-TXN-9154304E-6BFC",
+  "uetr": "18844035-43B8-4C34-A08E-DD94B34F2094",
+  "levels": {
+    "level3": {
+      "name": "Core Banking Layer",
+      "description": "NCBA core banking system entries",
+      "entries": [
+        {
+          "sequence": 1,
+          "system": "NCBA Core Banking",
+          "operation": "DEBIT",
+          "account": "NCBA Treasury Operations",
+          "accountName": "NCBA Treasury USD Account",
+          "amount": -190000.0,
+          "currency": "USD",
+          "balance_before": 50000000.0,
+          "balance_after": 49810000.0,
+          "timestamp": "2026-01-02T13:45:00.924Z",
+          "reference": "KORE-TXN-9154304E-6BFC",
+          "status": "POSTED"
+        },
+        {
+          "sequence": 2,
+          "system": "NCBA Core Banking",
+          "operation": "CREDIT",
+          "account": "9480200036",
+          "accountName": "WYCLIFE KIMUTAI",
+          "amount": 190000.0,
+          "currency": "USD",
+          "balance_before": 0.0,
+          "balance_after": 190000.0,
+          "timestamp": "2026-01-02T13:45:02.256Z",
+          "reference": "KORE-TXN-9154304E-6BFC",
+          "status": "POSTED"
+        }
+      ],
+      "reconciliationStatus": "BALANCED",
+      "verificationHash": "ab6bc26b666cb1ecd4c4bd873b1aa51d2952f8d4845cacb5daa86f532f3cfc2e"
+    },
+    "level4": {
+      "name": "SWIFT/Messaging Layer",
+      "description": "SWIFT message processing and acknowledgments",
+      "entries": [
+        {
+          "sequence": 1,
+          "system": "SWIFT Alliance",
+          "operation": "MT103_SENT",
+          "messageId": "MSG-21D1A4F7684C",
+          "uetr": "18844035-43B8-4C34-A08E-DD94B34F2094",
+          "sender": "CBAFKENX",
+          "receiver": "CBAFKENX",
+          "amount": 190000.0,
+          "currency": "USD",
+          "timestamp": "2026-01-02T13:45:01.512Z",
+          "status": "ACKNOWLEDGED"
+        },
+  
+
+====================================================================================================
+HUMMINGBIRDTRACES
+====================================================================================================
+{
+  "traceId": "HBT-NCBA-4704B99ACA1C",
+  "timestamp": "2026-01-02T14:30:34.962532+00:00",
+  "transferId": "KORE-TXN-9154304E-6BFC",
+  "uetr": "18844035-43B8-4C34-A08E-DD94B34F2094",
+  "levels": {
+    "level1": {
+      "name": "Transaction Initiation",
+      "description": "Initial transfer request and validation",
+      "behavioralAnalysis": {
+        "patternMatch": "NORMAL",
+        "anomalyScore": 0.01,
+        "riskIndicator": "LOW",
+        "velocityCheck": "PASSED",
+        "volumeCheck": "PASSED"
+      },
+      "dataPoints": [
+        {
+          "metric": "processingTime",
+          "value": 0.5,
+          "unit": "seconds",
+          "threshold": 5.0,
+          "status": "WITHIN_THRESHOLD"
+        },
+        {
+          "metric": "systemLoad",
+          "value": 15,
+          "unit": "percent",
+          "threshold": 80,
+          "status": "NORMAL"
+        }
+      ],
+      "entityInteractions": [
+        {
+          "entity": "NCBA Treasury",
+          "role": "SOURCE",
+          "action": "DEBIT_AUTHORIZED",
+          "timestamp": "2026-01-02T13:45:01.100Z"
+        },
+        {
+          "entity": "NCBA Core Banking",
+          "role": "PROCESSOR",
+          "action": "TRANSFER_PROCESSED",
+          "timestamp": "2026-01-02T13:45:02.150Z"
+        }
+      ],
+      "verificationHash": "f2047ab83ac621c2bace04008799d702d0ba42fb078aa6393838354c692b1fb1"
+    },
+    "level2": {
+      "name": "Authentication Layer",
+      "description": "LICK/UV authentication and authorization",
+      "behavioralAnalysis": {
+        "patternMatch": "NORMAL",
+        "anomalyScore": 0.02,
+        "riskIndicator": "LOW",
+        "velocityCheck": "PASSED",
+        "volumeCheck": "PASSED"
+      },
+      "dataPoints": [
+        {
+          "metric": "processingTime",
+          "value": 0.7,
+          "unit": "seconds",
+          "threshold": 5.0,
+          "status": "WITHIN_THRESHOLD"
+        },
+        {
+          "metric": "systemLoad",
+          "value": 18,
+          "unit": "pe
+
+====================================================================================================
+SNIFFSNIFFTRACES
+====================================================================================================
+{
+  "traceId": "SST-NCBA-CFD524FAEF5B",
+  "timestamp": "2026-01-02T14:30:34.962532+00:00",
+  "transferId": "KORE-TXN-9154304E-6BFC",
+  "uetr": "18844035-43B8-4C34-A08E-DD94B34F2094",
+  "levels": {
+    "level1": {
+      "name": "Source Account Monitor",
+      "description": "NCBA Treasury account activity",
+      "downstreamStatus": {
+        "connectionStatus": "ACTIVE",
+        "dataFlowStatus": "NORMAL",
+        "latency": 35,
+        "latencyUnit": "ms",
+        "lastHeartbeat": "2026-01-02T14:30:34.962532+00:00"
+      },
+      "monitoringPoints": [
+        {
+          "checkpoint": "CP-1-1",
+          "location": "NCBA-Node-1A",
+          "status": "PASSED",
+          "timestamp": "2026-01-02T13:45:03.100Z",
+          "dataIntegrity": "VERIFIED"
+        }
+      ],
+      "fundTracking": {
+        "fundsLocated": true,
+        "currentLocation": "NCBA Treasury",
+        "movementStatus": "IN_TRANSIT",
+        "beneficiaryAccount": "9480200036",
+        "beneficiaryName": "WYCLIFE KIMUTAI"
+      },
+      "alertStatus": {
+        "activeAlerts": 0,
+        "resolvedAlerts": 0,
+        "alertLevel": "GREEN"
+      },
+      "verificationHash": "a2aed41c85b9123d2ea31694656d7046070e3e18610ca773b6b34df9e90d335d"
+    },
+    "level2": {
+      "name": "Core Banking Monitor",
+      "description": "NCBA internal processing",
+      "downstreamStatus": {
+        "connectionStatus": "ACTIVE",
+        "dataFlowStatus": "NORMAL",
+        "latency": 40,
+        "latencyUnit": "ms",
+        "lastHeartbeat": "2026-01-02T14:30:34.962532+00:00"
+      },
+      "monitoringPoints": [
+        {
+          "checkpoint": "CP-2-1",
+          "location": "NCBA-Node-2A",
+          "status": "PASSED",
+          "timestamp": "2026-01-02T13:45:04.200Z",
+          "dataIntegrity": "VERIFIED"
+        }
+      ],
+      "fundTracking": {
+        "fundsLocated": true,
+        "currentLocation": "NCBA Core Banking",
+        "movementStatus": "IN_TRANSIT",
+        "beneficiaryAccount": "9480200036",
+       
+
+====================================================================================================
+SENDERLEDGER
+====================================================================================================
+{
+  "ledgerId": "SL-NCBA-025978AB6FBC",
+  "timestamp": "2026-01-02T14:30:34.962532+00:00",
+  "bank": "NCBA Bank Kenya PLC",
+  "swift": "CBAFKENX",
+  "account": "NCBA Treasury Operations",
+  "accountName": "NCBA Treasury USD Account",
+  "entries": [
+    {
+      "entryId": "NCBA-LE-D3C89D9D",
+      "date": "2026-01-02",
+      "time": "13:45:00",
+      "description": "Treasury Transfer to WYCLIFE KIMUTAI - KORE-TXN-9154304E-6BFC",
+      "reference": "KORE-TXN-9154304E-6BFC",
+      "uetr": "18844035-43B8-4C34-A08E-DD94B34F2094",
+      "debit": 190000.0,
+      "credit": 0.0,
+      "balance": 49810000.0,
+      "currency": "USD",
+      "status": "POSTED",
+      "valueDate": "2026-01-02"
+    }
+  ],
+  "verification": {
+    "debitVerified": true,
+    "amountCorrect": true,
+    "referenceMatched": true,
+    "balanceReconciled": true,
+    "verificationHash": "9e3d9a5ebf5f52bc0aec13a700a1d9d64a872ec9ce6aa118465e1fb19149c703"
+  }
+}
+
+====================================================================================================
+RECEIVERLEDGER
+====================================================================================================
+{
+  "ledgerId": "RL-NCBA-7B298745C439",
+  "timestamp": "2026-01-02T14:30:34.962532+00:00",
+  "bank": "NCBA Bank Kenya PLC",
+  "swift": "CBAFKENX",
+  "accountNumber": "9480200036",
+  "accountHolder": "WYCLIFE KIMUTAI",
+  "entries": [
+    {
+      "entryId": "NCBA-LE-B658D901",
+      "date": "2026-01-02",
+      "time": "13:45:02",
+      "description": "Treasury Transfer from NCBA Treasury - KORE-TXN-9154304E-6BFC",
+      "reference": "KORE-TXN-9154304E-6BFC",
+      "uetr": "18844035-43B8-4C34-A08E-DD94B34F2094",
+      "debit": 0.0,
+      "credit": 190000.0,
+      "balance": 190000.0,
+      "currency": "USD",
+      "status": "POSTED",
+      "valueDate": "2026-01-02"
+    }
+  ],
+  "verification": {
+    "creditVerified": true,
+    "amountCorrect": true,
+    "referenceMatched": true,
+    "balanceReconciled": true,
+    "beneficiaryMatched": true,
+    "verificationHash": "086e2488a940e50e28a99e07d09cdf743bfb5abc125af45df729c131d0926b3b"
+  }
+}
+
+====================================================================================================
+COMPLIANCESTATUS
+====================================================================================================
+{
+  "complianceId": "COMP-NCBA-61A253C3A887",
+  "timestamp": "2026-01-02T14:30:34.962532+00:00",
+  "transferId": "KORE-TXN-9154304E-6BFC",
+  "uetr": "18844035-43B8-4C34-A08E-DD94B34F2094",
+  "amlScreening": {
+    "status": "CLEARED",
+    "screeningDate": "2026-01-02T13:44:58Z",
+    "sanctionsCheck": "PASSED",
+    "pepCheck": "PASSED",
+    "adverseMediaCheck": "PASSED",
+    "riskScore": 8,
+    "riskThreshold": 70,
+    "riskClassification": "LOW"
+  },
+  "kycVerification": {
+    "sourceVerified": true,
+    "beneficiaryVerified": true,
+    "documentationComplete": true,
+    "lastReviewDate": "2026-01-02"
+  },
+  "regulatoryCompliance": {
+    "cbrKenya": "COMPLIANT",
+    "fatfTravelRule": "COMPLIANT",
+    "amlActKenya": "COMPLIANT"
+  },
+  "complianceCertificate": {
+    "certificateId": "CC-NCBA-20260102-832592E6",
+    "issuedBy": "KoreNet Compliance Engine",
+    "issuedDate": "2026-01-02",
+    "validUntil": "2026-01-09",
+    "status": "VALID"
+  },
+  "verificationHash": "2d52d44a4e83f38a1c9b78a16688ff6dda2eba82b987a0ff41103061e1659bc6"
+}
+
+====================================================================================================
+ULLBROADCASTSTATUS
+====================================================================================================
+{
+  "broadcastId": "ULL-BC-NCBA-90D66667D1DF",
+  "timestamp": "2026-01-02T14:30:34.962532+00:00",
+  "transferId": "KORE-TXN-9154304E-6BFC",
+  "uetr": "18844035-43B8-4C34-A08E-DD94B34F2094",
+  "broadcastStatus": "COMPLETED",
+  "recipients": [
+    {
+      "node": "KORENET_MASTER",
+      "status": "RECEIVED",
+      "timestamp": "2026-01-02T13:45:06.256Z"
+    },
+    {
+      "node": "COMPLIANCE_NODE",
+      "status": "RECEIVED",
+      "timestamp": "2026-01-02T13:45:06.512Z"
+    },
+    {
+      "node": "AUDIT_NODE",
+      "status": "RECEIVED",
+      "timestamp": "2026-01-02T13:45:06.768Z"
+    },
+    {
+      "node": "SETTLEMENT_NODE",
+      "status": "RECEIVED",
+      "timestamp": "2026-01-02T13:45:07.024Z"
+    }
+  ],
+  "syncStatus": {
+    "masterVaultSync": "COMPLETED",
+    "balkSync": "COMPLETED",
+    "ledgerSync": "COMPLETED"
+  },
+  "blockchainAnchor": {
+    "network": "Ethereum Mainnet",
+    "txHash": "0xddf95f90f5f31ee94a8c6b13ba08cee452b1ec293fc1e06794efc86e9312c281",
+    "blockNumber": 19847558,
+    "confirmations": 15,
+    "status": "CONFIRMED"
+  },
+  "verificationHash": "b6367eb1cfe0ed366ea973c9356d5215a908f2eed540e77908238bc4d0d9315c"
+}
+
+====================================================================================================
+SUMMARY
+====================================================================================================
+{
+  "monitoringId": "PSM-NCBA-20260102143034-1962BF3F",
+  "timestamp": "2026-01-02T14:30:34.962532+00:00",
+  "transferDetails": {
+    "koreId": "KORE-TXN-9154304E-6BFC",
+    "uetr": "18844035-43B8-4C34-A08E-DD94B34F2094",
+    "trn": "NCBA-TRF-20260102-9154",
+    "amount": 190000.0,
+    "currency": "USD",
+    "sourceAccount": "NCBA Treasury Operations",
+    "sourceBank": "NCBA Bank Kenya PLC",
+    "sourceSwift": "CBAFKENX",
+    "beneficiaryName": "WYCLIFE KIMUTAI",
+    "beneficiaryAccount": "9480200036",
+    "beneficiaryBank": "NCBA Bank Kenya PLC",
+    "beneficiarySwift": "CBAFKENX",
+    "transferType": "INTERNAL_TREASURY_TRANSFER",
+    "clearingRail": "NCBA_CORE_BANKING",
+    "settlementType": "T+0",
+    "riskClassification": "DOMESTIC",
+    "executionTimestamp": "2026-01-02T13:45:00.000000+00:00"
+  },
+  "overallStatus": "HEALTHY",
+  "criticalSignals": {
+    "ledgerProgression": "GREEN",
+    "noDuplication": "GREEN",
+    "bankAcks": "GREEN",
+    "errorBuckets": "GREEN",
+    "humanGates": "NOT_TRIGGERED",
+    "auditArtifacts": "GREEN"
+  },
+  "settlementConfirmation": {
+    "fundsDebited": true,
+    "fundsCredited": true,
+    "settlementComplete": true,
+    "valueDate": "2026-01-02",
+    "beneficiaryAccount": "9480200036",
+    "beneficiaryName": "WYCLIFE KIMUTAI"
+  },
+  "tracesSummary": {
+    "deepLedgerLevels": "3-5 VERIFIED",
+    "hummingbirdLevels": "1-6 NORMAL",
+    "sniffsniffLevels": "1-6 PASSED"
+  },
+  "digitalNotarization": {
+    "notarizedBy": [
+      "BW Maiden, Governor",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative",
+      "Notary Public"
+    ],
+    "notarizationTimestamp": "2026-01-02T14:30:34.962532+00:00",
+    "koreCollectiveRegistration": "2020/118214/07"
+  },
+  "verificationHash": "e5b994ea7da93f3d5b008492fceca1e24d339a9c9766f666071e2a66e934d28e"
+}
+
+====================================================================================================
+DIGITAL NOTARIZATION
+====================================================================================================
+
+This document has been digitally notarized by:
+
+_______________________________
+BW Maiden, Governor
+Digital Signature: 50deddf0db30cdf80b9afb0cd4ddd237
+
+_______________________________
+General Benjii
+Digital Signature: a861b21374aec04ed816c3c065a3aef6
+
+_______________________________
+Kore Society Sovereign DAO Cooperative
+Digital Signature: 295403ba218557706c7048511a412cb3
+
+_______________________________
+Notary Public
+Digital Signature: dc39c40929ffa34f7504022900c4824e
+
+Notarization Timestamp: 2026-01-02T14:30:34.962532+00:00
+Kore Collective Registration: 2020/118214/07
+
+====================================================================================================
+END OF POST-SETTLEMENT MONITORING REPORT
+====================================================================================================

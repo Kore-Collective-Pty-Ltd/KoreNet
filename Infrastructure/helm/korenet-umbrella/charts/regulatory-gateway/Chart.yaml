@@ -1,0 +1,6 @@
+apiVersion: v2
+name: regulatory-gateway
+description: Regulatory Gateway Service for SARB, OFAC, ECB, and Fed restriction data
+type: application
+version: 7.7.8
+appVersion: "7.7.8"

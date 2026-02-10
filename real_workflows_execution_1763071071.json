@@ -1,0 +1,112 @@
+{
+  "execution_timestamp": "2025-11-13T21:57:51.011129",
+  "execution_time_seconds": 13.82,
+  "total_payments": 2,
+  "successful_payments": 0,
+  "partial_success_payments": 2,
+  "failed_payments": 0,
+  "results": [
+    {
+      "payment": "Wells Fargo 25M USD",
+      "koreId": "KORE-WF-25M-1762981102-FEAC9BC8",
+      "uetr": "60ebd745-44f4-48ea-a996-2ed0f048d71d",
+      "timestamp": "2025-11-13T21:57:37.195682",
+      "workflows": {
+        "mt199_nudge": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "escrow_settlement": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "release_workflow": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "kip_resync": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "ull_broadcast": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "post_settlement_monitoring": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "consolidated_pdf": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        }
+      },
+      "overall_status": "PARTIAL_SUCCESS"
+    },
+    {
+      "payment": "Emirates 200M USD",
+      "koreId": "72a721a7-9ae5-4304-9f5e-a8e4d857a2b3",
+      "uetr": "3d7370bf-4401-48c2-ac35-c3e87f6e7640",
+      "timestamp": "2025-11-13T21:57:37.196668",
+      "workflows": {
+        "mt199_nudge": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "escrow_settlement": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "release_workflow": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "kip_resync": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "ull_broadcast": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "post_settlement_monitoring": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "consolidated_pdf": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        }
+      },
+      "overall_status": "PARTIAL_SUCCESS"
+    }
+  ]
+}

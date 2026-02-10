@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using KoreNet.API.Services;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -11,84 +12,262 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class VerifyController : ControllerBase
     {
-        [HttpPost("all")]
-        public async Task<IActionResult> VerifyAllSystems([FromBody] VerificationRequest request)
+        private readonly IBlackscreenValidationService _blackscreenValidationService;
+        private readonly ILogger<VerifyController> _logger;
+
+        public VerifyController(
+            IBlackscreenValidationService blackscreenValidationService,
+            ILogger<VerifyController> logger)
+        {
+            _blackscreenValidationService = blackscreenValidationService;
+            _logger = logger;
+        }
+
+        /// <summary>
+        /// Validate a blackscreen artifact (PDF/PNG) for authenticity
+        /// Supports Kore-generated screens and trusted 800 system screens
+        /// </summary>
+        /// <param name="request">Validation request with artifact and metadata</param>
+        /// <returns>Validation result with attestation details and module integration status</returns>
+        [HttpPost("blackscreen")]
+        [AllowAnonymous] // Allow public verification
+        public async Task<IActionResult> ValidateBlackscreen([FromBody] BlackscreenValidationRequest request)
         {
             try
             {
-                var verificationId = $"VERIFY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                
-                var systemChecks = request.CheckSystems.Select(system => new
-                {
-                    system,
-                    status = "HEALTHY",
-                    uptime = "99.9%",
-                    responseTime = $"{new Random().Next(10, 100)}ms",
-                    lastCheck = DateTime.UtcNow.ToString("O")
-                }).ToList();
+                _logger.LogInformation("Blackscreen validation request received: KoreId={KoreId}, Uetr={Uetr}, TrustProfile={TrustProfile}",
+                    request.KoreId, request.Uetr, request.TrustProfile);
+
+                var result = await _blackscreenValidationService.ValidateBlackscreenAsync(request);
 
                 return Ok(new
                 {
-                    success = true,
-                    verificationId,
-                    verificationType = request.VerificationType ?? "COMPREHENSIVE",
-                    reportType = request.ReportType ?? "daily",
-                    systemChecks,
-                    totalSystems = systemChecks.Count,
-                    healthySystems = systemChecks.Count,
-                    overallStatus = "ALL_SYSTEMS_OPERATIONAL",
-                    verifiedAt = DateTime.UtcNow.ToString("O"),
-                    message = $"All {systemChecks.Count} systems verified and operational"
+                    success = result.IsValid,
+                    result.IsValid,
+                    result.Verdict,
+                    result.Reason,
+                    result.KoreId,
+                    result.Uetr,
+                    result.Trn,
+                    result.SourceModule,
+                    result.Environment,
+                    result.Attestation,
+                    result.ModuleIntegration,
+                    result.ValidatedAt,
+                    verificationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                 });
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error validating blackscreen");
                 return BadRequest(new { success = false, error = ex.Message });
             }
         }
 
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health()
+        /// <summary>
+        /// Register a new blackscreen artifact for future validation
+        /// Used by Kore modules when generating blackscreen visualizations
+        /// </summary>
+        /// <param name="request">Registration request with artifact details and module context</param>
+        /// <returns>Attestation record with signature and anchoring details</returns>
+        [HttpPost("blackscreen/register")]
+        public async Task<IActionResult> RegisterBlackscreen([FromBody] BlackscreenRegistrationRequest request)
         {
-            return Ok(new
+            try
             {
-                service = "Verify",
-                status = "HEALTHY",
-                version = "7.7.7",
-                crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                _logger.LogInformation("Blackscreen registration request: KoreId={KoreId}, Module={Module}",
+                    request.KoreId, request.SourceModule);
+
+                var attestation = await _blackscreenValidationService.RegisterBlackscreenAsync(request);
+
+                return Ok(new
+                {
+                    success = true,
+                    attestation.AttestationId,
+                    attestation.KoreId,
+                    attestation.Uetr,
+                    attestation.Trn,
+                    attestation.SourceModule,
+                    attestation.CanonicalHash,
+                    attestation.ArtifactHash,
+                    attestation.Signature,
+                    attestation.SignatureKeyId,
+                    attestation.RegisteredAt,
+                    attestation.KipAnchorId,
+                    attestation.UllAnchorId,
+                    attestation.KesfContractId,
+                    attestation.EscrowContractId,
+                    attestation.OrchestratorWorkflowId,
+                    message = "Blackscreen registered successfully"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error registering blackscreen");
+                return BadRequest(new { success = false, error = ex.Message });
+            }
         }
 
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness()
+        /// <summary>
+        /// Get attestation details for a specific KoreId
+        /// </summary>
+        [HttpGet("blackscreen/{koreId}")]
+        public async Task<IActionResult> GetBlackscreenAttestation(string koreId)
         {
-            return Ok(new
+            try
             {
-                service = "Verify",
-                ready = true,
-                dependencies = new { database = true, messageBus = true, cache = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                var attestation = await _blackscreenValidationService.GetAttestationAsync(koreId);
+                
+                if (attestation == null)
+                {
+                    return NotFound(new { success = false, error = "Attestation not found for the provided KoreId" });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    attestation
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving blackscreen attestation");
+                return BadRequest(new { success = false, error = ex.Message });
+            }
         }
 
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics()
+        /// <summary>
+        /// Anchor a blackscreen attestation to KIP for immutable proof
+        /// </summary>
+        [HttpPost("blackscreen/{attestationId}/anchor/kip")]
+        public async Task<IActionResult> AnchorToKip(string attestationId, [FromBody] AnchorRequest request)
         {
-            return Ok(new
+            try
             {
-                service = "Verify",
-                uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
-                requestCount = 0,
-                errorCount = 0,
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                var success = await _blackscreenValidationService.AnchorToKipAsync(attestationId, request.AnchorId);
+                
+                if (!success)
+                {
+                    return NotFound(new { success = false, error = "Attestation not found" });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    attestationId,
+                    kipAnchorId = request.AnchorId,
+                    anchoredAt = DateTime.UtcNow,
+                    message = "Blackscreen anchored to KIP successfully"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error anchoring blackscreen to KIP");
+                return BadRequest(new { success = false, error = ex.Message });
+            }
         }
 
+        /// <summary>
+        /// Anchor a blackscreen attestation to ULL for universal visibility
+        /// </summary>
+        [HttpPost("blackscreen/{attestationId}/anchor/ull")]
+        public async Task<IActionResult> AnchorToUll(string attestationId, [FromBody] AnchorRequest request)
+        {
+            try
+            {
+                var success = await _blackscreenValidationService.AnchorToUllAsync(attestationId, request.AnchorId);
+                
+                if (!success)
+                {
+                    return NotFound(new { success = false, error = "Attestation not found" });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    attestationId,
+                    ullAnchorId = request.AnchorId,
+                    anchoredAt = DateTime.UtcNow,
+                    message = "Blackscreen anchored to ULL successfully"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error anchoring blackscreen to ULL");
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Validate a blackscreen via file upload (multipart form)
+        /// </summary>
+        [HttpPost("blackscreen/upload")]
+        [AllowAnonymous]
+        [Consumes("multipart/form-data")]
+        [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(object), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> ValidateBlackscreenUpload(IFormFile file, [FromForm] string? koreId, [FromForm] string? uetr, [FromForm] string? trustProfile)
+        {
+            try
+            {
+                if (file == null || file.Length == 0)
+                {
+                    return BadRequest(new { success = false, error = "No file uploaded" });
+                }
+
+                // Read file to base64
+                using var memoryStream = new MemoryStream();
+                await file.CopyToAsync(memoryStream);
+                var fileBytes = memoryStream.ToArray();
+                var base64Content = Convert.ToBase64String(fileBytes);
+
+                var request = new BlackscreenValidationRequest
+                {
+                    KoreId = koreId,
+                    Uetr = uetr,
+                    ArtifactBase64 = base64Content,
+                    TrustProfile = trustProfile ?? "auto"
+                };
+
+                var result = await _blackscreenValidationService.ValidateBlackscreenAsync(request);
+
+                return Ok(new
+                {
+                    success = result.IsValid,
+                    result.IsValid,
+                    result.Verdict,
+                    result.Reason,
+                    result.KoreId,
+                    result.Uetr,
+                    result.Trn,
+                    result.SourceModule,
+                    result.Environment,
+                    result.Attestation,
+                    result.ModuleIntegration,
+                    result.ValidatedAt,
+                    fileName = file.FileName,
+                    fileSize = file.Length,
+                    verificationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error validating blackscreen upload");
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("all")]
+        public async Task<IActionResult> VerifyAllSystems([FromBody] VerificationRequest request)
+        {
+            // PRODUCTION: System verification requires real health check integration
+            _logger.LogError("PRODUCTION: VerifyAllSystems requires real system health check integration");
+            return StatusCode(501, new 
+            { 
+                success = false, 
+                error = "System verification requires real health check integration with each system. No Random() response times or hardcoded status values allowed in production." 
+            });
+        }
     }
 
     public class VerificationRequest
@@ -96,5 +275,10 @@ namespace KoreNet.API.Controllers
         public string VerificationType { get; set; }
         public string ReportType { get; set; }
         public string[] CheckSystems { get; set; }
+    }
+
+    public class AnchorRequest
+    {
+        public string AnchorId { get; set; } = string.Empty;
     }
 }

@@ -280,7 +280,7 @@ main() {
     fi
     
     local certificates=(
-        "korenetcloud2a355947-4abf-421a-88e0-80df83a72a94:korenet-api-tls"
+        "wildcardcloudcert2a355947-4abf-421a-88e0-80df83a72a94:korenet-api-tls"
         "korenetvipe7163959-e107-4c59-a9bb-34d9ee14705c:paylockx-monitor-tls"
     )
     

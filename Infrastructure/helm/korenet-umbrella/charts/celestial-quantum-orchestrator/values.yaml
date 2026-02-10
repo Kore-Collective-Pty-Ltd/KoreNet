@@ -1,0 +1,557 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/celestial-quantum-orchestrator
+  pullPolicy: IfNotPresent
+  tag: 7.7.7
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: "cqo"
+
+serviceAccount:
+  create: false
+  name: "korenet-deploy"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+podSecurityContext:
+  fsGroup: 1000
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+
+service:
+  type: ClusterIP
+  port: 8080
+  targetPort: 8080
+  grpcPort: 50051
+  name: http
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+  hosts:
+    - host: celestial.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - celestial.korenet.cloud
+
+grpcIngress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+  hosts:
+    - host: celestial-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - celestial-grpc.korenet.cloud
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1024Mi
+  requests:
+    cpu: 200m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 15
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+# Celestial Quantum Orchestrator Configuration
+celestialQuantum:
+  enabled: true
+  parallelConcurrency: 20
+  genesisStateEnabled: true
+  celestialLayerEnabled: true
+  quantumOrchestrationEnabled: true
+  koreIdCorrelationEnabled: true
+  lickAuthenticationEnabled: true
+  crossModuleIntegrationEnabled: true
+  healthAggregationEnabled: true
+  serviceRegistryEnabled: true
+  omegaOrchestrationEnabled: true
+  militarySovereignMode: true
+  omniversalIntegration: true
+  worldExpertLevel: true
+  grandmasterMode: true
+
+# State Management
+stateManagement:
+  initialState: "Genesis"
+  allowedStates:
+    - Inactive
+    - Genesis
+    - Celestial
+    - Quantum
+    - Orchestrated
+    - Infinite
+    - Grandmaster
+    - WorldExpert
+    - Military
+    - Final
+
+# Health Aggregation Configuration
+healthAggregation:
+  enabled: true
+  intervalSeconds: 30
+  timeoutSeconds: 5
+  parallelConcurrency: 20
+  criticalServicesRequired: true
+
+# KoreID Correlation Configuration
+koreIdCorrelation:
+  enabled: true
+  propagateToAllServices: true
+  headerName: "X-KoreID"
+  correlationIdHeader: "X-Correlation-ID"
+  traceIdHeader: "X-Trace-ID"
+
+# LICK Authentication Configuration
+lick:
+  enabled: true
+  variants:
+    - "any"
+    - "uv"
+    - "omniView"
+    - "omegaCelestial"
+    - "omegaUltraPrimeInfinity"
+    - "omegaCelestialSovereign0"
+    - "universal"
+    - "sovereign"
+
+# Cross-Module Integration
+crossModuleIntegration:
+  enabled: true
+  fabricData:
+    endpoint: "http://fabric-data.default.svc.cluster.local:8080"
+    grpcEndpoint: "fabric-data.default.svc.cluster.local:50051"
+  korenetApi:
+    endpoint: "http://korenet-api.default.svc.cluster.local:8080"
+  sentinel:
+    endpoint: "http://sentinel.default.svc.cluster.local:8080"
+  ull:
+    endpoint: "http://ull.default.svc.cluster.local:8080"
+  koreRouter:
+    endpoint: "http://korerouter.default.svc.cluster.local:8080"
+  koreOracle:
+    endpoint: "http://koreoracle.default.svc.cluster.local:8080"
+  koreBridge:
+    endpoint: "http://korebridge.default.svc.cluster.local:8080"
+  escrow:
+    endpoint: "http://escrow.default.svc.cluster.local:8080"
+  treasury:
+    endpoint: "http://treasury.default.svc.cluster.local:8080"
+  koreSettlement:
+    endpoint: "http://koresettlement.default.svc.cluster.local:8080"
+
+# CronJobs Configuration
+cronJobs:
+  genesisMonitor:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  healthAggregation:
+    enabled: true
+    schedule: "*/2 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  krptRetention:
+    enabled: true
+    schedule: "0 */6 * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  proofPackEmission:
+    enabled: true
+    schedule: "0 */4 * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  crossIntegrationSync:
+    enabled: true
+    schedule: "*/10 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  # Phase 2 CronJobs - Portal Integration with Parallel 20 Concurrency
+  portalHealthCheck:
+    enabled: true
+    schedule: "*/2 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  dashboardSync:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  portalCorrelation:
+    enabled: true
+    schedule: "*/3 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  moduleIntegration:
+    enabled: true
+    schedule: "*/10 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  unifiedStatus:
+    enabled: true
+    schedule: "*/1 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  # Phase 4 CronJobs - Priority Service Orchestration with Parallel 20 Concurrency
+  # Orchestrates the 13 priority KoreNet services: korehq, quest, one.korenet, quantum handshake,
+  # korenow, hummingbird, korenation, koreguard, watchdog, koredoctor, sentinel, apikoremesh, globalesh
+  priorityHealthAggregation:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  priorityServiceIntegration:
+    enabled: true
+    schedule: "*/10 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  priorityServiceSync:
+    enabled: true
+    schedule: "*/15 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  priorityUnifiedStatus:
+    enabled: true
+    schedule: "*/1 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  genesisPhase4Execution:
+    enabled: true
+    schedule: "0 */6 * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  # Phase 5 CronJobs - Military-Sovereign Orchestration with Parallel 20 Concurrency
+  # Orchestrates blockchain bridges (Ethereum, Bitcoin, Tron, Polygon, BSC, Avalanche, Arbitrum)
+  # and compliance frameworks (Basel III, FATF, OFAC, SARB, FCA, SEC, GDPR, PCI DSS)
+  militaryHealth:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  blockchainBridges:
+    enabled: true
+    schedule: "*/10 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  complianceOrchestration:
+    enabled: true
+    schedule: "*/15 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  militaryCommands:
+    enabled: true
+    schedule: "0 */4 * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  genesisPhase5Execution:
+    enabled: true
+    schedule: "0 */6 * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  # Phase 6 CronJobs - Omniversal Settlement Orchestration with Parallel 20 Concurrency
+  # Orchestrates 6-layer settlement architecture, 9 escrow contracts, and 8 LICK variants
+  settlementLayerHealth:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  escrowOrchestration:
+    enabled: true
+    schedule: "*/10 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  lickOrchestration:
+    enabled: true
+    schedule: "*/15 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  ullBroadcastSync:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  genesisPhase6Execution:
+    enabled: true
+    schedule: "0 */6 * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  # Phase 7 CronJobs - Quantum Infinite Orchestration with Parallel 20 Concurrency
+  # Orchestrates quantum state, cross-chain atomic swaps, AI/ML predictions, and grandmaster operations
+  quantumStateAggregation:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  atomicSwapOrchestration:
+    enabled: true
+    schedule: "*/10 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  aimlPredictionExecution:
+    enabled: true
+    schedule: "*/15 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  grandmasterOperations:
+    enabled: true
+    schedule: "*/20 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  genesisPhase7Execution:
+    enabled: true
+    schedule: "0 */6 * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  # Phase 8 CronJobs - Transcendent Universal Orchestration with Parallel 20 Concurrency
+  # Orchestrates liquidity dimensions, sovereign treasuries, infinite scaling, universal bridges, and transcendent modes
+  liquidityDimensionOrchestration:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  sovereignTreasuryIntegration:
+    enabled: true
+    schedule: "*/10 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  infiniteScalingExecution:
+    enabled: true
+    schedule: "*/15 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  universalBridgeOrchestration:
+    enabled: true
+    schedule: "*/10 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  transcendentModeExecution:
+    enabled: true
+    schedule: "*/20 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  genesisPhase8Execution:
+    enabled: true
+    schedule: "0 */6 * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  # Phase 9 CronJobs - Omega Celestial Orchestration with Parallel 50 Concurrency
+  # Orchestrates QU.E.S.T. quantum-secured infrastructure, settlement rails, KoreBridge 2.0, compliance frameworks, and quantum encryption
+  questQuantumSecuredOrchestration:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  settlementRailsOrchestration:
+    enabled: true
+    schedule: "*/10 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  koreBridge2Orchestration:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  complianceFrameworkOrchestration:
+    enabled: true
+    schedule: "*/15 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  quantumEncryptionOrchestration:
+    enabled: true
+    schedule: "*/10 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  genesisPhase9Execution:
+    enabled: true
+    schedule: "0 */6 * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  # Phase 10 CronJobs - Apex Sovereign Orchestration with Parallel 50 Concurrency
+  # Orchestrates Apex Treasury Networks, Sovereign Payment Rails, Apex Blockchain Protocols, Sovereign Compliance Engines, Apex AI/ML Models, and Sovereign Security Layers
+  apexTreasuryOrchestration:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  sovereignPaymentRailsOrchestration:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  apexBlockchainOrchestration:
+    enabled: true
+    schedule: "*/5 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 5
+    failedJobsHistoryLimit: 3
+  sovereignComplianceOrchestration:
+    enabled: true
+    schedule: "*/15 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  apexAIMLOrchestration:
+    enabled: true
+    schedule: "*/10 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  sovereignSecurityOrchestration:
+    enabled: true
+    schedule: "*/10 * * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+  genesisPhase10Execution:
+    enabled: true
+    schedule: "0 */4 * * *"
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+
+# Environment Variables
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: PARALLEL_CONCURRENCY
+    value: "20"
+  - name: GENESIS_STATE_ENABLED
+    value: "true"
+  - name: CELESTIAL_LAYER_ENABLED
+    value: "true"
+  - name: QUANTUM_ORCHESTRATION_ENABLED
+    value: "true"
+  - name: KOREID_CORRELATION_ENABLED
+    value: "true"
+  - name: LICK_AUTHENTICATION_ENABLED
+    value: "true"
+  - name: CROSS_MODULE_INTEGRATION_ENABLED
+    value: "true"
+  - name: HEALTH_AGGREGATION_ENABLED
+    value: "true"
+  - name: SERVICE_REGISTRY_ENABLED
+    value: "true"
+  - name: OMEGA_ORCHESTRATION_ENABLED
+    value: "true"
+  - name: MILITARY_SOVEREIGN_MODE
+    value: "true"
+  - name: OMNIVERSAL_INTEGRATION
+    value: "true"
+  - name: WORLD_EXPERT_LEVEL
+    value: "true"
+  - name: GRANDMASTER_MODE
+    value: "true"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: BRIDGE_MODE
+    value: "production"
+  - name: ORCHESTRATION_LEVEL
+    value: "Military"
+
+# Secrets from Azure Key Vault
+secrets:
+  lickHmacKey:
+    secretName: "korenet-secrets"
+    key: "KORE-LICK-HMAC-KEY"
+  jwtApiKey:
+    secretName: "korenet-secrets"
+    key: "JWT-API-KEY"

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
+using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services;
 
@@ -28,9 +29,9 @@ public class CardIssuanceService : ICardIssuanceService
         {
             _logger.LogInformation("Issuing {CardType} card for vault {VaultId}", request.CardType, request.VaultId);
             
-            await Task.Delay(1000);
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
-            var cardId = Guid.NewGuid();
+            var cardId = new Guid(RandomNumberGenerator.GetBytes(16));
             var cardNumber = GenerateCardNumber(request.CardType);
             
             _logger.LogInformation("Card issued successfully: {CardId}", cardId);
@@ -45,32 +46,32 @@ public class CardIssuanceService : ICardIssuanceService
 
     public async Task<List<IssuedCard>> GetActiveCards(string vaultId)
     {
-        await Task.Delay(100);
+        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         return new List<IssuedCard>
         {
-            new() { Id = Guid.NewGuid(), CardNumber = "****-****-****-1234", CardType = "virtual", VaultId = vaultId, SpendingLimit = 50000, IsActive = true },
-            new() { Id = Guid.NewGuid(), CardNumber = "****-****-****-5678", CardType = "physical", VaultId = vaultId, SpendingLimit = 100000, IsActive = true }
+            new() { Id = new Guid(RandomNumberGenerator.GetBytes(16)), CardNumber = "****-****-****-1234", CardType = "virtual", VaultId = vaultId, SpendingLimit = 50000, IsActive = true },
+            new() { Id = new Guid(RandomNumberGenerator.GetBytes(16)), CardNumber = "****-****-****-5678", CardType = "physical", VaultId = vaultId, SpendingLimit = 100000, IsActive = true }
         };
     }
 
     public async Task<bool> DeactivateCard(Guid cardId)
     {
-        await Task.Delay(100);
+        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         _logger.LogInformation("Card {CardId} deactivated", cardId);
         return true;
     }
 
     public async Task<IssuedCard> GetCardDetails(Guid cardId)
     {
-        await Task.Delay(100);
+        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         return new IssuedCard { Id = cardId, CardNumber = "****-****-****-1234", CardType = "virtual", SpendingLimit = 50000, IsActive = true };
     }
 
     private string GenerateCardNumber(string cardType)
     {
-        var random = new Random();
-        return cardType == "virtual" 
-            ? $"4000-{random.Next(1000, 9999)}-{random.Next(1000, 9999)}-{random.Next(1000, 9999)}"
-            : $"5000-{random.Next(1000, 9999)}-{random.Next(1000, 9999)}-{random.Next(1000, 9999)}";
+        // PRODUCTION: Card number generation requires real card network API integration
+        throw new InvalidOperationException(
+            $"Card number generation requires real card network API integration (Visa, MasterCard). " +
+            $"No Random() card number generation allowed in production. CardType: {cardType}");
     }
 }

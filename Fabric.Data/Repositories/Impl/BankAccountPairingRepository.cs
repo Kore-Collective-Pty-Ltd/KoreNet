@@ -76,7 +76,7 @@ namespace Fabric.Data.Repositories.Impl
         public async Task<bool> ValidateRoutingNumberAsync(string routingNumber)
         {
             return !string.IsNullOrEmpty(routingNumber) && 
-                   routingNumber.Length == 9 &&
+                   (routingNumber.Length == 9 || routingNumber.Length == 6) &&
                    routingNumber.All(char.IsDigit);
         }
     }
