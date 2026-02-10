@@ -39,6 +39,7 @@ interface Payment {
   status: 'pending' | 'completed' | 'failed';
   timestamp: string;
   transactionHash?: string;
+  uetr?: string;
 }
 
 interface PaymentsManagementProps {
@@ -179,7 +180,8 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
         recipient: 'TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf',
         status: 'completed',
         timestamp: new Date(Date.now() - 3600000).toISOString(),
-        transactionHash: '0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef'
+        transactionHash: '0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef',
+        uetr: 'F4A812D97C634E289D5B8E1F2A3C7D6E0123'
       },
       {
         id: 'PAY-002',
@@ -197,7 +199,8 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
         currency: 'EUR',
         recipient: 'VAULT-RECIPIENT-001',
         status: 'pending',
-        timestamp: new Date(Date.now() - 1800000).toISOString()
+        timestamp: new Date(Date.now() - 1800000).toISOString(),
+        uetr: 'B7C8D9E0F1A2345678901234ABCDEF567890'
       }
     ];
   };
@@ -326,6 +329,9 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
                 <div className="payment-type-badge">{payment.type.toUpperCase()}</div>
                 <div className="payment-details">
                   <p className="payment-recipient">{payment.recipient}</p>
+                  {payment.uetr && (
+                    <p className="payment-uetr" title={payment.uetr}>UETR: {payment.uetr}</p>
+                  )}
                   <p className="payment-time">{new Date(payment.timestamp).toLocaleString()}</p>
                 </div>
               </div>
