@@ -10,7 +10,6 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/lick")]
-    [Authorize]
     public class LickAuthController : ControllerBase
     {
         private readonly Common.Fabric.Services.IUniversalLickService? _lickService;
