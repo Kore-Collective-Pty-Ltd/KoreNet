@@ -7,9 +7,12 @@ FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY ["InternationalReceptors.Module/InternationalReceptors.Module.csproj", "InternationalReceptors.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 RUN dotnet restore "InternationalReceptors.Module/InternationalReceptors.Module.csproj"
 COPY InternationalReceptors.Module/ InternationalReceptors.Module/
 COPY Common.Fabric/ Common.Fabric/
+COPY KoreNet.Common/ KoreNet.Common/
+COPY Fabric.Data/Protos/ Fabric.Data/Protos/
 WORKDIR "/src/InternationalReceptors.Module"
 RUN dotnet build "InternationalReceptors.Module.csproj" -c Release -o /app/build
 
