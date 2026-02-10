@@ -351,6 +351,29 @@ namespace KoreNet.API.Controllers
                         Message = "Login successful"
                     });
                 }
+                else if (request.Email == "elite@korenet.vip" && request.Password == _configuration["EliteUser:PasswordHash"])
+                {
+                    var loginToken = GenerateJwtToken(request.Email, "elite", new[] { "read", "write", "vault_access", "transfer", "login", "external_dev", "rail_integration", "card_management", "hsbc_uk_vault" });
+
+                    await _auditTrail.LogAsync("UserLogin", new
+                    {
+                        email = request.Email,
+                        loginTime = DateTime.UtcNow,
+                        note = "Elite external development user login successful",
+                        vaultAccess = "HSBC-UK-ELITE-100B-USD",
+                        subdomain = "elite.korenet.cloud"
+                    });
+
+                    return Ok(new LoginResponse
+                    {
+                        Success = true,
+                        Token = loginToken,
+                        Email = request.Email,
+                        Username = "elite",
+                        ExpiresAt = DateTime.UtcNow.AddHours(24),
+                        Message = "Login successful. Welcome to KoreNet Elite. Your HSBC UK vault is active."
+                    });
+                }
                 else
                 {
                     await _auditTrail.LogAsync("LoginFailure", new { email = request.Email, reason = "Invalid credentials" });
