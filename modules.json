@@ -131,5 +131,12 @@
     "dockerfile": "Verify.Service/Dockerfile",
     "image": "korenetsacr.azurecr.io/verify",
     "version": "7.7.7"
+  },
+  {
+    "name": "international-receptors",
+    "path": "InternationalReceptors.Module",
+    "dockerfile": "InternationalReceptors.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/international-receptors",
+    "version": "7.7.7"
   }
 ]
