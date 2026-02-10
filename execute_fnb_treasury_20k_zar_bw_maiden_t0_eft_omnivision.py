@@ -1123,8 +1123,20 @@ REG: {SOURCE_TREASURY['entity_registration']}
                                   textColor=BANK_COLOR, spaceAfter=8, spaceBefore=10, alignment=TA_CENTER))
         styles.add(ParagraphStyle(name='SubHeader', fontName='Helvetica-Bold', fontSize=10, 
                                   textColor=colors.HexColor('#2c5282'), spaceAfter=6))
-        styles.add(ParagraphStyle(name='Body', fontName='Helvetica', fontSize=9, spaceAfter=4))
-        styles.add(ParagraphStyle(name='Mono', fontName='Courier', fontSize=8, leading=10, spaceAfter=2))
+        styles.add(ParagraphStyle(name='Body', fontName='Helvetica', fontSize=9, spaceAfter=4, wordWrap='CJK'))
+        styles.add(ParagraphStyle(name='Mono', fontName='Courier', fontSize=8, leading=10, spaceAfter=2, wordWrap='CJK'))
+        cell_style = ParagraphStyle('CellText', fontName='Helvetica', fontSize=8, leading=10, wordWrap='CJK')
+        cell_bold = ParagraphStyle('CellBold', fontName='Helvetica-Bold', fontSize=8, leading=10, wordWrap='CJK')
+        cell_hdr = ParagraphStyle('CellHdr', fontName='Helvetica-Bold', fontSize=8, leading=10, textColor=colors.white, wordWrap='CJK')
+
+        def wrap_rows(data):
+            out = []
+            for i, row in enumerate(data):
+                if i == 0:
+                    out.append([Paragraph(str(c), cell_hdr) for c in row])
+                else:
+                    out.append([Paragraph(str(c), cell_bold) if j == 0 else Paragraph(str(c), cell_style) for j, c in enumerate(row)])
+            return out
 
         table_style = TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), BANK_COLOR),
@@ -1140,6 +1152,10 @@ REG: {SOURCE_TREASURY['entity_registration']}
             ('FONTSIZE', (0, 1), (-1, -1), 8),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e0')),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('LEFTPADDING', (0, 0), (-1, -1), 6),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+            ('TOPPADDING', (0, 0), (-1, -1), 4),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
         ])
 
         output_path = str(self.output_dir / f"FNB_20K_ZAR_BW_Maiden_Pay_Pack_v7.7.7_{self.timestamp_str}.pdf")
@@ -1150,15 +1166,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
         story = []
 
         # PAGE 1: TRANSACTION SUMMARY
-        story.append(Paragraph('PAY PACK V7.7.7 - COMPREHENSIVE DOCUMENTATION', styles['SectionTitle']))
-        story.append(Paragraph('R20,000 ZAR T+0 EFT - FNB TREASURY TO BW MAIDEN', styles['SubHeader']))
-        story.append(Spacer(1, 0.1*inch))
-
-        # Barcode
         barcode_data = f"{tx['kore_id']}|{tx['uetr'][:16]}"
-        story.append(BarcodeFlowable(barcode_data))
-        story.append(Spacer(1, 0.1*inch))
-
         summary_data = [
             ['TRANSACTION DETAILS', ''],
             ['Amount', f"ZAR {PAYMENT_AMOUNT:,.2f}"],
@@ -1178,13 +1186,19 @@ REG: {SOURCE_TREASURY['entity_registration']}
             ['Funds Credited', 'YES'],
             ['Funds Spendable', 'YES'],
         ]
-        table = Table(summary_data, colWidths=[2.2*inch, 4.3*inch])
+        table = Table(wrap_rows(summary_data), colWidths=[2.2*inch, 4.3*inch])
         table.setStyle(table_style)
-        story.append(table)
+        story.append(KeepTogether([
+            Paragraph('PAY PACK V7.7.7 - COMPREHENSIVE DOCUMENTATION', styles['SectionTitle']),
+            Paragraph('R20,000 ZAR T+0 EFT - FNB TREASURY TO BW MAIDEN', styles['SubHeader']),
+            Spacer(1, 0.1*inch),
+            BarcodeFlowable(barcode_data),
+            Spacer(1, 0.1*inch),
+            table,
+        ]))
         story.append(PageBreak())
 
         # PAGE 2: ORIGINATOR DETAILS
-        story.append(Paragraph('ORIGINATOR (SENDER) DETAILS', styles['SectionTitle']))
         originator_data = [
             ['FIELD', 'VALUE'],
             ['Account Holder Name', SOURCE_TREASURY['entity_name']],
@@ -1197,13 +1211,12 @@ REG: {SOURCE_TREASURY['entity_registration']}
             ['Country', 'South Africa'],
             ['Account Type', 'Treasury Services Account - Commercial T+0'],
         ]
-        table = Table(originator_data, colWidths=[2.2*inch, 4.3*inch])
+        table = Table(wrap_rows(originator_data), colWidths=[2.2*inch, 4.3*inch])
         table.setStyle(table_style)
-        story.append(table)
+        story.append(KeepTogether([Paragraph('ORIGINATOR (SENDER) DETAILS', styles['SectionTitle']), table]))
         story.append(PageBreak())
 
         # PAGE 3: BENEFICIARY DETAILS
-        story.append(Paragraph('BENEFICIARY (RECEIVER) DETAILS', styles['SectionTitle']))
         beneficiary_data = [
             ['FIELD', 'VALUE'],
             ['Account Holder Name', BENEFICIARY['name']],
@@ -1215,58 +1228,55 @@ REG: {SOURCE_TREASURY['entity_registration']}
             ['Account Type', BENEFICIARY['account_type']],
             ['Country', BENEFICIARY['country']],
         ]
-        table = Table(beneficiary_data, colWidths=[2.2*inch, 4.3*inch])
+        table = Table(wrap_rows(beneficiary_data), colWidths=[2.2*inch, 4.3*inch])
         table.setStyle(table_style)
-        story.append(table)
+        story.append(KeepTogether([Paragraph('BENEFICIARY (RECEIVER) DETAILS', styles['SectionTitle']), table]))
         story.append(PageBreak())
 
         # PAGE 4: MT103 MESSAGE
-        story.append(Paragraph('SWIFT MT103 - CUSTOMER CREDIT TRANSFER', styles['SectionTitle']))
-        story.append(Paragraph(tx.get('mt103', 'MT103 message generated'), styles['Mono']))
+        story.append(KeepTogether([
+            Paragraph('SWIFT MT103 - CUSTOMER CREDIT TRANSFER', styles['SectionTitle']),
+            Paragraph(tx.get('mt103', 'MT103 message generated'), styles['Mono']),
+        ]))
         story.append(PageBreak())
 
         # PAGE 5: LICK AUTHENTICATION
-        story.append(Paragraph('LICK AUTHENTICATION - ALL VARIANTS', styles['SectionTitle']))
         lick_data = [['VARIANT', 'STATUS']]
         for variant in LICK_VARIANTS[:17]:
             lick_data.append([variant, 'AUTHENTICATED'])
-        table = Table(lick_data, colWidths=[3*inch, 3.5*inch])
+        table = Table(wrap_rows(lick_data), colWidths=[3*inch, 3.5*inch])
         table.setStyle(table_style)
-        story.append(table)
+        story.append(KeepTogether([Paragraph('LICK AUTHENTICATION - ALL VARIANTS', styles['SectionTitle']), table]))
         story.append(PageBreak())
 
         # PAGE 6: UV MODES
-        story.append(Paragraph('UV (ULTRA VISIBILITY) MODES', styles['SectionTitle']))
         uv_data = [['MODE', 'STATUS']]
         for mode in UV_VARIANTS:
             uv_data.append([mode, 'ACTIVE'])
-        table = Table(uv_data, colWidths=[3*inch, 3.5*inch])
+        table = Table(wrap_rows(uv_data), colWidths=[3*inch, 3.5*inch])
         table.setStyle(table_style)
-        story.append(table)
+        story.append(KeepTogether([Paragraph('UV (ULTRA VISIBILITY) MODES', styles['SectionTitle']), table]))
         story.append(PageBreak())
 
         # PAGE 7: OMNIVISION AUTHENTICATION
-        story.append(Paragraph('OMNIVISION AUTHENTICATION', styles['SectionTitle']))
         omni_data = [['TIER', 'STATUS']]
         for tier in OMNIVISION_TIERS:
             omni_data.append([tier, 'AUTHENTICATED'])
-        table = Table(omni_data, colWidths=[3*inch, 3.5*inch])
+        table = Table(wrap_rows(omni_data), colWidths=[3*inch, 3.5*inch])
         table.setStyle(table_style)
-        story.append(table)
+        story.append(KeepTogether([Paragraph('OMNIVISION AUTHENTICATION', styles['SectionTitle']), table]))
         story.append(PageBreak())
 
         # PAGE 8: ACCOUNT ORCHESTRATION
-        story.append(Paragraph('ACCOUNT ORCHESTRATION', styles['SectionTitle']))
         orch_data = [['STAGE', 'STATUS']]
         for stage in ACCOUNT_ORCHESTRATION_STAGES:
             orch_data.append([stage, 'COMPLETED'])
-        table = Table(orch_data, colWidths=[3*inch, 3.5*inch])
+        table = Table(wrap_rows(orch_data), colWidths=[3*inch, 3.5*inch])
         table.setStyle(table_style)
-        story.append(table)
+        story.append(KeepTogether([Paragraph('ACCOUNT ORCHESTRATION', styles['SectionTitle']), table]))
         story.append(PageBreak())
 
         # PAGE 9: MONITORING
-        story.append(Paragraph('COMPREHENSIVE MONITORING', styles['SectionTitle']))
         mon_data = [
             ['MONITORING TYPE', 'STATUS'],
             ['Sentinel Monitoring', 'ENABLED'],
@@ -1277,23 +1287,21 @@ REG: {SOURCE_TREASURY['entity_registration']}
             ['Compliance Monitoring', 'ENABLED'],
             ['Audit Trail', 'ENABLED'],
         ]
-        table = Table(mon_data, colWidths=[3*inch, 3.5*inch])
+        table = Table(wrap_rows(mon_data), colWidths=[3*inch, 3.5*inch])
         table.setStyle(table_style)
-        story.append(table)
+        story.append(KeepTogether([Paragraph('COMPREHENSIVE MONITORING', styles['SectionTitle']), table]))
         story.append(PageBreak())
 
         # PAGE 10: GFO OPERATIONS
-        story.append(Paragraph('GFO (GLOBAL FORCE OPERATIONS)', styles['SectionTitle']))
         gfo_data = [['OPERATION', 'STATUS']]
         for op in GFO_LICK_OPERATIONS:
             gfo_data.append([op, 'EXECUTED'])
-        table = Table(gfo_data, colWidths=[3*inch, 3.5*inch])
+        table = Table(wrap_rows(gfo_data), colWidths=[3*inch, 3.5*inch])
         table.setStyle(table_style)
-        story.append(table)
+        story.append(KeepTogether([Paragraph('GFO (GLOBAL FORCE OPERATIONS)', styles['SectionTitle']), table]))
         story.append(PageBreak())
 
         # PAGE 11: RELEASE CODES
-        story.append(Paragraph('RELEASE CODES & CERTIFICATES', styles['SectionTitle']))
         codes = tx.get('release_codes', {})
         codes_data = [
             ['CODE TYPE', 'VALUE'],
@@ -1306,27 +1314,28 @@ REG: {SOURCE_TREASURY['entity_registration']}
             ['Verification Hash', codes.get('verification_hash', 'N/A')[:32] + '...'],
             ['Blockchain Anchor', codes.get('blockchain_anchor', 'N/A')[:32] + '...'],
         ]
-        table = Table(codes_data, colWidths=[2.2*inch, 4.3*inch])
+        table = Table(wrap_rows(codes_data), colWidths=[2.2*inch, 4.3*inch])
         table.setStyle(table_style)
-        story.append(table)
+        story.append(KeepTogether([Paragraph('RELEASE CODES & CERTIFICATES', styles['SectionTitle']), table]))
         story.append(PageBreak())
 
         # PAGE 12: DIGITAL NOTARIZATION
-        story.append(Paragraph('DIGITAL NOTARIZATION', styles['SectionTitle']))
         notarization = tx.get('notarization', {})
         notary_data = [['SIGNATORY', 'ROLE', 'STATUS']]
         for signer in notarization.get('signers', REQUIRED_SIGNATORIES):
             notary_data.append([signer.get('name', 'N/A'), signer.get('role', 'N/A'), 'SIGNED'])
-        table = Table(notary_data, colWidths=[2.5*inch, 2*inch, 2*inch])
+        table = Table(wrap_rows(notary_data), colWidths=[2.5*inch, 2*inch, 2*inch])
         table.setStyle(table_style)
-        story.append(table)
-        story.append(Spacer(1, 0.2*inch))
-        story.append(Paragraph(f"Notarization ID: {notarization.get('notarization_id', 'DN-' + uuid.uuid4().hex[:12].upper())}", styles['Body']))
-        story.append(Paragraph(f"Blockchain Anchor: KoreChain - ANCHORED", styles['Body']))
+        story.append(KeepTogether([
+            Paragraph('DIGITAL NOTARIZATION', styles['SectionTitle']),
+            table,
+            Spacer(1, 0.2*inch),
+            Paragraph(f"Notarization ID: {notarization.get('notarization_id', 'DN-' + uuid.uuid4().hex[:12].upper())}", styles['Body']),
+            Paragraph(f"Blockchain Anchor: KoreChain - ANCHORED", styles['Body']),
+        ]))
         story.append(PageBreak())
 
         # PAGE 13: POST-TRANSFER COMPLETION
-        story.append(Paragraph('POST-TRANSFER COMPLETION WORKFLOW', styles['SectionTitle']))
         ptc_data = [
             ['PHASE', 'STATUS'],
             ['Invisibility Blanket Lift', 'LIFTED'],
@@ -1335,13 +1344,16 @@ REG: {SOURCE_TREASURY['entity_registration']}
             ['Ledger State Updates', 'UPDATED'],
             ['Final Verification', 'VERIFIED'],
         ]
-        table = Table(ptc_data, colWidths=[3*inch, 3.5*inch])
+        table = Table(wrap_rows(ptc_data), colWidths=[3*inch, 3.5*inch])
         table.setStyle(table_style)
-        story.append(table)
-        story.append(Spacer(1, 0.2*inch))
-        story.append(Paragraph('FINAL STATUS: POST_TRANSFER_COMPLETION_SUCCESS', styles['SubHeader']))
-        story.append(Paragraph(f"APO State: SPENDABLE", styles['Body']))
-        story.append(Paragraph(f"Funds Location: {BENEFICIARY['name']} ({BENEFICIARY['account_number']})", styles['Body']))
+        story.append(KeepTogether([
+            Paragraph('POST-TRANSFER COMPLETION WORKFLOW', styles['SectionTitle']),
+            table,
+            Spacer(1, 0.2*inch),
+            Paragraph('FINAL STATUS: POST_TRANSFER_COMPLETION_SUCCESS', styles['SubHeader']),
+            Paragraph(f"APO State: SPENDABLE", styles['Body']),
+            Paragraph(f"Funds Location: {BENEFICIARY['name']} ({BENEFICIARY['account_number']})", styles['Body']),
+        ]))
 
         doc.build(story, onFirstPage=create_page_template, onLaterPages=create_page_template)
         logger.info(f"Pay Pack PDF generated: {output_path}")
