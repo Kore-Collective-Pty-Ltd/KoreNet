@@ -165,6 +165,13 @@ namespace Fabric.Data.Repositories.Dashboard
             if (!string.IsNullOrEmpty(queryParams.Owner))
                 query = query.Where(t => t.Owner == queryParams.Owner);
 
+            if (queryParams.Uetr.HasValue)
+                query = query.Where(t => t.Uetr == queryParams.Uetr.Value);
+
+            if (!string.IsNullOrEmpty(queryParams.SearchQuery))
+                query = query.Where(t => t.KoreId.Contains(queryParams.SearchQuery) || 
+                    t.Bank.Contains(queryParams.SearchQuery));
+
             if (queryParams.ValueDateFrom.HasValue)
                 query = query.Where(t => t.ValueDate >= queryParams.ValueDateFrom.Value);
 
@@ -207,6 +214,7 @@ namespace Fabric.Data.Repositories.Dashboard
                 .Select(t => new BoardViewDto
                 {
                     KoreId = t.KoreId,
+                    Uetr = t.Uetr,
                     Bank = t.Bank,
                     Amount = t.Amount,
                     Currency = t.Currency,
@@ -228,6 +236,7 @@ namespace Fabric.Data.Repositories.Dashboard
                 .Select(t => new RegulatorViewDto
                 {
                     KoreId = t.KoreId,
+                    Uetr = t.Uetr,
                     Bank = t.Bank,
                     Channel = t.Channel,
                     Amount = t.Amount,
@@ -250,6 +259,7 @@ namespace Fabric.Data.Repositories.Dashboard
                 .Select(t => new OpsCockpitViewDto
                 {
                     KoreId = t.KoreId,
+                    Uetr = t.Uetr,
                     Bank = t.Bank,
                     Channel = t.Channel,
                     AckTypesSeen = t.AckTypesSeen,
