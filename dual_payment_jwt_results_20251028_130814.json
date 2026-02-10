@@ -1,0 +1,24 @@
+{
+  "50K ZAR to BW Maiden (FNB)": {
+    "payment_name": "50K ZAR to BW Maiden (FNB)",
+    "amount": 50000.0,
+    "currency": "ZAR",
+    "beneficiary": "BW Maiden",
+    "account": "63143136273",
+    "success": false,
+    "status": "FAILED",
+    "error": "401 - "
+  },
+  "$2B USD to Hire One Vet (Chase)": {
+    "payment_name": "$2B USD to Hire One Vet (Chase)",
+    "amount": 2000000000.0,
+    "currency": "USD",
+    "beneficiary": "Hire One Vet",
+    "account": "701988997",
+    "success": false,
+    "uetr": "a7b8d97e-fb7f-4b84-a212-e3fba11af532",
+    "trn": "TRN-20251028130813",
+    "status": "FAILED",
+    "error": "401 - "
+  }
+}

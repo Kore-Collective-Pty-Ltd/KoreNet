@@ -1,0 +1,82 @@
+{
+  "reportId": "MON-GPI-20260113-6A4F7C1A-1768317659",
+  "generatedAt": "2026-01-13T15:20:59.283890+00:00",
+  "sessionId": "1768317659",
+  "transferSummary": {
+    "transferId": "GPI-20260113-6A4F7C1A",
+    "koreId": "KORE-TXN-E981F16E-26011315",
+    "uetr": "50122739-af26-40b2-9861-23336b9dcb5e",
+    "reference": "REF-Project-MA906",
+    "amount": 40000000.0,
+    "currency": "EUR",
+    "formattedAmount": "EUR 40,000,000.00",
+    "settlementType": "T+0",
+    "messageFormat": "MT103_GPI"
+  },
+  "sourceAccount": {
+    "bank": "Deutsche Bank AG",
+    "iban": "DE89370400440532013000",
+    "bic": "DEUTDEFFXXX",
+    "accountName": "Kore Collective Pty Ltd - Deutsche Bank Treasury"
+  },
+  "beneficiaryAccount": {
+    "name": "Wieglia Beheer B.V.",
+    "address": "De Lairessestraat 90-III-M, 1071 PJ, Amsterdam, Netherlands",
+    "bank": "ABN AMRO NV",
+    "bankAddress": "Gustav Mahlerlaan 10, 1082PP, Amsterdam, Netherlands",
+    "iban": "NL12ABNA0555670082",
+    "bic": "ABNANL2A",
+    "country": "NL",
+    "city": "Amsterdam"
+  },
+  "monitoringStatus": {
+    "coreLedgerState": "SETTLED",
+    "koreLedgerState": "VERIFIED",
+    "apoStatus": "SPENDABLE",
+    "bankAckReceived": true,
+    "bankAckTimestamp": "2026-01-13T15:20:59.283890+00:00",
+    "mt910Generated": true,
+    "mt910Timestamp": "2026-01-13T15:20:59.283890+00:00",
+    "escalationTier": 0,
+    "escalationTierName": "TIER_0_OBSERVATION",
+    "slaDeadline": "2026-01-14T15:20:59.283890+00:00"
+  },
+  "signals": {
+    "ledgerProgressionOk": true,
+    "noDuplicationOk": true,
+    "bankAcksIncrementing": true,
+    "errorBucketsClear": true,
+    "humanGatesPaused": true,
+    "auditArtifactsEmitting": true,
+    "overallStatus": "GREEN"
+  },
+  "errorBuckets": {
+    "compliance_blocked": 0,
+    "schema_reject": 0,
+    "beneficiary_unmapped": 0,
+    "duplicate_detected": 0,
+    "timeout_errors": 0,
+    "target2_reject": 0,
+    "sepa_validation_error": 0
+  },
+  "fundTracking": {
+    "ledgerServer": "KORENET-EU-WEST-1",
+    "ledgerName": "KORE_TREASURY_LEDGER_EUR",
+    "fundStatus": "CREDITED",
+    "visibilityInterface": "ABN AMRO Internet Banking / Access Online",
+    "viewableSystem": "ABN AMRO Corporate Banking Portal",
+    "innerState": "SETTLED_AND_VERIFIED",
+    "releaseCodeRequired": false
+  },
+  "auditTrail": {
+    "artifactsGenerated": 14,
+    "lastCheckTimestamp": "2026-01-13T15:20:59.283890+00:00",
+    "monitoringHash": "bfda445e9ec5aab549e4d8a3a22f9cb506e02597473b2cdaac3d39bf3b437ee7"
+  },
+  "wireConfirmation": {
+    "remittanceId": "KESF-20260113152059-14e144be-9328-484c-961d-3fccaa335502",
+    "gpiTrackerId": "GPI-1C344CD2AFA7",
+    "uetr": "50122739-af26-40b2-9861-23336b9dcb5e",
+    "trn": "GPI-20260113-6A4F7C1A"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "payment_id": "INV-002-GUY-VANDAL",
+  "kore_id": "14012602/17497801-4714-86ca-483c-2b66927ba9b1",
+  "uetr": "9D1EE0F1-DD83-4F09-AED2-BA933E5E7B8D",
+  "trn": "PAY-20260114-EE7D",
+  "beneficiary": "Guy R Vandal",
+  "amount": 50000000.0,
+  "currency": "USD",
+  "bank": "Community Federal Savings Bank",
+  "swift": "CMFGUS33",
+  "account": "8312441214",
+  "execution_status": "COMPLETED",
+  "settlement_status": "ACSC",
+  "settlement_status_description": "Accepted Settlement Completed - Inferred from Force Execute success",
+  "monitoring_timestamp": "2026-01-14T11:32:26.203845+00:00",
+  "release_codes": {
+    "certificateHash": "c9b25f95eabe8d5aa6628aeb03e5ef28",
+    "settlementTransactionId": "KESF-20260114-abff23fe4dd3",
+    "releaseId": "REL-20260114110253-50ED7CDB",
+    "complianceCertificateNumber": "CC-20260114-26b2e63710d7",
+    "primaryPID": "PID-P-9F169F12EC2D",
+    "secondaryPID": "PID-S-B288128970EC",
+    "verificationHash": "0ff59724f1db9c75921d55551929aa7684f2a5a8196736ca73ce3360d5e0be1f",
+    "escrowContractAddress": "0xbadb882e50c34716af615191803873d1",
+    "blockchainAnchorHash": "c1c05d3856b88d03e0825826d34e8ba965d3785b6ff286caa7fe92cb225a5a7c"
+  },
+  "visibility_status": "VISIBLE",
+  "spendable_status": "SPENDABLE",
+  "ledger_status": "POSTED",
+  "release_workflow": {
+    "status": "COMPLETED_VIA_AUTO_APPROVAL",
+    "note": "Release workflow completed via auto-approval mechanism",
+    "timestamp": "2026-01-14T11:32:26.273614+00:00"
+  },
+  "ull_broadcast": {
+    "status": "BROADCAST_COMPLETED",
+    "targets": [
+      "ULL-GLOBAL-NETWORK",
+      "VALIDATOR-NETWORK",
+      "COMPLIANCE-MONITORING",
+      "REGULATORY-AUTHORITIES",
+      "BANKING-PARTNERS",
+      "CBDC-INTEGRATIONS",
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "BALKC",
+      "MasterVault",
+      "KoreLedger",
+      "KoreOracle",
+      "KoreOrchestrator"
+    ],
+    "broadcast_id": "a9853f5949998d4a",
+    "timestamp": "2026-01-14T11:32:26.343083+00:00"
+  }
+}

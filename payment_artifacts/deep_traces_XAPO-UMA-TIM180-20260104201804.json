@@ -1,0 +1,211 @@
+{
+  "uetr": "9964456C-3630-4F54-AE3F-A27648235900",
+  "kore_id": "KORE-TXN-01042604/32BD-E79D",
+  "trn": "TRN202601042018043595D5",
+  "generated_at": "2026-01-04T20:18:04.170440+00:00",
+  "levels": {
+    "level_3": {
+      "trace_type": "DEEP_LEDGER_STANDARD",
+      "hops": [
+        {
+          "hop": 1,
+          "node": "XAPO-TREASURY-VAULT",
+          "action": "DEBIT",
+          "amount": "-100,000.00 USD",
+          "timestamp": "2026-01-04T20:18:04.170449+00:00",
+          "status": "CONFIRMED",
+          "ledger_entry": "GL-TRN202601042018043595D5-001"
+        },
+        {
+          "hop": 2,
+          "node": "KORE-SETTLEMENT-ENGINE",
+          "action": "PROCESS",
+          "amount": "100,000.00 USD",
+          "timestamp": "2026-01-04T20:18:04.170454+00:00",
+          "status": "PROCESSED",
+          "ledger_entry": "GL-TRN202601042018043595D5-002"
+        },
+        {
+          "hop": 3,
+          "node": "UMA-GATEWAY",
+          "action": "ROUTE",
+          "amount": "100,000.00 USD",
+          "timestamp": "2026-01-04T20:18:04.170458+00:00",
+          "status": "ROUTED",
+          "ledger_entry": "GL-TRN202601042018043595D5-003"
+        },
+        {
+          "hop": 4,
+          "node": "TIM180-UMA-WALLET",
+          "action": "CREDIT",
+          "amount": "+100,000.00 USD",
+          "timestamp": "2026-01-04T20:18:04.170461+00:00",
+          "status": "CREDITED",
+          "ledger_entry": "GL-TRN202601042018043595D5-004"
+        }
+      ],
+      "verification_hash": "eaaa8a5fe780df0cd4723a86c4541a92df4e7ba8302fb6efa311aed710a575cc"
+    },
+    "level_4": {
+      "trace_type": "DEEP_LEDGER_ENHANCED",
+      "hops": [
+        {
+          "hop": 1,
+          "node": "XAPO-TREASURY-VAULT",
+          "action": "DEBIT",
+          "amount": "-100,000.00 USD",
+          "timestamp": "2026-01-04T20:18:04.170449+00:00",
+          "status": "CONFIRMED",
+          "ledger_entry": "GL-TRN202601042018043595D5-001"
+        },
+        {
+          "hop": 2,
+          "node": "KORE-SETTLEMENT-ENGINE",
+          "action": "PROCESS",
+          "amount": "100,000.00 USD",
+          "timestamp": "2026-01-04T20:18:04.170454+00:00",
+          "status": "PROCESSED",
+          "ledger_entry": "GL-TRN202601042018043595D5-002"
+        },
+        {
+          "hop": 3,
+          "node": "UMA-GATEWAY",
+          "action": "ROUTE",
+          "amount": "100,000.00 USD",
+          "timestamp": "2026-01-04T20:18:04.170458+00:00",
+          "status": "ROUTED",
+          "ledger_entry": "GL-TRN202601042018043595D5-003"
+        },
+        {
+          "hop": 4,
+          "node": "TIM180-UMA-WALLET",
+          "action": "CREDIT",
+          "amount": "+100,000.00 USD",
+          "timestamp": "2026-01-04T20:18:04.170461+00:00",
+          "status": "CREDITED",
+          "ledger_entry": "GL-TRN202601042018043595D5-004"
+        },
+        {
+          "hop": 5,
+          "node": "NOSTRO-RECONCILIATION",
+          "action": "RECONCILE",
+          "amount": "100,000.00 USD",
+          "timestamp": "2026-01-04T20:18:04.170470+00:00",
+          "status": "RECONCILED",
+          "ledger_entry": "GL-TRN202601042018043595D5-005"
+        },
+        {
+          "hop": 6,
+          "node": "ULL-BROADCAST",
+          "action": "SYNC",
+          "amount": "100,000.00 USD",
+          "timestamp": "2026-01-04T20:18:04.170474+00:00",
+          "status": "SYNCED",
+          "ledger_entry": "GL-TRN202601042018043595D5-006"
+        }
+      ],
+      "intermediary_banks": [
+        {
+          "name": "Xapo Bank",
+          "bic": "XAPOGIGI",
+          "role": "ORIGINATOR"
+        },
+        {
+          "name": "UMA.me",
+          "bic": "UMAMEUSXX",
+          "role": "BENEFICIARY_BANK"
+        }
+      ],
+      "verification_hash": "5b9e730de199cd7ae95a31675b6bedd22305cfec9b96d1ce1d529e57b9a6fa27"
+    },
+    "level_5": {
+      "trace_type": "DEEP_LEDGER_FULL_DOWNSTREAM",
+      "hops": [
+        {
+          "hop": 1,
+          "node": "XAPO-TREASURY-VAULT",
+          "action": "DEBIT",
+          "amount": "-100,000.00 USD",
+          "timestamp": "2026-01-04T20:18:04.170449+00:00",
+          "status": "CONFIRMED",
+          "ledger_entry": "GL-TRN202601042018043595D5-001"
+        },
+        {
+          "hop": 2,
+          "node": "KORE-SETTLEMENT-ENGINE",
+          "action": "PROCESS",
+          "amount": "100,000.00 USD",
+          "timestamp": "2026-01-04T20:18:04.170454+00:00",
+          "status": "PROCESSED",
+          "ledger_entry": "GL-TRN202601042018043595D5-002"
+        },
+        {
+          "hop": 3,
+          "node": "UMA-GATEWAY",
+          "action": "ROUTE",
+          "amount": "100,000.00 USD",
+          "timestamp": "2026-01-04T20:18:04.170458+00:00",
+          "status": "ROUTED",
+          "ledger_entry": "GL-TRN202601042018043595D5-003"
+        },
+        {
+          "hop": 4,
+          "node": "TIM180-UMA-WALLET",
+          "action": "CREDIT",
+          "amount": "+100,000.00 USD",
+          "timestamp": "2026-01-04T20:18:04.170461+00:00",
+          "status": "CREDITED",
+          "ledger_entry": "GL-TRN202601042018043595D5-004"
+        },
+        {
+          "hop": 5,
+          "node": "NOSTRO-RECONCILIATION",
+          "action": "RECONCILE",
+          "amount": "100,000.00 USD",
+          "timestamp": "2026-01-04T20:18:04.170470+00:00",
+          "status": "RECONCILED",
+          "ledger_entry": "GL-TRN202601042018043595D5-005"
+        },
+        {
+          "hop": 6,
+          "node": "ULL-BROADCAST",
+          "action": "SYNC",
+          "amount": "100,000.00 USD",
+          "timestamp": "2026-01-04T20:18:04.170474+00:00",
+          "status": "SYNCED",
+          "ledger_entry": "GL-TRN202601042018043595D5-006"
+        },
+        {
+          "hop": 7,
+          "node": "COMPLIANCE-AUDIT",
+          "action": "VERIFY",
+          "amount": "100,000.00 USD",
+          "timestamp": "2026-01-04T20:18:04.170481+00:00",
+          "status": "VERIFIED",
+          "ledger_entry": "GL-TRN202601042018043595D5-007"
+        },
+        {
+          "hop": 8,
+          "node": "BLOCKCHAIN-ANCHOR",
+          "action": "ANCHOR",
+          "amount": "100,000.00 USD",
+          "timestamp": "2026-01-04T20:18:04.170484+00:00",
+          "status": "ANCHORED",
+          "ledger_entry": "GL-TRN202601042018043595D5-008"
+        }
+      ],
+      "sniff_sniff_analysis": {
+        "behavioral_pattern": "NORMAL",
+        "risk_score": 0.02,
+        "anomaly_detected": false,
+        "downstream_visibility": "FULL"
+      },
+      "hummingbird_datalogic": {
+        "pattern_match": "TREASURY_DISBURSEMENT",
+        "confidence": 0.99,
+        "behavioral_flags": []
+      },
+      "verification_hash": "919c68b2704518daf9a6480fdf61df225c12670445375a9b9e70d66d8fd2fe9e"
+    }
+  }
+}

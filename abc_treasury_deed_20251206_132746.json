@@ -1,0 +1,37 @@
+{
+  "document_type": "SOVEREIGN_TREASURY_VAULT_DEED",
+  "document_id": "DEED-4BA23C54DC47",
+  "title": "DEED OF SOVEREIGN TREASURY VAULT",
+  "bank": {
+    "bank_name": "African Banking Corporation",
+    "bank_legal_name": "African Banking Corporation Limited",
+    "swift_code": "ABORKENX",
+    "jurisdiction": "Kenya",
+    "regulator": "Central Bank of Kenya (CBK)"
+  },
+  "vault": {
+    "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+    "account_number": "ABC-EABDADF9B6BD",
+    "vault_type": "SOVEREIGN_TREASURY",
+    "jurisdiction": "Kenya"
+  },
+  "account_holder": {
+    "name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa"
+  },
+  "deed_terms": {
+    "ownership": "Full beneficial ownership vested in Kore Collective Pty Ltd",
+    "rights": "All rights, title, and interest in the vault and its contents",
+    "encumbrances": "Free and clear of all liens and encumbrances",
+    "governing_law": "Laws of Kenya and South Africa"
+  },
+  "signatories": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "execution_date": "2025-12-06T13:27:46.089620+00:00",
+  "blockchain_anchor": "2e5a612122bcd67617bc8a3d7032c930e69481da80b6072edfcf3cd0b9484107"
+}

@@ -1,0 +1,33 @@
+{
+  "document_id": "EXEC-20260118_181656-52146C57",
+  "document_type": "EXECUTION_ASSERTION",
+  "version": "10.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "summary": {
+    "universal_overlays": 3,
+    "bank_specific_overlays": 195,
+    "escalation_layers": 195
+  },
+  "final_assertion": {
+    "option_a": "POST_AND_RESTORE_VISIBILITY",
+    "option_b": "FORMALLY_DISCLOSE_BASIS",
+    "no_third_option": true
+  },
+  "success_criteria": [
+    "FUNDS_POSTED_AVAILABLE_SPENDABLE",
+    "CREDIT_DESKS_ACCEPT_BALANCES",
+    "SOFT_LOCKS_LIFTED_OR_DISCLOSED",
+    "ACCOUNTABILITY_UNAMBIGUOUS"
+  ],
+  "constraints_confirmed": {
+    "no_new_sentinel_modes": true,
+    "no_new_ledger_states": true,
+    "no_infrastructure_changes": true,
+    "no_placeholders": true,
+    "no_simulations": true,
+    "no_speculative_language": true
+  },
+  "lick_signature": "LICK-ADDDAA6EF0E2C59A3813529CB030CA20",
+  "confirmation_hash": "37d807d2dec62919fcb55ca96d5928427e06308dad9f4c722998ec120222b021"
+}

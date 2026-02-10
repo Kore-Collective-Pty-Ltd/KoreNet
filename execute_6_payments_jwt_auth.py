@@ -11,12 +11,13 @@ import time
 import subprocess
 from datetime import datetime, timedelta, timezone
 
-JWT_SECRET = os.environ.get('JWT_SECRET')
+JWT_SECRET = os.environ.get("JWT_SECRET")
 if not JWT_SECRET:
     print("❌ JWT_SECRET environment variable not set")
     sys.exit(1)
 
 print(f"✅ Using JWT secret ({len(JWT_SECRET)} characters)")
+
 
 def generate_superadmin_jwt():
     """Generate superadmin JWT token with enhanced permissions"""
@@ -29,17 +30,18 @@ def generate_superadmin_jwt():
             "transfer:*",
             "settlement:*",
             "blockchain:*",
-            "admin:*"
+            "admin:*",
         ],
         "iss": "korenet.cloud",
         "aud": "korenet-api.korenet-prod.svc.cluster.local",
         "iat": int(time.time()),
         "exp": int(time.time()) + 3600,
-        "nbf": int(time.time()) - 60
+        "nbf": int(time.time()) - 60,
     }
-    
-    token = jwt.encode(payload, JWT_SECRET, algorithm='HS256')
+
+    token = jwt.encode(payload, JWT_SECRET, algorithm="HS256")
     return token
+
 
 payments = [
     {
@@ -51,7 +53,7 @@ payments = [
         "branch": "250655",
         "amount": 50000000.00,
         "currency": "ZAR",
-        "reference": "Payment to BFJ Consulting Pty Ltd"
+        "reference": "Payment to BFJ Consulting Pty Ltd",
     },
     {
         "id": 2,
@@ -62,7 +64,7 @@ payments = [
         "branch": "250655",
         "amount": 5000000.00,
         "currency": "ZAR",
-        "reference": "Payment to Corne Kotze - FNB Fusion Premier"
+        "reference": "Payment to Corne Kotze - FNB Fusion Premier",
     },
     {
         "id": 3,
@@ -73,7 +75,7 @@ payments = [
         "branch": "632005",
         "amount": 2000000.00,
         "currency": "ZAR",
-        "reference": "Payment to Dawn Ford - ABSA Cheque Account"
+        "reference": "Payment to Dawn Ford - ABSA Cheque Account",
     },
     {
         "id": 4,
@@ -83,7 +85,7 @@ payments = [
         "iban": "GB13TRWI23080192461400",
         "amount": 5000000.00,
         "currency": "GBP",
-        "reference": "International payment to Blackstone UK"
+        "reference": "International payment to Blackstone UK",
     },
     {
         "id": 5,
@@ -94,7 +96,7 @@ payments = [
         "branch": "450105",
         "amount": 100000000.00,
         "currency": "ZAR",
-        "reference": "Payment to Nkeza Trading Pty Ltd"
+        "reference": "Payment to Nkeza Trading Pty Ltd",
     },
     {
         "id": 6,
@@ -105,23 +107,29 @@ payments = [
         "branch": "250655",
         "amount": 90000000.00,
         "currency": "ZAR",
-        "reference": "Payment to Victor - FNB Account"
-    }
+        "reference": "Payment to Victor - FNB Account",
+    },
 ]
 
 print("\n" + "=" * 80)
 print("PAYMENT EXECUTION PLAN")
 print("=" * 80)
 print(f"Total Payments: {len(payments)}")
-print(f"Total ZAR: R{sum(p['amount'] for p in payments if p['currency'] == 'ZAR'):,.2f}")
-print(f"Total GBP: £{sum(p['amount'] for p in payments if p['currency'] == 'GBP'):,.2f}")
+print(
+    f"Total ZAR: R{sum(p['amount'] for p in payments if p['currency'] == 'ZAR'):,.2f}"
+)
+print(
+    f"Total GBP: £{sum(p['amount'] for p in payments if p['currency'] == 'GBP'):,.2f}"
+)
 print("=" * 80)
 
 print("\n🔐 Generating superadmin JWT token...")
 jwt_token = generate_superadmin_jwt()
 print(f"✅ Generated JWT token: {jwt_token[:50]}...")
 
-REST_API_ENDPOINT = "http://korenet-api.korenet-prod.svc.cluster.local:8080/api/Transfer/vault-to-bank"
+REST_API_ENDPOINT = (
+    "http://korenet-api.korenet-prod.svc.cluster.local:8080/api/Transfer/vault-to-bank"
+)
 
 print(f"\n📡 Using REST API Endpoint: {REST_API_ENDPOINT}")
 print("🔧 Execution Method: All payments via internal REST API with JWT authentication")
@@ -134,7 +142,7 @@ for payment in payments:
     print(f"{'='*80}")
     print(f"Beneficiary: {payment['beneficiary']}")
     print(f"Bank: {payment['bank']} ({payment['swift']})")
-    if 'iban' in payment:
+    if "iban" in payment:
         print(f"IBAN: {payment['iban']}")
     else:
         print(f"Account: {payment['account']}")
@@ -143,121 +151,139 @@ for payment in payments:
     print(f"Reference: {payment['reference']}")
     print(f"Method: REST API with JWT authentication")
     print("-" * 80)
-    
+
     timestamp_ms = int(time.time() * 1000)
     idempotency_key = f"payment-{payment['id']}-{timestamp_ms}"
-    
-    if payment['currency'] == 'GBP':
+
+    if payment["currency"] == "GBP":
         payload = {
             "sourceVaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
-            "iban": payment['iban'],
-            "amount": payment['amount'],
-            "currency": payment['currency'],
-            "reference": payment['reference'],
-            "beneficiaryName": payment['beneficiary'],
-            "swiftCode": payment['swift']
+            "iban": payment["iban"],
+            "amount": payment["amount"],
+            "currency": payment["currency"],
+            "reference": payment["reference"],
+            "beneficiaryName": payment["beneficiary"],
+            "swiftCode": payment["swift"],
         }
     else:
         payload = {
             "sourceVaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
-            "beneficiaryName": payment['beneficiary'],
-            "beneficiaryAccount": payment['account'],
-            "beneficiaryBank": payment['bank'],
-            "swiftCode": payment['swift'],
-            "branchCode": payment['branch'],
-            "amount": payment['amount'],
-            "currency": payment['currency'],
-            "reference": payment['reference']
+            "beneficiaryName": payment["beneficiary"],
+            "beneficiaryAccount": payment["account"],
+            "beneficiaryBank": payment["bank"],
+            "swiftCode": payment["swift"],
+            "branchCode": payment["branch"],
+            "amount": payment["amount"],
+            "currency": payment["currency"],
+            "reference": payment["reference"],
         }
-    
-    payload_json = json.dumps(payload, separators=(',', ':'))
-    
+
+    payload_json = json.dumps(payload, separators=(",", ":"))
+
     print(f"📋 Idempotency Key: {idempotency_key}")
     print(f"🚀 Executing REST API transfer request...")
-    
+
     payload_file = f'/tmp/payment_{payment["id"]}.json'
-    with open(payload_file, 'w') as f:
+    with open(payload_file, "w") as f:
         f.write(payload_json)
-    
+
     cmd = [
         "curl",
-        "-X", "POST",
-        "-H", "Content-Type: application/json",
-        "-H", f"Authorization: Bearer {jwt_token}",
-        "-H", f"idempotency-key: {idempotency_key}",
-        "-d", f"@{payload_file}",
-        "-w", "\\nHTTP_CODE:%{http_code}",
+        "-X",
+        "POST",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        f"Authorization: Bearer {jwt_token}",
+        "-H",
+        f"idempotency-key: {idempotency_key}",
+        "-d",
+        f"@{payload_file}",
+        "-w",
+        "\\nHTTP_CODE:%{http_code}",
         "-s",
-        REST_API_ENDPOINT
+        REST_API_ENDPOINT,
     ]
-    
+
     print(f"📤 Sending request to {REST_API_ENDPOINT}...")
     result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
-    
+
     print(f"\n{'='*60}")
     print("📥 PAYMENT EXECUTION RESULT")
     print("=" * 60)
     print(f"Return Code: {result.returncode}")
-    
+
     if result.returncode == 0:
         output = result.stdout
-        http_code_match = output.split('HTTP_CODE:')
+        http_code_match = output.split("HTTP_CODE:")
         response_body = http_code_match[0] if len(http_code_match) > 1 else output
-        http_code = http_code_match[1].strip() if len(http_code_match) > 1 else "unknown"
-        
+        http_code = (
+            http_code_match[1].strip() if len(http_code_match) > 1 else "unknown"
+        )
+
         print(f"HTTP Status Code: {http_code}")
-        
-        if http_code.startswith('2'):
+
+        if http_code.startswith("2"):
             print(f"✅ Payment #{payment['id']} SUCCESSFUL")
             try:
-                response_data = json.loads(response_body) if response_body.strip() else {}
+                response_data = (
+                    json.loads(response_body) if response_body.strip() else {}
+                )
                 print(f"📄 Response: {json.dumps(response_data, indent=2)}")
-                results.append({
-                    "payment_id": payment['id'],
-                    "beneficiary": payment['beneficiary'],
-                    "amount": f"{payment['currency']} {payment['amount']:,.2f}",
-                    "method": "REST API (JWT)",
-                    "http_code": http_code,
-                    "status": "success",
-                    "response": response_data
-                })
+                results.append(
+                    {
+                        "payment_id": payment["id"],
+                        "beneficiary": payment["beneficiary"],
+                        "amount": f"{payment['currency']} {payment['amount']:,.2f}",
+                        "method": "REST API (JWT)",
+                        "http_code": http_code,
+                        "status": "success",
+                        "response": response_data,
+                    }
+                )
             except:
                 print(f"📄 Response: {response_body}")
-                results.append({
-                    "payment_id": payment['id'],
-                    "beneficiary": payment['beneficiary'],
-                    "amount": f"{payment['currency']} {payment['amount']:,.2f}",
-                    "method": "REST API (JWT)",
-                    "http_code": http_code,
-                    "status": "success",
-                    "response": response_body
-                })
+                results.append(
+                    {
+                        "payment_id": payment["id"],
+                        "beneficiary": payment["beneficiary"],
+                        "amount": f"{payment['currency']} {payment['amount']:,.2f}",
+                        "method": "REST API (JWT)",
+                        "http_code": http_code,
+                        "status": "success",
+                        "response": response_body,
+                    }
+                )
         else:
             print(f"❌ Payment #{payment['id']} FAILED - HTTP {http_code}")
             print(f"📄 Response: {response_body}")
-            results.append({
-                "payment_id": payment['id'],
-                "beneficiary": payment['beneficiary'],
-                "amount": f"{payment['currency']} {payment['amount']:,.2f}",
-                "method": "REST API (JWT)",
-                "http_code": http_code,
-                "status": "failed",
-                "error": response_body
-            })
+            results.append(
+                {
+                    "payment_id": payment["id"],
+                    "beneficiary": payment["beneficiary"],
+                    "amount": f"{payment['currency']} {payment['amount']:,.2f}",
+                    "method": "REST API (JWT)",
+                    "http_code": http_code,
+                    "status": "failed",
+                    "error": response_body,
+                }
+            )
     else:
         print(f"❌ Payment #{payment['id']} FAILED")
         if result.stderr:
             print(f"⚠️  Error Output:\n{result.stderr}")
         if result.stdout:
             print(f"📄 Standard Output:\n{result.stdout}")
-        results.append({
-            "payment_id": payment['id'],
-            "beneficiary": payment['beneficiary'],
-            "amount": f"{payment['currency']} {payment['amount']:,.2f}",
-            "method": "REST API (JWT)",
-            "status": "failed",
-            "error": result.stderr or result.stdout
-        })
+        results.append(
+            {
+                "payment_id": payment["id"],
+                "beneficiary": payment["beneficiary"],
+                "amount": f"{payment['currency']} {payment['amount']:,.2f}",
+                "method": "REST API (JWT)",
+                "status": "failed",
+                "error": result.stderr or result.stdout,
+            }
+        )
 
 print("\n" + "=" * 80)
 print("EXECUTION SUMMARY")
@@ -283,8 +309,8 @@ if failed > 0:
 
 print("=" * 80)
 
-results_file = '/tmp/payment_results_jwt.json'
-with open(results_file, 'w') as f:
+results_file = "/tmp/payment_results_jwt.json"
+with open(results_file, "w") as f:
     json.dump(results, f, indent=2)
 print(f"\n📄 Detailed results saved to: {results_file}")
 

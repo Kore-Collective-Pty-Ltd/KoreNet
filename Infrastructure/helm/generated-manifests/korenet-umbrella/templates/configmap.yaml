@@ -8,7 +8,7 @@ metadata:
 data:
   database-host: "postgresql"
   database-port: "5432"
-  database-name: "korenet_fabric"
+  database-name: "korenet"
   messagebus-host: "rabbitmq"
   messagebus-port: "5672"
   redis-host: "redis-master"

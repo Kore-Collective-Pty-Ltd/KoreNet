@@ -1,131 +1,305 @@
-replicaCount: 2
-
-image:
-  repository: korenetsacr.azurecr.io/korenet/cryptohost-service
-  pullPolicy: IfNotPresent
-  tag: "7.7.7"
-
-imagePullSecrets:
-  - name: korenetsacr-secret
-
-nameOverride: ""
-fullnameOverride: ""
-
-serviceAccount:
-  create: true
-  annotations: {}
-  name: ""
-
-podAnnotations: {}
-
-podSecurityContext:
-  fsGroup: 1001
-
-securityContext:
-  capabilities:
-    drop:
-    - ALL
-  readOnlyRootFilesystem: false
-  runAsNonRoot: true
-  runAsUser: 1001
-
-service:
-  type: ClusterIP
-  port: 80
-  targetPort: 8080
-
-ingress:
-  enabled: true
-  className: "nginx"
-  annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/rate-limit: "100"
-    nginx.ingress.kubernetes.io/rate-limit-window: "1m"
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
-  hosts:
-    - host: cryptohost.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
-  tls:
-    - secretName: cryptohost-korenet-tls
-      hosts:
-        - cryptohost.korenet.cloud
-
-resources:
-  limits:
-    cpu: 1000m
-    memory: 1Gi
-  requests:
-    cpu: 500m
-    memory: 512Mi
-
-autoscaling:
-  enabled: true
-  minReplicas: 2
-  maxReplicas: 10
-  targetCPUUtilizationPercentage: 70
-  targetMemoryUtilizationPercentage: 80
-
-nodeSelector: {}
-
-tolerations: []
-
-affinity: {}
-
-env:
-  - name: NODE_ENV
-    value: "production"
-  - name: PORT
-    value: "8080"
-  - name: LOG_LEVEL
-    value: "info"
-  - name: CRYPTOHOST_SUPERADMIN_PASSWORD_HASH
-    valueFrom:
-      secretKeyRef:
-        name: cryptohost-service-secrets
-        key: superadmin-password-hash
-  - name: RSA_PRIVATE_KEY
-    valueFrom:
-      secretKeyRef:
-        name: cryptohost-service-secrets
-        key: rsa-private-key
-  - name: ALLOWED_ORIGINS
-    value: "https://cryptohost.korenet.cloud,https://korenet.cloud,https://devinapps.com"
-
-livenessProbe:
-  httpGet:
-    path: /health
-    port: 8080
-  initialDelaySeconds: 30
-  periodSeconds: 10
-  timeoutSeconds: 5
-  failureThreshold: 3
-
-readinessProbe:
-  httpGet:
-    path: /health
-    port: 8080
-  initialDelaySeconds: 5
-  periodSeconds: 5
-  timeoutSeconds: 3
-  failureThreshold: 3
-
-networkPolicy:
-  enabled: true
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              name: ingress-nginx
-      ports:
-        - protocol: TCP
-          port: 8080
-    - from:
-        - podSelector:
-            matchLabels:
-              app.kubernetes.io/name: korenet-api
-      ports:
-        - protocol: TCP
-          port: 8080
+replicaCount: 2
+image:
+  repository: korenetsacr.azurecr.io/cryptohost-service
+  pullPolicy: Always
+  tag: 7.7.7
+imagePullSecrets:
+- name: korenetsacr-secret
+nameOverride: ''
+fullnameOverride: ''
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ''
+podAnnotations: {}
+podSecurityContext:
+  fsGroup: 1001
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 1001
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: 'HTTP'
+    nginx.ingress.kubernetes.io/proxy-body-size: '50m'
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '300'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '300'
+    nginx.ingress.kubernetes.io/rate-limit: '100'
+    nginx.ingress.kubernetes.io/rate-limit-window: 1m
+  hosts:
+  - host: cryptohost.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: korenetcloud
+    hosts:
+    - cryptohost.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "cryptohost.fullname" . }}'
+      port:
+        number: 8080
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+nodeSelector: {}
+tolerations: []
+affinity: {}
+env:
+- name: NODE_ENV
+  value: production
+- name: PORT
+  value: '8080'
+- name: LOG_LEVEL
+  value: info
+- name: CRYPTOHOST_SUPERADMIN_PASSWORD_HASH
+  valueFrom:
+    secretKeyRef:
+      name: cryptohost-service-secrets
+      key: superadmin-password-hash
+- name: RSA_PRIVATE_KEY
+  valueFrom:
+    secretKeyRef:
+      name: cryptohost-service-secrets
+      key: rsa-private-key
+- name: ALLOWED_ORIGINS
+  value: https://cryptohost.korenet.cloud,https://korenet.cloud,https://devinapps.com
+- name: ESCROW_API_ENDPOINT
+  value: https://escrow.korenet.cloud
+- name: FABRIC_DATA_ENDPOINT
+  value: https://fabric.korenet.cloud
+- name: COMPLIANCE_API_ENDPOINT
+  value: https://api.korenet.cloud
+- name: KOREGUARD_ENDPOINT
+  value: https://koreguard.korenet.cloud
+- name: KORESAFE_ENDPOINT
+  value: https://koresafe.korenet.cloud
+- name: KORENET_API_ENDPOINT
+  value: https://api.korenet.cloud
+- name: AZURE_KEY_VAULT_NAME
+  value: koreconfigsa
+- name: JWT_SECRET_KEY
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: jwt-secret
+      optional: true
+- name: KORE_LICK_HMAC_KEY
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: lick-hmac-key
+      optional: true
+- name: DB_HOST
+  value: postgresql
+- name: DB_PORT
+  value: '5432'
+- name: DB_NAME
+  value: cryptohost
+- name: DB_USER
+  value: korenet
+- name: DB_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: korenet-enterprise-postgresql
+      key: postgres-password
+      optional: true
+- name: DB_SSL
+  value: 'false'
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: 8080
+  initialDelaySeconds: 60
+  periodSeconds: 30
+  timeoutSeconds: 5
+  failureThreshold: 10
+readinessProbe:
+  httpGet:
+    path: /healthz
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 30
+  timeoutSeconds: 3
+  failureThreshold: 10
+networkPolicy:
+  enabled: true
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: ingress-nginx
+    ports:
+    - protocol: TCP
+      port: 8080
+  - from:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: korenet-api
+    ports:
+    - protocol: TCP
+      port: 8080
+
+# Celestial Sovereign Quantum Omega Ultra Prime Infinity+++ Configuration
+omegaUltraSovereign:
+  enabled: true
+  tier: "Omega Ultra Prime Infinity+++"
+  edition: "Celestial Sovereign Quantum Totality Cinematic IMAX Primeval Grandmaster"
+  features:
+    militaryAudit: true
+    globalPassport: true
+    omnivision: true
+    omniversal: true
+    universalPassport: true
+    symbolicAiMl: true
+    quantumHandshake: true
+    sentinel: true
+    oneKore: true
+    koreHQ: true
+    koreNow: true
+    koreNation: true
+    koreSociety: true
+
+# LICK Authentication Configuration (All Forms)
+lick:
+  enabled: true
+  variants:
+    - "any"
+    - "uv"
+    - "omniView"
+    - "omegaCelestial"
+    - "omegaUltraPrimeInfinity"
+    - "omegaCelestialSovereign0"
+    - "universal"
+    - "sovereign"
+
+# UV Authentication (All Forms)
+uvAuth:
+  enabled: true
+  modes:
+    - "standard"
+    - "enhanced"
+    - "military"
+    - "sovereign"
+
+# Enhanced Cross-Integration
+enhancedCrossIntegration:
+  ledgers:
+    ull:
+      enabled: true
+      endpoint: "http://ull.default.svc.cluster.local:8080"
+    ubl:
+      enabled: true
+      endpoint: "http://ubl.default.svc.cluster.local:8080"
+    ual:
+      enabled: true
+      endpoint: "http://ual.default.svc.cluster.local:8080"
+    ufg:
+      enabled: true
+      endpoint: "http://ufg.default.svc.cluster.local:8080"
+  paymentProcessor:
+    enabled: true
+    creditReconciler:
+      enabled: true
+      endpoint: "http://credit-reconciler.default.svc.cluster.local:8080"
+  koreServices:
+    koreRouter:
+      enabled: true
+      endpoint: "http://korerouter.default.svc.cluster.local:8080"
+    koreOracle:
+      enabled: true
+      endpoint: "http://koreoracle.default.svc.cluster.local:8080"
+    koreBridge:
+      enabled: true
+      endpoint: "http://korebridge.default.svc.cluster.local:8080"
+    koreMesh:
+      enabled: true
+      endpoint: "http://koremesh.default.svc.cluster.local:8080"
+    koreGuard:
+      enabled: true
+      endpoint: "http://koreguard.default.svc.cluster.local:8080"
+    koreSettlement:
+      enabled: true
+      endpoint: "http://koresettlement.default.svc.cluster.local:8080"
+    koreTreasury:
+      enabled: true
+      endpoint: "http://treasury.default.svc.cluster.local:8080"
+  aiMlPersonas:
+    sentinel:
+      enabled: true
+      endpoint: "http://sentinel.default.svc.cluster.local:8080"
+    generalBenjii:
+      enabled: true
+      endpoint: "http://benjii.default.svc.cluster.local:8080"
+    sniffSniff:
+      enabled: true
+      endpoint: "http://sniffsniff.default.svc.cluster.local:8080"
+    hummingbird:
+      enabled: true
+      endpoint: "http://hummingbird.default.svc.cluster.local:8080"
+    frontliners:
+      enabled: true
+      endpoint: "http://frontliners.default.svc.cluster.local:8080"
+    jurist:
+      enabled: true
+      endpoint: "http://jurist.default.svc.cluster.local:8080"
+  blockchain:
+    atomicSwap:
+      enabled: true
+      endpoint: "http://atomicswap.default.svc.cluster.local:8080"
+    escrowSmartContract:
+      enabled: true
+      endpoint: "http://escrow.default.svc.cluster.local:8080"
+  bridges:
+    fiatBridge:
+      enabled: true
+      endpoint: "http://fiatbridge.default.svc.cluster.local:8080"
+    sovereignBridge:
+      enabled: true
+      endpoint: "http://sovereignbridge.default.svc.cluster.local:8080"
+    digitalBridge:
+      enabled: true
+      endpoint: "http://digitalbridge.default.svc.cluster.local:8080"
+    blockchainSwiftBridge:
+      enabled: true
+      endpoint: "http://blockchainswiftbridge.default.svc.cluster.local:8080"
+  globalPassport:
+    enabled: true
+    endpoint: "http://globalpassport.default.svc.cluster.local:8080"
+  quantumHandshake:
+    enabled: true
+    endpoint: "http://quantum-handshake.default.svc.cluster.local:8080"
+  nvidiaAiFoundry:
+    enabled: true
+    endpoint: "http://azureaifoundry.default.svc.cluster.local:8080"
+  orchestrators:
+    koreOrchestrator:
+      enabled: true
+      endpoint: "http://koreorchestrator.default.svc.cluster.local:8080"
+    accountsOrchestrator:
+      enabled: true
+      endpoint: "http://accounts-orchestrator.default.svc.cluster.local:8080"

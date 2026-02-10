@@ -1,0 +1,158 @@
+# MLG Banking Anomaly Hunt Module Configuration
+# Version: 7.7.7
+
+replicaCount: 1
+
+image:
+  repository: korenetsacr.azurecr.io/mlg-anomaly-hunt
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext: {}
+
+securityContext: {}
+
+service:
+  type: ClusterIP
+  port: 8080
+  grpcPort: 50051
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: mlg-anomaly.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: mlg-anomaly-tls
+      hosts:
+        - mlg-anomaly.korenet.cloud
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 2Gi
+  requests:
+    cpu: 250m
+    memory: 512Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Environment variables
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: MLG_USE_IN_MEMORY_DB
+    value: "false"
+  - name: KOREPULSE_URL
+    value: "http://korepulse:8080"
+  - name: OMNIVISION_URL
+    value: "http://omnivision:8080"
+
+# Database configuration
+database:
+  host: "korenetprog.postgres.database.azure.com"
+  port: 5432
+  name: "mlg_anomaly_hunt"
+  sslMode: "require"
+  # Connection string from secret
+  connectionStringSecret: "mlg-anomaly-hunt-db-secret"
+  connectionStringKey: "connectionString"
+
+# Azure Key Vault configuration
+keyVault:
+  enabled: true
+  url: "https://korenet-kv.vault.azure.net/"
+  # LICK keys are stored in Key Vault
+
+# Detection thresholds
+detection:
+  slaCreditNoticeHours: 24
+  slaRejectNoticeHours: 24
+  limboHoldHours: 12
+
+# Correlation settings
+correlation:
+  amountTolerancePercent: 0.5
+  dateToleranceDays: 3
+  fuzzyMatchConfidenceThreshold: 0.7
+
+# Output configuration
+output:
+  basePath: "/cases"
+  enableJsonOutput: true
+  enablePdfOutput: true
+  enableCsvIndex: true
+
+# Persistent volume for case storage
+persistence:
+  enabled: true
+  storageClass: "managed-premium"
+  accessMode: ReadWriteOnce
+  size: 50Gi
+  mountPath: /cases
+
+# Health checks
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 5
+
+# Sentinel integration
+sentinel:
+  enabled: true
+  publishEvents: true
+
+# LICK authentication
+lick:
+  enabled: true
+  signerId: "MLG-ANOMALY-HUNT-001"
+  enableAllVariants: true
+
+# UV verification
+uv:
+  enabled: true
+  enableAllVariants: true
+
+# Omnivision tracing
+omnivision:
+  enabled: true
+  enableOpsTickets: false

@@ -54,7 +54,7 @@ tolerations: []
 
 affinity: {}
 ingress:
-  enabled: false
+  enabled: true
   className: nginx
   annotations: {}
   hosts:
@@ -63,7 +63,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: korenetcloud
       hosts:
         - fabric-data.korenet.cloud
 

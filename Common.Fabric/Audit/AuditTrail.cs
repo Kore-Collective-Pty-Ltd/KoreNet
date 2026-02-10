@@ -24,7 +24,7 @@ namespace Common.Fabric.Audit
                 Timestamp = DateTime.UtcNow,
                 Action = action,
                 Data = data,
-                TraceId = Guid.NewGuid().ToString()
+                TraceId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
 
             var serialized = JsonSerializer.Serialize(auditEntry);

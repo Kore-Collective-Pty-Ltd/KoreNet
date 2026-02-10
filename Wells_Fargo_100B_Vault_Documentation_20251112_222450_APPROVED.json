@@ -1,0 +1,147 @@
+{
+  "vault_creation": {
+    "vault_id": "WELLSFARGO-INST-100B-D271BDA4",
+    "vault_name": "Wells Fargo 100B USD Institutional Vault",
+    "vault_type": "institutional",
+    "reserve_amount": 100000000000.0,
+    "callable_amount": 300000000000.0,
+    "currency": "USD",
+    "bank_name": "Wells Fargo Bank",
+    "swift_code": "WFBIUS6SXXX",
+    "routing_number": "121000248",
+    "new_vault_account": "WFB5D6F1BB9C6BE243A905",
+    "existing_paired_account": "1301599765",
+    "local_bank_id": "WELLS-REF-US-WA-001",
+    "created_at": "2025-11-12T22:24:50.081600+00:00"
+  },
+  "account_pairing": {
+    "vault_id": "WELLSFARGO-INST-100B-D271BDA4",
+    "existing_account": "1301599765",
+    "new_vault_account": "WFB5D6F1BB9C6BE243A905",
+    "pairing_type": "BIDIRECTIONAL",
+    "funding_source": "VAULT_PRIMARY"
+  },
+  "joint_escrow": {
+    "escrow_id": "ESC-FARM-WELLSFARGO-20251112-016BE5E6",
+    "purpose": "Farm Purchase Joint Escrow",
+    "amount": 200000000.0,
+    "currency": "USD",
+    "escrow_type": "JOINT_MULTISIG",
+    "signers": [
+      "Treasury",
+      "Legal",
+      "Bryan Maiden",
+      "General Benjii"
+    ],
+    "wells_fargo_subledger_visible": true,
+    "release_conditions": [
+      "bank_credit_confirmation_received",
+      "treasury_release_approved",
+      "legal_approval_confirmed",
+      "farm_purchase_documentation_verified",
+      "wells_fargo_subledger_visibility_confirmed"
+    ]
+  },
+  "omniversal_integration": {
+    "enabled": true,
+    "security_level": "MILITARY_WORLD_EXPERT",
+    "features": [
+      "AI_ML_FRAUD_DETECTION",
+      "KOREPULSE_MONITORING",
+      "KOREID_IDENTITY_MANAGEMENT",
+      "NVIDIA_AI_FOUNDRY",
+      "KOREORCHESTRATOR_WORKFLOWS",
+      "KOREROUTER_INTEGRATION",
+      "QUANTUM_SECURITY_LAYER",
+      "MILITARY_GRADE_ENCRYPTION"
+    ],
+    "quantum_resistant": true,
+    "two_phase_commit": true,
+    "distributed_ledger": true
+  },
+  "kore_orchestrator": {
+    "enabled": true,
+    "workflow_type": "INSTITUTIONAL_VAULT_LIFECYCLE",
+    "phases_completed": [
+      "VAULT_GENERATION",
+      "ACCOUNT_PAIRING",
+      "ESCROW_CONTRACT_SETUP",
+      "MASTER_VAULT_SYNC",
+      "ULL_BROADCAST",
+      "BANK_REGISTRATION"
+    ]
+  },
+  "kore_router": {
+    "enabled": true,
+    "routing_profiles": [
+      "WELLS_FARGO_DOMESTIC",
+      "WELLS_FARGO_INTERNATIONAL_SWIFT",
+      "WELLS_FARGO_FEDWIRE",
+      "WELLS_FARGO_ACH"
+    ],
+    "settlement_type": "T+0"
+  },
+  "blockchain_and_ull": {
+    "blockchain_enabled": true,
+    "ull_enabled": true,
+    "ledger_sync_enabled": true,
+    "stp_enabled": true,
+    "systems_broadcasted": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "KoreLedger",
+      "ULL",
+      "KoreMesh",
+      "GlobalMesh",
+      "APIKoreMesh"
+    ]
+  },
+  "digital_signatures": {
+    "authorized_signers": [
+      "Bryan Maiden",
+      "General Benjii",
+      "settlement.executor@korenet.vip",
+      "treasury@korenet.vip"
+    ],
+    "signature_threshold": 2,
+    "lick_authentication": "ENABLED",
+    "hmac_algorithm": "SHA256"
+  },
+  "production_status": {
+    "production_mode": true,
+    "deployment_ready": true,
+    "compliance_level": "PERPETUAL_INSTITUTIONAL_MILITARY_GRADE",
+    "timestamp": "2025-11-12T22:24:50.081634+00:00"
+  },
+  "global_visibility_authorization": {
+    "operation_id": "GLOBAL-LICK-AUTH-1763028593",
+    "approval_token_ref": "a85de6d4a3ffc53ec1e305227dc5346c11bb3c569b0b622bfb907f0019d4f02e",
+    "visibility_status": "CUSTOMER_FACING_APPROVED",
+    "approval_granted": true,
+    "verification_completed": true,
+    "authorization_issued": true,
+    "confirmation_signed": true,
+    "approved_by": "Bryan Maiden",
+    "approval_authority": "KoreNet Operations Director",
+    "approval_method": "UNIVERSAL_LICK_SIGNATURE",
+    "approval_timestamp": "2025-11-13T10:09:53.146737+00:00",
+    "approval_signature": "c77457e0476729920af9cad2c38c175c3d6b11b3f4efeeaff46425f78bc6a073",
+    "operations_enabled": {
+      "visibility": "CUSTOMER_FACING",
+      "executable": true,
+      "spendable": true,
+      "public_display": true,
+      "approved": true,
+      "verified": true,
+      "authorized": true,
+      "confirmed": true
+    }
+  },
+  "visibility_status": "CUSTOMER_FACING_APPROVED",
+  "customer_facing_approved": true,
+  "public_display_enabled": true,
+  "transaction_state": "ACTIVE_AND_VISIBLE"
+}

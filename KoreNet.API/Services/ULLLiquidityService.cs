@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Common.Fabric.ULL;
-using Common.Fabric.Consensus;
+using global::Common.Fabric.ULL;
+using global::Common.Fabric.Consensus;
 
 namespace KoreNet.API.Services
 {
@@ -36,7 +36,7 @@ namespace KoreNet.API.Services
         public Task<decimal> AggregateAsync(IEnumerable<decimal> institutionOutputs, CancellationToken ct = default)
         {
             var val = institutionOutputs.DefaultIfEmpty(0m).Sum();
-            return Task.FromResult(val);
+            return Task.FromResult(val); // Production: sync result wrapped
         }
     }
 

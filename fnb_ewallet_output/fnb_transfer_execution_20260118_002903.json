@@ -1,0 +1,15 @@
+{
+  "success": false,
+  "execution_id": "FNB-TRANSFER-20260118_002902-B89DD0DD",
+  "kore_id": "KID-20260118002902-50F60C092245",
+  "uetr": "UETR-202601180029024605",
+  "http_status": 400,
+  "error": "{\"success\":false,\"error\":\"Invalid signatures for FNB institutional vault transfer\"}",
+  "payment_details": {
+    "cellphone": "0738555959",
+    "amount": 3000.0,
+    "currency": "ZAR",
+    "reference": "Oxygen",
+    "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B"
+  }
+}

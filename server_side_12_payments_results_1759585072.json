@@ -1,8 +1,0 @@
-{
-  "execution_id": "SERVER-SIDE-12-PAYMENTS-1759585072",
-  "timestamp": "2025-10-04T13:37:52.098745+00:00",
-  "total_payments": 12,
-  "payment_results": [],
-  "overall_status": "ERROR",
-  "error": "Failed to generate JWT token"
-}

@@ -1,8 +1,10 @@
 using Grpc.Core;
+using KoreID.Module.Protos;
+using static KoreID.Module.Protos.KoreIDService;
 
 namespace KoreID.Module.Services;
 
-public class KoreIDGrpcService : global::KoreID.Module.KoreIDService.KoreIDServiceBase
+public class KoreIDGrpcService : KoreIDServiceBase
 {
     private readonly IKoreIDService _service;
 

@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Services
 {
@@ -55,7 +55,7 @@ namespace KoreNet.API.Services
             MigrationWorkflow workflow,
             CancellationToken ct = default)
         {
-            var orchestrationId = Guid.NewGuid().ToString("N");
+            var orchestrationId = $"ORCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Starting workflow orchestration {OrchestrationId} for migration {MigrationId} with {StepCount} steps",
                 orchestrationId, migrationId, workflow.Steps.Count);
 
@@ -179,19 +179,12 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving workflow status for orchestration {OrchestrationId}", orchestrationId);
 
-            await Task.Delay(50, ct);
-
-            return new MigrationWorkflowStatus
-            {
-                OrchestrationId = orchestrationId,
-                Status = "RUNNING",
-                CurrentStep = "BIOMETRIC_VERIFICATION",
-                StepsCompleted = 5,
-                TotalSteps = 11,
-                Progress = 45.5,
-                StartedAt = DateTime.UtcNow.AddMinutes(-10),
-                EstimatedCompletionAt = DateTime.UtcNow.AddMinutes(12)
-            };
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Workflow status retrieval requires real orchestration state management service integration
+            _logger.LogError("PRODUCTION: GetWorkflowStatusAsync requires real orchestration state management service integration for orchestration {OrchestrationId}", orchestrationId);
+            throw new InvalidOperationException(
+                $"Workflow status retrieval for orchestration '{orchestrationId}' requires real orchestration state management service integration. " +
+                "No hardcoded RUNNING status or progress values allowed in production.");
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
@@ -241,22 +234,12 @@ namespace KoreNet.API.Services
             MigrationWorkflowStep step,
             CancellationToken ct)
         {
-            var startTime = DateTime.UtcNow;
-
-            await Task.Delay(step.EstimatedDurationSeconds * 100, ct);
-
-            return new WorkflowStepResult
-            {
-                StepName = step.Name,
-                Success = true,
-                Output = new Dictionary<string, object>
-                {
-                    ["executed"] = true,
-                    ["timestamp"] = DateTime.UtcNow
-                },
-                StartedAt = startTime,
-                CompletedAt = DateTime.UtcNow
-            };
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Workflow step execution requires real step handler integration
+            _logger.LogError("PRODUCTION: ExecuteWorkflowStepAsync requires real step handler integration for step {StepName} in migration {MigrationId}", step.Name, migrationId);
+            throw new InvalidOperationException(
+                $"Workflow step execution for step '{step.Name}' in migration '{migrationId}' requires real step handler integration. " +
+                "No hardcoded Success=true results allowed in production.");
         }
 
         private double CalculateProgress(int currentStep, int totalSteps)

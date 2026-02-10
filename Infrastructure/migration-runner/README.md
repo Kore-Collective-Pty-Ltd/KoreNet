@@ -57,11 +57,13 @@ METRICS_PORT: "9090"           # Prometheus metrics port
 HEALTH_PORT: "8080"            # Health check endpoints port
 ENABLE_ROLLBACK: "true"        # Enable rollback support framework
 DRY_RUN: "false"               # Dry-run mode (test without executing)
-RABBITMQ_HOST: "rabbitmq.default.svc.cluster.local"
-RABBITMQ_PORT: "5672"
-RABBITMQ_USER: "korenet"
-REDIS_HOST: "redis-master"
-REDIS_PORT: "6379"
+# Azure Service Bus - replaces RabbitMQ
+AZURE_SERVICEBUS_NAMESPACE: "korenet-servicebus.servicebus.windows.net"
+AZURE_SERVICEBUS_PORT: "5671"
+# Azure Cache for Redis
+REDIS_HOST: "korenet-redis.redis.cache.windows.net"
+REDIS_PORT: "6380"
+REDIS_SSL: "true"
 ```
 
 ### Secrets (`korenet-secrets`)

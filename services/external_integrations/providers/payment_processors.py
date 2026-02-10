@@ -14,64 +14,79 @@ import hashlib
 import hmac
 from urllib.parse import urljoin
 
+
 class PaymentProcessorManager:
     """
     Manager for all payment processor integrations
     Supports: Stripe, Paystack, Flutterwave, VertoFX
     """
-    
+
     def __init__(self, fabric_channel_manager):
         self.logger = logging.getLogger(__name__)
         self.fabric_channel_manager = fabric_channel_manager
-        
+
         # Payment processor configurations
         self.processors = {
             "stripe": {
                 "name": "Stripe",
                 "api_base": "https://api.stripe.com/v1",
                 "supported_currencies": ["USD", "EUR", "GBP", "CAD", "AUD", "ZAR"],
-                "supported_methods": ["card", "bank_transfer", "wallet"]
+                "supported_methods": ["card", "bank_transfer", "wallet"],
             },
             "paystack": {
                 "name": "Paystack",
                 "api_base": "https://api.paystack.co",
                 "supported_currencies": ["NGN", "USD", "GHS", "ZAR", "KES"],
-                "supported_methods": ["card", "bank_transfer", "mobile_money", "ussd"]
+                "supported_methods": ["card", "bank_transfer", "mobile_money", "ussd"],
             },
             "flutterwave": {
                 "name": "Flutterwave",
                 "api_base": "https://api.flutterwave.com/v3",
-                "supported_currencies": ["NGN", "USD", "EUR", "GBP", "CAD", "KES", "UGX", "ZAR"],
-                "supported_methods": ["card", "bank_transfer", "mobile_money", "crypto"]
+                "supported_currencies": [
+                    "NGN",
+                    "USD",
+                    "EUR",
+                    "GBP",
+                    "CAD",
+                    "KES",
+                    "UGX",
+                    "ZAR",
+                ],
+                "supported_methods": [
+                    "card",
+                    "bank_transfer",
+                    "mobile_money",
+                    "crypto",
+                ],
             },
             "vertofx": {
                 "name": "VertoFX",
                 "api_base": "https://api.vertofx.com/v1",
                 "supported_currencies": ["USD", "EUR", "GBP", "ZAR", "NGN"],
-                "supported_methods": ["bank_transfer", "swift", "local_transfer"]
-            }
+                "supported_methods": ["bank_transfer", "swift", "local_transfer"],
+            },
         }
-        
+
         # Active sessions
         self.sessions: Dict[str, aiohttp.ClientSession] = {}
-    
+
     async def initialize_provider(self, processor_id: str) -> bool:
         """Initialize specific payment processor"""
-        
+
         try:
             if processor_id not in self.processors:
                 self.logger.error(f"Unknown payment processor: {processor_id}")
                 return False
-            
+
             processor = self.processors[processor_id]
-            
+
             # Create HTTP session with processor-specific headers
             headers = {
                 "User-Agent": f"KoreNet-{processor['name']}-Integration/1.0",
                 "Accept": "application/json",
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
             }
-            
+
             # Add processor-specific authentication headers
             if processor_id == "stripe":
                 headers["Authorization"] = f"Bearer {self._get_api_key(processor_id)}"
@@ -79,12 +94,11 @@ class PaymentProcessorManager:
                 headers["Authorization"] = f"Bearer {self._get_api_key(processor_id)}"
             elif processor_id == "vertofx":
                 headers["X-API-Key"] = self._get_api_key(processor_id)
-            
+
             self.sessions[processor_id] = aiohttp.ClientSession(
-                timeout=aiohttp.ClientTimeout(total=30),
-                headers=headers
+                timeout=aiohttp.ClientTimeout(total=30), headers=headers
             )
-            
+
             # Test API connection
             health = await self._test_processor_connection(processor_id)
             if health:
@@ -93,57 +107,64 @@ class PaymentProcessorManager:
             else:
                 self.logger.error(f"Failed to connect to {processor['name']}")
                 return False
-                
+
         except Exception as e:
             self.logger.error(f"Error initializing {processor_id}: {e}")
             return False
-    
+
     def _get_api_key(self, processor_id: str) -> str:
         """Get API key for payment processor"""
-        
+
         import os
+
         key_mapping = {
             "stripe": "STRIPE_SECRET_KEY",
             "paystack": "PAYSTACK_SECRET_KEY",
             "flutterwave": "FLUTTERWAVE_SECRET_KEY",
-            "vertofx": "VERTOFX_API_KEY"
+            "vertofx": "VERTOFX_API_KEY",
         }
-        
+
         return os.getenv(key_mapping.get(processor_id, ""), "")
-    
+
     async def _test_processor_connection(self, processor_id: str) -> bool:
         """Test connection to payment processor"""
-        
+
         try:
             processor = self.processors[processor_id]
             session = self.sessions[processor_id]
-            
+
             # Processor-specific health check endpoints
             health_endpoints = {
                 "stripe": "/account",
                 "paystack": "/bank",
                 "flutterwave": "/banks/NG",
-                "vertofx": "/health"
+                "vertofx": "/health",
             }
-            
+
             endpoint = health_endpoints.get(processor_id, "/")
-            
-            async with session.get(urljoin(processor["api_base"], endpoint)) as response:
+
+            async with session.get(
+                urljoin(processor["api_base"], endpoint)
+            ) as response:
                 return response.status in [200, 201]
-                
+
         except Exception as e:
             self.logger.error(f"Health check failed for {processor_id}: {e}")
             return False
-    
-    async def process_transaction(self, processor_id: str, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def process_transaction(
+        self, processor_id: str, transaction_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process payment transaction"""
-        
+
         try:
             # Log transaction in Fabric
-            await self._log_payment_transaction(processor_id, "initiated", transaction_data)
-            
+            await self._log_payment_transaction(
+                processor_id, "initiated", transaction_data
+            )
+
             transaction_type = transaction_data.get("type", "payment")
-            
+
             if transaction_type == "payment":
                 result = await self._process_payment(processor_id, transaction_data)
             elif transaction_type == "payout":
@@ -154,29 +175,33 @@ class PaymentProcessorManager:
                 result = await self._process_transfer(processor_id, transaction_data)
             else:
                 raise ValueError(f"Unknown transaction type: {transaction_type}")
-            
+
             # Log completion in Fabric
             await self._log_payment_transaction(processor_id, "completed", result)
-            
+
             return result
-            
+
         except Exception as e:
             # Log error in Fabric
-            await self._log_payment_transaction(processor_id, "failed", {"error": str(e)})
+            await self._log_payment_transaction(
+                processor_id, "failed", {"error": str(e)}
+            )
             return {
                 "success": False,
                 "error": str(e),
                 "processor": processor_id,
-                "transaction_type": transaction_data.get("type", "unknown")
+                "transaction_type": transaction_data.get("type", "unknown"),
             }
-    
-    async def _process_payment(self, processor_id: str, payment_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _process_payment(
+        self, processor_id: str, payment_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process payment transaction"""
-        
+
         try:
             session = self.sessions[processor_id]
             processor = self.processors[processor_id]
-            
+
             # Processor-specific payment processing
             if processor_id == "stripe":
                 return await self._stripe_payment(session, payment_data)
@@ -188,17 +213,15 @@ class PaymentProcessorManager:
                 return await self._vertofx_payment(session, payment_data)
             else:
                 raise ValueError(f"Unsupported processor: {processor_id}")
-                
+
         except Exception as e:
-            return {
-                "success": False,
-                "error": str(e),
-                "processor": processor_id
-            }
-    
-    async def _stripe_payment(self, session: aiohttp.ClientSession, payment_data: Dict[str, Any]) -> Dict[str, Any]:
+            return {"success": False, "error": str(e), "processor": processor_id}
+
+    async def _stripe_payment(
+        self, session: aiohttp.ClientSession, payment_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process Stripe payment"""
-        
+
         stripe_data = {
             "amount": int(payment_data.get("amount", 0) * 100),  # Convert to cents
             "currency": payment_data.get("currency", "usd").lower(),
@@ -207,16 +230,15 @@ class PaymentProcessorManager:
             "confirm": True,
             "metadata": {
                 "korenet_transaction_id": payment_data.get("transaction_id", ""),
-                "customer_email": payment_data.get("customer_email", "")
-            }
+                "customer_email": payment_data.get("customer_email", ""),
+            },
         }
-        
+
         async with session.post(
-            "https://api.stripe.com/v1/payment_intents",
-            data=stripe_data
+            "https://api.stripe.com/v1/payment_intents", data=stripe_data
         ) as response:
             result = await response.json()
-            
+
             if response.status == 200:
                 return {
                     "success": True,
@@ -224,34 +246,37 @@ class PaymentProcessorManager:
                     "status": result["status"],
                     "amount": payment_data.get("amount"),
                     "currency": payment_data.get("currency"),
-                    "processor": "stripe"
+                    "processor": "stripe",
                 }
             else:
                 return {
                     "success": False,
                     "error": result.get("error", {}).get("message", "Unknown error"),
-                    "processor": "stripe"
+                    "processor": "stripe",
                 }
-    
-    async def _paystack_payment(self, session: aiohttp.ClientSession, payment_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _paystack_payment(
+        self, session: aiohttp.ClientSession, payment_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process Paystack payment"""
-        
+
         paystack_data = {
             "amount": int(payment_data.get("amount", 0) * 100),  # Convert to kobo
             "currency": payment_data.get("currency", "NGN"),
             "email": payment_data.get("customer_email"),
-            "reference": payment_data.get("transaction_id", f"KORE-{datetime.now().timestamp()}"),
+            "reference": payment_data.get(
+                "transaction_id", f"KORE-{datetime.now().timestamp()}"
+            ),
             "metadata": {
                 "korenet_transaction_id": payment_data.get("transaction_id", "")
-            }
+            },
         }
-        
+
         async with session.post(
-            "https://api.paystack.co/transaction/initialize",
-            json=paystack_data
+            "https://api.paystack.co/transaction/initialize", json=paystack_data
         ) as response:
             result = await response.json()
-            
+
             if response.status == 200 and result.get("status"):
                 return {
                     "success": True,
@@ -260,37 +285,38 @@ class PaymentProcessorManager:
                     "status": "pending",
                     "amount": payment_data.get("amount"),
                     "currency": payment_data.get("currency"),
-                    "processor": "paystack"
+                    "processor": "paystack",
                 }
             else:
                 return {
                     "success": False,
                     "error": result.get("message", "Unknown error"),
-                    "processor": "paystack"
+                    "processor": "paystack",
                 }
-    
-    async def _flutterwave_payment(self, session: aiohttp.ClientSession, payment_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _flutterwave_payment(
+        self, session: aiohttp.ClientSession, payment_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process Flutterwave payment"""
-        
+
         flutterwave_data = {
-            "tx_ref": payment_data.get("transaction_id", f"KORE-FLW-{datetime.now().timestamp()}"),
+            "tx_ref": payment_data.get(
+                "transaction_id", f"KORE-FLW-{datetime.now().timestamp()}"
+            ),
             "amount": payment_data.get("amount", 0),
             "currency": payment_data.get("currency", "NGN"),
             "customer": {
                 "email": payment_data.get("customer_email"),
-                "name": payment_data.get("customer_name", "")
+                "name": payment_data.get("customer_name", ""),
             },
-            "meta": {
-                "korenet_transaction_id": payment_data.get("transaction_id", "")
-            }
+            "meta": {"korenet_transaction_id": payment_data.get("transaction_id", "")},
         }
-        
+
         async with session.post(
-            "https://api.flutterwave.com/v3/payments",
-            json=flutterwave_data
+            "https://api.flutterwave.com/v3/payments", json=flutterwave_data
         ) as response:
             result = await response.json()
-            
+
             if response.status == 200 and result.get("status") == "success":
                 return {
                     "success": True,
@@ -299,38 +325,41 @@ class PaymentProcessorManager:
                     "status": "pending",
                     "amount": payment_data.get("amount"),
                     "currency": payment_data.get("currency"),
-                    "processor": "flutterwave"
+                    "processor": "flutterwave",
                 }
             else:
                 return {
                     "success": False,
                     "error": result.get("message", "Unknown error"),
-                    "processor": "flutterwave"
+                    "processor": "flutterwave",
                 }
-    
-    async def _vertofx_payment(self, session: aiohttp.ClientSession, payment_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _vertofx_payment(
+        self, session: aiohttp.ClientSession, payment_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process VertoFX payment"""
-        
+
         vertofx_data = {
-            "reference": payment_data.get("transaction_id", f"KORE-VFX-{datetime.now().timestamp()}"),
+            "reference": payment_data.get(
+                "transaction_id", f"KORE-VFX-{datetime.now().timestamp()}"
+            ),
             "amount": payment_data.get("amount", 0),
             "currency": payment_data.get("currency", "USD"),
             "recipient": {
                 "name": payment_data.get("recipient_name"),
                 "account": payment_data.get("recipient_account"),
-                "bank": payment_data.get("recipient_bank")
+                "bank": payment_data.get("recipient_bank"),
             },
             "metadata": {
                 "korenet_transaction_id": payment_data.get("transaction_id", "")
-            }
+            },
         }
-        
+
         async with session.post(
-            "https://api.vertofx.com/v1/transfers",
-            json=vertofx_data
+            "https://api.vertofx.com/v1/transfers", json=vertofx_data
         ) as response:
             result = await response.json()
-            
+
             if response.status == 200:
                 return {
                     "success": True,
@@ -338,30 +367,34 @@ class PaymentProcessorManager:
                     "status": result.get("status", "processing"),
                     "amount": payment_data.get("amount"),
                     "currency": payment_data.get("currency"),
-                    "processor": "vertofx"
+                    "processor": "vertofx",
                 }
             else:
                 return {
                     "success": False,
                     "error": result.get("message", "Unknown error"),
-                    "processor": "vertofx"
+                    "processor": "vertofx",
                 }
-    
-    async def _process_payout(self, processor_id: str, payout_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _process_payout(
+        self, processor_id: str, payout_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process payout transaction"""
-        
+
         return {
             "success": True,
             "payout_id": f"{processor_id}-PAYOUT-{datetime.now().timestamp()}",
             "processor": processor_id,
             "amount": payout_data.get("amount"),
             "currency": payout_data.get("currency"),
-            "status": "processing"
+            "status": "processing",
         }
-    
-    async def _process_refund(self, processor_id: str, refund_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _process_refund(
+        self, processor_id: str, refund_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process refund transaction"""
-        
+
         return {
             "success": True,
             "refund_id": f"{processor_id}-REFUND-{datetime.now().timestamp()}",
@@ -369,12 +402,14 @@ class PaymentProcessorManager:
             "amount": refund_data.get("amount"),
             "currency": refund_data.get("currency"),
             "original_payment_id": refund_data.get("original_payment_id"),
-            "status": "processing"
+            "status": "processing",
         }
-    
-    async def _process_transfer(self, processor_id: str, transfer_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _process_transfer(
+        self, processor_id: str, transfer_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Process transfer transaction"""
-        
+
         return {
             "success": True,
             "transfer_id": f"{processor_id}-TRANSFER-{datetime.now().timestamp()}",
@@ -382,37 +417,39 @@ class PaymentProcessorManager:
             "amount": transfer_data.get("amount"),
             "currency": transfer_data.get("currency"),
             "recipient": transfer_data.get("recipient"),
-            "status": "processing"
+            "status": "processing",
         }
-    
-    async def _log_payment_transaction(self, processor_id: str, status: str, data: Dict[str, Any]):
+
+    async def _log_payment_transaction(
+        self, processor_id: str, status: str, data: Dict[str, Any]
+    ):
         """Log payment transaction in Fabric"""
-        
+
         try:
             log_data = {
                 "action": "log_payment_transaction",
                 "processor_id": processor_id,
                 "status": status,
                 "data": data,
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             await self.fabric_channel_manager.invoke_chaincode(
                 channel_name="external-integrations",
                 chaincode_name="external-integration-chaincode",
                 function_name="LogPaymentTransaction",
-                args=[json.dumps(log_data)]
+                args=[json.dumps(log_data)],
             )
-            
+
         except Exception as e:
             self.logger.error(f"Failed to log payment transaction in Fabric: {e}")
-    
+
     async def cleanup(self):
         """Cleanup payment processor sessions"""
-        
+
         for processor_id, session in self.sessions.items():
             if session:
                 await session.close()
-        
+
         self.sessions.clear()
         self.logger.info("Payment processor manager cleanup completed")

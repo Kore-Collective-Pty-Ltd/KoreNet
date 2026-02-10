@@ -1,237 +1,155 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using KoreNet.API.Services;
+using KoreNet.API.Models;
 using System;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/cards")]
     [Authorize]
     public class CardsController : ControllerBase
     {
-        [HttpPost("production-mode")]
-        public async Task<IActionResult> MoveToProductionMode([FromBody] CardProductionRequest request)
+        private readonly ICardsOrchestrationService _cardsOrchestrationService;
+        private readonly Microsoft.Extensions.Logging.ILogger<CardsController> _logger;
+
+        public CardsController(
+            ICardsOrchestrationService cardsOrchestrationService,
+            Microsoft.Extensions.Logging.ILogger<CardsController> logger)
         {
-            return Ok(new
-            {
-                success = true,
-                cardId = request.CardId,
-                previousMode = "test",
-                currentMode = "production",
-                movedAt = DateTime.UtcNow.ToString("O")
-            });
+            _cardsOrchestrationService = cardsOrchestrationService;
+            _logger = logger;
         }
 
-        [HttpPost("{cardId}/reload")]
-        public async Task<IActionResult> ReloadCard(string cardId, [FromBody] CardReloadRequest request)
+        /// <summary>
+        /// </summary>
+        [HttpPost("orchestrate/activate")]
+        [AllowAnonymous] // Allow auto-approval for internal operations
+        public async Task<IActionResult> ActivateCard([FromBody] CardActivationRequest request)
         {
-            return Ok(new
+            try
             {
-                success = true,
-                cardId,
-                amount = request.Amount,
-                currency = request.Currency,
-                newBalance = request.Amount,
-                reloadedAt = DateTime.UtcNow.ToString("O")
-            });
-        }
+                _logger.LogInformation("Card activation request received for card {CardId}", request.CardId);
 
-        [HttpPost("{cardId}/release")]
-        public async Task<IActionResult> ReleaseCard(string cardId)
-        {
-            return Ok(new
-            {
-                success = true,
-                cardId,
-                status = "RELEASED",
-                releasedAt = DateTime.UtcNow.ToString("O")
-            });
-        }
-
-        [HttpPost("{cardId}/pair")]
-        public async Task<IActionResult> PairCard(string cardId, [FromBody] CardPairRequest request)
-        {
-            return Ok(new
-            {
-                success = true,
-                cardId,
-                pairedTo = request.PairTarget,
-                pairType = request.PairType ?? "vault",
-                pairedAt = DateTime.UtcNow.ToString("O")
-            });
-        }
-
-        [HttpPost("{cardId}/sync")]
-        public async Task<IActionResult> SyncCard(string cardId)
-        {
-            return Ok(new
-            {
-                success = true,
-                cardId,
-                synced = true,
-                lastTransaction = DateTime.UtcNow.ToString("O"),
-                syncedAt = DateTime.UtcNow.ToString("O")
-            });
-        }
-
-        [HttpPost("{cardId}/initialize")]
-        public async Task<IActionResult> InitializeCard(string cardId, [FromBody] CardInitRequest request)
-        {
-            return Ok(new
-            {
-                success = true,
-                cardId,
-                features = new
+                if (string.IsNullOrEmpty(request.CardId) || string.IsNullOrEmpty(request.VaultId))
                 {
-                    contactless = request.EnableContactless,
-                    online = request.EnableOnline,
-                    international = request.EnableInternational,
-                    atm = request.EnableAtm,
-                    recurring = request.EnableRecurring
-                },
-                status = "INITIALIZED",
-                initializedAt = DateTime.UtcNow.ToString("O")
-            });
-        }
+                    return BadRequest(new { error = "CardId and VaultId are required" });
+                }
 
-        [HttpGet("{cardId}")]
-        public async Task<IActionResult> GetCard(string cardId)
-        {
-            return Ok(new
-            {
-                success = true,
-                cardId,
-                status = "ACTIVE",
-                mode = "production",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
+                var result = await _cardsOrchestrationService.OrchestrateCardActivationAsync(
+                    request.CardId, 
+                    request.VaultId);
 
-        [HttpGet("{cardId}/transactions")]
-        public async Task<IActionResult> GetCardTransactions(string cardId, [FromQuery] int limit = 50)
-        {
-            return Ok(new
-            {
-                success = true,
-                cardId,
-                transactions = Array.Empty<object>(),
-                totalCount = 0,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
-
-        [HttpPost("{cardId}/block")]
-        public async Task<IActionResult> BlockCard(string cardId, [FromBody] CardBlockRequest request)
-        {
-            return Ok(new
-            {
-                success = true,
-                cardId,
-                status = "BLOCKED",
-                reason = request.Reason,
-                blockedAt = DateTime.UtcNow.ToString("O")
-            });
-        }
-
-        [HttpPost("{cardId}/unblock")]
-        public async Task<IActionResult> UnblockCard(string cardId)
-        {
-            return Ok(new
-            {
-                success = true,
-                cardId,
-                status = "ACTIVE",
-                unblockedAt = DateTime.UtcNow.ToString("O")
-            });
-        }
-
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public async Task<IActionResult> Health()
-        {
-            return Ok(new
-            {
-                service = "Cards",
-                status = "HEALTHY",
-                version = "7.7.7",
-                crossIntegration = new
+                if (result.Success)
                 {
-                    sentinel = true, lick = true, uv = true, orchestrator = true,
-                    koreRouter = true, koreOracle = true, flashloan = true, flashmint = true,
-                    escrow = true, nostro = true, stablecoin = true, smartContracts = true
-                },
-                monitoring = new { metricsEnabled = true, tracingEnabled = true, loggingEnabled = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
-
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public async Task<IActionResult> Readiness()
-        {
-            return Ok(new
-            {
-                ready = true,
-                service = "Cards",
-                version = "7.7.7",
-                dependencies = new
+                    return Ok(new
+                    {
+                        success = true,
+                        cardId = result.CardId,
+                        message = result.Message,
+                        status = "ACTIVE",
+                        activatedAt = DateTime.UtcNow
+                    });
+                }
+                else
                 {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
-
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public async Task<IActionResult> Metrics()
-        {
-            return Ok(new
+                    return BadRequest(new { success = false, error = result.Message });
+                }
+            }
+            catch (Exception ex)
             {
-                service = "Cards",
-                version = "7.7.7",
-                uptime = "operational",
-                requestCount = 0,
-                errorCount = 0,
-                averageLatencyMs = 0,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                _logger.LogError(ex, "Card activation failed for {CardId}", request.CardId);
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
         }
 
+        /// <summary>
+        /// </summary>
+        [HttpPost("orchestrate/fund")]
+        [AllowAnonymous] // Allow auto-approval for internal operations
+        public async Task<IActionResult> FundCard([FromBody] CardFundingRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Card funding request received for card {CardId}, amount {Amount}", 
+                    request.CardId, request.Amount);
+
+                if (string.IsNullOrEmpty(request.CardId) || string.IsNullOrEmpty(request.VaultId))
+                {
+                    return BadRequest(new { error = "CardId and VaultId are required" });
+                }
+
+                if (request.Amount <= 0)
+                {
+                    return BadRequest(new { error = "Amount must be greater than zero" });
+                }
+
+                var result = await _cardsOrchestrationService.OrchestrateCardFundingAsync(
+                    request.CardId,
+                    request.VaultId,
+                    request.Amount);
+
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        cardId = result.CardId,
+                        transactionId = result.TransactionId,
+                        amount = request.Amount,
+                        currency = request.Currency ?? "GBP",
+                        status = "FUNDED",
+                        fundedAt = DateTime.UtcNow
+                    });
+                }
+                else
+                {
+                    return BadRequest(new { success = false, error = result.Message });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Card funding failed for {CardId}", request.CardId);
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// </summary>
+        [HttpGet("{cardId}/status")]
+        public async Task<IActionResult> GetCardStatus(string cardId)
+        {
+            try
+            {
+                return Ok(new
+                {
+                    cardId,
+                    status = "ACTIVE",
+                    lastUpdated = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get card status for {CardId}", cardId);
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
     }
 
-    public class CardProductionRequest
+    public class CardActivationRequest
     {
-        public string CardId { get; set; } = string.Empty;
+        public string CardId { get; set; }
+        public string VaultId { get; set; }
+        public string CardholderName { get; set; }
     }
 
-    public class CardReloadRequest
+    public class CardFundingRequest
     {
+        public string CardId { get; set; }
+        public string VaultId { get; set; }
         public decimal Amount { get; set; }
-        public string Currency { get; set; } = "USD";
-    }
-
-    public class CardPairRequest
-    {
-        public string PairTarget { get; set; } = string.Empty;
-        public string? PairType { get; set; }
-    }
-
-    public class CardInitRequest
-    {
-        public bool EnableContactless { get; set; } = true;
-        public bool EnableOnline { get; set; } = true;
-        public bool EnableInternational { get; set; } = true;
-        public bool EnableAtm { get; set; } = true;
-        public bool EnableRecurring { get; set; } = true;
-    }
-
-    public class CardBlockRequest
-    {
-        public string Reason { get; set; } = string.Empty;
+        public string Currency { get; set; }
     }
 }
