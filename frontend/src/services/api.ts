@@ -203,4 +203,38 @@ export const monitoringService = {
     api.get('/monitoring/alerts', token),
 };
 
+export const internationalReceptorsService = {
+  getStatus: (token: string) =>
+    api.get('/international-receptors/status', token),
+
+  getPorts: (token: string) =>
+    api.get('/international-receptors/ports', token),
+
+  getRecentTransfers: (token: string) =>
+    api.get('/international-receptors/transfers/recent', token),
+
+  submitTransfer: (data: {
+    senderBank: string;
+    senderAccount: string;
+    senderBic: string;
+    beneficiaryName: string;
+    beneficiaryBank: string;
+    beneficiaryAccount: string;
+    beneficiaryBic: string;
+    amount: number;
+    currency: string;
+    rail: string;
+    reference: string;
+    purpose: string;
+    settlement: string;
+    uipTransmit: boolean;
+    ssiConfirmed: boolean;
+    complianceCleared: boolean;
+  }, token: string) =>
+    api.post('/international-receptors/transfer', data, token),
+
+  getComplianceStatus: (token: string) =>
+    api.get('/international-receptors/compliance', token),
+};
+
 export default api;
