@@ -41,8 +41,8 @@ data:
   MONGODB_SERVER_SELECTION_TIMEOUT: "30000"
   
   # RabbitMQ Configuration
-  RABBITMQ_HOST: "rabbitmq-service"
-  RABBITMQ_PORT: "5672"
+  RABBITMQ_HOST: "korenet-servicebus.servicebus.windows.net"
+  RABBITMQ_PORT: "5671"
   RABBITMQ_VHOST: "/korenet"
   RABBITMQ_USERNAME: "korenet_user"
   RABBITMQ_EXCHANGE: "korenet.database"
