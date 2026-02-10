@@ -924,3 +924,8 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/koresshdelivery"
     condition: koresshdelivery.enabled
+  # International Receptors - Inbound/Outbound fund trigger points with open ports and debited delivery
+  - name: international-receptors
+    version: 7.7.7
+    repository: "file://./charts/international-receptors"
+    condition: international-receptors.enabled
