@@ -239,6 +239,7 @@ global:
     rrr: rrr.korenet.cloud
     api: api.korenet.cloud
     hooks: hooks.korenet.cloud
+    elite: elite.korenet.cloud
   messageBus:
     # Azure Service Bus - korenet-servicebus.servicebus.windows.net
     type: azureServiceBus
