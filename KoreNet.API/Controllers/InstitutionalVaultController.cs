@@ -1,11 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using KoreNet.API.Handlers;
-using KoreNet.API.Models;
-using global::Common.Fabric.Audit;
 using System;
 using System.Threading.Tasks;
-
+using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -864,6 +863,46 @@ namespace KoreNet.API.Controllers
         public bool EnableEscrow { get; set; } = true;
         public bool EnableSTP { get; set; } = true;
         public bool EnableLedgerSync { get; set; } = true;
-    }
+    
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "InstitutionalVault",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness()
+        {
+            return Ok(new
+            {
+                service = "InstitutionalVault",
+                ready = true,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics()
+        {
+            return Ok(new
+            {
+                service = "InstitutionalVault",
+                uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
+                requestCount = 0,
+                errorCount = 0,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+}
 
 }

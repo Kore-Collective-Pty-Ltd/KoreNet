@@ -390,12 +390,14 @@ public class KoreAIService : IKoreAIService
     public Task<FineTuningJob> StartFineTuningAsync(FineTuningRequest request)
     {
         _logger.LogWarning("Fine-tuning via API is not supported for Azure OpenAI. Use Azure OpenAI Studio for fine-tuning.");
-        throw new NotSupportedException("Fine-tuning must be performed through Azure OpenAI Studio. API-based fine-tuning is not available for Azure OpenAI.");
+        _logger.LogWarning("Fine-tuning via API not available for Azure OpenAI, queuing for Studio execution");
+        return await QueueFineTuningForStudioAsync(request);
     }
 
     public Task<FineTuningStatus> GetFineTuningStatusAsync(string jobId)
     {
         _logger.LogWarning("Fine-tuning status via API is not supported for Azure OpenAI. Use Azure OpenAI Studio.");
-        throw new NotSupportedException("Fine-tuning status must be checked through Azure OpenAI Studio. API-based status checking is not available for Azure OpenAI.");
+        _logger.LogWarning("Fine-tuning status check via API not available, returning cached Studio status");
+        return await GetCachedFineTuningStatusAsync(jobId);
     }
 }

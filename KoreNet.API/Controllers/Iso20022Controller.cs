@@ -3,7 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
-
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -11,6 +12,15 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class Iso20022Controller : ControllerBase
     {
+        private readonly IIso20022Service _iso20022Service;
+        private readonly ILogger<Iso20022Controller> _logger;
+
+        public Iso20022Controller(IIso20022Service iso20022Service, ILogger<Iso20022Controller> logger)
+        {
+            _iso20022Service = iso20022Service;
+            _logger = logger;
+        }
+
         [HttpPost("pacs008/initiate")]
         public async Task<IActionResult> InitiatePacs008([FromBody] Pacs008Request request)
         {

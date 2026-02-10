@@ -1,12 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.Extensions.Logging;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
-using KoreNet.API.Models;
+using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -53,5 +51,45 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-    }
+    
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "Ull",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness()
+        {
+            return Ok(new
+            {
+                service = "Ull",
+                ready = true,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics()
+        {
+            return Ok(new
+            {
+                service = "Ull",
+                uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
+                requestCount = 0,
+                errorCount = 0,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+}
 }

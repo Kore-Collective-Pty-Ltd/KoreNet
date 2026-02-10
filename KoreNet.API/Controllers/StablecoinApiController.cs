@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
-
+using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -10,6 +12,15 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class StablecoinApiController : ControllerBase
     {
+        private readonly IStablecoinService _stablecoinService;
+        private readonly ILogger<StablecoinApiController> _logger;
+
+        public StablecoinApiController(IStablecoinService stablecoinService, ILogger<StablecoinApiController> logger)
+        {
+            _stablecoinService = stablecoinService;
+            _logger = logger;
+        }
+
         [HttpPost("mint")]
         public async Task<IActionResult> Mint([FromBody] StablecoinMintRequest request)
         {

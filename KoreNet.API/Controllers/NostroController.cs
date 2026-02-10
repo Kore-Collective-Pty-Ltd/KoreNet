@@ -2,13 +2,24 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
-
+using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
     public class NostroController : ControllerBase
     {
+        private readonly INostroService _nostroService;
+        private readonly ILogger<NostroController> _logger;
+
+        public NostroController(INostroService nostroService, ILogger<NostroController> logger)
+        {
+            _nostroService = nostroService;
+            _logger = logger;
+        }
+
         [HttpPost("register")]
         public async Task<IActionResult> RegisterNostroAccount([FromBody] NostroRegisterRequest request)
         {

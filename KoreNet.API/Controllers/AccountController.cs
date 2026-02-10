@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
-
+using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -10,6 +12,15 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class AccountController : ControllerBase
     {
+        private readonly IAccountOrchestrationService _accountOrchestrationService;
+        private readonly ILogger<AccountController> _logger;
+
+        public AccountController(IAccountOrchestrationService accountOrchestrationService, ILogger<AccountController> logger)
+        {
+            _accountOrchestrationService = accountOrchestrationService;
+            _logger = logger;
+        }
+
         [HttpPost("create")]
         public async Task<IActionResult> CreateAccount([FromBody] CreateAccountApiRequest request)
         {

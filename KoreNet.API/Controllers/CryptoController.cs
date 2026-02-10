@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
-
+using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -10,6 +12,15 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class CryptoController : ControllerBase
     {
+        private readonly ICryptoService _cryptoService;
+        private readonly ILogger<CryptoController> _logger;
+
+        public CryptoController(ICryptoService cryptoService, ILogger<CryptoController> logger)
+        {
+            _cryptoService = cryptoService;
+            _logger = logger;
+        }
+
         [HttpPost("transfer")]
         public async Task<IActionResult> Transfer([FromBody] CryptoTransferRequest request)
         {
