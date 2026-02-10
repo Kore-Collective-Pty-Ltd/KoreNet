@@ -344,6 +344,9 @@ jobs:
             "teams-integration")
               DOCKERFILE_PATH="Teams.Integration.Module/Dockerfile"
               ;;
+            "international-receptors")
+              DOCKERFILE_PATH="InternationalReceptors.Module/Dockerfile"
+              ;;
             # Services with Dockerfiles in charts/ directories
             "atomicswap"|"bitcoin-node"|"charts"|"common-fabric"|"compliance"|"controlcenter"|"docs"|"flashloan"|"flashmint"|"governance"|"isdo"|"keymanager"|"korehq"|"korenow"|"korevault-master"|"paylockx-monitor"|"quest"|"security"|"smartcontract"|"unify")
               DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
