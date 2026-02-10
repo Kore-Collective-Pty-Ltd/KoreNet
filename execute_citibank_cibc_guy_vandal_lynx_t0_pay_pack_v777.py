@@ -914,7 +914,7 @@ def generate_pay_pack_v777_pdf(execution_results: Dict[str, Any]) -> str:
     styles = getSampleStyleSheet()
     styles.add(ParagraphStyle(name='SectionTitle', parent=styles['Heading1'], fontSize=12, textColor=CITI_BLUE, spaceAfter=10, spaceBefore=15, alignment=TA_CENTER, fontName='Helvetica-Bold'))
     styles.add(ParagraphStyle(name='SubsectionTitle', parent=styles['Heading2'], fontSize=10, textColor=CITI_LIGHT_BLUE, spaceAfter=6, spaceBefore=10, fontName='Helvetica-Bold'))
-    styles.add(ParagraphStyle(name='BodyText', parent=styles['Normal'], fontSize=9, spaceAfter=6, alignment=TA_LEFT))
+    styles.add(ParagraphStyle(name='BodyText2', parent=styles['Normal'], fontSize=9, spaceAfter=6, alignment=TA_LEFT))
     styles.add(ParagraphStyle(name='SwiftRaw', parent=styles['Normal'], fontName='Courier', fontSize=7, spaceAfter=2, leftIndent=10))
     
     def create_table_style(header_color=CITI_BLUE):
@@ -1092,7 +1092,7 @@ def generate_pay_pack_v777_pdf(execution_results: Dict[str, Any]) -> str:
         "Contact CIBC treasury department with the above references to locate the funds.",
     ]
     for inst in locate_instructions:
-        story.append(Paragraph(f"- {inst}", styles['BodyText']))
+        story.append(Paragraph(f"- {inst}", styles['BodyText2']))
     story.append(Spacer(1, 0.15*inch))
     
     story.append(Paragraph("2. INSTRUCTIONS TO THE BANK", styles['SubsectionTitle']))
@@ -1104,11 +1104,11 @@ def generate_pay_pack_v777_pdf(execution_results: Dict[str, Any]) -> str:
         "Send MT910 confirmation to the originating bank upon credit posting.",
     ]
     for inst in bank_instructions:
-        story.append(Paragraph(f"- {inst}", styles['BodyText']))
+        story.append(Paragraph(f"- {inst}", styles['BodyText2']))
     story.append(PageBreak())
     
     story.append(Paragraph("MT103 OFFICIAL CUSTOMER COPY", styles['SectionTitle']))
-    story.append(Paragraph(f"Barcode: {TRN}-{UETR[:8]}", styles['BodyText']))
+    story.append(Paragraph(f"Barcode: {TRN}-{UETR[:8]}", styles['BodyText2']))
     story.append(Spacer(1, 0.15*inch))
     mt103 = generate_mt103_message()
     for line in mt103.strip().split('\n'):
@@ -1330,7 +1330,7 @@ def generate_pay_pack_v777_pdf(execution_results: Dict[str, Any]) -> str:
     story.append(Paragraph("REMITTANCE ADVICE", styles['SectionTitle']))
     story.append(Spacer(1, 0.15*inch))
     story.append(Paragraph("KORE COLLECTIVE (PTY) LTD", styles['SubsectionTitle']))
-    story.append(Paragraph(f"Registration: {KORE_COLLECTIVE_REG}", styles['BodyText']))
+    story.append(Paragraph(f"Registration: {KORE_COLLECTIVE_REG}", styles['BodyText2']))
     story.append(Spacer(1, 0.2*inch))
     
     remit_data = [
