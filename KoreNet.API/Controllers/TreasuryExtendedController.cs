@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
-
+using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -10,6 +12,15 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class TreasuryExtendedController : ControllerBase
     {
+        private readonly ITreasuryExtendedService _treasuryExtendedService;
+        private readonly ILogger<TreasuryExtendedController> _logger;
+
+        public TreasuryExtendedController(ITreasuryExtendedService treasuryExtendedService, ILogger<TreasuryExtendedController> logger)
+        {
+            _treasuryExtendedService = treasuryExtendedService;
+            _logger = logger;
+        }
+
         [HttpPost("fund-release")]
         public async Task<IActionResult> FundRelease([FromBody] TreasuryFundReleaseRequest request)
         {
