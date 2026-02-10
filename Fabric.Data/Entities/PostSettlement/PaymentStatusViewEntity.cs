@@ -16,6 +16,7 @@ namespace Fabric.Data.Entities.PostSettlement
     [Index(nameof(IsFrozen))]
     [Index(nameof(SlaDeadline))]
     [Index(nameof(EscalationLevel))]
+    [Index(nameof(UETR))]
     [Index(nameof(LastEvidenceAt))]
     public class PaymentStatusViewEntity
     {
