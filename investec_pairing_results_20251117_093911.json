@@ -1,0 +1,37 @@
+[
+  {
+    "success": false,
+    "entity": "Francis Hendrika van Heerden",
+    "error": "Vault creation failed"
+  },
+  {
+    "success": false,
+    "entity": "Marjorie Bingham",
+    "error": "Vault creation failed"
+  },
+  {
+    "success": false,
+    "entity": "Kore Collective Pty Ltd",
+    "error": "Vault creation failed"
+  },
+  {
+    "success": false,
+    "entity": "David A Ford",
+    "error": "Vault creation failed"
+  },
+  {
+    "success": false,
+    "entity": "Attorneys Trust Account",
+    "error": "Vault creation failed"
+  },
+  {
+    "success": false,
+    "entity": "NOMFC",
+    "error": "Vault creation failed"
+  },
+  {
+    "success": false,
+    "entity": "Bryan Wayne Maiden",
+    "error": "Vault creation failed"
+  }
+]

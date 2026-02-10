@@ -4,11 +4,12 @@ using KoreNet.API.Handlers;
 using KoreNet.API.Models;
 using System.Security.Cryptography;
 using System.Text;
-using Common.Fabric.Security;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Security;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
+using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -22,6 +23,8 @@ namespace KoreNet.API.Controllers
         private readonly IConfiguration _configuration;
         private readonly IKoreIdService _koreIdService;
         private readonly ILogger<OnboardingController> _logger;
+        private readonly IEmailNotificationService _emailService;
+        private readonly IRoleAssignmentService _roleAssignmentService;
 
         public OnboardingController(
             IIdentityHandler identityHandler,
@@ -29,7 +32,9 @@ namespace KoreNet.API.Controllers
             IAuditTrail auditTrail,
             IConfiguration configuration,
             IKoreIdService koreIdService,
-            ILogger<OnboardingController> logger)
+            ILogger<OnboardingController> logger,
+            IEmailNotificationService emailService,
+            IRoleAssignmentService roleAssignmentService)
         {
             _identityHandler = identityHandler;
             _encryption = encryption;
@@ -37,6 +42,8 @@ namespace KoreNet.API.Controllers
             _configuration = configuration;
             _koreIdService = koreIdService;
             _logger = logger;
+            _emailService = emailService;
+            _roleAssignmentService = roleAssignmentService;
         }
 
         [HttpPost("register")]
@@ -482,48 +489,161 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health()
+        [HttpPost("bank-account-owner")]
+        public async Task<IActionResult> CreateBankAccountOwner([FromBody] BankAccountOwnerOnboardingRequest request)
         {
-            return Ok(new
+            try
             {
-                service = "Onboarding",
-                status = "HEALTHY",
-                version = "7.7.7",
-                crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                _logger.LogInformation("Creating bank account owner profile for {Email}", request.Email);
+
+                var userId = _koreIdService.GenerateEntityKoreId();
+                var koreId = _koreIdService.GenerateEntityKoreId();
+
+                var dobEncrypted = await _encryption.EncryptAsync(request.DateOfBirth.ToString("yyyy-MM-dd"));
+
+                var accountLinks = new List<AccountLinkSummary>();
+                var bankAccountDetails = new Dictionary<string, (string Bank, string AccountNumber, string Currency)>
+                {
+                    ["HSBC"] = ("HSBC UK Bank plc", "64704371", "USD"),
+                    ["BARCLAYS"] = ("Barclays Plc London", "42622661", "GBP"),
+                    ["JPMORGAN"] = ("JP Morgan Private Bank", "820251115", "USD"),
+                    ["INVESTEC"] = ("Investec Bank Limited", "50023258486", "ZAR")
+                };
+
+                foreach (var bankKey in request.BankAccountIds)
+                {
+                    if (bankAccountDetails.TryGetValue(bankKey.ToUpper(), out var details))
+                    {
+                        var linkId = _koreIdService.GenerateEntityKoreId();
+                        accountLinks.Add(new AccountLinkSummary
+                        {
+                            Bank = details.Bank,
+                            AccountNumber = details.AccountNumber,
+                            Currency = details.Currency,
+                            Role = "AccountOwner",
+                            LinkId = linkId
+                        });
+
+                        await _auditTrail.LogAsync("ACCOUNT_USER_LINK_CREATED", new
+                        {
+                            linkId,
+                            userId,
+                            bank = details.Bank,
+                            accountNumber = MaskAccountNumber(details.AccountNumber),
+                            role = "AccountOwner",
+                            timestamp = DateTime.UtcNow
+                        });
+                    }
+                }
+
+                var requestedPermissions = new List<string>
+                {
+                    "accounts.read",
+                    "accounts.write",
+                    "transfers.read",
+                    "transfers.initiate",
+                    "cards.read",
+                    "cards.manage",
+                    "statements.read",
+                    "vault.read"
+                };
+
+                var assignedRoles = await _roleAssignmentService.AssignRolesAsync(userId, requestedPermissions);
+
+                var activationTokenId = _koreIdService.GenerateEntityKoreId();
+                var tokenExpiresAt = DateTime.UtcNow.AddHours(24);
+
+                var activationToken = GenerateActivationToken(userId, request.Email, activationTokenId, tokenExpiresAt);
+
+                var activationUrl = $"https://cards.korenet.cloud/activate?token={activationToken}";
+
+                var linkedAccountsSummary = accountLinks.Select(a => $"{a.Bank} - {a.AccountNumber} ({a.Currency})").ToArray();
+
+                await _emailService.SendAccountActivationEmailAsync(
+                    request.Email,
+                    request.FullName,
+                    activationUrl,
+                    linkedAccountsSummary
+                );
+
+                await _auditTrail.LogAsync("BANK_ACCOUNT_OWNER_ONBOARDING", new
+                {
+                    userId,
+                    koreId,
+                    email = request.Email,
+                    fullName = request.FullName,
+                    linkedAccountsCount = accountLinks.Count,
+                    assignedRoles,
+                    activationTokenId,
+                    tokenExpiresAt,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return Ok(new BankAccountOwnerOnboardingResponse
+                {
+                    Success = true,
+                    UserId = userId,
+                    KoreId = koreId,
+                    Email = request.Email,
+                    ActivationToken = activationToken,
+                    TokenExpiresAt = tokenExpiresAt,
+                    ActivationUrl = activationUrl,
+                    LinkedAccounts = accountLinks.ToArray(),
+                    AssignedRoles = assignedRoles.ToArray(),
+                    Message = $"Bank account owner profile created successfully. Activation email sent to {request.Email}. The activation link is valid for 24 hours."
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error creating bank account owner profile for {Email}", request.Email);
+                await _auditTrail.LogAsync("BANK_ACCOUNT_OWNER_ONBOARDING_ERROR", new
+                {
+                    email = request.Email,
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
         }
 
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness()
+        private string GenerateActivationToken(string userId, string email, string tokenId, DateTime expiresAt)
         {
-            return Ok(new
+            var secretKey = _configuration["JWT:SecretKey"];
+            var issuer = _configuration["JWT:Issuer"] ?? "korenet.cloud";
+            var audience = _configuration["JWT:Audience"] ?? "api.korenet.cloud";
+
+            var key = Encoding.UTF8.GetBytes(secretKey);
+            var tokenDescriptor = new SecurityTokenDescriptor
             {
-                service = "Onboarding",
-                ready = true,
-                dependencies = new { database = true, messageBus = true, cache = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                Subject = new System.Security.Claims.ClaimsIdentity(new[]
+                {
+                    new System.Security.Claims.Claim("sub", userId),
+                    new System.Security.Claims.Claim("email", email),
+                    new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Email, email),
+                    new System.Security.Claims.Claim("preferred_username", email),
+                    new System.Security.Claims.Claim("purpose", "activate_user"),
+                    new System.Security.Claims.Claim("jti", tokenId)
+                }),
+                Expires = expiresAt,
+                Issuer = issuer,
+                Audience = audience,
+                SigningCredentials = new SigningCredentials(
+                    new SymmetricSecurityKey(key),
+                    SecurityAlgorithms.HmacSha256Signature)
+            };
+
+            var tokenHandler = new JwtSecurityTokenHandler();
+            tokenHandler.MapInboundClaims = false;
+            var token = tokenHandler.CreateToken(tokenDescriptor);
+            return tokenHandler.WriteToken(token);
         }
 
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics()
+        private string MaskAccountNumber(string accountNumber)
         {
-            return Ok(new
-            {
-                service = "Onboarding",
-                uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
-                requestCount = 0,
-                errorCount = 0,
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            if (string.IsNullOrEmpty(accountNumber) || accountNumber.Length <= 4)
+                return "****";
+            return "****" + accountNumber.Substring(accountNumber.Length - 4);
         }
-
     }
 
     public class UserRegistrationRequest

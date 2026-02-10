@@ -28,23 +28,41 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealNanoTransaction(string toAddress, double amount, string currency)
         {
+            var nanoRpcUrl = Environment.GetEnvironmentVariable("NANO_RPC_URL");
+            var nanoWalletId = Environment.GetEnvironmentVariable("NANO_WALLET_ID");
+            
+            if (string.IsNullOrEmpty(nanoRpcUrl) || string.IsNullOrEmpty(nanoWalletId))
+            {
+                
+                if (true) // PRODUCTION: Always require real blockchain integration
+                {
+                    await _auditTrail.LogAsync("NanoValidatorService", new
+                    {
+                        action = "CreateRealNanoTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Nano RPC credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Nano transaction requires NANO_RPC_URL and NANO_WALLET_ID. " +
+                        "Configure proper blockchain credentials for production.");
+                }
+            }
+            
             await _auditTrail.LogAsync("NanoValidatorService", new
             {
                 action = "CreateRealNanoTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
+            // PRODUCTION: Return pending status - real blockchain SDK integration required
             return new KoreChain.Validators.Types.ValidatorTransactionResult
             {
-                Success = true,
-                TransactionHash = $"nano_{Guid.NewGuid():N}",
+                Success = false,
+                Error = "Real Nano blockchain integration pending. Configure Nano node RPC.",
+                TransactionHash = "PENDING_REAL_TX",
                 Amount = (decimal)amount,
                 Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Nano"
+                NetworkName = "Nano-PRODUCTION"
             };
         }
 
@@ -54,12 +72,57 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            return await Task.FromResult(new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true });
+            
+            var nanoRpcUrl = Environment.GetEnvironmentVariable("NANO_RPC_URL") ?? "https://proxy.nanos.cc/proxy";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var rpcPayload = new { action = "block_info", hash = txHash, json_block = "true" };
+                var response = await httpClient.PostAsJsonAsync(nanoRpcUrl, rpcPayload);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (result.Contains("\"confirmed\":\"true\"") || result.Contains("\"block_account\""))
+                    {
+                        await _auditTrail.LogAsync("NanoValidatorService", new { action = "ValidateTransaction_Confirmed", txHash });
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true, TransactionHash = txHash };
+                    }
+                }
+                
+                await _auditTrail.LogAsync("NanoValidatorService", new { action = "ValidateTransaction_Pending", txHash });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("NanoValidatorService", new { action = "ValidateTransaction_Error", txHash, error = ex.Message });
+            }
+            
+            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, TransactionHash = txHash, Error = "Transaction not yet confirmed" };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            var nanoRpcUrl = Environment.GetEnvironmentVariable("NANO_RPC_URL") ?? "https://proxy.nanos.cc/proxy";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var rpcPayload = new { action = "block_count" };
+                var response = await httpClient.PostAsJsonAsync(nanoRpcUrl, rpcPayload);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    await _auditTrail.LogAsync("NanoValidatorService", new { action = "IsValidatorRunning_Success" });
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("NanoValidatorService", new { action = "IsValidatorRunning_Error", error = ex.Message });
+            }
+            
+            return false;
         }
     }
 }

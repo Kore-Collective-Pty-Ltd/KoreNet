@@ -1,0 +1,38 @@
+{
+  "execution_timestamp": "2026-01-10T06:52:07.383090+00:00",
+  "source_account": {
+    "bank_name": "ABN AMRO Bank N.V.",
+    "swift_code": "ABNANL2A",
+    "iban": "NL12ABNA0555670082",
+    "iban_formatted": "NL12 ABNA 0555 6700 82",
+    "account_name": "Kore Collective - ABN AMRO Treasury Account (EUR)",
+    "account_type": "Treasury / Institutional",
+    "country": "Netherlands",
+    "address": "Gustav Mahlerlaan 10, 1082 PP Amsterdam, Netherlands",
+    "vault_id": "ABN-AMRO-TREASURY-EUR"
+  },
+  "payments": [
+    {
+      "id": "HMK-NOTARIES-50M",
+      "beneficiary": "Holdinga Matthijssen Kraak B.V.",
+      "amount": 50000000.0,
+      "currency": "EUR",
+      "status": "INITIATED",
+      "transfer_id": null,
+      "uetr": "4e1a538c-4158-4e52-8589-540769785143",
+      "trn": "ABN-HMK-20260110065207",
+      "pdf_path": "/home/ubuntu/repos/KoreNet/payment_artifacts/abn_amro_dual_50m_eur_sepa/HMK-NOTARIES-50M_comprehensive_pack_20260110_065207.pdf"
+    },
+    {
+      "id": "ATREIDES-50M",
+      "beneficiary": "ATREIDES PTE. LTD.",
+      "amount": 50000000.0,
+      "currency": "EUR",
+      "status": "INITIATED",
+      "transfer_id": null,
+      "uetr": "b467ca6e-874d-42a4-a210-3d7a40bd738f",
+      "trn": "ABN-ATR-20260110065208",
+      "pdf_path": "/home/ubuntu/repos/KoreNet/payment_artifacts/abn_amro_dual_50m_eur_sepa/ATREIDES-50M_comprehensive_pack_20260110_065207.pdf"
+    }
+  ]
+}

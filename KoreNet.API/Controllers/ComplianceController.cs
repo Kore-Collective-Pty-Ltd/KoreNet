@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Common.Fabric.Compliance;
 
 namespace KoreNet.API.Controllers
 {
@@ -11,37 +13,203 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class ComplianceController : ControllerBase
     {
+        private readonly ILogger<ComplianceController> _logger;
+        private readonly IComplianceGatewayService _complianceGateway;
+
+        public ComplianceController(
+            ILogger<ComplianceController> logger,
+            IComplianceGatewayService complianceGateway)
+        {
+            _logger = logger;
+            _complianceGateway = complianceGateway;
+        }
+
         [HttpPost("verify")]
         public async Task<IActionResult> VerifyCompliance([FromBody] ComplianceVerificationRequest request)
         {
             try
             {
-                var verificationId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-                
-                var checkResults = request.Checks.Select(check => new
+                var fullRequest = new FullComplianceRequest
                 {
-                    checkType = check,
-                    status = "PASSED",
-                    timestamp = DateTime.UtcNow.ToString("O"),
-                    details = $"{check} verification completed successfully"
-                }).ToList();
+                    EntityId = request.EntityId ?? string.Empty,
+                    EntityName = request.EntityName ?? string.Empty,
+                    EntityType = request.EntityType ?? "CORPORATE",
+                    CountryCode = request.CountryCode ?? request.Jurisdiction ?? "ZA",
+                    Amount = request.Amount,
+                    Currency = request.Currency ?? "USD",
+                    VaultId = request.VaultId ?? string.Empty,
+                    TransactionId = request.TransactionId ?? string.Empty,
+                    TransactionType = request.TransactionType ?? string.Empty,
+                    BopCategory = request.BopCategory ?? string.Empty,
+                    FicRegistrationNumber = request.FicRegistrationNumber ?? string.Empty,
+                    SourceOfFundsType = request.SourceOfFundsType ?? string.Empty,
+                    SourceOfFundsDescription = request.SourceOfFundsDescription ?? string.Empty,
+                    SupportingDocumentReference = request.SupportingDocumentReference ?? string.Empty,
+                    OriginatingInstitution = request.OriginatingInstitution ?? string.Empty
+                };
+
+                var result = await _complianceGateway.RunParallelComplianceCheckAsync(fullRequest, 30, HttpContext.RequestAborted);
 
                 return Ok(new
                 {
-                    success = true,
-                    verificationId,
-                    mode = request.VerificationMode ?? "strict",
-                    jurisdiction = request.Jurisdiction ?? "ZA",
-                    regulatoryFramework = request.RegulatoryFramework ?? "SARB_BASEL_III",
-                    checkResults,
-                    allChecksPassed = true,
-                    complianceScore = 100,
-                    verifiedAt = DateTime.UtcNow.ToString("O"),
-                    message = $"All {request.Checks.Length} compliance checks passed"
+                    success = result.IsOverallCompliant,
+                    correlationId = result.CorrelationId,
+                    overallStatus = result.OverallStatus,
+                    checksPerformed = result.ChecksPerformed,
+                    checksPassed = result.ChecksPassed,
+                    processingTimeMs = result.ProcessingTimeMs,
+                    parallelismUsed = result.ParallelismUsed,
+                    checks = result.GetAllChecks().Select(c => new
+                    {
+                        checkName = c.CheckName,
+                        status = c.Status,
+                        passed = c.IsPassed,
+                        standard = c.Standard,
+                        details = c.Details,
+                        riskLevel = c.RiskLevel,
+                        timestamp = c.Timestamp.ToString("O")
+                    }),
+                    verifiedAt = result.CompletionTimestamp.ToString("O")
                 });
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Compliance verification failed");
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("full-check")]
+        public async Task<IActionResult> RunFullComplianceCheck([FromBody] FullComplianceRequest request)
+        {
+            try
+            {
+                var result = await _complianceGateway.RunParallelComplianceCheckAsync(request, 30, HttpContext.RequestAborted);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Full compliance check failed for entity {EntityId}", request.EntityId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("kyc")]
+        public async Task<IActionResult> RunKycVerification([FromBody] FullComplianceRequest request)
+        {
+            try
+            {
+                var result = await _complianceGateway.RunFullComplianceCheckAsync(request, HttpContext.RequestAborted);
+                return Ok(new { check = result.KycVerification, correlationId = result.CorrelationId });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "KYC verification failed for entity {EntityId}", request.EntityId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("sanctions/ofac")]
+        public async Task<IActionResult> RunOfacCheck([FromBody] FullComplianceRequest request)
+        {
+            try
+            {
+                var result = await _complianceGateway.RunFullComplianceCheckAsync(request, HttpContext.RequestAborted);
+                return Ok(new { check = result.OfacSanctionsCheck, correlationId = result.CorrelationId });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "OFAC check failed for entity {EntityId}", request.EntityId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("sanctions/un")]
+        public async Task<IActionResult> RunUnSanctionsCheck([FromBody] FullComplianceRequest request)
+        {
+            try
+            {
+                var result = await _complianceGateway.RunFullComplianceCheckAsync(request, HttpContext.RequestAborted);
+                return Ok(new { check = result.UnSanctionsCheck, correlationId = result.CorrelationId });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "UN sanctions check failed for entity {EntityId}", request.EntityId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("sanctions/eu")]
+        public async Task<IActionResult> RunEuSanctionsCheck([FromBody] FullComplianceRequest request)
+        {
+            try
+            {
+                var result = await _complianceGateway.RunFullComplianceCheckAsync(request, HttpContext.RequestAborted);
+                return Ok(new { check = result.EuSanctionsCheck, correlationId = result.CorrelationId });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "EU sanctions check failed for entity {EntityId}", request.EntityId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("pep")]
+        public async Task<IActionResult> RunPepScreening([FromBody] FullComplianceRequest request)
+        {
+            try
+            {
+                var result = await _complianceGateway.RunFullComplianceCheckAsync(request, HttpContext.RequestAborted);
+                return Ok(new { check = result.PepScreening, correlationId = result.CorrelationId });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "PEP screening failed for entity {EntityId}", request.EntityId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("sarb")]
+        public async Task<IActionResult> RunSarbCompliance([FromBody] FullComplianceRequest request)
+        {
+            try
+            {
+                var result = await _complianceGateway.RunFullComplianceCheckAsync(request, HttpContext.RequestAborted);
+                return Ok(new { check = result.SarbCompliance, correlationId = result.CorrelationId });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "SARB compliance check failed for entity {EntityId}", request.EntityId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("basel")]
+        public async Task<IActionResult> RunBaselCheck([FromBody] FullComplianceRequest request)
+        {
+            try
+            {
+                var result = await _complianceGateway.RunFullComplianceCheckAsync(request, HttpContext.RequestAborted);
+                return Ok(new { check = result.BaselIIICompliance, correlationId = result.CorrelationId });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Basel III check failed for entity {EntityId}", request.EntityId);
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("source-of-funds")]
+        public async Task<IActionResult> RunSourceOfFundsCheck([FromBody] FullComplianceRequest request)
+        {
+            try
+            {
+                var result = await _complianceGateway.RunFullComplianceCheckAsync(request, HttpContext.RequestAborted);
+                return Ok(new { check = result.SourceOfFundsVerification, correlationId = result.CorrelationId });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Source of funds check failed for entity {EntityId}", request.EntityId);
                 return BadRequest(new { success = false, error = ex.Message });
             }
         }
@@ -92,9 +260,24 @@ namespace KoreNet.API.Controllers
 
     public class ComplianceVerificationRequest
     {
-        public string VerificationMode { get; set; }
-        public string[] Checks { get; set; }
-        public string Jurisdiction { get; set; }
-        public string RegulatoryFramework { get; set; }
+        public string EntityId { get; set; } = string.Empty;
+        public string EntityName { get; set; } = string.Empty;
+        public string EntityType { get; set; } = "CORPORATE";
+        public string CountryCode { get; set; } = "ZA";
+        public string Jurisdiction { get; set; } = "ZA";
+        public string VerificationMode { get; set; } = "strict";
+        public string[] Checks { get; set; } = Array.Empty<string>();
+        public string RegulatoryFramework { get; set; } = "SARB_BASEL_III";
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "USD";
+        public string VaultId { get; set; } = string.Empty;
+        public string TransactionId { get; set; } = string.Empty;
+        public string TransactionType { get; set; } = string.Empty;
+        public string BopCategory { get; set; } = string.Empty;
+        public string FicRegistrationNumber { get; set; } = string.Empty;
+        public string SourceOfFundsType { get; set; } = string.Empty;
+        public string SourceOfFundsDescription { get; set; } = string.Empty;
+        public string SupportingDocumentReference { get; set; } = string.Empty;
+        public string OriginatingInstitution { get; set; } = string.Empty;
     }
 }

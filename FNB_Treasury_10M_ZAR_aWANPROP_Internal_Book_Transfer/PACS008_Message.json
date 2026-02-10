@@ -1,0 +1,59 @@
+{
+  "Document": {
+    "FIToFICstmrCdtTrf": {
+      "GrpHdr": {
+        "MsgId": "KORE-TXN-30122514/B3D69001",
+        "CreDtTm": "2025-12-30T14:41:25.207896+00:00",
+        "NbOfTxs": "1",
+        "SttlmInf": {
+          "SttlmMtd": "CLRG",
+          "ClrSys": {
+            "Cd": "RTG"
+          }
+        }
+      },
+      "CdtTrfTxInf": {
+        "PmtId": {
+          "InstrId": "KORE-TXN-30122514/B3D69001",
+          "EndToEndId": "325E6EB0-3EB8-4B6D-BF84-F55361FE3BBA",
+          "TxId": "TRN202512301441259C4128",
+          "UETR": "325E6EB0-3EB8-4B6D-BF84-F55361FE3BBA"
+        },
+        "IntrBkSttlmAmt": {
+          "Ccy": "ZAR",
+          "Value": "10000000.00"
+        },
+        "Dbtr": {
+          "Nm": "Kore Collective Pty Ltd - FNB Treasury"
+        },
+        "DbtrAcct": {
+          "Id": {
+            "Othr": {
+              "Id": "62792142095"
+            }
+          }
+        },
+        "DbtrAgt": {
+          "FinInstnId": {
+            "BICFI": "FIRNZAJJ"
+          }
+        },
+        "CdtrAgt": {
+          "FinInstnId": {
+            "BICFI": "FIRNZAJJ"
+          }
+        },
+        "Cdtr": {
+          "Nm": "aWANPROP"
+        },
+        "CdtrAcct": {
+          "Id": {
+            "Othr": {
+              "Id": "63101403002"
+            }
+          }
+        }
+      }
+    }
+  }
+}

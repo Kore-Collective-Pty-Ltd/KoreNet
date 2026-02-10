@@ -1,0 +1,35 @@
+{
+  "eventId": "evt-sample-recon-mismatch-001",
+  "eventType": "ReconciliationMismatch",
+  "eventVersion": "1.0",
+  "timestampUtc": "2026-01-05T12:00:00.000Z",
+  "source": "reconciliation-router",
+  "severity": "WARNING",
+  "koreId": "050126TX/22222222-2222-2222-2222-222222222222",
+  "correlationId": "corr-sample-002",
+  "stateHint": "MISMATCH",
+  "payload": {
+    "reconciliationType": "INTERNAL_BANK",
+    "mismatchType": "AMOUNT",
+    "mismatches": [
+      {
+        "type": "INTERNAL_BANK",
+        "field": "amount",
+        "internalValue": "249500.00",
+        "bankValue": "250000.00",
+        "difference": "500.00"
+      }
+    ],
+    "internalRecord": {
+      "amount": "249500.00",
+      "currency": "ZAR",
+      "postedAt": "2026-01-05T11:45:00.000Z"
+    },
+    "bankRecord": {
+      "amount": "250000.00",
+      "currency": "ZAR",
+      "valueDate": "2026-01-05"
+    },
+    "detectedAt": "2026-01-05T12:00:00.000Z"
+  }
+}

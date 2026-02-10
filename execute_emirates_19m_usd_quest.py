@@ -9,10 +9,14 @@ import os
 from datetime import datetime
 from typing import Dict, Any
 
-QUEST_API_URL = os.getenv("QUEST_API_URL", "https://controlcenter-backend.azurewebsites.net/api/v1/quest/transaction/process")
+QUEST_API_URL = os.getenv(
+    "QUEST_API_URL",
+    "https://controlcenter-backend.azurewebsites.net/api/v1/quest/transaction/process",
+)
 
 TRANSFER_DETAILS = {
-    "transaction_id": "EMIRATES-19M-USD-QUEST-" + datetime.utcnow().strftime("%Y%m%d-%H%M%S"),
+    "transaction_id": "EMIRATES-19M-USD-QUEST-"
+    + datetime.utcnow().strftime("%Y%m%d-%H%M%S"),
     "amount": 19000000.00,
     "currency": "USD",
     "originator": {
@@ -21,7 +25,7 @@ TRANSFER_DETAILS = {
         "bank": "Capitec Bank",
         "branch_code": "470010",
         "swift": "CABLZAJJ",
-        "jurisdiction": "ZA"
+        "jurisdiction": "ZA",
     },
     "beneficiary": {
         "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
@@ -29,12 +33,13 @@ TRANSFER_DETAILS = {
         "iban": "AE100340003708501517102",
         "swift_code": "MEBLAEADXXX",
         "bank": "Mashreq Bank - Emirates Branch",
-        "jurisdiction": "AE"
+        "jurisdiction": "AE",
     },
     "purpose": "Commercial Payment - Emirates Settlement Transfer via QUEST",
     "settlement_rail": "SWIFT",
-    "priority": "INSTITUTIONAL_HIGH"
+    "priority": "INSTITUTIONAL_HIGH",
 }
+
 
 def execute_quest_transfer() -> Dict[str, Any]:
     """Execute transfer via QUEST system"""
@@ -48,7 +53,7 @@ def execute_quest_transfer() -> Dict[str, Any]:
     print(f"SWIFT: {TRANSFER_DETAILS['beneficiary']['swift_code']}")
     print(f"Bank: {TRANSFER_DETAILS['beneficiary']['bank']}")
     print(f"\nQUEST API URL: {QUEST_API_URL}")
-    
+
     quest_payload = {
         "amount": TRANSFER_DETAILS["amount"],
         "currency": TRANSFER_DETAILS["currency"],
@@ -64,95 +69,98 @@ def execute_quest_transfer() -> Dict[str, Any]:
         "settlement_rail": TRANSFER_DETAILS["settlement_rail"],
         "priority": TRANSFER_DETAILS["priority"],
         "transfer_type": "INTERNATIONAL_SWIFT",
-        "originator_name": TRANSFER_DETAILS["originator"]["name"]
+        "originator_name": TRANSFER_DETAILS["originator"]["name"],
     }
-    
+
     print(f"\n📤 Sending transfer request to QUEST...")
     print(f"Payload: {json.dumps(quest_payload, indent=2)}")
-    
+
     try:
         response = requests.post(
             QUEST_API_URL,
             json=quest_payload,
             headers={"Content-Type": "application/json"},
-            timeout=30
+            timeout=30,
         )
-        
+
         print(f"\n📨 Response Status: {response.status_code}")
-        
+
         if response.status_code == 200:
             result = response.json()
             print(f"✅ QUEST Transfer Executed Successfully")
             print(f"\nResponse Data:")
             print(json.dumps(result, indent=2))
-            
-            is_mock = result.get("gateway_processed") and result.get("settlement_executed")
+
+            is_mock = result.get("gateway_processed") and result.get(
+                "settlement_executed"
+            )
             if is_mock:
                 print(f"\n⚠️  WARNING: Transfer may be MOCK processing")
                 print(f"   Gateway Processed: {result.get('gateway_processed')}")
                 print(f"   Settlement Executed: {result.get('settlement_executed')}")
             else:
                 print(f"\n✅ REAL Transfer Execution Confirmed")
-            
+
             # Save confirmation
             confirmation = {
                 "success": True,
                 "quest_response": result,
                 "transfer_details": TRANSFER_DETAILS,
                 "execution_timestamp": datetime.utcnow().isoformat(),
-                "is_mock_warning": is_mock
+                "is_mock_warning": is_mock,
             }
-            
+
             confirmation_file = f"emirates_19m_quest_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
-            with open(confirmation_file, 'w') as f:
+            with open(confirmation_file, "w") as f:
                 json.dump(confirmation, f, indent=2)
-            
+
             print(f"\n💾 Confirmation saved: {confirmation_file}")
-            
+
             return confirmation
-            
+
         else:
             print(f"❌ QUEST Transfer Failed")
             print(f"Status Code: {response.status_code}")
             print(f"Response: {response.text}")
-            
+
             error_details = {
                 "success": False,
                 "status_code": response.status_code,
                 "error": response.text,
                 "transfer_details": TRANSFER_DETAILS,
-                "execution_timestamp": datetime.utcnow().isoformat()
+                "execution_timestamp": datetime.utcnow().isoformat(),
             }
-            
+
             error_file = f"emirates_19m_quest_error_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
-            with open(error_file, 'w') as f:
+            with open(error_file, "w") as f:
                 json.dump(error_details, f, indent=2)
-            
+
             print(f"\n💾 Error details saved: {error_file}")
-            
+
             return error_details
-            
+
     except Exception as e:
         print(f"❌ Exception during QUEST transfer: {e}")
-        
+
         exception_details = {
             "success": False,
             "exception": str(e),
             "transfer_details": TRANSFER_DETAILS,
-            "execution_timestamp": datetime.utcnow().isoformat()
+            "execution_timestamp": datetime.utcnow().isoformat(),
         }
-        
+
         exception_file = f"emirates_19m_quest_exception_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
-        with open(exception_file, 'w') as f:
+        with open(exception_file, "w") as f:
             json.dump(exception_details, f, indent=2)
-        
+
         print(f"\n💾 Exception details saved: {exception_file}")
-        
+
         return exception_details
+
 
 if __name__ == "__main__":
     result = execute_quest_transfer()
-    
+
     print("\n" + "=" * 80)
     if result.get("success"):
         print("QUEST TRANSFER COMPLETED")

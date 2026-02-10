@@ -1,4 +1,5 @@
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 50051
@@ -7,6 +8,7 @@ FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY ["SignalR.Integration.Module/SignalR.Integration.Module.csproj", "SignalR.Integration.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 RUN dotnet restore "SignalR.Integration.Module/SignalR.Integration.Module.csproj"
 COPY . .
 WORKDIR "/src/SignalR.Integration.Module"

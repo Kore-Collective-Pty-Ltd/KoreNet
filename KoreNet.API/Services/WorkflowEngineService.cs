@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Messaging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Messaging;
+using global::Common.Fabric.Audit;
 using Prometheus;
 using System;
 using System.Collections.Concurrent;
@@ -57,11 +57,11 @@ namespace KoreNet.API.Services
 
         public async Task<string> StartWorkflowAsync(WorkflowEngineDefinition workflow)
         {
+            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Starting workflow: {WorkflowType}", workflow.WorkflowType);
 
-                var workflowId = Guid.NewGuid().ToString();
                 var execution = new WorkflowEngineExecution
                 {
                     WorkflowId = workflowId,

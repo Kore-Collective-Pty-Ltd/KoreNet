@@ -6,7 +6,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Services
 {
@@ -44,7 +44,7 @@ namespace KoreNet.API.Services
             DeploymentConfiguration config,
             CancellationToken ct = default)
         {
-            var deploymentId = Guid.NewGuid().ToString("N");
+            var deploymentId = $"DEPLOY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Starting deployment {DeploymentId} for environment {Environment}",
                 deploymentId, config.Environment);
 
@@ -136,54 +136,42 @@ namespace KoreNet.API.Services
 
         private async Task<DeploymentStep> ValidateConfigurationAsync(DeploymentConfiguration config, CancellationToken ct)
         {
-            await Task.Delay(100, ct);
-            
-            return new DeploymentStep
-            {
-                Name = "Validate Configuration",
-                Status = "SUCCESS",
-                Message = "Configuration validated successfully",
-                ExecutedAt = DateTime.UtcNow
-            };
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Configuration validation requires real deployment service integration
+            _logger.LogError("PRODUCTION: ValidateConfigurationAsync requires real deployment service integration");
+            throw new InvalidOperationException(
+                "Configuration validation requires real deployment service integration. " +
+                "No hardcoded SUCCESS status allowed in production.");
         }
 
         private async Task<DeploymentStep> PrepareNamespaceAsync(DeploymentConfiguration config, CancellationToken ct)
         {
-            await Task.Delay(100, ct);
-            
-            return new DeploymentStep
-            {
-                Name = "Prepare Namespace",
-                Status = "SUCCESS",
-                Message = $"Namespace '{config.Namespace}' prepared for deployment",
-                ExecutedAt = DateTime.UtcNow
-            };
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Namespace preparation requires real Kubernetes/deployment service integration
+            _logger.LogError("PRODUCTION: PrepareNamespaceAsync requires real Kubernetes/deployment service integration for namespace {Namespace}", config.Namespace);
+            throw new InvalidOperationException(
+                $"Namespace preparation for '{config.Namespace}' requires real Kubernetes/deployment service integration. " +
+                "No hardcoded SUCCESS status allowed in production.");
         }
 
         private async Task<DeploymentStep> DeployInfrastructureAsync(DeploymentConfiguration config, CancellationToken ct)
         {
-            await Task.Delay(200, ct);
-            
-            return new DeploymentStep
-            {
-                Name = "Deploy Infrastructure",
-                Status = "SUCCESS",
-                Message = "Infrastructure components deployed",
-                ExecutedAt = DateTime.UtcNow
-            };
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Infrastructure deployment requires real cloud/Kubernetes service integration
+            _logger.LogError("PRODUCTION: DeployInfrastructureAsync requires real cloud/Kubernetes service integration");
+            throw new InvalidOperationException(
+                "Infrastructure deployment requires real cloud/Kubernetes service integration. " +
+                "No hardcoded SUCCESS status allowed in production.");
         }
 
         private async Task<DeploymentStep> ConfigureServicesAsync(DeploymentConfiguration config, CancellationToken ct)
         {
-            await Task.Delay(150, ct);
-            
-            return new DeploymentStep
-            {
-                Name = "Configure Services",
-                Status = "SUCCESS",
-                Message = $"{config.Services.Count} services configured",
-                ExecutedAt = DateTime.UtcNow
-            };
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Service configuration requires real service mesh/deployment integration
+            _logger.LogError("PRODUCTION: ConfigureServicesAsync requires real service mesh/deployment integration for {ServiceCount} services", config.Services.Count);
+            throw new InvalidOperationException(
+                $"Service configuration for {config.Services.Count} services requires real service mesh/deployment integration. " +
+                "No hardcoded SUCCESS status allowed in production.");
         }
 
         private async Task<DeploymentStep> NotifyModulesAsync(DeploymentConfiguration config, string deploymentId, CancellationToken ct)
@@ -214,20 +202,17 @@ namespace KoreNet.API.Services
 
         private async Task<DeploymentStep> PerformHealthChecksAsync(DeploymentConfiguration config, CancellationToken ct)
         {
-            await Task.Delay(100, ct);
-            
-            return new DeploymentStep
-            {
-                Name = "Health Checks",
-                Status = "SUCCESS",
-                Message = "All health checks passed",
-                ExecutedAt = DateTime.UtcNow
-            };
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Health checks require real service health monitoring integration
+            _logger.LogError("PRODUCTION: PerformHealthChecksAsync requires real service health monitoring integration");
+            throw new InvalidOperationException(
+                "Health checks require real service health monitoring integration. " +
+                "No hardcoded SUCCESS status allowed in production.");
         }
 
         public async Task<DeploymentStatus> GetDeploymentStatusAsync(string deploymentId, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             
             var history = _deploymentHistory.FirstOrDefault(h => h.DeploymentId == deploymentId);
             
@@ -270,14 +255,16 @@ namespace KoreNet.API.Services
                 timestamp = DateTime.UtcNow
             });
 
-            await Task.Delay(500, ct);
-            
-            return true;
+            // PRODUCTION: Deployment rollback requires real deployment service integration
+            _logger.LogError("PRODUCTION: RollbackDeploymentAsync requires real deployment service integration for deployment {DeploymentId}", deploymentId);
+            throw new InvalidOperationException(
+                $"Deployment rollback for '{deploymentId}' requires real deployment service integration. " +
+                "No hardcoded true returns allowed in production.");
         }
 
         public async Task<List<DeploymentHistory>> GetDeploymentHistoryAsync(int limit = 10, CancellationToken ct = default)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
             return _deploymentHistory.Take(limit).ToList();
         }
     }

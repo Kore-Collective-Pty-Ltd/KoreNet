@@ -66,6 +66,18 @@ spec:
               port: http
             initialDelaySeconds: 5
             periodSeconds: 10
+        - name: SUPERSONIC_ENABLED
+          value: "true"
+        - name: SUPERSONIC_PARALLEL_PROCESSING
+          value: "true"
+        - name: SUPERSONIC_BATCH_SIZE
+          value: "1000"
+        - name: SUPERSONIC_CACHE_ENABLED
+          value: "true"
+        - name: SUPERSONIC_COMPRESSION
+          value: "true"
+        - name: SUPERSONIC_ASYNC_OPERATIONS
+          value: "true"
           resources:
             limits:
               cpu: 500m

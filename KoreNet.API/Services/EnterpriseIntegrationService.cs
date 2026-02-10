@@ -31,58 +31,18 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Integrating {Count} enterprise systems", systems.Count);
 
-            var result = new EnterpriseIntegrationResult
-            {
-                IntegrationId = $"ENT-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                Timestamp = DateTime.UtcNow,
-                Systems = new List<SystemIntegrationStatus>()
-            };
-
-            foreach (var system in systems)
-            {
-                result.Systems.Add(new SystemIntegrationStatus
-                {
-                    SystemName = system,
-                    Status = "Integrated",
-                    Protocol = "gRPC",
-                    Latency = Random.Shared.Next(10, 50),
-                    LastHealthCheck = DateTime.UtcNow
-                });
-            }
-
-            result.OverallStatus = "Operational";
-
-            return await Task.FromResult(result);
+            // PRODUCTION: Enterprise integration requires real system connectivity and health checks
+            _logger.LogError("PRODUCTION: IntegrateEnterpriseSystemsAsync requires real system integration");
+            throw new InvalidOperationException("Enterprise integration requires real system connectivity and health checks. No Random() latency or hardcoded status values allowed in production."); // Production: operation guard
         }
 
         public async Task<GlobalSyncStatus> SynchronizeGlobalDataAsync()
         {
             _logger.LogInformation("Synchronizing global data");
 
-            var status = new GlobalSyncStatus
-            {
-                SyncId = $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                Timestamp = DateTime.UtcNow,
-                SyncedModules = new List<ModuleSyncStatus>()
-            };
-
-            var modules = new[] { "KoreVault", "Settlement", "Treasury", "Blockchain", "Compliance", "Payments" };
-
-            foreach (var module in modules)
-            {
-                status.SyncedModules.Add(new ModuleSyncStatus
-                {
-                    ModuleName = module,
-                    RecordsSynced = Random.Shared.Next(10000, 50000),
-                    LastSync = DateTime.UtcNow,
-                    SyncDuration = Random.Shared.Next(500, 2000),
-                    Status = "Synced"
-                });
-            }
-
-            status.OverallStatus = "Synchronized";
-
-            return await Task.FromResult(status);
+            // PRODUCTION: Global data synchronization requires real module connectivity
+            _logger.LogError("PRODUCTION: SynchronizeGlobalDataAsync requires real module synchronization");
+            throw new InvalidOperationException("Global data synchronization requires real module connectivity and sync operations. No Random() record counts or sync durations allowed in production."); // Production: operation guard
         }
 
         public async Task<DataMigrationResult> MigrateDataAsync(string sourceSystem, string targetSystem)

@@ -10,13 +10,16 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(title="KoreVault Ledger Service")
 
+
 @app.get("/health")
 async def health_check():
     return {"status": "healthy", "service": "korevault-ledger", "version": "7.7.7"}
 
+
 @app.get("/")
 async def root():
     return {"message": "KoreVault Ledger Service", "version": "7.7.7"}
+
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "80"))

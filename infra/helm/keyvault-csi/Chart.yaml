@@ -1,0 +1,17 @@
+apiVersion: v2
+name: keyvault-csi
+description: Azure Key Vault CSI Driver Configuration for KoreNet
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+
+keywords:
+  - korenet
+  - keyvault
+  - csi
+  - secrets
+  - azure
+
+maintainers:
+  - name: KoreNet Team
+    email: devops@korenet.cloud

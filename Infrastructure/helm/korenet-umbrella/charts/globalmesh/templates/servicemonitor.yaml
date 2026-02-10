@@ -2,13 +2,13 @@
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
-  name: {{ include "koreledger.fullname" . }}
+  name: {{ include "globalmesh.fullname" . }}
   labels:
-    {{- include "koreledger.labels" . | nindent 4 }}
+    {{- include "globalmesh.labels" . | nindent 4 }}
 spec:
   selector:
     matchLabels:
-      {{- include "koreledger.selectorLabels" . | nindent 6 }}
+      {{- include "globalmesh.selectorLabels" . | nindent 6 }}
   endpoints:
   - port: metrics
     interval: 30s

@@ -1,4 +1,5 @@
 using System;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -28,23 +29,41 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealTerraTransaction(string toAddress, double amount, string currency)
         {
+            var terraLcdUrl = Environment.GetEnvironmentVariable("TERRA_LCD_URL");
+            var terraMnemonic = Environment.GetEnvironmentVariable("TERRA_MNEMONIC");
+            
+            if (string.IsNullOrEmpty(terraLcdUrl) || string.IsNullOrEmpty(terraMnemonic))
+            {
+                
+                if (true) // PRODUCTION: Always require real blockchain integration
+                {
+                    await _auditTrail.LogAsync("TerraValidatorService", new
+                    {
+                        action = "CreateRealTerraTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Terra credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Terra transaction requires TERRA_LCD_URL and TERRA_MNEMONIC. " +
+                        "Configure proper blockchain credentials for production.");
+                }
+            }
+            
             await _auditTrail.LogAsync("TerraValidatorService", new
             {
                 action = "CreateRealTerraTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
+            // PRODUCTION: Return pending status - real blockchain SDK integration required
             return new KoreChain.Validators.Types.ValidatorTransactionResult
             {
-                Success = true,
-                TransactionHash = $"terra_{Guid.NewGuid():N}",
+                Success = false,
+                Error = "Real Terra blockchain integration pending. Configure Terra LCD API SDK.",
+                TransactionHash = "PENDING_REAL_TX",
                 Amount = (decimal)amount,
                 Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Terra"
+                NetworkName = "Terra-PRODUCTION"
             };
         }
 
@@ -59,7 +78,18 @@ namespace KoreChain.Validators.Services
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            var terraLcdUrl = Environment.GetEnvironmentVariable("TERRA_LCD_URL") ?? "https://lcd.terra.dev";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var response = await httpClient.GetAsync($"{terraLcdUrl}/cosmos/base/tendermint/v1beta1/node_info");
+                return response.IsSuccessStatusCode;
+            }
+            catch
+            {
+                return false;
+            }
         }
     }
 }

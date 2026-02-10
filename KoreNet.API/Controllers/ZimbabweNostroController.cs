@@ -2,8 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
-using Common.Fabric.Audit;
-using Common.Fabric.Security;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Security;
 // using KoreGuard.Module.Protos;
 
 namespace KoreNet.API.Controllers

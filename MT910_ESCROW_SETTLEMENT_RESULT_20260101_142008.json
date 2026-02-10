@@ -1,0 +1,26 @@
+{
+  "document_id": "MT910-ESCROW-20260101142008",
+  "message_type": "MT910",
+  "description": "Confirmation of Credit via Universal Settlement",
+  "transaction": {
+    "kore_id": "KORE-TXN-31122513/8141-38EC",
+    "uetr": "73d2f1bb-8add-44c4-a68b-3185fb878ce8",
+    "trn": "TRN-PROD-4B-GFO-88A9EACC",
+    "amount": 4000000000.00,
+    "currency": "ZAR",
+    "beneficiary": "BW MAIDEN",
+    "beneficiary_account": "63143136273",
+    "beneficiary_bank": "FIRNZAJJ"
+  },
+  "authentication": {
+    "lick_variants": ["standard", "universal", "sovereign", "omega", "omni-view", "omega-celestial", "omega-ultra-sovereign-universal", "omega-celestial-sovereign-quantum", "omega-ultra-prime-infinity+++", "primeval-grandmaster", "totality-imax-global-audit"],
+    "uv_variants": ["uv-standard", "uv-enhanced", "uv-sovereign", "novision-override", "celestial-sovereign-quantum", "prime-infinity-primeval-grandmaster"],
+    "omnivision": "ENABLED",
+    "genesis": "ENABLED",
+    "primeval_grandmaster": "ENABLED"
+  },
+  "endpoint": "https://api.korenet.cloud/api/escrow/settlement/initiate",
+  "request_timestamp": "2026-01-01T14:20:08Z",
+  "response": {"error":"Beneficiary account details are required"},
+  "status": "SUBMITTED"
+}

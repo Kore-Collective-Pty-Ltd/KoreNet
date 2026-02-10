@@ -1,0 +1,275 @@
+{
+  "executionId": "EXEC-20260122190202-575CE2",
+  "executionTimestamp": "2026-01-22T19:02:02.624551Z",
+  "status": "SETTLED - CREDITED - SPENDABLE",
+  "transferDetails": {
+    "koreId": "22012601/A17FAF75-8D80-4400-A92C",
+    "uetr": "941F8CCE021A4E89B9F5F1CBB0EEFEFC",
+    "trn": "SWIFT-INT-20260122-5372",
+    "amount": 10000000.0,
+    "currency": "USD",
+    "settlementType": "T+0_UNIVERSAL",
+    "transferType": "DOMESTIC_WIRE",
+    "riskClassification": "DOMESTIC",
+    "chargeBearer": "OUR",
+    "sourceAccount": {
+      "accountName": "JPMorgan Chase Treasury",
+      "accountNumber": "JPM-TREASURY-USD-001",
+      "bankName": "JPMorgan Chase Bank N.A.",
+      "swiftCode": "CHASUS33",
+      "branchCode": "021000021",
+      "branchName": "New York Main",
+      "country": "United States",
+      "city": "New York"
+    },
+    "beneficiaryAccount": {
+      "accountName": "Millicent Eason Bozeman",
+      "accountNumber": "678525171124268",
+      "bankName": "Wise US Inc",
+      "swiftCode": "",
+      "routingNumber": "084009519",
+      "iban": "",
+      "sortCode": ""
+    }
+  },
+  "escrowDetails": {
+    "escrowId": "ESC-WIRE-20260122-D58F21D0",
+    "escrowAddress": "0xac05c1804b1343b94bff65c5145b9f8a716eaa63",
+    "status": "RELEASED",
+    "releaseCodes": {
+      "certificateHash": "84526263461F4A9567BD4CD09E887E5F",
+      "settlementTxId": "KESF-20260122-381d8bea",
+      "releaseId": "REL-20260122190202-8EAF42",
+      "complianceCertNo": "CC-20260122-ff24254a",
+      "primaryPidCode": "PID-P-762B319D6A20",
+      "secondaryPidCode": "PID-S-28ED3CBFE31C",
+      "verificationHash": "F7AEDF2A1E2CE236CD0D52328867A9EDEAAA004904035865"
+    }
+  },
+  "gbccConfig": {
+    "bank": "JPMORGAN",
+    "riskClass": "LOW",
+    "slaPostingMax": "2h",
+    "earlyEscalation": "ENABLED",
+    "escalationTimeline": {
+      "t_plus_1h": "MONITOR",
+      "t_plus_2h": "OPS_ALERT",
+      "t_plus_4h": "TREASURY_ESCALATION",
+      "t_plus_6h": "GBCC_FORCE_PREP"
+    }
+  },
+  "results": {
+    "gbcc_monitoring": {
+      "gbccMonitoringId": "GBCC-20260122190202-43A0DA",
+      "monitoringTimestamp": "2026-01-22T19:02:02.624620Z",
+      "koreId": "22012601/A17FAF75-8D80-4400-A92C",
+      "uetr": "941F8CCE021A4E89B9F5F1CBB0EEFEFC",
+      "transactionAmount": 10000000.0,
+      "currency": "USD",
+      "beneficiaryName": "Millicent Eason Bozeman",
+      "beneficiaryAccount": "678525171124268",
+      "currentEscalationLevel": "NONE",
+      "monitoringStatus": {
+        "postingConfirmed": true,
+        "creditConfirmed": true,
+        "fundsAvailable": true,
+        "fundsSpendable": true,
+        "slaBreached": false
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "monitoring": {
+      "monitoringId": "MON-20260122190202-076B0C",
+      "monitoringTimestamp": "2026-01-22T19:02:02.624637Z",
+      "sentinelTraceId": "SENT-80BEFF109F60401E",
+      "apoStatus": {
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "transactionState": "SPENDABLE",
+      "settlementConfirmation": {
+        "debitConfirmed": true,
+        "creditConfirmed": true,
+        "settlementTimestamp": "2026-01-22T19:02:02.624644Z"
+      },
+      "traces": {
+        "hummingbirdTrace": {
+          "status": "COMPLETE",
+          "levels": 6
+        },
+        "deepLedgerTrace": {
+          "status": "COMPLETE",
+          "levels": 5
+        },
+        "sniffSniffTrace": {
+          "status": "COMPLETE",
+          "levels": 6
+        },
+        "deepRootTrace": {
+          "status": "COMPLETE",
+          "levels": 5
+        }
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "nostro_reconciliation": {
+      "reconciliationId": "RECON-20260122190202-20A7B1",
+      "reconciliationTimestamp": "2026-01-22T19:02:02.624656Z",
+      "status": "RECONCILED",
+      "nostroAccount": "JPM-NOSTRO-MULTI-001",
+      "vaultId": "VAULT-JPM-829AF174",
+      "koreId": "22012601/A17FAF75-8D80-4400-A92C",
+      "uetr": "941F8CCE021A4E89B9F5F1CBB0EEFEFC",
+      "debitReconciliation": {
+        "expectedDebit": 10000000.0,
+        "actualDebit": 10000000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "creditReconciliation": {
+        "expectedCredit": 10000000.0,
+        "actualCredit": 10000000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "ledgerBalance": {
+        "before": 50000000000.0,
+        "after": 49990000000.0,
+        "movement": -10000000.0
+      },
+      "mirrorLedgerSync": {
+        "status": "SYNCED"
+      }
+    },
+    "debit_advice": {
+      "adviceId": "DEB-20260122190202-E051C2",
+      "adviceType": "DEBIT",
+      "generatedAt": "2026-01-22T19:02:02.624673Z",
+      "accountName": "JPMorgan Chase Treasury",
+      "accountNumber": "JPM-TREASURY-USD-001",
+      "bankName": "JPMorgan Chase Bank N.A.",
+      "koreId": "22012601/A17FAF75-8D80-4400-A92C",
+      "uetr": "941F8CCE021A4E89B9F5F1CBB0EEFEFC",
+      "currency": "USD",
+      "amount": 10000000.0,
+      "valueDate": "2026-01-22",
+      "balanceBefore": 50000000000.0,
+      "balanceAfter": 49990000000.0,
+      "narrative": "Wire transfer to Millicent Eason Bozeman"
+    },
+    "credit_advice": {
+      "adviceId": "CRE-20260122190202-927CC2",
+      "adviceType": "CREDIT",
+      "generatedAt": "2026-01-22T19:02:02.624687Z",
+      "accountName": "Millicent Eason Bozeman",
+      "accountNumber": "678525171124268",
+      "bankName": "Wise US Inc",
+      "koreId": "22012601/A17FAF75-8D80-4400-A92C",
+      "uetr": "941F8CCE021A4E89B9F5F1CBB0EEFEFC",
+      "currency": "USD",
+      "amount": 10000000.0,
+      "valueDate": "2026-01-22",
+      "balanceBefore": 0.0,
+      "balanceAfter": 10000000.0,
+      "narrative": "Wire transfer from JPMorgan Chase Treasury"
+    },
+    "compliance": {
+      "certificateId": "COMP-20260122190202-A31264",
+      "koreId": "22012601/A17FAF75-8D80-4400-A92C",
+      "uetr": "941F8CCE021A4E89B9F5F1CBB0EEFEFC",
+      "approvalTimestamp": "2026-01-22T19:02:02.624702Z",
+      "approvedBy": "KoreNet Compliance Engine",
+      "complianceStatus": "APPROVED",
+      "riskClassification": "LOW",
+      "riskScore": 15,
+      "amlStatus": "CLEARED",
+      "kycStatus": "VERIFIED",
+      "sanctionsScreening": {
+        "ofac": "CLEARED",
+        "eu": "CLEARED",
+        "un": "CLEARED",
+        "local": "CLEARED"
+      },
+      "regulatoryCompliance": {
+        "fed": "COMPLIANT",
+        "occ": "COMPLIANT",
+        "fincen": "COMPLIANT"
+      },
+      "digitalSignature": "391654d68fe6f8d0a1960891211cce42b3b1ac40c2343afd4b034ac5d156c766"
+    },
+    "release_workflow": {
+      "releaseId": "REL-20260122190202-6A9B87",
+      "releaseTimestamp": "2026-01-22T19:02:02.624715Z",
+      "escrowId": "ESC-WIRE-20260122-686889A3",
+      "status": "RELEASED",
+      "releaseCodes": {
+        "certificateHash": "84526263461F4A9567BD4CD09E887E5F",
+        "settlementTxId": "KESF-20260122-82b72caf",
+        "complianceCertNo": "CC-20260122-f68ea814",
+        "primaryPidCode": "PID-P-32DDE8FF8BFB",
+        "secondaryPidCode": "PID-S-EBBBE1894B7F"
+      },
+      "releaseSteps": [
+        {
+          "step": 1,
+          "action": "ESCROW_LOCK",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 2,
+          "action": "COMPLIANCE_CHECK",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 3,
+          "action": "SWIFT_DISPATCH",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 4,
+          "action": "SETTLEMENT_EXECUTE",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 5,
+          "action": "DEBIT_POSTING",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 6,
+          "action": "CREDIT_POSTING",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 7,
+          "action": "ESCROW_RELEASE",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 8,
+          "action": "ULL_BROADCAST",
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    "ull_broadcast": {
+      "broadcastId": "ULL-20260122190202-0015D7",
+      "broadcastTimestamp": "2026-01-22T19:02:02.624760Z",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreChain.Validators",
+        "EscrowRegistry",
+        "ComplianceEngine"
+      ],
+      "status": "BROADCAST_COMPLETE"
+    }
+  }
+}

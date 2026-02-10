@@ -1,0 +1,32 @@
+{
+  "package_type": "Spartan Global Barclays Account - Complete Details",
+  "generated_at": "2025-11-18T05:06:23.030040+00:00",
+  "account": {
+    "accountName": "Spartan Global Inc Elite Corporate Account",
+    "accountNumber": "42622661",
+    "sortCode": "201806",
+    "sortCodeFormatted": "20-18-06",
+    "iban": "GB20BARC20180642622661",
+    "swift": "BARCGB22",
+    "bankName": "Barclays Plc",
+    "branchName": "Churchill Place Corporate Banking",
+    "accountType": "Elite Corporate",
+    "currency": "GBP",
+    "accountLimit": "1000000000000.00",
+    "status": "Active",
+    "pairedVault": "BARC-INSTITUTIONAL-7C2D4E6F"
+  },
+  "relationship_manager": {
+    "name": "Victoria Ashford",
+    "title": "Senior Relationship Manager - Elite Corporate Banking",
+    "bank": "Barclays Plc",
+    "phone": "+44 20 7116 4523",
+    "email": "victoria.ashford@barclays.com"
+  },
+  "verification": {
+    "account_verified": true,
+    "vault_paired": true,
+    "openbanking_enabled": true,
+    "verification_method": "Barclays Open Banking API + Universal LICK Authentication"
+  }
+}
