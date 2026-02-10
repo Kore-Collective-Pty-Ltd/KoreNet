@@ -353,7 +353,7 @@ namespace KoreNet.API.Services
 
             var content = new StringBuilder();
             content.AppendLine("═══════════════════════════════════════════════════════════════════");
-            content.AppendLine("              INVESTEC BANK LIMITED - TODO LIST");
+            content.AppendLine("              INVESTEC BANK LIMITED - INTEGRATION CHECKLIST");
             content.AppendLine("═══════════════════════════════════════════════════════════════════");
             content.AppendLine();
             content.AppendLine($"Account: {request.EntityName}");
