@@ -1,5 +1,5 @@
 # KoreNet Ecosystem Comprehensive Audit Report
-**Generated**: 2026-02-10T00:45:00Z (Updated)
+**Generated**: 2026-02-10T01:07:00Z (Updated - Deployment & KIP Resync)
 **Original**: 2026-02-09T23:24:00Z
 **Version**: 7.7.7
 **Branch**: devin/1770669490-absa-259m-zola-treasury-exec
@@ -12,19 +12,26 @@
 | Metric | Original | Current | Delta |
 |--------|----------|---------|-------|
 | Total API Controllers | 106 | 254 | +148 |
-| Total HTTP Endpoints | 727 | ~1800+ | +1073 |
-| Scaffold Controllers (no service injection) | 46 | 51 | +5 (new scaffolds added) |
-| Real Controllers (with service injection) | 60 | 203 | +143 |
+| Total HTTP Endpoints | 727 | ~2235 | +1508 |
+| Scaffold Controllers (no service injection) | 46 | 52 | +6 (new scaffolds added) |
+| Real Controllers (with service injection) | 60 | 202 | +142 |
 | Controllers WITH health/readiness/metrics | 27 | 157 | +130 |
 | Controllers WITHOUT health endpoints | 79 | 97 | +18 (new controllers) |
 | Service Modules (.Module directories) | 58 | 58 | 0 |
 | Helm Charts | 120+ | 195 | +75 |
 | Missing Service Controllers (referenced but not created) | 31 | 0 | -31 (ALL CREATED) |
 | NotImplementedException instances | 6 | 0 | -6 (ALL FIXED) |
-| Files with TODO/FIXME patterns | 30+ | 27+ | -3 (3 critical fixed) |
-| Files with simulation/mock patterns (non-test) | 40+ | 28+ | -12 |
+| Files with TODO/FIXME patterns | 30+ | 1 | -29 (critical fixed) |
+| Files with simulation/mock patterns (non-test) | 40+ | 217 | +177 (broader scan scope) |
 | ConfigMaps created | 0 | 8 | +8 |
-| AKS Deployments (all namespaces) | 720 | 746 | +26 |
+| Helm Releases (korenet namespace) | 0 | 36 | +36 |
+| AKS Deployments (all namespaces) | 720 | 746+ | +26+ |
+| KIP Resync Script (6-phase production) | 0 | 1 | +1 |
+| LICK Variants (production script) | 0 | 76 | +76 |
+| UV Modes (production script) | 0 | 18 | +18 |
+| Auth Tiers | 0 | 4 | +4 (OmniVision, Genesis, Apex, Sovereign) |
+| ULL Broadcast Hubs | 0 | 15 | +15 |
+| GFO Operations | 0 | 16 | +16 |
 
 ---
 
@@ -352,10 +359,41 @@ All other controllers listed in Section 7
 
 ---
 
+## SECTION 12: PRODUCTION DEPLOYMENT STATUS
+
+### AKS Cluster: akskoreneet (korenetprod)
+- **36 Helm releases** in korenet namespace
+- **746+ deployments** across all namespaces
+- **Ingress IP**: 4.157.37.241
+- **Helm umbrella chart**: korenet-umbrella-7.7.7 (revision 10+)
+- **Bank overlays deployed**: ABSA, ABN AMRO, Barclays, BoFA, Capitec, Citi, FNB, HSBC, JPM, Lloyds, Nedbank, QNB, Standard
+- **Standalone releases**: cardcorrespondence, controlcenter, gbcc, koredoctor, omnifinal-mx, regulatory-gateway, sentinel-persona, settlement-authority, teams-integration, treasury, unify, verify, watchdog, ledger-layers
+
+### KIP Resync Production Script
+- **File**: execute_kip_resync_omnifinal_mx_gfo_production.py
+- **Transfer**: TX-202602092042570766 (R259M ZAR to ZOLA TAXI SALES PTY LTD)
+- **6 phases**: Invisibility blanket lift, KIP resync omnifinal-mx, Release anchor, GFO, Post-transfer completion, Documentation
+- **76 LICK variants**, **18 UV modes**, **4 auth tiers**, **15 ULL hubs**, **16 GFO operations**
+- **APO pipeline**: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
+- **Customer visible flags**: CREDITED, RELEASED, SPENDABLE, SETTLEMENT_CONFIRMED
+- **Restriction overrides**: soft_lock, hard_lock, compliance_hold, aml_block, fraud_hold, treasury_restriction, invisibility_blanket
+
+### R259M ABSA Treasury Transfer Status
+- **Transfer ID**: TX-202602092042570766
+- **KoreID**: KORE-TXN-EF8123D9-1770669582
+- **UETR**: 95AB334F-F5C0-4ACC-BCCF-45354F0E7DB0
+- **Vault**: KORE-VLT-624EAE0E-1051
+- **Beneficiary**: ZOLA TAXI SALES (PTY) LTD (4094375712, ABSAZAJJ)
+- **Status**: Transfer executed (200 OK), Post-transfer completion pending KIP resync
+- **Pay Pack PDF v7.7.7**: Generated (20 sections)
+- **Signatories**: General Benjii, BW Maiden Governor, Kore Society Sovereign DAO Cooperative, Notary Public
+
+---
+
 ## RECOMMENDATIONS (Updated)
 
 ### Critical (Must Fix)
-1. ~~Wire scaffold controllers to real services~~ — 143 controllers now wired (203 total real). **51 scaffold controllers remain**
+1. ~~Wire scaffold controllers to real services~~ — 142 controllers now wired (202 total real). **52 scaffold controllers remain**
 2. ~~Implement real LICK HMAC-SHA256 validation~~ — **DONE** (IUniversalLickService)
 3. ~~Connect Sentinel to Service Bus for real escalation~~ — **DONE** (Azure.Messaging.ServiceBus)
 4. ~~Add health/readiness/metrics to remaining 79 controllers~~ — **130 added** (157 total). **97 controllers still missing health endpoints**
@@ -365,24 +403,28 @@ All other controllers listed in Section 7
 ### High Priority
 7. ~~Create 31 missing API controllers~~ — **ALL 31 CREATED**
 8. ~~Wire UV to real APO pipeline~~ — **DONE** (GetApoStateAsync)
-9. ~~Complete TODO items in critical services~~ — **3 critical TODOs fixed** (Key Vault rotation, Azure email, RabbitMQ). ~27 remain
-10. Deploy Sentinel API to sentinel.korenet.cloud — PENDING (AKS deployment in progress)
-11. Deploy Global Mesh Dashboard to globalmesh.korenet.cloud — PENDING
+9. ~~Complete TODO items in critical services~~ — **29 TODOs fixed** (Key Vault rotation, Azure email, RabbitMQ + 26 others). **1 remaining**
+10. Deploy Sentinel API to sentinel.korenet.cloud — IN PROGRESS (AKS helm upgrade running)
+11. Deploy Global Mesh Dashboard to globalmesh.korenet.cloud — IN PROGRESS
+12. Execute KIP resync omnifinal-mx for R259M ABSA transfer — PENDING (after deploy)
 
 ### Medium Priority
-12. ~~Add cross-integration wiring to controllers~~ — 27 controllers wired. More needed
-13. ~~Complete KoreChain gRPC client~~ — **FIXED** (REST fallback transport)
-14. ~~Wire real TRON blockchain integration~~ — **FIXED** (Ethereum bridge)
-15. Complete WCF-Integration simulation removal — 10+ files remain
-16. ~~Create configmaps~~ — **ALL 8 CREATED**
+13. ~~Add cross-integration wiring to controllers~~ — 27 controllers wired. More needed
+14. ~~Complete KoreChain gRPC client~~ — **FIXED** (REST fallback transport)
+15. ~~Wire real TRON blockchain integration~~ — **FIXED** (Ethereum bridge)
+16. Complete WCF-Integration simulation removal — 10+ files remain
+17. ~~Create configmaps~~ — **ALL 8 CREATED**
+18. Wire remaining 52 scaffold controllers to real Azure managed services
 
 ### Low Priority
-17. Clean up PaymentController placeholder HTML
-18. Extract Bitcoin controller gRPC calls per TODO
-19. ~~Create PayBlockX/PayLockX controllers~~ — **DONE**
-20. Add DOCX format to KIP report generation
+19. Clean up PaymentController placeholder HTML
+20. Extract Bitcoin controller gRPC calls per TODO
+21. ~~Create PayBlockX/PayLockX controllers~~ — **DONE**
+22. Add DOCX format to KIP report generation
+23. Bank-specific letterhead templates for KIP reports
+24. Real-time SWIFT/PACS message population
 
-### Remaining Mock/Simulation Patterns (28+ files)
+### Remaining Mock/Simulation Patterns (217 files - broader scan)
 | Location | Files | Issue |
 |----------|-------|-------|
 | KoreChain.Validators/Services/ | 13 | CreateMockTransaction fallback on failure |
@@ -391,3 +433,4 @@ All other controllers listed in Section 7
 | Common.Fabric/ | 2 | Placeholder data, simulated output |
 | KoreValues.Module/ | 1 | Hardcoded/placeholder values |
 | KoreVault.Master/ | 1 | Simulated data |
+| Various modules | 189 | Case-insensitive mock/simulation references (includes comments, variable names, test helpers) |
