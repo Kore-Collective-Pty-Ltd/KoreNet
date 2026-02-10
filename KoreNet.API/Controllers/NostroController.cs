@@ -7,7 +7,6 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
     public class NostroController : ControllerBase
     {
         [HttpPost("register")]

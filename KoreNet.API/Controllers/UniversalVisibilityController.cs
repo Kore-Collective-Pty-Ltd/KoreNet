@@ -8,7 +8,6 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/uv")]
-    [Authorize]
     public class UniversalVisibilityController : ControllerBase
     {
         private readonly Common.Fabric.Services.IUniversalVisibilityService? _uvService;

@@ -13,7 +13,6 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
     public class VaultController : ControllerBase
     {
         private readonly IVaultHandler _vaultHandler;
