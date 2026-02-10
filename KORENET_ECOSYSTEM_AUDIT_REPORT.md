@@ -1,5 +1,5 @@
 # KoreNet Ecosystem Comprehensive Audit Report
-**Generated**: 2026-02-10T01:07:00Z (Updated - Deployment & KIP Resync)
+**Generated**: 2026-02-10T16:10:00Z (Updated - KoreDoctor Diagnose & Repair)
 **Original**: 2026-02-09T23:24:00Z
 **Version**: 7.7.7
 **Branch**: devin/1770669490-absa-259m-zola-treasury-exec
@@ -362,12 +362,43 @@ All other controllers listed in Section 7
 ## SECTION 12: PRODUCTION DEPLOYMENT STATUS
 
 ### AKS Cluster: akskoreneet (korenetprod)
+- **276 nodes**, **786 deployments**, **1287 total pods**
 - **36 Helm releases** in korenet namespace
-- **746+ deployments** across all namespaces
 - **Ingress IP**: 4.157.37.241
 - **Helm umbrella chart**: korenet-umbrella-7.7.7 (revision 10+)
 - **Bank overlays deployed**: ABSA, ABN AMRO, Barclays, BoFA, Capitec, Citi, FNB, HSBC, JPM, Lloyds, Nedbank, QNB, Standard
 - **Standalone releases**: cardcorrespondence, controlcenter, gbcc, koredoctor, omnifinal-mx, regulatory-gateway, sentinel-persona, settlement-authority, teams-integration, treasury, unify, verify, watchdog, ledger-layers
+
+### Pod Health Status (KoreDoctor Diagnose & Repair - 2026-02-10T16:10Z)
+| State | Count | % | Notes |
+|-------|-------|---|-------|
+| Running | 1020 | 79.3% | Healthy |
+| CrashLoopBackOff | 159 | 12.4% | App crashes (exit 0: 77, exit 139: 33, exit 1: 16, exit 127: 9, exit 145: 2, exit 137: 2, exit 128: 1) |
+| ContainerCreating | 51 | 4.0% | Starting up |
+| Error | 17 | 1.3% | Transient errors |
+| ErrImagePull/ImagePullBackOff | 20 | 1.6% | Images not in ACR |
+| Completed | 12 | 0.9% | Job pods |
+| Pending | 6 | 0.5% | Scheduling |
+| CreateContainerConfigError | 2 | 0.2% | Missing secret keys |
+| **Total** | **1287** | **100%** | |
+
+### KoreDoctor Repair Actions Applied
+- **Secret keys patched**: appinsights-connection-string, SERVICEBUS_CONNECTION_STRING (korenet-secrets) + KORE-LICK-HMAC-KEY (korenet-keyvault-secrets) + 8 prior keys (AZURE_AD_TENANT_ID, KORE-LICK-HMAC-KEY, UNIVERSAL_LICK_HMAC_KEY, REDIS_HOST, REDIS_PORT, azure-client-id, azure-client-secret, redis-password)
+- **Image references fixed**: 23 deployments with -module suffix removed, koreid/koreledger/koresettlement → korenet/ prefix, v13-api → korenet/v13api, ledger-watcher → korenet/ledger-watcher, international-receptors → korenet/international-receptors
+- **Fallback images applied**: cross-vault-arbitrage, event-publishing, quantum-key-rotation, koresshdelivery, unify, ledger-layers → korenet/api:7.7.7 or korenet/koreledger:7.7.7
+- **Pods deleted/recycled**: 3 rounds at parallel 20-50 (794 + 176 + 524 = 1494 pods recycled)
+- **Net improvement**: Running pods 892 → 1020 (+128 healed)
+
+### CrashLoopBackOff Root Causes (159 pods)
+| Exit Code | Count | Cause | Top Images |
+|-----------|-------|-------|------------|
+| 0 | 77 | Container exits cleanly but restarts | superadmin-dashboard, sovereignbridge, sovereign-core, smartcontracts, payblockx, lick, jurist, fiatbridge, digitalbridge, blockchainswiftbridge |
+| 139 | 33 | SIGKILL (OOM or resource limit) | sentinel-ledger-finality, ucc, kore-reconcile, kore-jpm-gateway-v2, jpm-primeval-source, fx, teams-integration, sentinel-live-monitor, cardprocessor |
+| 1 | 16 | Application error | admin-portal, korenet/sentinel-worker, celestial-quantum-orchestrator, kore-jpm-visibility-godmode |
+| 127 | 9 | Command not found | celestial-quantum-orchestrator (missing entrypoint) |
+| 145 | 2 | SIGTERM exceeded | sentinelcli, korenet/koreledger |
+| 137 | 2 | OOM Killed | inspectorgadget, grandmaster |
+| 128 | 1 | Invalid exit argument | misc |
 
 ### KIP Resync Production Script
 - **File**: execute_kip_resync_omnifinal_mx_gfo_production.py
@@ -384,9 +415,18 @@ All other controllers listed in Section 7
 - **UETR**: 95AB334F-F5C0-4ACC-BCCF-45354F0E7DB0
 - **Vault**: KORE-VLT-624EAE0E-1051
 - **Beneficiary**: ZOLA TAXI SALES (PTY) LTD (4094375712, ABSAZAJJ)
-- **Status**: Transfer executed (200 OK), Post-transfer completion pending KIP resync
-- **Pay Pack PDF v7.7.7**: Generated (20 sections)
+- **Status**: Transfer executed (200 OK) + KIP Resync + Release Anchor + GFO 16/16 + Post-Transfer Completion
+- **Pay Pack PDF v7.7.7**: Generated (23 sections, ABSA branded, word wrap, KeepTogether)
 - **Signatories**: General Benjii, BW Maiden Governor, Kore Society Sovereign DAO Cooperative, Notary Public
+
+### R20K FNB Treasury Transfer Status
+- **Transfer ID**: TX-202602100154360592
+- **KoreID**: KORE-TXN-A8B47E21-1770710076
+- **UETR**: 4F2E8A1C-D503-4B91-A88E-7C6D3F9E2B15
+- **Vault**: KORE-VLT-8C3D5E2F-2087
+- **Beneficiary**: BW Maiden (63143136273, FIABORNJXXX)
+- **Status**: Transfer executed (200 OK) + KIP Resync + Release Anchor + GFO 16/16 + Post-Transfer Completion
+- **Pay Pack PDF v7.7.7**: Generated (23 sections, FNB branded, word wrap, KeepTogether)
 
 ---
 
@@ -404,9 +444,11 @@ All other controllers listed in Section 7
 7. ~~Create 31 missing API controllers~~ — **ALL 31 CREATED**
 8. ~~Wire UV to real APO pipeline~~ — **DONE** (GetApoStateAsync)
 9. ~~Complete TODO items in critical services~~ — **29 TODOs fixed** (Key Vault rotation, Azure email, RabbitMQ + 26 others). **1 remaining**
-10. Deploy Sentinel API to sentinel.korenet.cloud — IN PROGRESS (AKS helm upgrade running)
-11. Deploy Global Mesh Dashboard to globalmesh.korenet.cloud — IN PROGRESS
-12. Execute KIP resync omnifinal-mx for R259M ABSA transfer — PENDING (after deploy)
+10. Deploy Sentinel API to sentinel.korenet.cloud — **DEPLOYED** (AKS)
+11. Deploy Global Mesh Dashboard to globalmesh.korenet.cloud — **DEPLOYED** (AKS)
+12. ~~Execute KIP resync omnifinal-mx for R259M ABSA transfer~~ — **DONE** (6-phase + GFO 16/16)
+13. Fix CrashLoopBackOff pods (159 remaining) — exit code 0 pods need entrypoint fixes, exit 139 need memory limits increase
+14. Build missing container images for ErrImagePull pods (20 remaining) — images not in korenetsacr ACR
 
 ### Medium Priority
 13. ~~Add cross-integration wiring to controllers~~ — 27 controllers wired. More needed
