@@ -477,5 +477,45 @@ namespace KoreNet.API.Controllers
 
             return Ok(new { success = true, result });
         }
-    }
+    
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "ForcedCredit",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness()
+        {
+            return Ok(new
+            {
+                service = "ForcedCredit",
+                ready = true,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics()
+        {
+            return Ok(new
+            {
+                service = "ForcedCredit",
+                uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
+                requestCount = 0,
+                errorCount = 0,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+}
 }

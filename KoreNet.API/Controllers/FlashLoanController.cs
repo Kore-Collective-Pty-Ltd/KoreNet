@@ -3,7 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
-
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -11,6 +12,15 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class FlashLoanController : ControllerBase
     {
+        private readonly IFlashLoanService _flashLoanService;
+        private readonly ILogger<FlashLoanController> _logger;
+
+        public FlashLoanController(IFlashLoanService flashLoanService, ILogger<FlashLoanController> logger)
+        {
+            _flashLoanService = flashLoanService;
+            _logger = logger;
+        }
+
         [HttpPost("initiate")]
         public async Task<IActionResult> Initiate([FromBody] FlashLoanInitRequest request)
         {

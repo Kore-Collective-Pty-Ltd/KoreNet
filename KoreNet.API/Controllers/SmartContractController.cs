@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
-
+using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -10,6 +12,15 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class SmartContractController : ControllerBase
     {
+        private readonly ISmartContractService _smartContractService;
+        private readonly ILogger<SmartContractController> _logger;
+
+        public SmartContractController(ISmartContractService smartContractService, ILogger<SmartContractController> logger)
+        {
+            _smartContractService = smartContractService;
+            _logger = logger;
+        }
+
         [HttpPost("deploy")]
         public async Task<IActionResult> Deploy([FromBody] DeployContractRequest request)
         {

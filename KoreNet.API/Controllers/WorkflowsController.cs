@@ -1,23 +1,10 @@
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Net.Http;
-using System.Net.Mime;
-using System.Threading;
-using System.Threading.Tasks;
-using Grpc.Net.Client;
-using KoreNet.API.Services;
-using KoreNet.API.Handlers;
-using KoreNet.API.Models;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Fabric.Data.Protos;
-using UCC.Module.Models;
-using UCC.Module.Services;
+using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Threading.Tasks;
+using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
-using global::Common.Fabric.Audit;
-using UllReq = KoreNet.API.Models.ULLBroadcastRequest;
-
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -570,5 +557,45 @@ namespace KoreNet.API.Controllers
             public string PhaseBBroadcastId { get; set; } = string.Empty;
             public string KipPdfPath { get; set; } = string.Empty;
         }
-    }
+    
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "Workflows",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness()
+        {
+            return Ok(new
+            {
+                service = "Workflows",
+                ready = true,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics()
+        {
+            return Ok(new
+            {
+                service = "Workflows",
+                uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
+                requestCount = 0,
+                errorCount = 0,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+}
 }

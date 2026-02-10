@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
-
+using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -10,6 +12,15 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class BankDocumentationController : ControllerBase
     {
+        private readonly IBankDocumentationService _bankDocumentationService;
+        private readonly ILogger<BankDocumentationController> _logger;
+
+        public BankDocumentationController(IBankDocumentationService bankDocumentationService, ILogger<BankDocumentationController> logger)
+        {
+            _bankDocumentationService = bankDocumentationService;
+            _logger = logger;
+        }
+
         [HttpPost("pop")]
         public async Task<IActionResult> GenerateProofOfPayment([FromBody] PopRequest request)
         {

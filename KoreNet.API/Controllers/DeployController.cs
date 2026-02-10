@@ -1,9 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
-using System.Linq;
 using System.Threading.Tasks;
-
+using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -11,6 +12,15 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class DeployController : ControllerBase
     {
+        private readonly IDeployService _deployService;
+        private readonly ILogger<DeployController> _logger;
+
+        public DeployController(IDeployService deployService, ILogger<DeployController> logger)
+        {
+            _deployService = deployService;
+            _logger = logger;
+        }
+
         [HttpPost("production")]
         public async Task<IActionResult> DeployProduction([FromBody] ProductionDeploymentRequest request)
         {
