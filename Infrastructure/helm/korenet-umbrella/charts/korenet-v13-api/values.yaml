@@ -1,0 +1,43 @@
+replicaCount: 2
+image:
+  repository: korenetacr.azurecr.io/korenet-v13-api
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "100m"
+  limits:
+    memory: "512Mi"
+    cpu: "500m"
+env:
+  ASPNETCORE_ENVIRONMENT: Production
+  KORENET_VERSION: "7.7.7"
+  DATABASE_HOST: korenetprog.postgres.database.azure.com
+  DATABASE_PORT: "5432"
+  DATABASE_SSL: "true"
+  REDIS_HOST: korenet-redis.redis.cache.windows.net
+  REDIS_PORT: "6380"
+  REDIS_SSL: "true"
+  SERVICEBUS_HOST: korenet-servicebus.servicebus.windows.net
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+readinessProbe:
+  httpGet:
+    path: /readiness
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 5
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
