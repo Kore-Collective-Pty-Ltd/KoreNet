@@ -171,6 +171,35 @@ class FinalPackPDFGenerator:
         
         return styles
     
+    def _uetr_receiver_banner(self, styles):
+        """Generate a prominent UETR traceability banner for receiver-facing pages"""
+        uetr_data = [
+            ['UETR - OPEN TO RECEIVER', ''],
+            ['UETR', self.tx['uetr']],
+            ['Trace Status', 'ALWAYS TRACEABLE BY RECEIVER'],
+            ['Trace Via', 'SWIFT gpi Tracker / Beneficiary Bank Portal'],
+        ]
+        uetr_style = TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#b91c1c')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 11),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 8),
+            ('TOPPADDING', (0, 0), (-1, 0), 8),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#fef2f2')),
+            ('TEXTCOLOR', (0, 1), (-1, -1), colors.HexColor('#991b1b')),
+            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 1), (-1, -1), 10),
+            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#dc2626')),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('BOTTOMPADDING', (0, 1), (-1, -1), 6),
+            ('TOPPADDING', (0, 1), (-1, -1), 6),
+        ])
+        table = Table(uetr_data, colWidths=[2.5*inch, 4*inch])
+        table.setStyle(uetr_style)
+        return table
+
     def _get_table_style(self):
         """Get standard table style"""
         return TableStyle([
@@ -279,6 +308,8 @@ class FinalPackPDFGenerator:
         # ============================================================================
         story.append(Paragraph('BENEFICIARY (RECEIVER) DETAILS', styles['SectionTitle']))
         story.append(Spacer(1, 0.1*inch))
+        story.append(self._uetr_receiver_banner(styles))
+        story.append(Spacer(1, 0.1*inch))
         
         # Determine IBAN if available
         beneficiary_iban = self.tx.get('beneficiary_iban', f"N/A (Account: {self.tx['beneficiary_account']})")
@@ -301,6 +332,9 @@ class FinalPackPDFGenerator:
             ['Sanctions Check', 'CLEARED'],
             ['PEP Screening', 'CLEARED'],
             ['Relationship', 'Commercial Trading Partner'],
+            ['', ''],
+            ['UETR (Receiver Trace)', self.tx['uetr']],
+            ['UETR Visibility', 'OPEN TO RECEIVER - ALWAYS TRACEABLE'],
         ]
         beneficiary_table_style = TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a5f2a')),
@@ -562,10 +596,13 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         # ============================================================================
         story.append(Paragraph('DEPOSIT SLIP', styles['SectionTitle']))
         story.append(Spacer(1, 0.1*inch))
+        story.append(self._uetr_receiver_banner(styles))
+        story.append(Spacer(1, 0.1*inch))
         
         deposit_slip_data = [
             ['DEPOSIT SLIP', ''],
             ['Deposit Reference', f"DEP-{self.tx['trn']}"],
+            ['UETR', self.tx['uetr']],
             ['Deposit Date', self.tx['value_date']],
             ['Deposit Time', '05:57:13 UTC'],
             ['', ''],
@@ -580,6 +617,10 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
             ['Currency', self.tx['currency']],
             ['Source', f"{self.tx['originator_name']} ({self.tx['originator_account']})"],
             ['Source Bank', f"{self.tx['originator_bank']} ({self.tx['originator_swift']})"],
+            ['', ''],
+            ['TRACEABILITY', ''],
+            ['UETR (Receiver Trace)', self.tx['uetr']],
+            ['Trace Status', 'OPEN TO RECEIVER - ALWAYS TRACEABLE'],
             ['', ''],
             ['STATUS', ''],
             ['Deposit Status', 'COMPLETED'],
@@ -639,6 +680,8 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         story.append(Spacer(1, 0.15*inch))
         
         story.append(Paragraph("RE: REMITTANCE ADVICE - FUNDS TRANSFER", styles['SubHeader']))
+        story.append(Spacer(1, 0.05*inch))
+        story.append(self._uetr_receiver_banner(styles))
         story.append(Spacer(1, 0.1*inch))
         
         remittance_text = f"""
