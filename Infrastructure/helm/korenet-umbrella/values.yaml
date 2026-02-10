@@ -1493,7 +1493,136 @@ ledger-truth:
   coreRule: ACK_EXISTS_FUNDS_RECEIVED
   persistTo: LedgerTruthEvents
 
-# Sentinel Enforcement Engine - PASSIVE/ASSERTIVE/ENFORCEMENT modes with 6-tier escalation
+# International Receptors - Inbound/Outbound fund trigger points with open ports and debited delivery
+international-receptors:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/international-receptors
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    http:
+      port: 80
+      targetPort: 8080
+    grpc:
+      port: 50051
+      targetPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: international-receptors.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    tls:
+    - hosts:
+      - international-receptors.korenet.cloud
+      secretName: korenetcloud
+  env:
+    ASPNETCORE_ENVIRONMENT: Production
+    LICK_VARIANT: sovereign
+  inbound:
+    enabled: true
+    activeRails:
+    - SWIFT
+    - SEPA
+    - Fedwire
+    - TARGET2
+    - CHAPS
+    - FPS
+    - Blockchain
+    - RTGS
+    - ACH
+    triggerTypes:
+    - MT103_RECEIVED
+    - MT202_RECEIVED
+    - MT910_CREDIT_ADVICE
+    - MT950_STATEMENT
+    - CAMT053_STATEMENT
+    - CAMT054_DEBIT_CREDIT
+    - PACS008_PAYMENT
+    - FEDWIRE_IMAD
+    - TARGET2_SETTLEMENT
+    - BLOCKCHAIN_CONFIRMATION
+    - WEBHOOK_CALLBACK
+    - MANUAL_TRIGGER
+    autoArmOnSettlement: true
+    autoDebitOnCleared: true
+    serviceBusTopic: "international.inbound.signals"
+    subscriptionName: "receptor.inbound.worker"
+  outbound:
+    enabled: true
+    activeRails:
+    - SWIFT
+    - SEPA
+    - Fedwire
+    - TARGET2
+    - CHAPS
+    - FPS
+    - Blockchain
+    - RTGS
+    - ACH
+    requireComplianceClearance: true
+    requireDebitAuthorization: true
+    serviceBusTopic: "international.outbound.signals"
+    subscriptionName: "receptor.outbound.worker"
+  debitDelivery:
+    enabled: true
+    autoDebitOnInbound: true
+    autoDebitOnOutbound: true
+    requireSettlementConfirmation: true
+    requireAckBeforeDebit: true
+    maxRetryAttempts: 3
+    retryDelayMs: 1000
+    highValueThresholdUsd: 10000000
+    highValueRequiresMultiSig: true
+  complianceGate:
+    sanctionsScreening: true
+    amlCheck: true
+    travelRule: true
+    fatfValidation: true
+    ofacScreening: true
+    baselIiiRwa: true
+    travelRuleThresholdUsd: 3000
+  ports:
+    httpPort: 8080
+    grpcPort: 50051
+    swiftListenerEnabled: true
+    swiftListenerPort: 8443
+    sepaListenerEnabled: true
+    sepaListenerPort: 8444
+    fedwireListenerEnabled: true
+    fedwireListenerPort: 8445
+    target2ListenerEnabled: true
+    target2ListenerPort: 8446
+    blockchainListenerEnabled: true
+    blockchainListenerPort: 8447
+    webhookReceiverEnabled: true
+    webhookReceiverPort: 8448
+  serviceBus:
+    namespace: "korenet-servicebus.servicebus.windows.net"
+  fabricGrpc:
+    endpoint: "fabric-data.korenet.svc:50051"
+  ssi:
+    requestUpFront: true
+    validateOnInbound: true
+    validateOnOutbound: true
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+# Sentinel Enforcement Engine- PASSIVE/ASSERTIVE/ENFORCEMENT modes with 6-tier escalation
 sentinel-enforce:
   enabled: true
   replicaCount: 3
