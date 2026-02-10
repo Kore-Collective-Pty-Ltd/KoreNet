@@ -14,7 +14,6 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/[controller]")]
-    [Authorize]
     public class LedgerController : ControllerBase
     {
         private readonly FabricDbContext _dbContext;
