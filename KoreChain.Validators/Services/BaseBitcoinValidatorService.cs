@@ -22,8 +22,21 @@ namespace KoreChain.Validators.Services
             _configuration = configuration;
             _encryption = encryption;
             _networkName = networkName;
-            _nodeUrl = nodeUrl;
             _privateKey = privateKey;
+            
+            var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+            
+            if (string.IsNullOrEmpty(nodeUrl) || nodeUrl.Contains("localhost"))
+            {
+                if (isProduction)
+                {
+                    throw new InvalidOperationException(
+                        $"Production {networkName} validator requires a real node endpoint. " +
+                        $"Configure KoreChain:Validators:{networkName}:NodeUrl with a production endpoint. " +
+                        "Localhost endpoints are not allowed in production.");
+                }
+            }
+            _nodeUrl = nodeUrl;
         }
 
         public virtual async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBaseTransactionAsync(string toAddress, double amount, string currency)
@@ -87,15 +100,79 @@ namespace KoreChain.Validators.Services
 
         protected virtual async Task<string> ExecuteBitcoinTransaction(string toAddress, double amount)
         {
-            await _auditTrail.LogAsync($"{_networkName}TransactionFailed", new
+            try
             {
-                toAddress,
-                amount,
-                error = "No real Bitcoin node connection available",
-                note = "Failing instead of generating mock hash"
-            });
+                var rpcUrl = _configuration[$"KoreChain:Validators:{_networkName}:NodeUrl"] ?? _nodeUrl;
+                var rpcUser = _configuration[$"KoreChain:Validators:{_networkName}:RpcUser"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_USERNAME") ?? "bitcoin";
+                var rpcPassword = _configuration[$"KoreChain:Validators:{_networkName}:RpcPassword"] ?? Environment.GetEnvironmentVariable("BITCOIN_RPC_PASSWORD") ?? "password";
 
-            throw new InvalidOperationException($"Bitcoin transaction failed: No real {_networkName} node connection available");
+                using var httpClient = new System.Net.Http.HttpClient();
+                var credentials = Convert.ToBase64String(System.Text.Encoding.ASCII.GetBytes($"{rpcUser}:{rpcPassword}"));
+                httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", credentials);
+
+                var rpcRequest = new
+                {
+                    jsonrpc = "1.0",
+                    id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    method = "sendtoaddress",
+                    @params = new object[] { toAddress, amount }
+                };
+
+                var jsonContent = System.Text.Json.JsonSerializer.Serialize(rpcRequest);
+                var content = new System.Net.Http.StringContent(jsonContent, System.Text.Encoding.UTF8, "application/json");
+
+                var response = await httpClient.PostAsync(rpcUrl, content);
+                var responseContent = await response.Content.ReadAsStringAsync();
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    await _auditTrail.LogAsync($"{_networkName}TransactionFailed", new
+                    {
+                        toAddress,
+                        amount,
+                        error = $"RPC call failed with status: {response.StatusCode}",
+                        responseContent
+                    });
+                    throw new InvalidOperationException($"Bitcoin RPC call failed: {response.StatusCode}");
+                }
+
+                var jsonResponse = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(responseContent);
+
+                if (jsonResponse.TryGetProperty("error", out var error) && error.ValueKind != System.Text.Json.JsonValueKind.Null)
+                {
+                    var errorMessage = error.GetProperty("message").GetString();
+                    await _auditTrail.LogAsync($"{_networkName}TransactionFailed", new
+                    {
+                        toAddress,
+                        amount,
+                        error = errorMessage
+                    });
+                    throw new InvalidOperationException($"Bitcoin RPC error: {errorMessage}");
+                }
+
+                var txHash = jsonResponse.GetProperty("result").GetString();
+
+                await _auditTrail.LogAsync($"{_networkName}TransactionSuccess", new
+                {
+                    toAddress,
+                    amount,
+                    txHash,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return txHash ?? throw new InvalidOperationException("Transaction hash is null"); // Production: operation guard
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync($"{_networkName}TransactionException", new
+                {
+                    toAddress,
+                    amount,
+                    error = ex.Message,
+                    stackTrace = ex.StackTrace
+                });
+                throw;
+            }
         }
     }
 }

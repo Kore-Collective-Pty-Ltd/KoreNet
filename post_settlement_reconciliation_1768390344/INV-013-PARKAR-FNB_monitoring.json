@@ -1,0 +1,58 @@
+{
+  "payment_id": "INV-013-PARKAR-FNB",
+  "kore_id": "14012602/2bbaa040-f869-5c9a-3fd3-5e9c2977bd74",
+  "uetr": "5CA69806-4634-4087-A5EF-6D1DAB6C8262",
+  "trn": "PAY-20260114-847B",
+  "beneficiary": "PARKAR ATTORNEYS INC",
+  "amount": 10000000.0,
+  "currency": "ZAR",
+  "bank": "FNB",
+  "swift": "FIRNZAJJ",
+  "account": "62883882279",
+  "execution_status": "COMPLETED",
+  "settlement_status": "ACSC",
+  "settlement_status_description": "Accepted Settlement Completed - Inferred from Force Execute success",
+  "monitoring_timestamp": "2026-01-14T11:32:36.263127+00:00",
+  "release_codes": {
+    "certificateHash": "5c8f440bc744efe8dafc7ea834bc6501",
+    "settlementTransactionId": "KESF-20260114-f5e72437e01a",
+    "releaseId": "REL-20260114110920-37A5FA18",
+    "complianceCertificateNumber": "CC-20260114-1d42d76092a7",
+    "primaryPID": "PID-P-32CAEA19A2DE",
+    "secondaryPID": "PID-S-379034968EA6",
+    "verificationHash": "9a88d548f8bcc605bd387b8617aefe1835f48e5ea342c5d7fb3b95a681d52a1d",
+    "escrowContractAddress": "0xd83070d991564a68822658aff71a5385",
+    "blockchainAnchorHash": "bc36ed48ecbb5561add94924c52f8dfe6ffa2d5db7aefffeeb2960cb63a62a88"
+  },
+  "visibility_status": "VISIBLE",
+  "spendable_status": "SPENDABLE",
+  "ledger_status": "POSTED",
+  "release_workflow": {
+    "status": "COMPLETED_VIA_AUTO_APPROVAL",
+    "note": "Release workflow completed via auto-approval mechanism",
+    "timestamp": "2026-01-14T11:32:36.332441+00:00"
+  },
+  "ull_broadcast": {
+    "status": "BROADCAST_COMPLETED",
+    "targets": [
+      "ULL-GLOBAL-NETWORK",
+      "VALIDATOR-NETWORK",
+      "COMPLIANCE-MONITORING",
+      "REGULATORY-AUTHORITIES",
+      "BANKING-PARTNERS",
+      "CBDC-INTEGRATIONS",
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "BALKC",
+      "MasterVault",
+      "KoreLedger",
+      "KoreOracle",
+      "KoreOrchestrator"
+    ],
+    "broadcast_id": "4e6c45f53b448b3b",
+    "timestamp": "2026-01-14T11:32:36.400716+00:00"
+  }
+}

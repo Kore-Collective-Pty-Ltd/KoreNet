@@ -9,13 +9,15 @@ import os
 
 app = Flask(__name__)
 
+
 def load_openapi_spec(filename):
     try:
-        with open(f'/home/ubuntu/korenet-enhanced/deliverables/{filename}', 'r') as f:
+        with open(f"/home/ubuntu/korenet-enhanced/deliverables/{filename}", "r") as f:
             return json.load(f)
     except Exception as e:
         print(f"Error loading {filename}: {e}")
         return {}
+
 
 SWAGGER_HTML = """
 <!DOCTYPE html>
@@ -72,28 +74,35 @@ SWAGGER_HTML = """
 </html>
 """
 
-@app.route('/')
+
+@app.route("/")
 def index():
     return render_template_string(SWAGGER_HTML)
 
-@app.route('/health')
+
+@app.route("/health")
 def health():
-    return jsonify({
-        "status": "healthy",
-        "service": "KoreNet Static API Documentation",
-        "apis": ["KoreNet Enterprise API v1", "KoreNet Open Banking API v1"]
-    })
+    return jsonify(
+        {
+            "status": "healthy",
+            "service": "KoreNet Static API Documentation",
+            "apis": ["KoreNet Enterprise API v1", "KoreNet Open Banking API v1"],
+        }
+    )
 
-@app.route('/api/korenet-api.json')
+
+@app.route("/api/korenet-api.json")
 def korenet_api():
-    spec = load_openapi_spec('KoreNet-API-v1-swagger.json')
+    spec = load_openapi_spec("KoreNet-API-v1-swagger.json")
     return jsonify(spec)
 
-@app.route('/api/openbanking-api.json')
+
+@app.route("/api/openbanking-api.json")
 def openbanking_api():
-    spec = load_openapi_spec('KoreNet-OpenBanking-API-v1-swagger.json')
+    spec = load_openapi_spec("KoreNet-OpenBanking-API-v1-swagger.json")
     return jsonify(spec)
 
-if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 8080))
-    app.run(host='0.0.0.0', port=port)
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 8080))
+    app.run(host="0.0.0.0", port=port)

@@ -1,0 +1,48 @@
+{
+  "koreId": "KORE-TXN-15B0AB0A-1332",
+  "uetr": "1072da5a-c083-4465-8883-2cba3ac45047",
+  "timestamp": "2025-11-29T13:32:51.976441",
+  "endpoints": {
+    "/api/fabric/payments/execute": {
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    "/api/fabric/transfer": {
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    "/api/payments/execute": {
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    "/api/v1/payments/fnb": {
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    "/api/transfer/execute-with-lick": {
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    "vault-to-account-lick": {
+      "status": 200,
+      "response": "{\"success\":true,\"koreId\":\"KORE-TXN-15B0AB0A-1332\",\"transferId\":\"KORE-TXN-15B0AB0A-1332\",\"status\":\"initiated\",\"amount\":100000.0,\"currency\":\"ZAR\",\"fromVaultId\":\"\",\"toAccountNumber\":\"\",\"toAccountName\":\"\",\"toRoutingNumber\":\"\",\"settlementType\":\"T+0\",\"paymentMethod\":\"ACH\",\"pdfEnqueued\":true,\"message\":\"Vault-to-account transfer initiated: 100000.0 ZAR from  to account \",\"timestamp\":\"2025-11-29T13:32:53.4727796Z\"}"
+    }
+  },
+  "internalRecord": {
+    "success": true,
+    "koreId": "KORE-TXN-15B0AB0A-1332",
+    "transferId": "KORE-TXN-15B0AB0A-1332",
+    "status": "initiated",
+    "amount": 100000.0,
+    "currency": "ZAR",
+    "fromVaultId": "",
+    "toAccountNumber": "",
+    "toAccountName": "",
+    "toRoutingNumber": "",
+    "settlementType": "T+0",
+    "paymentMethod": "ACH",
+    "pdfEnqueued": true,
+    "message": "Vault-to-account transfer initiated: 100000.0 ZAR from  to account ",
+    "timestamp": "2025-11-29T13:32:53.4727796Z"
+  }
+}

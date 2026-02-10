@@ -1,0 +1,37 @@
+{
+  "execution_timestamp": "2025-11-01T16:33:49.997412Z",
+  "from_vault_id": "SOHAR-BANK-BTC-RESERVE",
+  "to_address": "bc1q6d32l7349hmznmz9kvw7nfr9js4uzwlfacpmne",
+  "amount_btc": 50.0,
+  "kore_id": "KORE-SOHAR-50BTC-20251101163330",
+  "results": {
+    "btc_transfer": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/bitcoin-wallet/transfer/t0-release (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)')))"
+    },
+    "fund_release": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/release-funds (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)')))"
+    },
+    "pairing_dissolution": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/dissolve-pairing (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)')))"
+    },
+    "master_vault_sync": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/sync-master (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)')))"
+    },
+    "ull_broadcast": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/broadcast-ull (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)')))"
+    },
+    "pairing_reinstatement": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/reinstate-pairing (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)')))"
+    },
+    "kip_resync": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/kip/resync (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)')))"
+    }
+  }
+}

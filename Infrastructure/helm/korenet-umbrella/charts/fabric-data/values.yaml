@@ -37,6 +37,10 @@ service:
       targetPort: 8081
       protocol: TCP
       name: http
+    - port: 50051
+      targetPort: 50051
+      protocol: TCP
+      name: grpc
 
 resources:
   limits:
@@ -52,17 +56,25 @@ tolerations: []
 
 affinity: {}
 ingress:
-  enabled: false
+  enabled: true
   className: nginx
-  annotations: {}
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
   hosts:
+    - host: fabric.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
     - host: fabric-data.korenet.cloud
       paths:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenet-api-tls
+    - secretName: korenetcloud
       hosts:
+        - fabric.korenet.cloud
         - fabric-data.korenet.cloud
 
 
@@ -70,18 +82,20 @@ ingress:
 env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
-  - name: ASPNETCORE_URLS
-    value: "http://+:8081"
-  - name: MessageBus__Host
-    value: "rabbitmq.korenet.svc.cluster.local"
+  # Azure Service Bus - replaces RabbitMQ
+  - name: MessageBus__Type
+    value: "AzureServiceBus"
+  - name: MessageBus__Namespace
+    value: "korenet-servicebus.servicebus.windows.net"
   - name: MessageBus__Port
-    value: "5672"
-  - name: MessageBus__Username
-    value: "korenet"
+    value: "5671"
+  # Azure Cache for Redis
   - name: Redis__Host
-    value: "redis-master.korenet.svc.cluster.local"
+    value: "korenet-redis.redis.cache.windows.net"
   - name: Redis__Port
-    value: "6379"
+    value: "6380"
+  - name: Redis__Ssl
+    value: "true"
   - name: PolicyEngine__Enabled
     value: "true"
   - name: ComplianceCheck__Enabled
@@ -98,18 +112,20 @@ env:
     value: "300"
 
 livenessProbe:
-  httpGet:
-    path: /health
-    port: 8081
+  exec:
+    command:
+      - /bin/grpc_health_probe
+      - -addr=:50051
   initialDelaySeconds: 15
   periodSeconds: 10
   timeoutSeconds: 5
   failureThreshold: 3
 
 readinessProbe:
-  httpGet:
-    path: /health
-    port: 8081
+  exec:
+    command:
+      - /bin/grpc_health_probe
+      - -addr=:50051
   initialDelaySeconds: 3
   periodSeconds: 5
   timeoutSeconds: 3

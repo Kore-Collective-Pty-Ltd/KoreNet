@@ -1,0 +1,16 @@
+{
+  "id": 1,
+  "name": "Coffee Creek LLC",
+  "bank": "Bank of America",
+  "account": "138132453073",
+  "bic": "BOFAUS3N",
+  "from": "Citibank",
+  "type": "FED WIRE",
+  "amount": 25000000,
+  "currency": "USD",
+  "uetr": "3a76f74e-c4c3-4463-9ab9-d91567caa069",
+  "trn": "FDW-20260115-3012",
+  "koreid": "KORE-20260115094100-FC28F330",
+  "status": "EXECUTED",
+  "settlement": "T+0 MX INSTANT"
+}

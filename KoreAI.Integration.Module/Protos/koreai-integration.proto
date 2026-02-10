@@ -2,9 +2,9 @@ syntax = "proto3";
 
 option csharp_namespace = "KoreAI.Integration.Module";
 
-package koreai-integration;
+package koreai_integration;
 
-service KoreAI.IntegrationService {
+service KoreAIIntegrationService {
   rpc GetHealth (HealthRequest) returns (HealthResponse);
 }
 

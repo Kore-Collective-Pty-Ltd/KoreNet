@@ -1,0 +1,50 @@
+{
+  "execution_timestamp": "2026-01-08T11:39:23.879243+00:00",
+  "executor": "Blackstone UK Investments Limited Treasury",
+  "total_payments": 2,
+  "payments": [
+    {
+      "id": "HMK-NOTARIES",
+      "beneficiary": "Holdinga Matthijssen Kraak B.V.",
+      "iban": "NL37RABO0172971535",
+      "status": "COMPLETED"
+    },
+    {
+      "id": "ATREIDES-50M",
+      "beneficiary": "ATREIDES PTE. LTD.",
+      "amount": "50,000,000.00 EUR",
+      "iban": "MT42ICDR38874000597803970129047",
+      "status": "DOCUMENTED"
+    }
+  ],
+  "operations_log": [
+    {
+      "operation": "SEPA_TRANSFER_HMK-NOTARIES",
+      "status": "COMPLETED",
+      "details": {
+        "payment_id": "HMK-NOTARIES",
+        "beneficiary": "Holdinga Matthijssen Kraak B.V.",
+        "amount": 1000000,
+        "currency": "EUR",
+        "uetr": "513f6bd9-b03b-4089-9370-26f0bcd27f80",
+        "pdf_generated": "/home/ubuntu/repos/KoreNet/payment_artifacts/blackstone_dual_sepa/HMK-NOTARIES_comprehensive_pack_20260108_113923.pdf"
+      },
+      "timestamp": "2026-01-08T11:39:26.454590+00:00",
+      "executor": "Blackstone UK Investments Limited Treasury"
+    },
+    {
+      "operation": "SEPA_TRANSFER_ATREIDES-50M",
+      "status": "DOCUMENTED",
+      "details": {
+        "payment_id": "ATREIDES-50M",
+        "beneficiary": "ATREIDES PTE. LTD.",
+        "amount": 50000000.0,
+        "currency": "EUR",
+        "uetr": "2c6bdc0f-4e24-4744-86c3-30898eb48e2e",
+        "pdf_generated": "/home/ubuntu/repos/KoreNet/payment_artifacts/blackstone_dual_sepa/ATREIDES-50M_comprehensive_pack_20260108_113923.pdf"
+      },
+      "timestamp": "2026-01-08T11:39:28.221385+00:00",
+      "executor": "Blackstone UK Investments Limited Treasury"
+    }
+  ]
+}

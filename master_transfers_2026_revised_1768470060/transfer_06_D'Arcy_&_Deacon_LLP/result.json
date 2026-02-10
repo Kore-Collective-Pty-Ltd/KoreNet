@@ -1,0 +1,16 @@
+{
+  "id": 6,
+  "name": "D'Arcy & Deacon LLP",
+  "bank": "Bank of Montreal",
+  "account": "1177976",
+  "bic": "B0FMCAM2",
+  "from": "JP Chase Morgan",
+  "type": "FED WIRE",
+  "amount": 700000,
+  "currency": "CAD",
+  "uetr": "2326c97d-75fa-421d-9b67-70fa35934611",
+  "trn": "FDW-20260115-6DDF",
+  "koreid": "KORE-20260115094100-43740827",
+  "status": "EXECUTED",
+  "settlement": "T+0 MX INSTANT"
+}

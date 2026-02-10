@@ -1,0 +1,21 @@
+{
+  "kore_id": "KORE-TXN-1764426435-GRPC",
+  "uetr": "9af0b8c3-37e0-4fde-8e42-864bb396f14b",
+  "timestamp": "2025-11-29T14:27:25.670023Z",
+  "payment": {
+    "beneficiary_name": "Ambient Morrison Connect",
+    "beneficiary_account": "63137403232",
+    "bank_code": "250655",
+    "swift_bic": "FIRNZAJJ",
+    "amount": 100000,
+    "currency": "ZAR",
+    "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV"
+  },
+  "lick_timestamp": "1764426435659",
+  "lick_signature": "1f60591bcd921ac11df562733faf1129986fa9eb1399ff04ba295160e26169ae",
+  "sentinel_trace": "84abe46f-bfc4-4831-bdc5-a3f3d2e6450e",
+  "idempotency_key": "229c62c9-71f6-4630-a95e-d9b2905c4f43",
+  "grpc_host": "fabric.korenet.com:443",
+  "grpc_connected": false,
+  "status": "grpc_attempted"
+}

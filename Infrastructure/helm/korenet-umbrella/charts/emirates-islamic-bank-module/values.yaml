@@ -1,0 +1,62 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/korenet/emirates-islamic-bank-module
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: eib.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: eib-tls
+      hosts:
+        - eib.korenet.cloud
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+env:
+  ASPNETCORE_ENVIRONMENT: Production
+  ASPNETCORE_URLS: http://+:8080
+  UniversalSettlementEnabled: "false"
+  DirectSettlementEnabled: "true"
+  BankCode: EIB
+  BankName: "Emirates Islamic Bank"
+  SwiftBic: MEABORUXXX
+  Country: AE
+  DefaultCurrency: AED
+  KeyVaultUrl: "https://koreconfigsa.vault.azure.net/"
+
+livenessProbe:
+  httpGet:
+    path: /api/v1/eib/health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /api/v1/eib/health
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 5

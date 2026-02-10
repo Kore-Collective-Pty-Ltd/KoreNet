@@ -4,26 +4,38 @@ namespace KoreNet.API.Services
 {
     public interface IAiFraudDetectionService
     {
-        Task<FraudDetectionResult> AnalyzeTransactionAsync(FraudAnalysisRequest request);
+        Task<AiFraudDetectionResult> AnalyzeTransactionAsync(FraudAnalysisRequest request);
         Task<bool> ValidateTransactionPatternAsync(string transactionId);
         Task<RiskScore> CalculateRiskScoreAsync(string accountId);
     }
 
     public class AiFraudDetectionService : IAiFraudDetectionService
     {
-        public async Task<FraudDetectionResult> AnalyzeTransactionAsync(FraudAnalysisRequest request)
+        public async Task<AiFraudDetectionResult> AnalyzeTransactionAsync(FraudAnalysisRequest request)
         {
-            return await Task.FromResult(new FraudDetectionResult { IsFraudulent = false, RiskScore = 0.1m });
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: AI fraud analysis requires real ML model integration
+            throw new InvalidOperationException(
+                $"AI fraud analysis for transaction {request.TransactionId} requires real ML model integration. " +
+                "No simulated IsFraudulent=false results allowed in production.");
         }
 
         public async Task<bool> ValidateTransactionPatternAsync(string transactionId)
         {
-            return await Task.FromResult(true);
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Transaction pattern validation requires real ML model integration
+            throw new InvalidOperationException(
+                $"Transaction pattern validation for {transactionId} requires real ML model integration. " +
+                "No simulated true validation results allowed in production.");
         }
 
         public async Task<RiskScore> CalculateRiskScoreAsync(string accountId)
         {
-            return await Task.FromResult(new RiskScore { Score = 0.1m, Level = "LOW" });
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Risk score calculation requires real ML model integration
+            throw new InvalidOperationException(
+                $"Risk score calculation for account {accountId} requires real ML model integration. " +
+                "No simulated LOW risk scores allowed in production.");
         }
     }
 
@@ -35,7 +47,7 @@ namespace KoreNet.API.Services
         public string AccountId { get; set; } = string.Empty;
     }
 
-    public class FraudDetectionResult
+    public class AiFraudDetectionResult
     {
         public bool IsFraudulent { get; set; }
         public decimal RiskScore { get; set; }

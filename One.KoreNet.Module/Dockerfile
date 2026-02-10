@@ -1,13 +1,16 @@
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 5025
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY ["One.KoreNet.Module.csproj", "./"]
-RUN dotnet restore "./One.KoreNet.Module.csproj"
+COPY ["One.KoreNet.Module/One.KoreNet.Module.csproj", "One.KoreNet.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+RUN dotnet restore "One.KoreNet.Module/One.KoreNet.Module.csproj"
 COPY . .
-WORKDIR "/src"
+WORKDIR "/src/One.KoreNet.Module"
 RUN dotnet build "One.KoreNet.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish

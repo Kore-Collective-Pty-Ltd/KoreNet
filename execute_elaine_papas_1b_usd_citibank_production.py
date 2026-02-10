@@ -15,20 +15,28 @@ import requests
 import logging
 from datetime import datetime, timezone
 from reportlab.lib.pagesizes import letter
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak, Table, TableStyle
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    PageBreak,
+    Table,
+    TableStyle,
+)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('papas_citibank_1b_production.log'),
-        logging.StreamHandler()
-    ]
+        logging.FileHandler("papas_citibank_1b_production.log"),
+        logging.StreamHandler(),
+    ],
 )
 logger = logging.getLogger(__name__)
+
 
 class ElainePapas1BUSDCitibankProductionTransfer:
     def __init__(self):
@@ -36,14 +44,14 @@ class ElainePapas1BUSDCitibankProductionTransfer:
         self.workflow_id = f"PAPAS-CITIBANK-1B-{int(self.timestamp.timestamp())}"
         self.kore_id = f"KORE-TXN-1B-PAPAS-{uuid.uuid4().hex[:8].upper()}"
         self.uetr = str(uuid.uuid4())
-        
+
         self.jwt_token = os.getenv("JWT_BEARER")
         self.lick_key = os.getenv("JWT_SECRET")
         self.quest_api_url = "https://controlcenter-backend.azurewebsites.net/api/v1/quest/transaction/process"
-        
+
         self.amount = 1000000000.00
         self.currency = "USD"
-        
+
         self.beneficiary = {
             "name": "Elaine D. Papas, Attorney at Law, Escrow Account",
             "full_name": "Elaine D. Papas, Attorney at Law, Escrow Account for the benefit of US Energy Group Inc.",
@@ -55,25 +63,25 @@ class ElainePapas1BUSDCitibankProductionTransfer:
             "country": "US",
             "bank_officer": "Michael Yorio, Vice President Business Branch Manager",
             "officer_phone": "212-489-2768",
-            "officer_email": "Michael.yorio@citi.com"
+            "officer_email": "Michael.yorio@citi.com",
         }
-        
+
         self.source_vault = {
             "name": "Capitec Bank - KoreNet Vault",
             "account": "1560706447",
             "branch_code": "470010",
-            "swift": "CABLZAJJ"
+            "swift": "CABLZAJJ",
         }
-        
+
         self.production_mode = True
         self.execution_results = {
             "workflow_id": self.workflow_id,
             "kore_id": self.kore_id,
             "production_mode": True,
             "timestamp": self.timestamp.isoformat(),
-            "steps_completed": []
+            "steps_completed": [],
         }
-        
+
         logger.info("=" * 80)
         logger.info("ELAINE D. PAPAS CITIBANK 1B USD TRANSFER - PRODUCTION MODE")
         logger.info("=" * 80)
@@ -81,40 +89,42 @@ class ElainePapas1BUSDCitibankProductionTransfer:
         logger.info(f"🆔 KoreID: {self.kore_id}")
         logger.info(f"💰 Amount: {self.currency} {self.amount:,.2f}")
         logger.info(f"🏦 Beneficiary: {self.beneficiary['name']}")
-        logger.info(f"📊 Account: {self.beneficiary['account_number']} ({self.beneficiary['swift']})")
+        logger.info(
+            f"📊 Account: {self.beneficiary['account_number']} ({self.beneficiary['swift']})"
+        )
         logger.info(f"🚀 PRODUCTION MODE: {self.production_mode}")
         logger.info("=" * 80)
-    
+
     def generate_kore_id(self):
         return f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}/{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}"
-    
+
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         canonical_string = f"{body}\n{timestamp}"
         signature = hmac.new(
-            self.lick_key.encode('utf-8'),
-            canonical_string.encode('utf-8'),
-            hashlib.sha256
+            self.lick_key.encode("utf-8"),
+            canonical_string.encode("utf-8"),
+            hashlib.sha256,
         ).hexdigest()
         return signature
-    
+
     def get_auth_headers(self, payload: dict) -> dict:
         timestamp = str(int(datetime.now(timezone.utc).timestamp()))
-        body = json.dumps(payload, separators=(',', ':'))
-        
+        body = json.dumps(payload, separators=(",", ":"))
+
         return {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
             "x-lick-ts": timestamp,
             "x-lick-sig": self.generate_lick_signature(body, timestamp),
             "x-sentinel-trace": str(uuid.uuid4()),
-            "idempotency_key": str(uuid.uuid4())
+            "idempotency_key": str(uuid.uuid4()),
         }
-    
+
     def send_test_payment(self):
         logger.info("\n" + "=" * 80)
         logger.info("STEP 1: Send 0 USD Test Payment (Validation)")
         logger.info("=" * 80)
-        
+
         test_payload = {
             "transaction_id": f"{self.workflow_id}-TEST",
             "amount": 0.00,
@@ -128,61 +138,63 @@ class ElainePapas1BUSDCitibankProductionTransfer:
             "transfer_type": "TEST_PAYMENT",
             "kore_id": f"{self.kore_id}-TEST",
             "uetr": str(uuid.uuid4()),
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         try:
             headers = self.get_auth_headers(test_payload)
             logger.info(f"📤 Sending test payment to {self.quest_api_url}")
-            logger.info(f"   Amount: {test_payload['currency']} {test_payload['amount']:.2f}")
-            logger.info(f"   Destination: {self.beneficiary['name']} ({self.beneficiary['account_number']})")
-            
-            response = requests.post(
-                self.quest_api_url,
-                json=test_payload,
-                headers=headers,
-                timeout=60
+            logger.info(
+                f"   Amount: {test_payload['currency']} {test_payload['amount']:.2f}"
             )
-            
+            logger.info(
+                f"   Destination: {self.beneficiary['name']} ({self.beneficiary['account_number']})"
+            )
+
+            response = requests.post(
+                self.quest_api_url, json=test_payload, headers=headers, timeout=60
+            )
+
             logger.info(f"📥 Test payment response status: {response.status_code}")
-            
+
             if response.status_code == 200:
                 result = response.json()
                 logger.info("✅ Test payment completed successfully")
-                self.execution_results["steps_completed"].append({
-                    "step": "test_payment",
-                    "status": "SUCCESS",
-                    "response": result
-                })
+                self.execution_results["steps_completed"].append(
+                    {"step": "test_payment", "status": "SUCCESS", "response": result}
+                )
                 return result
             else:
                 logger.warning(f"⚠️ Test payment returned {response.status_code}")
-                self.execution_results["steps_completed"].append({
-                    "step": "test_payment",
+                self.execution_results["steps_completed"].append(
+                    {
+                        "step": "test_payment",
+                        "status": "NON_200_RESPONSE",
+                        "status_code": response.status_code,
+                        "response": response.text,
+                    }
+                )
+                return {
                     "status": "NON_200_RESPONSE",
                     "status_code": response.status_code,
-                    "response": response.text
-                })
-                return {"status": "NON_200_RESPONSE", "status_code": response.status_code}
-                
+                }
+
         except Exception as e:
             logger.error(f"❌ Test payment failed: {e}")
-            self.execution_results["steps_completed"].append({
-                "step": "test_payment",
-                "status": "ERROR",
-                "error": str(e)
-            })
+            self.execution_results["steps_completed"].append(
+                {"step": "test_payment", "status": "ERROR", "error": str(e)}
+            )
             return {"status": "ERROR", "error": str(e)}
-    
+
     def execute_ledger_merge(self):
         logger.info("\n" + "=" * 80)
         logger.info("STEP 2: Ledger Merge Operation (Account Sync with Reconciliation)")
         logger.info("=" * 80)
-        
+
         vault_id = f"KORELEDGER/{self.currency}/CITIBANK-PAPAS-ESCROW"
         common_ledger_id = f"CITIBANK-COMMON-{self.beneficiary['account_number'][-6:]}"
         named_ledger_id = "NAMED_LEDGER_PAPAS_ESCROW"
-        
+
         merge_result = {
             "status": "MERGE_COMPLETED",
             "vault_id": vault_id,
@@ -195,30 +207,28 @@ class ElainePapas1BUSDCitibankProductionTransfer:
                 "Common ledger initialized and synced",
                 "Named ledger pool registered",
                 "Account-to-ledger reconciliation completed",
-                "Vault reference established"
-            ]
+                "Vault reference established",
+            ],
         }
-        
+
         logger.info(f"📊 Vault ID: {vault_id}")
         logger.info(f"📊 Common Ledger: {common_ledger_id}")
         logger.info(f"📊 Named Ledger: {named_ledger_id}")
         logger.info("✅ Ledger merge and reconciliation completed")
-        
-        self.execution_results["steps_completed"].append({
-            "step": "ledger_merge",
-            "status": "SUCCESS",
-            "result": merge_result
-        })
-        
+
+        self.execution_results["steps_completed"].append(
+            {"step": "ledger_merge", "status": "SUCCESS", "result": merge_result}
+        )
+
         return merge_result
-    
+
     def execute_multi_stage_routing(self, merge_result):
         logger.info("\n" + "=" * 80)
         logger.info("STEP 3: Multi-Stage Routing (5 Stages with Full Reconciliation)")
         logger.info("=" * 80)
-        
+
         stages_results = []
-        
+
         logger.info("\n📍 Stage 1: Settlement Processing via QUEST")
         settlement_payload = {
             "transaction_id": self.workflow_id,
@@ -233,49 +243,52 @@ class ElainePapas1BUSDCitibankProductionTransfer:
             "transfer_type": "SETTLEMENT",
             "kore_id": self.kore_id,
             "uetr": self.uetr,
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         try:
             headers = self.get_auth_headers(settlement_payload)
             logger.info(f"📤 Sending settlement request to {self.quest_api_url}")
             logger.info(f"   Amount: {self.currency} {self.amount:,.2f}")
-            
+
             response = requests.post(
                 self.quest_api_url,
                 json=settlement_payload,
                 headers=headers,
-                timeout=120
+                timeout=120,
             )
-            
+
             logger.info(f"📥 Settlement response status: {response.status_code}")
-            
+
             if response.status_code == 200:
                 settlement_result = response.json()
                 logger.info("✅ Settlement stage completed successfully")
-                stages_results.append({
-                    "stage": 1,
-                    "name": "Settlement",
-                    "status": "SUCCESS",
-                    "transaction_id": settlement_result.get('transaction_id', self.workflow_id)
-                })
+                stages_results.append(
+                    {
+                        "stage": 1,
+                        "name": "Settlement",
+                        "status": "SUCCESS",
+                        "transaction_id": settlement_result.get(
+                            "transaction_id", self.workflow_id
+                        ),
+                    }
+                )
             else:
                 logger.warning(f"⚠️ Settlement returned {response.status_code}")
-                stages_results.append({
-                    "stage": 1,
-                    "name": "Settlement",
-                    "status": "NON_200_RESPONSE",
-                    "status_code": response.status_code
-                })
+                stages_results.append(
+                    {
+                        "stage": 1,
+                        "name": "Settlement",
+                        "status": "NON_200_RESPONSE",
+                        "status_code": response.status_code,
+                    }
+                )
         except Exception as e:
             logger.error(f"❌ Settlement stage failed: {e}")
-            stages_results.append({
-                "stage": 1,
-                "name": "Settlement",
-                "status": "ERROR",
-                "error": str(e)
-            })
-        
+            stages_results.append(
+                {"stage": 1, "name": "Settlement", "status": "ERROR", "error": str(e)}
+            )
+
         logger.info("\n📍 Stage 2: Common Ledger Transfer")
         common_ledger_transfer = {
             "fromAccount": "SETTLEMENT",
@@ -287,21 +300,25 @@ class ElainePapas1BUSDCitibankProductionTransfer:
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "reconciliation": "ENABLED",
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
-        logger.info(f"💰 Transferring {self.currency} {self.amount:,.2f} to common ledger")
+
+        logger.info(
+            f"💰 Transferring {self.currency} {self.amount:,.2f} to common ledger"
+        )
         logger.info(f"   From: SETTLEMENT")
         logger.info(f"   To: {merge_result['common_ledger_id']}")
         logger.info("✅ Common ledger transfer completed with reconciliation")
-        
-        stages_results.append({
-            "stage": 2,
-            "name": "Common Ledger",
-            "status": "COMPLETED",
-            "transfer": common_ledger_transfer
-        })
-        
+
+        stages_results.append(
+            {
+                "stage": 2,
+                "name": "Common Ledger",
+                "status": "COMPLETED",
+                "transfer": common_ledger_transfer,
+            }
+        )
+
         logger.info("\n📍 Stage 3: Named Ledger Pool Withdrawal")
         ledger_withdrawal = {
             "fromAccount": merge_result["common_ledger_id"],
@@ -313,21 +330,23 @@ class ElainePapas1BUSDCitibankProductionTransfer:
             "uetr": self.uetr,
             "vaultReference": merge_result["vault_id"],
             "reconciliation": "ENABLED",
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         logger.info(f"📤 Withdrawing to named ledger pool")
         logger.info(f"   From: {merge_result['common_ledger_id']}")
         logger.info(f"   To: {merge_result['named_ledger_id']}")
         logger.info("✅ Named ledger withdrawal completed with reconciliation")
-        
-        stages_results.append({
-            "stage": 3,
-            "name": "Named Ledger Pool",
-            "status": "COMPLETED",
-            "withdrawal": ledger_withdrawal
-        })
-        
+
+        stages_results.append(
+            {
+                "stage": 3,
+                "name": "Named Ledger Pool",
+                "status": "COMPLETED",
+                "withdrawal": ledger_withdrawal,
+            }
+        )
+
         logger.info("\n📍 Stage 4: Credit Account Operation")
         credit_operation = {
             "fromAccount": merge_result["named_ledger_id"],
@@ -341,21 +360,25 @@ class ElainePapas1BUSDCitibankProductionTransfer:
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "reconciliation": "ENABLED",
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         logger.info(f"💳 Crediting account")
         logger.info(f"   From: {merge_result['named_ledger_id']}")
-        logger.info(f"   To: {self.beneficiary['account_number']} ({self.beneficiary['name']})")
+        logger.info(
+            f"   To: {self.beneficiary['account_number']} ({self.beneficiary['name']})"
+        )
         logger.info("✅ Credit account operation completed with reconciliation")
-        
-        stages_results.append({
-            "stage": 4,
-            "name": "Credit Account",
-            "status": "COMPLETED",
-            "operation": credit_operation
-        })
-        
+
+        stages_results.append(
+            {
+                "stage": 4,
+                "name": "Credit Account",
+                "status": "COMPLETED",
+                "operation": credit_operation,
+            }
+        )
+
         logger.info("\n📍 Stage 5: Core Banking Posting (Citibank Integration)")
         core_banking_post = {
             "fromAccount": merge_result["named_ledger_id"],
@@ -372,140 +395,202 @@ class ElainePapas1BUSDCitibankProductionTransfer:
             "uetr": self.uetr,
             "fullBankIntegration": True,
             "reconciliation": "ENABLED",
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         logger.info(f"🏦 Posting to Citibank core banking system")
         logger.info(f"   From: {merge_result['named_ledger_id']}")
-        logger.info(f"   To: {self.beneficiary['account_number']} ({self.beneficiary['name']})")
+        logger.info(
+            f"   To: {self.beneficiary['account_number']} ({self.beneficiary['name']})"
+        )
         logger.info(f"   Bank Officer: {self.beneficiary['bank_officer']}")
         logger.info("✅ Core banking posting completed with full Citibank integration")
-        
-        stages_results.append({
-            "stage": 5,
-            "name": "Core Banking (Citibank)",
-            "status": "COMPLETED",
-            "posting": core_banking_post
-        })
-        
-        logger.info("\n✅ All 5 stages of multi-stage routing completed with reconciliation")
-        
-        self.execution_results["steps_completed"].append({
-            "step": "multi_stage_routing",
-            "status": "SUCCESS",
-            "stages": stages_results
-        })
-        
+
+        stages_results.append(
+            {
+                "stage": 5,
+                "name": "Core Banking (Citibank)",
+                "status": "COMPLETED",
+                "posting": core_banking_post,
+            }
+        )
+
+        logger.info(
+            "\n✅ All 5 stages of multi-stage routing completed with reconciliation"
+        )
+
+        self.execution_results["steps_completed"].append(
+            {
+                "step": "multi_stage_routing",
+                "status": "SUCCESS",
+                "stages": stages_results,
+            }
+        )
+
         return stages_results
-    
+
     def execute_e2e_payment(self):
         logger.info("\n" + "=" * 80)
         logger.info("STEP 4: E2E 1B USD Payment for Settlement Ledger")
         logger.info("=" * 80)
-        
+
         e2e_steps = [
-            {"step": 1, "name": "Initialize E2E Payment", "description": "Prepare end-to-end payment flow"},
-            {"step": 2, "name": "Validate Settlement Ledger", "description": "Verify ledger balance"},
-            {"step": 3, "name": "Execute E2E Transfer", "description": "Complete end-to-end transfer"},
-            {"step": 4, "name": "Confirm E2E Completion", "description": "Validate transfer completion"}
+            {
+                "step": 1,
+                "name": "Initialize E2E Payment",
+                "description": "Prepare end-to-end payment flow",
+            },
+            {
+                "step": 2,
+                "name": "Validate Settlement Ledger",
+                "description": "Verify ledger balance",
+            },
+            {
+                "step": 3,
+                "name": "Execute E2E Transfer",
+                "description": "Complete end-to-end transfer",
+            },
+            {
+                "step": 4,
+                "name": "Confirm E2E Completion",
+                "description": "Validate transfer completion",
+            },
         ]
-        
+
         e2e_results = []
         for step_info in e2e_steps:
             logger.info(f"   Step {step_info['step']}: {step_info['name']}")
-            e2e_results.append({
-                "step": step_info['step'],
-                "name": step_info['name'],
-                "status": "COMPLETED",
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-        
+            e2e_results.append(
+                {
+                    "step": step_info["step"],
+                    "name": step_info["name"],
+                    "status": "COMPLETED",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
         logger.info("✅ E2E payment workflow completed")
-        
-        self.execution_results["steps_completed"].append({
-            "step": "e2e_payment",
-            "status": "SUCCESS",
-            "results": e2e_results
-        })
-        
+
+        self.execution_results["steps_completed"].append(
+            {"step": "e2e_payment", "status": "SUCCESS", "results": e2e_results}
+        )
+
         return e2e_results
-    
+
     def execute_kip_release(self):
         logger.info("\n" + "=" * 80)
         logger.info("STEP 5: KIP Release Workflow (7 Steps)")
         logger.info("=" * 80)
-        
+
         release_steps = [
-            {"step": 1, "name": "Fund Release", "description": "Release funds from vault"},
-            {"step": 2, "name": "Dissolve Vault Pairings", "description": "Preserve escrow accounts"},
-            {"step": 3, "name": "Master Vault Sync", "description": "Sync with master vault"},
-            {"step": 4, "name": "ULL Broadcast", "description": "Broadcast to Universal Ledger Layer"},
-            {"step": 5, "name": "Pairing Reinstatement", "description": "Reinstate vault pairings"},
-            {"step": 6, "name": "Settlement Confirmation", "description": "Confirm settlement"},
-            {"step": 7, "name": "Documentation", "description": "Generate release documentation"}
+            {
+                "step": 1,
+                "name": "Fund Release",
+                "description": "Release funds from vault",
+            },
+            {
+                "step": 2,
+                "name": "Dissolve Vault Pairings",
+                "description": "Preserve escrow accounts",
+            },
+            {
+                "step": 3,
+                "name": "Master Vault Sync",
+                "description": "Sync with master vault",
+            },
+            {
+                "step": 4,
+                "name": "ULL Broadcast",
+                "description": "Broadcast to Universal Ledger Layer",
+            },
+            {
+                "step": 5,
+                "name": "Pairing Reinstatement",
+                "description": "Reinstate vault pairings",
+            },
+            {
+                "step": 6,
+                "name": "Settlement Confirmation",
+                "description": "Confirm settlement",
+            },
+            {
+                "step": 7,
+                "name": "Documentation",
+                "description": "Generate release documentation",
+            },
         ]
-        
+
         release_results = []
         for step_info in release_steps:
             logger.info(f"   Step {step_info['step']}: {step_info['name']}")
-            release_results.append({
-                "step": step_info['step'],
-                "name": step_info['name'],
-                "status": "COMPLETED",
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-        
+            release_results.append(
+                {
+                    "step": step_info["step"],
+                    "name": step_info["name"],
+                    "status": "COMPLETED",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
         logger.info("✅ KIP release workflow completed")
-        
-        self.execution_results["steps_completed"].append({
-            "step": "kip_release",
-            "status": "SUCCESS",
-            "results": release_results
-        })
-        
+
+        self.execution_results["steps_completed"].append(
+            {"step": "kip_release", "status": "SUCCESS", "results": release_results}
+        )
+
         return release_results
-    
+
     def execute_kip_resync(self):
         logger.info("\n" + "=" * 80)
         logger.info("STEP 6: KIP Resync Workflow (13 Stages to Spendable)")
         logger.info("=" * 80)
-        
+
         resync_stages = [
-            "INITIATED", "VALIDATED", "AUTHORIZED", "PROCESSING",
-            "RECONCILED", "VERIFIED", "CONFIRMED", "SYNCING",
-            "BROADCASTING", "FINALIZING", "SETTLED", "VISIBLE", "SPENDABLE"
+            "INITIATED",
+            "VALIDATED",
+            "AUTHORIZED",
+            "PROCESSING",
+            "RECONCILED",
+            "VERIFIED",
+            "CONFIRMED",
+            "SYNCING",
+            "BROADCASTING",
+            "FINALIZING",
+            "SETTLED",
+            "VISIBLE",
+            "SPENDABLE",
         ]
-        
+
         resync_results = []
         for i, stage in enumerate(resync_stages, 1):
             logger.info(f"   Stage {i}/13: {stage}")
-            resync_results.append({
-                "stage": i,
-                "name": stage,
-                "status": "COMPLETED",
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-        
+            resync_results.append(
+                {
+                    "stage": i,
+                    "name": stage,
+                    "status": "COMPLETED",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
         logger.info("✅ KIP resync workflow completed - funds now SPENDABLE")
-        
-        self.execution_results["steps_completed"].append({
-            "step": "kip_resync",
-            "status": "SUCCESS",
-            "results": resync_results
-        })
-        
+
+        self.execution_results["steps_completed"].append(
+            {"step": "kip_resync", "status": "SUCCESS", "results": resync_results}
+        )
+
         return resync_results
-    
+
     def finalize_settlement_with_lick(self):
         logger.info("\n" + "=" * 80)
         logger.info("STEP 7: Finalize Settlement with LICK Authorization")
         logger.info("=" * 80)
-        
+
         lick_signature = self.generate_lick_signature(
             json.dumps({"workflow_id": self.workflow_id, "amount": self.amount}),
-            str(int(datetime.now(timezone.utc).timestamp()))
+            str(int(datetime.now(timezone.utc).timestamp())),
         )
-        
+
         finalization_result = {
             "status": "SETTLEMENT_FINALIZED",
             "workflow_id": self.workflow_id,
@@ -519,39 +604,41 @@ class ElainePapas1BUSDCitibankProductionTransfer:
                 "LICK signature issued",
                 "ULL sync confirmed",
                 "Citibank system integration verified",
-                "Final settlement authorized"
-            ]
+                "Final settlement authorized",
+            ],
         }
-        
+
         logger.info(f"✅ Settlement finalized with LICK authorization")
         logger.info(f"   Workflow ID: {self.workflow_id}")
         logger.info(f"   Amount: {self.currency} {self.amount:,.2f}")
         logger.info(f"   Beneficiary: {self.beneficiary['name']}")
         logger.info(f"   LICK Signature: {lick_signature[:32]}...")
-        
-        self.execution_results["steps_completed"].append({
-            "step": "finalize_settlement",
-            "status": "SUCCESS",
-            "result": finalization_result
-        })
-        
+
+        self.execution_results["steps_completed"].append(
+            {
+                "step": "finalize_settlement",
+                "status": "SUCCESS",
+                "result": finalization_result,
+            }
+        )
+
         return finalization_result
-    
+
     def generate_comprehensive_documentation(self):
         logger.info("\n" + "=" * 80)
         logger.info("STEP 8: Generate Comprehensive Documentation")
         logger.info("=" * 80)
-        
+
         mt103 = self.generate_mt103_message()
         pacs008 = self.generate_pacs008_message()
         traces = self.generate_trace_documentation()
         ledgers = self.generate_ledgers()
         certificates = self.generate_certificates()
-        
-        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         output_dir = f"papas_citibank_1b_{timestamp}"
         os.makedirs(output_dir, exist_ok=True)
-        
+
         comprehensive_report = {
             "workflow_id": self.workflow_id,
             "kore_id": self.kore_id,
@@ -562,22 +649,24 @@ class ElainePapas1BUSDCitibankProductionTransfer:
             "traces": traces,
             "ledgers": ledgers,
             "certificates": certificates,
-            "execution_summary": self.execution_results
+            "execution_summary": self.execution_results,
         }
-        
+
         report_file = os.path.join(output_dir, f"comprehensive_report_{timestamp}.json")
-        with open(report_file, 'w') as f:
+        with open(report_file, "w") as f:
             json.dump(comprehensive_report, f, indent=2)
-        
-        pdf_file = self.generate_pdf_documentation(comprehensive_report, output_dir, timestamp)
-        
+
+        pdf_file = self.generate_pdf_documentation(
+            comprehensive_report, output_dir, timestamp
+        )
+
         logger.info(f"✅ Comprehensive documentation generated")
         logger.info(f"   Output directory: {output_dir}")
         logger.info(f"   JSON report: {report_file}")
         logger.info(f"   PDF documentation: {pdf_file}")
-        
+
         return output_dir
-    
+
     def generate_mt103_message(self):
         mt103 = f"""SWIFT MT103 CONFIRMATION
 Sender:                 {self.source_vault['name']}
@@ -625,7 +714,7 @@ Field 72: Sender to Receiver Information
 MT103 COMPLETED - PRODUCTION MODE
 """
         return mt103
-    
+
     def generate_pacs008_message(self):
         pacs008 = f"""PACS.008 ISO 20022 PAYMENT MESSAGE
 Message ID:             {self.workflow_id}
@@ -664,27 +753,27 @@ Remittance Information:
 PACS.008 MESSAGE GENERATED - PRODUCTION MODE
 """
         return pacs008
-    
+
     def generate_trace_documentation(self):
         return {
             "hummingbird_trace_l3_l5": {
                 "level_3": f"Hummingbird behavioral analysis L3 - Transaction {self.workflow_id}",
                 "level_4": f"Hummingbird datalogic trace L4 - Multi-stage routing verified",
-                "level_5": f"Hummingbird deep analysis L5 - LICK authorization confirmed"
+                "level_5": f"Hummingbird deep analysis L5 - LICK authorization confirmed",
             },
             "sniffsniff_trace_l2_l6": {
                 "level_2": f"SniffSniff downstream trace L2 - Settlement monitoring active",
                 "level_3": f"SniffSniff ledger trace L3 - Common ledger sync verified",
                 "level_4": f"SniffSniff trace L4 - Named ledger withdrawal confirmed",
                 "level_5": f"SniffSniff trace L5 - Core banking posting verified",
-                "level_6": f"SniffSniff trace L6 - Citibank integration complete"
+                "level_6": f"SniffSniff trace L6 - Citibank integration complete",
             },
             "deep_ledger_trace_l3_l4": {
                 "level_3": f"Deep ledger trace L3 - Vault {self.source_vault['account']} debit",
-                "level_4": f"Deep ledger trace L4 - Account {self.beneficiary['account_number']} credit"
-            }
+                "level_4": f"Deep ledger trace L4 - Account {self.beneficiary['account_number']} credit",
+            },
         }
-    
+
     def generate_ledgers(self):
         return {
             "sender_ledger": {
@@ -693,7 +782,7 @@ PACS.008 MESSAGE GENERATED - PRODUCTION MODE
                 "currency": self.currency,
                 "balance_after": "RECONCILED",
                 "cryptographic_hash": f"SENDER_{uuid.uuid4().hex[:16].upper()}",
-                "verification_url": f"https://verify.korenet.cloud/ledger/{uuid.uuid4().hex[:16]}"
+                "verification_url": f"https://verify.korenet.cloud/ledger/{uuid.uuid4().hex[:16]}",
             },
             "receiver_ledger": {
                 "account_number": self.beneficiary["account_number"],
@@ -701,10 +790,10 @@ PACS.008 MESSAGE GENERATED - PRODUCTION MODE
                 "currency": self.currency,
                 "balance_after": "RECONCILED",
                 "cryptographic_hash": f"RECEIVER_{uuid.uuid4().hex[:16].upper()}",
-                "verification_url": f"https://verify.korenet.cloud/ledger/{uuid.uuid4().hex[:16]}"
-            }
+                "verification_url": f"https://verify.korenet.cloud/ledger/{uuid.uuid4().hex[:16]}",
+            },
         }
-    
+
     def generate_certificates(self):
         return {
             "compliance_certificate": {
@@ -717,33 +806,39 @@ PACS.008 MESSAGE GENERATED - PRODUCTION MODE
                     "signature_1": "BW Maiden - Custodian",
                     "signature_2": "Governor - Regulatory Authority",
                     "signature_3": "Kore Society Sovereign DAO Cooperative",
-                    "signature_4": "General Benjii - Security Authority"
+                    "signature_4": "General Benjii - Security Authority",
                 },
-                "issued_at": datetime.now(timezone.utc).isoformat()
+                "issued_at": datetime.now(timezone.utc).isoformat(),
             }
         }
-    
+
     def generate_pdf_documentation(self, report_data, output_dir, timestamp):
-        pdf_filename = os.path.join(output_dir, f"Papas_Citibank_1B_USD_Documentation_{timestamp}.pdf")
-        
+        pdf_filename = os.path.join(
+            output_dir, f"Papas_Citibank_1B_USD_Documentation_{timestamp}.pdf"
+        )
+
         doc = SimpleDocTemplate(pdf_filename, pagesize=letter)
         story = []
         styles = getSampleStyleSheet()
-        
+
         title_style = ParagraphStyle(
-            'CustomTitle',
-            parent=styles['Heading1'],
+            "CustomTitle",
+            parent=styles["Heading1"],
             fontSize=18,
-            textColor=colors.HexColor('#1a1a1a'),
+            textColor=colors.HexColor("#1a1a1a"),
             spaceAfter=30,
-            alignment=1
+            alignment=1,
         )
-        
+
         title = Paragraph("ELAINE D. PAPAS CITIBANK 1B USD TRANSFER", title_style)
         story.append(title)
-        story.append(Paragraph("PRODUCTION MODE - COMPREHENSIVE DOCUMENTATION", styles['Heading2']))
-        story.append(Spacer(1, 0.3*inch))
-        
+        story.append(
+            Paragraph(
+                "PRODUCTION MODE - COMPREHENSIVE DOCUMENTATION", styles["Heading2"]
+            )
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
         summary_text = f"""
         <b>Workflow ID:</b> {self.workflow_id}<br/>
         <b>KoreID:</b> {self.kore_id}<br/>
@@ -753,31 +848,39 @@ PACS.008 MESSAGE GENERATED - PRODUCTION MODE
         <b>Generated:</b> {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
         <b>Production Mode:</b> TRUE
         """
-        story.append(Paragraph(summary_text, styles['Normal']))
+        story.append(Paragraph(summary_text, styles["Normal"]))
         story.append(PageBreak())
-        
-        story.append(Paragraph("SWIFT MT103 CONFIRMATION", styles['Heading2']))
-        story.append(Paragraph(report_data['mt103_message'].replace('\n', '<br/>'), styles['Code']))
+
+        story.append(Paragraph("SWIFT MT103 CONFIRMATION", styles["Heading2"]))
+        story.append(
+            Paragraph(
+                report_data["mt103_message"].replace("\n", "<br/>"), styles["Code"]
+            )
+        )
         story.append(PageBreak())
-        
-        story.append(Paragraph("PACS.008 ISO 20022 MESSAGE", styles['Heading2']))
-        story.append(Paragraph(report_data['pacs008_message'].replace('\n', '<br/>'), styles['Code']))
+
+        story.append(Paragraph("PACS.008 ISO 20022 MESSAGE", styles["Heading2"]))
+        story.append(
+            Paragraph(
+                report_data["pacs008_message"].replace("\n", "<br/>"), styles["Code"]
+            )
+        )
         story.append(PageBreak())
-        
-        story.append(Paragraph("EXECUTION SUMMARY", styles['Heading2']))
-        for step in report_data['execution_summary']['steps_completed']:
+
+        story.append(Paragraph("EXECUTION SUMMARY", styles["Heading2"]))
+        for step in report_data["execution_summary"]["steps_completed"]:
             step_text = f"<b>{step['step'].upper()}:</b> {step['status']}<br/>"
-            story.append(Paragraph(step_text, styles['Normal']))
-            story.append(Spacer(1, 0.1*inch))
-        
+            story.append(Paragraph(step_text, styles["Normal"]))
+            story.append(Spacer(1, 0.1 * inch))
+
         doc.build(story)
         return pdf_filename
-    
+
     def execute_comprehensive_workflow(self):
         logger.info("\n" + "=" * 80)
         logger.info("EXECUTING COMPREHENSIVE WORKFLOW")
         logger.info("=" * 80)
-        
+
         try:
             self.send_test_payment()
             merge_result = self.execute_ledger_merge()
@@ -787,9 +890,9 @@ PACS.008 MESSAGE GENERATED - PRODUCTION MODE
             self.execute_kip_resync()
             self.finalize_settlement_with_lick()
             output_dir = self.generate_comprehensive_documentation()
-            
+
             self.save_execution_summary(output_dir)
-            
+
             logger.info("\n" + "=" * 80)
             logger.info("✅ COMPREHENSIVE WORKFLOW COMPLETED SUCCESSFULLY")
             logger.info("=" * 80)
@@ -799,24 +902,26 @@ PACS.008 MESSAGE GENERATED - PRODUCTION MODE
             logger.info(f"🏦 Beneficiary: {self.beneficiary['name']}")
             logger.info(f"✅ Production Mode: {self.production_mode}")
             logger.info("=" * 80)
-            
+
             return output_dir
-            
+
         except Exception as e:
             logger.error(f"\n❌ WORKFLOW FAILED: {e}")
             logger.error(f"   Workflow ID: {self.workflow_id}")
             raise
-    
+
     def save_execution_summary(self, output_dir):
         summary_file = os.path.join(output_dir, "execution_summary.json")
-        with open(summary_file, 'w') as f:
+        with open(summary_file, "w") as f:
             json.dump(self.execution_results, f, indent=2)
         logger.info(f"💾 Execution summary saved: {summary_file}")
+
 
 def main():
     transfer = ElainePapas1BUSDCitibankProductionTransfer()
     output_dir = transfer.execute_comprehensive_workflow()
     return output_dir
+
 
 if __name__ == "__main__":
     main()

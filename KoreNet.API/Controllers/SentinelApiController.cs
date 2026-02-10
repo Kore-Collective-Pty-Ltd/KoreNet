@@ -1,0 +1,300 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Security.Cryptography;
+
+namespace KoreNet.API.Controllers
+{
+    /// <summary>
+    /// Sentinel API Controller - Provides observation and monitoring endpoints
+    /// </summary>
+    [ApiController]
+    [AllowAnonymous]
+    public class SentinelApiController : ControllerBase
+    {
+        private readonly ILogger<SentinelApiController> _logger;
+
+        public SentinelApiController(ILogger<SentinelApiController> logger)
+        {
+            _logger = logger;
+        }
+
+        [HttpGet("api/sentinel/observations")]
+        [HttpGet("api/v1/sentinel/observations")]
+        public IActionResult GetObservations([FromQuery] string transactionId = null, [FromQuery] string status = null, [FromQuery] int limit = 100)
+        {
+            _logger.LogInformation("Sentinel observations request - TransactionId: {TransactionId}, Status: {Status}", transactionId, status);
+
+            return Ok(new
+            {
+                status = "operational",
+                observations = new List<object>(),
+                filters = new
+                {
+                    transactionId = transactionId ?? "all",
+                    status = status ?? "all",
+                    limit
+                },
+                timestamp = DateTime.UtcNow
+            });
+        }
+
+        [HttpPost("api/sentinel/observations")]
+        [HttpPost("api/v1/sentinel/observations")]
+        public IActionResult CreateObservation([FromBody] SentinelObservationRequest request)
+        {
+            _logger.LogInformation("Sentinel observation created - TransactionId: {TransactionId}, Type: {Type}", 
+                request?.TransactionId, request?.ObservationType);
+
+            var observationId = $"OBS-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
+
+            return Ok(new
+            {
+                status = "created",
+                observation_id = observationId,
+                transaction_id = request?.TransactionId,
+                observation_type = request?.ObservationType,
+                severity = request?.Severity ?? "INFO",
+                timestamp = DateTime.UtcNow
+            });
+        }
+
+        [HttpGet("api/sentinel/alerts")]
+        [HttpGet("api/v1/sentinel/alerts")]
+        public IActionResult GetAlerts([FromQuery] string severity = null, [FromQuery] bool active = true)
+        {
+            return Ok(new
+            {
+                status = "operational",
+                alerts = new List<object>(),
+                filters = new
+                {
+                    severity = severity ?? "all",
+                    active
+                },
+                timestamp = DateTime.UtcNow
+            });
+        }
+
+        [HttpGet("api/sentinel/status")]
+        [HttpGet("api/v1/sentinel/status")]
+        public IActionResult GetStatus()
+        {
+            var currentMode = Environment.GetEnvironmentVariable("SENTINEL_MODE") ?? "Active";
+            var policyBoundary = Environment.GetEnvironmentVariable("SENTINEL_POLICY_BOUNDARY") ?? "GeneratePacksOnly";
+            
+            return Ok(new
+            {
+                service = "Sentinel",
+                status = "operational",
+                version = "7.7.7",
+                mode = currentMode,
+                policyBoundary = policyBoundary,
+                timestamp = DateTime.UtcNow,
+                capabilities = new[]
+                {
+                    "transaction_monitoring",
+                    "observation_tracking",
+                    "alert_management",
+                    "compliance_reporting",
+                    "sla_monitoring",
+                    "ops_pack_generation",
+                    "evidence_capture",
+                    "escalation_management"
+                }
+            });
+        }
+
+        /// <summary>
+        /// Get current Sentinel operational mode.
+        /// Modes: Observer (0), Active (1), Forensic (2), Autonomous (3)
+        /// </summary>
+        [HttpGet("api/sentinel/mode")]
+        [HttpGet("api/v1/sentinel/mode")]
+        public IActionResult GetMode()
+        {
+            var currentMode = Environment.GetEnvironmentVariable("SENTINEL_MODE") ?? "Active";
+            var policyBoundary = Environment.GetEnvironmentVariable("SENTINEL_POLICY_BOUNDARY") ?? "GeneratePacksOnly";
+            var autoGenerateOpsPacks = Environment.GetEnvironmentVariable("SENTINEL_AUTO_GENERATE_OPS_PACKS") ?? "true";
+            var humanGateActor = Environment.GetEnvironmentVariable("SENTINEL_HUMAN_GATE_ACTOR") ?? "bryan@korenet.cloud";
+
+            return Ok(new
+            {
+                success = true,
+                mode = currentMode,
+                modeDescription = currentMode switch
+                {
+                    "Observer" => "Monitor only, no actions taken. Passive monitoring of transaction states.",
+                    "Active" => "Generate ops packs. Creates operational packages for detected issues.",
+                    "Forensic" => "Auto-capture evidence. Automatically captures evidence on anomaly detection.",
+                    "Autonomous" => "Policy-bounded execution. Auto-escalates through tiers 0-4 with human gate at tier 5.",
+                    _ => "Unknown mode"
+                },
+                policyBoundary = policyBoundary,
+                autoGenerateOpsPacks = bool.Parse(autoGenerateOpsPacks),
+                humanGateActor = humanGateActor,
+                escalationTiers = new[]
+                {
+                    new { tier = 0, name = "OBSERVATION", slaHours = 24, autoTrigger = true },
+                    new { tier = 1, name = "TECHNICAL_NUDGE", slaHours = 48, autoTrigger = true },
+                    new { tier = 2, name = "OPERATIONS_ESCALATION", slaHours = 72, autoTrigger = true },
+                    new { tier = 3, name = "COMPLIANCE_NOTICE", slaHours = 120, autoTrigger = true },
+                    new { tier = 4, name = "EXECUTIVE_NOTICE", slaHours = 168, autoTrigger = true },
+                    new { tier = 5, name = "REGULATORY_READINESS", slaHours = 0, autoTrigger = false }
+                },
+                timestamp = DateTime.UtcNow
+            });
+        }
+
+        /// <summary>
+        /// Set Sentinel operational mode.
+        /// Modes: Observer, Active, Forensic, Autonomous
+        /// </summary>
+        [HttpPost("api/sentinel/mode")]
+        [HttpPost("api/v1/sentinel/mode")]
+        public IActionResult SetMode([FromBody] SentinelModeRequest request)
+        {
+            _logger.LogInformation(
+                "SENTINEL_MODE: Mode change requested to {Mode} by {RequestedBy}: {Reason}",
+                request?.Mode, request?.RequestedBy ?? "system", request?.Reason ?? "No reason provided");
+
+            var validModes = new[] { "Observer", "Active", "Forensic", "Autonomous" };
+            if (string.IsNullOrEmpty(request?.Mode) || !validModes.Contains(request.Mode, StringComparer.OrdinalIgnoreCase))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    error = "Invalid mode",
+                    validModes = validModes,
+                    message = "Mode must be one of: Observer, Active, Forensic, Autonomous"
+                });
+            }
+
+            // In production, this would update the configuration store
+            // For now, we acknowledge the request and return the new mode
+            var previousMode = Environment.GetEnvironmentVariable("SENTINEL_MODE") ?? "Active";
+            
+            // Set the environment variable (note: this only affects the current process)
+            Environment.SetEnvironmentVariable("SENTINEL_MODE", request.Mode);
+
+            var policyBoundary = request.Mode switch
+            {
+                "Observer" => "ObserveOnly",
+                "Active" => "GeneratePacksOnly",
+                "Forensic" => "GeneratePacksOnly",
+                "Autonomous" => "FullWithHumanGate",
+                _ => "ObserveOnly"
+            };
+            Environment.SetEnvironmentVariable("SENTINEL_POLICY_BOUNDARY", policyBoundary);
+
+            _logger.LogInformation(
+                "SENTINEL_MODE: Mode changed from {PreviousMode} to {NewMode}, PolicyBoundary: {PolicyBoundary}",
+                previousMode, request.Mode, policyBoundary);
+
+            return Ok(new
+            {
+                success = true,
+                previousMode = previousMode,
+                newMode = request.Mode,
+                policyBoundary = policyBoundary,
+                autoGenerateOpsPacks = request.Mode == "Active" || request.Mode == "Autonomous",
+                autoCaptureEvidence = request.Mode == "Forensic" || request.Mode == "Autonomous",
+                autoEscalate = request.Mode == "Autonomous",
+                changedAt = DateTime.UtcNow,
+                changedBy = request?.RequestedBy ?? "system",
+                reason = request?.Reason ?? "No reason provided"
+            });
+        }
+
+        /// <summary>
+        /// Report a condition to Sentinel for monitoring and alerting.
+        /// Used for detecting non-posting conditions and other anomalies.
+        /// </summary>
+        [HttpPost("api/Sentinel/report-condition")]
+        [HttpPost("api/v1/Sentinel/report-condition")]
+        public IActionResult ReportCondition([FromBody] SentinelConditionRequest request)
+        {
+            _logger.LogInformation(
+                "SENTINEL_REPORT: Condition {Condition} reported for transaction {TransactionId}",
+                request?.Condition, request?.TransactionId);
+
+            var alertId = $"ALERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
+
+            // Determine if alert should be emitted based on condition
+            var alertEmitted = request?.Condition?.ToUpper() switch
+            {
+                "ARRIVAL_CONFIRMED_NOT_POSTED" => true,
+                "SETTLEMENT_DELAYED" => true,
+                "COMPLIANCE_HOLD" => true,
+                "BALANCE_MISMATCH" => true,
+                _ => false
+            };
+
+            // Determine escalation tier based on condition severity
+            var escalationTier = request?.Condition?.ToUpper() switch
+            {
+                "ARRIVAL_CONFIRMED_NOT_POSTED" => 0, // OBSERVATION
+                "SETTLEMENT_DELAYED" => 1, // TECHNICAL_NUDGE
+                "COMPLIANCE_HOLD" => 2, // OPERATIONS_ESCALATION
+                "BALANCE_MISMATCH" => 3, // COMPLIANCE_NOTICE
+                _ => 0
+            };
+
+            return Ok(new
+            {
+                success = true,
+                alertId = alertId,
+                alertEmitted = alertEmitted,
+                transactionId = request?.TransactionId,
+                condition = request?.Condition,
+                correlationId = request?.CorrelationId,
+                escalationTier = escalationTier,
+                escalationTierName = escalationTier switch
+                {
+                    0 => "OBSERVATION",
+                    1 => "TECHNICAL_NUDGE",
+                    2 => "OPERATIONS_ESCALATION",
+                    3 => "COMPLIANCE_NOTICE",
+                    4 => "EXECUTIVE_NOTICE",
+                    5 => "REGULATORY_READINESS",
+                    _ => "OBSERVATION"
+                },
+                reportedAt = DateTime.UtcNow,
+                status = alertEmitted ? "ALERT_EMITTED" : "LOGGED",
+                nextAction = alertEmitted ? "MONITOR_FOR_RESOLUTION" : "NO_ACTION_REQUIRED"
+            });
+        }
+    }
+
+    public class SentinelObservationRequest
+    {
+        public string TransactionId { get; set; }
+        public string ObservationType { get; set; }
+        public string Severity { get; set; }
+        public string Description { get; set; }
+        public object Metadata { get; set; }
+    }
+
+    public class SentinelConditionRequest
+    {
+        public string? TransactionId { get; set; }
+        public string? CorrelationId { get; set; }
+        public string? BankProfile { get; set; }
+        public string? Condition { get; set; }
+        public string? ArrivalTimestamp { get; set; }
+        public decimal Amount { get; set; }
+        public string? Currency { get; set; }
+        public string? SourceAccount { get; set; }
+        public string? DestinationVault { get; set; }
+        public object? Metadata { get; set; }
+    }
+
+    public class SentinelModeRequest
+    {
+        public string? Mode { get; set; }
+        public string? RequestedBy { get; set; }
+        public string? Reason { get; set; }
+    }
+}

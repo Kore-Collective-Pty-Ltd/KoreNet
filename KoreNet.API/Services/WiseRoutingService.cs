@@ -1,7 +1,7 @@
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 
-namespace KoreNet.API.Services
+namespace KoreNet.API.Services.Routing
 {
     public interface IWiseRoutingService
     {
@@ -81,7 +81,7 @@ namespace KoreNet.API.Services
                 return new WiseRoutingResult
                 {
                     Success = true,
-                    WiseTransferId = Guid.NewGuid().ToString(),
+                    WiseTransferId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Status = "transfer_initiated",
                     AccountHolder = request.AccountHolder ?? string.Empty,
                     TargetIban = request.TargetIban

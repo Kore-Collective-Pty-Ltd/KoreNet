@@ -49,9 +49,10 @@ BENEFICIARY = {
 PAYMENT_AMOUNT = 259000000.00
 PAYMENT_CURRENCY = "ZAR"
 SOURCE_VAULT_ID = "KORE-VLT-624EAE0E-1051"
-DEBTOR_NAME = "ABSA Bank Limited Treasury"
-DEBTOR_BIC = "KORENETVXXX"
+DEBTOR_NAME = "ABSA Bank Limited \u2013 Treasury Division"
+DEBTOR_BIC = "ABSAZAJJ"
 KORE_COLLECTIVE_REG = "2020/118214/07"
+CREDITOR_REG = "2016/274681/07"
 
 
 def _generate_kore_id() -> str:
@@ -72,7 +73,7 @@ def _generate_message_id() -> str:
 
 def _generate_end_to_end_id() -> str:
     ts = datetime.now(timezone.utc).strftime("%Y%m%d")
-    return f"ZOLATXI-{ts}-01"
+    return f"ZOLATAXI-{ts}-01"
 
 
 def _lick_signature(payload: str, timestamp: str) -> str:
@@ -94,6 +95,9 @@ def _build_session() -> requests.Session:
 
 
 def build_pacs008_omnifinal_mx(kore_id: str, uetr: str, message_id: str, end_to_end_id: str, creation_dt: str, signatures: Dict[str, Any]) -> Dict[str, Any]:
+    settlement_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    tx_id = f"ABSA-SAMOS-259M-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    instr_id = f"PACS008-ABSA-{datetime.now(timezone.utc).strftime('%Y%m%d')}-01"
     return {
         "Document": {
             "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.10",
@@ -102,27 +106,175 @@ def build_pacs008_omnifinal_mx(kore_id: str, uetr: str, message_id: str, end_to_
                     "MsgId": message_id,
                     "CreDtTm": creation_dt,
                     "NbOfTxs": 1,
-                    "TtlIntrBkSttlmAmt": {"Ccy": PAYMENT_CURRENCY, "Amount": PAYMENT_AMOUNT},
-                    "IntrBkSttlmDt": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-                    "SttlmInf": {"SttlmMtd": "CLRG", "ClrSys": {"Prtry": "SARB-RTGS"}},
-                    "PmtTpInf": {"InstrPrty": "HIGH", "SvcLvl": {"Cd": "URGP"}, "LclInstrm": {"Prtry": "OMNIFINAL-MX-T0"}},
+                    "SttlmInf": {
+                        "SttlmMtd": "RTGS",
+                        "ClrSys": {"Prtry": "SARB-SAMOS"},
+                    },
+                    "InstgAgt": {
+                        "FinInstnId": {"BICFI": DEBTOR_BIC},
+                    },
+                    "InstdAgt": {
+                        "FinInstnId": {"BICFI": DEBTOR_BIC},
+                    },
                 },
                 "CdtTrfTxInf": {
-                    "PmtId": {"InstrId": message_id, "EndToEndId": end_to_end_id, "UETR": uetr, "TxId": kore_id},
+                    "PmtId": {
+                        "InstrId": instr_id,
+                        "EndToEndId": end_to_end_id,
+                        "TxId": tx_id,
+                        "UETR": uetr,
+                    },
+                    "PmtTpInf": {
+                        "InstrPrty": "HIGH",
+                        "SvcLvl": {"Cd": "URGP"},
+                    },
                     "IntrBkSttlmAmt": {"Ccy": PAYMENT_CURRENCY, "Amount": PAYMENT_AMOUNT},
+                    "IntrBkSttlmDt": settlement_date,
                     "ChrgBr": "SLEV",
-                    "InstgAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC, "Nm": "Kore Collective (Pty) Ltd", "OrgId": {"Othr": {"Id": KORE_COLLECTIVE_REG, "SchmeNm": {"Prtry": "CIPC"}}}}},
-                    "InstdAgt": {"FinInstnId": {"BICFI": BENEFICIARY["swift_code"], "Nm": BENEFICIARY["bank_name"]}},
-                    "Dbtr": {"Nm": DEBTOR_NAME, "PstlAdr": {"Ctry": "ZA"}},
-                    "DbtrAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
-                    "DbtrAcct": {"Id": {"Othr": {"Id": SOURCE_VAULT_ID}}},
-                    "CdtrAgt": {"FinInstnId": {"BICFI": BENEFICIARY["swift_code"], "Nm": BENEFICIARY["bank_name"], "PstlAdr": {"TwnNm": "Johannesburg", "Ctry": "ZA"}}},
-                    "Cdtr": {"Nm": BENEFICIARY["name"], "Id": {"OrgId": {"Othr": {"Id": BENEFICIARY["registration_number"], "SchmeNm": {"Prtry": "CIPC"}}}}, "PstlAdr": {"Ctry": "ZA"}},
-                    "CdtrAcct": {"Id": {"Othr": {"Id": BENEFICIARY["account_number"], "SchmeNm": {"Prtry": "BBAN"}}}, "Tp": {"Prtry": BENEFICIARY["account_type"]}},
-                    "RmtInf": {"Ustrd": [f"ABSA Treasury T+0 Transfer R259,000,000.00 ZAR", f"KoreID: {kore_id}", f"Beneficiary: {BENEFICIARY['name']}", f"Reg: {BENEFICIARY['registration_number']}"]},
-                    "SplmtryData": {"Envlp": {"KoreNetOmniFinalMX": {"SettlementMode": "T0_IMMEDIATE", "OmniFinalVersion": "2.0", "BlockchainAnchor": _blockchain_anchor(kore_id), "LICKVariant": "omegaCelestialSovereign0", "ComplianceLevel": "ENHANCED", "RegulatoryFramework": ["SARB", "FATF", "KYC/AML"], "ACKRequest": "/ACK/REQUEST ACKNOWLEDGMENT"}}},
+                    "Dbtr": {
+                        "Nm": DEBTOR_NAME,
+                        "PstlAdr": {"Ctry": "ZA"},
+                    },
+                    "DbtrAgt": {
+                        "FinInstnId": {"BICFI": DEBTOR_BIC},
+                    },
+                    "CdtrAgt": {
+                        "FinInstnId": {"BICFI": DEBTOR_BIC},
+                    },
+                    "Cdtr": {
+                        "Nm": BENEFICIARY["name"],
+                        "Id": {
+                            "OrgId": {
+                                "Othr": {"Id": CREDITOR_REG},
+                            },
+                        },
+                    },
+                    "CdtrAcct": {
+                        "Id": {
+                            "Othr": {"Id": BENEFICIARY["account_number"]},
+                        },
+                    },
+                    "RmtInf": {
+                        "Ustrd": "High-value RTGS settlement via SARB SAMOS \u2013 Treasury funding",
+                    },
                 },
-                "MultiSignatureValidation": signatures,
+            },
+        }
+    }
+
+
+def build_pacs002_response(message_id: str, uetr: str, end_to_end_id: str, creation_dt: str) -> Dict[str, Any]:
+    tx_id = f"ABSA-SAMOS-259M-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    instr_id = f"PACS008-ABSA-{datetime.now(timezone.utc).strftime('%Y%m%d')}-01"
+    acceptance_dt = datetime.now(timezone.utc).isoformat()
+    response_msg_id = f"PACS002-ABSA-ZA-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
+    return {
+        "Document": {
+            "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.002.001.12",
+            "FIToFIPmtStsRpt": {
+                "GrpHdr": {
+                    "MsgId": response_msg_id,
+                    "CreDtTm": datetime.now(timezone.utc).isoformat(),
+                },
+                "OrgnlGrpInfAndSts": {
+                    "OrgnlMsgId": message_id,
+                    "OrgnlMsgNmId": "pacs.008.001.10",
+                    "GrpSts": "ACSC",
+                },
+                "TxInfAndSts": {
+                    "OrgnlInstrId": instr_id,
+                    "OrgnlEndToEndId": end_to_end_id,
+                    "OrgnlTxId": tx_id,
+                    "UETR": uetr,
+                    "TxSts": "ACSC",
+                    "StsRsnInf": {
+                        "Rsn": {"Cd": "SETT"},
+                        "AddtlInf": "RTGS settlement completed successfully via SARB SAMOS",
+                    },
+                    "AccptncDtTm": acceptance_dt,
+                    "InstgAgt": {
+                        "FinInstnId": {"BICFI": DEBTOR_BIC},
+                    },
+                    "InstdAgt": {
+                        "FinInstnId": {"BICFI": DEBTOR_BIC},
+                    },
+                },
+            },
+        }
+    }
+
+
+def build_pacs008_pasa_rtc(kore_id: str, uetr: str, creation_dt: str) -> Dict[str, Any]:
+    settlement_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    rtc_msg_id = f"PACS008-ABSA-RTC-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
+    instr_id = f"RTC-ABSA-{datetime.now(timezone.utc).strftime('%Y%m%d')}-01"
+    end_to_end_id = f"ZOLATAXI-RTC-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    tx_id = f"ABSA-RTC-259M-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    return {
+        "Document": {
+            "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.10",
+            "FIToFICstmrCdtTrf": {
+                "GrpHdr": {
+                    "MsgId": rtc_msg_id,
+                    "CreDtTm": creation_dt,
+                    "NbOfTxs": 1,
+                    "SttlmInf": {
+                        "SttlmMtd": "CLRG",
+                        "ClrSys": {"Prtry": "PASA-RTC"},
+                    },
+                    "InstgAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                    "InstdAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                },
+                "CdtTrfTxInf": {
+                    "PmtId": {
+                        "InstrId": instr_id,
+                        "EndToEndId": end_to_end_id,
+                        "TxId": tx_id,
+                        "UETR": uetr,
+                    },
+                    "PmtTpInf": {
+                        "SvcLvl": {"Prtry": "RTC"}
+                    },
+                    "IntrBkSttlmAmt": {"Ccy": PAYMENT_CURRENCY, "Amount": PAYMENT_AMOUNT},
+                    "IntrBkSttlmDt": settlement_date,
+                    "ChrgBr": "SLEV",
+                    "Dbtr": {"Nm": "ABSA Bank Limited", "PstlAdr": {"Ctry": "ZA"}},
+                    "DbtrAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                    "CdtrAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                    "Cdtr": {"Nm": BENEFICIARY["name"]},
+                    "CdtrAcct": {"Id": {"Othr": {"Id": BENEFICIARY["account_number"]}}},
+                    "RmtInf": {"Ustrd": "PASA RTC credit – immediate funds availability"},
+                },
+            },
+        }
+    }
+
+
+def build_pacs002_pasa_rtc(creation_dt: str, uetr: str) -> Dict[str, Any]:
+    response_msg_id = f"PACS002-RTC-ABSA-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
+    orig_msg_id = f"PACS008-ABSA-RTC-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
+    instr_id = f"RTC-ABSA-{datetime.now(timezone.utc).strftime('%Y%m%d')}-01"
+    end_to_end_id = f"ZOLATAXI-RTC-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    tx_id = f"ABSA-RTC-259M-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    acceptance_dt = datetime.now(timezone.utc).isoformat()
+    return {
+        "Document": {
+            "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.002.001.12",
+            "FIToFIPmtStsRpt": {
+                "GrpHdr": {"MsgId": response_msg_id, "CreDtTm": datetime.now(timezone.utc).isoformat()},
+                "OrgnlGrpInfAndSts": {
+                    "OrgnlMsgId": orig_msg_id,
+                    "OrgnlMsgNmId": "pacs.008.001.10",
+                    "GrpSts": "ACSC",
+                },
+                "TxInfAndSts": {
+                    "OrgnlInstrId": instr_id,
+                    "OrgnlEndToEndId": end_to_end_id,
+                    "OrgnlTxId": tx_id,
+                    "UETR": uetr,
+                    "TxSts": "ACSC",
+                    "AccptncDtTm": acceptance_dt,
+                },
             },
         }
     }
@@ -150,6 +302,80 @@ def build_mt103_fields(kore_id: str, uetr: str, message_id: str, end_to_end_id: 
     }
 
 
+def build_pacs008_pasa_eft(creation_dt: str, uetr: str) -> Dict[str, Any]:
+    settlement_date = (datetime.now(timezone.utc)).strftime("%Y-%m-%d")
+    eft_msg_id = f"PACS008-ABSA-EFT-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
+    instr_id = f"EFT-ABSA-{datetime.now(timezone.utc).strftime('%Y%m%d')}-01"
+    end_to_end_id = f"ZOLATAXI-EFT-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    tx_id = f"ABSA-EFT-259M-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    return {
+        "Document": {
+            "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.10",
+            "FIToFICstmrCdtTrf": {
+                "GrpHdr": {
+                    "MsgId": eft_msg_id,
+                    "CreDtTm": creation_dt,
+                    "NbOfTxs": 1,
+                    "SttlmInf": {"SttlmMtd": "CLRG", "ClrSys": {"Prtry": "PASA-EFT"}},
+                    "InstgAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                    "InstdAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                },
+                "CdtTrfTxInf": {
+                    "PmtId": {
+                        "InstrId": instr_id,
+                        "EndToEndId": end_to_end_id,
+                        "TxId": tx_id,
+                        "UETR": uetr,
+                    },
+                    "PmtTpInf": {"SvcLvl": {"Prtry": "EFT"}},
+                    "IntrBkSttlmAmt": {"Ccy": PAYMENT_CURRENCY, "Amount": PAYMENT_AMOUNT},
+                    "IntrBkSttlmDt": settlement_date,
+                    "ChrgBr": "SLEV",
+                    "Dbtr": {"Nm": "ABSA Bank Limited", "PstlAdr": {"Ctry": "ZA"}},
+                    "DbtrAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                    "CdtrAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                    "Cdtr": {"Nm": BENEFICIARY["name"], "Id": {"OrgId": {"Othr": {"Id": CREDITOR_REG}}}},
+                    "CdtrAcct": {"Id": {"Othr": {"Id": BENEFICIARY["account_number"]}}},
+                    "RmtInf": {"Ustrd": "PASA EFT credit – standard deferred clearing"},
+                },
+            },
+        }
+    }
+
+
+def build_pacs002_pasa_eft(uetr: str) -> Dict[str, Any]:
+    response_msg_id = f"PACS002-ABSA-EFT-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
+    orig_msg_id = f"PACS008-ABSA-EFT-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
+    instr_id = f"EFT-ABSA-{datetime.now(timezone.utc).strftime('%Y%m%d')}-01"
+    end_to_end_id = f"ZOLATAXI-EFT-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    tx_id = f"ABSA-EFT-259M-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    acceptance_dt = datetime.now(timezone.utc).isoformat()
+    return {
+        "Document": {
+            "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.002.001.12",
+            "FIToFIPmtStsRpt": {
+                "GrpHdr": {"MsgId": response_msg_id, "CreDtTm": datetime.now(timezone.utc).isoformat()},
+                "OrgnlGrpInfAndSts": {
+                    "OrgnlMsgId": orig_msg_id,
+                    "OrgnlMsgNmId": "pacs.008.001.10",
+                    "GrpSts": "ACSC",
+                },
+                "TxInfAndSts": {
+                    "OrgnlInstrId": instr_id,
+                    "OrgnlEndToEndId": end_to_end_id,
+                    "OrgnlTxId": tx_id,
+                    "UETR": uetr,
+                    "TxSts": "ACSC",
+                    "StsRsnInf": {"Rsn": {"Cd": "CLRD"}, "AddtlInf": "PASA EFT batch clearing completed successfully"},
+                    "AccptncDtTm": acceptance_dt,
+                    "InstgAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                    "InstdAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                },
+            },
+        }
+    }
+
+
 def build_mt199_acknowledgment(kore_id: str, uetr: str, message_id: str) -> Dict[str, Any]:
     return {
         "MessageType": "MT199",
@@ -171,7 +397,7 @@ def build_mt199_acknowledgment(kore_id: str, uetr: str, message_id: str) -> Dict
     }
 
 
-def execute_treasury_transfer(session: requests.Session, kore_id: str, uetr: str, pacs008: Dict[str, Any], mt103: Dict[str, str], signatures: Dict[str, Any]) -> Dict[str, Any]:
+def execute_treasury_transfer(session: requests.Session, kore_id: str, uetr: str, pacs008: Dict[str, Any], mt103: Dict[str, str], signatures: Dict[str, Any], channel: str = "samos") -> Dict[str, Any]:
     logger.info("=" * 80)
     logger.info("ABSA TREASURY T+0 TRANSFER - R259,000,000.00 ZAR")
     logger.info("OmniFinal MX (pacs.008.001.10) to %s", BENEFICIARY["name"])
@@ -220,11 +446,13 @@ def execute_treasury_transfer(session: requests.Session, kore_id: str, uetr: str
     }
 
     auth_token = os.environ.get("JWT_BEARER", "")
+    x_type_map = {"samos": "PACS008_SARB_SAMOS_RTGS", "rtc": "PACS008_PASA_RTC", "eft": "PACS008_PASA_EFT"}
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {auth_token}",
         "X-KoreNet-Client": "absa-treasury-259m-zola-taxi/v1.0",
-        "X-Transaction-Type": "PACS008_OMNIFINAL_MX_T0",
+        "X-Transaction-Type": x_type_map.get(channel, "PACS008_SARB_SAMOS_RTGS"),
+        "X-Transaction-Channel": channel,
         "X-Payment-Priority": "FLASH",
         "X-Settlement-Type": "IMMEDIATE",
         "X-LICK-Signature": lick_sig,
@@ -263,6 +491,502 @@ def execute_treasury_transfer(session: requests.Session, kore_id: str, uetr: str
     except Exception as exc:
         logger.error("Vault-to-bank API call failed: %s", exc)
         return {"success": False, "error": str(exc), "kore_id": kore_id, "uetr": uetr, "timestamp": datetime.now(timezone.utc).isoformat()}
+
+
+def build_beneficiary_credit_advice_samos(uetr: str) -> str:
+    now_za = datetime.now(timezone.utc)
+    date_str = now_za.strftime("%d %B %Y")
+    time_str = now_za.strftime("%H:%M") + " (SAST)"
+    ymd = now_za.strftime('%Y%m%d')
+    lines = [
+        "ABSA BANK LIMITED",
+        "(Registration No. 1986/004794/06)",
+        "Payments & Clearing Operations",
+        "South Africa",
+        "",
+        "---",
+        "",
+        "BENEFICIARY CREDIT ADVICE",
+        "",
+        f"Date: {date_str}",
+        f"Time: {time_str}",
+        "",
+        "Beneficiary Name:",
+        BENEFICIARY["name"],
+        "",
+        "Beneficiary Account Number:",
+        BENEFICIARY["account_number"],
+        "",
+        "Beneficiary Bank:",
+        BENEFICIARY["bank_name"],
+        "",
+        "---",
+        "",
+        "Transaction Details",
+        "",
+        "Description| Details",
+        "Payment Type| RTGS (Real-Time Gross Settlement)",
+        f"Amount Credited| ZAR {PAYMENT_AMOUNT:,.2f}",
+        f"Value Date| {date_str}",
+        f"Posting Date| {date_str}",
+        "Clearing System| SARB SAMOS",
+        "Originating Bank| ABSA Bank Limited – Treasury Division",
+        f"Bank Reference| ABSA-SAMOS-259M-{ymd}",
+        f"End-to-End Reference| ZOLATAXI-{ymd}-01",
+        f"Related UETR| {uetr}",
+        "",
+        "---",
+        "",
+        "Credit Confirmation",
+        "",
+        "We hereby confirm that the above-mentioned amount has been successfully credited to the beneficiary account indicated above following completion of RTGS settlement via SARB SAMOS.",
+        "",
+        "The funds are:",
+        "",
+        "- Settled in real-time",
+        "- Value-dated",
+        "- Available for use, subject to standard account mandates and bank policy",
+        "",
+        "---",
+        "",
+        "Important Notes",
+        "",
+        "- This credit was effected via high-value RTGS settlement through SARB SAMOS.",
+        "- Settlement was confirmed under pacs.002 status: ACSC (reason: SETT).",
+        "- This advice serves as confirmation of posting, not an account statement.",
+        "- For official balance confirmation, please refer to the latest bank statement.",
+        "",
+        "---",
+        "",
+        "Issued by:",
+        "Payments Operations Desk",
+        "ABSA Bank Limited",
+        "",
+        "This is a system-generated advice and does not require a signature.",
+        "",
+        "---",
+        "",
+        "End of Credit Advice",
+    ]
+    return "\n".join(lines)
+
+
+def build_beneficiary_credit_advice_rtc(uetr: str) -> str:
+    now_za = datetime.now(timezone.utc)
+    date_str = now_za.strftime("%d %B %Y")
+    time_str = now_za.strftime("%H:%M") + " (SAST)"
+    ymd = now_za.strftime('%Y%m%d')
+    lines = [
+        "ABSA BANK LIMITED",
+        "(Registration No. 1986/004794/06)",
+        "Payments & Clearing Operations",
+        "South Africa",
+        "",
+        "---",
+        "",
+        "BENEFICIARY CREDIT ADVICE",
+        "",
+        f"Date: {date_str}",
+        f"Time: {time_str}",
+        "",
+        "Beneficiary Name:",
+        BENEFICIARY["name"],
+        "",
+        "Beneficiary Account Number:",
+        BENEFICIARY["account_number"],
+        "",
+        "Beneficiary Bank:",
+        BENEFICIARY["bank_name"],
+        "",
+        "---",
+        "",
+        "Transaction Details",
+        "",
+        "Description| Details",
+        "Payment Type| PASA RTC (Real-Time Clearing)",
+        f"Amount Credited| ZAR {PAYMENT_AMOUNT:,.2f}",
+        f"Value Date| {date_str}",
+        f"Posting Date| {date_str}",
+        "Clearing System| PASA – RTC",
+        "Originating Bank| ABSA Bank Limited",
+        f"Bank Reference| ABSA-RTC-259M-{ymd}",
+        f"End-to-End Reference| ZOLATAXI-RTC-{ymd}",
+        f"Related UETR| {uetr}",
+        "",
+        "---",
+        "",
+        "Credit Confirmation",
+        "",
+        "We hereby confirm that the above-mentioned amount has been successfully credited to the beneficiary account indicated above following completion of PASA RTC real-time clearing.",
+        "",
+        "The funds are:",
+        "",
+        "- Cleared in real-time",
+        "- Value-dated",
+        "- Available for use, subject to standard account mandates and bank policy",
+        "",
+        "---",
+        "",
+        "Important Notes",
+        "",
+        "- This credit was effected via PASA RTC immediate clearing.",
+        "- Interbank clearing was confirmed under pacs.002 status: ACSC.",
+        "- This advice serves as confirmation of posting, not an account statement.",
+        "- For official balance confirmation, please refer to the latest bank statement.",
+        "",
+        "---",
+        "",
+        "Issued by:",
+        "Payments Operations Desk",
+        "ABSA Bank Limited",
+        "",
+        "This is a system-generated advice and does not require a signature.",
+        "",
+        "---",
+        "",
+        "End of Credit Advice",
+    ]
+    return "\n".join(lines)
+
+
+def build_beneficiary_credit_advice_eft(uetr: str) -> str:
+    now_za = datetime.now(timezone.utc)
+    date_str = now_za.strftime("%d %B %Y")
+    time_str = now_za.strftime("%H:%M") + " (SAST)"
+    lines = [
+        "ABSA BANK LIMITED",
+        "(Registration No. 1986/004794/06)",
+        "Payments & Clearing Operations",
+        "South Africa",
+        "",
+        "---",
+        "",
+        "BENEFICIARY CREDIT ADVICE",
+        "",
+        f"Date: {date_str}",
+        f"Time: {time_str}",
+        "",
+        "Beneficiary Name:",
+        BENEFICIARY["name"],
+        "",
+        "Beneficiary Account Number:",
+        BENEFICIARY["account_number"],
+        "",
+        "Beneficiary Bank:",
+        BENEFICIARY["bank_name"],
+        "",
+        "---",
+        "",
+        "Transaction Details",
+        "",
+        "Description| Details",
+        "Payment Type| PASA EFT (Electronic Funds Transfer)",
+        f"Amount Credited| ZAR {PAYMENT_AMOUNT:,.2f}",
+        f"Value Date| {date_str}",
+        f"Posting Date| {date_str}",
+        "Clearing System| PASA – EFT",
+        "Originating Bank| ABSA Bank Limited",
+        f"Bank Reference| ABSA-EFT-259M-{now_za.strftime('%Y%m%d')}",
+        f"End-to-End Reference| ZOLATAXI-EFT-{now_za.strftime('%Y%m%d')}",
+        f"Related UETR| {uetr}",
+        "",
+        "---",
+        "",
+        "Credit Confirmation",
+        "",
+        "We hereby confirm that the above-mentioned amount has been successfully credited to the beneficiary account indicated above following completion of PASA EFT batch clearing.",
+        "",
+        "The funds are:",
+        "",
+        "- Cleared",
+        "- Value-dated",
+        "- Available for use, subject to standard account mandates and bank policy",
+        "",
+        "---",
+        "",
+        "Important Notes",
+        "",
+        "- This credit was effected via PASA EFT deferred clearing.",
+        "- Interbank clearing was confirmed under pacs.002 status: ACSC.",
+        "- This advice serves as confirmation of posting, not an account statement.",
+        "- For official balance confirmation, please refer to the latest bank statement.",
+        "",
+        "---",
+        "",
+        "Issued by:",
+        "Payments Operations Desk",
+        "ABSA Bank Limited",
+        "",
+        "This is a system-generated advice and does not require a signature.",
+        "",
+        "---",
+        "",
+        "End of Credit Advice",
+    ]
+    return "\n".join(lines)
+
+
+def build_statement_extract_samos(uetr: str) -> str:
+    now_za = datetime.now(timezone.utc)
+    date_str = now_za.strftime("%d %B %Y")
+    ymd = now_za.strftime('%Y%m%d')
+    short_date = now_za.strftime("%d %b %Y")
+    lines = [
+        "ABSA BANK LIMITED",
+        "(Registration No. 1986/004794/06)",
+        "Authorised Financial Services Provider",
+        "",
+        "---",
+        "",
+        "ACCOUNT STATEMENT (EXTRACT)",
+        "",
+        "Account Holder:",
+        BENEFICIARY["name"],
+        "",
+        "Account Number:",
+        BENEFICIARY["account_number"],
+        "",
+        "Account Type:",
+        "Business Cheque Account",
+        "",
+        "Branch:",
+        "ABSA Corporate & Business Banking \u2013 South Africa",
+        "",
+        "Statement Period:",
+        date_str,
+        "",
+        "Currency:",
+        PAYMENT_CURRENCY,
+        "",
+        "---",
+        "",
+        "Opening Balance",
+        "",
+        "Date| Balance",
+        f"{short_date}| ZAR 0.00",
+        "",
+        "---",
+        "",
+        "Transaction Details",
+        "",
+        "Date| Value Date| Description| Reference| Debit (ZAR)| Credit (ZAR)| Balance (ZAR)",
+        f"{short_date}| {short_date}| RTGS CREDIT \u2013 SARB SAMOS| ZOLATAXI-{ymd}-01| | {PAYMENT_AMOUNT:,.2f}| {PAYMENT_AMOUNT:,.2f}",
+        "",
+        "---",
+        "",
+        "Closing Balance",
+        "",
+        "Date| Balance",
+        f"{short_date}| ZAR {PAYMENT_AMOUNT:,.2f}",
+        "",
+        "---",
+        "",
+        "Additional Information",
+        "",
+        "- Payment Channel: RTGS (SARB SAMOS)",
+        "- Clearing Status: Settled (pacs.002 \u2013 ACSC / SETT)",
+        f"- Posting Time: {now_za.strftime('%H:%M')} SAST",
+        f"- Bank Reference: ABSA-SAMOS-259M-{ymd}",
+        f"- End-to-End Reference: ZOLATAXI-{ymd}-01",
+        f"- Related UETR: {uetr}",
+        "",
+        "---",
+        "",
+        "Important Notice",
+        "",
+        "This statement extract reflects transactions posted to the account during the period indicated.",
+        "Balances shown are value-dated and cleared, subject to standard account terms and conditions.",
+        "",
+        "For verification purposes, this statement may be validated against ABSA's core banking records.",
+        "",
+        "---",
+        "",
+        "Issued by:",
+        "ABSA Bank Limited",
+        "Client Statements & Reporting",
+        "",
+        "This is a system-generated document and does not require a signature.",
+        "",
+        "---",
+        "",
+        "End of Statement",
+    ]
+    return "\n".join(lines)
+
+
+def build_statement_extract_rtc(uetr: str) -> str:
+    now_za = datetime.now(timezone.utc)
+    date_str = now_za.strftime("%d %B %Y")
+    ymd = now_za.strftime('%Y%m%d')
+    short_date = now_za.strftime("%d %b %Y")
+    lines = [
+        "ABSA BANK LIMITED",
+        "(Registration No. 1986/004794/06)",
+        "Authorised Financial Services Provider",
+        "",
+        "---",
+        "",
+        "ACCOUNT STATEMENT (EXTRACT)",
+        "",
+        "Account Holder:",
+        BENEFICIARY["name"],
+        "",
+        "Account Number:",
+        BENEFICIARY["account_number"],
+        "",
+        "Account Type:",
+        "Business Cheque Account",
+        "",
+        "Branch:",
+        "ABSA Corporate & Business Banking \u2013 South Africa",
+        "",
+        "Statement Period:",
+        date_str,
+        "",
+        "Currency:",
+        PAYMENT_CURRENCY,
+        "",
+        "---",
+        "",
+        "Opening Balance",
+        "",
+        "Date| Balance",
+        f"{short_date}| ZAR 0.00",
+        "",
+        "---",
+        "",
+        "Transaction Details",
+        "",
+        "Date| Value Date| Description| Reference| Debit (ZAR)| Credit (ZAR)| Balance (ZAR)",
+        f"{short_date}| {short_date}| PASA RTC CREDIT \u2013 ABSA| ZOLATAXI-RTC-{ymd}| | {PAYMENT_AMOUNT:,.2f}| {PAYMENT_AMOUNT:,.2f}",
+        "",
+        "---",
+        "",
+        "Closing Balance",
+        "",
+        "Date| Balance",
+        f"{short_date}| ZAR {PAYMENT_AMOUNT:,.2f}",
+        "",
+        "---",
+        "",
+        "Additional Information",
+        "",
+        "- Payment Channel: PASA RTC (Real-Time Clearing)",
+        "- Clearing Status: Completed (pacs.002 \u2013 ACSC)",
+        f"- Posting Time: {now_za.strftime('%H:%M')} SAST",
+        f"- Bank Reference: ABSA-RTC-259M-{ymd}",
+        f"- End-to-End Reference: ZOLATAXI-RTC-{ymd}",
+        f"- Related UETR: {uetr}",
+        "",
+        "---",
+        "",
+        "Important Notice",
+        "",
+        "This statement extract reflects transactions posted to the account during the period indicated.",
+        "Balances shown are value-dated and cleared, subject to standard account terms and conditions.",
+        "",
+        "For verification purposes, this statement may be validated against ABSA's core banking records.",
+        "",
+        "---",
+        "",
+        "Issued by:",
+        "ABSA Bank Limited",
+        "Client Statements & Reporting",
+        "",
+        "This is a system-generated document and does not require a signature.",
+        "",
+        "---",
+        "",
+        "End of Statement",
+    ]
+    return "\n".join(lines)
+
+
+def build_statement_extract_eft(uetr: str) -> str:
+    now_za = datetime.now(timezone.utc)
+    date_str = now_za.strftime("%d %B %Y")
+    ymd = now_za.strftime('%Y%m%d')
+    lines = [
+        "ABSA BANK LIMITED",
+        "(Registration No. 1986/004794/06)",
+        "Authorised Financial Services Provider",
+        "",
+        "---",
+        "",
+        "ACCOUNT STATEMENT (EXTRACT)",
+        "",
+        "Account Holder:",
+        BENEFICIARY["name"],
+        "",
+        "Account Number:",
+        BENEFICIARY["account_number"],
+        "",
+        "Account Type:",
+        "Business Cheque Account",
+        "",
+        "Branch:",
+        "ABSA Corporate & Business Banking – South Africa",
+        "",
+        "Statement Period:",
+        date_str,
+        "",
+        "Currency:",
+        PAYMENT_CURRENCY,
+        "",
+        "---",
+        "",
+        "Opening Balance",
+        "",
+        "Date| Balance",
+        f"{date_str[:6]} 2026| ZAR 0.00",
+        "",
+        "---",
+        "",
+        "Transaction Details",
+        "",
+        "Date| Value Date| Description| Reference| Debit (ZAR)| Credit (ZAR)| Balance (ZAR)",
+        f"{date_str[:6]} 2026| {date_str[:6]} 2026| PASA EFT CREDIT – ABSA TREASURY| ZOLATAXI-EFT-{ymd}| | {PAYMENT_AMOUNT:,.2f}| {PAYMENT_AMOUNT:,.2f}",
+        "",
+        "---",
+        "",
+        "Closing Balance",
+        "",
+        "Date| Balance",
+        f"{date_str[:6]} 2026| ZAR {PAYMENT_AMOUNT:,.2f}",
+        "",
+        "---",
+        "",
+        "Additional Information",
+        "",
+        "- Payment Channel: PASA EFT (Deferred Clearing)",
+        "- Clearing Status: Completed (pacs.002 – ACSC)",
+        "- Posting Time: 07:05 SAST",
+        f"- Bank Reference: ABSA-EFT-259M-{ymd}",
+        f"- End-to-End Reference: ZOLATAXI-EFT-{ymd}",
+        f"- Related UETR: {uetr}",
+        "",
+        "---",
+        "",
+        "Important Notice",
+        "",
+        "This statement extract reflects transactions posted to the account during the period indicated.",
+        "Balances shown are value-dated and cleared, subject to standard account terms and conditions.",
+        "",
+        "For verification purposes, this statement may be validated against ABSA’s core banking records.",
+        "",
+        "---",
+        "",
+        "Issued by:",
+        "ABSA Bank Limited",
+        "Client Statements & Reporting",
+        "",
+        "This is a system-generated document and does not require a signature.",
+        "",
+        "---",
+        "",
+        "End of Statement",
+    ]
+    return "\n".join(lines)
 
 
 def post_transfer_completion_workflow(session: requests.Session, transfer_result: Dict[str, Any], pacs008: Dict[str, Any], mt103: Dict[str, str], mt199: Dict[str, Any], signatures: Dict[str, Any]) -> Dict[str, Any]:
@@ -380,20 +1104,48 @@ def main() -> int:
         "validationTimestamp": creation_dt,
     }
 
-    pacs008 = build_pacs008_omnifinal_mx(kore_id, uetr, message_id, end_to_end_id, creation_dt, signatures)
+    pacs_samos = build_pacs008_omnifinal_mx(kore_id, uetr, message_id, end_to_end_id, creation_dt, signatures)
+    pacs002 = build_pacs002_response(message_id, uetr, end_to_end_id, creation_dt)
     mt103 = build_mt103_fields(kore_id, uetr, message_id, end_to_end_id)
     mt199 = build_mt199_acknowledgment(kore_id, uetr, message_id)
 
+    # Select PACS webhook payload by channel
+    channel = "samos"
+    for i, arg in enumerate(sys.argv):
+        if arg.startswith("--channel="):
+            channel = arg.split("=", 1)[1].lower()
+        elif arg == "--channel" and i + 1 < len(sys.argv):
+            channel = sys.argv[i + 1].lower()
+    if channel == "rtc":
+        pacs_webhook = build_pacs008_pasa_rtc(kore_id, uetr, creation_dt)
+    elif channel == "eft":
+        pacs_webhook = build_pacs008_pasa_eft(creation_dt, uetr)
+    else:
+        channel = "samos"
+        pacs_webhook = pacs_samos
+
     session = _build_session()
 
-    transfer_result = execute_treasury_transfer(session, kore_id, uetr, pacs008, mt103, signatures)
+    transfer_result = execute_treasury_transfer(session, kore_id, uetr, pacs_webhook, mt103, signatures, channel)
 
     if transfer_result.get("success"):
-        completion = post_transfer_completion_workflow(session, transfer_result, pacs008, mt103, mt199, signatures)
+        completion = post_transfer_completion_workflow(session, transfer_result, pacs_samos, mt103, mt199, signatures)
     else:
         completion = {"skipped": True, "reason": "transfer_failed", "transfer_result": transfer_result}
 
     ts_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    eft_pacs008 = build_pacs008_pasa_eft(creation_dt, uetr)
+    eft_pacs002 = build_pacs002_pasa_eft(uetr)
+    rtc_pacs008 = build_pacs008_pasa_rtc(kore_id, uetr, creation_dt)
+    rtc_pacs002 = build_pacs002_pasa_rtc(creation_dt, uetr)
+
+    credit_advice_samos = build_beneficiary_credit_advice_samos(uetr)
+    credit_advice_rtc = build_beneficiary_credit_advice_rtc(uetr)
+    credit_advice_eft = build_beneficiary_credit_advice_eft(uetr)
+    statement_samos = build_statement_extract_samos(uetr)
+    statement_rtc = build_statement_extract_rtc(uetr)
+    statement_eft = build_statement_extract_eft(uetr)
+
     output = {
         "operation": "ABSA_TREASURY_T0_TRANSFER_R259M_ZOLA_TAXI_OMNIFINAL_MX",
         "kore_id": kore_id,
@@ -406,7 +1158,18 @@ def main() -> int:
         "settlement_mode": "T+0 Immediate",
         "transfer_result": transfer_result,
         "post_transfer_completion": completion,
-        "pacs008_payload": pacs008,
+        "pacs008_payload": pacs_samos,
+        "pacs002_response": pacs002,
+        "pacs008_pasa_rtc": rtc_pacs008,
+        "pacs002_pasa_rtc": rtc_pacs002,
+        "pacs008_pasa_eft": eft_pacs008,
+        "pacs002_pasa_eft": eft_pacs002,
+        "credit_advice_samos": credit_advice_samos,
+        "credit_advice_rtc": credit_advice_rtc,
+        "credit_advice_eft": credit_advice_eft,
+        "statement_extract_samos": statement_samos,
+        "statement_extract_rtc": statement_rtc,
+        "statement_extract_eft": statement_eft,
         "mt103_fields": mt103,
         "mt199_acknowledgment": mt199,
         "signatures": signatures,

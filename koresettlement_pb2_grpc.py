@@ -5,23 +5,26 @@ import warnings
 
 import koresettlement_pb2 as koresettlement__pb2
 
-GRPC_GENERATED_VERSION = '1.75.1'
+GRPC_GENERATED_VERSION = "1.75.1"
 GRPC_VERSION = grpc.__version__
 _version_not_supported = False
 
 try:
     from grpc._utilities import first_version_is_lower
-    _version_not_supported = first_version_is_lower(GRPC_VERSION, GRPC_GENERATED_VERSION)
+
+    _version_not_supported = first_version_is_lower(
+        GRPC_VERSION, GRPC_GENERATED_VERSION
+    )
 except ImportError:
     _version_not_supported = True
 
 if _version_not_supported:
     raise RuntimeError(
-        f'The grpc package installed is at version {GRPC_VERSION},'
-        + f' but the generated code in koresettlement_pb2_grpc.py depends on'
-        + f' grpcio>={GRPC_GENERATED_VERSION}.'
-        + f' Please upgrade your grpc module to grpcio>={GRPC_GENERATED_VERSION}'
-        + f' or downgrade your generated code using grpcio-tools<={GRPC_VERSION}.'
+        f"The grpc package installed is at version {GRPC_VERSION},"
+        + f" but the generated code in koresettlement_pb2_grpc.py depends on"
+        + f" grpcio>={GRPC_GENERATED_VERSION}."
+        + f" Please upgrade your grpc module to grpcio>={GRPC_GENERATED_VERSION}"
+        + f" or downgrade your generated code using grpcio-tools<={GRPC_VERSION}."
     )
 
 
@@ -35,40 +38,47 @@ class KoreSettlementServiceStub(object):
             channel: A grpc.Channel.
         """
         self.ProcessSettlement = channel.unary_unary(
-                '/koresettlement.KoreSettlementService/ProcessSettlement',
-                request_serializer=koresettlement__pb2.SettlementRequest.SerializeToString,
-                response_deserializer=koresettlement__pb2.SettlementResponse.FromString,
-                _registered_method=True)
+            "/koresettlement.KoreSettlementService/ProcessSettlement",
+            request_serializer=koresettlement__pb2.SettlementRequest.SerializeToString,
+            response_deserializer=koresettlement__pb2.SettlementResponse.FromString,
+            _registered_method=True,
+        )
         self.GetSettlementStatus = channel.unary_unary(
-                '/koresettlement.KoreSettlementService/GetSettlementStatus',
-                request_serializer=koresettlement__pb2.SettlementStatusRequest.SerializeToString,
-                response_deserializer=koresettlement__pb2.SettlementStatusResponse.FromString,
-                _registered_method=True)
+            "/koresettlement.KoreSettlementService/GetSettlementStatus",
+            request_serializer=koresettlement__pb2.SettlementStatusRequest.SerializeToString,
+            response_deserializer=koresettlement__pb2.SettlementStatusResponse.FromString,
+            _registered_method=True,
+        )
         self.CalculateFinality = channel.unary_unary(
-                '/koresettlement.KoreSettlementService/CalculateFinality',
-                request_serializer=koresettlement__pb2.FinalityRequest.SerializeToString,
-                response_deserializer=koresettlement__pb2.FinalityResponse.FromString,
-                _registered_method=True)
+            "/koresettlement.KoreSettlementService/CalculateFinality",
+            request_serializer=koresettlement__pb2.FinalityRequest.SerializeToString,
+            response_deserializer=koresettlement__pb2.FinalityResponse.FromString,
+            _registered_method=True,
+        )
         self.ValidateSettlementPath = channel.unary_unary(
-                '/koresettlement.KoreSettlementService/ValidateSettlementPath',
-                request_serializer=koresettlement__pb2.ValidationRequest.SerializeToString,
-                response_deserializer=koresettlement__pb2.ValidationResponse.FromString,
-                _registered_method=True)
+            "/koresettlement.KoreSettlementService/ValidateSettlementPath",
+            request_serializer=koresettlement__pb2.ValidationRequest.SerializeToString,
+            response_deserializer=koresettlement__pb2.ValidationResponse.FromString,
+            _registered_method=True,
+        )
         self.ProcessCallableBond = channel.unary_unary(
-                '/koresettlement.KoreSettlementService/ProcessCallableBond',
-                request_serializer=koresettlement__pb2.CallableBondRequest.SerializeToString,
-                response_deserializer=koresettlement__pb2.CallableBondResponse.FromString,
-                _registered_method=True)
+            "/koresettlement.KoreSettlementService/ProcessCallableBond",
+            request_serializer=koresettlement__pb2.CallableBondRequest.SerializeToString,
+            response_deserializer=koresettlement__pb2.CallableBondResponse.FromString,
+            _registered_method=True,
+        )
         self.ProcessVoucherRedemption = channel.unary_unary(
-                '/koresettlement.KoreSettlementService/ProcessVoucherRedemption',
-                request_serializer=koresettlement__pb2.VoucherRedemptionRequest.SerializeToString,
-                response_deserializer=koresettlement__pb2.VoucherRedemptionResponse.FromString,
-                _registered_method=True)
+            "/koresettlement.KoreSettlementService/ProcessVoucherRedemption",
+            request_serializer=koresettlement__pb2.VoucherRedemptionRequest.SerializeToString,
+            response_deserializer=koresettlement__pb2.VoucherRedemptionResponse.FromString,
+            _registered_method=True,
+        )
         self.ProcessCrossChainSettlement = channel.unary_unary(
-                '/koresettlement.KoreSettlementService/ProcessCrossChainSettlement',
-                request_serializer=koresettlement__pb2.CrossChainSettlementRequest.SerializeToString,
-                response_deserializer=koresettlement__pb2.CrossChainSettlementResponse.FromString,
-                _registered_method=True)
+            "/koresettlement.KoreSettlementService/ProcessCrossChainSettlement",
+            request_serializer=koresettlement__pb2.CrossChainSettlementRequest.SerializeToString,
+            response_deserializer=koresettlement__pb2.CrossChainSettlementResponse.FromString,
+            _registered_method=True,
+        )
 
 
 class KoreSettlementServiceServicer(object):
@@ -77,109 +87,114 @@ class KoreSettlementServiceServicer(object):
     def ProcessSettlement(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
-        context.set_details('Method not implemented!')
-        raise NotImplementedError('Method not implemented!')
+        context.set_details("Method not implemented!")
+        raise NotImplementedError("Method not implemented!")
 
     def GetSettlementStatus(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
-        context.set_details('Method not implemented!')
-        raise NotImplementedError('Method not implemented!')
+        context.set_details("Method not implemented!")
+        raise NotImplementedError("Method not implemented!")
 
     def CalculateFinality(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
-        context.set_details('Method not implemented!')
-        raise NotImplementedError('Method not implemented!')
+        context.set_details("Method not implemented!")
+        raise NotImplementedError("Method not implemented!")
 
     def ValidateSettlementPath(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
-        context.set_details('Method not implemented!')
-        raise NotImplementedError('Method not implemented!')
+        context.set_details("Method not implemented!")
+        raise NotImplementedError("Method not implemented!")
 
     def ProcessCallableBond(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
-        context.set_details('Method not implemented!')
-        raise NotImplementedError('Method not implemented!')
+        context.set_details("Method not implemented!")
+        raise NotImplementedError("Method not implemented!")
 
     def ProcessVoucherRedemption(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
-        context.set_details('Method not implemented!')
-        raise NotImplementedError('Method not implemented!')
+        context.set_details("Method not implemented!")
+        raise NotImplementedError("Method not implemented!")
 
     def ProcessCrossChainSettlement(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
-        context.set_details('Method not implemented!')
-        raise NotImplementedError('Method not implemented!')
+        context.set_details("Method not implemented!")
+        raise NotImplementedError("Method not implemented!")
 
 
 def add_KoreSettlementServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
-            'ProcessSettlement': grpc.unary_unary_rpc_method_handler(
-                    servicer.ProcessSettlement,
-                    request_deserializer=koresettlement__pb2.SettlementRequest.FromString,
-                    response_serializer=koresettlement__pb2.SettlementResponse.SerializeToString,
-            ),
-            'GetSettlementStatus': grpc.unary_unary_rpc_method_handler(
-                    servicer.GetSettlementStatus,
-                    request_deserializer=koresettlement__pb2.SettlementStatusRequest.FromString,
-                    response_serializer=koresettlement__pb2.SettlementStatusResponse.SerializeToString,
-            ),
-            'CalculateFinality': grpc.unary_unary_rpc_method_handler(
-                    servicer.CalculateFinality,
-                    request_deserializer=koresettlement__pb2.FinalityRequest.FromString,
-                    response_serializer=koresettlement__pb2.FinalityResponse.SerializeToString,
-            ),
-            'ValidateSettlementPath': grpc.unary_unary_rpc_method_handler(
-                    servicer.ValidateSettlementPath,
-                    request_deserializer=koresettlement__pb2.ValidationRequest.FromString,
-                    response_serializer=koresettlement__pb2.ValidationResponse.SerializeToString,
-            ),
-            'ProcessCallableBond': grpc.unary_unary_rpc_method_handler(
-                    servicer.ProcessCallableBond,
-                    request_deserializer=koresettlement__pb2.CallableBondRequest.FromString,
-                    response_serializer=koresettlement__pb2.CallableBondResponse.SerializeToString,
-            ),
-            'ProcessVoucherRedemption': grpc.unary_unary_rpc_method_handler(
-                    servicer.ProcessVoucherRedemption,
-                    request_deserializer=koresettlement__pb2.VoucherRedemptionRequest.FromString,
-                    response_serializer=koresettlement__pb2.VoucherRedemptionResponse.SerializeToString,
-            ),
-            'ProcessCrossChainSettlement': grpc.unary_unary_rpc_method_handler(
-                    servicer.ProcessCrossChainSettlement,
-                    request_deserializer=koresettlement__pb2.CrossChainSettlementRequest.FromString,
-                    response_serializer=koresettlement__pb2.CrossChainSettlementResponse.SerializeToString,
-            ),
+        "ProcessSettlement": grpc.unary_unary_rpc_method_handler(
+            servicer.ProcessSettlement,
+            request_deserializer=koresettlement__pb2.SettlementRequest.FromString,
+            response_serializer=koresettlement__pb2.SettlementResponse.SerializeToString,
+        ),
+        "GetSettlementStatus": grpc.unary_unary_rpc_method_handler(
+            servicer.GetSettlementStatus,
+            request_deserializer=koresettlement__pb2.SettlementStatusRequest.FromString,
+            response_serializer=koresettlement__pb2.SettlementStatusResponse.SerializeToString,
+        ),
+        "CalculateFinality": grpc.unary_unary_rpc_method_handler(
+            servicer.CalculateFinality,
+            request_deserializer=koresettlement__pb2.FinalityRequest.FromString,
+            response_serializer=koresettlement__pb2.FinalityResponse.SerializeToString,
+        ),
+        "ValidateSettlementPath": grpc.unary_unary_rpc_method_handler(
+            servicer.ValidateSettlementPath,
+            request_deserializer=koresettlement__pb2.ValidationRequest.FromString,
+            response_serializer=koresettlement__pb2.ValidationResponse.SerializeToString,
+        ),
+        "ProcessCallableBond": grpc.unary_unary_rpc_method_handler(
+            servicer.ProcessCallableBond,
+            request_deserializer=koresettlement__pb2.CallableBondRequest.FromString,
+            response_serializer=koresettlement__pb2.CallableBondResponse.SerializeToString,
+        ),
+        "ProcessVoucherRedemption": grpc.unary_unary_rpc_method_handler(
+            servicer.ProcessVoucherRedemption,
+            request_deserializer=koresettlement__pb2.VoucherRedemptionRequest.FromString,
+            response_serializer=koresettlement__pb2.VoucherRedemptionResponse.SerializeToString,
+        ),
+        "ProcessCrossChainSettlement": grpc.unary_unary_rpc_method_handler(
+            servicer.ProcessCrossChainSettlement,
+            request_deserializer=koresettlement__pb2.CrossChainSettlementRequest.FromString,
+            response_serializer=koresettlement__pb2.CrossChainSettlementResponse.SerializeToString,
+        ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
-            'koresettlement.KoreSettlementService', rpc_method_handlers)
+        "koresettlement.KoreSettlementService", rpc_method_handlers
+    )
     server.add_generic_rpc_handlers((generic_handler,))
-    server.add_registered_method_handlers('koresettlement.KoreSettlementService', rpc_method_handlers)
+    server.add_registered_method_handlers(
+        "koresettlement.KoreSettlementService", rpc_method_handlers
+    )
 
 
- # This class is part of an EXPERIMENTAL API.
+# This class is part of an EXPERIMENTAL API.
 class KoreSettlementService(object):
     """Missing associated documentation comment in .proto file."""
 
     @staticmethod
-    def ProcessSettlement(request,
-            target,
-            options=(),
-            channel_credentials=None,
-            call_credentials=None,
-            insecure=False,
-            compression=None,
-            wait_for_ready=None,
-            timeout=None,
-            metadata=None):
+    def ProcessSettlement(
+        request,
+        target,
+        options=(),
+        channel_credentials=None,
+        call_credentials=None,
+        insecure=False,
+        compression=None,
+        wait_for_ready=None,
+        timeout=None,
+        metadata=None,
+    ):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/koresettlement.KoreSettlementService/ProcessSettlement',
+            "/koresettlement.KoreSettlementService/ProcessSettlement",
             koresettlement__pb2.SettlementRequest.SerializeToString,
             koresettlement__pb2.SettlementResponse.FromString,
             options,
@@ -190,23 +205,26 @@ class KoreSettlementService(object):
             wait_for_ready,
             timeout,
             metadata,
-            _registered_method=True)
+            _registered_method=True,
+        )
 
     @staticmethod
-    def GetSettlementStatus(request,
-            target,
-            options=(),
-            channel_credentials=None,
-            call_credentials=None,
-            insecure=False,
-            compression=None,
-            wait_for_ready=None,
-            timeout=None,
-            metadata=None):
+    def GetSettlementStatus(
+        request,
+        target,
+        options=(),
+        channel_credentials=None,
+        call_credentials=None,
+        insecure=False,
+        compression=None,
+        wait_for_ready=None,
+        timeout=None,
+        metadata=None,
+    ):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/koresettlement.KoreSettlementService/GetSettlementStatus',
+            "/koresettlement.KoreSettlementService/GetSettlementStatus",
             koresettlement__pb2.SettlementStatusRequest.SerializeToString,
             koresettlement__pb2.SettlementStatusResponse.FromString,
             options,
@@ -217,23 +235,26 @@ class KoreSettlementService(object):
             wait_for_ready,
             timeout,
             metadata,
-            _registered_method=True)
+            _registered_method=True,
+        )
 
     @staticmethod
-    def CalculateFinality(request,
-            target,
-            options=(),
-            channel_credentials=None,
-            call_credentials=None,
-            insecure=False,
-            compression=None,
-            wait_for_ready=None,
-            timeout=None,
-            metadata=None):
+    def CalculateFinality(
+        request,
+        target,
+        options=(),
+        channel_credentials=None,
+        call_credentials=None,
+        insecure=False,
+        compression=None,
+        wait_for_ready=None,
+        timeout=None,
+        metadata=None,
+    ):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/koresettlement.KoreSettlementService/CalculateFinality',
+            "/koresettlement.KoreSettlementService/CalculateFinality",
             koresettlement__pb2.FinalityRequest.SerializeToString,
             koresettlement__pb2.FinalityResponse.FromString,
             options,
@@ -244,23 +265,26 @@ class KoreSettlementService(object):
             wait_for_ready,
             timeout,
             metadata,
-            _registered_method=True)
+            _registered_method=True,
+        )
 
     @staticmethod
-    def ValidateSettlementPath(request,
-            target,
-            options=(),
-            channel_credentials=None,
-            call_credentials=None,
-            insecure=False,
-            compression=None,
-            wait_for_ready=None,
-            timeout=None,
-            metadata=None):
+    def ValidateSettlementPath(
+        request,
+        target,
+        options=(),
+        channel_credentials=None,
+        call_credentials=None,
+        insecure=False,
+        compression=None,
+        wait_for_ready=None,
+        timeout=None,
+        metadata=None,
+    ):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/koresettlement.KoreSettlementService/ValidateSettlementPath',
+            "/koresettlement.KoreSettlementService/ValidateSettlementPath",
             koresettlement__pb2.ValidationRequest.SerializeToString,
             koresettlement__pb2.ValidationResponse.FromString,
             options,
@@ -271,23 +295,26 @@ class KoreSettlementService(object):
             wait_for_ready,
             timeout,
             metadata,
-            _registered_method=True)
+            _registered_method=True,
+        )
 
     @staticmethod
-    def ProcessCallableBond(request,
-            target,
-            options=(),
-            channel_credentials=None,
-            call_credentials=None,
-            insecure=False,
-            compression=None,
-            wait_for_ready=None,
-            timeout=None,
-            metadata=None):
+    def ProcessCallableBond(
+        request,
+        target,
+        options=(),
+        channel_credentials=None,
+        call_credentials=None,
+        insecure=False,
+        compression=None,
+        wait_for_ready=None,
+        timeout=None,
+        metadata=None,
+    ):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/koresettlement.KoreSettlementService/ProcessCallableBond',
+            "/koresettlement.KoreSettlementService/ProcessCallableBond",
             koresettlement__pb2.CallableBondRequest.SerializeToString,
             koresettlement__pb2.CallableBondResponse.FromString,
             options,
@@ -298,23 +325,26 @@ class KoreSettlementService(object):
             wait_for_ready,
             timeout,
             metadata,
-            _registered_method=True)
+            _registered_method=True,
+        )
 
     @staticmethod
-    def ProcessVoucherRedemption(request,
-            target,
-            options=(),
-            channel_credentials=None,
-            call_credentials=None,
-            insecure=False,
-            compression=None,
-            wait_for_ready=None,
-            timeout=None,
-            metadata=None):
+    def ProcessVoucherRedemption(
+        request,
+        target,
+        options=(),
+        channel_credentials=None,
+        call_credentials=None,
+        insecure=False,
+        compression=None,
+        wait_for_ready=None,
+        timeout=None,
+        metadata=None,
+    ):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/koresettlement.KoreSettlementService/ProcessVoucherRedemption',
+            "/koresettlement.KoreSettlementService/ProcessVoucherRedemption",
             koresettlement__pb2.VoucherRedemptionRequest.SerializeToString,
             koresettlement__pb2.VoucherRedemptionResponse.FromString,
             options,
@@ -325,23 +355,26 @@ class KoreSettlementService(object):
             wait_for_ready,
             timeout,
             metadata,
-            _registered_method=True)
+            _registered_method=True,
+        )
 
     @staticmethod
-    def ProcessCrossChainSettlement(request,
-            target,
-            options=(),
-            channel_credentials=None,
-            call_credentials=None,
-            insecure=False,
-            compression=None,
-            wait_for_ready=None,
-            timeout=None,
-            metadata=None):
+    def ProcessCrossChainSettlement(
+        request,
+        target,
+        options=(),
+        channel_credentials=None,
+        call_credentials=None,
+        insecure=False,
+        compression=None,
+        wait_for_ready=None,
+        timeout=None,
+        metadata=None,
+    ):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/koresettlement.KoreSettlementService/ProcessCrossChainSettlement',
+            "/koresettlement.KoreSettlementService/ProcessCrossChainSettlement",
             koresettlement__pb2.CrossChainSettlementRequest.SerializeToString,
             koresettlement__pb2.CrossChainSettlementResponse.FromString,
             options,
@@ -352,4 +385,5 @@ class KoreSettlementService(object):
             wait_for_ready,
             timeout,
             metadata,
-            _registered_method=True)
+            _registered_method=True,
+        )

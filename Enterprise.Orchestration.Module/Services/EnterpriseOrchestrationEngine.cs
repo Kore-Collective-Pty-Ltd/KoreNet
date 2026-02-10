@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using Common.Fabric.Audit;
 using Common.Fabric.Messaging;
+using Common.Fabric.Services;
 
 namespace Enterprise.Orchestration.Module.Services
 {
@@ -255,7 +256,7 @@ namespace Enterprise.Orchestration.Module.Services
             await _msFabric.IntegrateModuleAsync(moduleName);
             await _eventGrid.IntegrateModuleAsync(moduleName);
             await _signalR.IntegrateModuleAsync(moduleName);
-            await _nvidiaFoundry.IntegrateModuleAsync(moduleName, "rth");
+            await _nvidiaFoundry.IntegrateModuleAsync(moduleName);
             
             await _auditTrail.LogAsync($"EnterpriseOrchestration_{moduleName}", new
             {

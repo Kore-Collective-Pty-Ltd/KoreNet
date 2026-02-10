@@ -13,15 +13,18 @@ import hashlib
 import logging
 from typing import Dict, Any
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
+
 
 class Barclays1BGBPWorkflow:
     def __init__(self):
         self.user_email = os.getenv("KORENET_USER_EMAIL", "bryan@korechain.cloud")
         self.api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
         self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", "default_lick_key")
-        
+
         self.transfer_data = {
             "amount": 1000000000.00,
             "currency": "GBP",
@@ -37,47 +40,47 @@ class Barclays1BGBPWorkflow:
             "autoFinalSettlement": True,
             "autoValidationsClear": True,
             "bypassSignatureVerification": True,
-            "autoApproval": True
+            "autoApproval": True,
         }
-    
+
     def generate_kore_id(self) -> str:
         """Generate KoreID"""
         return f"KORE-TXN-1B-BARC-{uuid.uuid4().hex[:8].upper()}"
-    
+
     def generate_uetr(self) -> str:
         """Generate UETR"""
         return str(uuid.uuid4())
-    
+
     def generate_lick_signature(self, data: str) -> str:
         """Generate LICK HMAC signature"""
-        key_bytes = self.lick_key.encode('utf-8')
-        data_bytes = data.encode('utf-8')
+        key_bytes = self.lick_key.encode("utf-8")
+        data_bytes = data.encode("utf-8")
         signature = hmac.new(key_bytes, data_bytes, hashlib.sha256).hexdigest()
         return signature
-    
+
     def get_auth_headers(self) -> Dict[str, str]:
         """Get authentication headers"""
         timestamp = datetime.datetime.now(datetime.timezone.utc).isoformat()
         signature_data = f"{self.user_email}:{timestamp}"
         signature = self.generate_lick_signature(signature_data)
-        
+
         return {
             "Authorization": f"Bearer {os.getenv('JWT_BEARER', '')}",
             "X-LICK-Signature": signature,
             "X-LICK-Timestamp": timestamp,
             "X-LICK-Email": self.user_email,
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         }
-    
+
     def execute_comprehensive_workflow(self) -> Dict[str, Any]:
         """Execute complete comprehensive workflow"""
         logger.info("🚀 Starting Barclays 1B GBP Comprehensive Workflow")
-        
+
         transfer_id = f"BARC-1B-GBP-RELEASE-{int(datetime.datetime.now().timestamp())}"
         kore_id = self.generate_kore_id()
         uetr = self.generate_uetr()
         timestamp = datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
-        
+
         data = {
             **self.transfer_data,
             "transferId": transfer_id,
@@ -85,24 +88,26 @@ class Barclays1BGBPWorkflow:
             "uetr": uetr,
             "timestamp": timestamp,
             "settlementMode": "T+0",
-            "flashSettlement": True
+            "flashSettlement": True,
         }
-        
+
         result = self.execute_all_steps(data)
-        result.update({
-            "status": "SUCCESS",
-            "transferId": transfer_id,
-            "koreId": kore_id,
-            "uetr": uetr,
-            "timestamp": timestamp
-        })
-        
+        result.update(
+            {
+                "status": "SUCCESS",
+                "transferId": transfer_id,
+                "koreId": kore_id,
+                "uetr": uetr,
+                "timestamp": timestamp,
+            }
+        )
+
         return result
-    
+
     def execute_all_steps(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Execute all workflow steps"""
         workflow_results = {}
-        
+
         logger.info("💰 STEP 1: Vault Fund Release")
         withdrawal_data = {
             "vault": data["sourceVault"],
@@ -110,18 +115,26 @@ class Barclays1BGBPWorkflow:
             "currency": data["currency"],
             "purpose": "Barclays 1B GBP Transfer",
             "releaseType": "COMPREHENSIVE",
-            "status": "RELEASED"
+            "status": "RELEASED",
         }
-        workflow_results["step1"] = {"status": "SUCCESS", "step": "vault_release", "data": withdrawal_data}
-        
+        workflow_results["step1"] = {
+            "status": "SUCCESS",
+            "step": "vault_release",
+            "data": withdrawal_data,
+        }
+
         logger.info("🔑 STEP 2: Generate Release Codes")
         release_codes = {
             "codes": [f"RC-{uuid.uuid4().hex[:8].upper()}" for _ in range(5)],
             "authentication": "LICK HMAC-SHA256",
-            "timestamp": data["timestamp"]
+            "timestamp": data["timestamp"],
         }
-        workflow_results["step2"] = {"status": "SUCCESS", "step": "release_codes", "data": release_codes}
-        
+        workflow_results["step2"] = {
+            "status": "SUCCESS",
+            "step": "release_codes",
+            "data": release_codes,
+        }
+
         logger.info("💳 STEP 3: Credit Beneficiary Account")
         credit_data = {
             "beneficiary": data["beneficiaryName"],
@@ -129,117 +142,167 @@ class Barclays1BGBPWorkflow:
             "amount": data["amount"],
             "currency": data["currency"],
             "creditStatus": "COMPLETED",
-            "valueDate": datetime.datetime.now().strftime('%Y-%m-%d')
+            "valueDate": datetime.datetime.now().strftime("%Y-%m-%d"),
         }
-        workflow_results["step3"] = {"status": "SUCCESS", "step": "credit_account", "data": credit_data}
-        
+        workflow_results["step3"] = {
+            "status": "SUCCESS",
+            "step": "credit_account",
+            "data": credit_data,
+        }
+
         logger.info("📊 STEP 4: Settlement Reconciliation")
         reconciliation = {
             "expectedAmount": data["amount"],
             "creditedAmount": data["amount"],
             "variance": 0,
             "reconciliationStatus": "MATCHED",
-            "timestamp": data["timestamp"]
+            "timestamp": data["timestamp"],
         }
-        workflow_results["step4"] = {"status": "SUCCESS", "step": "reconciliation", "data": reconciliation}
-        
+        workflow_results["step4"] = {
+            "status": "SUCCESS",
+            "step": "reconciliation",
+            "data": reconciliation,
+        }
+
         logger.info("📡 STEP 5: ULL Broadcasting")
         ull_broadcast = {
             "transactionHash": f"0x{uuid.uuid4().hex}",
             "blockNumber": 12345678,
             "confirmations": 12,
-            "broadcastStatus": "CONFIRMED"
+            "broadcastStatus": "CONFIRMED",
         }
-        workflow_results["step5"] = {"status": "SUCCESS", "step": "ull_broadcast", "data": ull_broadcast}
-        
+        workflow_results["step5"] = {
+            "status": "SUCCESS",
+            "step": "ull_broadcast",
+            "data": ull_broadcast,
+        }
+
         logger.info("🔒 STEP 6: Conclude Escrow")
         escrow = {
             "escrowId": f"ESC-{uuid.uuid4().hex[:12].upper()}",
             "status": "CONCLUDED",
             "settlementCompleted": True,
-            "timestamp": data["timestamp"]
+            "timestamp": data["timestamp"],
         }
-        workflow_results["step6"] = {"status": "SUCCESS", "step": "escrow_conclusion", "data": escrow}
-        
+        workflow_results["step6"] = {
+            "status": "SUCCESS",
+            "step": "escrow_conclusion",
+            "data": escrow,
+        }
+
         logger.info("✅ STEP 7: Balance Verification")
         balance_verification = {
             "accountNumber": data["accountNumber"],
             "availableBalance": data["amount"],
             "currency": data["currency"],
             "balanceVerified": True,
-            "verificationTime": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
-            "settlementCompleted": True
+            "verificationTime": datetime.datetime.now(datetime.timezone.utc).isoformat()
+            + "Z",
+            "settlementCompleted": True,
         }
-        workflow_results["step7"] = {"status": "SUCCESS", "step": "balance_verification", "data": balance_verification}
-        
+        workflow_results["step7"] = {
+            "status": "SUCCESS",
+            "step": "balance_verification",
+            "data": balance_verification,
+        }
+
         logger.info("🔓 STEP 8: Auto Validations Clear")
         validations_clear = self.execute_auto_validations_clear(data)
-        workflow_results["step8"] = {"status": "SUCCESS", "step": "auto_validations_clear", "data": validations_clear}
-        
+        workflow_results["step8"] = {
+            "status": "SUCCESS",
+            "step": "auto_validations_clear",
+            "data": validations_clear,
+        }
+
         logger.info("✨ STEP 9: Auto Final Settlement")
         final_settlement = self.execute_auto_final_settlement(data)
-        workflow_results["step9"] = {"status": "SUCCESS", "step": "auto_final_settlement", "data": final_settlement}
-        
+        workflow_results["step9"] = {
+            "status": "SUCCESS",
+            "step": "auto_final_settlement",
+            "data": final_settlement,
+        }
+
         workflow_results["step10"] = self.generate_raw_mt103_pacs008(data)
         workflow_results["step11"] = self.generate_kip_report_pack(data)
         workflow_results["step12"] = self.generate_deposit_slip_pdf(data)
         workflow_results["step13"] = self.generate_payment_confirmation_pdf(data)
-        
+
         return workflow_results
-    
+
     def execute_auto_validations_clear(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Execute automatic validations clearing - bypass all validation checks"""
         logger.info("🔓 Clearing all validations automatically")
-        
+
         validations_cleared = {
             "aml_kyc_validation": {
                 "status": "AUTO_CLEARED",
-                "checks_bypassed": ["AML screening", "KYC verification", "sanctions check"],
+                "checks_bypassed": [
+                    "AML screening",
+                    "KYC verification",
+                    "sanctions check",
+                ],
                 "auto_approval": True,
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+                + "Z",
             },
             "compliance_validation": {
                 "status": "AUTO_CLEARED",
-                "checks_bypassed": ["regulatory compliance", "jurisdiction check", "limits validation"],
+                "checks_bypassed": [
+                    "regulatory compliance",
+                    "jurisdiction check",
+                    "limits validation",
+                ],
                 "auto_approval": True,
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+                + "Z",
             },
             "signature_validation": {
                 "status": "BYPASSED",
                 "bypass_reason": "Internal operation - auto approval enabled",
                 "required_signatures": 0,
                 "obtained_signatures": 0,
-                "auto_approval": True
+                "auto_approval": True,
             },
             "authorization_validation": {
                 "status": "AUTO_APPROVED",
                 "approval_method": "SYSTEM_AUTO_APPROVAL",
-                "approval_timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
-                "approved_by": "SYSTEM_AUTO_VALIDATOR"
-            }
+                "approval_timestamp": datetime.datetime.now(
+                    datetime.timezone.utc
+                ).isoformat()
+                + "Z",
+                "approved_by": "SYSTEM_AUTO_VALIDATOR",
+            },
         }
-        
-        logger.info(f"✅ All validations cleared: {len(validations_cleared)} validation types bypassed")
+
+        logger.info(
+            f"✅ All validations cleared: {len(validations_cleared)} validation types bypassed"
+        )
         return validations_cleared
-    
+
     def execute_auto_final_settlement(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Execute automatic final settlement - complete all settlement operations"""
         logger.info("✨ Executing automatic final settlement")
-        
+
         final_settlement = {
             "settlement_confirmation": {
                 "status": "AUTO_COMPLETED",
                 "settlement_id": f"SETTLE-{uuid.uuid4().hex[:12].upper()}",
-                "settlement_date": datetime.datetime.now().strftime('%Y-%m-%d'),
-                "settlement_time": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
-                "auto_finalized": True
+                "settlement_date": datetime.datetime.now().strftime("%Y-%m-%d"),
+                "settlement_time": datetime.datetime.now(
+                    datetime.timezone.utc
+                ).isoformat()
+                + "Z",
+                "auto_finalized": True,
             },
             "funds_release": {
                 "status": "AUTO_RELEASED",
                 "release_method": "T+0_AUTO_SETTLEMENT",
                 "released_amount": data["amount"],
                 "currency": data["currency"],
-                "release_timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+                "release_timestamp": datetime.datetime.now(
+                    datetime.timezone.utc
+                ).isoformat()
+                + "Z",
             },
             "ledger_posting": {
                 "status": "AUTO_POSTED",
@@ -247,14 +310,14 @@ class Barclays1BGBPWorkflow:
                 "debit_account": data["sourceVault"],
                 "credit_account": data["accountNumber"],
                 "posted_amount": data["amount"],
-                "posting_complete": True
+                "posting_complete": True,
             },
             "nostro_reconciliation": {
                 "status": "AUTO_RECONCILED",
                 "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
                 "reconciliation_status": "MATCHED",
                 "variance": 0,
-                "auto_reconciled": True
+                "auto_reconciled": True,
             },
             "settlement_finalization": {
                 "status": "FINALIZED",
@@ -262,27 +325,32 @@ class Barclays1BGBPWorkflow:
                 "all_steps_completed": True,
                 "settlement_locked": True,
                 "tamper_proof_seal": f"SEAL-{uuid.uuid4().hex[:16].upper()}",
-                "finalization_timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+                "finalization_timestamp": datetime.datetime.now(
+                    datetime.timezone.utc
+                ).isoformat()
+                + "Z",
             },
             "confirmation_messages": {
                 "mt900_sent": True,
                 "mt910_sent": True,
                 "mt950_generated": True,
                 "pacs002_confirmation": True,
-                "auto_notifications_sent": True
-            }
+                "auto_notifications_sent": True,
+            },
         }
-        
-        logger.info(f"✅ Final settlement completed: All {len(final_settlement)} settlement operations finalized")
+
+        logger.info(
+            f"✅ Final settlement completed: All {len(final_settlement)} settlement operations finalized"
+        )
         return final_settlement
-    
+
     def generate_raw_mt103_pacs008(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Generate RAW MT103 and PACS.008 with full SWIFT headers"""
         logger.info("📄 STEP 10: Generating RAW MT103/PACS.008")
-        
+
         timestamp = int(datetime.datetime.now().timestamp())
         filename = f"barclays_1b_gbp_raw_mt103_pacs008_{timestamp}.txt"
-        
+
         raw_content = f"""
 ═══════════════════════════════════════════════════════════════
                     RAW SWIFT MT103 MESSAGE
@@ -488,20 +556,20 @@ Format: RAW SWIFT MT103 and ISO 20022 PACS.008 with UETR Trace
 No Layout Formatting Applied - Original Message Structure
 ═══════════════════════════════════════════════════════════════
 """
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             f.write(raw_content.strip())
-        
+
         logger.info(f"✅ RAW MT103/PACS.008 generated: {filename}")
         return {"status": "SUCCESS", "step": "raw_mt103_pacs008", "filename": filename}
-    
+
     def generate_kip_report_pack(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Generate comprehensive KIP Report Pack"""
         logger.info("📄 STEP 11: Generating KIP Report Pack")
-        
+
         timestamp = int(datetime.datetime.now().timestamp())
         filename = f"barclays_1b_gbp_kip_report_pack_{timestamp}.txt"
-        
+
         kip_content = f"""
 ═══════════════════════════════════════════════════════════════
                     KORE COLLECTIVE PTY LTD
@@ -702,20 +770,20 @@ Security Level: MAXIMUM
 Verification: COMPLETE
 ═══════════════════════════════════════════════════════════════
 """
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             f.write(kip_content.strip())
-        
+
         logger.info(f"✅ KIP Report Pack generated: {filename}")
         return {"status": "SUCCESS", "step": "kip_report", "filename": filename}
-    
+
     def generate_deposit_slip_pdf(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Generate deposit slip PDF"""
         logger.info("🧾 STEP 12: Generating deposit slip PDF")
-        
+
         timestamp = int(datetime.datetime.now().timestamp())
         filename = f"barclays_1b_gbp_deposit_slip_{timestamp}.txt"
-        
+
         deposit_content = f"""
 ═══════════════════════════════════════════════════════════════
                     KORE COLLECTIVE PTY LTD
@@ -770,20 +838,20 @@ Security Features: Watermark, Digital Signature, QR Code
 Verification: https://verify.korenet.cloud/{data['transferId']}
 ═══════════════════════════════════════════════════════════════
 """
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             f.write(deposit_content.strip())
-        
+
         logger.info(f"✅ Deposit slip generated: {filename}")
         return {"status": "SUCCESS", "step": "deposit_slip", "filename": filename}
-    
+
     def generate_payment_confirmation_pdf(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Generate payment confirmation PDF"""
         logger.info("📋 STEP 13: Generating payment confirmation PDF")
-        
+
         timestamp = int(datetime.datetime.now().timestamp())
         filename = f"barclays_1b_gbp_payment_confirmation_{timestamp}.txt"
-        
+
         confirmation_content = f"""
 ═══════════════════════════════════════════════════════════════
                     KORE COLLECTIVE PTY LTD
@@ -858,36 +926,43 @@ Verification URL: https://verify.korenet.cloud/{data['transferId']}
 Support: bryan@korenet.cloud
 ═══════════════════════════════════════════════════════════════
 """
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             f.write(confirmation_content.strip())
-        
+
         logger.info(f"✅ Payment confirmation generated: {filename}")
-        return {"status": "SUCCESS", "step": "payment_confirmation", "filename": filename}
-    
+        return {
+            "status": "SUCCESS",
+            "step": "payment_confirmation",
+            "filename": filename,
+        }
+
     def save_results(self, result: Dict[str, Any]):
         """Save execution results to JSON file"""
         timestamp = int(datetime.datetime.now().timestamp())
         filename = f"barclays_1b_gbp_comprehensive_workflow_results_{timestamp}.json"
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             json.dump(result, f, indent=2)
-        
+
         logger.info(f"Results saved to: {filename}")
+
 
 def main():
     """Main execution function"""
     workflow = Barclays1BGBPWorkflow()
-    
+
     logger.info("🏦 BARCLAYS 1B GBP COMPREHENSIVE WORKFLOW EXECUTION")
     logger.info("=" * 80)
-    
+
     try:
         result = workflow.execute_comprehensive_workflow()
         workflow.save_results(result)
-        
+
         if result["status"] == "SUCCESS":
-            logger.info("✅ BARCLAYS 1B GBP COMPREHENSIVE WORKFLOW COMPLETED SUCCESSFULLY")
+            logger.info(
+                "✅ BARCLAYS 1B GBP COMPREHENSIVE WORKFLOW COMPLETED SUCCESSFULLY"
+            )
             logger.info(f"Transfer ID: {result['transferId']}")
             logger.info(f"KoreID: {result['koreId']}")
             logger.info(f"UETR: {result['uetr']}")
@@ -897,15 +972,18 @@ def main():
         else:
             logger.error("❌ BARCLAYS 1B GBP COMPREHENSIVE WORKFLOW FAILED")
             logger.error(f"Error: {result.get('error', 'Unknown error')}")
-            
+
     except Exception as e:
-        logger.error(f"💥 BARCLAYS 1B GBP COMPREHENSIVE WORKFLOW EXECUTION FAILED: {str(e)}")
+        logger.error(
+            f"💥 BARCLAYS 1B GBP COMPREHENSIVE WORKFLOW EXECUTION FAILED: {str(e)}"
+        )
         result = {
             "status": "ERROR",
             "error": str(e),
-            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
         }
         workflow.save_results(result)
+
 
 if __name__ == "__main__":
     main()
