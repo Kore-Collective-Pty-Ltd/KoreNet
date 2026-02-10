@@ -268,21 +268,21 @@ namespace Common.Fabric.Services
                    lowerKey.Contains("skip_exec");
         }
 
+        private const int MaxKeyDepth = 5;
+        private const int MaxTotalKeys = 500;
+
         private IEnumerable<string> GetAllConfigurationKeys()
         {
             var keys = new HashSet<string>();
             
             try
             {
-                // Get keys from IConfigurationRoot if available
                 if (_configuration is IConfigurationRoot root)
                 {
                     foreach (var provider in root.Providers)
                     {
-                        foreach (var key in GetProviderKeys(provider, null))
-                        {
-                            keys.Add(key);
-                        }
+                        GetProviderKeys(provider, null, keys, 0);
+                        if (keys.Count >= MaxTotalKeys) break;
                     }
                 }
             }
@@ -294,26 +294,24 @@ namespace Common.Fabric.Services
             return keys;
         }
 
-        private IEnumerable<string> GetProviderKeys(IConfigurationProvider provider, string? parentPath)
+        private void GetProviderKeys(IConfigurationProvider provider, string? parentPath, HashSet<string> keys, int depth)
         {
-            var keys = new List<string>();
-            
+            if (depth >= MaxKeyDepth || keys.Count >= MaxTotalKeys) return;
+
             try
             {
                 var childKeys = provider.GetChildKeys(Enumerable.Empty<string>(), parentPath);
                 foreach (var key in childKeys)
                 {
+                    if (keys.Count >= MaxTotalKeys) return;
                     var fullKey = parentPath == null ? key : $"{parentPath}:{key}";
-                    keys.Add(fullKey);
-                    keys.AddRange(GetProviderKeys(provider, fullKey));
+                    if (!keys.Add(fullKey)) continue;
+                    GetProviderKeys(provider, fullKey, keys, depth + 1);
                 }
             }
             catch
             {
-                // Ignore errors when enumerating keys
             }
-
-            return keys;
         }
     }
 
