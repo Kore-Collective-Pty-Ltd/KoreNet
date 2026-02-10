@@ -1,10 +1,11 @@
 {
+  "_comment": "PRODUCTION CONFIG: All contract addresses must be configured via environment variables or Azure Key Vault. Zero addresses are not allowed.",
   "networks": {
     "ethereum_mainnet": {
       "name": "Ethereum Mainnet",
       "chainId": 1,
-      "rpcUrl": "https://eth-mainnet.g.alchemy.com/v2/YOUR_API_KEY",
-      "anchorContract": "0x0000000000000000000000000000000000000000",
+      "rpcUrl": "${ALCHEMY_ETH_MAINNET_URL}",
+      "anchorContract": "${ETH_MAINNET_ANCHOR_CONTRACT}",
       "gasLimits": {
         "anchor": 50000,
         "transfer": 21000
@@ -14,8 +15,8 @@
     "ethereum_sepolia": {
       "name": "Ethereum Sepolia Testnet",
       "chainId": 11155111,
-      "rpcUrl": "https://eth-sepolia.g.alchemy.com/v2/YOUR_API_KEY",
-      "anchorContract": "0x0000000000000000000000000000000000000000",
+      "rpcUrl": "${ALCHEMY_ETH_SEPOLIA_URL}",
+      "anchorContract": "${ETH_SEPOLIA_ANCHOR_CONTRACT}",
       "gasLimits": {
         "anchor": 50000,
         "transfer": 21000
@@ -25,8 +26,8 @@
   },
   "defaultNetwork": "ethereum_mainnet",
   "contracts": {
-    "settlementEscrow": "0x0000000000000000000000000000000000000000",
-    "complianceOracle": "0x0000000000000000000000000000000000000000"
+    "settlementEscrow": "${SETTLEMENT_ESCROW_CONTRACT}",
+    "complianceOracle": "${COMPLIANCE_ORACLE_CONTRACT}"
   },
   "keyManagement": {
     "provider": "azure_keyvault",

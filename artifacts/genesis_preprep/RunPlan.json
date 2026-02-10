@@ -1,0 +1,204 @@
+{
+  "$schema": "https://korenet.cloud/schemas/genesis-runplan/v1",
+  "runPlan": {
+    "runId": "GENESIS-PREPREP-20251229-001",
+    "version": "7.7.7",
+    "createdAt": "2025-12-29T15:29:00Z",
+    "createdBy": "Benjii Ops Engineer",
+    "environment": "prod",
+    "mode": "ARMED_SAFE",
+    "state": "SINGLE_STEP_HUMAN_GATE",
+    "humanAck": {
+      "required": true,
+      "mode": "SINGLE_STEP",
+      "allowedActors": ["bryan@korenet.cloud"],
+      "expiresAt": "2025-12-30T15:29:00Z",
+      "requiredPhrase": "GENESIS_EXECUTE_CONFIRMED_BRYAN"
+    }
+  },
+  "scope": {
+    "targetEnvironment": "prod",
+    "targetScope": {
+      "type": "ALL",
+      "bankFilter": null,
+      "excludeList": []
+    },
+    "timeWindow": {
+      "start": "2025-10-01T00:00:00Z",
+      "end": "2025-12-29T23:59:59Z",
+      "description": "Last 90 days + flagged stuck items"
+    },
+    "minAmount": 0.01,
+    "currencyFilter": ["USD", "EUR", "ZAR", "GBP", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL"],
+    "prioritizeSmallestFirst": true
+  },
+  "configValidation": {
+    "keyVault": {
+      "name": "koreconfigsa",
+      "status": "PENDING_VALIDATION",
+      "requiredSecrets": [
+        "KORE-LICK-HMAC-KEY",
+        "JWT-API-KEY",
+        "FABRIC-DB-CONNECTION-STRING",
+        "SENTINEL-BEARER"
+      ]
+    },
+    "serviceBus": {
+      "namespace": "korenet",
+      "topics": [
+        "korenet.genesis.reconcile",
+        "treasury-journals",
+        "treasury-settlement-tests",
+        "treasury-confirmations"
+      ],
+      "status": "PENDING_VALIDATION"
+    },
+    "cosmos": {
+      "account": "korenetcosmos",
+      "status": "PENDING_VALIDATION"
+    },
+    "sql": {
+      "server": "koresql0001.database.windows.net",
+      "status": "PENDING_VALIDATION"
+    },
+    "appInsights": {
+      "name": "korenetai",
+      "status": "PENDING_VALIDATION"
+    },
+    "acr": {
+      "name": "korenetsacr",
+      "status": "PENDING_VALIDATION"
+    },
+    "storage": {
+      "name": "korenetsastorage",
+      "status": "PENDING_VALIDATION"
+    },
+    "lickEndpoint": {
+      "url": "https://lick.korenet.cloud",
+      "status": "PENDING_VALIDATION"
+    }
+  },
+  "triggerSequence": [
+    {
+      "order": 1,
+      "triggerId": "KRPT-GENESIS-RECONCILE-001",
+      "name": "Genesis Reconcile Trigger",
+      "type": "KRPT.Sentinel.GenesisReconcile.v1",
+      "phase": "RECONCILE",
+      "dryRun": true,
+      "execute": false,
+      "humanAckRequired": true,
+      "dependencies": []
+    },
+    {
+      "order": 2,
+      "triggerId": "KRPT-GENESIS-REPAIR-001",
+      "name": "Genesis Repair Trigger",
+      "type": "KRPT.Sentinel.GenesisRepair.v1",
+      "phase": "REPAIR",
+      "dryRun": true,
+      "execute": false,
+      "humanAckRequired": true,
+      "dependencies": ["KRPT-GENESIS-RECONCILE-001"]
+    },
+    {
+      "order": 3,
+      "triggerId": "KRPT-GENESIS-RESEND-001",
+      "name": "Genesis Resend Trigger",
+      "type": "KRPT.Sentinel.GenesisResend.v1",
+      "phase": "RESEND",
+      "dryRun": true,
+      "execute": false,
+      "humanAckRequired": true,
+      "dependencies": ["KRPT-GENESIS-REPAIR-001"]
+    },
+    {
+      "order": 4,
+      "triggerId": "KRPT-GENESIS-REBROADCAST-001",
+      "name": "Genesis Rebroadcast Trigger",
+      "type": "KRPT.Sentinel.GenesisRebroadcast.v1",
+      "phase": "REBROADCAST",
+      "dryRun": true,
+      "execute": false,
+      "humanAckRequired": true,
+      "dependencies": ["KRPT-GENESIS-RESEND-001"]
+    },
+    {
+      "order": 5,
+      "triggerId": "KRPT-GENESIS-CONFIRM-001",
+      "name": "Genesis Confirm ACKs Trigger",
+      "type": "KRPT.Sentinel.GenesisConfirmAcks.v1",
+      "phase": "CONFIRM_ACKS",
+      "dryRun": true,
+      "execute": false,
+      "humanAckRequired": true,
+      "dependencies": ["KRPT-GENESIS-REBROADCAST-001"]
+    }
+  ],
+  "expectedOutcomes": {
+    "reconciliation": {
+      "transactionsScanned": "TBD_AFTER_SCAN",
+      "completedSkipped": "TBD_AFTER_SCAN",
+      "incompleteAck": "TBD_AFTER_SCAN",
+      "incompleteOpsNotify": "TBD_AFTER_SCAN",
+      "stuckPending": "TBD_AFTER_SCAN",
+      "dataRequired": "TBD_AFTER_SCAN"
+    },
+    "repair": {
+      "actionsPlanned": "TBD_AFTER_RECONCILE",
+      "resendRequired": "TBD_AFTER_RECONCILE",
+      "repostRequired": "TBD_AFTER_RECONCILE",
+      "opsConfirmOnly": "TBD_AFTER_RECONCILE"
+    },
+    "estimatedMessageVolumes": {
+      "serviceBusMessages": "TBD_AFTER_PLAN",
+      "ullBroadcasts": "TBD_AFTER_PLAN",
+      "opsNotifications": "TBD_AFTER_PLAN"
+    }
+  },
+  "riskFlags": [
+    {
+      "flag": "HIGH_VALUE_TRANSACTIONS",
+      "description": "Transactions exceeding $1M USD equivalent require additional verification",
+      "mitigation": "Manual review queue with dual-approval workflow"
+    },
+    {
+      "flag": "CROSS_BORDER_COMPLIANCE",
+      "description": "International transfers require jurisdiction-specific compliance checks",
+      "mitigation": "Automated compliance engine with FATF/SARB/OFAC screening"
+    },
+    {
+      "flag": "LEDGER_SYNC_DRIFT",
+      "description": "Potential drift between KoreLedger and CoreLedger",
+      "mitigation": "Hash verification and reconciliation before any mutations"
+    },
+    {
+      "flag": "STUCK_WORKFLOW_STATES",
+      "description": "Transactions stuck in intermediate workflow stages",
+      "mitigation": "Idempotent replay with preserved references"
+    }
+  ],
+  "rollbackPlan": {
+    "enabled": true,
+    "strategy": "ATOMIC_BATCH_ROLLBACK",
+    "checkpoints": [
+      "PRE_RECONCILE_SNAPSHOT",
+      "POST_RECONCILE_SNAPSHOT",
+      "PRE_REPAIR_SNAPSHOT",
+      "POST_REPAIR_SNAPSHOT",
+      "PRE_RESEND_SNAPSHOT",
+      "POST_RESEND_SNAPSHOT"
+    ],
+    "rollbackTrigger": "KRPT-GENESIS-ROLLBACK-001",
+    "maxRollbackWindow": "24h"
+  },
+  "auditTrail": {
+    "enabled": true,
+    "storagePath": "gbcc_audit/genesis_runs/GENESIS-PREPREP-20251229-001",
+    "retentionDays": 2555,
+    "blockchainAnchor": true,
+    "lickSignature": "PENDING_SIGNATURE"
+  },
+  "configHash": "PENDING_COMPUTATION",
+  "planHash": "PENDING_COMPUTATION"
+}

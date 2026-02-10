@@ -6,9 +6,10 @@ using Fabric.Data.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Always use Azure PostgreSQL
 var connectionString = Environment.GetEnvironmentVariable("KV_DB_DSN") ?? 
     builder.Configuration.GetConnectionString("KoreVaultDb") ?? 
-    "Host=localhost;Database=korevault;Username=postgres;Password=postgres";
+    $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_fabric;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
 
 builder.Services.AddDbContext<FabricDbContext>(options =>
     options.UseNpgsql(connectionString));

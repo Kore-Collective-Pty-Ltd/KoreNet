@@ -1,0 +1,79 @@
+{
+  "reference": "OPS-IB-ACT-20260119_061250",
+  "uetr": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
+  "executedAt": "2026-01-20T09:03:40.908703+00:00",
+  "authSource": "AKS Cluster Secrets (korenet-secrets)",
+  "mt199Status": "OFFLINE",
+  "eventBusStatus": "ONLINE",
+  "responses": [
+    {
+      "endpoint": "/api/swift/mt199-nudge",
+      "code": 401,
+      "status": "error"
+    },
+    {
+      "endpoint": "/api/KoreVaultMaster/swift/mt199",
+      "code": 401,
+      "status": "error"
+    },
+    {
+      "endpoint": "/api/v1/swift/mt199",
+      "code": 401,
+      "status": "error"
+    },
+    {
+      "endpoint": "/api/v1/ops/swift/transmit",
+      "code": 401,
+      "status": "error"
+    },
+    {
+      "endpoint": "azure-servicebus",
+      "status": "error",
+      "error": "Service Bus has encountered an error. Error condition: amqp:client-error."
+    },
+    {
+      "endpoint": "azure-redis",
+      "status": "ok"
+    }
+  ],
+  "mt199Message": {
+    "messageType": "MT199",
+    "messageHeader": {
+      "applicationHeader": {
+        "messageType": "199",
+        "destinationAddress": "ABORJJJX",
+        "priority": "U"
+      },
+      "userHeader": {
+        "serviceIdentifier": "01",
+        "bankingPriority": "U",
+        "messageUserReference": "MUR260120090321"
+      }
+    },
+    "messageText": {
+      "field20": "INVESTEC-OPS-20260120090321",
+      "field21": "OPS-IB-ACT-20260119_061250",
+      "field79": "URGENT REQUEST - INTERNET BANKING ACTIVATION\nReference: OPS-IB-ACT-20260119_061250\nUETR: 33071a7b-158d-47c9-8c4a-b8a17d1e4778\nDate: 2026-01-20 09:03:21 UTC\n\nREQUEST: Activate Internet Banking and Customer-Facing features on ALL 35 accounts (29 Individual + 6 Company) for Kore Collective Pty Ltd.\n\nSLA: Acknowledgement 4h, Activation 24h, Full Operational 48h\n\nAUTHORIZED: Bryan Wayne Maiden, Governor, Kore Collective Pty Ltd\n/ACK/REQUEST ACKNOWLEDGMENT",
+      "field72": "/ACK/REQUEST ACKNOWLEDGMENT"
+    },
+    "meta": {
+      "uetr": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
+      "reference": "OPS-IB-ACT-20260119_061250",
+      "bank": "Investec Bank Limited",
+      "swift": "ABORJJJX"
+    }
+  },
+  "eventMessage": {
+    "eventType": "OPS_REQUEST_CREATED",
+    "eventId": "f9800be9-ed65-487f-87b0-9e770e7dcb89",
+    "timestamp": "2026-01-20T09:03:23.549245+00:00",
+    "correlationId": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
+    "payload": {
+      "reference": "OPS-IB-ACT-20260119_061250",
+      "uetr": "33071a7b-158d-47c9-8c4a-b8a17d1e4778",
+      "requestType": "INTERNET_BANKING_ACTIVATION",
+      "bank": "Investec Bank Limited",
+      "totalAccounts": 35
+    }
+  }
+}

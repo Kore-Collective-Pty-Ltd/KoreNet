@@ -7,6 +7,7 @@ import ssl
 
 TLS_IGNORE = os.getenv("TLS_IGNORE", "0") == "1"
 
+
 def http_get(url, token):
     ctx = None
     if TLS_IGNORE:
@@ -20,11 +21,17 @@ def http_get(url, token):
     with urllib.request.urlopen(req, timeout=20, context=ctx) as r:
         return r.getcode(), r.read().decode("utf-8")
 
+
 def main():
     korenet = os.getenv("KORENET_TOKEN") or (sys.argv[1] if len(sys.argv) > 1 else "")
     sentinel = os.getenv("SENTINEL_TOKEN") or (sys.argv[2] if len(sys.argv) > 2 else "")
 
-    out = {"timestamp": int(time.time()), "tracking": os.getenv("TRACKING_ID", "D1872087387637"), "korenet": {}, "sentinel": {}}
+    out = {
+        "timestamp": int(time.time()),
+        "tracking": os.getenv("TRACKING_ID", "D1872087387637"),
+        "korenet": {},
+        "sentinel": {},
+    }
 
     try:
         code, body = http_get("https://api.korenet.cloud/health", korenet)
@@ -51,6 +58,7 @@ def main():
         out["sentinel"]["info"] = {"error": str(e)}
 
     print(json.dumps(out))
+
 
 if __name__ == "__main__":
     main()

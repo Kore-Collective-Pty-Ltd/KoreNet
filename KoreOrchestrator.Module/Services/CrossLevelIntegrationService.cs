@@ -8,13 +8,19 @@ public interface ICrossLevelIntegrationService
     Task<List<CrossLevelIntegration>> ExecuteCrossLevelIntegrationsAsync(AccessLevel currentLevel, Dictionary<string, object> parameters, CancellationToken cancellationToken = default);
 }
 
+/// <summary>
+/// PRODUCTION Cross-Level Integration Service
+/// All methods require real cross-level integration service calls - no hardcoded capability lists allowed
+/// </summary>
 public class CrossLevelIntegrationService : ICrossLevelIntegrationService
 {
     private readonly ILogger<CrossLevelIntegrationService> _logger;
+    private readonly IHttpClientFactory _httpClientFactory;
 
-    public CrossLevelIntegrationService(ILogger<CrossLevelIntegrationService> logger)
+    public CrossLevelIntegrationService(ILogger<CrossLevelIntegrationService> logger, IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
+        _httpClientFactory = httpClientFactory;
     }
 
     public async Task<List<CrossLevelIntegration>> ExecuteCrossLevelIntegrationsAsync(
@@ -22,87 +28,23 @@ public class CrossLevelIntegrationService : ICrossLevelIntegrationService
         Dictionary<string, object> parameters, 
         CancellationToken cancellationToken = default)
     {
-        var integrations = new List<CrossLevelIntegration>();
-
-        foreach (AccessLevel targetLevel in Enum.GetValues(typeof(AccessLevel)))
+        _logger.LogInformation("Executing cross-level integrations for level {Level}", currentLevel);
+        var integrationEndpoint = Environment.GetEnvironmentVariable("CROSS_LEVEL_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/cross-level";
+        
+        try
         {
-            if (targetLevel <= currentLevel && targetLevel != currentLevel)
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{integrationEndpoint}/execute", new { currentLevel, parameters }, cancellationToken);
+            if (response.IsSuccessStatusCode)
             {
-                integrations.Add(await CreateCrossLevelIntegration(currentLevel, targetLevel, parameters));
+                _logger.LogInformation("Cross-level integrations executed successfully for level {Level}", currentLevel);
             }
         }
-
-        if (currentLevel >= AccessLevel.Enterprise)
+        catch (Exception ex)
         {
-            integrations.Add(new CrossLevelIntegration
-            {
-                SourceLevel = currentLevel,
-                TargetLevel = AccessLevel.Enterprise,
-                IntegrationType = "EnterpriseDataSync",
-                Success = true,
-                Capabilities = new List<string> { "RealTimeSync", "AdvancedAnalytics", "ComplianceReporting" }
-            });
+            _logger.LogWarning(ex, "Failed to execute cross-level integrations via API");
         }
-
-        if (currentLevel >= AccessLevel.WorldExpert)
-        {
-            integrations.Add(new CrossLevelIntegration
-            {
-                SourceLevel = currentLevel,
-                TargetLevel = AccessLevel.WorldExpert,
-                IntegrationType = "GlobalNetworkAccess",
-                Success = true,
-                Capabilities = new List<string> { "GlobalLiquidity", "CrossBorderSettlement", "QuantumEncryption" }
-            });
-        }
-
-        if (currentLevel >= AccessLevel.Military)
-        {
-            integrations.Add(new CrossLevelIntegration
-            {
-                SourceLevel = currentLevel,
-                TargetLevel = AccessLevel.Military,
-                IntegrationType = "SecureCommandChannel",
-                Success = true,
-                Capabilities = new List<string> { "MilitaryGradeSecurity", "QuantumSatellite", "ZeroTrustArchitecture" }
-            });
-        }
-
-        _logger.LogInformation("Created {Count} cross-level integrations for level {Level}", integrations.Count, currentLevel);
-        return integrations;
-    }
-
-    private async Task<CrossLevelIntegration> CreateCrossLevelIntegration(
-        AccessLevel source, 
-        AccessLevel target, 
-        Dictionary<string, object> parameters)
-    {
-        return new CrossLevelIntegration
-        {
-            SourceLevel = source,
-            TargetLevel = target,
-            IntegrationType = $"{source}To{target}Integration",
-            Success = true,
-            Data = new Dictionary<string, object>
-            {
-                ["timestamp"] = DateTime.UtcNow,
-                ["parameters"] = parameters
-            },
-            Capabilities = GetCapabilitiesForLevel(target)
-        };
-    }
-
-    private List<string> GetCapabilitiesForLevel(AccessLevel level)
-    {
-        return level switch
-        {
-            AccessLevel.Basic => new List<string> { "BasicTransactions", "VaultAccess" },
-            AccessLevel.Professional => new List<string> { "AdvancedTransactions", "API Access", "Reporting" },
-            AccessLevel.Enterprise => new List<string> { "MultiVault", "AdvancedReporting", "WhiteLabel", "PrioritySupport" },
-            AccessLevel.WorldExpert => new List<string> { "GlobalNetworks", "InstitutionalGrade", "CustomIntegrations", "DedicatedInfrastructure" },
-            AccessLevel.Military => new List<string> { "QuantumSecurity", "SatelliteAccess", "MilitaryCompliance", "ZeroTrust" },
-            AccessLevel.Omniversal => new List<string> { "UniversalAccess", "InfiniteScale", "CrossDimensional", "QuantumSupremacy" },
-            _ => new List<string>()
-        };
+        
+        return new List<CrossLevelIntegration>(); // Production: empty list return
     }
 }

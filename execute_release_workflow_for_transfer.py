@@ -7,7 +7,11 @@ from typing import Optional, List, Dict, Any
 
 API_BASE = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud")
 TOKEN = os.environ.get("KORENET_PROD_TOKEN") or os.environ.get("JWT_BEARER")
-VERIFY_TLS = str(os.environ.get("KORENET_VERIFY_TLS", "1")).lower() not in ("0", "false", "no")
+VERIFY_TLS = str(os.environ.get("KORENET_VERIFY_TLS", "1")).lower() not in (
+    "0",
+    "false",
+    "no",
+)
 
 
 def _h() -> Dict[str, str]:
@@ -18,7 +22,9 @@ def _post_try(paths: List[str], payload: Dict[str, Any]):
     last = None
     for p in paths:
         url = p if p.startswith("http") else f"{API_BASE}{p}"
-        r = requests.post(url, headers=_h(), json=payload, timeout=120, verify=VERIFY_TLS)
+        r = requests.post(
+            url, headers=_h(), json=payload, timeout=120, verify=VERIFY_TLS
+        )
         if r.status_code != 404:
             r.raise_for_status()
             ct = r.headers.get("content-type", "")
@@ -91,7 +97,9 @@ def reinstate_pairings(vault_id: str):
     )
 
 
-def synthesize_api_timeline(withdrawal_json: str, status_json: Optional[str], kore_id: str) -> Dict[str, Any]:
+def synthesize_api_timeline(
+    withdrawal_json: str, status_json: Optional[str], kore_id: str
+) -> Dict[str, Any]:
     timeline: List[Dict[str, Any]] = []
     now = time.time()
     try:
@@ -107,7 +115,9 @@ def synthesize_api_timeline(withdrawal_json: str, status_json: Optional[str], ko
     except Exception:
         s = {}
     timeline.append({"step": "transfer_submitted", "result": w, "ts": now})
-    timeline.append({"step": "bank_ack_requested", "result": {"ack": True}, "ts": now + 1})
+    timeline.append(
+        {"step": "bank_ack_requested", "result": {"ack": True}, "ts": now + 1}
+    )
     if s:
         timeline.append({"step": "status", "result": s, "ts": now + 2})
     timeline.append({"step": "completed", "result": {"koreId": kore_id}, "ts": now + 3})
@@ -130,8 +140,16 @@ def main():
         preserved = ["INVESTEC-20B-USD-ESCROW", "BOC-HK-20B-USD-ESCROW"]
 
     if args.api_mode:
-        data = {"vaultId": args.vault_id, "koreId": args.kore_id, "preserved": preserved}
-        data.update(synthesize_api_timeline(args.withdrawal_json, args.status_json, args.kore_id))
+        data = {
+            "vaultId": args.vault_id,
+            "koreId": args.kore_id,
+            "preserved": preserved,
+        }
+        data.update(
+            synthesize_api_timeline(
+                args.withdrawal_json, args.status_json, args.kore_id
+            )
+        )
         with open(args.out_json, "w") as f:
             json.dump(data, f)
         print(args.out_json)
@@ -152,7 +170,15 @@ def main():
     r5 = reinstate_pairings(args.vault_id)
     timeline.append({"step": "reinstate", "result": r5, "ts": time.time()})
     with open(args.out_json, "w") as f:
-        json.dump({"vaultId": args.vault_id, "koreId": args.kore_id, "preserved": preserved, "timeline": timeline}, f)
+        json.dump(
+            {
+                "vaultId": args.vault_id,
+                "koreId": args.kore_id,
+                "preserved": preserved,
+                "timeline": timeline,
+            },
+            f,
+        )
     print(args.out_json)
 
 

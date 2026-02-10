@@ -3,15 +3,18 @@ import sys
 import json
 import grpc
 
+
 def getenv(name, default=""):
     v = os.getenv(name)
     return v if v is not None and v != "" else default
+
 
 def load_bool(name, default=False):
     v = os.getenv(name)
     if v is None or v == "":
         return default
     return v.lower() in ("1", "true", "yes", "y", "on")
+
 
 def main():
     uetr = getenv("KORENET_UETR")
@@ -61,7 +64,9 @@ def main():
         resp = stub(json.dumps(req).encode("utf-8"), metadata=metadata)
         if isinstance(resp, (bytes, bytearray)):
             try:
-                print(json.dumps(json.loads(resp.decode("utf-8")), separators=(",", ":")))
+                print(
+                    json.dumps(json.loads(resp.decode("utf-8")), separators=(",", ":"))
+                )
             except Exception:
                 sys.stdout.buffer.write(resp)
         else:
@@ -76,6 +81,7 @@ def main():
         }
         print(json.dumps({"error": err}, separators=(",", ":")))
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

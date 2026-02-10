@@ -1,0 +1,47 @@
+# Universal Oracle Container
+# Aggregates price feeds and data from all blockchain networks
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install dependencies
+RUN apt-get update && apt-get install -y \
+    wget curl ca-certificates gnupg jq \
+    python3 python3-pip redis-tools \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python oracle libraries
+RUN pip3 install \
+    web3==6.11.3 \
+    requests==2.31.0 \
+    fastapi==0.104.1 \
+    uvicorn==0.24.0 \
+    redis==5.0.1 \
+    asyncio==3.4.3 \
+    aiohttp==3.9.1
+
+# Create oracle user
+RUN useradd -r -m -s /bin/bash oracle
+
+# Create directories
+RUN mkdir -p /etc/oracle /var/lib/oracle /var/log/oracle \
+    && chown -R oracle:oracle /etc/oracle /var/lib/oracle /var/log/oracle
+
+# Copy oracle files
+COPY universal-oracle-config.yaml /etc/oracle/config.yaml
+COPY universal-oracle-aggregator.py /usr/local/bin/oracle-aggregator.py
+COPY universal-oracle-entrypoint.sh /usr/local/bin/entrypoint.sh
+
+RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/oracle-aggregator.py
+
+# Expose ports (API: 8084, Metrics: 9093)
+EXPOSE 8084 9093
+
+WORKDIR /etc/oracle
+USER oracle
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:8084/health || exit 1
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["start"]

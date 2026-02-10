@@ -1,0 +1,41 @@
+{
+  "document_id": "EU-ACS5-20260118_181656-A0B3B456",
+  "document_type": "TARGET2_CUSTOMER_POSTING_ASSERTION",
+  "region": "ASIA_EAST",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ACS5",
+    "name": "AB CAPITAL SECURITIES INC.",
+    "swift": "ANSCPHM1",
+    "country": "PH",
+    "currency": "USD",
+    "region": "ASIA_EAST",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 12,
+    "settlement_rail": "CNAPS/CIPS/RTGS"
+  },
+  "settlement_system": "SEPA",
+  "settlement_finality": {
+    "status": "FINAL_IRREVOCABLE",
+    "legal_basis": "Settlement Finality Directive 98/26/EC",
+    "cannot_be_unwound": true
+  },
+  "customer_posting": {
+    "status": "OVERDUE",
+    "compliance_blocking_permitted": false,
+    "exceptions": [
+      "REGULATORY_INSTRUCTION",
+      "COURT_ORDER",
+      "SAR_FILED"
+    ]
+  },
+  "diversion_emphasis": [
+    "CNAPS finality vs customer posting",
+    "Cross-border settlement complexity"
+  ],
+  "default_action": "ESCALATE BEFORE WITHDRAWAL",
+  "lick_signature": "LICK-D3E92A405045B48529E4CA53E132902D",
+  "confirmation_hash": "33483f889728d422f564e39157577ce2aabf6817ae497c2390e5a1aa1e4cb19a"
+}

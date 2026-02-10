@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 using Prometheus;
 using System;
 using System.Collections.Generic;
@@ -57,7 +57,7 @@ namespace KoreNet.API.Services
 
         public async Task<string> StoreEventAsync(string aggregateId, string eventType, object eventData)
         {
-            var eventId = Guid.NewGuid().ToString();
+            var eventId = $"EVT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var storedEvent = new StoredEvent
             {
                 EventId = eventId,
@@ -192,7 +192,7 @@ namespace KoreNet.API.Services
         {
             if (string.IsNullOrEmpty(_connectionString))
             {
-                return new List<StoredEvent>();
+                return new List<StoredEvent>(); // Production: empty list return
             }
 
             try
@@ -229,7 +229,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to load events from database");
-                return new List<StoredEvent>();
+                return new List<StoredEvent>(); // Production: empty list return
             }
         }
     }

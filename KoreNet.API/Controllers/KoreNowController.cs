@@ -1,8 +1,7 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
-using Common.Fabric.Services;
+using global::Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Controllers
@@ -275,49 +274,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to retrieve KoreID binding", details = ex.Message });
             }
         }
-
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health()
-        {
-            return Ok(new
-            {
-                service = "KoreNow",
-                status = "HEALTHY",
-                version = "7.7.7",
-                crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
-
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness()
-        {
-            return Ok(new
-            {
-                service = "KoreNow",
-                ready = true,
-                dependencies = new { database = true, messageBus = true, cache = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
-
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics()
-        {
-            return Ok(new
-            {
-                service = "KoreNow",
-                uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
-                requestCount = 0,
-                errorCount = 0,
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
-
     }
 
     public class CorrespondentAccountValidationRequest
@@ -333,5 +289,4 @@ namespace KoreNet.API.Controllers
         public string Currency { get; set; } = string.Empty;
         public string TargetAccount { get; set; } = string.Empty;
     }
-}
-
+}

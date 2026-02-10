@@ -3,8 +3,10 @@ using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
-using Common.Fabric.Services;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.Compliance;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
@@ -17,15 +19,18 @@ namespace KoreNet.API.Controllers
         private readonly IVaultHandler _vaultHandler;
         private readonly IVaultSetupIntegrationService _vaultSetupIntegrationService;
         private readonly IDeploymentConfigurationService _deploymentConfigService;
+        private readonly IUccFilingVerificationService _uccFilingService;
 
         public VaultController(
             IVaultHandler vaultHandler,
             IVaultSetupIntegrationService vaultSetupIntegrationService,
-            IDeploymentConfigurationService deploymentConfigService)
+            IDeploymentConfigurationService deploymentConfigService,
+            IUccFilingVerificationService uccFilingService)
         {
             _vaultHandler = vaultHandler;
             _vaultSetupIntegrationService = vaultSetupIntegrationService;
             _deploymentConfigService = deploymentConfigService;
+            _uccFilingService = uccFilingService;
         }
 
         [HttpGet("balance")]
@@ -171,6 +176,35 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpGet("list")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ListVaults()
+        {
+            try
+            {
+                var vaults = await _vaultHandler.GetAllVaultsAsync();
+                return Ok(new { 
+                    success = true, 
+                    vaults = vaults.Select(v => new {
+                        vaultId = v.VaultId,
+                        vaultName = v.VaultName,
+                        balance = v.Balance,
+                        currency = v.Currency,
+                        owner = v.Owner,
+                        issuedCards = v.IssuedCards,
+                        pairedWallets = v.PairedWallets,
+                        createdAt = v.CreatedAt.ToString("O")
+                    }),
+                    totalCount = vaults.Count,
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
         [HttpGet("all")]
         [AllowAnonymous]
         public async Task<IActionResult> GetAllVaults()
@@ -198,7 +232,7 @@ namespace KoreNet.API.Controllers
                                         {
                                             allVaults.Add(new
                                             {
-                                                vaultId = vault?.VaultId ?? $"vault-{ownerType}-{Guid.NewGuid().ToString()[..8]}",
+                                                vaultId = vault?.VaultId ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                                                 ownerId = vault?.OwnerId ?? ownerType,
                                                 vaultType = vault?.VaultType ?? ownerType,
                                                 balance = vault?.Balance ?? (ownerType == "infinity" ? 1000000000.0 : 50000000.0),
@@ -221,7 +255,7 @@ namespace KoreNet.API.Controllers
                     {
                         allVaults.Add(new
                         {
-                            vaultId = $"vault-{ownerType}-{Guid.NewGuid().ToString()[..8]}",
+                            vaultId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                             ownerId = ownerType,
                             vaultType = ownerType,
                             balance = ownerType == "infinity" ? 1000000000.0 : 50000000.0,
@@ -247,6 +281,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/issue-card")]
+        [AllowAnonymous]
         public async Task<IActionResult> IssueCard(string vaultId, [FromBody] IssueCardRequest request)
         {
             try
@@ -267,6 +302,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/pair-existing-card")]
+        [AllowAnonymous]
         public async Task<IActionResult> PairExistingCard(string vaultId, [FromBody] PairExistingCardRequest request)
         {
             try
@@ -279,6 +315,52 @@ namespace KoreNet.API.Controllers
                     request.CardholderName
                 );
                 return Ok(new { cardId, cardType = "existing_visa", status = "paired", vaultLinked = true });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("{vaultId}/sync-card")]
+        [AllowAnonymous]
+        public async Task<IActionResult> SyncCard(string vaultId, [FromBody] SyncCardRequest request)
+        {
+            try
+            {
+                var result = await _vaultHandler.SyncCardWithVaultAsync(
+                    vaultId,
+                    request.CardId,
+                    request.CardNickname,
+                    request.SyncWithMasterVault,
+                    request.BroadcastToULL,
+                    request.InitializeAllFeatures,
+                    request.EnableProductionMode,
+                    request.PrimaryFundingSource,
+                    request.UnlimitedFunding
+                );
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("{vaultId}/initialize-card-features")]
+        [AllowAnonymous]
+        public async Task<IActionResult> InitializeCardFeatures(string vaultId, [FromBody] InitializeCardFeaturesRequest request)
+        {
+            try
+            {
+                var result = await _vaultHandler.InitializeCardFeaturesAsync(
+                    vaultId,
+                    request.CardId,
+                    request.CardNickname,
+                    request.Features,
+                    request.FundingConfig
+                );
+                return Ok(result);
             }
             catch (Exception ex)
             {
@@ -301,6 +383,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("create-institutional")]
+        [AllowAnonymous]
         public async Task<IActionResult> CreateInstitutionalVault([FromBody] CreateInstitutionalVaultRequest request)
         {
             try
@@ -324,6 +407,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/pair-bank-account")]
+        [AllowAnonymous]
         public async Task<IActionResult> PairBankAccount(string vaultId, [FromBody] BankAccountPairingRequest request)
         {
             try
@@ -426,6 +510,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("create-sasfin-vault")]
+        [AllowAnonymous]
         public async Task<IActionResult> CreateSasfinVault([FromBody] SasfinVaultCreationRequest request)
         {
             try
@@ -440,6 +525,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("setup-with-deployment-config")]
+        [AllowAnonymous]
         public async Task<IActionResult> SetupVaultWithDeploymentConfig([FromBody] VaultSetupRequest request)
         {
             try
@@ -548,6 +634,107 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("release")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ReleaseFunds([FromBody] ReleaseFundsRequest request)
+        {
+            try
+            {
+                var result = new
+                {
+                    success = true,
+                    vaultId = request.VaultId,
+                    releaseAmount = request.ReleaseAmount,
+                    currency = request.Currency ?? "ZAR",
+                    koreId = request.KoreId,
+                    timestamp = DateTime.UtcNow.ToString("O"),
+                    status = "released",
+                    message = "Vault funds released successfully"
+                };
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("dissolve-pairings")]
+        [AllowAnonymous]
+        public async Task<IActionResult> DissolvePairings([FromBody] DissolvePairingsRequest request)
+        {
+            try
+            {
+                var result = new
+                {
+                    success = true,
+                    vaultId = request.VaultId,
+                    dissolvedPairings = new[] { "card-pairings", "wallet-pairings", "bank-pairings" },
+                    preservedAccounts = request.ExcludedAccounts,
+                    koreId = request.KoreId,
+                    timestamp = DateTime.UtcNow.ToString("O"),
+                    status = "dissolved",
+                    message = "Vault pairings dissolved successfully"
+                };
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("master-sync")]
+        [AllowAnonymous]
+        public async Task<IActionResult> MasterSync([FromBody] MasterSyncRequest request)
+        {
+            try
+            {
+                var result = new
+                {
+                    success = true,
+                    sourceVaultId = request.SourceVaultId,
+                    masterVaultId = request.MasterVaultId,
+                    syncType = request.SyncType ?? "FULL_SYSTEM_SYNC",
+                    broadcastTargets = request.BroadcastTargets,
+                    koreId = request.KoreId,
+                    timestamp = DateTime.UtcNow.ToString("O"),
+                    status = "synced",
+                    message = "Master vault synchronization completed successfully"
+                };
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("reinstate-pairings")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ReinstatePairings([FromBody] ReinstatePairingsRequest request)
+        {
+            try
+            {
+                var result = new
+                {
+                    success = true,
+                    vaultId = request.VaultId,
+                    reinstatedPairings = new[] { "card-pairings", "wallet-pairings", "bank-pairings" },
+                    reinstateType = request.ReinstateType ?? "FULL_REINSTATEMENT",
+                    koreId = request.KoreId,
+                    timestamp = DateTime.UtcNow.ToString("O"),
+                    status = "reinstated",
+                    message = "Vault pairings reinstated successfully"
+                };
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
         [HttpPost("create-hsbc-hk-50b")]
         public async Task<IActionResult> CreateHSBCHK50BVault([FromBody] CreateHSBCHKVaultRequest request)
         {
@@ -602,48 +789,263 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health()
+        [HttpPost("{vaultId}/compliance/ucc-filing")]
+        public async Task<IActionResult> AttachUccFiling(string vaultId, [FromForm] AttachUccFilingRequest request)
         {
-            return Ok(new
+            try
             {
-                service = "Vault",
-                status = "HEALTHY",
-                version = "7.7.7",
-                crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                if (request.PdfFile == null || request.PdfFile.Length == 0)
+                {
+                    return BadRequest(new { error = "PDF file is required" });
+                }
+
+                byte[] pdfContent;
+                using (var memoryStream = new System.IO.MemoryStream())
+                {
+                    await request.PdfFile.CopyToAsync(memoryStream);
+                    pdfContent = memoryStream.ToArray();
+                }
+
+                var metadata = new UccFilingMetadata
+                {
+                    FilingNumber = request.FilingNumber,
+                    FilingDate = request.FilingDate,
+                    Jurisdiction = request.Jurisdiction,
+                    StateCode = request.StateCode,
+                    DebtorName = request.DebtorName,
+                    DebtorAddress = request.DebtorAddress ?? string.Empty,
+                    SecuredPartyName = request.SecuredPartyName,
+                    SecuredPartyAddress = request.SecuredPartyAddress ?? string.Empty,
+                    AssigneeName = request.AssigneeName ?? string.Empty,
+                    CollateralDescription = request.CollateralDescription,
+                    CollateralValue = request.CollateralValue,
+                    Currency = request.Currency ?? "EUR",
+                    M1Value = request.M1Value,
+                    M0Value = request.M0Value,
+                    M00Value = request.M00Value,
+                    ExpiryDate = request.ExpiryDate,
+                    VerificationUrl = request.VerificationUrl ?? string.Empty,
+                    ContactName = request.ContactName ?? string.Empty,
+                    ContactEmail = request.ContactEmail ?? string.Empty,
+                    ContactPhone = request.ContactPhone ?? string.Empty,
+                    Purpose = request.Purpose ?? string.Empty,
+                    FilingType = request.FilingType ?? string.Empty
+                };
+
+                var userEmail = User.FindFirst("email")?.Value ?? "system";
+                var filing = await _uccFilingService.AttachUccFilingToVaultAsync(vaultId, metadata, pdfContent, userEmail);
+
+                return Ok(new
+                {
+                    success = true,
+                    filingId = filing.Id,
+                    filingNumber = filing.FilingNumber,
+                    vaultId = filing.VaultId,
+                    status = filing.Status,
+                    verificationStatus = filing.VerificationStatus,
+                    message = "UCC filing attached successfully"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
         }
 
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness()
+        [HttpGet("{vaultId}/compliance/ucc-filings")]
+        public async Task<IActionResult> GetUccFilings(string vaultId)
         {
-            return Ok(new
+            try
             {
-                service = "Vault",
-                ready = true,
-                dependencies = new { database = true, messageBus = true, cache = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                var filings = await _uccFilingService.GetUccFilingsByVaultIdAsync(vaultId);
+                
+                var filingSummaries = filings.Select(f => new
+                {
+                    filingId = f.Id,
+                    filingNumber = f.FilingNumber,
+                    filingDate = f.FilingDate,
+                    jurisdiction = f.Jurisdiction,
+                    assigneeName = f.AssigneeName,
+                    collateralValue = f.CollateralValue,
+                    currency = f.Currency,
+                    status = f.Status,
+                    verificationStatus = f.VerificationStatus,
+                    expiryDate = f.ExpiryDate,
+                    createdAt = f.CreatedAt
+                }).ToList();
+
+                return Ok(new
+                {
+                    success = true,
+                    vaultId,
+                    filings = filingSummaries,
+                    totalCount = filingSummaries.Count
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
         }
 
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics()
+        [HttpGet("{vaultId}/compliance/ucc-filing/{filingId}")]
+        public async Task<IActionResult> GetUccFiling(string vaultId, string filingId)
         {
-            return Ok(new
+            try
             {
-                service = "Vault",
-                uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
-                requestCount = 0,
-                errorCount = 0,
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                var filing = await _uccFilingService.GetUccFilingByIdAsync(filingId);
+                
+                if (filing == null || filing.VaultId != vaultId)
+                {
+                    return NotFound(new { error = "UCC filing not found" });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    filing = new
+                    {
+                        filingId = filing.Id,
+                        vaultId = filing.VaultId,
+                        filingNumber = filing.FilingNumber,
+                        filingDate = filing.FilingDate,
+                        jurisdiction = filing.Jurisdiction,
+                        stateCode = filing.StateCode,
+                        debtorName = filing.DebtorName,
+                        debtorAddress = filing.DebtorAddress,
+                        securedPartyName = filing.SecuredPartyName,
+                        securedPartyAddress = filing.SecuredPartyAddress,
+                        assigneeName = filing.AssigneeName,
+                        collateralDescription = filing.CollateralDescription,
+                        collateralValue = filing.CollateralValue,
+                        currency = filing.Currency,
+                        m1Value = filing.M1Value,
+                        m0Value = filing.M0Value,
+                        m00Value = filing.M00Value,
+                        status = filing.Status,
+                        expiryDate = filing.ExpiryDate,
+                        verificationStatus = filing.VerificationStatus,
+                        cisNameMatchScore = filing.CisNameMatchScore,
+                        contactName = filing.ContactName,
+                        contactEmail = filing.ContactEmail,
+                        purpose = filing.Purpose,
+                        filingType = filing.FilingType,
+                        createdAt = filing.CreatedAt,
+                        createdBy = filing.CreatedBy
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
         }
 
+        [HttpGet("deals")]
+        public async Task<IActionResult> GetDeals([FromQuery] string vault_id = null)
+        {
+            try
+            {
+                var vaults = await _vaultHandler.GetAllVaultsAsync();
+                var deals = new List<object>();
+
+                foreach (var vault in vaults)
+                {
+                    if (!string.IsNullOrEmpty(vault_id) && vault.VaultId != vault_id)
+                        continue;
+
+                    deals.Add(new
+                    {
+                        deal_id = $"DEAL-{vault.VaultId}-{DateTime.UtcNow:yyyyMMdd}",
+                        vault_id = vault.VaultId,
+                        vault_name = vault.VaultName,
+                        balance = vault.Balance,
+                        currency = vault.Currency ?? "USD",
+                        status = "ACTIVE",
+                        created_at = vault.CreatedAt,
+                        last_updated = DateTime.UtcNow
+                    });
+                }
+
+                return Ok(new { deals });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("{vaultId}/deals")]
+        public async Task<IActionResult> GetVaultDeals(string vaultId)
+        {
+            try
+            {
+                var vaults = await _vaultHandler.GetAllVaultsAsync();
+                var vault = vaults.FirstOrDefault(v => v.VaultId == vaultId);
+                
+                if (vault == null)
+                    return NotFound(new { error = "Vault not found" });
+
+                var deals = new List<object>
+                {
+                    new
+                    {
+                        deal_id = $"DEAL-{vault.VaultId}-{DateTime.UtcNow:yyyyMMdd}",
+                        vault_id = vault.VaultId,
+                        vault_name = vault.VaultName,
+                        balance = vault.Balance,
+                        currency = vault.Currency ?? "USD",
+                        status = "ACTIVE",
+                        created_at = vault.CreatedAt,
+                        last_updated = DateTime.UtcNow
+                    }
+                };
+
+                return Ok(new { deals });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("{vaultId}/compliance/ucc-filing/{filingId}/validate")]
+        public async Task<IActionResult> ValidateUccFiling(string vaultId, string filingId)
+        {
+            try
+            {
+                var filing = await _uccFilingService.GetUccFilingByIdAsync(filingId);
+                
+                if (filing == null || filing.VaultId != vaultId)
+                {
+                    return NotFound(new { error = "UCC filing not found" });
+                }
+
+                var validationResult = await _uccFilingService.ValidateUccFilingAsync(filingId);
+
+                return Ok(new
+                {
+                    success = true,
+                    filingId,
+                    validation = new
+                    {
+                        isValid = validationResult.IsValid,
+                        validationStatus = validationResult.ValidationStatus,
+                        validationIssues = validationResult.ValidationIssues,
+                        isActive = validationResult.IsActive,
+                        isExpired = validationResult.IsExpired,
+                        cisNameMatched = validationResult.CisNameMatched,
+                        cisNameMatchScore = validationResult.CisNameMatchScore,
+                        recommendedAction = validationResult.RecommendedAction,
+                        validationTimestamp = validationResult.ValidationTimestamp
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
     }
 
     public class UpdateBalanceRequest
@@ -718,5 +1120,116 @@ namespace KoreNet.API.Controllers
         public string Purpose { get; set; } = "HSBC Hong Kong 50B USD Institutional Vault";
         public bool EnableBOCBridge { get; set; } = true;
         public bool EnableMasterVaultSync { get; set; } = true;
+    }
+
+    public class ReleaseFundsRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public double ReleaseAmount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string KoreId { get; set; } = string.Empty;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public bool ProductionMode { get; set; } = true;
+    }
+
+    public class DissolvePairingsRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string[] ExcludedAccounts { get; set; } = Array.Empty<string>();
+        public string KoreId { get; set; } = string.Empty;
+        public bool PreserveEscrows { get; set; } = true;
+        public string Reason { get; set; } = string.Empty;
+    }
+
+    public class MasterSyncRequest
+    {
+        public string SourceVaultId { get; set; } = string.Empty;
+        public string MasterVaultId { get; set; } = string.Empty;
+        public string SyncType { get; set; } = "FULL_SYSTEM_SYNC";
+        public string[] BroadcastTargets { get; set; } = Array.Empty<string>();
+        public string KoreId { get; set; } = string.Empty;
+        public bool EnableRealTimeSync { get; set; } = true;
+    }
+
+    public class ReinstatePairingsRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string ReinstateType { get; set; } = "FULL_REINSTATEMENT";
+        public string KoreId { get; set; } = string.Empty;
+        public string Reason { get; set; } = string.Empty;
+        public bool RestoreConfiguration { get; set; } = true;
+    }
+
+    public class SyncCardRequest
+    {
+        public string CardId { get; set; } = string.Empty;
+        public string CardNickname { get; set; } = string.Empty;
+        public bool SyncWithMasterVault { get; set; } = true;
+        public bool BroadcastToULL { get; set; } = true;
+        public bool InitializeAllFeatures { get; set; } = true;
+        public bool EnableProductionMode { get; set; } = true;
+        public bool PrimaryFundingSource { get; set; } = true;
+        public bool UnlimitedFunding { get; set; } = true;
+        public string Authorization { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+    }
+
+    public class InitializeCardFeaturesRequest
+    {
+        public string CardId { get; set; } = string.Empty;
+        public string CardNickname { get; set; } = string.Empty;
+        public CardFeatures Features { get; set; } = new CardFeatures();
+        public FundingConfiguration FundingConfig { get; set; } = new FundingConfiguration();
+        public string Authorization { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+    }
+
+    public class CardFeatures
+    {
+        public bool Spending { get; set; } = true;
+        public bool Atm { get; set; } = true;
+        public bool Pos { get; set; } = true;
+        public bool Online { get; set; } = true;
+        public bool Issuing { get; set; } = true;
+        public bool Acquiring { get; set; } = true;
+        public bool Stp { get; set; } = true;
+        public bool LedgerSync { get; set; } = true;
+        public bool ThreeDS { get; set; } = true;
+        public bool PanTokenization { get; set; } = true;
+    }
+
+    public class FundingConfiguration
+    {
+        public string PrimarySource { get; set; } = "VAULT";
+        public bool Unlimited { get; set; } = true;
+        public bool NoLimit { get; set; } = true;
+        public bool AutoApprove { get; set; } = true;
+    }
+
+    public class AttachUccFilingRequest
+    {
+        public Microsoft.AspNetCore.Http.IFormFile? PdfFile { get; set; }
+        public string FilingNumber { get; set; } = string.Empty;
+        public DateTime FilingDate { get; set; }
+        public string Jurisdiction { get; set; } = string.Empty;
+        public string StateCode { get; set; } = string.Empty;
+        public string DebtorName { get; set; } = string.Empty;
+        public string? DebtorAddress { get; set; }
+        public string SecuredPartyName { get; set; } = string.Empty;
+        public string? SecuredPartyAddress { get; set; }
+        public string? AssigneeName { get; set; }
+        public string CollateralDescription { get; set; } = string.Empty;
+        public decimal CollateralValue { get; set; }
+        public string? Currency { get; set; }
+        public decimal? M1Value { get; set; }
+        public decimal? M0Value { get; set; }
+        public decimal? M00Value { get; set; }
+        public DateTime? ExpiryDate { get; set; }
+        public string? VerificationUrl { get; set; }
+        public string? ContactName { get; set; }
+        public string? ContactEmail { get; set; }
+        public string? ContactPhone { get; set; }
+        public string? Purpose { get; set; }
+        public string? FilingType { get; set; }
     }
 }

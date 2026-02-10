@@ -28,23 +28,41 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealArkTransaction(string toAddress, double amount, string currency)
         {
+            var arkApiUrl = Environment.GetEnvironmentVariable("ARK_API_URL");
+            var arkPassphrase = Environment.GetEnvironmentVariable("ARK_PASSPHRASE");
+            
+            if (string.IsNullOrEmpty(arkApiUrl) || string.IsNullOrEmpty(arkPassphrase))
+            {
+                
+                if (true) // PRODUCTION: Always require real blockchain integration
+                {
+                    await _auditTrail.LogAsync("ArkValidatorService", new
+                    {
+                        action = "CreateRealArkTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Ark credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Ark transaction requires ARK_API_URL and ARK_PASSPHRASE. " +
+                        "Configure proper blockchain credentials for production.");
+                }
+            }
+            
             await _auditTrail.LogAsync("ArkValidatorService", new
             {
                 action = "CreateRealArkTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
+            // PRODUCTION: Return pending status - real blockchain SDK integration required
             return new KoreChain.Validators.Types.ValidatorTransactionResult
             {
-                Success = true,
-                TransactionHash = $"ark_{Guid.NewGuid():N}",
+                Success = false,
+                Error = "Real Ark blockchain integration pending. Configure Ark API SDK.",
+                TransactionHash = "PENDING_REAL_TX",
                 Amount = (decimal)amount,
                 Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Ark"
+                NetworkName = "Ark-PRODUCTION"
             };
         }
 
@@ -54,12 +72,21 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            return await Task.FromResult(new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true });
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Transaction validation requires real Ark blockchain RPC query
+            throw new InvalidOperationException(
+                $"Transaction validation requires real Ark blockchain RPC query. " +
+                $"TxHash: {txHash}. " +
+                "No simulated Success=true validation results allowed in production.");
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Validator status check requires real Ark node health check
+            throw new InvalidOperationException(
+                "Validator status check requires real Ark node health check. " +
+                "No hardcoded true values allowed in production.");
         }
     }
 }

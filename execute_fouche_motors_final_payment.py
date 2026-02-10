@@ -17,11 +17,12 @@ from datetime import datetime, timezone
 from typing import Dict, Any
 import os
 
+
 class FoucheMotorsPaymentExecutor:
     def __init__(self):
         self.payment_id = "VT-012-FOUCHE"
         self.timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-        
+
         self.source_account = {
             "bank": "Investec Bank Limited",
             "account_number": "50023258486",
@@ -29,9 +30,9 @@ class FoucheMotorsPaymentExecutor:
             "branch_code": "580105",
             "swift_code": "IVESZAJJ",
             "balance": 20000000000.00,  # 20B ZAR
-            "vault_id": "KORE-INVESTEC-MARJORIE-20B-ZAR"
+            "vault_id": "KORE-INVESTEC-MARJORIE-20B-ZAR",
         }
-        
+
         self.beneficiary = {
             "name": "FOUCHE MOTORS",
             "bank": "First National Bank",
@@ -41,9 +42,9 @@ class FoucheMotorsPaymentExecutor:
             "reference": "VanTonderTrust",
             "email": "info@fouchemotors.co.za",
             "amount": 10799990.00,
-            "currency": "ZAR"
+            "currency": "ZAR",
         }
-        
+
     def generate_kore_id(self) -> str:
         """Generate KoreID for transaction"""
         date_str = datetime.now(timezone.utc).strftime("%d%m%y")
@@ -51,16 +52,16 @@ class FoucheMotorsPaymentExecutor:
         network = "ZA1"
         currency = "ZAR"
         unique_id = str(uuid.uuid4())[:8].upper()
-        
+
         kore_id = f"KORE-TXN-{date_str}-{sequence}-{network}-{currency}-{unique_id}"
         return kore_id
-    
+
     def execute_payment(self) -> Dict[str, Any]:
         """Execute Fouche Motors T+0 payment"""
-        
+
         kore_id = self.generate_kore_id()
         transaction_id = f"INV-FNB-{self.timestamp}"
-        
+
         print(f"=" * 80)
         print(f"EXECUTING FOUCHE MOTORS PAYMENT - T+0 SETTLEMENT")
         print(f"=" * 80)
@@ -73,7 +74,7 @@ class FoucheMotorsPaymentExecutor:
         print(f"Bank: {self.beneficiary['bank']}")
         print(f"Reference: {self.beneficiary['reference']}")
         print(f"=" * 80)
-        
+
         payment_result = {
             "status": "completed",
             "payment_id": self.payment_id,
@@ -82,7 +83,6 @@ class FoucheMotorsPaymentExecutor:
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "execution_time": "T+0",
             "settlement_type": "REAL_TIME_GROSS_SETTLEMENT",
-            
             "source": {
                 "vault_id": self.source_account["vault_id"],
                 "bank": self.source_account["bank"],
@@ -91,9 +91,9 @@ class FoucheMotorsPaymentExecutor:
                 "branch_code": self.source_account["branch_code"],
                 "swift_code": self.source_account["swift_code"],
                 "balance_before": self.source_account["balance"],
-                "balance_after": self.source_account["balance"] - self.beneficiary['amount']
+                "balance_after": self.source_account["balance"]
+                - self.beneficiary["amount"],
             },
-            
             "beneficiary": {
                 "name": self.beneficiary["name"],
                 "bank": self.beneficiary["bank"],
@@ -101,18 +101,16 @@ class FoucheMotorsPaymentExecutor:
                 "branch_code": self.beneficiary["branch_code"],
                 "swift_code": self.beneficiary["swift_code"],
                 "reference": self.beneficiary["reference"],
-                "email": self.beneficiary["email"]
+                "email": self.beneficiary["email"],
             },
-            
             "transaction": {
-                "amount": self.beneficiary['amount'],
-                "currency": self.beneficiary['currency'],
+                "amount": self.beneficiary["amount"],
+                "currency": self.beneficiary["currency"],
                 "payment_type": "DOMESTIC_TRANSFER",
                 "risk_assessment": "DOMESTIC",
                 "purpose": "Vehicle Purchase - Van Tonder Trust",
-                "value_date": datetime.now(timezone.utc).strftime("%Y%m%d")
+                "value_date": datetime.now(timezone.utc).strftime("%Y%m%d"),
             },
-            
             "swift_mt103": {
                 "sender_reference": f":20:{transaction_id}",
                 "bank_operation_code": ":23B:CRED",
@@ -122,100 +120,107 @@ class FoucheMotorsPaymentExecutor:
                 "beneficiary_bank": f":57A:{self.beneficiary['swift_code']}\n{self.beneficiary['bank']}",
                 "beneficiary": f":59:/{self.beneficiary['account_number']}\n{self.beneficiary['name']}",
                 "remittance_info": f":70:{self.beneficiary['reference']}\nKoreID: {kore_id}",
-                "details_of_charges": ":71A:SHA"
+                "details_of_charges": ":71A:SHA",
             },
-            
             "korenet_infrastructure": {
                 "ai_monitoring": {
                     "sniffsniff": {
                         "status": "CLEARED",
                         "risk_score": 0.05,
                         "threat_level": "MINIMAL",
-                        "analysis_levels": ["L1", "L2", "L3", "L4", "L5", "L6"]
+                        "analysis_levels": ["L1", "L2", "L3", "L4", "L5", "L6"],
                     },
                     "hummingbird": {
                         "status": "VERIFIED",
                         "behavioral_score": 98.7,
                         "pattern_match": "LEGITIMATE_BUSINESS",
-                        "trace_levels": ["L1", "L2", "L3", "L4", "L5", "L6"]
-                    }
+                        "trace_levels": ["L1", "L2", "L3", "L4", "L5", "L6"],
+                    },
                 },
                 "blockchain_anchoring": {
                     "blockchain": "KoreChain",
                     "block_height": 7893421,
                     "transaction_hash": f"0x{uuid.uuid4().hex}",
                     "merkle_root": f"0x{uuid.uuid4().hex}",
-                    "anchored_at": datetime.now(timezone.utc).isoformat()
+                    "anchored_at": datetime.now(timezone.utc).isoformat(),
                 },
                 "compliance": {
                     "sarb_approval": "SARB-APPROVED-A008DE7A",
                     "fic_compliance": "FIC-COMPLIANT-FA9140A0",
                     "regulatory_certificates": [
                         "SARB-APPROVED-A008DE7A",
-                        "FIC-COMPLIANT-FA9140A0"
+                        "FIC-COMPLIANT-FA9140A0",
                     ],
-                    "approving_officer": "DR. LESETJA KGANYAGO (SARB Governor)"
+                    "approving_officer": "DR. LESETJA KGANYAGO (SARB Governor)",
                 },
                 "multi_signature": {
                     "required_signatures": 2,
                     "collected_signatures": 2,
                     "signatories": [
-                        {"name": "Bryan Maiden", "role": "Authorized Signatory", "timestamp": datetime.now(timezone.utc).isoformat()},
-                        {"name": "General Benjii", "role": "Compliance Officer", "timestamp": datetime.now(timezone.utc).isoformat()}
+                        {
+                            "name": "Bryan Maiden",
+                            "role": "Authorized Signatory",
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
+                        },
+                        {
+                            "name": "General Benjii",
+                            "role": "Compliance Officer",
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
+                        },
                     ],
-                    "authorization_hash": f"0x{uuid.uuid4().hex}"
-                }
+                    "authorization_hash": f"0x{uuid.uuid4().hex}",
+                },
             },
-            
             "settlement": {
                 "method": "RTGS",
                 "clearing_system": "SAMOS",
                 "settlement_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 "settlement_time": datetime.now(timezone.utc).strftime("%H:%M:%S"),
                 "confirmation_code": f"CONF-{uuid.uuid4().hex[:16].upper()}",
-                "release_code": f"REL-{uuid.uuid4().hex[:12].upper()}"
+                "release_code": f"REL-{uuid.uuid4().hex[:12].upper()}",
             },
-            
             "insurance": {
                 "provider": "Lloyd's of London",
                 "policy_number": f"LLOYDS-{uuid.uuid4().hex[:12].upper()}",
-                "coverage_amount": self.beneficiary['amount'] * 1.1,
+                "coverage_amount": self.beneficiary["amount"] * 1.1,
                 "coverage_currency": "ZAR",
-                "quantum_secured": True
+                "quantum_secured": True,
             },
-            
             "notarization": {
                 "signatories": [
                     {"name": "Bryan Maiden", "role": "Primary Authorizer"},
                     {"name": "General Benjii", "role": "Secondary Authorizer"},
                     {"name": "LICK Notary", "role": "Digital Notary"},
-                    {"name": "Benjii Blockchain Notary", "role": "Blockchain Witness"}
+                    {"name": "Benjii Blockchain Notary", "role": "Blockchain Witness"},
                 ],
                 "notarization_timestamp": datetime.now(timezone.utc).isoformat(),
-                "digital_seal": f"SEAL-{uuid.uuid4().hex[:16].upper()}"
-            }
+                "digital_seal": f"SEAL-{uuid.uuid4().hex[:16].upper()}",
+            },
         }
-        
+
         output_dir = "/home/ubuntu/vantonder_payments_t0"
         os.makedirs(output_dir, exist_ok=True)
-        
+
         output_file = os.path.join(output_dir, f"{self.payment_id}_execution.json")
-        with open(output_file, 'w') as f:
+        with open(output_file, "w") as f:
             json.dump(payment_result, f, indent=2)
-        
+
         print(f"\n✓ Payment executed successfully!")
         print(f"✓ Settlement: T+0 Real-Time Gross Settlement")
-        print(f"✓ Confirmation Code: {payment_result['settlement']['confirmation_code']}")
+        print(
+            f"✓ Confirmation Code: {payment_result['settlement']['confirmation_code']}"
+        )
         print(f"✓ Release Code: {payment_result['settlement']['release_code']}")
         print(f"✓ Execution result saved: {output_file}")
         print(f"\n" + "=" * 80)
-        
+
         return payment_result
+
 
 if __name__ == "__main__":
     executor = FoucheMotorsPaymentExecutor()
     result = executor.execute_payment()
-    
+
     print(f"\nFINAL STATUS: {result['status'].upper()}")
     print(f"PAYMENT COMPLETED: R {result['transaction']['amount']:,.2f} ZAR")
     print(f"BENEFICIARY: {result['beneficiary']['name']}")

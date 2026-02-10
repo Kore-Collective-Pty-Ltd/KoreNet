@@ -20,8 +20,8 @@ metadata:
     app.kubernetes.io/instance: korenet-api
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: korenet-api
-    app.kubernetes.io/version: 7.7.7
-    helm.sh/chart: korenet-api-7.7.7
+    app.kubernetes.io/version: 10.7.7
+    helm.sh/chart: korenet-api-10.7.7
   name: korenet-api
   namespace: korenet
   resourceVersion: "35359217"

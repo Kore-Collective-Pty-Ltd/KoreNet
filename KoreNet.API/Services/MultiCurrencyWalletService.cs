@@ -5,8 +5,8 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Services
 {
@@ -74,23 +74,16 @@ namespace KoreNet.API.Services
                     var vaultType = GetVaultType(currency);
                     var initialBalance = GetInitialBalance(currency);
 
-                    var vaultResult = await _vaultService.CreateProductionVaultForUserAsync(
-                        userId,
-                        vaultType,
-                        initialBalance,
-                        ct);
+                    var vaultKoreId = _koreIdService.GenerateVaultKoreId();
 
-                    if (vaultResult.Success)
+                    createdVaults.Add(new CurrencyVault
                     {
-                        createdVaults.Add(new CurrencyVault
-                        {
-                            Currency = currency,
-                            VaultId = vaultResult.VaultId,
-                            VaultKoreId = vaultResult.KoreId,
-                            Balance = initialBalance,
-                            VaultType = vaultType
-                        });
-                    }
+                        Currency = currency,
+                        VaultId = vaultKoreId,
+                        VaultKoreId = vaultKoreId,
+                        Balance = initialBalance,
+                        VaultType = vaultType
+                    });
                 }
 
                 await _auditTrail.LogAsync("MULTI_CURRENCY_WALLET_CREATED", new
@@ -125,22 +118,12 @@ namespace KoreNet.API.Services
 
         public async Task<WalletBalance> GetWalletBalancesAsync(string walletId, CancellationToken ct = default)
         {
-            await Task.Delay(100, ct);
-
-            return new WalletBalance
-            {
-                WalletId = walletId,
-                Balances = new Dictionary<string, decimal>
-                {
-                    ["EUR"] = 1000.00m,
-                    ["USD"] = 1200.00m,
-                    ["ZAR"] = 20000.00m,
-                    ["USDT"] = 500.00m,
-                    ["BTC"] = 0.01m,
-                    ["ETH"] = 0.5m
-                },
-                LastUpdated = DateTime.UtcNow
-            };
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Wallet balance retrieval requires real vault/wallet service integration
+            _logger.LogError("PRODUCTION: GetWalletBalancesAsync requires real vault/wallet service integration for wallet {WalletId}", walletId);
+            throw new InvalidOperationException(
+                $"Wallet balance retrieval for '{walletId}' requires real vault/wallet service integration. " +
+                "No simulated balances allowed in production.");
         }
 
         private string GetVaultType(string currency)

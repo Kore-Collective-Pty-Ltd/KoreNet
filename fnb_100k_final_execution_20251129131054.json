@@ -1,0 +1,29 @@
+{
+  "kore_id": "KORE-TXN-9CAE3B63-1054",
+  "uetr": "ee1d788b-8e6c-4ca2-8cf5-0a17f98135f5",
+  "timestamp": "2025-11-29T13:10:54.504865+00:00",
+  "amount": 100000.0,
+  "currency": "ZAR",
+  "beneficiary": "Ambient Morrison Connect",
+  "account": "63137403232",
+  "bank": "FNB",
+  "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV",
+  "endpoints_tried": [
+    {
+      "endpoint": "fnb-from-vault",
+      "status": 400,
+      "response": "{\"success\":false,\"error\":\"Invalid signatures for FNB institutional vault transfer\"}"
+    },
+    {
+      "endpoint": "vault-to-account",
+      "status": 200,
+      "response": "{\"success\":true,\"koreId\":\"KORE-TXN-01535D63-0A28\",\"transferId\":\"KORE-TXN-01535D63-0A28\",\"status\":\"initiated\",\"amount\":100000.0,\"currency\":\"ZAR\",\"fromVaultId\":\"OMEGA-OMEGA-PRIME-INFINITY-UV\",\"toAccountNumber\":\"63137403232\",\"toAccountName\":\"Ambient Morrison Connect\",\"toRoutingNumber\":\"\",\"settlementType\":\"T+0\",\"paymentMethod\":\"ACH\",\"pdfEnqueued\":true,\"message\":\"Vault-to-account transfer initiated: 100000.0 ZAR from OMEGA-OMEGA-PRIME-INFINITY-UV to account 63137403232\",\"timestamp\":\"2025-11-29T13:10:55.1569856Z\"}"
+    },
+    {
+      "endpoint": "straight-bank-transfer",
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    }
+  ],
+  "success": true
+}

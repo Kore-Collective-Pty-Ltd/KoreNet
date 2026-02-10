@@ -1,0 +1,60 @@
+{
+  "document_id": "ESC-DEUTSCHE-20260118_154324-6C901466",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "10.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_154324-4E5AE347",
+  "timestamp": "2026-01-18T15:43:24.027059+00:00",
+  "bank": {
+    "code": "DEUTSCHE",
+    "name": "Deutsche Bank",
+    "swift": "DEUTDEFF"
+  },
+  "internal_responsibility_domain": "Deutsche Bank Treasury / Cash Management",
+  "desk_responsibilities": {
+    "treasury": "Deutsche Bank Treasury",
+    "compliance": "Deutsche Bank Compliance",
+    "operations": "Deutsche Bank Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 24,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 24,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 48,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 72,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 96,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 120,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 144,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "BaFin",
+    "ECB"
+  ],
+  "lick_signature": "LICK-8B221EA2444628C0C1163A1A6EDD873E",
+  "confirmation_hash": "8e9d19cdb7fee95bd1b5ab741dfe4fda9b53f34c5dfe4e21209453dd2c630e76"
+}

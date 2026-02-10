@@ -2,10 +2,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Controllers
 {
@@ -17,15 +18,18 @@ namespace KoreNet.API.Controllers
         private readonly IKipPaymentService _kipPaymentService;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<KipPaymentController> _logger;
+        private readonly IKipResyncOrchestrator _kipResyncOrchestrator;
 
         public KipPaymentController(
             IKipPaymentService kipPaymentService,
             IAuditTrail auditTrail,
-            ILogger<KipPaymentController> logger)
+            ILogger<KipPaymentController> logger,
+            IKipResyncOrchestrator kipResyncOrchestrator)
         {
             _kipPaymentService = kipPaymentService;
             _auditTrail = auditTrail;
             _logger = logger;
+            _kipResyncOrchestrator = kipResyncOrchestrator;
         }
 
         [HttpPost("execute-payment")]
@@ -146,47 +150,27 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        [HttpGet("health")]
+        [HttpPost("resync")]
         [AllowAnonymous]
-        public IActionResult Health()
+        public async Task<IActionResult> ExecuteKipResync([FromBody] KipResyncRequest request, CancellationToken ct = default)
         {
-            return Ok(new
+            try
             {
-                service = "KipPayment",
-                status = "HEALTHY",
-                version = "7.7.7",
-                crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
+                _logger.LogInformation("Executing KIP resync workflow: {ResyncId}", request.ResyncId);
 
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness()
-        {
-            return Ok(new
+                var result = await _kipResyncOrchestrator.ExecuteAsync(request, ct);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
             {
-                service = "KipPayment",
-                ready = true,
-                dependencies = new { database = true, messageBus = true, cache = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                _logger.LogError(ex, "Error executing KIP resync workflow");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    error = ex.Message
+                });
+            }
         }
-
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics()
-        {
-            return Ok(new
-            {
-                service = "KipPayment",
-                uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
-                requestCount = 0,
-                errorCount = 0,
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
-
     }
 }
