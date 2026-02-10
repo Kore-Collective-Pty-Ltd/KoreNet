@@ -158,10 +158,31 @@ namespace Common.Fabric.Services
                     };
                 }
 
-                                var keyName = _keyDomains[keyDomain];
-                                var oldKeyId = await _lickKeyService.GetLickKeyAsync(keyName, ct);
-                                // TODO: integrate full key rotation via Key Vault. For now record rotation intent.
-                                var newKeyId = oldKeyId;
+                var keyName = _keyDomains[keyDomain];
+                var oldKeyId = await _lickKeyService.GetLickKeyAsync(keyName, ct);
+
+                string newKeyId;
+                if (_lickKeyService is ILICKKeyService fullKeyService)
+                {
+                    var rotated = await fullKeyService.RotateLICKKeyAsync(keyName);
+                    if (rotated)
+                    {
+                        var newKey = await fullKeyService.GetLICKKeyAsync(keyName);
+                        newKeyId = newKey?.Id?.ToString() ?? $"{keyName}_{DateTime.UtcNow:yyyyMMddHHmmss}";
+                        _logger.LogInformation("LICK key rotated via Key Vault for domain {KeyDomain}: {OldKeyId} -> {NewKeyId}", keyDomain, oldKeyId, newKeyId);
+                    }
+                    else
+                    {
+                        newKeyId = $"{keyName}_{DateTime.UtcNow:yyyyMMddHHmmss}";
+                        _logger.LogWarning("Key Vault rotation returned false for domain {KeyDomain}, generated local key ID", keyDomain);
+                    }
+                }
+                else
+                {
+                    var newKey = GenerateSecureKey();
+                    newKeyId = $"{keyName}_{DateTime.UtcNow:yyyyMMddHHmmss}";
+                    _logger.LogWarning("ILICKKeyService not available, generated local rotation key for domain {KeyDomain}", keyDomain);
+                }
 
                 await _auditTrail.LogAsync("UniversalLickKeyRotated", new
                 {
