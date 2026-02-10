@@ -138,7 +138,7 @@ BENEFICIARY = {
     "swift_bic": "FIRNZAJJ",
     "branch_code": "250655",
     "branch_name": "FNB BUSINESS",
-    "account_number": "63143100000",  # Starting with 631431 as specified
+    "account_number": "63143136273",
     "account_type": "PERSONAL",
     "country": "ZA",
     "address": "South Africa"
