@@ -9,7 +9,6 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
     public class SentinelController : ControllerBase
     {
         private readonly ILogger<SentinelController>? _logger;
