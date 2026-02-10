@@ -3,7 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
-
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -11,6 +12,15 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class OrchestratorController : ControllerBase
     {
+        private readonly IOrchestratorService _orchestratorService;
+        private readonly ILogger<OrchestratorController> _logger;
+
+        public OrchestratorController(IOrchestratorService orchestratorService, ILogger<OrchestratorController> logger)
+        {
+            _orchestratorService = orchestratorService;
+            _logger = logger;
+        }
+
         [HttpPost("workflow/initiate")]
         public async Task<IActionResult> InitiateWorkflow([FromBody] WorkflowInitRequest request)
         {

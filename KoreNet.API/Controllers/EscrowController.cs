@@ -3,7 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
-
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -11,6 +12,15 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class EscrowController : ControllerBase
     {
+        private readonly IEscrowService _escrowService;
+        private readonly ILogger<EscrowController> _logger;
+
+        public EscrowController(IEscrowService escrowService, ILogger<EscrowController> logger)
+        {
+            _escrowService = escrowService;
+            _logger = logger;
+        }
+
         [HttpPost("create")]
         public async Task<IActionResult> CreateEscrow([FromBody] CreateEscrowApiRequest request)
         {

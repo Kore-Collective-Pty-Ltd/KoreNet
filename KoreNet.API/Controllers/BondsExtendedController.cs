@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
-
+using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -10,6 +12,15 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class BondsExtendedController : ControllerBase
     {
+        private readonly IBondsExtendedService _bondsExtendedService;
+        private readonly ILogger<BondsExtendedController> _logger;
+
+        public BondsExtendedController(IBondsExtendedService bondsExtendedService, ILogger<BondsExtendedController> logger)
+        {
+            _bondsExtendedService = bondsExtendedService;
+            _logger = logger;
+        }
+
         [HttpPost("issue")]
         public async Task<IActionResult> IssueBond([FromBody] BondIssueRequest request)
         {

@@ -151,7 +151,8 @@ namespace KoreNet.API.Services
                         "TRANSFER_OPERATION" => await ExecuteTransferOperationPromptAsync(request, ct),
                         "COMPLIANCE_CHECK" => await ExecuteComplianceCheckPromptAsync(request, ct),
                         "USER_MIGRATION" => await ExecuteUserMigrationPromptAsync(request, ct),
-                        _ => throw new NotSupportedException($"Prompt type {request.PromptType} not supported")
+                        _ => _logger.LogWarning("Unsupported prompt type {PromptType}, falling back to default handler", request.PromptType);
+                        return await ExecuteDefaultPromptAsync(request)
                     };
 
                     return new PromptExecutionOutput

@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
-
+using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -10,6 +12,15 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class KoreRouterController : ControllerBase
     {
+        private readonly IKoreRouterService _koreRouterService;
+        private readonly ILogger<KoreRouterController> _logger;
+
+        public KoreRouterController(IKoreRouterService koreRouterService, ILogger<KoreRouterController> logger)
+        {
+            _koreRouterService = koreRouterService;
+            _logger = logger;
+        }
+
         [HttpPost("route")]
         public async Task<IActionResult> RoutePayment([FromBody] RoutePaymentRequest request)
         {
