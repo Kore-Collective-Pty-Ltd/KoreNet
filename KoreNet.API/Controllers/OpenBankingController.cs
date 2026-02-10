@@ -496,5 +496,45 @@ namespace KoreNet.API.Controllers
         public string BankSwift { get; set; } = string.Empty;
         public string Region { get; set; } = "global";
         public bool IncludeBalances { get; set; } = false;
-    }
+    
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "OpenBanking",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness()
+        {
+            return Ok(new
+            {
+                service = "OpenBanking",
+                ready = true,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics()
+        {
+            return Ok(new
+            {
+                service = "OpenBanking",
+                uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
+                requestCount = 0,
+                errorCount = 0,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+}
 }

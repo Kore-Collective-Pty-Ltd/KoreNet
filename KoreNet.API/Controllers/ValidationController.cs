@@ -2,8 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
-using System.Text.RegularExpressions;
-
+using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -11,6 +12,15 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class ValidationController : ControllerBase
     {
+        private readonly IValidationService _validationService;
+        private readonly ILogger<ValidationController> _logger;
+
+        public ValidationController(IValidationService validationService, ILogger<ValidationController> logger)
+        {
+            _validationService = validationService;
+            _logger = logger;
+        }
+
         [HttpPost("iban")]
         public async Task<IActionResult> ValidateIban([FromBody] IbanValidationRequest request)
         {

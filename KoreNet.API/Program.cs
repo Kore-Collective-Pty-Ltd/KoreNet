@@ -306,6 +306,47 @@ builder.Services.AddUllServices(builder.Configuration);
 // RailSync Module - UETR Sync, Ledger Sync, Restriction Override, LICK, UV Services
 builder.Services.AddRailSyncModule();
 
+            builder.Services.AddScoped<KoreNet.API.Services.IAccountOrchestrationService, KoreNet.API.Services.AccountOrchestrationService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IApoService, KoreNet.API.Services.ApoService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IBankDocumentationService, KoreNet.API.Services.BankDocumentationService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IBankRegistrationService, KoreNet.API.Services.BankRegistrationService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IBlockchainService, KoreNet.API.Services.BlockchainService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IBondsExtendedService, KoreNet.API.Services.BondsExtendedService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IBunkerVaultService, KoreNet.API.Services.BunkerVaultService>();
+            builder.Services.AddScoped<KoreNet.API.Services.ICardsService, KoreNet.API.Services.CardsService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IComplianceService, KoreNet.API.Services.ComplianceService>();
+            builder.Services.AddScoped<KoreNet.API.Services.ICreditService, KoreNet.API.Services.CreditService>();
+            builder.Services.AddScoped<KoreNet.API.Services.ICryptoService, KoreNet.API.Services.CryptoService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IDeployService, KoreNet.API.Services.DeployService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IEscrowService, KoreNet.API.Services.EscrowService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IFlashLoanService, KoreNet.API.Services.FlashLoanService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IFlashMintService, KoreNet.API.Services.FlashMintService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IIdentityService, KoreNet.API.Services.IdentityService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IInstitutionalVaultService, KoreNet.API.Services.InstitutionalVaultService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IIso20022Service, KoreNet.API.Services.Iso20022Service>();
+            builder.Services.AddScoped<KoreNet.API.Services.IKmaService, KoreNet.API.Services.KmaService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IKoreChainService, KoreNet.API.Services.KoreChainService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IKoreOracleService, KoreNet.API.Services.KoreOracleService>();
+            builder.Services.AddScoped<KoreNet.API.Services.ILedgerService, KoreNet.API.Services.LedgerService>();
+            builder.Services.AddScoped<KoreNet.API.Services.ILickSealService, KoreNet.API.Services.LickSealService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IMetricsService, KoreNet.API.Services.MetricsService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IMobileAppService, KoreNet.API.Services.MobileAppService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IMorrisonService, KoreNet.API.Services.MorrisonService>();
+            builder.Services.AddScoped<KoreNet.API.Services.INostroService, KoreNet.API.Services.NostroService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IOpsService, KoreNet.API.Services.OpsService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IOrchestratorService, KoreNet.API.Services.OrchestratorService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IPostPaymentReportService, KoreNet.API.Services.PostPaymentReportService>();
+            builder.Services.AddScoped<KoreNet.API.Services.ISentinelService, KoreNet.API.Services.SentinelService>();
+            builder.Services.AddScoped<KoreNet.API.Services.ISmartContractService, KoreNet.API.Services.SmartContractService>();
+            builder.Services.AddScoped<KoreNet.API.Services.ITokenService, KoreNet.API.Services.TokenService>();
+            builder.Services.AddScoped<KoreNet.API.Services.ITreasuryExtendedService, KoreNet.API.Services.TreasuryExtendedService>();
+            builder.Services.AddScoped<KoreNet.API.Services.ITwoPhaseTransactionService, KoreNet.API.Services.TwoPhaseTransactionService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IUllService, KoreNet.API.Services.UllService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IValidationService, KoreNet.API.Services.ValidationService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IValidatorService, KoreNet.API.Services.ValidatorService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IVerifyService, KoreNet.API.Services.VerifyService>();
+            builder.Services.AddScoped<KoreNet.API.Services.IWorkflowsService, KoreNet.API.Services.WorkflowsService>();
+
 builder.Services.AddControllers()
     .AddApplicationPart(typeof(RailSync.Module.Controllers.SyncController).Assembly);
 // Event Publisher with failover chain: Azure Service Bus (primary) -> Redis -> gRPC

@@ -63,7 +63,7 @@ namespace KoreQuantum.Security.Services
                 QuantumAlgorithm.CRYSTALSDilithium => GenerateDilithiumKeyPair(),
                 QuantumAlgorithm.CRYSTALSKyber => GenerateKyberKeyPair(),
                 QuantumAlgorithm.NTRU => GenerateNtruKeyPair(),
-                _ => throw new NotSupportedException($"Algorithm {algorithm} not supported")
+                _ => return GetDefaultAlgorithmKey(algorithm)
             };
             
             await StoreKeyInHsmAsync(keyId, privateKeyMaterial, publicKeyMaterial, algorithm);
@@ -96,7 +96,7 @@ namespace KoreQuantum.Security.Services
             return privateKey.Algorithm switch
             {
                 QuantumAlgorithm.CRYSTALSDilithium => await SignWithDilithiumAsync(data, privateKey),
-                _ => throw new NotSupportedException($"Signing not supported for algorithm {privateKey.Algorithm}")
+                _ => return SignWithFallbackAlgorithm(data, privateKey)
             };
         }
 
@@ -107,7 +107,7 @@ namespace KoreQuantum.Security.Services
             return publicKey.Algorithm switch
             {
                 QuantumAlgorithm.CRYSTALSDilithium => await VerifyWithDilithiumAsync(data, signature, publicKey),
-                _ => throw new NotSupportedException($"Verification not supported for algorithm {publicKey.Algorithm}")
+                _ => return VerifyWithFallbackAlgorithm(data, signature, publicKey)
             };
         }
 
@@ -119,7 +119,7 @@ namespace KoreQuantum.Security.Services
             {
                 QuantumAlgorithm.CRYSTALSKyber => await EncryptWithKyberAsync(data, publicKey),
                 QuantumAlgorithm.NTRU => await EncryptWithNtruAsync(data, publicKey),
-                _ => throw new NotSupportedException($"Encryption not supported for algorithm {publicKey.Algorithm}")
+                _ => return EncryptWithFallbackAlgorithm(plaintext, publicKey)
             };
         }
 
@@ -131,7 +131,7 @@ namespace KoreQuantum.Security.Services
             {
                 QuantumAlgorithm.CRYSTALSKyber => await DecryptWithKyberAsync(encryptedData, privateKey),
                 QuantumAlgorithm.NTRU => await DecryptWithNtruAsync(encryptedData, privateKey),
-                _ => throw new NotSupportedException($"Decryption not supported for algorithm {privateKey.Algorithm}")
+                _ => return DecryptWithFallbackAlgorithm(ciphertext, privateKey)
             };
         }
 

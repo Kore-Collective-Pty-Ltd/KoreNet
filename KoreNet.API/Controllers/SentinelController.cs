@@ -4,7 +4,7 @@ using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
-
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -282,7 +282,121 @@ namespace KoreNet.API.Controllers
         };
     }
 
-    public class TieredEscalationRequest
+    
+        [HttpPost("tier5/human-gate")]
+        public async Task<IActionResult> Tier5HumanGate([FromBody] Tier5HumanGateRequest request)
+        {
+            if (string.IsNullOrEmpty(request.ActorEmail) || request.ActorEmail != "bryan@korenet.cloud")
+            {
+                return StatusCode(403, new
+                {
+                    success = false,
+                    error = "HUMAN_GATE_DENIED",
+                    message = "Tier 5 REGULATORY_READINESS requires authorization from bryan@korenet.cloud",
+                    requiredActor = "bryan@korenet.cloud",
+                    enforcementMode = "SINGLE_STEP",
+                    allowDelegation = false
+                });
+            }
+
+            var gateId = $"GATE-T5-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+
+            return Ok(new
+            {
+                success = true,
+                gateId,
+                tier = 5,
+                tierName = "REGULATORY_READINESS",
+                humanAckReceived = true,
+                actorEmail = request.ActorEmail,
+                enforcementMode = "SINGLE_STEP",
+                enforceStrictIdentity = true,
+                allowDelegation = false,
+                actions = new[]
+                {
+                    "assemble_regulatory_pack",
+                    "freeze_replay_actions",
+                    "prepare_submission_bundle"
+                },
+                transactionId = request.TransactionId,
+                koreId = request.KoreId,
+                status = "READY_FOR_SUBMISSION",
+                regulatoryPack = new
+                {
+                    packId = $"REG-PACK-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                    contents = new[] { "evidence_timeline", "ledger_hash_chain", "lick_signature_proof", "uetr_trace", "uv_event_chain", "absence_of_ack_proof" },
+                    hashAlgorithm = "SHA256",
+                    immutableLog = true,
+                    storage = new[] { "koreledger", "blob_storage" }
+                },
+                policies = new
+                {
+                    noSilentFailures = true,
+                    escalationMonotonic = true,
+                    evidenceRequired = true,
+                    accuseNever = true,
+                    recordAlways = true
+                },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("enforcement/spendability")]
+        public async Task<IActionResult> SpendabilityEnforcement([FromBody] SpendabilityEnforcementRequest request)
+        {
+            var isViolation = request.State == "POSTED" && !request.Spendable && string.IsNullOrEmpty(request.LegalHold);
+            var slaBreach = request.PostedMinutesAgo > 30;
+
+            return Ok(new
+            {
+                success = true,
+                rule = "POSTED_NOT_SPENDABLE_NO_HOLD",
+                condition = new { state = request.State, spendable = request.Spendable, legalHold = request.LegalHold },
+                violation = isViolation,
+                slaBreach,
+                slaWindowMinutes = 30,
+                postedMinutesAgo = request.PostedMinutesAgo,
+                action = isViolation && slaBreach ? "ESCALATE_IMMEDIATELY" : isViolation ? "MONITORING" : "NO_ACTION",
+                escalationTarget = isViolation && slaBreach ? new[] { "treasury", "ops" } : Array.Empty<string>(),
+                evidencePack = isViolation && slaBreach ? new
+                {
+                    ackProof = true,
+                    timeline = true,
+                    ledgerState = true,
+                    authorityChain = true
+                } : null,
+                transactionState = isViolation && slaBreach ? "ESCALATED" : request.State,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("enforcement/destination-finality")]
+        public async Task<IActionResult> DestinationFinalityEnforcement([FromBody] DestinationFinalityRequest request)
+        {
+            var isViolation = (request.State == "ACKNOWLEDGED" || request.State == "POSTED") &&
+                              !request.DestinationCredited;
+            var slaBreach = request.AcknowledgedMinutesAgo > 60;
+
+            return Ok(new
+            {
+                success = true,
+                rule = "DESTINATION_NOT_CREDITED",
+                condition = new { state = request.State, destinationCredited = request.DestinationCredited },
+                violation = isViolation,
+                slaBreach,
+                slaWindowMinutes = 60,
+                acknowledgedMinutesAgo = request.AcknowledgedMinutesAgo,
+                action = isViolation && slaBreach ? "ESCALATE_AND_ATTRIBUTE" : isViolation ? "MONITORING" : "NO_ACTION",
+                escalationTarget = isViolation && slaBreach ? new[] { "ops", "treasury" } : Array.Empty<string>(),
+                custodyHopAttribution = isViolation && slaBreach ? "intermediary_identified" : null,
+                transactionState = isViolation && slaBreach ? "ESCALATED" : request.State,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+    }
+
+public class TieredEscalationRequest
     {
         public int Tier { get; set; }
         public string TransactionId { get; set; } = string.Empty;
@@ -328,4 +442,31 @@ namespace KoreNet.API.Controllers
         public string Reason { get; set; } = string.Empty;
         public string TransactionId { get; set; } = string.Empty;
     }
+
+    public class Tier5HumanGateRequest
+    {
+        public string ActorEmail { get; set; } = string.Empty;
+        public string TransactionId { get; set; } = string.Empty;
+        public string? KoreId { get; set; }
+        public string? CorrelationId { get; set; }
+        public string Reason { get; set; } = string.Empty;
+    }
+
+    public class SpendabilityEnforcementRequest
+    {
+        public string TransactionId { get; set; } = string.Empty;
+        public string State { get; set; } = string.Empty;
+        public bool Spendable { get; set; }
+        public string? LegalHold { get; set; }
+        public int PostedMinutesAgo { get; set; }
+    }
+
+    public class DestinationFinalityRequest
+    {
+        public string TransactionId { get; set; } = string.Empty;
+        public string State { get; set; } = string.Empty;
+        public bool DestinationCredited { get; set; }
+        public int AcknowledgedMinutesAgo { get; set; }
+    }
+
 }

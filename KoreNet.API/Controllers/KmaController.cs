@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
-
+using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -10,6 +12,15 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class KmaController : ControllerBase
     {
+        private readonly IKmaService _kmaService;
+        private readonly ILogger<KmaController> _logger;
+
+        public KmaController(IKmaService kmaService, ILogger<KmaController> logger)
+        {
+            _kmaService = kmaService;
+            _logger = logger;
+        }
+
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] KmaRegisterRequest request)
         {
