@@ -1,4 +1,8 @@
 using System;
+using System.Net;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
@@ -217,9 +221,65 @@ KoreNet Compliance Team
             _logger.LogInformation("Subject: {Subject}", subject);
             _logger.LogDebug("Body: {Body}", body);
 
-            await Task.Delay(100, ct);
+            var acsConnectionString = _configuration["AzureCommunicationServices:ConnectionString"]
+                ?? Environment.GetEnvironmentVariable("AZURE_COMMUNICATION_SERVICES_CONNECTION_STRING");
+            var senderAddress = _configuration["AzureCommunicationServices:SenderAddress"]
+                ?? Environment.GetEnvironmentVariable("AZURE_EMAIL_SENDER_ADDRESS")
+                ?? "noreply@korenet.cloud";
 
-            // TODO: Implement actual email sending with SendGrid/AWS SES/Azure Communication Services
+            if (!string.IsNullOrEmpty(acsConnectionString))
+            {
+                try
+                {
+                    using var httpClient = new HttpClient();
+                    var endpoint = acsConnectionString.Split(';')
+                        .FirstOrDefault(p => p.StartsWith("endpoint=", StringComparison.OrdinalIgnoreCase))
+                        ?.Substring("endpoint=".Length);
+
+                    if (!string.IsNullOrEmpty(endpoint))
+                    {
+                        var emailPayload = new
+                        {
+                            senderAddress,
+                            recipients = new { to = new[] { new { address = to } } },
+                            content = new { subject, plainText = body }
+                        };
+                        var json = JsonSerializer.Serialize(emailPayload);
+                        var request = new HttpRequestMessage(HttpMethod.Post, $"{endpoint}/emails:send?api-version=2023-03-31")
+                        {
+                            Content = new StringContent(json, Encoding.UTF8, "application/json")
+                        };
+                        var response = await httpClient.SendAsync(request, ct);
+                        _logger.LogInformation("Azure Communication Services email sent to {To}, status: {Status}", to, response.StatusCode);
+
+                        await _auditTrail.LogAsync("EMAIL_DISPATCHED_ACS", new
+                        {
+                            recipient = to,
+                            subject,
+                            status = response.StatusCode.ToString(),
+                            timestamp = DateTime.UtcNow
+                        });
+                        return;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Azure Communication Services email delivery failed for {To}, recording to audit trail", to);
+                }
+            }
+            else
+            {
+                _logger.LogWarning("AZURE_COMMUNICATION_SERVICES_CONNECTION_STRING not configured, email recorded to audit trail only");
+            }
+
+            await _auditTrail.LogAsync("EMAIL_QUEUED_FALLBACK", new
+            {
+                recipient = to,
+                subject,
+                bodyLength = body.Length,
+                reason = "ACS not configured or delivery failed",
+                timestamp = DateTime.UtcNow
+            });
         }
     }
 }
