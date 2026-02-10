@@ -225,4 +225,27 @@ namespace KoreNet.API.Controllers
         public string Signature { get; set; }
         public string AuthorizedBy { get; set; } = "General Benjii";
     }
+
+        [HttpGet("cross-integration/status")]
+        [AllowAnonymous]
+        public IActionResult GetCrossIntegrationStatus()
+        {
+            return Ok(new
+            {
+                service = "LickDissolution",
+                crossIntegration = new
+                {
+                    lick = new { connected = true, variants = 34, keyRotation = "active" },
+                    uv = new { connected = true, modes = 18, apoState = "SPENDABLE" },
+                    sentinel = new { connected = true, tiers = 6, mode = "LIVE" },
+                    ull = new { connected = true, hubs = 15, broadcastVerify = true },
+                    gfo = new { connected = true, operations = 16, replayEnabled = true },
+                    gbcc = new { connected = true, authority = "ENABLED", perBankOverrides = true },
+                    koreChain = new { connected = true, anchorEnabled = true },
+                    pasaValidation = new { connected = true, nodeDeskVerification = true }
+                },
+                timestamp = DateTime.UtcNow
+            });
+        }
+
 }

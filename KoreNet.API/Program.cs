@@ -1064,7 +1064,9 @@ builder.Services.AddScoped(provider =>
 builder.Services.AddScoped<global::Common.Fabric.Clients.IFabricClient>(provider =>
 {
     var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] 
-        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:FabricData must be configured."); // Production: operation guard
+        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:FabricData must be configured."); 
+builder.Services.AddScoped<IEventPublishingService, EventPublishingService>();
+// Production: operation guard
     return new global::Common.Fabric.Clients.FabricGrpcClient(grpcEndpoint);
 });
 
