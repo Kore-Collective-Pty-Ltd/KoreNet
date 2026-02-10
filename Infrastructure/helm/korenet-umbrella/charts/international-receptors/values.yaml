@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/international-receptors
+  repository: korenetsacr.azurecr.io/korenet/international-receptors
   tag: "7.7.7"
   pullPolicy: IfNotPresent
 
