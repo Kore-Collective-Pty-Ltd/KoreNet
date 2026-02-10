@@ -244,6 +244,17 @@
   color: #1a1a1a;
 }
 
+.transaction-uetr {
+  font-family: monospace;
+  font-size: 0.8rem;
+  color: #2563eb;
+  cursor: default;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .transaction-address {
   font-family: monospace;
   font-size: 0.85rem;

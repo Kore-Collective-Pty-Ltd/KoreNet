@@ -18,6 +18,7 @@ namespace KoreNet.API.Middleware
         private static string? _jpmApiKey;
         private static string? _barclaysApiKey;
         private static string? _boaApiKey;
+        private static string? _eliteApiKey;
         private static DateTime _lastKeyRefresh = DateTime.MinValue;
         private static readonly TimeSpan KeyRefreshInterval = TimeSpan.FromHours(1);
 
@@ -40,7 +41,8 @@ namespace KoreNet.API.Middleware
                 !host.Contains("bhb.bank.korenet.cloud") &&
                 !host.Contains("jpm.bank.korenet.cloud") &&
                 !host.Contains("barclays.bank.korenet.cloud") &&
-                !host.Contains("boa.korenet.cloud"))
+                !host.Contains("boa.korenet.cloud") &&
+                !host.Contains("elite.korenet.cloud"))
             {
                 await _next(context);
                 return;
@@ -110,6 +112,11 @@ namespace KoreNet.API.Middleware
             {
                 expectedApiKey = _barclaysApiKey;
                 accountType = "BARCLAYS";
+            }
+            else if (host.Contains("elite.korenet.cloud"))
+            {
+                expectedApiKey = _eliteApiKey;
+                accountType = "ELITE";
             }
 
             if (string.IsNullOrEmpty(expectedApiKey))
@@ -247,6 +254,20 @@ namespace KoreNet.API.Middleware
                         ?? $"boa-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
 
+                // Fetch Elite API key
+                try
+                {
+                    var eliteSecret = await client.GetSecretAsync("ELITE-API-KEY");
+                    _eliteApiKey = eliteSecret.Value.Value;
+                    _logger.LogInformation("[BANK-AUTH] Refreshed Elite API key from Key Vault");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "[BANK-AUTH] Could not fetch ELITE-API-KEY, using fallback");
+                    _eliteApiKey = Environment.GetEnvironmentVariable("ELITE_API_KEY") 
+                        ?? $"elite-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                }
+
                 _lastKeyRefresh = DateTime.UtcNow;
             }
             catch (Exception ex)
@@ -268,6 +289,8 @@ namespace KoreNet.API.Middleware
                     ?? $"barclays-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 _boaApiKey ??= Environment.GetEnvironmentVariable("BOA_API_KEY") 
                     ?? $"boa-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                _eliteApiKey ??= Environment.GetEnvironmentVariable("ELITE_API_KEY") 
+                    ?? $"elite-dev-key-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
         }
     }
