@@ -252,19 +252,28 @@ namespace KoreNet.API.Services
                 Status = "pending"
             };
 
-            // TODO: Temporarily disabled until CreateStagedTransactionRequest is added to korefabric.proto
-            // This ledger compliance entry creation requires adding the following to Fabric.Data/Protos/korefabric.proto:
-            // rpc CreateStagedTransaction(CreateStagedTransactionRequest) returns (CreateStagedTransactionResponse);
-            // message CreateStagedTransactionRequest {
-            //     string TransactionData = 1;
-            //     int32 Status = 2;
-            // }
-            //
-            // await _fabricClient.CreateStagedTransactionAsync(new Fabric.Data.Protos.CreateStagedTransactionRequest
-            // {
-            //     TransactionData = JsonSerializer.Serialize(ledgerEntry),
-            //     Status = 0
-            // });
+            try
+            {
+                var messageBusConnection = Environment.GetEnvironmentVariable("RABBITMQ_CONNECTION_STRING");
+                if (!string.IsNullOrEmpty(messageBusConnection))
+                {
+                    var factory = new RabbitMQ.Client.ConnectionFactory { Uri = new Uri(messageBusConnection) };
+                    using var connection = factory.CreateConnection();
+                    using var channel = connection.CreateModel();
+                    channel.QueueDeclare("staged-transactions", durable: true, exclusive: false, autoDelete: false);
+                    var body = System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(ledgerEntry));
+                    channel.BasicPublish("", "staged-transactions", null, body);
+                    _logger.LogInformation("Staged transaction published to message bus for {TransactionId}", transactionId);
+                }
+                else
+                {
+                    _logger.LogWarning("RABBITMQ_CONNECTION_STRING not configured, staged transaction recorded to audit trail only");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to publish staged transaction to message bus, falling back to audit trail");
+            }
 
             await _auditTrail.LogAsync("LedgerComplianceEntryCreated", ledgerEntry);
         }
