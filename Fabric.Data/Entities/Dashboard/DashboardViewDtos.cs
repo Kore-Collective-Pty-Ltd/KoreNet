@@ -10,6 +10,7 @@ namespace Fabric.Data.Entities.Dashboard
     public class BoardViewDto
     {
         public string KoreId { get; set; } = string.Empty;
+        public Guid? Uetr { get; set; }
         public string Bank { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
@@ -27,6 +28,7 @@ namespace Fabric.Data.Entities.Dashboard
     public class RegulatorViewDto
     {
         public string KoreId { get; set; } = string.Empty;
+        public Guid? Uetr { get; set; }
         public string Bank { get; set; } = string.Empty;
         public string Channel { get; set; } = string.Empty;
         public decimal Amount { get; set; }
@@ -46,6 +48,7 @@ namespace Fabric.Data.Entities.Dashboard
     public class OpsCockpitViewDto
     {
         public string KoreId { get; set; } = string.Empty;
+        public Guid? Uetr { get; set; }
         public string Bank { get; set; } = string.Empty;
         public string Channel { get; set; } = string.Empty;
         public string[] AckTypesSeen { get; set; } = Array.Empty<string>();
@@ -196,6 +199,8 @@ namespace Fabric.Data.Entities.Dashboard
         public string? Channel { get; set; }
         public string? Currency { get; set; }
         public string? Owner { get; set; }
+        public Guid? Uetr { get; set; }
+        public string? SearchQuery { get; set; }
         public DateTime? ValueDateFrom { get; set; }
         public DateTime? ValueDateTo { get; set; }
         public DateTime? SlaDeadlineBefore { get; set; }
