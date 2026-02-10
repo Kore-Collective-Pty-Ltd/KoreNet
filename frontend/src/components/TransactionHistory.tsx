@@ -27,6 +27,7 @@ interface Transaction {
   network?: string;
   pdfUrl?: string;
   mt103?: string;
+  uetr?: string;
 }
 
 interface TransactionHistoryProps {
@@ -95,7 +96,8 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ user }) => {
         description: 'Bond call redemption',
         fee: 5000,
         pdfUrl: '/documents/bond-call-txn-001.pdf',
-        mt103: 'MT103-ZA-001-20251107'
+        mt103: 'MT103-ZA-001-20251107',
+        uetr: 'EDB3641D585E4E1A873E6B3233388E25ABCD'
       },
       {
         id: 'TXN-002',
@@ -154,7 +156,8 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ user }) => {
         description: 'SWIFT international payment',
         fee: 45,
         mt103: 'MT103-US-042-20251107',
-        pdfUrl: '/documents/swift-payment-txn-005.pdf'
+        pdfUrl: '/documents/swift-payment-txn-005.pdf',
+        uetr: 'A1B2C3D4E5F67890ABCDEF1234567890WXYZ'
       },
       {
         id: 'TXN-006',
@@ -232,7 +235,9 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ user }) => {
         t.from.toLowerCase().includes(query) ||
         t.to.toLowerCase().includes(query) ||
         t.description?.toLowerCase().includes(query) ||
-        t.transactionHash?.toLowerCase().includes(query)
+        t.transactionHash?.toLowerCase().includes(query) ||
+        t.uetr?.toLowerCase().includes(query) ||
+        t.mt103?.toLowerCase().includes(query)
       );
     }
 
@@ -298,7 +303,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ user }) => {
   };
 
   const handleExportCSV = () => {
-    const headers = ['ID', 'Type', 'Amount', 'Currency', 'From', 'To', 'Status', 'Date', 'Description'];
+    const headers = ['ID', 'Type', 'Amount', 'Currency', 'From', 'To', 'Status', 'Date', 'UETR', 'Description'];
     const rows = filteredTransactions.map(t => [
       t.id,
       t.type,
@@ -308,6 +313,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ user }) => {
       t.to,
       t.status,
       formatDate(t.timestamp),
+      t.uetr || '',
       t.description || ''
     ]);
 
@@ -420,14 +426,22 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ user }) => {
             </div>
           )}
 
-          {transaction.mt103 && (
+          {(transaction.mt103 || transaction.uetr) && (
             <div className="detail-section">
               <h3>SWIFT Information</h3>
               <div className="detail-grid">
-                <div className="detail-item full-width">
-                  <span className="detail-label">MT103 Reference:</span>
-                  <span className="detail-value">{transaction.mt103}</span>
-                </div>
+                {transaction.uetr && (
+                  <div className="detail-item full-width">
+                    <span className="detail-label">UETR (End-to-End Reference):</span>
+                    <span className="detail-value hash-value">{transaction.uetr}</span>
+                  </div>
+                )}
+                {transaction.mt103 && (
+                  <div className="detail-item full-width">
+                    <span className="detail-label">MT103 Reference:</span>
+                    <span className="detail-value">{transaction.mt103}</span>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -574,6 +588,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ user }) => {
                 <tr>
                   <th>Type</th>
                   <th>ID</th>
+                  <th>UETR</th>
                   <th>Amount</th>
                   <th>From</th>
                   <th>To</th>
@@ -591,6 +606,9 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ user }) => {
                       </span>
                     </td>
                     <td className="transaction-id">{transaction.id}</td>
+                    <td className="transaction-uetr" title={transaction.uetr || 'N/A'}>
+                      {transaction.uetr ? transaction.uetr.substring(0, 12) + '...' : '—'}
+                    </td>
                     <td className="transaction-amount">
                       {formatCurrency(transaction.amount, transaction.currency)}
                     </td>
