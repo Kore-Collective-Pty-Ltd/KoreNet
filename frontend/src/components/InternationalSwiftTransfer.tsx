@@ -532,9 +532,9 @@ const InternationalSwiftTransfer: React.FC<InternationalSwiftTransferProps> = ({
         <div className="swift-actions">
           {step !== 'form' && (
             <button className="swift-back-btn" onClick={() => {
-              const steps: typeof step[] = ['form', 'ssi', 'compliance', 'confirm'];
-              const idx = steps.indexOf(step);
-              if (idx > 0) setStep(steps[idx - 1]);
+              const allSteps: ('form' | 'ssi' | 'compliance' | 'confirm' | 'result')[] = ['form', 'ssi', 'compliance', 'confirm'];
+              const idx = allSteps.indexOf(step);
+              if (idx > 0) setStep(allSteps[idx - 1]);
             }}>
               Back
             </button>
