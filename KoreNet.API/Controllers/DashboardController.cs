@@ -140,6 +140,44 @@ namespace KoreNet.API.Controllers
             }
         }
         
+        [HttpGet("search-by-uetr/{uetr}")]
+        public async Task<IActionResult> SearchByUetr(string uetr)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(uetr))
+                {
+                    return BadRequest(new { error = "UETR is required" });
+                }
+
+                var traceRequest = new PaymentTraceReportRequest
+                {
+                    UETR = uetr,
+                    TraceLevels = new System.Collections.Generic.List<int> { 1, 2, 3 }
+                };
+
+                var result = await _dashboardAdapter.GeneratePaymentTraceReportAsync(traceRequest);
+
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        found = true,
+                        uetr = uetr,
+                        trace = result.Result,
+                        searched_at = DateTime.UtcNow.ToString("O")
+                    });
+                }
+
+                return NotFound(new { found = false, uetr = uetr, error = "No transaction found for the given UETR" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error searching by UETR: {UETR}", uetr);
+                return StatusCode(500, new { error = "Internal error searching by UETR" });
+            }
+        }
+
         [HttpGet("payment-trace")]
         public async Task<IActionResult> GetPaymentTraceReport(
             [FromQuery] string uetr,
