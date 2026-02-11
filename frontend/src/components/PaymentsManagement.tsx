@@ -136,7 +136,7 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
       },
       {
         id: 'PAY-002',
-        type: 'card',
+        type: 'bank',
         amount: 5000,
         currency: 'USD',
         recipient: 'Merchant XYZ',
