@@ -52,7 +52,15 @@ namespace KoreNet.API.Services
         {
             _logger = logger;
             _auditTrail = auditTrail;
-            _connectionString = configuration.GetConnectionString("DefaultConnection");
+            var cs = configuration.GetConnectionString("DefaultConnection")
+                ?? configuration.GetConnectionString("FabricDb");
+            if (string.IsNullOrWhiteSpace(cs) || cs.StartsWith("${") || cs.StartsWith("#{"))
+            {
+                cs = Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+                    ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
+                    ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
+            }
+            _connectionString = cs;
         }
 
         public async Task<string> StoreEventAsync(string aggregateId, string eventType, object eventData)
