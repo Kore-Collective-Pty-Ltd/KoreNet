@@ -200,10 +200,7 @@ def generate_kore_id():
 
 
 def generate_uetr():
-    uetr = uuid.uuid4().hex.upper()
-    if len(uetr) < 36:
-        uetr = uetr + uuid.uuid4().hex[:36 - len(uetr)].upper()
-    return uetr[:36]
+    return str(uuid.uuid4())
 
 
 def generate_trn():
