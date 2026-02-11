@@ -25,10 +25,10 @@ TX_FUJAIRAH_USD = {
     'trn': f'TT-{DATE_STR}-{uuid.uuid4().hex[:4].upper()}',
     'message_id': f'PACS008-{DATE_STR}-{uuid.uuid4().hex[:8].upper()}',
     'instruction_id': f'INSTR-INVESTEC-NBF-{DATE_STR}',
-    'amount': Decimal('1000000.00'),
+    'amount': Decimal('25000000.00'),
     'currency': 'USD',
-    'formatted_amount': 'USD 1,000,000.00',
-    'amount_words': 'ONE MILLION UNITED STATES DOLLARS ONLY',
+    'formatted_amount': 'USD 25,000,000.00',
+    'amount_words': 'TWENTY FIVE MILLION UNITED STATES DOLLARS ONLY',
     'value_date': NOW.strftime('%Y-%m-%d'),
     'settlement_type': 'T+0 SWIFT International Wire',
     'purpose': 'Treasury Settlement - International Wire Transfer',
@@ -73,7 +73,7 @@ if __name__ == "__main__":
 
     output_path = generate_final_pack_for_transaction(TX_FUJAIRAH_USD, str(output_dir))
 
-    new_name = f"PAY_PACK_V777_1M_USD_National_Bank_of_Fujairah_{TIMESTAMP_STR}.pdf"
+    new_name = f"PAY_PACK_V777_25M_USD_National_Bank_of_Fujairah_{TIMESTAMP_STR}.pdf"
     new_path = output_dir / new_name
     os.rename(output_path, new_path)
 
