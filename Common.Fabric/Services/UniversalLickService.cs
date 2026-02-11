@@ -26,6 +26,9 @@ namespace Common.Fabric.Services
 
     public class UniversalLickService : IUniversalLickService
     {
+    private static readonly string[] AllVariants = new[] { "world-expert", "primeval", "grandmaster", "military", "celestial", "transcendental", "omega", "prime", "passport", "symbolic", "ultra", "global", "genesis", "sovereign", "quantum", "audit", "infinity", "infinite", "apex", "full-spectrum", "core", "enhanced", "advanced", "professional", "enterprise", "institutional", "regulatory", "compliance", "forensic", "sentinel", "guardian", "omniversal", "universal", "master", "supreme" };
+    public static IReadOnlyList<string> SupportedVariants => AllVariants;
+
         private readonly ILogger<UniversalLickService> _logger;
         private readonly ILickKeyService _lickKeyService;
         private readonly IAuditTrail _auditTrail;

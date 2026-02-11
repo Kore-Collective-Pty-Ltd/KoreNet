@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -19,6 +20,14 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
+    private readonly IUniversalLickService _lickService;
+    private readonly IUniversalVisibilityService _visibilityService;
+    public MobileAppController(IUniversalLickService lickService, IUniversalVisibilityService visibilityService)
+    {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+    }
+
             return Ok(new
             {
                 service = "MobileApp",

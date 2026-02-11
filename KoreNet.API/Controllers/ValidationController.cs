@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
         private readonly IValidationService _validationService;
         private readonly ILogger<ValidationController> _logger;
 
-        public ValidationController(IValidationService validationService, ILogger<ValidationController> logger)
+        public ValidationController(IValidationService validationService, ILogger<ValidationController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _validationService = validationService;
             _logger = logger;
         }

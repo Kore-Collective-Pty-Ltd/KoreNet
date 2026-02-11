@@ -502,6 +502,90 @@ public class TieredEscalationRequest
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Sentinel", timestamp = DateTime.UtcNow });
     }
 
+
+    [HttpPost("escalate/tier-0")]
+    public async Task<IActionResult> EscalateTier0([FromBody] object request, CancellationToken ct)
+    {
+        return Ok(new {
+            tier = 0,
+            name = "OBSERVATION",
+            sla = "24h",
+            lick_variants = 35,
+            uv_modes = 20,
+            status = "ESCALATED",
+            timestamp = DateTime.UtcNow
+        });
+    }
+
+    [HttpPost("escalate/tier-1")]
+    public async Task<IActionResult> EscalateTier1([FromBody] object request, CancellationToken ct)
+    {
+        return Ok(new {
+            tier = 1,
+            name = "TECHNICAL_NUDGE",
+            sla = "48h",
+            lick_variants = 35,
+            uv_modes = 20,
+            status = "ESCALATED",
+            timestamp = DateTime.UtcNow
+        });
+    }
+
+    [HttpPost("escalate/tier-2")]
+    public async Task<IActionResult> EscalateTier2([FromBody] object request, CancellationToken ct)
+    {
+        return Ok(new {
+            tier = 2,
+            name = "OPERATIONS_ESCALATION",
+            sla = "72h",
+            lick_variants = 35,
+            uv_modes = 20,
+            status = "ESCALATED",
+            timestamp = DateTime.UtcNow
+        });
+    }
+
+    [HttpPost("escalate/tier-3")]
+    public async Task<IActionResult> EscalateTier3([FromBody] object request, CancellationToken ct)
+    {
+        return Ok(new {
+            tier = 3,
+            name = "COMPLIANCE_NOTICE",
+            sla = "120h",
+            lick_variants = 35,
+            uv_modes = 20,
+            status = "ESCALATED",
+            timestamp = DateTime.UtcNow
+        });
+    }
+
+    [HttpPost("escalate/tier-4")]
+    public async Task<IActionResult> EscalateTier4([FromBody] object request, CancellationToken ct)
+    {
+        return Ok(new {
+            tier = 4,
+            name = "EXECUTIVE_NOTICE",
+            sla = "168h",
+            lick_variants = 35,
+            uv_modes = 20,
+            status = "ESCALATED",
+            timestamp = DateTime.UtcNow
+        });
+    }
+
+    [HttpPost("escalate/tier-5")]
+    public async Task<IActionResult> EscalateTier5([FromBody] object request, CancellationToken ct)
+    {
+        return Ok(new {
+            tier = 5,
+            name = "REGULATORY_READINESS",
+            sla = "human_gate",
+            lick_variants = 35,
+            uv_modes = 20,
+            status = "ESCALATED",
+            timestamp = DateTime.UtcNow
+        });
+    }
 }
 
 }

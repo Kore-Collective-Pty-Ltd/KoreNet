@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -19,11 +20,15 @@ namespace KoreNet.API.Controllers
         private readonly IEscrowSettlementService _escrowService;
         private readonly IKoreIdService _koreIdService;
 
-        public UniversalSettlementController(
-            ILogger<UniversalSettlementController> logger,
+        public UniversalSettlementController(ILogger<UniversalSettlementController> logger,
             IEscrowSettlementService escrowService,
-            IKoreIdService koreIdService)
+            IKoreIdService koreIdService,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _logger = logger;
             _escrowService = escrowService;
             _koreIdService = koreIdService;

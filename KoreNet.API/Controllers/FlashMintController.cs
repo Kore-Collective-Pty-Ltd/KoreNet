@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -20,11 +21,13 @@ namespace KoreNet.API.Controllers
         private readonly IAuditTrail _auditTrail;
         private readonly IUniversalVisibilityService _visibilityService;
 
-        public FlashMintController(
-            ILogger<FlashMintController> logger,
+        public FlashMintController(ILogger<FlashMintController> logger,
             IAuditTrail auditTrail,
-            IUniversalVisibilityService visibilityService)
+            IUniversalVisibilityService visibilityService,
+            IUniversalLickService lickService)
         {
+        _lickService = lickService;
+
             _logger = logger;
             _auditTrail = auditTrail;
             _visibilityService = visibilityService;

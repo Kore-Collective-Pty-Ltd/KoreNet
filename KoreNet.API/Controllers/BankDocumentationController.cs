@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
         private readonly IBankDocumentationService _bankDocumentationService;
         private readonly ILogger<BankDocumentationController> _logger;
 
-        public BankDocumentationController(IBankDocumentationService bankDocumentationService, ILogger<BankDocumentationController> logger)
+        public BankDocumentationController(IBankDocumentationService bankDocumentationService, ILogger<BankDocumentationController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _bankDocumentationService = bankDocumentationService;
             _logger = logger;
         }

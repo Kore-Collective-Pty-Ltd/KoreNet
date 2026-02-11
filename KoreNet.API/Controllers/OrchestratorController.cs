@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
         private readonly IOrchestratorService _orchestratorService;
         private readonly ILogger<OrchestratorController> _logger;
 
-        public OrchestratorController(IOrchestratorService orchestratorService, ILogger<OrchestratorController> logger)
+        public OrchestratorController(IOrchestratorService orchestratorService, ILogger<OrchestratorController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _orchestratorService = orchestratorService;
             _logger = logger;
         }

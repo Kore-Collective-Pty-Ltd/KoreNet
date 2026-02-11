@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
         private readonly ICryptoService _cryptoService;
         private readonly ILogger<CryptoController> _logger;
 
-        public CryptoController(ICryptoService cryptoService, ILogger<CryptoController> logger)
+        public CryptoController(ICryptoService cryptoService, ILogger<CryptoController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _cryptoService = cryptoService;
             _logger = logger;
         }
