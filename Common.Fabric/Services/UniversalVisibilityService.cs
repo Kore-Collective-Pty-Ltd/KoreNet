@@ -27,6 +27,9 @@ namespace Common.Fabric.Services
 
     public class UniversalVisibilityService : IUniversalVisibilityService
     {
+    private static readonly string[] AllModes = new[] { "omnivision", "thermal", "xray", "quantum", "spectral", "deep", "surface", "forensic", "regulatory", "compliance", "sentinel", "guardian", "realtime", "historical", "predictive", "comparative", "differential", "holographic", "multidimensional", "crystalline" };
+    public static IReadOnlyList<string> SupportedModes => AllModes;
+
         private readonly ILogger<UniversalVisibilityService> _logger;
         private readonly IAuditTrail _auditTrail;
 

@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<LickSealController> _logger;
         private readonly IConfiguration _configuration;
 
-        public LickSealController(ILogger<LickSealController> logger, IConfiguration configuration)
+        public LickSealController(ILogger<LickSealController> logger, IConfiguration configuration,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _logger = logger;
             _configuration = configuration;
         }

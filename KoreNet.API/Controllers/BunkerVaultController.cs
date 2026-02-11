@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -17,8 +18,13 @@ namespace KoreNet.API.Controllers
         private readonly ITransferHandler _transferHandler;
         private readonly IAuditTrail _auditTrail;
 
-        public BunkerVaultController(ITransferHandler transferHandler, IAuditTrail auditTrail, ILogger<BunkerVaultController> logger)
+        public BunkerVaultController(ITransferHandler transferHandler, IAuditTrail auditTrail, ILogger<BunkerVaultController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
         _logger = logger;
 
             _transferHandler = transferHandler;

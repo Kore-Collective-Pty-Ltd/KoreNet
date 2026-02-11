@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
         private readonly ITreasuryExtendedService _treasuryExtendedService;
         private readonly ILogger<TreasuryExtendedController> _logger;
 
-        public TreasuryExtendedController(ITreasuryExtendedService treasuryExtendedService, ILogger<TreasuryExtendedController> logger)
+        public TreasuryExtendedController(ITreasuryExtendedService treasuryExtendedService, ILogger<TreasuryExtendedController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _treasuryExtendedService = treasuryExtendedService;
             _logger = logger;
         }

@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
         private readonly IEscrowService _escrowService;
         private readonly ILogger<EscrowController> _logger;
 
-        public EscrowController(IEscrowService escrowService, ILogger<EscrowController> logger)
+        public EscrowController(IEscrowService escrowService, ILogger<EscrowController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _escrowService = escrowService;
             _logger = logger;
         }

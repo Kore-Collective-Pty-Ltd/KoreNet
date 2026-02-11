@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -14,8 +15,13 @@ namespace KoreNet.API.Controllers
         private readonly INostroService _nostroService;
         private readonly ILogger<NostroController> _logger;
 
-        public NostroController(INostroService nostroService, ILogger<NostroController> logger)
+        public NostroController(INostroService nostroService, ILogger<NostroController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _nostroService = nostroService;
             _logger = logger;
         }

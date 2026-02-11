@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -17,12 +18,16 @@ namespace KoreNet.API.Controllers
         private readonly IPdfConfirmationService _pdfService;
         private readonly ILogger<PostPaymentReportController> _logger;
 
-        public PostPaymentReportController(
-            SettlementCompletionService settlement, 
+        public PostPaymentReportController(SettlementCompletionService settlement, 
             IDocumentPackConsolidator consolidator,
             IPdfConfirmationService pdfService,
-            ILogger<PostPaymentReportController> logger)
+            ILogger<PostPaymentReportController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _settlement = settlement;
             _consolidator = consolidator;
             _pdfService = pdfService;

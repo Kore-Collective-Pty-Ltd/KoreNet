@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
         private readonly ISmartContractService _smartContractService;
         private readonly ILogger<SmartContractController> _logger;
 
-        public SmartContractController(ISmartContractService smartContractService, ILogger<SmartContractController> logger)
+        public SmartContractController(ISmartContractService smartContractService, ILogger<SmartContractController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _smartContractService = smartContractService;
             _logger = logger;
         }

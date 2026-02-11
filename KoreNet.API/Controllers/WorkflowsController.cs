@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -23,8 +24,7 @@ namespace KoreNet.API.Controllers
         private readonly IAuditTrail _auditTrail;
         private readonly IReleaseWorkflowOrchestrator _releaseWorkflowOrchestrator;
 
-        public WorkflowsController(
-            IReleaseGuardService guard,
+        public WorkflowsController(IReleaseGuardService guard,
             IVaultHandler vaultHandler,
             IEscrowSettlementService escrowSettlementService,
             IULLBroadcastService ullBroadcastService,
@@ -34,8 +34,13 @@ namespace KoreNet.API.Controllers
             IPdfConfirmationService pdfConfirmationService,
             ILogger<WorkflowsController> logger,
             IAuditTrail auditTrail,
-            IReleaseWorkflowOrchestrator releaseWorkflowOrchestrator)
+            IReleaseWorkflowOrchestrator releaseWorkflowOrchestrator,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _guard = guard;
             _vaultHandler = vaultHandler;
             _escrowSettlementService = escrowSettlementService;
