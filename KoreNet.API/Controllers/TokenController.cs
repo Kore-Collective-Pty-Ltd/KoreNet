@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
         private readonly ITokenService _tokenService;
         private readonly ILogger<TokenController> _logger;
 
-        public TokenController(ITokenService tokenService, ILogger<TokenController> logger)
+        public TokenController(ITokenService tokenService, ILogger<TokenController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _tokenService = tokenService;
             _logger = logger;
         }

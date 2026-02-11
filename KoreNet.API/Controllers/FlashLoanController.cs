@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
         private readonly IFlashLoanService _flashLoanService;
         private readonly ILogger<FlashLoanController> _logger;
 
-        public FlashLoanController(IFlashLoanService flashLoanService, ILogger<FlashLoanController> logger)
+        public FlashLoanController(IFlashLoanService flashLoanService, ILogger<FlashLoanController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _flashLoanService = flashLoanService;
             _logger = logger;
         }

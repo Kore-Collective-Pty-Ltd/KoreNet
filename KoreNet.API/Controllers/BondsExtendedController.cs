@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
         private readonly IBondsExtendedService _bondsExtendedService;
         private readonly ILogger<BondsExtendedController> _logger;
 
-        public BondsExtendedController(IBondsExtendedService bondsExtendedService, ILogger<BondsExtendedController> logger)
+        public BondsExtendedController(IBondsExtendedService bondsExtendedService, ILogger<BondsExtendedController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _bondsExtendedService = bondsExtendedService;
             _logger = logger;
         }

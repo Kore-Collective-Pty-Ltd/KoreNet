@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -16,8 +17,13 @@ namespace KoreNet.API.Controllers
 
         private readonly IMorrisonHandler _morrisonHandler;
 
-        public MorrisonController(IMorrisonHandler morrisonHandler, ILogger<MorrisonController> logger)
+        public MorrisonController(IMorrisonHandler morrisonHandler, ILogger<MorrisonController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
         _logger = logger;
 
             _morrisonHandler = morrisonHandler;

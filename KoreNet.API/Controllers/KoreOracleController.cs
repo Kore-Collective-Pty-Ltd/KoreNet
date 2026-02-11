@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
         private readonly IKoreOracleService _koreOracleService;
         private readonly ILogger<KoreOracleController> _logger;
 
-        public KoreOracleController(IKoreOracleService koreOracleService, ILogger<KoreOracleController> logger)
+        public KoreOracleController(IKoreOracleService koreOracleService, ILogger<KoreOracleController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _koreOracleService = koreOracleService;
             _logger = logger;
         }

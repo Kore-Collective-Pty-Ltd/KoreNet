@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,10 +16,14 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<ComplianceController> _logger;
         private readonly IComplianceGatewayService _complianceGateway;
 
-        public ComplianceController(
-            ILogger<ComplianceController> logger,
-            IComplianceGatewayService complianceGateway)
+        public ComplianceController(ILogger<ComplianceController> logger,
+            IComplianceGatewayService complianceGateway,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _logger = logger;
             _complianceGateway = complianceGateway;
         }

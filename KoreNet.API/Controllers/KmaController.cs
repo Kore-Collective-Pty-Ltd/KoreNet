@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
         private readonly IKmaService _kmaService;
         private readonly ILogger<KmaController> _logger;
 
-        public KmaController(IKmaService kmaService, ILogger<KmaController> logger)
+        public KmaController(IKmaService kmaService, ILogger<KmaController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _kmaService = kmaService;
             _logger = logger;
         }
