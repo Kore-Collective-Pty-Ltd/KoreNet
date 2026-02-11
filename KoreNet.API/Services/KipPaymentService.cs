@@ -26,8 +26,15 @@ namespace KoreNet.API.Services
         {
             _configuration = configuration;
             _logger = logger;
-            _connectionString = configuration.GetConnectionString("DefaultConnection") ?? 
-                               "postgresql://korenet:korenet_prod_password@postgres:5432/korenet";
+            var cs = configuration.GetConnectionString("DefaultConnection")
+                ?? configuration.GetConnectionString("FabricDb");
+            if (string.IsNullOrWhiteSpace(cs) || cs.StartsWith("${") || cs.StartsWith("#{"))
+            {
+                cs = Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+                    ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
+                    ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
+            }
+            _connectionString = cs ?? "";
             _stp1Service = stp1Service;
             _ipfsIaService = ipfsIaService;
         }
