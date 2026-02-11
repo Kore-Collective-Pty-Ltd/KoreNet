@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
         private readonly IAccountOrchestrationService _accountOrchestrationService;
         private readonly ILogger<AccountController> _logger;
 
-        public AccountController(IAccountOrchestrationService accountOrchestrationService, ILogger<AccountController> logger)
+        public AccountController(IAccountOrchestrationService accountOrchestrationService, ILogger<AccountController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _accountOrchestrationService = accountOrchestrationService;
             _logger = logger;
         }

@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -21,8 +22,13 @@ namespace KoreNet.API.Controllers
         private readonly IConfiguration _configuration;
         private readonly string _fabricGrpcEndpoint;
 
-        public OpsController(ILogger<OpsController> logger, IConfiguration configuration)
+        public OpsController(ILogger<OpsController> logger, IConfiguration configuration,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _logger = logger;
             _configuration = configuration;
             // PRODUCTION ENFORCEMENT: FabricGrpc endpoint must be explicitly configured

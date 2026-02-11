@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -25,9 +26,14 @@ namespace KoreNet.API.Controllers
 
 
 
-        public BankRegistrationController(IBankRegistrationHandler bankRegistrationHandler, ILogger<BankRegistrationController> logger)
+        public BankRegistrationController(IBankRegistrationHandler bankRegistrationHandler, ILogger<BankRegistrationController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
 
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
         _logger = logger;
 
 

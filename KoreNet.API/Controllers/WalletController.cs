@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,8 +17,13 @@ namespace KoreNet.API.Controllers
 
         private readonly IWalletService _wallets;
 
-        public WalletController(IWalletService wallets, ILogger<WalletController> logger)
+        public WalletController(IWalletService wallets, ILogger<WalletController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
         _logger = logger;
 
             _wallets = wallets;

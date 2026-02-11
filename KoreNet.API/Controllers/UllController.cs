@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -14,8 +15,13 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<UllController> _logger;
         private readonly IUllBroadcastOrchestrator _ullBroadcastOrchestrator;
 
-        public UllController(ILogger<UllController> logger, IUllBroadcastOrchestrator ullBroadcastOrchestrator)
+        public UllController(ILogger<UllController> logger, IUllBroadcastOrchestrator ullBroadcastOrchestrator,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _logger = logger;
             _ullBroadcastOrchestrator = ullBroadcastOrchestrator;
         }

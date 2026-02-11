@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -14,8 +15,13 @@ namespace KoreNet.API.Controllers
     {
         private readonly ILogger<KoreChainController> _logger;
 
-        public KoreChainController(ILogger<KoreChainController> logger)
+        public KoreChainController(ILogger<KoreChainController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _logger = logger;
         }
 

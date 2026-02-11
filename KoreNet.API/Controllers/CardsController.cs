@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,10 +16,14 @@ namespace KoreNet.API.Controllers
         private readonly ICardsOrchestrationService _cardsOrchestrationService;
         private readonly Microsoft.Extensions.Logging.ILogger<CardsController> _logger;
 
-        public CardsController(
-            ICardsOrchestrationService cardsOrchestrationService,
-            Microsoft.Extensions.Logging.ILogger<CardsController> logger)
+        public CardsController(ICardsOrchestrationService cardsOrchestrationService,
+            Microsoft.Extensions.Logging.ILogger<CardsController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _cardsOrchestrationService = cardsOrchestrationService;
             _logger = logger;
         }
