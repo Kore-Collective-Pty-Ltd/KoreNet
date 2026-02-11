@@ -14,10 +14,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-UETR = uuid.uuid4().hex.upper()
-if len(UETR) < 36:
-    UETR = UETR + uuid.uuid4().hex[:36 - len(UETR)].upper()
-UETR = UETR[:36]
+UETR = str(uuid.uuid4())
 KORE_ID = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 VALUE_DATE = datetime.now(timezone.utc).strftime('%Y-%m-%d')
 TRN = f'MX-{VALUE_DATE.replace("-", "")}-49000000'
