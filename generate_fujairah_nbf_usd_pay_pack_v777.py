@@ -21,7 +21,7 @@ TIMESTAMP_STR = NOW.strftime('%Y%m%d_%H%M%S')
 TX_FUJAIRAH_USD = {
     'transfer_id': f'MX-{DATE_STR}-NBF-USD',
     'kore_id': f'KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}',
-    'uetr': str(uuid.uuid4()).upper(),
+    'uetr': uuid.uuid4().hex.upper() + uuid.uuid4().hex[:4].upper(),
     'trn': f'TT-{DATE_STR}-{uuid.uuid4().hex[:4].upper()}',
     'message_id': f'PACS008-{DATE_STR}-{uuid.uuid4().hex[:8].upper()}',
     'instruction_id': f'INSTR-INVESTEC-NBF-{DATE_STR}',
