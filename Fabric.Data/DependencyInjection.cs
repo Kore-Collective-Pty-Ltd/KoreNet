@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
@@ -14,9 +15,19 @@ namespace Fabric.Data
     {
         public static IServiceCollection AddFabricData(this IServiceCollection services, IConfiguration cfg)
         {
+            var fabricDbCs = cfg.GetConnectionString("FabricDb");
+            if (string.IsNullOrWhiteSpace(fabricDbCs) || fabricDbCs.StartsWith("${") || fabricDbCs.StartsWith("#{"))
+            {
+                fabricDbCs = Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+                    ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
+                    ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
+            }
 
             services.AddDbContext<FabricDbContext>(o =>
-                o.UseNpgsql(cfg.GetConnectionString("FabricDb")));
+                o.UseNpgsql(fabricDbCs ?? throw new InvalidOperationException(
+                    "[DB-CONNECTION] FabricDb connection string not found. " +
+                    "Set ConnectionStrings:FabricDb in appsettings, or FABRIC_DB_CONNECTION_STRING env var. " +
+                    "Format: Host=<server>;Database=<db>;Username=<user>;Password=<pass>;SSL Mode=Require")));
             services.AddScoped<IVaultRepository, VaultRepository>();
             services.AddScoped<IIdentityRepository, IdentityRepository>();
             services.AddScoped<IValueRepository, ValueRepository>();
