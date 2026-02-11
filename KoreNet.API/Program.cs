@@ -1332,6 +1332,13 @@ app.Use(async (context, next) =>
                 return;
             }
 
+            if (context.Request.Path.StartsWithSegments("/api/open-banking/statement"))
+            {
+                logger2.LogWarning($"LICK auth bypassed for open-banking statement endpoint - controller handles own LICK validation");
+                await next();
+                return;
+            }
+
             // Allow GBCC authority endpoints through for FPA manual credit and TOEB escalation
             if (context.Request.Path.StartsWithSegments("/api/gbcc/authority/fpa") ||
                 context.Request.Path.StartsWithSegments("/api/gbcc/authority/toeb") ||
@@ -1410,7 +1417,8 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/api/v1/BankBridge") &&
                !context.Request.Path.StartsWithSegments("/api/v1/bankbridge") &&
                !context.Request.Path.StartsWithSegments("/api/gbcc/authority") &&
-               !context.Request.Path.StartsWithSegments("/api/treasury-ops"),
+               !context.Request.Path.StartsWithSegments("/api/treasury-ops") &&
+               !context.Request.Path.StartsWithSegments("/api/open-banking"),
     builder => builder.UseMiddleware<global::Common.Fabric.Security.ZeroTrustMiddleware>()
 );
 
