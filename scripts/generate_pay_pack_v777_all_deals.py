@@ -32,21 +32,19 @@ import logging
 import argparse
 from datetime import datetime, timezone
 from decimal import Decimal
-from pathlib import Path
 from typing import Dict, Any, List, Optional, Tuple
-from dataclasses import dataclass, field
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import requests
 from requests.exceptions import RequestException
 
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import inch, mm
+from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-    PageBreak, Flowable, Image,
+    PageBreak, Flowable,
 )
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.graphics.barcode.code128 import Code128
@@ -428,12 +426,15 @@ def _parse_value_date(v: Any) -> str:
 
 def payment_to_tx_data(p: Dict[str, Any]) -> Dict[str, Any]:
     pid = _coerce(p.get("pid") or p.get("paymentId") or p.get("id"), f"PID-{int(time.time())}")
-    uetr = _coerce(
+    raw_uetr = _coerce(
         p.get("uetr") or p.get("UETR"),
-        str(uuid.uuid4()).replace("-", "").upper(),
+        uuid.uuid4().hex.upper(),
     )
-    if len(uetr) < 32:
-        uetr = uetr.ljust(32, "0")
+    uetr = raw_uetr.replace("-", "").upper()
+    if len(uetr) < 36:
+        uetr = uetr.ljust(36, "0")
+    elif len(uetr) > 36:
+        uetr = uetr[:36]
     trn = _coerce(
         p.get("trn") or p.get("reference") or p.get("txRef"),
         f"PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
