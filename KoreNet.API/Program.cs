@@ -192,10 +192,24 @@ builder.Services.AddFabricData(builder.Configuration);
 // Production implementation with real FabricDbContext queries
 builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableDataAccess, KoreNet.API.Data.SurvivableDataAccess>();
 
-var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb") ?? builder.Configuration.GetConnectionString("FabricDb");
+var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb")
+    ?? builder.Configuration.GetConnectionString("FabricDb")
+    ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING");
+if (string.IsNullOrWhiteSpace(koreNetDbCs) || koreNetDbCs.StartsWith("${") || koreNetDbCs.StartsWith("#{"))
+{
+    koreNetDbCs = Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
+        ?? Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb");
+}
 if (string.IsNullOrWhiteSpace(koreNetDbCs))
 {
-    throw new InvalidOperationException("FAILED: KoreNetDb or FabricDb connection string is required for production escrow settlement. Database persistence cannot be disabled."); // Production: operation guard
+    throw new InvalidOperationException(
+        "[DB-CONNECTION] No PostgreSQL connection string found. " +
+        "Checked: ConnectionStrings:KoreNetDb, ConnectionStrings:FabricDb (appsettings), " +
+        "FABRIC_DB_CONNECTION_STRING, AZURE_POSTGRESQL_CONNECTION_STRING, " +
+        "ConnectionStrings__FabricDb, ConnectionStrings__KoreNetDb (env vars). " +
+        "Set one of these to a valid Npgsql connection string: " +
+        "Host=<server>;Database=<db>;Username=<user>;Password=<pass>;SSL Mode=Require");
 }
 builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
     options.UseNpgsql(koreNetDbCs));
