@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -17,8 +18,13 @@ namespace KoreNet.API.Controllers
         private readonly IVaultHandler _vaultHandler;
         private readonly IAuditTrail _auditTrail;
 
-        public InstitutionalVaultController(IVaultHandler vaultHandler, IAuditTrail auditTrail, ILogger<InstitutionalVaultController> logger)
+        public InstitutionalVaultController(IVaultHandler vaultHandler, IAuditTrail auditTrail, ILogger<InstitutionalVaultController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
         _logger = logger;
 
             _vaultHandler = vaultHandler;

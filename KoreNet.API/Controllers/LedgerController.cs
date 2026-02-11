@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
 
         private readonly FabricDbContext _dbContext;
 
-        public LedgerController(FabricDbContext dbContext, ILogger<LedgerController> logger)
+        public LedgerController(FabricDbContext dbContext, ILogger<LedgerController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
         _logger = logger;
 
             _dbContext = dbContext;

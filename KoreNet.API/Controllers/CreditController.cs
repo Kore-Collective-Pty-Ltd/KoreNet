@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -17,11 +18,15 @@ namespace KoreNet.API.Controllers
         private readonly ILiquidityPoolRegistry _poolRegistry;
         private readonly ILogger<CreditController> _logger;
 
-        public CreditController(
-            ICreditAllocationService creditAllocationService,
+        public CreditController(ICreditAllocationService creditAllocationService,
             ILiquidityPoolRegistry poolRegistry,
-            ILogger<CreditController> logger)
+            ILogger<CreditController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _creditAllocationService = creditAllocationService;
             _poolRegistry = poolRegistry;
             _logger = logger;

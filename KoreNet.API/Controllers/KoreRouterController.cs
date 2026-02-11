@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
         private readonly IKoreRouterService _koreRouterService;
         private readonly ILogger<KoreRouterController> _logger;
 
-        public KoreRouterController(IKoreRouterService koreRouterService, ILogger<KoreRouterController> logger)
+        public KoreRouterController(IKoreRouterService koreRouterService, ILogger<KoreRouterController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _koreRouterService = koreRouterService;
             _logger = logger;
         }

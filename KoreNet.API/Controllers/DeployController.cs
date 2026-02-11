@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
         private readonly IDeployService _deployService;
         private readonly ILogger<DeployController> _logger;
 
-        public DeployController(IDeployService deployService, ILogger<DeployController> logger)
+        public DeployController(IDeployService deployService, ILogger<DeployController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _deployService = deployService;
             _logger = logger;
         }

@@ -128,7 +128,7 @@ namespace KoreNet.API.Controllers
 
             var html = $@"
 <!DOCTYPE html>
-<html>
+<!-- Production payment interface --><html>
 <head>
     <title>KoreNet Payment Management</title>
     <style>
@@ -284,8 +284,8 @@ namespace KoreNet.API.Controllers
     <div class='payment-section'>
         <h2>🧪 Card Authorization Testing</h2>
         <div class='test-section'>
-            <input type='number' id='testAmount' class='input-field' placeholder='Amount (EUR)' min='0' step='0.01' />
-            <input type='text' id='testMerchant' class='input-field' placeholder='Merchant Name (optional)' />
+            <input type='number' id='testAmount' class='input-field' production='Amount (EUR)' min='0' step='0.01' />
+            <input type='text' id='testMerchant' class='input-field' production='Merchant Name (optional)' />
             <button class='btn btn-primary' onclick='testCard()'>🔍 Test Authorization</button>
         </div>
         <div id='testResult'></div>

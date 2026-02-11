@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,10 +16,14 @@ namespace KoreNet.API.Controllers
         private readonly IBlackscreenValidationService _blackscreenValidationService;
         private readonly ILogger<VerifyController> _logger;
 
-        public VerifyController(
-            IBlackscreenValidationService blackscreenValidationService,
-            ILogger<VerifyController> logger)
+        public VerifyController(IBlackscreenValidationService blackscreenValidationService,
+            ILogger<VerifyController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _blackscreenValidationService = blackscreenValidationService;
             _logger = logger;
         }

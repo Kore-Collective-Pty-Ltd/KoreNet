@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
 
         private readonly IIdentityHandler _identityHandler;
 
-        public IdentityController(IIdentityHandler identityHandler, ILogger<IdentityController> logger)
+        public IdentityController(IIdentityHandler identityHandler, ILogger<IdentityController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
         _logger = logger;
 
             _identityHandler = identityHandler;

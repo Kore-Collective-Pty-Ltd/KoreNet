@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -16,8 +17,13 @@ namespace KoreNet.API.Controllers
         private readonly IConfiguration _configuration;
         private readonly IProductionBlockchainService _blockchainService;
 
-        public ValidatorController(IConfiguration configuration, IProductionBlockchainService blockchainService, ILogger<ValidatorController> logger)
+        public ValidatorController(IConfiguration configuration, IProductionBlockchainService blockchainService, ILogger<ValidatorController> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
         _logger = logger;
 
             _configuration = configuration;

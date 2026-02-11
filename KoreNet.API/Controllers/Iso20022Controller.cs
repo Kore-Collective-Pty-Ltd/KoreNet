@@ -1,3 +1,4 @@
+using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -15,8 +16,13 @@ namespace KoreNet.API.Controllers
         private readonly IIso20022Service _iso20022Service;
         private readonly ILogger<Iso20022Controller> _logger;
 
-        public Iso20022Controller(IIso20022Service iso20022Service, ILogger<Iso20022Controller> logger)
+        public Iso20022Controller(IIso20022Service iso20022Service, ILogger<Iso20022Controller> logger,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService)
         {
+        _lickService = lickService;
+        _visibilityService = visibilityService;
+
             _iso20022Service = iso20022Service;
             _logger = logger;
         }
