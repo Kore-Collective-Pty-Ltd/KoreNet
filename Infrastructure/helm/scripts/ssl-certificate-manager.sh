@@ -13,27 +13,27 @@ echo ""
 check_tls_secrets() {
     echo "=== Checking existing TLS secrets ==="
     
-    if kubectl get secret korenet-api-tls -n "$NAMESPACE" >/dev/null 2>&1; then
-        echo "✅ korenet-api-tls secret exists"
+    if kubectl get secret korenetcloud -n "$NAMESPACE" >/dev/null 2>&1; then
+        echo "✅ korenetcloud secret exists"
         
-        CERT_INFO=$(kubectl get secret korenet-api-tls -n "$NAMESPACE" -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -text 2>/dev/null || echo "Failed to parse certificate")
+        CERT_INFO=$(kubectl get secret korenetcloud -n "$NAMESPACE" -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -text 2>/dev/null || echo "Failed to parse certificate")
         
         if echo "$CERT_INFO" | grep -q "Subject: CN = \*.korenet.cloud"; then
             echo "✅ Certificate is for *.korenet.cloud wildcard domain"
             
-            EXPIRY=$(kubectl get secret korenet-api-tls -n "$NAMESPACE" -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -dates 2>/dev/null | grep "notAfter" || echo "Could not determine expiry")
+            EXPIRY=$(kubectl get secret korenetcloud -n "$NAMESPACE" -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -dates 2>/dev/null | grep "notAfter" || echo "Could not determine expiry")
             echo "📅 Certificate expiry: $EXPIRY"
         else
             echo "⚠️  Certificate domain mismatch or parsing failed"
         fi
     else
-        echo "❌ korenet-api-tls secret not found"
+        echo "❌ korenetcloud secret not found"
     fi
     
-    if kubectl get secret paylockx-monitor-tls -n "$NAMESPACE" >/dev/null 2>&1; then
-        echo "✅ paylockx-monitor-tls secret exists"
+    if kubectl get secret korenetvip -n "$NAMESPACE" >/dev/null 2>&1; then
+        echo "✅ korenetvip secret exists"
     else
-        echo "❌ paylockx-monitor-tls secret not found"
+        echo "❌ korenetvip secret not found"
     fi
     echo ""
 }
@@ -54,8 +54,8 @@ check_key_vault_certificates() {
 check_ingress_configuration() {
     echo "=== Checking ingress TLS configuration ==="
     
-    INGRESS_COUNT=$(kubectl get ingress -n "$NAMESPACE" -o yaml | grep -c "secretName: korenet-api-tls" || echo "0")
-    echo "📊 Number of ingresses using korenet-api-tls: $INGRESS_COUNT"
+    INGRESS_COUNT=$(kubectl get ingress -n "$NAMESPACE" -o yaml | grep -c "secretName: korenetcloud" || echo "0")
+    echo "📊 Number of ingresses using korenetcloud: $INGRESS_COUNT"
     
     if [ "$INGRESS_COUNT" -gt 0 ]; then
         echo "✅ Ingresses are configured to use TLS secrets"
@@ -63,7 +63,7 @@ check_ingress_configuration() {
         LB_IP=$(kubectl get svc -n ingress-nginx ingress-nginx-controller -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || echo "Not found")
         echo "🌐 LoadBalancer IP: $LB_IP"
     else
-        echo "⚠️  No ingresses found using korenet-api-tls"
+        echo "⚠️  No ingresses found using korenetcloud"
     fi
     echo ""
 }
@@ -93,7 +93,7 @@ test_ssl_functionality() {
 provide_recommendations() {
     echo "=== SSL Certificate Management Recommendations ==="
     
-    if kubectl get secret korenet-api-tls -n "$NAMESPACE" >/dev/null 2>&1; then
+    if kubectl get secret korenetcloud -n "$NAMESPACE" >/dev/null 2>&1; then
         echo "✅ Current SSL configuration is functional"
         echo "📋 Recommendations:"
         echo "   - SSL certificates are working via direct IP access"

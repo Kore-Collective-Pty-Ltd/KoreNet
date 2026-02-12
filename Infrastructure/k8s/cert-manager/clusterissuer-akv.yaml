@@ -26,7 +26,7 @@ spec:
   parameters:
     keyvaultName: "korenet-kv"
     useVMManagedIdentity: "true"
-    userAssignedIdentityID: "<MANAGED_IDENTITY_CLIENT_ID>"
+    userAssignedIdentityID: ""
     objects: |
       array:
         - |
@@ -36,14 +36,14 @@ spec:
           objectName: wildcardvipcert
           objectType: secret
   secretObjects:
-  - secretName: wildcard-korenet-tls
+  - secretName: korenetcloud
     type: kubernetes.io/tls
     data:
       - objectName: korenetcloud
         key: tls.crt
       - objectName: korenetcloud
         key: tls.key
-  - secretName: wildcard-vip-tls
+  - secretName: korenetvip
     type: kubernetes.io/tls
     data:
       - objectName: wildcardvipcert

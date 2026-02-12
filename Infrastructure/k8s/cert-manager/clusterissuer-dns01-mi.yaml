@@ -11,9 +11,9 @@ spec:
     solvers:
     - dns01:
         azureDNS:
-          subscriptionID: "<SUBSCRIPTION_ID>"
-          tenantID: "<TENANT_ID>"
-          resourceGroupName: "<DNS_ZONE_RESOURCE_GROUP>"
+          subscriptionID: ""
+          tenantID: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+          resourceGroupName: "korenetprod"
           hostedZoneName: "korenet.cloud"
           managedIdentity:
-            clientID: "<USER_ASSIGNED_MI_CLIENT_ID>"
+            clientID: ""
