@@ -486,6 +486,42 @@ sentinel-krpt-api:
       tier3: 120
       tier4: 168
 
+# Elite Bank Portal - Rails & Bank Management (elite.korenet.cloud, bank.korenet.cloud)
+elite-bank:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/elite-bank
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/auth-tls-verify-client: "optional_no_ca"
+      nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    hosts:
+    - host: elite.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: bank.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    tls:
+    - hosts:
+      - elite.korenet.cloud
+      - bank.korenet.cloud
+      secretName: korenetcloud
+
 # Customer Portal - Settlements, Payments, and Proof of Reserves (portal.korenet.cloud)
 customer-portal:
   enabled: true
