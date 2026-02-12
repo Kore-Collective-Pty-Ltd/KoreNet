@@ -1,0 +1,157 @@
+{
+  "handover_completion_id": "GBCC-FINAL-HANDOVER-20251221192119-5B33DEE7",
+  "success": true,
+  "started_at": "2025-12-21T19:21:19.061935Z",
+  "completed_at": "2025-12-21T19:21:19.063965Z",
+  "duration_seconds": 0.00203,
+  "ham": {
+    "handover_id": "GBCC-HANDOVER-ACTIVE",
+    "handover_state": "ACCEPTED",
+    "accepted_by_role": "TREASURY_OPS",
+    "source_system": "GBCC",
+    "tiers_in_scope": [
+      "C",
+      "B",
+      "A"
+    ],
+    "effective_timestamp": "2025-12-21T19:21:19.062004Z",
+    "responsibility_transfer": {
+      "from": "SYSTEM_MANAGED_EXECUTION",
+      "to": "TREASURY_OPS_AND_GLOBAL_OPS"
+    },
+    "authority_scope": [
+      "settlement_visibility",
+      "bank_ops_engagement",
+      "downstream_execution",
+      "exception_management"
+    ],
+    "lick_signature": "8666324a5e07cc7655542d7b5f3877d1f5c148f15f91611c1558631cb85dc5de",
+    "created_at": "2025-12-21T19:21:19.062004Z",
+    "created_by": "GBCC_SYSTEM"
+  },
+  "sentinel_posture": {
+    "posture_id": "SENTINEL-POSTURE-20251221192119-9282A640",
+    "sentinel_mode": "EXECUTE_WITH_HUMAN_ACK",
+    "krpt_tiers_armed": [
+      "A"
+    ],
+    "krpt_tiers_monitor_only": [
+      "B",
+      "C"
+    ],
+    "allowed_actions": [
+      "bank_exception_escalation",
+      "visibility_reconciliation",
+      "ops_notification_dispatch"
+    ],
+    "blocked_actions": [
+      "funds_force_post",
+      "manual_credit_without_treasury_ack"
+    ],
+    "effective_from": "2025-12-21T19:21:19.062264Z",
+    "broadcast_targets": [
+      "sentinel-ops@korenet.cloud",
+      "gbcc-ops@korenet.cloud",
+      "treasury-oversight@korenet.cloud"
+    ],
+    "lick_signature": "8043ad3cec0c3ede6c5bfab5ceeddd9a7a97f5a23238f36c96abb065d59f2453",
+    "created_at": "2025-12-21T19:21:19.062264Z"
+  },
+  "tier_a_certificate": {
+    "certificate_id": "GBCC-CERT-TIER-A-20251221192119-09D6C5F7",
+    "certificate_type": "GBCC_TIER_A_OPERATIONAL_HANDOVER",
+    "certificate_status": "ACTIVE",
+    "tiers_covered": [
+      "A"
+    ],
+    "totals": {
+      "USD": 97622364864.9,
+      "ZAR": 295801740000.0,
+      "EUR": 61640000000.0
+    },
+    "bank_level_totals": {
+      "JPMORGAN_CHASE": 159262364864.9,
+      "ABSA_GROUP": 295801740000.0
+    },
+    "authoritative_use": [
+      "treasury_ops",
+      "bank_ops_confirmation",
+      "audit_reference",
+      "settlement_visibility"
+    ],
+    "immutability": true,
+    "reference_hash": "afcc86f69699aa4297b6e1cc4c240101b31b471ef8a7cc731f86940f677944eb",
+    "storage_locations": [
+      "GBCC_LEDGER",
+      "SENTINEL_REFERENCE_STORE",
+      "TREASURY_AUDIT_INDEX"
+    ],
+    "issued_at": "2025-12-21T19:21:19.062883Z",
+    "issued_by": "GBCC_SYSTEM",
+    "lick_signature": "749c1fbdab686fcd628f103a6da498fdb535936c24818d89ce0aea3789af25bf"
+  },
+  "completion_notice": {
+    "notice_id": "GBCC-NOTICE-COMPLETION-20251221192119-6EB2C51F",
+    "notice_type": "HANDOVER_COMPLETION",
+    "subject": "GBCC Final Handover Completion Notice",
+    "message": "GBCC Tiers C, B, and A are formally handed over. Tier A is operational and authoritative. Treasury Ops now owns execution and downstream engagement. Sentinel armed in EXECUTE_WITH_HUMAN_ACK mode.",
+    "tiers_handed_over": [
+      "C",
+      "B",
+      "A"
+    ],
+    "operational_tier": "A",
+    "ownership_transferred_to": "TREASURY_OPS",
+    "sentinel_posture": "EXECUTE_WITH_HUMAN_ACK",
+    "recipients": [
+      "sentinel-ops@korenet.cloud",
+      "gbcc-ops@korenet.cloud",
+      "treasury-oversight@korenet.cloud",
+      "global-treasury@korenet.cloud"
+    ],
+    "issued_at": "2025-12-21T19:21:19.063736Z",
+    "issued_by": "GBCC_SYSTEM",
+    "lick_signature": "a8f45d5d0b578d706ea060f2b529de80e06b67b6485d954fcd6d425da4bdec4a"
+  },
+  "tier_states": [
+    {
+      "tier_id": "GBCC-TIER-C",
+      "tier_name": "Tier C - Aggregation",
+      "state": "READ_ONLY",
+      "is_read_only": true,
+      "state_changed_at": "2025-12-21T19:21:19.063553Z",
+      "state_changed_by": "GBCC_SYSTEM",
+      "lick_signature": "e8fa2e7ac885d2afee96dbac05586a6d99fe90418391c915ed3e066a92b15551"
+    },
+    {
+      "tier_id": "GBCC-TIER-B",
+      "tier_name": "Tier B - Promotion",
+      "state": "READ_ONLY",
+      "is_read_only": true,
+      "state_changed_at": "2025-12-21T19:21:19.063553Z",
+      "state_changed_by": "GBCC_SYSTEM",
+      "lick_signature": "12a3edcfaf11c3d0c349dc37d10e3794109313661e7b52e9396c72216d137021"
+    },
+    {
+      "tier_id": "GBCC-TIER-A",
+      "tier_name": "Tier A - Operational",
+      "state": "OPERATIONAL",
+      "is_read_only": false,
+      "state_changed_at": "2025-12-21T19:21:19.063553Z",
+      "state_changed_by": "GBCC_SYSTEM",
+      "lick_signature": "de708f832606f82672a6d9193ed0a36d24975a6dfa18f925534328612403da1c"
+    }
+  ],
+  "broadcasts_sent": [
+    "sentinel-ops@korenet.cloud",
+    "gbcc-ops@korenet.cloud",
+    "treasury-oversight@korenet.cloud",
+    "sentinel-ops@korenet.cloud",
+    "gbcc-ops@korenet.cloud",
+    "treasury-oversight@korenet.cloud",
+    "global-treasury@korenet.cloud"
+  ],
+  "errors": [],
+  "lick_signature": "a2b3373240b924687da57d0680209f38fc149e13163532c0d8e9f826ad62266f",
+  "immutable_reference_hash": "87b661bbfdc064ce2eb4710aa9bde433194e6346e002e6744a7e95f4ff737064"
+}

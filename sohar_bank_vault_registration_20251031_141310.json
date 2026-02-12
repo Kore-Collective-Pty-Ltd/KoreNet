@@ -1,0 +1,29 @@
+{
+  "execution_timestamp": "2025-10-31T14:13:10.819079Z",
+  "vault_id": "oman_sohar_islamic_banking",
+  "bank_name": "Sohar International Bank",
+  "swift_code": "SOHAROMRX",
+  "account_number": "5000202510311413",
+  "results": {
+    "account_number": "5000202510311413",
+    "bank_registration": {
+      "success": true,
+      "pairingId": "pairing-18c560a0-508e-48ec-b0d0-51d0e2a2d4f2"
+    },
+    "vault_name_update": {
+      "success": true,
+      "message": "Vault name updated"
+    },
+    "vault_details": {
+      "success": true,
+      "vaultId": "oman_sohar_islamic_banking",
+      "name": "Oman Sohar Bank - Account PENDING",
+      "balance": 12000000000.0,
+      "currency": "OMR",
+      "status": "OPERATIONAL"
+    },
+    "sohar_certificate": "sohar_bank_vault_certificate_20251031_141310.pdf",
+    "kore_certificate": "kore_certificate_sohar_vault_20251031_141310.pdf",
+    "vault_summary": "sohar_vault_summary_20251031_141310.pdf"
+  }
+}

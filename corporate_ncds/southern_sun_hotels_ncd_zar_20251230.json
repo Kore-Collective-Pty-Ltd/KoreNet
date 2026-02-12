@@ -1,0 +1,54 @@
+{
+  "ncd_id": "NCD-SOUTHERN-SUN-HOTELS-20251230",
+  "isin": "ZA7B3E5F8C12",
+  "coreledger_isin": "CLBK202512307B3E5F",
+  "instrument_type": "NCD",
+  "ncd_type": "IMMEDIATELY_CALLABLE",
+  "issuer": {
+    "legal_name": "Southern Sun Hotels (Pty) Ltd",
+    "registration_number": "CORP-ZA-7B3E5F8C",
+    "address": "Sandton City Office Towers, 158 5th Street, Sandton, Gauteng, 2196, South Africa",
+    "swift_bic": "SSHOZAJJ",
+    "lei": "529900SOUTHERNSUN01",
+    "sector": "Hospitality",
+    "country": "ZA",
+    "issuer_type": "CORPORATE"
+  },
+  "holder": {
+    "name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+  },
+  "principal": {
+    "amount": 5000000000,
+    "currency": "ZAR",
+    "amount_in_words": "Five Billion South African Rand"
+  },
+  "dates": {
+    "issue_date": "2025-12-30",
+    "maturity_date": "2030-12-30",
+    "term_years": 5,
+    "term_days": 1825
+  },
+  "interest": {
+    "rate": 5.0,
+    "type": "COUPON_BEARING",
+    "day_count_convention": "ACT/365",
+    "payment_frequency": "ANNUAL"
+  },
+  "call_provisions": {
+    "immediately_callable": true,
+    "call_notice_period_days": 0,
+    "call_premium": 0.0
+  },
+  "clearstream": {
+    "registration": true,
+    "depository": "Clearstream Banking S.A.",
+    "depository_code": "CEDELULLXXX",
+    "deposit_reference": "CLR-SOUTHERN-SUN-20251230"
+  },
+  "governing_law": "England and Wales",
+  "status": "ISSUED",
+  "created_at": "2025-12-30T00:00:00Z",
+  "blockchain_anchor": "b7c3e5f8a12d4e6b9c0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d"
+}

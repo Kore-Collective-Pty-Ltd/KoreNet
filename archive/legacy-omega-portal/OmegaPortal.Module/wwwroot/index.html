@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omega Omega Portal - Military-Grade Omniversal Escrow Orchestration</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #e4e4e4;
+        }
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+        .header h1 {
+            color: #00d4ff;
+            font-size: 36px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+        .header p {
+            color: #a0a0a0;
+            font-size: 16px;
+        }
+        .header .version {
+            color: #ffd700;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #a0a0a0;
+            font-weight: 600;
+        }
+        .tab:hover {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+        .tab.active {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            color: #1a1a2e;
+            border-color: #00d4ff;
+        }
+        .panel {
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .panel.active {
+            display: block;
+        }
+        .panel h2 {
+            color: #00d4ff;
+            font-size: 24px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            color: #a0a0a0;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.3);
+            color: #e4e4e4;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+        }
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        .btn {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            color: #1a1a2e;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4757 0%, #cc0000 100%);
+            color: white;
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #2ed573 0%, #00b894 100%);
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .result-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+        }
+        .result-box.show {
+            display: block;
+        }
+        .result-box pre {
+            font-size: 12px;
+            color: #00d4ff;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .result-box.error pre {
+            color: #ff4757;
+        }
+        .result-box.success pre {
+            color: #2ed573;
+        }
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .status-item {
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .status-healthy {
+            background: rgba(46, 213, 115, 0.2);
+            border: 1px solid rgba(46, 213, 115, 0.5);
+            color: #2ed573;
+        }
+        .status-degraded {
+            background: rgba(255, 71, 87, 0.2);
+            border: 1px solid rgba(255, 71, 87, 0.5);
+            color: #ff4757;
+        }
+        .status-unknown {
+            background: rgba(255, 215, 0, 0.2);
+            border: 1px solid rgba(255, 215, 0, 0.5);
+            color: #ffd700;
+        }
+        .step-tracker {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .step {
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            font-size: 12px;
+        }
+        .step.pending {
+            border-color: rgba(160, 160, 160, 0.5);
+            color: #a0a0a0;
+        }
+        .step.in-progress {
+            border-color: rgba(0, 212, 255, 0.5);
+            color: #00d4ff;
+            animation: pulse 2s infinite;
+        }
+        .step.completed {
+            border-color: rgba(46, 213, 115, 0.5);
+            color: #2ed573;
+            background: rgba(46, 213, 115, 0.1);
+        }
+        .step.failed {
+            border-color: rgba(255, 71, 87, 0.5);
+            color: #ff4757;
+            background: rgba(255, 71, 87, 0.1);
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .section-divider {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin: 30px 0;
+            padding-top: 30px;
+        }
+        .section-title {
+            color: #ffd700;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        .info-card {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        .info-card h4 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+        .info-card p {
+            color: #a0a0a0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .capability-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin: 3px;
+            background: rgba(0, 212, 255, 0.2);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            color: #00d4ff;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(0, 212, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #00d4ff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        @media (max-width: 768px) {
+            .step-tracker {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>OMEGA OMEGA PORTAL</h1>
+            <p>Military-Grade Omniversal Escrow Orchestration | World Expert Validated | KoreNation Quest Integrated</p>
+            <div class="version">Version 7.7.7 | omega.korenet.cloud</div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="showPanel('execute')">Execute Omega Escrow</div>
+            <div class="tab" onclick="showPanel('status')">Escrow Status & Controls</div>
+            <div class="tab" onclick="showPanel('quest')">Quest 2PC Control</div>
+            <div class="tab" onclick="showPanel('monitoring')">Monitoring Dashboard</div>
+        </div>
+
+        <!-- Panel 1: Execute Omega Escrow -->
+        <div id="execute-panel" class="panel active">
+            <h2>Execute Omega Escrow</h2>
+            <p style="color: #a0a0a0; margin-bottom: 20px;">Launch comprehensive 8-step escrow workflow with military-grade security and omniversal orchestration</p>
+
+            <div class="step-tracker">
+                <div class="step pending" id="step1">Step 1: Pre-Validation</div>
+                <div class="step pending" id="step2">Step 2: Contract Gen</div>
+                <div class="step pending" id="step3">Step 3: Fund Reserve</div>
+                <div class="step pending" id="step4">Step 4: Payment Instr</div>
+                <div class="step pending" id="step5">Step 5: Dual Sign-Off</div>
+                <div class="step pending" id="step6">Step 6: UETR Attach</div>
+                <div class="step pending" id="step7">Step 7: Bank Monitor</div>
+                <div class="step pending" id="step8">Step 8: Multisig Release</div>
+            </div>
+
+            <form id="escrow-form">
+                <div class="section-title">Transaction Details</div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Source Vault ID *</label>
+                        <input type="text" id="sourceVaultId" placeholder="vault_xxxxxxxx" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Destination Account *</label>
+                        <input type="text" id="destinationAccount" placeholder="Account number or identifier" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount *</label>
+                        <input type="number" id="amount" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Currency *</label>
+                        <select id="currency" required>
+                            <option value="USD">USD - US Dollar</option>
+                            <option value="EUR">EUR - Euro</option>
+                            <option value="ZAR">ZAR - South African Rand</option>
+                            <option value="USDT">USDT - Tether</option>
+                            <option value="USDC">USDC - USD Coin</option>
+                            <option value="BTC">BTC - Bitcoin</option>
+                            <option value="ETH">ETH - Ethereum</option>
+                            <option value="BNB">BNB - Binance Coin</option>
+                            <option value="SOL">SOL - Solana</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Purpose *</label>
+                        <input type="text" id="purpose" placeholder="Payment purpose / reference" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Source of Funds</label>
+                        <input type="text" id="sourceOfFunds" placeholder="Treasury / Investment / etc.">
+                    </div>
+                </div>
+
+                <div class="section-divider"></div>
+                <div class="section-title">Beneficiary Details</div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Beneficiary Name *</label>
+                        <input type="text" id="beneficiaryName" placeholder="Full legal name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Account Number *</label>
+                        <input type="text" id="beneficiaryAccountNumber" placeholder="Bank account number" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Bank Name *</label>
+                        <input type="text" id="beneficiaryBankName" placeholder="Beneficiary bank name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>SWIFT/BIC Code *</label>
+                        <input type="text" id="beneficiarySwiftBic" placeholder="XXXXXXXX" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Country *</label>
+                        <input type="text" id="beneficiaryCountry" placeholder="Country code (e.g., US, ZA, AE)" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Compliance Reference</label>
+                        <input type="text" id="complianceReference" placeholder="Optional compliance ref">
+                    </div>
+                </div>
+
+                <div class="section-divider"></div>
+                <div class="section-title">Authorization & Security</div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Authorized Signers (comma-separated)</label>
+                        <input type="text" id="authorizedSigners" placeholder="signer1@korenet.cloud, signer2@korenet.cloud">
+                    </div>
+                    <div class="form-group">
+                        <label>Required Signatures</label>
+                        <input type="number" id="requiredSignatures" value="2" min="1" max="10">
+                    </div>
+                    <div class="form-group">
+                        <label>Settlement Type</label>
+                        <select id="settlementType">
+                            <option value="T+0">T+0 (Same Day)</option>
+                            <option value="T+1">T+1 (Next Day)</option>
+                            <option value="T+2">T+2 (Two Days)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Bank Confirmation Timeout (minutes)</label>
+                        <input type="number" id="bankConfirmationTimeout" value="120" min="30" max="1440">
+                    </div>
+                </div>
+
+                <div class="section-divider"></div>
+                <div class="section-title">Omega Capabilities</div>
+                <div class="form-grid">
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="requiresTreasurySignOff" checked>
+                        <label>Requires Treasury Sign-Off</label>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="requiresLegalSignOff" checked>
+                        <label>Requires Legal Sign-Off</label>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="requiresBoardApproval">
+                        <label>Requires Board Approval</label>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="enableKoreNationGovernance" checked>
+                        <label>Enable KoreNation Governance</label>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="enableQuestTwoPhaseCommit" checked>
+                        <label>Enable Quest Two-Phase Commit</label>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="enableOneKoreIntegration" checked>
+                        <label>Enable OneKore Integration</label>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="enableOmniversalOrchestration" checked>
+                        <label>Enable Omniversal Orchestration</label>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="enableMilitaryGradeSecurity" checked>
+                        <label>Enable Military-Grade Security</label>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="enableWorldExpertValidation" checked>
+                        <label>Enable World Expert Validation</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">Execute Omega Escrow</button>
+            </form>
+
+            <div id="execute-result" class="result-box"></div>
+        </div>
+
+        <!-- Panel 2: Escrow Status & Controls -->
+        <div id="status-panel" class="panel">
+            <h2>Escrow Status & Manual Controls</h2>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Escrow ID</label>
+                    <input type="text" id="statusEscrowId" placeholder="escrow_xxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>UETR (for bank monitoring)</label>
+                    <input type="text" id="monitorUetr" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" onclick="getEscrowStatus()">Get Status</button>
+                <button class="btn btn-secondary" onclick="monitorBankConfirmation()">Monitor Bank Confirmation</button>
+            </div>
+
+            <div id="status-result" class="result-box"></div>
+
+            <div class="section-divider"></div>
+            <div class="section-title">Manual Actions</div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Authorized Signer IDs (for release)</label>
+                    <input type="text" id="releaseSignerIds" placeholder="signer1, signer2">
+                </div>
+                <div class="form-group">
+                    <label>Rollback Reason</label>
+                    <input type="text" id="rollbackReason" placeholder="Reason for rollback">
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-success" onclick="releaseEscrow()">Release Escrow</button>
+                <button class="btn btn-danger" onclick="rollbackEscrow()">Rollback Escrow</button>
+            </div>
+
+            <div id="action-result" class="result-box"></div>
+        </div>
+
+        <!-- Panel 3: Quest 2PC Control -->
+        <div id="quest-panel" class="panel">
+            <h2>Quest Two-Phase Commit Control</h2>
+
+            <div class="info-card">
+                <h4>About Quest 2PC</h4>
+                <p>The Quest Two-Phase Commit protocol ensures atomic transaction execution across the KoreNation ecosystem with quantum ledger proof verification and immutable audit trails.</p>
+            </div>
+
+            <div class="section-title">Begin 2PC Transaction</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Escrow ID *</label>
+                    <input type="text" id="quest2pcEscrowId" placeholder="escrow_xxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>Escrow Contract Hash</label>
+                    <input type="text" id="quest2pcContractHash" placeholder="0x...">
+                </div>
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" id="quest2pcAmount" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>Currency</label>
+                    <input type="text" id="quest2pcCurrency" placeholder="USD">
+                </div>
+            </div>
+            <button class="btn" onclick="beginQuest2PC()">Begin 2PC</button>
+
+            <div class="section-divider"></div>
+            <div class="section-title">Commit / Abort Transaction</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Quest Transaction ID *</label>
+                    <input type="text" id="questTransactionId" placeholder="quest_xxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>Abort Reason (if aborting)</label>
+                    <input type="text" id="questAbortReason" placeholder="Reason for abort">
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-success" onclick="commitQuest()">Commit Transaction</button>
+                <button class="btn btn-danger" onclick="abortQuest()">Abort Transaction</button>
+                <button class="btn btn-secondary" onclick="getQuestStatus()">Get Status</button>
+            </div>
+
+            <div class="section-divider"></div>
+            <div class="section-title">Quantum Ledger Proof</div>
+            <div class="form-group">
+                <label>Quantum Ledger Proof (JSON)</label>
+                <textarea id="quantumProofJson" placeholder='{"proofType": "SHA3-512", "merkleRoot": "0x...", "timestamp": "2024-01-01T00:00:00Z"}'></textarea>
+            </div>
+            <button class="btn" onclick="submitQuantumProof()">Submit Quantum Proof</button>
+
+            <div id="quest-result" class="result-box"></div>
+        </div>
+
+        <!-- Panel 4: Monitoring Dashboard -->
+        <div id="monitoring-panel" class="panel">
+            <h2>Monitoring & World Expert View</h2>
+
+            <div class="section-title">Omega Capabilities</div>
+            <div style="margin-bottom: 20px;">
+                <span class="capability-badge">Military-Grade Security</span>
+                <span class="capability-badge">Omniversal Orchestration</span>
+                <span class="capability-badge">World Expert Validation</span>
+                <span class="capability-badge">Quest 2PC</span>
+                <span class="capability-badge">KoreNation Governance</span>
+                <span class="capability-badge">OneKore Integration</span>
+                <span class="capability-badge">LICK Authentication</span>
+                <span class="capability-badge">ULL Broadcasting</span>
+            </div>
+
+            <div class="section-title">Ecosystem Health</div>
+            <div id="ecosystem-status" class="status-grid">
+                <div class="status-item status-unknown">Loading...</div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" onclick="refreshEcosystemStatus()">Refresh Status</button>
+                <button class="btn btn-secondary" onclick="getComplianceSummary()">Compliance Summary</button>
+                <button class="btn btn-secondary" onclick="getLickStatus()">LICK Status</button>
+                <button class="btn btn-secondary" onclick="getUllStatus()">ULL Status</button>
+            </div>
+
+            <div id="monitoring-result" class="result-box"></div>
+        </div>
+    </div>
+
+    <script>
+        function showPanel(panelName) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(panelName + '-panel').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        async function apiCall(endpoint, method = 'GET', body = null) {
+            try {
+                const options = {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include'
+                };
+                if (body) {
+                    options.body = JSON.stringify(body);
+                }
+                const response = await fetch('/api/bff/omega/' + endpoint, options);
+                const data = await response.json();
+                return { success: response.ok, data, status: response.status };
+            } catch (error) {
+                return { success: false, error: error.message };
+            }
+        }
+
+        function showResult(elementId, result, isError = false) {
+            const element = document.getElementById(elementId);
+            element.classList.add('show');
+            element.classList.remove('error', 'success');
+            element.classList.add(isError ? 'error' : 'success');
+            element.innerHTML = `<pre>${JSON.stringify(result, null, 2)}</pre>`;
+        }
+
+        function updateStepStatus(stepStatuses) {
+            const stepMap = {
+                'Step1_PreExecutionValidation': 'step1',
+                'Step2_EscrowContractGeneration': 'step2',
+                'Step3_TreasuryFundReservation': 'step3',
+                'Step4_BankPaymentInstructionComposition': 'step4',
+                'Step5_DualSignOffAndSwiftDispatch': 'step5',
+                'Step6_UetrAttachmentAndAuditUpdate': 'step6',
+                'Step7_BankCreditConfirmationMonitoring': 'step7',
+                'Step8_MultisigReleaseAndPortalVisibility': 'step8'
+            };
+
+            const stateMap = {
+                0: 'pending',
+                1: 'in-progress',
+                2: 'completed',
+                3: 'failed',
+                4: 'pending',
+                5: 'failed'
+            };
+
+            for (const [key, elementId] of Object.entries(stepMap)) {
+                const element = document.getElementById(elementId);
+                if (element && stepStatuses[key] !== undefined) {
+                    element.className = 'step ' + (stateMap[stepStatuses[key]] || 'pending');
+                }
+            }
+        }
+
+        document.getElementById('escrow-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const signers = document.getElementById('authorizedSigners').value;
+            const payload = {
+                sourceVaultId: document.getElementById('sourceVaultId').value,
+                destinationAccount: document.getElementById('destinationAccount').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                currency: document.getElementById('currency').value,
+                purpose: document.getElementById('purpose').value,
+                beneficiaryName: document.getElementById('beneficiaryName').value,
+                beneficiaryAccountNumber: document.getElementById('beneficiaryAccountNumber').value,
+                beneficiaryBankName: document.getElementById('beneficiaryBankName').value,
+                beneficiarySwiftBic: document.getElementById('beneficiarySwiftBic').value,
+                beneficiaryCountry: document.getElementById('beneficiaryCountry').value,
+                authorizedSigners: signers ? signers.split(',').map(s => s.trim()) : [],
+                requiredSignatures: parseInt(document.getElementById('requiredSignatures').value),
+                sourceOfFunds: document.getElementById('sourceOfFunds').value,
+                complianceReference: document.getElementById('complianceReference').value,
+                requiresBoardApproval: document.getElementById('requiresBoardApproval').checked,
+                requiresTreasurySignOff: document.getElementById('requiresTreasurySignOff').checked,
+                requiresLegalSignOff: document.getElementById('requiresLegalSignOff').checked,
+                enableKoreNationGovernance: document.getElementById('enableKoreNationGovernance').checked,
+                enableQuestTwoPhaseCommit: document.getElementById('enableQuestTwoPhaseCommit').checked,
+                enableOneKoreIntegration: document.getElementById('enableOneKoreIntegration').checked,
+                enableOmniversalOrchestration: document.getElementById('enableOmniversalOrchestration').checked,
+                enableMilitaryGradeSecurity: document.getElementById('enableMilitaryGradeSecurity').checked,
+                enableWorldExpertValidation: document.getElementById('enableWorldExpertValidation').checked,
+                settlementType: document.getElementById('settlementType').value,
+                bankConfirmationTimeoutMinutes: parseInt(document.getElementById('bankConfirmationTimeout').value)
+            };
+
+            const result = await apiCall('escrow/execute', 'POST', payload);
+            showResult('execute-result', result.data || result, !result.success);
+
+            if (result.success && result.data && result.data.stepStatus) {
+                updateStepStatus(result.data.stepStatus);
+            }
+        });
+
+        async function getEscrowStatus() {
+            const escrowId = document.getElementById('statusEscrowId').value;
+            if (!escrowId) {
+                alert('Please enter an Escrow ID');
+                return;
+            }
+            const result = await apiCall(`escrow/status/${escrowId}`);
+            showResult('status-result', result.data || result, !result.success);
+        }
+
+        async function monitorBankConfirmation() {
+            const uetr = document.getElementById('monitorUetr').value;
+            if (!uetr) {
+                alert('Please enter a UETR');
+                return;
+            }
+            const result = await apiCall(`escrow/monitor/${uetr}`);
+            showResult('status-result', result.data || result, !result.success);
+        }
+
+        async function releaseEscrow() {
+            const escrowId = document.getElementById('statusEscrowId').value;
+            const signerIds = document.getElementById('releaseSignerIds').value;
+            if (!escrowId) {
+                alert('Please enter an Escrow ID');
+                return;
+            }
+            const payload = {
+                authorizedSignerIds: signerIds ? signerIds.split(',').map(s => s.trim()) : []
+            };
+            const result = await apiCall(`escrow/release/${escrowId}`, 'POST', payload);
+            showResult('action-result', result.data || result, !result.success);
+        }
+
+        async function rollbackEscrow() {
+            const escrowId = document.getElementById('statusEscrowId').value;
+            const reason = document.getElementById('rollbackReason').value;
+            if (!escrowId) {
+                alert('Please enter an Escrow ID');
+                return;
+            }
+            if (!reason) {
+                alert('Please enter a rollback reason');
+                return;
+            }
+            const payload = { reason };
+            const result = await apiCall(`escrow/rollback/${escrowId}`, 'POST', payload);
+            showResult('action-result', result.data || result, !result.success);
+        }
+
+        async function beginQuest2PC() {
+            const payload = {
+                escrowId: document.getElementById('quest2pcEscrowId').value,
+                escrowContractHash: document.getElementById('quest2pcContractHash').value,
+                amount: parseFloat(document.getElementById('quest2pcAmount').value) || null,
+                currency: document.getElementById('quest2pcCurrency').value
+            };
+            if (!payload.escrowId) {
+                alert('Please enter an Escrow ID');
+                return;
+            }
+            const result = await apiCall('quest/begin-2pc', 'POST', payload);
+            showResult('quest-result', result.data || result, !result.success);
+        }
+
+        async function commitQuest() {
+            const questTransactionId = document.getElementById('questTransactionId').value;
+            if (!questTransactionId) {
+                alert('Please enter a Quest Transaction ID');
+                return;
+            }
+            const result = await apiCall(`quest/commit/${questTransactionId}`, 'POST', {});
+            showResult('quest-result', result.data || result, !result.success);
+        }
+
+        async function abortQuest() {
+            const questTransactionId = document.getElementById('questTransactionId').value;
+            const reason = document.getElementById('questAbortReason').value;
+            if (!questTransactionId) {
+                alert('Please enter a Quest Transaction ID');
+                return;
+            }
+            if (!reason) {
+                alert('Please enter an abort reason');
+                return;
+            }
+            const result = await apiCall(`quest/abort/${questTransactionId}`, 'POST', { reason });
+            showResult('quest-result', result.data || result, !result.success);
+        }
+
+        async function getQuestStatus() {
+            const questTransactionId = document.getElementById('questTransactionId').value;
+            if (!questTransactionId) {
+                alert('Please enter a Quest Transaction ID');
+                return;
+            }
+            const result = await apiCall(`quest/status/${questTransactionId}`);
+            showResult('quest-result', result.data || result, !result.success);
+        }
+
+        async function submitQuantumProof() {
+            const questTransactionId = document.getElementById('questTransactionId').value;
+            const proofJson = document.getElementById('quantumProofJson').value;
+            if (!questTransactionId) {
+                alert('Please enter a Quest Transaction ID');
+                return;
+            }
+            let quantumLedgerProof = {};
+            try {
+                if (proofJson) {
+                    quantumLedgerProof = JSON.parse(proofJson);
+                }
+            } catch (e) {
+                alert('Invalid JSON in quantum proof');
+                return;
+            }
+            const result = await apiCall(`quest/quantum-proof/${questTransactionId}`, 'POST', { quantumLedgerProof });
+            showResult('quest-result', result.data || result, !result.success);
+        }
+
+        async function refreshEcosystemStatus() {
+            const result = await apiCall('monitoring/ecosystem');
+            const statusGrid = document.getElementById('ecosystem-status');
+
+            if (result.success && result.data && result.data.services) {
+                statusGrid.innerHTML = '';
+                for (const [service, healthy] of Object.entries(result.data.services)) {
+                    const statusClass = healthy ? 'status-healthy' : 'status-degraded';
+                    const statusIcon = healthy ? '&#10003;' : '&#10007;';
+                    statusGrid.innerHTML += `
+                        <div class="status-item ${statusClass}">
+                            ${statusIcon} ${service}
+                        </div>
+                    `;
+                }
+            } else {
+                statusGrid.innerHTML = '<div class="status-item status-degraded">Failed to load status</div>';
+            }
+
+            showResult('monitoring-result', result.data || result, !result.success);
+        }
+
+        async function getComplianceSummary() {
+            const result = await apiCall('monitoring/compliance-summary');
+            showResult('monitoring-result', result.data || result, !result.success);
+        }
+
+        async function getLickStatus() {
+            const result = await apiCall('monitoring/lick-status');
+            showResult('monitoring-result', result.data || result, !result.success);
+        }
+
+        async function getUllStatus() {
+            const result = await apiCall('monitoring/ull-status');
+            showResult('monitoring-result', result.data || result, !result.success);
+        }
+
+        refreshEcosystemStatus();
+        setInterval(refreshEcosystemStatus, 60000);
+    </script>
+</body>
+</html>

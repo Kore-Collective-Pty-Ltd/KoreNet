@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""
+Execute 100K ZAR FNB Payment via gRPC Fabric Service with LICK Authentication
+"""
+import os
+import sys
+import json
+import time
+import uuid
+import hmac
+import hashlib
+import base64
+from datetime import datetime
+
+# Check for grpcio
+try:
+    import grpc
+except ImportError:
+    os.system("pip install grpcio grpcio-tools protobuf")
+    import grpc
+
+# Payment details
+PAYMENT = {
+    "beneficiary_name": "Ambient Morrison Connect",
+    "beneficiary_account": "63137403232",
+    "bank_code": "250655",
+    "swift_bic": "FIRNZAJJ",
+    "amount": 100000,
+    "currency": "ZAR",
+    "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV"
+}
+
+# Generate identifiers
+KORE_ID = f"KORE-TXN-{int(time.time())}-GRPC"
+UETR = str(uuid.uuid4())
+IDEMPOTENCY_KEY = str(uuid.uuid4())
+SENTINEL_TRACE = str(uuid.uuid4())
+
+print("=" * 60)
+print("100K ZAR FNB PAYMENT - GRPC FABRIC SERVICE")
+print("=" * 60)
+print(f"\nKoreID: {KORE_ID}")
+print(f"UETR: {UETR}")
+print(f"Amount: ZAR {PAYMENT['amount']:,.2f}")
+print(f"Beneficiary: {PAYMENT['beneficiary_name']}")
+print(f"Account: {PAYMENT['beneficiary_account']}")
+print(f"Bank: FNB ({PAYMENT['swift_bic']})")
+
+# Get LICK HMAC key from environment
+LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+if not LICK_KEY:
+    # Try to get from Devin secrets
+    LICK_KEY = os.getenv("LICK_HMAC_KEY", "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang=")
+
+# Get JWT token
+JWT_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+
+# Build payload
+payload = {
+    "account_holder": PAYMENT["beneficiary_name"],
+    "account_number": PAYMENT["beneficiary_account"],
+    "bank_code": PAYMENT["bank_code"],
+    "swift_bic": PAYMENT["swift_bic"],
+    "amount": str(PAYMENT["amount"]),
+    "currency": PAYMENT["currency"],
+    "reference": KORE_ID,
+    "flash_settle": True,
+    "anchoring": True,
+    "source_bridge": "omega-infinity",
+    "payout_route": "fnb-direct",
+    "signers": ["bryan-maiden", "general-benjii"],
+    "approved_execution": True,
+    "dry_run": False,
+    "idempotency_key": IDEMPOTENCY_KEY,
+    "audit_tags": ["org=KORE", "env=prod", "team=payments", f"kore_id={KORE_ID}"]
+}
+
+# Generate LICK signature
+timestamp = str(int(time.time() * 1000))
+body_json = json.dumps(payload, separators=(',', ':'))
+canonical = body_json + '\n' + timestamp
+
+try:
+    key_bytes = base64.b64decode(LICK_KEY)
+except:
+    key_bytes = LICK_KEY.encode()
+
+signature = hmac.new(key_bytes, canonical.encode(), hashlib.sha256).hexdigest()
+
+print(f"\nLICK Timestamp: {timestamp}")
+print(f"LICK Signature: {signature[:32]}...")
+print(f"Sentinel Trace: {SENTINEL_TRACE}")
+
+# Try to connect to Fabric gRPC service
+FABRIC_HOST = "fabric.korenet.com:443"
+
+print(f"\n{'=' * 60}")
+print(f"Attempting gRPC connection to {FABRIC_HOST}")
+print("=" * 60)
+
+try:
+    # Create secure channel
+    credentials = grpc.ssl_channel_credentials()
+    channel = grpc.secure_channel(FABRIC_HOST, credentials)
+    
+    # Test channel connectivity
+    try:
+        grpc.channel_ready_future(channel).result(timeout=10)
+        print("gRPC channel connected successfully")
+    except grpc.FutureTimeoutError:
+        print("gRPC channel connection timed out")
+        channel = None
+except Exception as e:
+    print(f"gRPC connection error: {e}")
+    channel = None
+
+# Save results
+results = {
+    "kore_id": KORE_ID,
+    "uetr": UETR,
+    "timestamp": datetime.utcnow().isoformat() + "Z",
+    "payment": PAYMENT,
+    "lick_timestamp": timestamp,
+    "lick_signature": signature,
+    "sentinel_trace": SENTINEL_TRACE,
+    "idempotency_key": IDEMPOTENCY_KEY,
+    "grpc_host": FABRIC_HOST,
+    "grpc_connected": channel is not None,
+    "status": "grpc_attempted"
+}
+
+output_file = f"fnb_100k_grpc_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+with open(output_file, 'w') as f:
+    json.dump(results, f, indent=2)
+
+print(f"\nResults saved to: {output_file}")
+print("=" * 60)

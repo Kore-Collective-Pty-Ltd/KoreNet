@@ -8,20 +8,21 @@ import markdown
 import datetime
 from pathlib import Path
 
+
 def generate_kip_pdf():
     # Read the KIP payment pack markdown
-    md_file = r'c:\Users\bryan\OneDrive - Kore Collective Pty Ltd\4 ONE 7 CONTENT\Documents 1\GitHub\KoreNet\KIP_Comprehensive_20m_Liquidity_Payment_Pack_20250925.md'
-    
+    md_file = r"c:\Users\bryan\OneDrive - Kore Collective Pty Ltd\4 ONE 7 CONTENT\Documents 1\GitHub\KoreNet\KIP_Comprehensive_20m_Liquidity_Payment_Pack_20250925.md"
+
     try:
-        with open(md_file, 'r', encoding='utf-8') as f:
+        with open(md_file, "r", encoding="utf-8") as f:
             md_content = f.read()
     except FileNotFoundError:
         print(f"Error: Could not find markdown file: {md_file}")
         return False
-    
+
     # Convert markdown to HTML
-    html_content = markdown.markdown(md_content, extensions=['tables'])
-    
+    html_content = markdown.markdown(md_content, extensions=["tables"])
+
     # Add CSS styling for PDF
     css_style = """
         body { 
@@ -78,7 +79,7 @@ def generate_kip_pdf():
             border-radius: 5px;
         }
     """
-    
+
     # Create full HTML document
     full_html = f"""<!DOCTYPE html>
 <html>
@@ -96,32 +97,34 @@ def generate_kip_pdf():
 </div>
 </body>
 </html>"""
-    
+
     # Try to generate PDF using weasyprint
     try:
         from weasyprint import HTML
-        pdf_path = r'c:\Users\bryan\OneDrive - Kore Collective Pty Ltd\4 ONE 7 CONTENT\Documents 1\GitHub\KoreNet\KIP_Payment_Pack_20250925.pdf'
+
+        pdf_path = r"c:\Users\bryan\OneDrive - Kore Collective Pty Ltd\4 ONE 7 CONTENT\Documents 1\GitHub\KoreNet\KIP_Payment_Pack_20250925.pdf"
         HTML(string=full_html).write_pdf(pdf_path)
-        print(f'✅ KIP Payment Pack PDF generated successfully: {pdf_path}')
+        print(f"✅ KIP Payment Pack PDF generated successfully: {pdf_path}")
         return True
-        
+
     except ImportError:
         # Fallback: save as HTML if weasyprint not available
-        html_path = r'c:\Users\bryan\OneDrive - Kore Collective Pty Ltd\4 ONE 7 CONTENT\Documents 1\GitHub\KoreNet\KIP_Payment_Pack_20250925.html'
-        with open(html_path, 'w', encoding='utf-8') as f:
+        html_path = r"c:\Users\bryan\OneDrive - Kore Collective Pty Ltd\4 ONE 7 CONTENT\Documents 1\GitHub\KoreNet\KIP_Payment_Pack_20250925.html"
+        with open(html_path, "w", encoding="utf-8") as f:
             f.write(full_html)
-        print(f'⚠️  WeasyPrint not available. HTML generated instead: {html_path}')
+        print(f"⚠️  WeasyPrint not available. HTML generated instead: {html_path}")
         print("Install WeasyPrint with: pip install weasyprint")
         return True
-        
+
     except Exception as e:
         print(f"❌ Error generating PDF: {e}")
         # Save HTML as fallback
-        html_path = r'c:\Users\bryan\OneDrive - Kore Collective Pty Ltd\4 ONE 7 CONTENT\Documents 1\GitHub\KoreNet\KIP_Payment_Pack_20250925.html'
-        with open(html_path, 'w', encoding='utf-8') as f:
+        html_path = r"c:\Users\bryan\OneDrive - Kore Collective Pty Ltd\4 ONE 7 CONTENT\Documents 1\GitHub\KoreNet\KIP_Payment_Pack_20250925.html"
+        with open(html_path, "w", encoding="utf-8") as f:
             f.write(full_html)
         print(f"📄 HTML fallback generated: {html_path}")
         return True
+
 
 if __name__ == "__main__":
     generate_kip_pdf()

@@ -16,4 +16,10 @@ sources:
 maintainers:
   - name: KoreNet Team
     email: bryan@korenet.cloud
-dependencies: []
+dependencies:
+  - name: postgresql
+    version: "12.x.x"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: postgresql.enabled
+    tags:
+      - bitcoin-service-database

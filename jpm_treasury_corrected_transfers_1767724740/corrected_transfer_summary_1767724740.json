@@ -1,0 +1,45 @@
+{
+  "execution_timestamp": "2026-01-06T18:39:00.902283+00:00",
+  "session_id": "1767724740",
+  "total_transfers": 2,
+  "total_amount_usd": 15000000.0,
+  "transfers": [
+    {
+      "transfer_id": "FDW-20260106-70CD",
+      "kore_id": "KORE-TXN-FDA887E4-26010618",
+      "uetr": "968EF701-F8DA-4056-852C-B5301809C3C9",
+      "amount": 10000000.0,
+      "beneficiary": "INFINITE POWER SYSTEMS LLC",
+      "account": "466024726988",
+      "note": "CORRECTED ACCOUNT",
+      "status": "COMPLETED"
+    },
+    {
+      "transfer_id": "FDW-20260106-FB19",
+      "kore_id": "KORE-TXN-C95A6C34-26010618",
+      "uetr": "628F8DE5-778A-4C59-8FDA-465CAF305FF0",
+      "amount": 5000000.0,
+      "beneficiary": "Groth Law Firm, Ltd.",
+      "account": "755201590",
+      "note": "SECOND PAYMENT",
+      "status": "COMPLETED"
+    }
+  ],
+  "source_account": {
+    "name": "JPM Treasury Account",
+    "vault_id": "jpmorgan-treasury-sovereign-perpetual",
+    "vault_type": "Treasury Sovereign Perpetual Vault",
+    "bank": "JP Morgan Chase Bank N.A.",
+    "swift": "CHASUS33",
+    "routing": "021000021",
+    "fed_wire_routing": "021000021",
+    "address": "383 Madison Avenue, New York, NY 10179, USA",
+    "country": "US",
+    "account_type": "Treasury",
+    "custodians": [
+      "Bryan Wayne Maiden",
+      "Craig Ard"
+    ]
+  },
+  "overall_status": "ALL_COMPLETED"
+}

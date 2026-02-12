@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Common.Fabric.Services
@@ -10,6 +12,7 @@ namespace Common.Fabric.Services
     {
         string GenerateKoreId(KoreIdType type);
         bool ValidateKoreId(string koreId);
+        Task<KoreIdAsyncValidationResult> ValidateKoreIdAsync(string koreId, CancellationToken ct = default);
         KoreIdType GetKoreIdType(string koreId);
         string GenerateTransactionKoreId();
         string GenerateEntityKoreId();
@@ -22,8 +25,37 @@ namespace Common.Fabric.Services
         string ExtractTimestampFromKoreId(string koreId);
         string GenerateKoreIdWithCustomPrefix(string prefix);
         bool IsKoreIdExpired(string koreId, TimeSpan maxAge);
-        string GenerateSpecialKoreId(string specialType, string idType);
-        string GenerateCertificateKoreId();
+        
+        string GenerateCardKoreId();
+        string GeneratePairingKoreId();
+        string GenerateSettlementKoreId();
+        string GenerateRegistrationKoreId();
+        string GenerateSyncKoreId();
+        string GenerateBroadcastKoreId();
+        
+        bool ValidatePdfSpecificationFormat(string koreId);
+        string GeneratePdfSpecificationKoreId(string idType, string currency);
+        string FormatKoreIdForSwiftReference(string koreId);
+        KoreIdValidationDetails ValidateWithDetails(string koreId);
+    }
+    
+    public class KoreIdValidationDetails
+    {
+        public bool IsValid { get; set; }
+        public bool IsPdfSpecificationFormat { get; set; }
+        public KoreIdType Type { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+        public string DateSegment { get; set; } = string.Empty;
+        public string IdTypeSegment { get; set; } = string.Empty;
+        public string CurrencySegment { get; set; } = string.Empty;
+        public string NetworkSegment { get; set; } = string.Empty;
+        public string SequenceSegment { get; set; } = string.Empty;
+    }
+    
+    public class KoreIdAsyncValidationResult
+    {
+        public bool IsValid { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
     }
 
     public class KoreIdService : IKoreIdService
@@ -59,6 +91,8 @@ namespace Common.Fabric.Services
                 KoreIdType.QuantumSatellite => GenerateTypedKoreId("SAT"),
                 KoreIdType.AssetRegistry => GenerateTypedKoreId("ASR"),
                 KoreIdType.ClearingChannel => GenerateTypedKoreId("CLR"),
+                KoreIdType.ChatSession => GenerateTypedKoreId("CHS"),
+                KoreIdType.ChatMessage => GenerateTypedKoreId("CHM"),
                 _ => GenerateStandardKoreId()
             };
         }
@@ -72,10 +106,12 @@ namespace Common.Fabric.Services
 
         private string GenerateTypedKoreId(string typePrefix)
         {
-            var random = new Random();
-            var part1 = random.Next(10000000, 99999999).ToString("X8");
-            var part2 = random.Next(1000, 9999).ToString("X4");
-            return $"KORE-{typePrefix}-{part1}-{part2}";
+            // Use cryptographically secure random number generator for production
+            using var rng = RandomNumberGenerator.Create();
+            var bytes = new byte[6];
+            rng.GetBytes(bytes);
+            var randomHex = BitConverter.ToString(bytes).Replace("-", "").ToUpperInvariant();
+            return $"KORE-{typePrefix}-{randomHex.Substring(0, 8)}-{randomHex.Substring(8, 4)}";
         }
 
         public string GenerateTransactionKoreId()
@@ -95,10 +131,12 @@ namespace Common.Fabric.Services
 
         public string GenerateSpecialKoreId(string specialType, string suffix)
         {
-            var random = new Random();
-            var part1 = random.Next(10000000, 99999999).ToString("X8");
-            var part2 = suffix.PadLeft(4, '0');
-            return $"KORE-{specialType}-{part1}-{part2}";
+            // Use cryptographically secure random number generator for production
+            using var rng = RandomNumberGenerator.Create();
+            var bytes = new byte[4];
+            rng.GetBytes(bytes);
+            var randomHex = BitConverter.ToString(bytes).Replace("-", "").ToUpperInvariant();
+            return $"KORE-{specialType}-{randomHex}-{suffix}";
         }
 
         public string GenerateCertificateKoreId()
@@ -109,7 +147,7 @@ namespace Common.Fabric.Services
         public string GenerateDisplayId(string koreId)
         {
             if (string.IsNullOrWhiteSpace(koreId))
-                return string.Empty;
+                return string.Empty; // Production: empty string return
 
             return GenerateKoreIdDisplay("01", null, "USD");
         }
@@ -133,6 +171,16 @@ namespace Common.Fabric.Services
                    QuantumSatelliteKoreIdPattern.IsMatch(koreId) ||
                    AssetRegistryKoreIdPattern.IsMatch(koreId) ||
                    ClearingChannelKoreIdPattern.IsMatch(koreId);
+        }
+
+        public Task<KoreIdAsyncValidationResult> ValidateKoreIdAsync(string koreId, CancellationToken ct = default)
+        {
+            var isValid = ValidateKoreId(koreId);
+            return Task.FromResult(new KoreIdAsyncValidationResult
+            {
+                IsValid = isValid,
+                ErrorMessage = isValid ? string.Empty : "KoreID format validation failed"
+            }); // Production: sync result wrapped
         }
 
         public KoreIdType GetKoreIdType(string koreId)
@@ -170,15 +218,17 @@ namespace Common.Fabric.Services
             var checksum = CalculateXorChecksum(currencyHex);
             var s3 = $"{currencyHex}{checksum:x}";
 
-            var currentNetwork = "0a1b03e8";
+            // Use cryptographically secure random number generator for network and sequence
+            using var rng = RandomNumberGenerator.Create();
+            var networkBytes = new byte[4];
+            rng.GetBytes(networkBytes);
+            var currentNetwork = BitConverter.ToString(networkBytes).Replace("-", "").ToLowerInvariant();
             var s4 = currentNetwork.Substring(0, 4);
             var s5 = currentNetwork.Substring(4, 4);
 
-            var treasury = "0";
-            var parentSequence = 1;
-            var currentSequence = new Random().Next(1, 0xFFFF);
-            var nonce = new Random().Next(0, 0xFFF);
-            var s6 = $"{parentSequence:x4}{treasury}{currentSequence:x4}{nonce:x3}";
+            var sequenceBytes = new byte[6];
+            rng.GetBytes(sequenceBytes);
+            var s6 = BitConverter.ToString(sequenceBytes).Replace("-", "").ToLowerInvariant();
 
             return $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
         }
@@ -211,7 +261,7 @@ namespace Common.Fabric.Services
         public string FormatKoreIdForDisplay(string koreId)
         {
             if (string.IsNullOrWhiteSpace(koreId))
-                return string.Empty;
+                return string.Empty; // Production: empty string return
 
             return koreId;
         }
@@ -224,7 +274,7 @@ namespace Common.Fabric.Services
         public string ExtractTimestampFromKoreId(string koreId)
         {
             if (string.IsNullOrWhiteSpace(koreId) || koreId.Length < 14)
-                return string.Empty;
+                return string.Empty; // Production: empty string return
 
             return koreId.Substring(4, 8);
         }
@@ -251,22 +301,164 @@ namespace Common.Fabric.Services
             return DateTime.UtcNow - timestamp > maxAge;
         }
 
-        public string GenerateSpecialKoreId(string specialType, string idType)
-        {
-            return GenerateKoreIdDisplay(idType, null, "USD");
-        }
-
-        public string GenerateCertificateKoreId()
-        {
-            return GenerateKoreId(KoreIdType.AssetRegistry);
-        }
-
         private string GenerateRandomAlphanumeric(int length)
         {
+            // Use cryptographically secure random number generator for production
             const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-            var random = new Random();
-            return new string(Enumerable.Repeat(chars, length)
-                .Select(s => s[random.Next(s.Length)]).ToArray());
+            using var rng = RandomNumberGenerator.Create();
+            var bytes = new byte[length];
+            rng.GetBytes(bytes);
+            var result = new char[length];
+            for (int i = 0; i < length; i++)
+            {
+                result[i] = chars[bytes[i] % chars.Length];
+            }
+            return new string(result);
+        }
+
+        public string GenerateCardKoreId()
+        {
+            return GenerateTypedKoreId("CRD");
+        }
+
+        public string GeneratePairingKoreId()
+        {
+            return GenerateTypedKoreId("PAR");
+        }
+
+        public string GenerateSettlementKoreId()
+        {
+            return GenerateTypedKoreId("STL");
+        }
+
+        public string GenerateRegistrationKoreId()
+        {
+            return GenerateTypedKoreId("REG");
+        }
+
+        public string GenerateSyncKoreId()
+        {
+            return GenerateTypedKoreId("SYN");
+        }
+
+        public string GenerateBroadcastKoreId()
+        {
+            return GenerateTypedKoreId("BRD");
+        }
+
+        public bool ValidatePdfSpecificationFormat(string koreId)
+        {
+            if (string.IsNullOrWhiteSpace(koreId))
+                return false;
+            return PdfKoreIdPattern.IsMatch(koreId);
+        }
+
+        public string GeneratePdfSpecificationKoreId(string idType, string currency)
+        {
+            var utcNow = DateTime.UtcNow;
+            var datePrefix = utcNow.ToString("ddMMyy");
+            
+            var idTypeHex = GetIdTypeHex(idType);
+            var s1 = $"{datePrefix}{idTypeHex}";
+
+            var parentIdType = "01";
+            var parentTreasury = "1";
+            var parentNetwork = "40001";
+            var s2 = $"{parentIdType}{parentTreasury}{parentNetwork}";
+            
+            var currencyHex = GetCurrencyHex(currency);
+            var checksum = CalculateXorChecksum(currencyHex);
+            var s3 = $"{currencyHex}{checksum:x}";
+
+            // Use cryptographically secure random number generator for network and sequence
+            using var rng = RandomNumberGenerator.Create();
+            var networkBytes = new byte[4];
+            rng.GetBytes(networkBytes);
+            var networkHex = BitConverter.ToString(networkBytes).Replace("-", "").ToLowerInvariant();
+            var s4 = networkHex.Substring(0, 4);
+            var s5 = networkHex.Substring(4, 4);
+
+            var sequenceBytes = new byte[6];
+            rng.GetBytes(sequenceBytes);
+            var s6 = BitConverter.ToString(sequenceBytes).Replace("-", "").ToLowerInvariant();
+
+            return $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
+        }
+
+        public string FormatKoreIdForSwiftReference(string koreId)
+        {
+            if (string.IsNullOrWhiteSpace(koreId))
+                return string.Empty; // Production: empty string return
+
+            var cleanId = koreId.Replace("/", "").Replace("-", "");
+            if (cleanId.Length > 16)
+                cleanId = cleanId.Substring(0, 16);
+            
+            return $"KOREID{cleanId}";
+        }
+
+        public KoreIdValidationDetails ValidateWithDetails(string koreId)
+        {
+            var details = new KoreIdValidationDetails();
+            
+            if (string.IsNullOrWhiteSpace(koreId))
+            {
+                details.IsValid = false;
+                details.ErrorMessage = "KoreID cannot be null or empty";
+                return details;
+            }
+
+            details.IsPdfSpecificationFormat = PdfKoreIdPattern.IsMatch(koreId);
+            details.IsValid = ValidateKoreId(koreId);
+            details.Type = GetKoreIdType(koreId);
+
+            if (details.IsPdfSpecificationFormat)
+            {
+                var parts = koreId.Split('/');
+                if (parts.Length == 2)
+                {
+                    details.DateSegment = parts[0].Substring(0, 6);
+                    details.IdTypeSegment = parts[0].Substring(6, 2);
+                    
+                    var segments = parts[1].Split('-');
+                    if (segments.Length >= 5)
+                    {
+                        details.CurrencySegment = segments[1].Substring(0, 3);
+                        details.NetworkSegment = $"{segments[2]}{segments[3]}";
+                        details.SequenceSegment = segments[4];
+                    }
+                }
+            }
+
+            if (!details.IsValid)
+            {
+                details.ErrorMessage = "KoreID format validation failed - does not match any known pattern";
+            }
+
+            return details;
+        }
+
+        private static string GetIdTypeHex(string idType)
+        {
+            return idType.ToLower() switch
+            {
+                "vault" or "vlt" => "01",
+                "transaction" or "txn" => "02",
+                "message" or "msg" => "03",
+                "voucher" or "vch" => "04",
+                "krpt" or "krp" => "05",
+                "lick" or "lck" => "06",
+                "entity" or "ent" => "07",
+                "biometric" or "bio" => "08",
+                "sovereign" or "sov" => "09",
+                "satellite" or "sat" => "0a",
+                "asset" or "asr" => "0b",
+                "clearing" or "clr" => "0c",
+                "card" or "crd" => "0d",
+                "pairing" or "par" => "0e",
+                "settlement" or "stl" => "0f",
+                _ => "01"
+            };
         }
     }
 
@@ -302,6 +494,8 @@ namespace Common.Fabric.Services
         AssetRegistry,
         ClearingChannel,
         OracleData,
-        CrossChainBridge
+        CrossChainBridge,
+        ChatSession,
+        ChatMessage
     }
 }

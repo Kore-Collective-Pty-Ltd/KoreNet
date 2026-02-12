@@ -8,14 +8,17 @@ import sys
 import json
 import uuid
 from datetime import datetime, timezone
-from standard_11_document_settlement_pdf_generator import generate_standard_settlement_pdf
+from standard_11_document_settlement_pdf_generator import (
+    generate_standard_settlement_pdf,
+)
+
 
 def generate_capitec_100m_pack():
     """Generate 11-document pack for Capitec 100M ZAR transfer"""
-    print("\n" + "="*80)
+    print("\n" + "=" * 80)
     print("GENERATING CAPITEC 100M ZAR 11-DOCUMENT PACK")
-    print("="*80)
-    
+    print("=" * 80)
+
     capitec_data = {
         "kore_id": "KORE-TXN-100M-NKEZA-CAP100M01",
         "workflow_id": "CAPITEC-NKEZA-100M-1759683800",
@@ -37,34 +40,34 @@ def generate_capitec_100m_pack():
         "risk_category": "LOW",
         "regulatory_framework": "SARB/PASA",
         "remittance_info": "100M ZAR Transfer to Nkeza Trading - Production Settlement",
-        "instructions": "T+0 IMMEDIATE SETTLEMENT WITH FULL LEDGER RECONCILIATION"
+        "instructions": "T+0 IMMEDIATE SETTLEMENT WITH FULL LEDGER RECONCILIATION",
     }
-    
+
     pdf_file = generate_standard_settlement_pdf(capitec_data)
-    
+
     metadata = {
         "transfer_type": "CAPITEC_100M_ZAR",
         "pdf_file": pdf_file,
         "transaction_data": capitec_data,
-        "generation_timestamp": datetime.now(timezone.utc).isoformat()
+        "generation_timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
-    metadata_file = pdf_file.replace('.pdf', '_metadata.json')
-    with open(metadata_file, 'w') as f:
+
+    metadata_file = pdf_file.replace(".pdf", "_metadata.json")
+    with open(metadata_file, "w") as f:
         json.dump(metadata, f, indent=2)
-    
+
     print(f"✅ Capitec 100M ZAR pack generated: {pdf_file}")
     print(f"✅ Metadata saved: {metadata_file}")
-    
+
     return pdf_file
 
 
 def generate_citibank_1b_pack():
     """Generate 11-document pack for Citibank 1B USD transfer"""
-    print("\n" + "="*80)
+    print("\n" + "=" * 80)
     print("GENERATING CITIBANK 1B USD 11-DOCUMENT PACK")
-    print("="*80)
-    
+    print("=" * 80)
+
     citibank_data = {
         "kore_id": "KORE-TXN-1B-PAPAS-CITI1B01",
         "workflow_id": "PAPAS-CITIBANK-1B-1759683802",
@@ -90,50 +93,47 @@ def generate_citibank_1b_pack():
         "beneficiary_address": "1748 Broadway, New York, NY 10019, USA",
         "bank_officer": "Michael Yorio, Vice President Business Branch Manager",
         "officer_phone": "212-489-2768",
-        "officer_email": "Michael.yorio@citi.com"
+        "officer_email": "Michael.yorio@citi.com",
     }
-    
+
     pdf_file = generate_standard_settlement_pdf(citibank_data)
-    
+
     metadata = {
         "transfer_type": "CITIBANK_1B_USD",
         "pdf_file": pdf_file,
         "transaction_data": citibank_data,
-        "generation_timestamp": datetime.now(timezone.utc).isoformat()
+        "generation_timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
-    metadata_file = pdf_file.replace('.pdf', '_metadata.json')
-    with open(metadata_file, 'w') as f:
+
+    metadata_file = pdf_file.replace(".pdf", "_metadata.json")
+    with open(metadata_file, "w") as f:
         json.dump(metadata, f, indent=2)
-    
+
     print(f"✅ Citibank 1B USD pack generated: {pdf_file}")
     print(f"✅ Metadata saved: {metadata_file}")
-    
+
     return pdf_file
 
 
 def main():
-    print("\n" + "="*80)
+    print("\n" + "=" * 80)
     print("CAPITEC & CITIBANK 11-DOCUMENT SETTLEMENT PACK GENERATOR")
-    print("="*80)
+    print("=" * 80)
     print(f"Start time: {datetime.now(timezone.utc).isoformat()}")
-    
+
     capitec_pdf = generate_capitec_100m_pack()
-    
+
     citibank_pdf = generate_citibank_1b_pack()
-    
-    print("\n" + "="*80)
+
+    print("\n" + "=" * 80)
     print("✅ ALL 11-DOCUMENT PACKS GENERATED SUCCESSFULLY")
-    print("="*80)
+    print("=" * 80)
     print(f"\n📄 Capitec 100M ZAR Pack: {capitec_pdf}")
     print(f"📄 Citibank 1B USD Pack: {citibank_pdf}")
     print(f"\nCompletion time: {datetime.now(timezone.utc).isoformat()}")
-    print("="*80 + "\n")
-    
-    return {
-        "capitec_pdf": capitec_pdf,
-        "citibank_pdf": citibank_pdf
-    }
+    print("=" * 80 + "\n")
+
+    return {"capitec_pdf": capitec_pdf, "citibank_pdf": citibank_pdf}
 
 
 if __name__ == "__main__":

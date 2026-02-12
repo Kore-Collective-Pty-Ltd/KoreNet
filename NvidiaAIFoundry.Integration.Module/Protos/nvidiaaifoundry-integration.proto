@@ -2,9 +2,9 @@ syntax = "proto3";
 
 option csharp_namespace = "NvidiaAIFoundry.Integration.Module";
 
-package nvidiaaifoundry-integration;
+package nvidiaaifoundry_integration;
 
-service NvidiaAIFoundry.IntegrationService {
+service NvidiaAIFoundryIntegrationService {
   rpc GetHealth (HealthRequest) returns (HealthResponse);
 }
 

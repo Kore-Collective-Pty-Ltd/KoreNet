@@ -240,4 +240,66 @@ namespace KoreNet.API.Models
         public string Status { get; set; } = string.Empty;
     }
 
+    /// <summary>
+    /// ABSA OpenBanking webhook payload for bank payment status updates.
+    /// Received when ABSA sends payment callbacks (ACK, credit confirmation, etc.)
+    /// </summary>
+    public class AbsaOpenBankingWebhook
+    {
+        /// <summary>Event type: PAYMENT_ACK, PAYMENT_CREDITED, PAYMENT_FAILED, PAYMENT_REVERSED</summary>
+        public string EventType { get; set; } = string.Empty;
+
+        /// <summary>SWIFT UETR (Unique End-to-End Transaction Reference)</summary>
+        public string Uetr { get; set; } = string.Empty;
+
+        /// <summary>KoreNet KoreID for internal tracking</summary>
+        public string? KoreId { get; set; }
+
+        /// <summary>Bank's internal reference number</summary>
+        public string? BankReference { get; set; }
+
+        /// <summary>Payment status: PENDING, PROCESSING, CREDITED, FAILED, REVERSED</summary>
+        public string Status { get; set; } = string.Empty;
+
+        /// <summary>Transfer amount</summary>
+        public decimal Amount { get; set; }
+
+        /// <summary>Currency code (e.g., ZAR)</summary>
+        public string Currency { get; set; } = string.Empty;
+
+        /// <summary>Whether the credit has been confirmed by the receiving bank</summary>
+        public bool CreditConfirmed { get; set; }
+
+        /// <summary>Value date of the transfer</summary>
+        public DateTime? ValueDate { get; set; }
+
+        /// <summary>Beneficiary account number</summary>
+        public string? BeneficiaryAccount { get; set; }
+
+        /// <summary>Beneficiary name</summary>
+        public string? BeneficiaryName { get; set; }
+
+        /// <summary>Timestamp of the webhook event</summary>
+        public DateTime Timestamp { get; set; }
+
+        /// <summary>LICK signature for webhook validation</summary>
+        public string? Signature { get; set; }
+
+        /// <summary>Additional metadata from the bank</summary>
+        public Dictionary<string, object>? Metadata { get; set; }
+    }
+
+    /// <summary>
+    /// Result of processing an ABSA OpenBanking webhook
+    /// </summary>
+    public class AbsaWebhookResult
+    {
+        public bool Success { get; set; }
+        public string Uetr { get; set; } = string.Empty;
+        public string? Status { get; set; }
+        public string? Message { get; set; }
+        public string? ErrorMessage { get; set; }
+        public DateTime ProcessedAt { get; set; }
+    }
+
 }

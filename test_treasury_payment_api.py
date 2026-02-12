@@ -10,7 +10,7 @@ BEARER_TOKEN = os.getenv("KORENET_API_TOKEN", "your-bearer-token-here")
 headers = {
     "Authorization": f"Bearer {BEARER_TOKEN}",
     "Content-Type": "application/json",
-    "Idempotency-Key": f"test-{datetime.now().timestamp()}"
+    "Idempotency-Key": f"test-{datetime.now().timestamp()}",
 }
 
 print("=" * 80)
@@ -25,15 +25,19 @@ recipient_payload = {
     "Provider": "devin-platform",
     "AccountIdentifier": None,
     "Notes": "Auto-created by KoreTreasury for DevOps credits purchase",
-    "Metadata": json.dumps({
-        "created_by": "bryan@korechain.cloud",
-        "purpose": "devops_credits_purchase",
-        "stripe_customer_id": "cus_SjeU4HKCib9l5i"
-    })
+    "Metadata": json.dumps(
+        {
+            "created_by": "bryan@korechain.cloud",
+            "purpose": "devops_credits_purchase",
+            "stripe_customer_id": "cus_SjeU4HKCib9l5i",
+        }
+    ),
 }
 
 try:
-    response = requests.post(f"{API_BASE_URL}/recipients", headers=headers, json=recipient_payload)
+    response = requests.post(
+        f"{API_BASE_URL}/recipients", headers=headers, json=recipient_payload
+    )
     print(f"Status: {response.status_code}")
     print(f"Response: {json.dumps(response.json(), indent=2)}")
     recipient_code = response.json()["RecipientCode"]
@@ -49,14 +53,15 @@ reservation_payload = {
     "Currency": "USD",
     "Purpose": "devops_credits_purchase",
     "Reference": "DEV-CRED-2025-1001",
-    "Metadata": json.dumps({
-        "initiated_by": "bryan@korechain.cloud",
-        "target": "bryan@korechain.cloud"
-    })
+    "Metadata": json.dumps(
+        {"initiated_by": "bryan@korechain.cloud", "target": "bryan@korechain.cloud"}
+    ),
 }
 
 try:
-    response = requests.post(f"{API_BASE_URL}/reservations", headers=headers, json=reservation_payload)
+    response = requests.post(
+        f"{API_BASE_URL}/reservations", headers=headers, json=reservation_payload
+    )
     print(f"Status: {response.status_code}")
     print(f"Response: {json.dumps(response.json(), indent=2)}")
     reservation_id = response.json()["ReservationId"]
@@ -78,21 +83,20 @@ transfer_payload = {
         "Method": "platform_credit_by_email",
         "Details": {
             "Email": "bryan@korechain.cloud",
-            "Notes": "Top-up credits for developer usage"
-        }
+            "Notes": "Top-up credits for developer usage",
+        },
     },
-    "Metadata": {
-        "Project": "korenet",
-        "RequestedBy": "bryan@korechain.cloud"
-    },
+    "Metadata": {"Project": "korenet", "RequestedBy": "bryan@korechain.cloud"},
     "Webhook": {
         "OnSuccess": "https://rails.korenet.cloud/api/treasury/ipn",
-        "OnFailure": "https://rails.korenet.cloud/api/treasury/ipn"
-    }
+        "OnFailure": "https://rails.korenet.cloud/api/treasury/ipn",
+    },
 }
 
 try:
-    response = requests.post(f"{API_BASE_URL}/transfers", headers=headers, json=transfer_payload)
+    response = requests.post(
+        f"{API_BASE_URL}/transfers", headers=headers, json=transfer_payload
+    )
     print(f"Status: {response.status_code}")
     print(f"Response: {json.dumps(response.json(), indent=2)}")
     transfer_id = response.json()["TransferId"]
@@ -103,7 +107,9 @@ except Exception as e:
 
 print("\n4. Checking transfer status...")
 try:
-    response = requests.get(f"{API_BASE_URL}/transfers/{transfer_id}/status", headers=headers)
+    response = requests.get(
+        f"{API_BASE_URL}/transfers/{transfer_id}/status", headers=headers
+    )
     print(f"Status: {response.status_code}")
     print(f"Response: {json.dumps(response.json(), indent=2)}")
 except Exception as e:
@@ -111,7 +117,9 @@ except Exception as e:
 
 print("\n5. Committing reservation...")
 try:
-    response = requests.post(f"{API_BASE_URL}/reservations/{reservation_id}/commit", headers=headers)
+    response = requests.post(
+        f"{API_BASE_URL}/reservations/{reservation_id}/commit", headers=headers
+    )
     print(f"Status: {response.status_code}")
     print(f"Response: {json.dumps(response.json(), indent=2)}")
     print(f"✅ Reservation committed")

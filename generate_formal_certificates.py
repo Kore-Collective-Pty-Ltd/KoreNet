@@ -7,9 +7,10 @@ import json
 import os
 from datetime import datetime, timezone
 
+
 def generate_kore_collective_certificate(bond_data):
     """Generate formal Kore Collective Certificate content"""
-    
+
     certificate_content = f"""
 KORE COLLECTIVE CERTIFICATE
 ═══════════════════════════════════════════════════════════════
@@ -57,12 +58,13 @@ Authorized Signatory: Kore Society
 Certificate Status: ✅ ISSUED AND ACTIVE
 ═══════════════════════════════════════════════════════════════
 """
-    
+
     return certificate_content
+
 
 def generate_lloyds_wrap_certificate(bond_data):
     """Generate Lloyd's of London wrap certificate content"""
-    
+
     certificate_content = f"""
 LLOYD'S OF LONDON INSURANCE CERTIFICATE
 ═══════════════════════════════════════════════════════════════
@@ -111,12 +113,13 @@ Lloyd's Seal: [OFFICIAL LLOYD'S SEAL]
 Certificate Status: ✅ ACTIVE COVERAGE
 ═══════════════════════════════════════════════════════════════
 """
-    
+
     return certificate_content
+
 
 def generate_promissory_bond_certificate(bond_data):
     """Generate promissory bond certificate content"""
-    
+
     certificate_content = f"""
 PROMISSORY BOND CERTIFICATE
 ═══════════════════════════════════════════════════════════════
@@ -150,33 +153,34 @@ Promissory Bond Division
 Certificate Status: ✅ ISSUED AND ACTIVE
 ═══════════════════════════════════════════════════════════════
 """
-    
+
     return certificate_content
+
 
 def main():
     """Generate all formal certificates"""
-    
-    with open('bond_execution_data.json', 'r') as f:
+
+    with open("bond_execution_data.json", "r") as f:
         bond_data = json.load(f)
-    
+
     print("🏛️ Generating formal certificates for Groenewald-Kweekkraal Trust bonds...")
-    
+
     kore_cert = generate_kore_collective_certificate(bond_data)
-    with open('kore-collective-certificate.txt', 'w') as f:
+    with open("kore-collective-certificate.txt", "w") as f:
         f.write(kore_cert)
-    
+
     lloyds_cert = generate_lloyds_wrap_certificate(bond_data)
-    with open('lloyds-wrap-certificate.txt', 'w') as f:
+    with open("lloyds-wrap-certificate.txt", "w") as f:
         f.write(lloyds_cert)
-    
+
     promissory_cert = generate_promissory_bond_certificate(bond_data)
-    with open('promissory-bond-certificate.txt', 'w') as f:
+    with open("promissory-bond-certificate.txt", "w") as f:
         f.write(promissory_cert)
-    
+
     print("✅ Formal certificates generated successfully!")
     print("📄 Generated certificates:")
     print("   - kore-collective-certificate.txt")
-    print("   - lloyds-wrap-certificate.txt") 
+    print("   - lloyds-wrap-certificate.txt")
     print("   - promissory-bond-certificate.txt")
     print()
     print("📋 BOND ISSUANCE SUMMARY:")
@@ -185,6 +189,7 @@ def main():
     print(f"   Total Bond Value: ${bond_data['totalBondValue']:,} USD")
     print(f"   Total Insurance Coverage: ${bond_data['totalInsuranceCoverage']:,} USD")
     print(f"   Status: {bond_data['status']}")
+
 
 if __name__ == "__main__":
     main()

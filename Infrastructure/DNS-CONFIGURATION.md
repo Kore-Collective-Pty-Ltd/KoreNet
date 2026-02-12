@@ -4,7 +4,10 @@
 KoreNet DNS is managed through Azure Public DNS zones. All korenet.cloud subdomains point to the production Kubernetes ingress controller IP.
 
 ## Current Production IP
-**Ingress Controller IP: 4.157.37.241**
+**Ingress Controller IP: 4.157.37.241** (LOCKED - DO NOT CHANGE)
+
+> **IMPORTANT**: This static IP is permanently locked for all korenet.cloud and korenet.vip domains.
+> Any changes to this IP require explicit authorization from infrastructure administrators.
 
 ## DNS A Records (Azure DNS)
 The following A records are configured in Azure DNS (resource group: korenetprod, zone: korenet.cloud):

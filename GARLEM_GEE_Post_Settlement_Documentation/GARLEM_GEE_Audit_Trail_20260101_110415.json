@@ -1,0 +1,333 @@
+{
+  "audit_id": "AUDIT-GARLEM-20260101_110415-4730743F",
+  "generation_time": "2026-01-01T11:04:15.888022+00:00",
+  "transfer": {
+    "kore_id": "KORE-TXN-01012601/0D517DCD-DE4E-496A-805F-5F58",
+    "uetr": "527cd590-e78e-4a29-8041-8d48da3e86f6",
+    "trn": "TRN-DNB-20260101105411",
+    "treasury_ticket": "TKT-DNB-TREAS-20260101-C997698B",
+    "amount": 1000000.0,
+    "currency": "ZAR",
+    "source_account": "DNB-TREASURY-001",
+    "source_name": "DNB Treasury Account",
+    "source_bank": "DNB Bank",
+    "source_swift": "DNBAZAJJ",
+    "destination_account": "63161194625",
+    "destination_name": "GARLEM GEE INVESTMENTS (PTY)LTD",
+    "destination_bank": "First National Bank",
+    "destination_swift": "FIRNZAJJ",
+    "reference": "DNB Treasury Transfer to GARLEM GEE INVESTMENTS",
+    "escrow_id": "ESC-DNB-GARLEM-20260101-8E1CAB93",
+    "release_id": "REL-20260101105411-0CF104",
+    "compliance_cert": "CC-20260101-EF2BC34D",
+    "gfo_id": "GFO-20260101105411-E602D5DD",
+    "closing_id": "LMC-20260101-D5A217B8",
+    "settlement_id": "SET-DNB-GARLEM-20260101",
+    "orchestro_id": "ORCH-4D16B46F",
+    "uv_session_id": "UV-FE068EB5",
+    "omnivision_id": "OV-B755AC90",
+    "execution_time": "2026-01-01T10:54:11+00:00",
+    "settlement_time": "2026-01-01T10:54:21+00:00",
+    "settlement_status": "SETTLED",
+    "gfo_status": "COMPLETE",
+    "funds_visible": true,
+    "funds_spendable": true,
+    "transfer_type": "TREASURY_TRANSFER",
+    "settlement_type": "T+0 IMMEDIATE",
+    "risk_classification": "domestic",
+    "swift_confirmation": {
+      "mt103_generated": true,
+      "pacs008_generated": true,
+      "gpi_tracker_status": "ACSC",
+      "credit_confirmation_status": "CONFIRMED",
+      "ack_reference": "ACK-CA9F41FF"
+    }
+  },
+  "execution_phases": [
+    {
+      "phase": 1,
+      "name": "Pre-execution Validation",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-01T10:54:11+00:00"
+    },
+    {
+      "phase": 2,
+      "name": "LICK Authentication (All Variants)",
+      "status": "COMPLETED",
+      "variants": 11
+    },
+    {
+      "phase": 3,
+      "name": "Account Orchestro Integration",
+      "status": "COMPLETED",
+      "orchestro_id": "ORCH-4D16B46F"
+    },
+    {
+      "phase": 4,
+      "name": "UV Activation",
+      "status": "COMPLETED",
+      "session_id": "UV-FE068EB5"
+    },
+    {
+      "phase": 5,
+      "name": "OmniVision Integration",
+      "status": "COMPLETED",
+      "omnivision_id": "OV-B755AC90"
+    },
+    {
+      "phase": 6,
+      "name": "Escrow Smart Contract",
+      "status": "COMPLETED",
+      "escrow_id": "ESC-DNB-GARLEM-20260101-8E1CAB93"
+    },
+    {
+      "phase": 7,
+      "name": "Treasury Fund Reservation",
+      "status": "COMPLETED"
+    },
+    {
+      "phase": 8,
+      "name": "SWIFT Message Generation",
+      "status": "COMPLETED",
+      "mt103": true,
+      "pacs008": true
+    },
+    {
+      "phase": 9,
+      "name": "Transfer Execution",
+      "status": "COMPLETED"
+    },
+    {
+      "phase": 10,
+      "name": "SWIFT gpi Tracker",
+      "status": "COMPLETED",
+      "tracker_status": "ACSC"
+    },
+    {
+      "phase": 11,
+      "name": "Settlement Confirmation",
+      "status": "COMPLETED",
+      "settlement_type": "T+0"
+    },
+    {
+      "phase": 12,
+      "name": "SWIFT Credit Transfer Confirmation",
+      "status": "COMPLETED"
+    },
+    {
+      "phase": 13,
+      "name": "ULL Broadcast",
+      "status": "COMPLETED",
+      "targets": 12
+    },
+    {
+      "phase": 14,
+      "name": "Release Workflow",
+      "status": "COMPLETED",
+      "steps": 8
+    },
+    {
+      "phase": 15,
+      "name": "GFO Protocol",
+      "status": "COMPLETED",
+      "operations": 16
+    },
+    {
+      "phase": 16,
+      "name": "KIP Resync",
+      "status": "COMPLETED"
+    },
+    {
+      "phase": 17,
+      "name": "Documentation Generation",
+      "status": "COMPLETED"
+    }
+  ],
+  "gfo_operations": [
+    {
+      "op": 1,
+      "name": "GFO_CLOSING_INIT",
+      "status": "COMPLETED",
+      "mandatory": false
+    },
+    {
+      "op": 2,
+      "name": "GFO_CLOSING_VALIDATE",
+      "status": "COMPLETED",
+      "mandatory": false
+    },
+    {
+      "op": 3,
+      "name": "GFO_CLOSING_LOCK",
+      "status": "COMPLETED",
+      "mandatory": false
+    },
+    {
+      "op": 4,
+      "name": "GFO_CLOSING_SNAPSHOT",
+      "status": "COMPLETED",
+      "mandatory": false
+    },
+    {
+      "op": 5,
+      "name": "GFO_CLOSING_EXECUTE",
+      "status": "COMPLETED",
+      "mandatory": false
+    },
+    {
+      "op": 6,
+      "name": "GFO_CLOSING_VERIFY",
+      "status": "COMPLETED",
+      "mandatory": false
+    },
+    {
+      "op": 7,
+      "name": "GFO_CLOSING_COMMIT",
+      "status": "COMPLETED",
+      "mandatory": false
+    },
+    {
+      "op": 8,
+      "name": "GFO_CLOSING_BROADCAST",
+      "status": "COMPLETED",
+      "mandatory": false
+    },
+    {
+      "op": 9,
+      "name": "GFO_CLOSING_SYNC",
+      "status": "COMPLETED",
+      "mandatory": false
+    },
+    {
+      "op": 10,
+      "name": "GFO_CLOSING_CONFIRM",
+      "status": "COMPLETED",
+      "mandatory": false
+    },
+    {
+      "op": 11,
+      "name": "GFO_CLOSING_RELEASE",
+      "status": "COMPLETED",
+      "mandatory": false
+    },
+    {
+      "op": 12,
+      "name": "GFO_CLOSING_AUDIT",
+      "status": "COMPLETED",
+      "mandatory": false
+    },
+    {
+      "op": 13,
+      "name": "GFO_CLOSING_ARCHIVE",
+      "status": "COMPLETED",
+      "mandatory": false
+    },
+    {
+      "op": 14,
+      "name": "FORCED_INDEX_RESET",
+      "status": "COMPLETED",
+      "mandatory": true
+    },
+    {
+      "op": 15,
+      "name": "FORCED_NODE_RECALIBRATE",
+      "status": "COMPLETED",
+      "mandatory": true
+    },
+    {
+      "op": 16,
+      "name": "FORCED_FINALIZE",
+      "status": "COMPLETED",
+      "mandatory": true
+    }
+  ],
+  "lick_authentication": [
+    {
+      "variant": "standard",
+      "status": "AUTHENTICATED"
+    },
+    {
+      "variant": "uv",
+      "status": "AUTHENTICATED"
+    },
+    {
+      "variant": "omni-view",
+      "status": "AUTHENTICATED"
+    },
+    {
+      "variant": "omega-celestial",
+      "status": "AUTHENTICATED"
+    },
+    {
+      "variant": "omega-ultra-sovereign-universal",
+      "status": "AUTHENTICATED"
+    },
+    {
+      "variant": "omega-celestial-sovereign-quantum",
+      "status": "AUTHENTICATED"
+    },
+    {
+      "variant": "omega-ultra-prime-infinity+++",
+      "status": "AUTHENTICATED"
+    },
+    {
+      "variant": "primeval-grandmaster",
+      "status": "AUTHENTICATED"
+    },
+    {
+      "variant": "totality-imax-global-audit-korenation-koreiso",
+      "status": "AUTHENTICATED"
+    },
+    {
+      "variant": "sovereign",
+      "status": "AUTHENTICATED"
+    },
+    {
+      "variant": "universal",
+      "status": "AUTHENTICATED"
+    }
+  ],
+  "compliance": {
+    "kyc_aml": "CLEARED",
+    "sanctions": "PASSED",
+    "source_of_funds": "VERIFIED",
+    "sarb_compliance": "COMPLIANT",
+    "basel_iii": "COMPLIANT",
+    "fatf_travel_rule": "COMPLIANT"
+  },
+  "release_codes": {
+    "escrow_id": "ESC-DNB-GARLEM-20260101-8E1CAB93",
+    "release_id": "REL-20260101105411-0CF104",
+    "compliance_cert": "CC-20260101-EF2BC34D",
+    "gfo_id": "GFO-20260101105411-E602D5DD",
+    "closing_id": "LMC-20260101-D5A217B8",
+    "settlement_id": "SET-DNB-GARLEM-20260101"
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "title": "Governor",
+      "organization": "Kore Collective Pty Ltd",
+      "signature_id": "SIG-BWM-4579AEEF"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "title": "Institutional Authority",
+      "organization": "Kore Society DAO",
+      "signature_id": "SIG-KSDAO-0DE48B57"
+    },
+    {
+      "name": "General Benjii",
+      "title": "Primary Authority",
+      "organization": "KoreNet Settlement Authority",
+      "signature_id": "SIG-GB-4978F73E"
+    },
+    {
+      "name": "Notary Public",
+      "title": "Legal Notarization",
+      "organization": "Republic of South Africa",
+      "signature_id": "SIG-NP-4DC10057"
+    }
+  ],
+  "audit_status": "COMPLETE"
+}

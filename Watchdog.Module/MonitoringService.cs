@@ -127,7 +127,7 @@ public class MonitoringService : IMonitoringService
 
     public async Task TriggerHealthCheckAsync(string serviceId)
     {
-        var service = _services.FirstOrDefault(s => s.ServiceId == serviceId);
+        var service = _services.FirstOrDefault(s => s.Id == serviceId);
         if (service == null)
         {
             throw new ArgumentException($"Service {serviceId} not found");

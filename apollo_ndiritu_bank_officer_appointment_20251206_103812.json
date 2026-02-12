@@ -1,0 +1,384 @@
+{
+  "appointment_id": "APPT-EE88F25A13F2",
+  "officer_id": "OFF-C04BAD72",
+  "kore_id": "06122501/16823B88-A482-423B-8F0C-AD37",
+  "officer_details": {
+    "full_name": "Apollo Njoroge Ndiritu",
+    "title": "Bank Officer",
+    "role": "Treasury Operations Officer",
+    "department": "Corporate Treasury",
+    "passport_number": "CK27618",
+    "nationality": "Kenyan",
+    "date_of_birth": "1970-01-21"
+  },
+  "bank_details": {
+    "bank_name": "African Banking Corporation",
+    "bank_legal_name": "African Banking Corporation Limited",
+    "swift_code": "ABORKENX",
+    "branch_code": "001",
+    "branch_name": "ABC Corporate Banking",
+    "jurisdiction": "Kenya"
+  },
+  "account_assignment": {
+    "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+    "account_number": "ABC-EABDADF9B6BD",
+    "account_holder": "Kore Collective Pty Ltd",
+    "account_type": "Sovereign Treasury"
+  },
+  "appointment_status": "COMPLETED",
+  "effective_date": "2025-12-06",
+  "execution_results": {
+    "kyc_aml_verification": {
+      "verification_id": "KYC-9347EC2F9C14",
+      "subject": "Apollo Njoroge Ndiritu",
+      "passport_number": "CK27618",
+      "nationality": "Kenyan",
+      "checks_performed": {
+        "identity_verification": {
+          "status": "VERIFIED",
+          "document_type": "Passport",
+          "document_number": "CK27618",
+          "issuing_country": "Kenya",
+          "expiry_date": "2029-04-22",
+          "mrz_validated": true,
+          "timestamp": "2025-12-06T10:38:12.265797+00:00"
+        },
+        "sanctions_screening": {
+          "status": "CLEARED",
+          "lists_checked": [
+            "OFAC",
+            "UN",
+            "EU",
+            "FATF",
+            "CBK",
+            "Interpol"
+          ],
+          "matches_found": 0,
+          "timestamp": "2025-12-06T10:38:12.265808+00:00"
+        },
+        "pep_screening": {
+          "status": "CLEARED",
+          "is_pep": false,
+          "pep_level": "N/A",
+          "timestamp": "2025-12-06T10:38:12.265812+00:00"
+        },
+        "adverse_media": {
+          "status": "CLEARED",
+          "matches_found": 0,
+          "timestamp": "2025-12-06T10:38:12.265815+00:00"
+        },
+        "criminal_record": {
+          "status": "CLEARED",
+          "jurisdictions_checked": [
+            "Kenya",
+            "International"
+          ],
+          "records_found": 0,
+          "timestamp": "2025-12-06T10:38:12.265817+00:00"
+        },
+        "employment_verification": {
+          "status": "VERIFIED",
+          "employer": "African Banking Corporation",
+          "position": "Bank Officer",
+          "timestamp": "2025-12-06T10:38:12.265819+00:00"
+        }
+      },
+      "overall_status": "APPROVED",
+      "risk_rating": "LOW",
+      "verified_by": "compliance@korenet.cloud",
+      "timestamp": "2025-12-06T10:38:12.265822+00:00"
+    },
+    "officer_profile": {
+      "officer_id": "OFF-C04BAD72",
+      "appointment_id": "APPT-EE88F25A13F2",
+      "kore_id": "06122501/16823B88-A482-423B-8F0C-AD37",
+      "personal_info": {
+        "full_name": "Apollo Njoroge Ndiritu",
+        "surname": "Ndiritu",
+        "given_names": "Apollo Njoroge",
+        "date_of_birth": "1970-01-21",
+        "place_of_birth": "Kiambu, Kenya",
+        "nationality": "Kenyan",
+        "personal_id": "753695"
+      },
+      "passport_info": {
+        "number": "CK27618",
+        "type": "P",
+        "country_code": "KEN",
+        "issuing_authority": "Government of Kenya",
+        "issue_date": "2019-04-23",
+        "expiry_date": "2029-04-22",
+        "mrz_line_1": "P<KENNDIRITU<<APOLLO<NJOROGE<<<<<<<<<<<<<<<",
+        "mrz_line_2": "CK27618<<0KEN7001213M2904227104322455<<<<<<34"
+      },
+      "contact_info": {
+        "residence": "Karen - Miotoni, Miotoni Heights - House No 2",
+        "city": "Nairobi",
+        "country": "Kenya",
+        "email": "apollo.ndiritu@africanbanking.co.ke",
+        "phone": "+27 73 8555959"
+      },
+      "employment_info": {
+        "employee_id": "ABC-EMP-C9CA225E",
+        "title": "Bank Officer",
+        "role": "Treasury Operations Officer",
+        "department": "Corporate Treasury",
+        "start_date": "2025-12-06",
+        "contract_type": "Permanent",
+        "reporting_to": "Chief Treasury Officer",
+        "branch": "African Banking Corporation - Corporate Banking"
+      },
+      "bank_info": {
+        "bank_name": "African Banking Corporation",
+        "bank_legal_name": "African Banking Corporation Limited",
+        "swift_code": "ABORKENX",
+        "branch_code": "001",
+        "branch_name": "ABC Corporate Banking",
+        "jurisdiction": "Kenya"
+      },
+      "account_assignment": {
+        "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+        "account_number": "ABC-EABDADF9B6BD",
+        "account_holder": "Kore Collective Pty Ltd",
+        "account_type": "Sovereign Treasury"
+      },
+      "permissions": [
+        "VIEW_ACCOUNT_BALANCE",
+        "VIEW_TRANSACTIONS",
+        "INITIATE_TRANSFERS",
+        "APPROVE_TRANSFERS_UNDER_1M",
+        "GENERATE_STATEMENTS",
+        "MANAGE_BENEFICIARIES",
+        "ACCESS_TREASURY_REPORTS",
+        "LIAISE_WITH_CLIENTS"
+      ],
+      "access_level": "OFFICER",
+      "status": "ACTIVE",
+      "created_at": "2025-12-06T10:38:12.266075+00:00"
+    },
+    "account_assignment": {
+      "assignment_id": "ASSIGN-0F3C15DE39ED",
+      "officer_id": "OFF-C04BAD72",
+      "officer_name": "Apollo Njoroge Ndiritu",
+      "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+      "account_number": "ABC-EABDADF9B6BD",
+      "account_holder": "Kore Collective Pty Ltd",
+      "bank": "African Banking Corporation",
+      "role": "Primary Bank Officer",
+      "responsibilities": [
+        "Daily account monitoring",
+        "Transaction processing",
+        "Client relationship management",
+        "Compliance reporting",
+        "Treasury operations support"
+      ],
+      "effective_date": "2025-12-06",
+      "status": "ACTIVE",
+      "assigned_at": "2025-12-06T10:38:12.537150+00:00"
+    },
+    "access_credentials": {
+      "credential_id": "CRED-5813FDD84609",
+      "officer_id": "OFF-C04BAD72",
+      "officer_name": "Apollo Njoroge Ndiritu",
+      "username": "apollo.ndiritu@abc.korenet.cloud",
+      "access_token_id": "AT-D64A813EC2D74FDD",
+      "certificate_id": "CERT-D46504EE0FCC",
+      "mfa_enabled": true,
+      "mfa_method": "TOTP + SMS",
+      "ip_whitelist": [
+        "ABC Corporate Network"
+      ],
+      "session_timeout": "8 hours",
+      "password_policy": "90-day rotation, 16+ chars, complexity required",
+      "access_systems": [
+        "KoreNet Portal",
+        "ABC Treasury System",
+        "SWIFT Alliance",
+        "Omnivision UV Dashboard"
+      ],
+      "created_at": "2025-12-06T10:38:12.537400+00:00",
+      "expires_at": "2026-12-06T00:00:00Z"
+    },
+    "multisig_authorization": {
+      "authorization_id": "AUTH-D8A8B8A1",
+      "appointment_id": "APPT-EE88F25A13F2",
+      "officer_id": "OFF-C04BAD72",
+      "officer_name": "Apollo Njoroge Ndiritu",
+      "required_signatures": 2,
+      "signatures_collected": 4,
+      "signatures": [
+        {
+          "signer": "Bryan Wayne Maiden",
+          "title": "Governor",
+          "organization": "Kore Collective Pty Ltd",
+          "signature": "86a33ea304961fac1758717e1539923e1fc344acc41b191ddcacc4a5328beed9",
+          "timestamp": "2025-12-06T10:38:12.537645+00:00"
+        },
+        {
+          "signer": "General Benjii",
+          "title": "Chief Operations Officer",
+          "organization": "Kore Collective Pty Ltd",
+          "signature": "ecc6bfe2d18f57c9b1f6c524e99d13f45f995ae01cbdd05978f1052bdc3bf2f2",
+          "timestamp": "2025-12-06T10:38:12.537655+00:00"
+        },
+        {
+          "signer": "Kore Society Sovereign DAO Cooperative",
+          "title": "Sovereign Authority",
+          "organization": "Kore Society",
+          "signature": "6ca39d15d0e29aaaa5baabcf293d9e957653575f6648566eba7649b80657c409",
+          "timestamp": "2025-12-06T10:38:12.537661+00:00"
+        },
+        {
+          "signer": "Notary Public",
+          "title": "Legal Notary",
+          "organization": "KoreNet Legal Services",
+          "signature": "d9f7003bf7faecaa4df0638c50349bda1cf209965b9c5cb8d51b6c5d3e234bda",
+          "timestamp": "2025-12-06T10:38:12.537665+00:00"
+        }
+      ],
+      "authorization_status": "APPROVED",
+      "authorized_at": "2025-12-06T10:38:12.537668+00:00"
+    },
+    "blockchain_anchor": {
+      "anchor_id": "BA-46A4382705F0",
+      "appointment_id": "APPT-EE88F25A13F2",
+      "officer_id": "OFF-C04BAD72",
+      "chain": "ethereum",
+      "network": "mainnet",
+      "anchor_hash": "9ba5c23fef4943acd28fa2ddf34d97f46ab428438f313317dfe8a4cb631e85a4",
+      "transaction_hash": "0x118d190659324764a89e5835c19183d8",
+      "block_number": 19017492,
+      "confirmations": 12,
+      "status": "CONFIRMED",
+      "anchored_at": "2025-12-06T10:38:12.537899+00:00"
+    },
+    "ull_broadcast": {
+      "broadcast_id": "ULL-BROADCAST-1765017492",
+      "appointment_id": "APPT-EE88F25A13F2",
+      "officer_id": "OFF-C04BAD72",
+      "targets": [
+        {
+          "target": "KoreNetwork",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KoreNetwork-6B999393",
+          "timestamp": "2025-12-06T10:38:12.538153+00:00"
+        },
+        {
+          "target": "KorePulse",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KorePulse-BBA6A0D2",
+          "timestamp": "2025-12-06T10:38:12.538234+00:00"
+        },
+        {
+          "target": "KoreGuard",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KoreGuard-11891836",
+          "timestamp": "2025-12-06T10:38:12.538308+00:00"
+        },
+        {
+          "target": "KoreRouter",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KoreRouter-9725FD6B",
+          "timestamp": "2025-12-06T10:38:12.538383+00:00"
+        },
+        {
+          "target": "KoreSettlement",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KoreSettlement-1B72BC12",
+          "timestamp": "2025-12-06T10:38:12.538455+00:00"
+        },
+        {
+          "target": "BALKC",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-BALKC-E889BDCB",
+          "timestamp": "2025-12-06T10:38:12.538524+00:00"
+        },
+        {
+          "target": "KoreLedger",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KoreLedger-DB47BA25",
+          "timestamp": "2025-12-06T10:38:12.538594+00:00"
+        },
+        {
+          "target": "KoreVault",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KoreVault-89D2BAA3",
+          "timestamp": "2025-12-06T10:38:12.538663+00:00"
+        },
+        {
+          "target": "OmnivisionUV",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-OmnivisionUV-5769FC20",
+          "timestamp": "2025-12-06T10:38:12.538732+00:00"
+        },
+        {
+          "target": "KoreID",
+          "status": "BROADCAST_COMPLETE",
+          "message_id": "ULL-KoreID-1B1EB011",
+          "timestamp": "2025-12-06T10:38:12.538800+00:00"
+        }
+      ],
+      "overall_status": "ALL_BROADCASTS_COMPLETE",
+      "timestamp": "2025-12-06T10:38:12.538872+00:00"
+    }
+  },
+  "operations_log": [
+    {
+      "timestamp": "2025-12-06T10:38:12.265828+00:00",
+      "operation": "KYC/AML Verification",
+      "status": "SUCCESS",
+      "details": {
+        "verification_id": "KYC-9347EC2F9C14"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:38:12.536006+00:00",
+      "operation": "Bank Officer Profile Creation",
+      "status": "SUCCESS",
+      "details": {
+        "officer_id": "OFF-C04BAD72"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:38:12.537157+00:00",
+      "operation": "Treasury Account Assignment",
+      "status": "SUCCESS",
+      "details": {
+        "assignment_id": "ASSIGN-0F3C15DE39ED"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:38:12.537408+00:00",
+      "operation": "Access Credentials Generation",
+      "status": "SUCCESS",
+      "details": {
+        "credential_id": "CRED-5813FDD84609"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:38:12.537672+00:00",
+      "operation": "Multisig Authorization",
+      "status": "SUCCESS",
+      "details": {
+        "auth_id": "AUTH-D8A8B8A1"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:38:12.537904+00:00",
+      "operation": "Blockchain Anchoring",
+      "status": "SUCCESS",
+      "details": {
+        "tx_hash": "0x118d190659324764a89e5835c19183d8"
+      }
+    },
+    {
+      "timestamp": "2025-12-06T10:38:12.538879+00:00",
+      "operation": "ULL Broadcast",
+      "status": "SUCCESS",
+      "details": {
+        "targets": 10
+      }
+    }
+  ],
+  "generated_at": "2025-12-06T10:38:12.539127+00:00"
+}

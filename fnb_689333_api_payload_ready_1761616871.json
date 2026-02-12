@@ -1,0 +1,55 @@
+{
+  "payload": {
+    "transferId": "FNB-ZAR-20251028011338-AFFB4989",
+    "koreId": "10280113/e701e693-858f-49e6-a0b3-009a51fa5ba2",
+    "uetr": "be477db5-7331-405e-8b54-e647968af669",
+    "fromVaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "toRecipientCode": "FIRNZAJJ",
+    "beneficiary": {
+      "accountHolder": "FNB Commercial Account",
+      "accountNumber": "62176919896",
+      "branchCode": "270150",
+      "swiftCode": "FIRNZAJJ",
+      "bankName": "First National Bank"
+    },
+    "amount": 689333.0,
+    "currency": "ZAR",
+    "reference": "FNB Commercial Payment - Production Execution",
+    "flashSettle": true,
+    "anchoring": true,
+    "realTimeSettlement": true,
+    "settlementMode": "T+0",
+    "sourceBridge": "investec",
+    "payoutRoute": "investec->fnb-zar",
+    "signers": [
+      "bryan-maiden",
+      "general-benjii",
+      "settlement.executor@korenet.vip"
+    ],
+    "approvedExecution": true,
+    "dryRun": false,
+    "productionMode": true,
+    "superadminOverride": true,
+    "escrowEnabled": true,
+    "escrowLayers": [
+      "AccountValidationEscrow",
+      "SARBSettlementEscrow",
+      "LedgerPostingEscrow",
+      "ReconciliationEscrow",
+      "PaymentExecutionEscrow",
+      "ProductSyncEscrow"
+    ]
+  },
+  "headers": {
+    "Content-Type": "application/json",
+    "x-lick-ts": "1761616870",
+    "x-lick-sig": "3JtvhB+AghrzmegrOvRVHLHaGgyJUSDf+DeUQ2Hv1Aw=",
+    "x-sentinel-trace": "7e1487a8-9e27-4071-a890-6890b3c09e7f",
+    "x-krpt-route": "fabric-payments",
+    "idempotency-key": "3fd08e1e-40ac-4e8f-93bd-ac6a6a0b45c1",
+    "audit-tags": "org=KORE,env=prod,team=payments",
+    "X-KoreNet-Client": "production-transfer/v2.0"
+  },
+  "jwt_token_preview": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJic...",
+  "timestamp": "2025-10-28T02:01:11.215446+00:00"
+}

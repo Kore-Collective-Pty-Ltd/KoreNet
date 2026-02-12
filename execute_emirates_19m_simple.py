@@ -33,20 +33,17 @@ payment_data = {
     "kore_id": kore_id,
     "trace_id": trace_id,
     "timestamp": datetime.now().isoformat(),
-    
     # Amount and Currency
     "amount": 19000000.00,
     "currency": "USD",
-    
     # Sender Configuration
     "sender": {
         "vault_id": "1560706447",
         "account": "INVESTEC-NOSTRO-MARJORIE-20B",
         "bank": "Capitec Bank",
         "swift": "CABLZAJJ",
-        "country": "ZA"
+        "country": "ZA",
     },
-    
     # Beneficiary Configuration
     "beneficiary": {
         "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
@@ -55,9 +52,8 @@ payment_data = {
         "bank": "Emirates Islamic Bank (P.J.S.C)",
         "swift": "MEBLAEADXXX",
         "country": "AE",
-        "location": "Dubai"
+        "location": "Dubai",
     },
-    
     # Settlement Configuration
     "settlement": {
         "type": "T+0",
@@ -65,27 +61,34 @@ payment_data = {
         "settlement_first": True,
         "production_mode": True,
         "dry_run": False,
-        "approved_execution": True
+        "approved_execution": True,
     },
-    
     # Authorization
     "signers": ["bryan-maiden", "governor", "kore-society-dao", "general-benjii"],
-    
     # System Integration
     "system_sync": [
-        "koreid", "korenow", "korenation", "korerouter",
-        "koreoracle", "koreledger", "ull", "universal_settlement",
-        "payment_reconciler", "payment_gateway", "visibility",
-        "escrow_contract", "barclays_suisse", "korepulse", "koreguard"
+        "koreid",
+        "korenow",
+        "korenation",
+        "korerouter",
+        "koreoracle",
+        "koreledger",
+        "ull",
+        "universal_settlement",
+        "payment_reconciler",
+        "payment_gateway",
+        "visibility",
+        "escrow_contract",
+        "barclays_suisse",
+        "korepulse",
+        "koreguard",
     ],
-    
     # Ledger Operations
     "ledger_operations": {
         "merge_settlement_ledger": True,
         "merge_deposit_ledger": True,
-        "sync_account_ledger": True
+        "sync_account_ledger": True,
     },
-    
     # Comprehensive Documentation Package
     "documentation": {
         "generate_comprehensive_pack": True,
@@ -106,9 +109,9 @@ payment_data = {
         "include_digital_notarization": True,
         "notarized_by": [
             "BW Maiden",
-            "Governor", 
+            "Governor",
             "Kore Society Sovereign DAO Cooperative",
-            "General Benjii"
+            "General Benjii",
         ],
         "letterhead": "Kore Collective",
         "letterhead_registry": "2020/118214/07",
@@ -116,19 +119,21 @@ payment_data = {
         "include_black_screen": True,
         "include_ack_request": True,
         "verbose_traces": True,
-        "format": ["PDF", "DOCX"]
-    }
+        "format": ["PDF", "DOCX"],
+    },
 }
 
 # Save configuration
-output_file = f"emirates_19m_payment_config_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-with open(output_file, 'w') as f:
+output_file = (
+    f"emirates_19m_payment_config_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+)
+with open(output_file, "w") as f:
     json.dump(payment_data, f, indent=2)
 
 print(f"✅ Payment configuration generated: {output_file}")
 print(f"\nConfiguration Summary:")
 print(f"  - Production Mode: ENABLED")
-print(f"  - Dry Run: DISABLED") 
+print(f"  - Dry Run: DISABLED")
 print(f"  - Settlement: T+0 Flash Settlement")
 print(f"  - Signers: 4 (Bryan Maiden, Governor, Kore Society DAO, General Benjii)")
 print(f"  - System Sync: {len(payment_data['system_sync'])} systems")

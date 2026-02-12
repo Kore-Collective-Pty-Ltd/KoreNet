@@ -31,27 +31,30 @@ print(f"\n{'='*80}")
 print("CAPITEC TO NKEZA TRADING - PAYMENT EXECUTION")
 print(f"{'='*80}\n")
 
+
 def generate_kore_id():
     timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"KORE-TXN-{timestamp}-{unique_id}"
 
+
 def generate_lick_signature(body: dict) -> tuple:
     timestamp = str(int(time.time() * 1000))
-    body_str = json.dumps(body, separators=(',', ':'))
+    body_str = json.dumps(body, separators=(",", ":"))
     message = f"{body_str}\n{timestamp}".encode()
     signature = hmac.new(JWT_SECRET, message, hashlib.sha256).hexdigest()
     return timestamp, signature
 
+
 def execute_payment(amount: float, description: str):
     kore_id = generate_kore_id()
-    
+
     print(f"\n{'='*60}")
     print(f"Payment: {description}")
     print(f"Amount: R{amount:,.2f} ZAR")
     print(f"KoreID: {kore_id}")
     print(f"{'='*60}\n")
-    
+
     # Payment payload
     payment_data = {
         "kore_id": kore_id,
@@ -66,19 +69,28 @@ def execute_payment(amount: float, description: str):
         "payment_method": "SWIFT",
         "settlement_type": "T+0",
         "sync_systems": [
-            "koreid", "korenow", "korenation", "korerouter",
-            "koreoracle", "koreledger", "ull", "universal_settlement",
-            "payment_reconciler", "payment_gateway", "visibility",
-            "escrow_contract", "barclays_suisse"
+            "koreid",
+            "korenow",
+            "korenation",
+            "korerouter",
+            "koreoracle",
+            "koreledger",
+            "ull",
+            "universal_settlement",
+            "payment_reconciler",
+            "payment_gateway",
+            "visibility",
+            "escrow_contract",
+            "barclays_suisse",
         ],
         "ledger_operations": {
             "merge_settlement_ledger": True,
-            "merge_deposit_ledger": True
-        }
+            "merge_deposit_ledger": True,
+        },
     }
-    
+
     timestamp, signature = generate_lick_signature(payment_data)
-    
+
     headers = {
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
@@ -86,9 +98,9 @@ def execute_payment(amount: float, description: str):
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "direct",
         "idempotency_key": str(uuid.uuid4()),
-        "audit_tags": "org=KORE,env=prod,team=payments"
+        "audit_tags": "org=KORE,env=prod,team=payments",
     }
-    
+
     print("Executing payment with full system sync...")
     print(f"  → API: {API_BASE_URL}/v1/payments/execute")
     print(f"  → Syncing with: KoreID, KoreNow, KoreNation, KoreRouter,")
@@ -96,17 +108,17 @@ def execute_payment(amount: float, description: str):
     print(f"     Payment Reconciler, Payment Gateway, Visibility,")
     print(f"     Escrow Contract, Barclays Suisse")
     print(f"  → Merging with settlement and deposit ledgers")
-    
+
     try:
         response = requests.post(
             f"{API_BASE_URL}/v1/payments/execute",
             json=payment_data,
             headers=headers,
-            timeout=60
+            timeout=60,
         )
-        
+
         print(f"\n  Status: {response.status_code}")
-        
+
         if response.status_code in [200, 201, 202]:
             print(f"  ✓ Payment executed successfully")
             if response.text:
@@ -119,15 +131,17 @@ def execute_payment(amount: float, description: str):
             print(f"  ⚠️  Response: {response.status_code}")
             if response.text:
                 print(f"  {response.text[:500]}")
-        
+
         return {
             "kore_id": kore_id,
-            "status": "success" if response.status_code in [200, 201, 202] else "partial",
+            "status": (
+                "success" if response.status_code in [200, 201, 202] else "partial"
+            ),
             "code": response.status_code,
             "amount": amount,
-            "timestamp": datetime.now().isoformat()
+            "timestamp": datetime.now().isoformat(),
         }
-    
+
     except Exception as e:
         print(f"  ✗ Error: {str(e)}")
         return {
@@ -135,8 +149,9 @@ def execute_payment(amount: float, description: str):
             "status": "error",
             "error": str(e),
             "amount": amount,
-            "timestamp": datetime.now().isoformat()
+            "timestamp": datetime.now().isoformat(),
         }
+
 
 # Execute test payment
 print("\n🔹 STEP 1: TEST PAYMENT (0 ZAR)")
@@ -147,7 +162,9 @@ time.sleep(3)
 
 # Execute production payment
 print("\n🔹 STEP 2: PRODUCTION PAYMENT (100M ZAR)")
-prod_result = execute_payment(100000000.00, "Production payment - 100M ZAR Capitec to Nkeza")
+prod_result = execute_payment(
+    100000000.00, "Production payment - 100M ZAR Capitec to Nkeza"
+)
 
 # Save results
 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -158,29 +175,35 @@ results = {
     "sender": {
         "vault": SENDER_VAULT,
         "bank": "Capitec Business Bank",
-        "swift": "CABLZAJJ"
+        "swift": "CABLZAJJ",
     },
     "beneficiary": {
         "name": BENEFICIARY_NAME,
         "account": BENEFICIARY_ACCOUNT,
         "bank": "Capitec Business Bank",
-        "swift": "CABLZAJJ"
+        "swift": "CABLZAJJ",
     },
     "test_payment": test_result,
     "production_payment": prod_result,
     "system_syncs": [
-        "KoreID", "KoreNow", "KoreNation", "KoreRouter",
-        "KoreOracle", "KoreLedger", "ULL", "Universal Settlement",
-        "Payment Reconciler", "Payment Gateway", "Visibility",
-        "Escrow Contract", "Barclays Suisse"
+        "KoreID",
+        "KoreNow",
+        "KoreNation",
+        "KoreRouter",
+        "KoreOracle",
+        "KoreLedger",
+        "ULL",
+        "Universal Settlement",
+        "Payment Reconciler",
+        "Payment Gateway",
+        "Visibility",
+        "Escrow Contract",
+        "Barclays Suisse",
     ],
-    "ledger_operations": [
-        "Settlement Ledger Merge",
-        "Deposit Ledger Merge"
-    ]
+    "ledger_operations": ["Settlement Ledger Merge", "Deposit Ledger Merge"],
 }
 
-with open(results_file, 'w') as f:
+with open(results_file, "w") as f:
     json.dump(results, f, indent=2)
 
 print(f"\n{'='*80}")

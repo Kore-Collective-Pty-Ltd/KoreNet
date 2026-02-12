@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PAY-20260114-A5E5</MsgId>
+      <CreDtTm>2026-01-14T11:10:15.571766+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>PAY-20260114-A5E5</InstrId>
+        <EndToEndId>2365474A-ABD0-4D61-BD69-DE93EC422D0F</EndToEndId>
+        <TxId>14012602/7553b214-65e4-dfa2-6e96-90fa1eeb0362</TxId>
+        <UETR>2365474A-ABD0-4D61-BD69-DE93EC422D0F</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="ZAR">10000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-01-14</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>IVESZAJJXXX</BICFI>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>FIRNZAJJ</BICFI>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>MARJORIE BINGHAM TRUST</Nm>
+        <PstlAdr>
+          <Ctry>ZA</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>50023258486</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>IVESZAJJXXX</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>FIRNZAJJ</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>CARUS INVESTMENTS</Nm>
+        <PstlAdr>
+          <Ctry>SOUTH AFRICA</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>62553917968</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>Carus Investments | KoreID: 14012602/7553b214-65e4-dfa2-6e96-90fa1eeb0362</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

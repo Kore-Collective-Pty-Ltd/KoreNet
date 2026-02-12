@@ -1,0 +1,57 @@
+{
+  "messageType": "MT103",
+  "basicHeader": {
+    "applicationId": "F",
+    "serviceId": "01",
+    "logicalTerminal": "FIRNZAJJAXXX",
+    "sessionNumber": "0001",
+    "sequenceNumber": "000001"
+  },
+  "applicationHeader": {
+    "inputOutputIdentifier": "I",
+    "messageType": "103",
+    "destinationAddress": "ABSAZAJJAXXX",
+    "priority": "U",
+    "deliveryMonitoring": "2",
+    "obsolescencePeriod": "020"
+  },
+  "userHeader": {
+    "serviceIdentifier": "103",
+    "bankingPriority": "URGENT",
+    "uetr": "5c1739f5-7a35-438f-95e3-e2fd81e8c998"
+  },
+  "textBlock": {
+    "field20": "PAY-20251223-C367",
+    "field23B": "CRED",
+    "field32A": "251223ZAR59,675,999.00",
+    "field33B": "ZAR59,675,999.00",
+    "field50K": [
+      "Kore Collective Pty Ltd",
+      "62792142095",
+      "ZA"
+    ],
+    "field52A": "FIRNZAJJ",
+    "field57A": "ABSAZAJJ",
+    "field59": [
+      "/4066977251",
+      "PHAROAH AUTO INVESTMENTS",
+      "15, 15th Street, Marlboro, Sandton"
+    ],
+    "field70": [
+      "Payment of commercial invoice for Kore Collective",
+      "KoreID: KORE-TXN-DA1C3878-C350",
+      "UETR: 5c1739f5-7a35-438f-95e3-e2fd81e8c998"
+    ],
+    "field71A": "SHA",
+    "field72": [
+      "/ACK/REQUEST ACKNOWLEDGMENT",
+      "ISO 20022 pain.001.001.09 via SwiftNet MX",
+      "T+0 Domestic EFT - ZAR 59,675,999.00"
+    ]
+  },
+  "trailerBlock": {
+    "checksumValidation": "CHK",
+    "messageAuthenticationCode": "MAC",
+    "proprietaryAuthenticationCode": "PAC"
+  }
+}

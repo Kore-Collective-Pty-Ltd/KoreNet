@@ -1,0 +1,47 @@
+{
+  "kore_id": "KORE-TXN-1764426476-APPSERVICE",
+  "uetr": "446e18f9-9dc6-4ca2-96cc-10479bae38c8",
+  "timestamp": "2025-11-29T14:27:56.123555+00:00",
+  "payment": {
+    "beneficiary_name": "Ambient Morrison Connect",
+    "beneficiary_account": "63137403232",
+    "bank_code": "250655",
+    "swift_bic": "FIRNZAJJ",
+    "amount": 100000,
+    "currency": "ZAR",
+    "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV"
+  },
+  "endpoints_tried": [
+    {
+      "name": "nostro-transfer",
+      "url": "https://api.korenet.cloud/api/transfer/nostro-transfer",
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    {
+      "name": "vault-to-account",
+      "url": "https://api.korenet.cloud/api/transfer/vault-to-account",
+      "status": 200,
+      "response": "{\"success\":true,\"koreId\":\"KORE-TXN-0489414E-194D\",\"transferId\":\"KORE-TXN-0489414E-194D\",\"status\":\"initiated\",\"amount\":100000,\"currency\":\"ZAR\",\"fromVaultId\":\"\",\"toAccountNumber\":\"\",\"toAccountName\":\"\",\"toRoutingNumber\":\"\",\"settlementType\":\"T+0\",\"paymentMethod\":\"ACH\",\"pdfEnqueued\":true,\"message\":\"Vault-to-account transfer initiated: 100000 ZAR from  to account \",\"timestamp\":\"2025-11-29T14:27:56.7294301Z\"}"
+    }
+  ],
+  "success": true,
+  "successful_endpoint": "vault-to-account",
+  "response": {
+    "success": true,
+    "koreId": "KORE-TXN-0489414E-194D",
+    "transferId": "KORE-TXN-0489414E-194D",
+    "status": "initiated",
+    "amount": 100000,
+    "currency": "ZAR",
+    "fromVaultId": "",
+    "toAccountNumber": "",
+    "toAccountName": "",
+    "toRoutingNumber": "",
+    "settlementType": "T+0",
+    "paymentMethod": "ACH",
+    "pdfEnqueued": true,
+    "message": "Vault-to-account transfer initiated: 100000 ZAR from  to account ",
+    "timestamp": "2025-11-29T14:27:56.7294301Z"
+  }
+}

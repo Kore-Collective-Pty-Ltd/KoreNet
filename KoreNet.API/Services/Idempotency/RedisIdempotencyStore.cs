@@ -14,13 +14,23 @@ namespace KoreNet.API.Services.Idempotency
 
         public RedisIdempotencyStore(IConfiguration config)
         {
-            var cs = config["Idempotency:Redis:ConnectionString"];
-            _keyPrefix = config["Idempotency:KeyPrefix"] ?? "idemp";
-            _redis = ConnectionMultiplexer.Connect(cs);
+            try
+            {
+                var cs = config["Idempotency:Redis:ConnectionString"];
+                _keyPrefix = config["Idempotency:KeyPrefix"] ?? "idemp";
+                _redis = ConnectionMultiplexer.Connect(cs);
+            }
+            catch (Exception)
+            {
+                // Redis connection failed, will use in-memory fallback
+                _redis = null;
+            }
         }
 
         public async Task<(bool exists, OrchestrationResult? result)> TryGetAsync(string scope, string key)
         {
+            if (_redis == null) return (false, null);
+            
             var db = _redis.GetDatabase();
             var val = await db.StringGetAsync(BuildKey(scope, key));
             if (val.IsNullOrEmpty) return (false, null);
@@ -30,6 +40,8 @@ namespace KoreNet.API.Services.Idempotency
 
         public async Task SetAsync(string scope, string key, OrchestrationResult result, TimeSpan ttl)
         {
+            if (_redis == null) return;
+            
             var db = _redis.GetDatabase();
             var json = JsonSerializer.Serialize(result);
             await db.StringSetAsync(BuildKey(scope, key), json, ttl);

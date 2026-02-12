@@ -1,0 +1,48 @@
+
+================================================================================
+                            ACCOUNT STATEMENT
+                         Kore Collective Pty Ltd
+================================================================================
+
+Statement Period: 2025-11-01 to 2025-11-18
+Generated: 2025-11-18T01:51:35.604381
+
+================================================================================
+ACCOUNT INFORMATION
+================================================================================
+
+Account Holder:     Kore Collective Pty Ltd
+Account Number:     7778979940
+KoreID:             KORE-ENT-058F062B-0E5A
+Vault ID:           KORE-VLT-0579F583-064D
+Currency:           ZAR
+Account Status:     ACTIVE
+
+================================================================================
+BALANCE SUMMARY
+================================================================================
+
+Opening Balance:    ZAR 0.00
+Closing Balance:    ZAR 0.00
+
+================================================================================
+TRANSACTIONS
+================================================================================
+
+0 transaction(s) during this period.
+
+No transactions recorded.
+
+================================================================================
+NOTES
+================================================================================
+
+This is a newly opened account. Transaction history will appear in future
+statements as you begin using your account.
+
+For questions about your statement, please contact customer support.
+
+================================================================================
+This document is digitally signed and verified by KoreNet
+Generated: 2025-11-18T01:51:35.604381
+================================================================================

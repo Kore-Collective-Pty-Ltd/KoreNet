@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-02-01T20:25:17.259373+00:00",
+  "total_ncds": 4,
+  "total_principal": "USD 4,000,000,000",
+  "consolidated_packs": [
+    {
+      "company": "KoreChain.io",
+      "isin": "KYA7A49F6703",
+      "principal": "USD 500,000,000",
+      "filename": "korechain_io_complete_ncd_pack.pdf",
+      "path": "/home/ubuntu/repos/KoreNet/ncd_consolidated_packs/korechain_io_complete_ncd_pack.pdf",
+      "size_bytes": 28789
+    },
+    {
+      "company": "KoreConX",
+      "isin": "US1E83F97EB9",
+      "principal": "USD 500,000,000",
+      "filename": "koreconx_complete_ncd_pack.pdf",
+      "path": "/home/ubuntu/repos/KoreNet/ncd_consolidated_packs/koreconx_complete_ncd_pack.pdf",
+      "size_bytes": 28756
+    },
+    {
+      "company": "KoreLynx",
+      "isin": "GB85D31A0714",
+      "principal": "USD 500,000,000",
+      "filename": "korelynx_complete_ncd_pack.pdf",
+      "path": "/home/ubuntu/repos/KoreNet/ncd_consolidated_packs/korelynx_complete_ncd_pack.pdf",
+      "size_bytes": 28880
+    },
+    {
+      "company": "Kore.ai",
+      "isin": "USE6E5C02445",
+      "principal": "USD 2,500,000,000",
+      "filename": "kore_ai_complete_ncd_pack.pdf",
+      "path": "/home/ubuntu/repos/KoreNet/ncd_consolidated_packs/kore_ai_complete_ncd_pack.pdf",
+      "size_bytes": 28758
+    }
+  ]
+}

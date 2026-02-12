@@ -44,7 +44,8 @@ namespace KoreNet.API.Services
                 }
                 else
                 {
-                    await Task.Delay(500, stoppingToken);
+                    // No jobs in queue, wait before checking again to avoid busy loop
+                    await Task.Delay(TimeSpan.FromMilliseconds(100), stoppingToken);
                 }
             }
         }

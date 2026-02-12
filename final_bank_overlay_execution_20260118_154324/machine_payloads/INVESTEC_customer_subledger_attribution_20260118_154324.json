@@ -1,0 +1,31 @@
+{
+  "document_id": "SA-INVESTEC-20260118_154324-2CA4ECD2",
+  "document_type": "CUSTOMER_SUBLEDGER_ATTRIBUTION_DIRECTIVE",
+  "region": "SOUTH_AFRICA",
+  "version": "10.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_154324-4E5AE347",
+  "timestamp": "2026-01-18T15:43:24.027059+00:00",
+  "bank": {
+    "code": "INVESTEC",
+    "name": "Investec Bank",
+    "swift": "IVESZAJJXXX",
+    "country": "ZA",
+    "core_system": "T24 (Temenos)",
+    "risk_class": "MEDIUM_LOW",
+    "sla_posting_max_hours": 6
+  },
+  "directive": {
+    "force_gl_promotion": true,
+    "override_manual_deferral": true,
+    "sla_breach_notice": true,
+    "visibility_required": true,
+    "spendability_required": true
+  },
+  "diversion_emphasis": [
+    "Private banking visibility lag",
+    "Treasury reconciliation delay"
+  ],
+  "default_action": "ESCALATE BEFORE WITHDRAWAL",
+  "lick_signature": "LICK-0DF11BA0872E8BACCDD53BB4B99CCCC6",
+  "confirmation_hash": "1894fe4887f52bd20db2713992e19f6782b6bf325f005ef16d679986f7e244e7"
+}

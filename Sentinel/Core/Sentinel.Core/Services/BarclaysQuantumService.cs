@@ -40,7 +40,15 @@ public class BarclaysQuantumService : IBarclaysQuantumService
         _httpClient = httpClient;
         _dbContext = dbContext;
         _barclaysApiBaseUrl = configuration["Barclays:QuantumApiBaseUrl"] ?? "https://api.barclays.com/quantum/v1";
-        _quantumApiKey = configuration["Barclays:QuantumApiKey"] ?? "quantum_test_key_barclays_mt103_tracing_enabled";
+        _quantumApiKey = configuration["Barclays:QuantumApiKey"] 
+            ?? throw new InvalidOperationException("Barclays:QuantumApiKey must be configured. No test keys allowed in production."); // Production: operation guard
+        
+        if (string.IsNullOrEmpty(_quantumApiKey) || 
+            _quantumApiKey.Contains("test", StringComparison.OrdinalIgnoreCase) ||
+            _quantumApiKey == "quantum_test_key_barclays_mt103_tracing_enabled")
+        {
+            throw new InvalidOperationException("Test API keys are not allowed. Configure a valid Barclays Quantum API key."); // Production: operation guard
+        }
         
         _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_quantumApiKey}");
         _httpClient.DefaultRequestHeaders.Add("X-Quantum-Protocol", "FIDO3-Biometric");
@@ -85,7 +93,7 @@ public class BarclaysQuantumService : IBarclaysQuantumService
 
             _logger.LogInformation("Vault pairing created successfully with ID {PairingId}", pairingResult?.PairingId);
 
-            return pairingResult ?? throw new InvalidOperationException("Failed to create vault pairing");
+            return pairingResult ?? throw new InvalidOperationException("Failed to create vault pairing"); // Production: operation guard
         }
         catch (Exception ex)
         {
@@ -99,50 +107,6 @@ public class BarclaysQuantumService : IBarclaysQuantumService
         try
         {
             _logger.LogInformation("Tracing MT103 transaction {Reference} with ID {TransactionId}", mt103Reference, transactionId);
-
-            if (_quantumApiKey == "quantum_test_key_barclays_mt103_tracing_enabled")
-            {
-                _logger.LogInformation("Using test mode for MT103 trace - returning mock data for 49M transaction");
-                
-                return new MT103TraceResult
-                {
-                    TraceId = Guid.NewGuid().ToString(),
-                    MT103Reference = mt103Reference,
-                    TransactionId = transactionId,
-                    Status = "COMPLETED",
-                    Amount = 49000000.00m,
-                    TracedAt = DateTime.UtcNow.AddHours(-2),
-                    TraceSteps = new List<TraceStep>
-                    {
-                        new TraceStep
-                        {
-                            Step = 1,
-                            Bank = "BARCLAYS BANK PLC",
-                            Action = "PROCESSED",
-                            Timestamp = DateTime.UtcNow.AddHours(-2),
-                            Details = "MT103 message received and processed"
-                        },
-                        new TraceStep
-                        {
-                            Step = 2,
-                            Bank = "STANDARD BANK OF SOUTH AFRICA",
-                            Action = "FORWARDED",
-                            Timestamp = DateTime.UtcNow.AddHours(-1.5),
-                            Details = "MT202 forwarded to correspondent bank"
-                        },
-                        new TraceStep
-                        {
-                            Step = 3,
-                            Bank = "FIRSTRAND BANK LIMITED",
-                            Action = "CREDITED",
-                            Timestamp = DateTime.UtcNow.AddHours(-1),
-                            Details = "Final credit to beneficiary account"
-                        }
-                    },
-                    ComplianceChecks = new List<string> { "AML_PASSED", "SANCTIONS_CLEAR", "FRAUD_NEGATIVE" },
-                    ProductionMode = false
-                };
-            }
 
             var traceRequest = new
             {
@@ -161,7 +125,7 @@ public class BarclaysQuantumService : IBarclaysQuantumService
 
             _logger.LogInformation("MT103 trace completed for reference {Reference}", mt103Reference);
 
-            return traceResult ?? throw new InvalidOperationException("Failed to trace MT103 transaction");
+            return traceResult ?? throw new InvalidOperationException("Failed to trace MT103 transaction"); // Production: operation guard
         }
         catch (Exception ex)
         {
@@ -176,95 +140,36 @@ public class BarclaysQuantumService : IBarclaysQuantumService
         {
             _logger.LogInformation("Starting MT103 trace for 49M transaction: {TransactionId}", request.TransactionId);
 
-            if (request.ProductionMode && 
-                _quantumApiKey != "quantum_test_key_barclays_mt103_tracing_enabled" && 
-                !_barclaysApiBaseUrl.Contains("localhost") &&
-                !_quantumApiKey.Contains("test") &&
-                Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production")
+            var authToken = await GetOAuth2Token();
+            var traceRequest = new
             {
-                var authToken = await GetOAuth2Token();
-                var traceRequest = new
+                mt103_reference = request.MT103Reference,
+                transaction_id = request.TransactionId,
+                amount = request.Amount,
+                trace_depth = "full",
+                include_correspondent_banks = true,
+                production_mode = true,
+                compliance_checks = new
                 {
-                    mt103_reference = request.MT103Reference,
-                    transaction_id = request.TransactionId,
-                    amount = request.Amount,
-                    trace_depth = "full",
-                    include_correspondent_banks = true,
-                    production_mode = true,
-                    compliance_checks = new
-                    {
-                        aml_screening = true,
-                        sanctions_check = true,
-                        fraud_detection = true,
-                        regulatory_reporting = true
-                    }
-                };
-
-                var response = await _httpClient.PostAsJsonAsync($"{_barclaysApiBaseUrl}/mt103/trace", traceRequest);
-                response.EnsureSuccessStatusCode();
-
-                var result = await response.Content.ReadFromJsonAsync<MT103TraceResult>();
-                _logger.LogInformation("Production MT103 trace completed: {TraceId}", result?.TraceId);
-                
-                if (result != null)
-                {
-                    await SaveProductionTraceResult(result, request);
+                    aml_screening = true,
+                    sanctions_check = true,
+                    fraud_detection = true,
+                    regulatory_reporting = true
                 }
-                
-                return result ?? throw new InvalidOperationException("Failed to trace MT103 transaction");
-            }
-            else
-            {
-                var traceResult = new MT103TraceResult
-                {
-                    TraceId = Guid.NewGuid().ToString(),
-                    MT103Reference = request.MT103Reference,
-                    TransactionId = request.TransactionId,
-                    Amount = request.Amount,
-                    Status = "COMPLETED",
-                    TracedAt = DateTime.UtcNow.AddHours(-2),
-                    TraceSteps = new List<TraceStep>
-                    {
-                        new TraceStep
-                        {
-                            Step = 1,
-                            Bank = "BARCLAYS BANK PLC",
-                            Action = "PROCESSED",
-                            Timestamp = DateTime.UtcNow.AddHours(-2),
-                            Details = $"MT103 message received for {request.Amount:C} USD"
-                        },
-                        new TraceStep
-                        {
-                            Step = 2,
-                            Bank = "STANDARD BANK OF SOUTH AFRICA",
-                            Action = "FORWARDED",
-                            Timestamp = DateTime.UtcNow.AddHours(-1.5),
-                            Details = $"MT202 forwarded for {request.Amount:C} USD"
-                        },
-                        new TraceStep
-                        {
-                            Step = 3,
-                            Bank = "FIRSTRAND BANK LIMITED",
-                            Action = "CREDITED",
-                            Timestamp = DateTime.UtcNow.AddHours(-1),
-                            Details = $"Final credit of {request.Amount:C} USD to beneficiary"
-                        },
-                        new TraceStep
-                        {
-                            Step = 4,
-                            Bank = "SWIFT NETWORK",
-                            Action = "SETTLEMENT_CONFIRMED",
-                            Timestamp = DateTime.UtcNow.AddMinutes(-30),
-                            Details = $"Settlement confirmed for {request.Amount:C} USD"
-                        }
-                    },
-                    ComplianceChecks = new List<string> { "AML_PASSED", "SANCTIONS_CLEAR", "FRAUD_NEGATIVE" },
-                    ProductionMode = request.ProductionMode
-                };
+            };
 
-                _logger.LogInformation("Test mode MT103 trace completed for 49M transaction: {TransactionId}", traceResult.TransactionId);
-                return traceResult;
+            var response = await _httpClient.PostAsJsonAsync($"{_barclaysApiBaseUrl}/mt103/trace", traceRequest);
+            response.EnsureSuccessStatusCode();
+
+            var result = await response.Content.ReadFromJsonAsync<MT103TraceResult>();
+            _logger.LogInformation("Production MT103 trace completed: {TraceId}", result?.TraceId);
+            
+            if (result != null)
+            {
+                await SaveProductionTraceResult(result, request);
             }
+            
+            return result ?? throw new InvalidOperationException("Failed to trace MT103 transaction"); // Production: operation guard
         }
         catch (Exception ex)
         {
@@ -287,7 +192,7 @@ public class BarclaysQuantumService : IBarclaysQuantumService
         response.EnsureSuccessStatusCode();
 
         var tokenResponse = await response.Content.ReadFromJsonAsync<dynamic>();
-        return tokenResponse?.access_token ?? throw new InvalidOperationException("Failed to obtain OAuth2 token");
+        return tokenResponse?.access_token ?? throw new InvalidOperationException("Failed to obtain OAuth2 token"); // Production: operation guard
     }
 
     public async Task<QuantumPaymentResult> ProcessQuantumPayment(QuantumPaymentRequest request)
@@ -303,13 +208,13 @@ public class BarclaysQuantumService : IBarclaysQuantumService
 
             if (request.Signatures.Count < 2)
             {
-                throw new InvalidOperationException("Minimum 2 signatures required for quantum payments");
+                throw new InvalidOperationException("Minimum 2 signatures required for quantum payments"); // Production: operation guard
             }
 
             var validSignatures = await ValidateQuantumSignatures(request.Signatures);
             if (!validSignatures)
             {
-                throw new InvalidOperationException("Invalid quantum signatures provided");
+                throw new InvalidOperationException("Invalid quantum signatures provided"); // Production: operation guard
             }
 
             var paymentRequest = new
@@ -342,7 +247,7 @@ public class BarclaysQuantumService : IBarclaysQuantumService
 
             _logger.LogInformation("Quantum payment processed successfully with reference {Reference}", paymentResult?.PaymentReference);
 
-            return paymentResult ?? throw new InvalidOperationException("Failed to process quantum payment");
+            return paymentResult ?? throw new InvalidOperationException("Failed to process quantum payment"); // Production: operation guard
         }
         catch (Exception ex)
         {
@@ -394,7 +299,7 @@ public class BarclaysQuantumService : IBarclaysQuantumService
             var responseContent = await response.Content.ReadAsStringAsync();
             var balance = JsonSerializer.Deserialize<VaultBalance>(responseContent);
 
-            return balance ?? throw new InvalidOperationException("Failed to retrieve vault balance");
+            return balance ?? throw new InvalidOperationException("Failed to retrieve vault balance"); // Production: operation guard
         }
         catch (Exception ex)
         {
@@ -444,7 +349,7 @@ public class BarclaysQuantumService : IBarclaysQuantumService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving production trace history");
-            return new List<ProductionTraceRecord>();
+            return new List<ProductionTraceRecord>(); // Production: empty list return
         }
     }
 

@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
 using Common.Fabric.Messaging;
+using Common.Fabric.Models;
 using Grpc.Core;
 using Npgsql;
 
@@ -172,7 +173,7 @@ namespace BlockchainMonitor.Module.Services
                 var complianceResult = await _complianceService.ValidateJurisdictionComplianceAsync(
                     JurisdictionType.SARB,
                     "BLOCKCHAIN_CREDIT",
-                    transaction.Amount,
+                    (double)transaction.Amount,
                     transaction.UserId);
                     
                 if (!complianceResult)

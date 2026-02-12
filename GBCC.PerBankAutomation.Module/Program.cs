@@ -1,0 +1,252 @@
+using Common.Fabric;
+using Common.Fabric.GBCC;
+using Common.Fabric.Audit;
+using Fabric.Data;
+using OpenTelemetry.Trace;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add Common Fabric services (includes GBCCPerBankAutomationService)
+builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddFabricData(builder.Configuration);
+
+// Add gRPC with reflection
+builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
+
+// Add controllers
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+// Add OpenTelemetry
+builder.Services.AddOpenTelemetry()
+    .WithTracing(tracing => tracing
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddOtlpExporter());
+
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.ListenAnyIP(8080, listenOptions =>
+    {
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
+    });
+    
+    options.ListenAnyIP(50051, listenOptions =>
+    {
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
+    });
+});
+
+var app = builder.Build();
+
+// Configure HTTP pipeline
+app.UseSwagger();
+app.UseSwaggerUI();
+
+app.UseHttpsRedirection();
+app.UseAuthorization();
+app.MapControllers();
+app.MapGrpcReflectionService();
+
+// Health Endpoints
+app.MapGet("/health", () => Results.Ok(new { 
+    status = "healthy", 
+    module = "GBCC-PerBankAutomation", 
+    version = "7.7.7",
+    state = "gbcc-authority-control-plane"
+}));
+
+app.MapGet("/health/ready", () => Results.Ok(new { 
+    status = "ready", 
+    module = "GBCC-PerBankAutomation", 
+    version = "7.7.7",
+    controlPlaneMode = "STANDARD"
+}));
+
+app.MapGet("/health/live", () => Results.Ok(new { 
+    status = "live", 
+    module = "GBCC-PerBankAutomation", 
+    version = "7.7.7",
+    liveEnforcement = true
+}));
+
+// GBCC Per-Bank Automation Status Endpoint
+app.MapGet("/api/gbcc/banks", async (IGBCCPerBankAutomationService gbccService) => {
+    var profiles = await gbccService.GetAllBankProfilesAsync();
+    return Results.Ok(new {
+        status = "operational",
+        module = "GBCC-PerBankAutomation",
+        version = "7.7.7",
+        bankCount = profiles.Count,
+        banks = profiles.Select(p => new {
+            bankCode = p.BankCode,
+            bankName = p.BankName,
+            country = p.Country,
+            riskClass = p.RiskClass.ToString(),
+            slaPostingMaxHours = p.SlaPostingMaxHours,
+            earlyEscalationEnabled = p.EarlyEscalationEnabled,
+            defaultAction = p.DefaultAction.ToString()
+        })
+    });
+});
+
+// Get specific bank profile
+app.MapGet("/api/gbcc/banks/{bankCode}", async (string bankCode, IGBCCPerBankAutomationService gbccService) => {
+    var profile = await gbccService.GetBankProfileAsync(bankCode);
+    if (profile == null)
+        return Results.NotFound(new { error = $"Bank profile not found: {bankCode}" });
+    
+    return Results.Ok(new {
+        bankCode = profile.BankCode,
+        bankSwift = profile.BankSwift,
+        bankName = profile.BankName,
+        country = profile.Country,
+        riskClass = profile.RiskClass.ToString(),
+        slaPostingMaxHours = profile.SlaPostingMaxHours,
+        earlyEscalationEnabled = profile.EarlyEscalationEnabled,
+        automationTimeline = profile.AutomationTimeline.Select(t => new {
+            hoursAfterSettlement = t.HoursAfterSettlement,
+            action = t.Action.ToString(),
+            description = t.Description
+        }),
+        diversionEmphasis = profile.DiversionEmphasis.Select(d => d.ToString()),
+        defaultAction = profile.DefaultAction.ToString(),
+        defaultActionDescription = profile.DefaultActionDescription
+    });
+});
+
+// Execute automation timeline for a transaction
+app.MapPost("/api/gbcc/automation/execute", async (
+    HttpContext context,
+    IGBCCPerBankAutomationService gbccService,
+    IAuditTrail auditTrail) => {
+    
+    var bankCode = context.Request.Query["bankCode"].ToString();
+    var koreId = context.Request.Query["koreId"].ToString();
+    var elapsedHours = double.Parse(context.Request.Query["elapsedHours"].ToString() ?? "0");
+    
+    if (string.IsNullOrEmpty(bankCode) || string.IsNullOrEmpty(koreId))
+        return Results.BadRequest(new { error = "bankCode and koreId are required" });
+    
+    var result = await gbccService.ExecuteAutomationTimelineAsync(
+        bankCode, 
+        koreId, 
+        TimeSpan.FromHours(elapsedHours));
+    
+    await auditTrail.LogAsync("GBCC.AutomationExecuted", new {
+        bankCode,
+        koreId,
+        elapsedHours,
+        success = result.Success,
+        actionsTaken = result.ActionsTaken
+    });
+    
+    return Results.Ok(result);
+});
+
+// Evaluate SLA breach
+app.MapPost("/api/gbcc/sla/evaluate", async (
+    HttpContext context,
+    IGBCCPerBankAutomationService gbccService,
+    IAuditTrail auditTrail) => {
+    
+    var bankCode = context.Request.Query["bankCode"].ToString();
+    var koreId = context.Request.Query["koreId"].ToString();
+    var isPosted = bool.Parse(context.Request.Query["isPosted"].ToString() ?? "false");
+    var isVisible = bool.Parse(context.Request.Query["isVisible"].ToString() ?? "false");
+    var elapsedHours = double.Parse(context.Request.Query["elapsedHours"].ToString() ?? "0");
+    
+    if (string.IsNullOrEmpty(bankCode) || string.IsNullOrEmpty(koreId))
+        return Results.BadRequest(new { error = "bankCode and koreId are required" });
+    
+    var result = await gbccService.EvaluateSlaBreach(
+        bankCode,
+        koreId,
+        isPosted,
+        isVisible,
+        TimeSpan.FromHours(elapsedHours));
+    
+    await auditTrail.LogAsync("GBCC.SlaEvaluated", new {
+        bankCode,
+        koreId,
+        isPosted,
+        isVisible,
+        elapsedHours,
+        success = result.Success,
+        actionsTaken = result.ActionsTaken
+    });
+    
+    return Results.Ok(result);
+});
+
+// Apply global GBCC rules
+app.MapPost("/api/gbcc/rules/apply", async (
+    HttpContext context,
+    IGBCCPerBankAutomationService gbccService,
+    IAuditTrail auditTrail) => {
+    
+    var bankCode = context.Request.Query["bankCode"].ToString();
+    var koreId = context.Request.Query["koreId"].ToString();
+    
+    if (string.IsNullOrEmpty(bankCode) || string.IsNullOrEmpty(koreId))
+        return Results.BadRequest(new { error = "bankCode and koreId are required" });
+    
+    var result = await gbccService.ApplyGlobalRulesAsync(bankCode, koreId);
+    
+    await auditTrail.LogAsync("GBCC.GlobalRulesApplied", new {
+        bankCode,
+        koreId,
+        rulesApplied = result.RulesApplied,
+        autoDowngradeTriggered = result.AutoDowngradeTriggered,
+        autoRegulatorSendEnabled = result.AutoRegulatorSendEnabled,
+        skipNoticePhase = result.SkipNoticePhase
+    });
+    
+    return Results.Ok(result);
+});
+
+// Get routing preference for a bank
+app.MapGet("/api/gbcc/routing/{bankCode}", async (string bankCode, IGBCCPerBankAutomationService gbccService) => {
+    var decision = await gbccService.EvaluateRoutingPreferenceAsync(bankCode);
+    return Results.Ok(decision);
+});
+
+// Check if auto-downgrade should be triggered
+app.MapGet("/api/gbcc/downgrade/{bankCode}", async (string bankCode, IGBCCPerBankAutomationService gbccService) => {
+    var shouldDowngrade = await gbccService.ShouldAutoDowngradeRoutingAsync(bankCode);
+    return Results.Ok(new { bankCode, shouldAutoDowngrade = shouldDowngrade });
+});
+
+// Check if auto-regulator-send should be enabled
+app.MapGet("/api/gbcc/regulator/{bankCode}", async (string bankCode, IGBCCPerBankAutomationService gbccService) => {
+    var shouldSend = await gbccService.ShouldEnableAutoRegulatorSendAsync(bankCode);
+    return Results.Ok(new { bankCode, autoRegulatorSendEnabled = shouldSend });
+});
+
+// GBCC Authority Status
+app.MapGet("/api/gbcc/status", () => Results.Ok(new {
+    status = "operational",
+    module = "GBCC-PerBankAutomation",
+    version = "7.7.7",
+    controlPlaneMode = Environment.GetEnvironmentVariable("GBCC_MODE") ?? "STANDARD",
+    liveEnforcement = Environment.GetEnvironmentVariable("LIVE_ENFORCEMENT") ?? "true",
+    dryRun = Environment.GetEnvironmentVariable("DRY_RUN") ?? "false",
+    lickVariant = Environment.GetEnvironmentVariable("LICK_VARIANT") ?? "sovereign",
+    supportedBanks = new[] { "FNB", "ABSA", "CAPITEC", "DEUTSCHE", "ABN_AMRO", "JPM", "CITI" },
+    globalRules = new {
+        autoDowngradeRouting = true,
+        autoRegulatorSend = true,
+        skipNoticePhaseOnAggressive = true,
+        behaviorIndexThreshold = 70.0,
+        breachCountThreshold30d = 2
+    },
+    governance = new {
+        assertion = "GBCC decisions are binding instructions, not recommendations.",
+        execution = "Automation executes first; explanations come later.",
+        adaptation = "Banks adapt - or they are routed around."
+    }
+}));
+
+app.Run();

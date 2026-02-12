@@ -1,0 +1,16 @@
+{
+  "entity": "Alexander Sklar",
+  "account_number": "1090438485",
+  "region": "ZA",
+  "uetr": "17f3e53b-2c4e-4212-903b-0af532469224",
+  "trn": "PAY-20251118-8485",
+  "test_payment_amount": "ZAR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T04:28:21.086329"
+}

@@ -1,0 +1,75 @@
+{
+  "monitoringId": "MON-90B0AADD304A",
+  "transferId": "GPI-20260113-6A4F7C1A",
+  "koreId": "KORE-TXN-E981F16E-26011315",
+  "uetr": "50122739-af26-40b2-9861-23336b9dcb5e",
+  "createdAt": "2026-01-13T15:19:18.323340+00:00",
+  "monitoringType": "POST_SETTLEMENT_AUTOMATIC",
+  "transferDetails": {
+    "amount": 40000000.0,
+    "currency": "EUR",
+    "formattedAmount": "EUR 40,000,000.00",
+    "reference": "REF-Project-MA906",
+    "settlementType": "T+0"
+  },
+  "monitoringConfig": {
+    "slaCheckInterval": 60,
+    "maxEscalationTier": 6,
+    "autoEscalate": true,
+    "humanGateRequired": true,
+    "humanGateContact": "bryan@korenet.cloud"
+  },
+  "signals": {
+    "ledgerProgressionOk": true,
+    "noDuplicationOk": true,
+    "bankAcksIncrementing": true,
+    "errorBucketsClear": true,
+    "humanGatesPaused": true,
+    "auditArtifactsEmitting": true,
+    "overallStatus": "GREEN"
+  },
+  "errorBuckets": {
+    "compliance_blocked": 0,
+    "schema_reject": 0,
+    "beneficiary_unmapped": 0,
+    "duplicate_detected": 0,
+    "timeout_errors": 0,
+    "target2_reject": 0,
+    "sepa_validation_error": 0
+  },
+  "escalationTiers": [
+    {
+      "tier": 0,
+      "name": "OBSERVATION",
+      "autoResolve": true
+    },
+    {
+      "tier": 1,
+      "name": "TECHNICAL_NUDGE",
+      "autoResolve": true
+    },
+    {
+      "tier": 2,
+      "name": "OPERATIONS_ESCALATION",
+      "autoResolve": true
+    },
+    {
+      "tier": 3,
+      "name": "COMPLIANCE_NOTICE",
+      "autoResolve": false
+    },
+    {
+      "tier": 4,
+      "name": "EXECUTIVE_NOTICE",
+      "autoResolve": false
+    },
+    {
+      "tier": 5,
+      "name": "REGULATORY_READINESS",
+      "autoResolve": false
+    }
+  ],
+  "currentTier": 0,
+  "currentTierName": "TIER_0_OBSERVATION",
+  "slaDeadline": "2026-01-14T15:19:18.323340+00:00"
+}

@@ -1,0 +1,10 @@
+{
+  "inventory_timestamp": "2025-11-11T00:28:44.141986",
+  "production_mode": true,
+  "data_source": "PostgreSQL Database (Authoritative)",
+  "total_vaults": 0,
+  "vaults_by_type": {},
+  "total_balance_by_currency": {},
+  "synthetic_vaults_detected": 0,
+  "vaults": []
+}

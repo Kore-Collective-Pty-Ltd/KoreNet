@@ -4,7 +4,7 @@ using KoreNet.API.Services;
 using KoreNet.API.Models;
 // using LICK.Module.Services;
 // using LICK.Module.Abstractions;
-using Common.Fabric.Services;
+using global::Common.Fabric.Services;
 using System;
 using System.Threading.Tasks;
 
@@ -44,9 +44,9 @@ namespace KoreNet.API.Controllers
         [HttpPost("execute-complete-workflow")]
         public async Task<IActionResult> ExecuteCompleteWorkflow([FromBody] CompleteWorkflowRequest request)
         {
+            var workflowId = $"WF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var workflowId = Guid.NewGuid().ToString();
 
                 var biometricValidation = await _biometricService.ValidateBiometricHashAsync(
                     request.BiometricHash, request.ObligeeKoreId);
@@ -135,23 +135,11 @@ namespace KoreNet.API.Controllers
         [HttpGet("workflow-status")]
         public async Task<IActionResult> GetWorkflowStatus()
         {
-            await Task.Delay(1);
-            
-            return Ok(new
-            {
-                architecturalComponents = new
-                {
-                    biometricAuth = "OPERATIONAL",
-                    quantumComplianceEngine = "OPERATIONAL", 
-                    multiAssetSettlementLayer = "OPERATIONAL",
-                    atomicSettlementExecution = "OPERATIONAL",
-                    insuranceWrapModule = "OPERATIONAL",
-                    koreNationGovernance = "OPERATIONAL"
-                },
-                systemStatus = "FULLY_OPERATIONAL",
-                version = "7.7.7",
-                lastHealthCheck = DateTime.UtcNow
-            });
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Workflow status requires real architectural component health check integration
+            throw new InvalidOperationException(
+                "Workflow status requires real architectural component health check integration. " +
+                "No hardcoded OPERATIONAL status allowed in production.");
         }
     }
 

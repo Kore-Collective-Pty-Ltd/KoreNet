@@ -1,0 +1,673 @@
+{
+  "executionId": "EXEC-20260121232318-568270",
+  "executionTimestamp": "2026-01-21T23:23:18.290527+00:00",
+  "transferDetails": {
+    "koreId": "21012601/D49339D7-9E71-41BD-9CCD-5A73",
+    "uetr": "A3ACD466-4813-424C-AC36-4F3FD4BEDE35",
+    "trn": "EFT-DOM-20260121-13D1",
+    "amount": 650000000.0,
+    "currency": "ZAR",
+    "sourceAccount": {
+      "accountName": "Standard Bank Treasury",
+      "accountNumber": "STANDARD-BANK-TREASURY-ZAR-001",
+      "bankName": "Standard Bank of South Africa Limited",
+      "swiftCode": "SBZAZAJJ",
+      "branchCode": "051001",
+      "branchName": "Standard Bank Corporate",
+      "bankAddress": "5 Simmonds Street, Johannesburg, 2001, South Africa",
+      "currency": "ZAR",
+      "accountType": "Treasury / Sovereign",
+      "nostroAccount": "STANDARD-BANK-NOSTRO-TREASURY-ZAR",
+      "vaultId": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "vaultType": "SOVEREIGN_TREASURY",
+      "custodyEntity": "KoreNet INF-01-SOV Vault Custody"
+    },
+    "beneficiaryAccount": {
+      "accountName": "Altax Logistics",
+      "accountNumber": "63007615082",
+      "bankName": "First National Bank",
+      "swiftCode": "FIRNZAJJ",
+      "branchCode": "250655",
+      "branchName": "FNB Corporate Banking",
+      "bankAddress": "FNB Bank City, Simmonds Street, Johannesburg, South Africa",
+      "accountType": "CHEQUES",
+      "currency": "ZAR"
+    },
+    "settlementType": "T+0"
+  },
+  "escrowDetails": {
+    "escrowId": "ESC-EFT-20260121-E47B888D",
+    "escrowAddress": "0xb892902f4b3de709509b0f3a5a5bf867d21371a8",
+    "releaseCodes": {
+      "certificateHash": "2C4514E99283DD99923A31B122926FED",
+      "settlementTxId": "KESF-20260121-0390019b",
+      "releaseId": "REL-20260121232318-403133",
+      "complianceCertNo": "CC-20260121-801A73B9",
+      "primaryPidCode": "PID-P-CE22A63B",
+      "secondaryPidCode": "PID-S-9A89A201",
+      "verificationHash": "71406F615B565A1F6563446D220AB513"
+    }
+  },
+  "balanceSnapshots": {
+    "treasury_before": {
+      "availableBalance": 5000000000.0,
+      "ledgerBalance": 5000000000.0
+    },
+    "treasury_after": {
+      "availableBalance": 4350000000.0,
+      "ledgerBalance": 4350000000.0
+    },
+    "beneficiary_before": {
+      "availableBalance": 0.0,
+      "ledgerBalance": 0.0
+    },
+    "beneficiary_after": {
+      "availableBalance": 650000000.0,
+      "ledgerBalance": 650000000.0
+    }
+  },
+  "gbccConfig": {
+    "bank": "FNB",
+    "riskClass": "HIGH",
+    "slaPostingMax": "6h",
+    "earlyEscalation": "ENABLED",
+    "escalationTimeline": {
+      "T+2h": "Ops + Sentinel monitor",
+      "T+6h": "GBCC_FORCE_WITHDRAWAL_PREP",
+      "T+12h": "ROUTE_DOWNGRADE(FNB)",
+      "T+24h": "GENERATE_REGULATOR_PACK(SARB, FSCA)"
+    },
+    "diversionEmphasis": "Hogan suspense vs core ledger mismatch, visibility != posting treated as breach",
+    "defaultAction": "IF SLA_BREACH THEN EXECUTE_WITHDRAWAL(LIVE)"
+  },
+  "results": {
+    "ssi": {
+      "ssiId": "SSI-20260121232318-89C84A",
+      "requestTimestamp": "2026-01-21T23:23:18.259340+00:00",
+      "sourceBank": {
+        "bankName": "Standard Bank of South Africa Limited",
+        "swiftCode": "SBZAZAJJ",
+        "branchCode": "051001",
+        "accountNumber": "STANDARD-BANK-TREASURY-ZAR-001",
+        "nostroAccount": "STANDARD-BANK-NOSTRO-TREASURY-ZAR"
+      },
+      "beneficiaryBank": {
+        "bankName": "First National Bank",
+        "swiftCode": "FIRNZAJJ",
+        "branchCode": "250655",
+        "accountNumber": "63007615082"
+      },
+      "clearingSystem": "SAMOS_RTGS",
+      "settlementMethod": "RTGS",
+      "currency": "ZAR",
+      "status": "CONFIRMED"
+    },
+    "orchestrator": {
+      "workflowId": "WF-20260121232318-EDCC53DD",
+      "workflowType": "DOMESTIC_EFT_T0_SETTLEMENT",
+      "koreId": "21012601/D49339D7-9E71-41BD-9CCD-5A73",
+      "uetr": "A3ACD466-4813-424C-AC36-4F3FD4BEDE35",
+      "trn": "EFT-DOM-20260121-13D1",
+      "amount": 650000000.0,
+      "currency": "ZAR",
+      "sourceAccount": {
+        "accountName": "Standard Bank Treasury",
+        "accountNumber": "STANDARD-BANK-TREASURY-ZAR-001",
+        "bankName": "Standard Bank of South Africa Limited",
+        "swiftCode": "SBZAZAJJ",
+        "branchCode": "051001",
+        "branchName": "Standard Bank Corporate",
+        "bankAddress": "5 Simmonds Street, Johannesburg, 2001, South Africa",
+        "currency": "ZAR",
+        "accountType": "Treasury / Sovereign",
+        "nostroAccount": "STANDARD-BANK-NOSTRO-TREASURY-ZAR",
+        "vaultId": "KORENET-MASTER-SETTLEMENT-VAULT",
+        "vaultType": "SOVEREIGN_TREASURY",
+        "custodyEntity": "KoreNet INF-01-SOV Vault Custody"
+      },
+      "beneficiaryAccount": {
+        "accountName": "Altax Logistics",
+        "accountNumber": "63007615082",
+        "bankName": "First National Bank",
+        "swiftCode": "FIRNZAJJ",
+        "branchCode": "250655",
+        "branchName": "FNB Corporate Banking",
+        "bankAddress": "FNB Bank City, Simmonds Street, Johannesburg, South Africa",
+        "accountType": "CHEQUES",
+        "currency": "ZAR"
+      },
+      "settlementType": "T+0",
+      "domesticEftConfig": {
+        "transferType": "DOMESTIC_EFT",
+        "clearingRail": "SAMOS_RTGS",
+        "settlementMethod": "RTGS",
+        "domesticEft": true,
+        "sameDay": true,
+        "t0Settlement": true,
+        "interBankTransfer": true,
+        "riskClassification": "DOMESTIC"
+      },
+      "gbccConfig": {
+        "bank": "FNB",
+        "riskClass": "HIGH",
+        "slaPostingMax": "6h",
+        "earlyEscalation": "ENABLED",
+        "escalationTimeline": {
+          "T+2h": "Ops + Sentinel monitor",
+          "T+6h": "GBCC_FORCE_WITHDRAWAL_PREP",
+          "T+12h": "ROUTE_DOWNGRADE(FNB)",
+          "T+24h": "GENERATE_REGULATOR_PACK(SARB, FSCA)"
+        },
+        "diversionEmphasis": "Hogan suspense vs core ledger mismatch, visibility != posting treated as breach",
+        "defaultAction": "IF SLA_BREACH THEN EXECUTE_WITHDRAWAL(LIVE)"
+      },
+      "initiatedAt": "2026-01-21T23:23:18.259417+00:00",
+      "status": "INITIALIZED"
+    },
+    "escrow_contract": {
+      "escrowId": "ESC-EFT-20260121-E47B888D",
+      "escrowAddress": "0xb892902f4b3de709509b0f3a5a5bf867d21371a8",
+      "contractHash": "d13bbed62f0e1d67bcf4eba8a588c76861cd515e184dc743d7602aab36567275",
+      "koreId": "21012601/D49339D7-9E71-41BD-9CCD-5A73",
+      "uetr": "A3ACD466-4813-424C-AC36-4F3FD4BEDE35",
+      "amount": 650000000.0,
+      "currency": "ZAR",
+      "sourceVault": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "beneficiaryAccount": "63007615082",
+      "beneficiaryName": "Altax Logistics",
+      "releaseConditions": {
+        "settlementConfirmation": true,
+        "complianceApproval": true,
+        "multiSigRequired": true,
+        "signaturesRequired": 2
+      },
+      "createdAt": "2026-01-21T23:23:18.259479+00:00",
+      "status": "INITIATED"
+    },
+    "escrow_lock": {
+      "lockId": "LOCK-20260121232318-3C10E7",
+      "escrowId": "ESC-EFT-20260121-E47B888D",
+      "amount": 650000000.0,
+      "currency": "ZAR",
+      "sourceVault": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "lockedAt": "2026-01-21T23:23:18.259561+00:00",
+      "lockHash": "667f4742ea259973bae78d2e9a6969675f8c8c33b45664f74d669d863f0e5441",
+      "status": "FUNDS_LOCKED"
+    },
+    "routing": {
+      "routingId": "ROUTE-20260121232318-98D573",
+      "koreId": "21012601/D49339D7-9E71-41BD-9CCD-5A73",
+      "uetr": "A3ACD466-4813-424C-AC36-4F3FD4BEDE35",
+      "selectedRail": "SAMOS_RTGS",
+      "routingPath": [
+        {
+          "hop": 1,
+          "entity": "Standard Bank Treasury",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "entity": "SARB SAMOS",
+          "type": "CLEARING_HOUSE"
+        },
+        {
+          "hop": 3,
+          "entity": "First National Bank",
+          "type": "BENEFICIARY_BANK"
+        },
+        {
+          "hop": 4,
+          "entity": "Altax Logistics",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "estimatedSettlement": "T+0",
+      "routedAt": "2026-01-21T23:23:18.259687+00:00",
+      "status": "ROUTED"
+    },
+    "posting": {
+      "postingId": "POST-20260121232318-ED45C7",
+      "koreId": "21012601/D49339D7-9E71-41BD-9CCD-5A73",
+      "uetr": "A3ACD466-4813-424C-AC36-4F3FD4BEDE35",
+      "trn": "EFT-DOM-20260121-13D1",
+      "debitPosting": {
+        "accountNumber": "STANDARD-BANK-TREASURY-ZAR-001",
+        "accountName": "Standard Bank Treasury",
+        "bankName": "Standard Bank of South Africa Limited",
+        "amount": 650000000.0,
+        "currency": "ZAR",
+        "postingTimestamp": "2026-01-21T23:23:18.259781+00:00",
+        "status": "POSTED"
+      },
+      "creditPosting": {
+        "accountNumber": "63007615082",
+        "accountName": "Altax Logistics",
+        "bankName": "First National Bank",
+        "amount": 650000000.0,
+        "currency": "ZAR",
+        "postingTimestamp": "2026-01-21T23:23:18.259786+00:00",
+        "status": "POSTED"
+      },
+      "clearingReference": "SAMOS-20260121-67AD1FF2",
+      "settlementTimestamp": "2026-01-21T23:23:18.259800+00:00",
+      "status": "SETTLED"
+    },
+    "debit_advice": {
+      "adviceId": "DA-20260121232318-B343CE",
+      "adviceType": "DEBIT",
+      "koreId": "21012601/D49339D7-9E71-41BD-9CCD-5A73",
+      "uetr": "A3ACD466-4813-424C-AC36-4F3FD4BEDE35",
+      "accountNumber": "STANDARD-BANK-TREASURY-ZAR-001",
+      "accountName": "Standard Bank Treasury",
+      "bankName": "Standard Bank of South Africa Limited",
+      "amount": 650000000.0,
+      "currency": "ZAR",
+      "balanceBefore": 5000000000.0,
+      "balanceAfter": 4350000000.0,
+      "valueDate": "2026-01-21",
+      "narrative": "DOMESTIC EFT TO Altax Logistics - SBZA-FNB-ALTAX-LOGISTICS-650M-ZAR-T0",
+      "generatedAt": "2026-01-21T23:23:18.259858+00:00"
+    },
+    "credit_advice": {
+      "adviceId": "CA-20260121232318-AC0514",
+      "adviceType": "CREDIT",
+      "koreId": "21012601/D49339D7-9E71-41BD-9CCD-5A73",
+      "uetr": "A3ACD466-4813-424C-AC36-4F3FD4BEDE35",
+      "accountNumber": "63007615082",
+      "accountName": "Altax Logistics",
+      "bankName": "First National Bank",
+      "amount": 650000000.0,
+      "currency": "ZAR",
+      "balanceBefore": 0.0,
+      "balanceAfter": 650000000.0,
+      "valueDate": "2026-01-21",
+      "narrative": "DOMESTIC EFT FROM Standard Bank Treasury - SBZA-FNB-ALTAX-LOGISTICS-650M-ZAR-T0",
+      "generatedAt": "2026-01-21T23:23:18.259940+00:00"
+    },
+    "mt103": {
+      "messageType": "MT103",
+      "field_20": "EFT-DOM-20260121-13D1",
+      "field_23B": "CRED",
+      "field_32A": "260121ZAR650000000.00",
+      "field_33B": "ZAR650000000.00",
+      "field_50K": "Standard Bank Treasury\n5 Simmonds Street, Johannesburg, 2001, South Africa",
+      "field_52A": "SBZAZAJJ",
+      "field_53A": "SBZAZAJJ",
+      "field_57A": "FIRNZAJJ",
+      "field_59": "/63007615082\nAltax Logistics",
+      "field_70": "/INV/SBZA-FNB-ALTAX-LOGISTICS-650M-ZAR-T0\n/KORE/21012601/D49339D7-9E71-41BD-9CCD-5A73",
+      "field_71A": "OUR",
+      "field_72": "/ACK/REQUEST ACKNOWLEDGMENT",
+      "uetr": "A3ACD466-4813-424C-AC36-4F3FD4BEDE35",
+      "generatedAt": "2026-01-21T23:23:18.260054+00:00"
+    },
+    "pacs008": {
+      "messageType": "pacs.008.001.08",
+      "messageId": "PACS008-20260121232318-45E21CFB",
+      "creationDateTime": "2026-01-21T23:23:18.260194+00:00",
+      "numberOfTransactions": 1,
+      "settlementMethod": "CLRG",
+      "paymentInformation": {
+        "paymentInformationId": "EFT-DOM-20260121-13D1",
+        "paymentMethod": "TRF",
+        "requestedExecutionDate": "2026-01-21"
+      },
+      "creditTransferTransaction": {
+        "paymentId": {
+          "instructionId": "EFT-DOM-20260121-13D1",
+          "endToEndId": "A3ACD466-4813-424C-AC36-4F3FD4BEDE35",
+          "uetr": "A3ACD466-4813-424C-AC36-4F3FD4BEDE35"
+        },
+        "amount": {
+          "instructedAmount": 650000000.0,
+          "currency": "ZAR"
+        },
+        "debtor": {
+          "name": "Standard Bank Treasury",
+          "postalAddress": "5 Simmonds Street, Johannesburg, 2001, South Africa"
+        },
+        "debtorAccount": {
+          "identification": "STANDARD-BANK-TREASURY-ZAR-001"
+        },
+        "debtorAgent": {
+          "financialInstitutionId": {
+            "bicfi": "SBZAZAJJ"
+          }
+        },
+        "creditor": {
+          "name": "Altax Logistics"
+        },
+        "creditorAccount": {
+          "identification": "63007615082"
+        },
+        "creditorAgent": {
+          "financialInstitutionId": {
+            "bicfi": "FIRNZAJJ"
+          }
+        },
+        "remittanceInformation": {
+          "unstructured": "SBZA-FNB-ALTAX-LOGISTICS-650M-ZAR-T0 | KoreID: 21012601/D49339D7-9E71-41BD-9CCD-5A73"
+        }
+      },
+      "generatedAt": "2026-01-21T23:23:18.260207+00:00"
+    },
+    "compliance": {
+      "certificateId": "CC-20260121-801A73B9",
+      "koreId": "21012601/D49339D7-9E71-41BD-9CCD-5A73",
+      "uetr": "A3ACD466-4813-424C-AC36-4F3FD4BEDE35",
+      "complianceStatus": "APPROVED",
+      "amlStatus": "CLEARED",
+      "kycStatus": "VERIFIED",
+      "sanctionsScreening": {
+        "ofac": "CLEARED",
+        "eu": "CLEARED",
+        "un": "CLEARED",
+        "local": "CLEARED"
+      },
+      "regulatoryCompliance": {
+        "sarb": "COMPLIANT",
+        "fsca": "COMPLIANT",
+        "fic": "COMPLIANT"
+      },
+      "riskClassification": "DOMESTIC",
+      "riskScore": 15,
+      "approvalTimestamp": "2026-01-21T23:23:18.260290+00:00",
+      "approvedBy": "Bryan Wayne Maiden",
+      "digitalSignature": "fbab9b3b96f769adeaf88e11d563923df1132f4a34a2d6d269de95ed59b55f0a"
+    },
+    "gbcc_monitoring": {
+      "gbccMonitoringId": "GBCC-20260121232318-38D7A5",
+      "monitoringTimestamp": "2026-01-21T23:23:18.260388+00:00",
+      "bank": "FNB",
+      "riskClass": "HIGH",
+      "slaPostingMax": "6h",
+      "earlyEscalation": "ENABLED",
+      "koreId": "21012601/D49339D7-9E71-41BD-9CCD-5A73",
+      "uetr": "A3ACD466-4813-424C-AC36-4F3FD4BEDE35",
+      "transactionAmount": 650000000.0,
+      "transactionCurrency": "ZAR",
+      "beneficiaryAccount": "63007615082",
+      "beneficiaryName": "Altax Logistics",
+      "monitoringStatus": {
+        "postingConfirmed": true,
+        "creditConfirmed": true,
+        "fundsAvailable": true,
+        "fundsSpendable": true,
+        "slaBreached": false
+      },
+      "escalationTimeline": {
+        "T+2h": "Ops + Sentinel monitor",
+        "T+6h": "GBCC_FORCE_WITHDRAWAL_PREP",
+        "T+12h": "ROUTE_DOWNGRADE(FNB)",
+        "T+24h": "GENERATE_REGULATOR_PACK(SARB, FSCA)"
+      },
+      "currentEscalationLevel": "NONE",
+      "diversionEmphasis": "Hogan suspense vs core ledger mismatch, visibility != posting treated as breach",
+      "defaultAction": "IF SLA_BREACH THEN EXECUTE_WITHDRAWAL(LIVE)",
+      "sentinelIntegration": {
+        "sentinelTraceId": "5bfa9202-a12c-4b53-9281-b39d74110b41",
+        "opsNotified": true,
+        "monitoringActive": true
+      },
+      "status": "MONITORING_ACTIVE"
+    },
+    "monitoring": {
+      "monitoringId": "MON-20260121232318-0DE8F1",
+      "monitoringTimestamp": "2026-01-21T23:23:18.260502+00:00",
+      "sentinelTraceId": "921d0893-54b0-415b-9c56-669e2f553ce6",
+      "uetr": "A3ACD466-4813-424C-AC36-4F3FD4BEDE35",
+      "koreId": "21012601/D49339D7-9E71-41BD-9CCD-5A73",
+      "transactionState": "SETTLED",
+      "apoStatus": {
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlementConfirmation": {
+        "debitConfirmed": true,
+        "creditConfirmed": true,
+        "settlementTimestamp": "2026-01-21T23:23:18.260514+00:00"
+      },
+      "traces": {
+        "deepLedgerTrace": {
+          "level": 5,
+          "status": "COMPLETED",
+          "hops": [
+            {
+              "hop": 1,
+              "entity": "Standard Bank Treasury",
+              "status": "DEBITED",
+              "timestamp": "2026-01-21T23:23:18.260517+00:00"
+            },
+            {
+              "hop": 2,
+              "entity": "SARB SAMOS",
+              "status": "CLEARED",
+              "timestamp": "2026-01-21T23:23:18.260520+00:00"
+            },
+            {
+              "hop": 3,
+              "entity": "FNB",
+              "status": "CREDITED",
+              "timestamp": "2026-01-21T23:23:18.260522+00:00"
+            },
+            {
+              "hop": 4,
+              "entity": "Altax Logistics",
+              "status": "CREDITED",
+              "timestamp": "2026-01-21T23:23:18.260525+00:00"
+            }
+          ]
+        },
+        "hummingbirdTrace": {
+          "level": 6,
+          "status": "COMPLETED",
+          "behavioralAnalysis": "NORMAL"
+        },
+        "sniffSniffTrace": {
+          "level": 6,
+          "status": "COMPLETED",
+          "fraudScore": 0.02,
+          "anomalyDetected": false
+        },
+        "deepRootTrace": {
+          "level": 5,
+          "status": "COMPLETED",
+          "rootAnalysis": "VERIFIED"
+        }
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "nostro_reconciliation": {
+      "reconciliationId": "RECON-20260121232318-E93534",
+      "reconciliationTimestamp": "2026-01-21T23:23:18.260698+00:00",
+      "nostroAccount": "STANDARD-BANK-NOSTRO-TREASURY-ZAR",
+      "vaultId": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "koreId": "21012601/D49339D7-9E71-41BD-9CCD-5A73",
+      "uetr": "A3ACD466-4813-424C-AC36-4F3FD4BEDE35",
+      "debitReconciliation": {
+        "expectedDebit": 650000000.0,
+        "actualDebit": 650000000.0,
+        "variance": 0.0,
+        "status": "RECONCILED"
+      },
+      "creditReconciliation": {
+        "expectedCredit": 650000000.0,
+        "actualCredit": 650000000.0,
+        "variance": 0.0,
+        "status": "RECONCILED"
+      },
+      "ledgerBalance": {
+        "before": 5000000000.0,
+        "after": 4350000000.0,
+        "movement": -650000000.0
+      },
+      "mirrorLedgerSync": {
+        "status": "SYNCED",
+        "syncTimestamp": "2026-01-21T23:23:18.260706+00:00"
+      },
+      "status": "RECONCILED"
+    },
+    "master_vault_sync": {
+      "syncId": "SYNC-20260121232318-507A68",
+      "syncTimestamp": "2026-01-21T23:23:18.260913+00:00",
+      "masterVaultId": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "sourceVault": "STANDARD-BANK-NOSTRO-TREASURY-ZAR",
+      "koreId": "21012601/D49339D7-9E71-41BD-9CCD-5A73",
+      "uetr": "A3ACD466-4813-424C-AC36-4F3FD4BEDE35",
+      "syncedBalances": {
+        "availableBalance": 4350000000.0,
+        "ledgerBalance": 4350000000.0
+      },
+      "transactionsSynced": 1,
+      "status": "SYNCED"
+    },
+    "ull_broadcast": {
+      "broadcastId": "ULL-20260121232318-91592B",
+      "broadcastTimestamp": "2026-01-21T23:23:18.261042+00:00",
+      "koreId": "21012601/D49339D7-9E71-41BD-9CCD-5A73",
+      "uetr": "A3ACD466-4813-424C-AC36-4F3FD4BEDE35",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreChain.Validators",
+        "EscrowRegistry",
+        "ComplianceEngine"
+      ],
+      "broadcastResults": {
+        "KoreNetwork": {
+          "status": "RECEIVED",
+          "timestamp": "2026-01-21T23:23:18.261047+00:00",
+          "ackId": "ACK-KoreNetwork-0F725339"
+        },
+        "KorePulse": {
+          "status": "RECEIVED",
+          "timestamp": "2026-01-21T23:23:18.261079+00:00",
+          "ackId": "ACK-KorePulse-62644C53"
+        },
+        "KoreGuard": {
+          "status": "RECEIVED",
+          "timestamp": "2026-01-21T23:23:18.261108+00:00",
+          "ackId": "ACK-KoreGuard-C103E506"
+        },
+        "KoreRouter": {
+          "status": "RECEIVED",
+          "timestamp": "2026-01-21T23:23:18.261133+00:00",
+          "ackId": "ACK-KoreRouter-8BC51491"
+        },
+        "KoreSettlement": {
+          "status": "RECEIVED",
+          "timestamp": "2026-01-21T23:23:18.261158+00:00",
+          "ackId": "ACK-KoreSettlement-A02B9599"
+        },
+        "MasterVault": {
+          "status": "RECEIVED",
+          "timestamp": "2026-01-21T23:23:18.261186+00:00",
+          "ackId": "ACK-MasterVault-FED29AD4"
+        },
+        "BALKC": {
+          "status": "RECEIVED",
+          "timestamp": "2026-01-21T23:23:18.261212+00:00",
+          "ackId": "ACK-BALKC-A3B73E34"
+        },
+        "KoreChain.Validators": {
+          "status": "RECEIVED",
+          "timestamp": "2026-01-21T23:23:18.261239+00:00",
+          "ackId": "ACK-KoreChain.Validators-A2513D75"
+        },
+        "EscrowRegistry": {
+          "status": "RECEIVED",
+          "timestamp": "2026-01-21T23:23:18.261264+00:00",
+          "ackId": "ACK-EscrowRegistry-376CD4F3"
+        },
+        "ComplianceEngine": {
+          "status": "RECEIVED",
+          "timestamp": "2026-01-21T23:23:18.261288+00:00",
+          "ackId": "ACK-ComplianceEngine-77B70256"
+        }
+      },
+      "status": "BROADCAST_COMPLETE"
+    },
+    "release_workflow": {
+      "releaseId": "REL-20260121232318-403133",
+      "releaseTimestamp": "2026-01-21T23:23:18.261398+00:00",
+      "escrowId": "ESC-EFT-20260121-E47B888D",
+      "koreId": "21012601/D49339D7-9E71-41BD-9CCD-5A73",
+      "uetr": "A3ACD466-4813-424C-AC36-4F3FD4BEDE35",
+      "releaseCodes": {
+        "certificateHash": "2C4514E99283DD99923A31B122926FED",
+        "settlementTxId": "KESF-20260121-0390019b",
+        "releaseId": "REL-20260121232318-403133",
+        "complianceCertNo": "CC-20260121-801A73B9",
+        "primaryPidCode": "PID-P-CE22A63B",
+        "secondaryPidCode": "PID-S-9A89A201",
+        "verificationHash": "71406F615B565A1F6563446D220AB513"
+      },
+      "releaseSteps": [
+        {
+          "step": 1,
+          "action": "FUND_RELEASE_FROM_VAULT",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 2,
+          "action": "DISSOLVE_VAULT_PAIRINGS",
+          "status": "COMPLETED",
+          "preservedAccounts": [
+            "Vault_BOC_Institutional",
+            "Investec Nostro Account 50023258486",
+            "Vault_BOC_CBDC_Reserve",
+            "BOC_VALE_LIQUIDITY_BRIDGE"
+          ]
+        },
+        {
+          "step": 3,
+          "action": "MASTER_VAULT_SYNC",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 4,
+          "action": "ULL_BROADCAST",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 5,
+          "action": "PAIRING_REINSTATEMENT",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 6,
+          "action": "SETTLEMENT_CONFIRMATION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 7,
+          "action": "DOCUMENTATION_GENERATION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 8,
+          "action": "FINAL_ULL_SYNC",
+          "status": "COMPLETED"
+        }
+      ],
+      "digitalNotarization": {
+        "notarizedBy": [
+          "Bryan Wayne Maiden",
+          "General Benjii"
+        ],
+        "notarizationTimestamp": "2026-01-21T23:23:18.261407+00:00",
+        "notarizationHash": "2f8ceada765ee1fe8dc21ae6d9e08b990650d987c6226129d808027e2e92007a"
+      },
+      "status": "RELEASED"
+    },
+    "pdf_path": "/home/ubuntu/repos/KoreNet/standard_bank_treasury_altax_logistics_650m_zar_20260121_232318/standard_bank_treasury_altax_logistics_650m_zar_comprehensive_pack_20260121_232318.pdf"
+  },
+  "status": "COMPLETED"
+}

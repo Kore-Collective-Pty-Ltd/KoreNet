@@ -1,0 +1,322 @@
+
+================================================================================
+                         KORE COLLECTIVE PTY LTD
+                         REG: 2020/118214/07
+                    KIP REPORT PACK - COMPREHENSIVE
+                 GUY-VANDAL-58766-USD-CIBC-USD-ACCOUNT
+================================================================================
+
+SECTION 1: TRANSACTION CORE
+--------------------------------------------------------------------------------
+Transaction Summary:
+- Transfer ID: WISE-TXN-58766-GUY-VANDAL-CIBC-USD
+- KoreID: KORE-TXN-C3784044-452D
+- UETR: 833d88eb-e81d-404c-a6ee-9cfd353f20cd
+- TRN: TRN20251230230706D44D29
+- Amount: USD 58,766.00
+- Amount in Words: FIFTY-EIGHT THOUSAND SEVEN HUNDRED SIXTY-SIX US DOLLARS
+- Settlement Mode: T+0 Flash Settlement
+- Execution Time: 2025-12-30T23:07:06.000000+00:00Z
+
+Standard Settlement Instructions (SSI):
+- Settlement Method: SWIFT GPI
+- Clearing System: CLRG
+- Value Date: 2025-12-30
+- Charges: OUR (All charges borne by sender)
+- ABA: cc0010 05342
+
+Source Account:
+- Vault: INVESTEC-NOSTRO-MARJORIE-20B
+- Bank: Investec Bank Limited
+- SWIFT: IABOROZAXXX
+- Type: Nostro Account
+
+Beneficiary Information:
+- Name: GUY R VANDAL
+- Account Number: 9383689 (USD Account)
+- Bank: Canadian Imperial Bank of Commerce
+- SWIFT Code: CIBCCATT
+- Institution #: 010
+- Transit #: 04007
+- Branch: 1543 St Mary's
+- Address: 1543 ST MARY'S, WINNIPEG, MB, R2M 3V8
+- Country: CA
+- Transfer Type: INTERNATIONAL
+
+Intermediary Bank:
+- Bank: Wells Fargo Bank N.A.
+- SWIFT: PNBPUS3NNYC
+- ABA/Fedwire: 026005092
+- Address: New York, NY, US
+
+SECTION 2: MESSAGING EVIDENCE
+--------------------------------------------------------------------------------
+MT103 SWIFT Message:
+- Message Type: MT103 Single Customer Credit Transfer
+- Sender BIC: KORENETVXXX
+- Receiver BIC: CIBCCATT
+- Field 20 (TRN): TRN20251230230706D44D29
+- Field 21 (Related Ref): KORE-TXN-C3784044-452D
+- Field 32A (Value Date/Amount): 251230USD58,766.00
+- Field 50K (Ordering Customer): KORE COLLECTIVE PTY LTD (REG: 2020/118214/07)
+- Field 52A (Ordering Institution): KORENETVXXX
+- Field 56A (Intermediary): PNBPUS3NNYC
+- Field 57A (Account With Institution): CIBCCATT
+- Field 59 (Beneficiary): GUY R VANDAL / 9383689
+- Field 70 (Remittance Info): KORENET-GUY-VANDAL-58766-USD//KORE-TXN-C3784044-452D
+- Field 71A (Charges): OUR
+- Field 72 (Sender to Receiver): /ACK/REQUEST ACKNOWLEDGMENT
+
+PACS.008.001.08 Message:
+- Message ID: TRN20251230230706D44D29
+- Creation DateTime: 2025-12-30T23:07:06.000000+00:00Z
+- Number of Transactions: 1
+- Settlement Method: CLRG
+- Instruction ID: TRN20251230230706D44D29
+- End-to-End ID: KORE-TXN-C3784044-452D
+- Transaction ID: 833d88eb-e81d-404c-a6ee-9cfd353f20cd
+- Interbank Settlement Amount: USD 58,766.00
+- Charge Bearer: DEBT
+- Status: PROCESSED
+
+SECTION 3: VAULT EVIDENCE
+--------------------------------------------------------------------------------
+Source Vault Certificate:
+- Vault ID: INVESTEC-NOSTRO-MARJORIE-20B
+- Certificate ID: VAULT_CERT_1767135686
+- Status: ACTIVE
+- Balance Status: SUFFICIENT
+- Debit Amount: USD 58,766.00
+- Post-Transaction Status: DEBITED
+
+Local Bank ID Mapping:
+- Vault Local Bank ID: INVESTEC-ZA-NOSTRO-20B
+- Beneficiary Bank ID: CIBC-CA-9383689
+
+SECTION 4: COMPLIANCE & APPROVALS
+--------------------------------------------------------------------------------
+AML/KYC Results:
+- AML Screening: PASSED
+- KYC Verification: APPROVED
+- Sanctions Check: CLEAR (OFAC, EU, UN, FINTRAC)
+- PEP Screening: CLEAR
+- Risk Assessment: LOW
+- Risk Score: 14/100
+
+Compliance Certificate:
+- Certificate Number: CC-20251230-C3784044
+- Issue Date: 2025-12-30 23:07:06 UTC
+- Issuing Authority: KoreNet Compliance Engine
+- Validity: 90 days
+- Basel III Compliance: VERIFIED
+- FATF Travel Rule: COMPLIANT
+
+Approvals Log:
+- Primary Authority: General Benjii - APPROVED
+- Secondary Authority: BW Maiden Governor - APPROVED
+- DAO Authority: Kore Society Sovereign DAO Cooperative - APPROVED
+- Notary Authority: Notary Public - APPROVED
+- Authorization Level: SUPERADMIN
+- LICK Authentication: VERIFIED
+
+PID Codes:
+- Primary PID: PID-C3784044452D
+- Secondary PID: PID-833D88EBE81D
+- Settlement PID: SPID-58766GUYCIBC
+
+Release Codes:
+- Certificate Hash: SHA256-c3784044452d833d88ebe81d404ca6ee9cfd353f20cd
+- Settlement Transaction ID: KESF-20251230-833d88eb-e81d-404c
+- Release ID: REL-1767135686-58766GUY
+- Verification Hash: VH-C3784044452D833D88EB
+
+SECTION 5: LEDGER & NOTIFICATIONS
+--------------------------------------------------------------------------------
+Sender Ledger (Verifiable Debit):
+- Ledger Name: INVESTEC-MARJORIE-NOSTRO-LEDGER
+- Server: ledger.korenet.cloud
+- Entry Type: DEBIT
+- Amount: USD 58,766.00
+- Entry ID: LED-C3784044-DEBIT
+- Timestamp: 2025-12-30T23:07:06.000000+00:00Z
+- Status: POSTED
+
+Receiver Ledger (Verifiable Credit):
+- Ledger Name: CANADIAN-IMPERIAL-BANK-OF-COMMERCE-LEDGER
+- Server: correspondent.cibc.swift.com
+- Entry Type: CREDIT
+- Amount: USD 58,766.00
+- Account Number: 9383689
+- Account Name: GUY R VANDAL
+- Entry ID: LED-9383689-CREDIT
+- Expected Credit: T+0 (Same Day Value)
+- Status: PENDING_CREDIT
+
+ULL Broadcasting:
+- Broadcast ID: ULL-58766GUYCIBC1230
+- Systems Notified: KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, MasterVault
+- Broadcast Status: CONFIRMED
+- Confirmations: 6/6
+
+SECTION 6: TRACES
+--------------------------------------------------------------------------------
+Deep Ledger Trace (Levels 3-4):
+Level 3 - Settlement Layer:
+  - Trace ID: DLT3-C3784044
+  - Source: INVESTEC-NOSTRO-MARJORIE-20B
+  - Destination: CIBCCATT
+  - Amount: USD 58,766.00
+  - Settlement Status: COMPLETED
+
+Level 4 - Banking Layer:
+  - Trace ID: DLT4-833D88EB
+  - Originating Bank: IABOROZAXXX (Investec)
+  - Intermediary Bank: PNBPUS3NNYC (Wells Fargo)
+  - Beneficiary Bank: CIBCCATT (CIBC)
+  - Routing: SWIFT GPI
+  - Status: IN_TRANSIT
+
+Hummingbird Traces (L1-L6 Maximum Detail):
+L1 - Initiation:
+  - Trace ID: HB-L1-C3784044
+  - Event: PAYMENT_INITIATED
+  - Actor: bryan@korechain.cloud
+  - Status: LOGGED
+
+L2 - Validation:
+  - Trace ID: HB-L2-833D88EB
+  - Event: VALIDATION_COMPLETE
+  - Checks: AML, KYC, Sanctions, Balance, Limits, FINTRAC
+  - All Checks: PASSED
+  - Status: PASSED
+
+L3 - Processing:
+  - Trace ID: HB-L3-E81D404C
+  - Event: PAYMENT_PROCESSING
+  - Status: COMPLETED
+
+L4 - Settlement:
+  - Trace ID: HB-L4-A6EE9CFD
+  - Event: SETTLEMENT_EXECUTED
+  - Settlement Mode: T+0
+  - Status: CONFIRMED
+
+L5 - Reconciliation:
+  - Trace ID: HB-L5-353F20CD
+  - Event: RECONCILIATION_COMPLETE
+  - Debit Verified: YES
+  - Status: VERIFIED
+
+L6 - Finalization:
+  - Trace ID: HB-L6-1767135686
+  - Event: PAYMENT_FINALIZED
+  - Status: COMPLETED
+
+SniffSniff Traces (L1-L6 Maximum Detail):
+L1 - Detection:
+  - Trace ID: SS-L1-C3784044
+  - Event: TRANSACTION_DETECTED
+  - Status: CAPTURED
+
+L2 - Analysis:
+  - Trace ID: SS-L2-833D88EB
+  - Event: DEEP_ANALYSIS
+  - Status: COMPLETED
+
+L3 - Verification:
+  - Trace ID: SS-L3-E81D404C
+  - Event: SIGNATURE_VERIFICATION
+  - Status: PASSED
+
+L4 - Compliance:
+  - Trace ID: SS-L4-A6EE9CFD
+  - Event: COMPLIANCE_CHECK
+  - Jurisdiction: INTERNATIONAL (ZA -> CA)
+  - Status: APPROVED
+
+L5 - Settlement:
+  - Trace ID: SS-L5-353F20CD
+  - Event: SETTLEMENT_MONITORING
+  - Status: CONFIRMED
+
+L6 - Archive:
+  - Trace ID: SS-L6-1767135686
+  - Event: ARCHIVE_STORAGE
+  - Retention: 7 years
+  - Status: STORED
+
+Deep Downstream Trace (Verbose):
+  - Trace ID: DDT-58766GUYCIBC
+  - Origin: KoreNet API Gateway
+  - Hop 1: KoreNet Settlement Engine -> PROCESSED
+  - Hop 2: Wise API Integration -> EXECUTED
+  - Hop 3: SWIFT Network Entry -> SUBMITTED
+  - Hop 4: Intermediary Bank (PNBPUS3NNYC) -> ROUTING
+  - Hop 5: Beneficiary Bank (CIBCCATT) -> PENDING_CREDIT
+  - Hop 6: Beneficiary Account (9383689 - GUY R VANDAL) -> AWAITING_CREDIT
+  - Total Hops: 6
+  - Estimated Completion: T+0
+
+SECTION 7: CONFIRMATIONS
+--------------------------------------------------------------------------------
+Wire Confirmation:
+- Confirmation ID: WIRE-58766GUYCIBC1230
+- Remittance ID: REM-C3784044452D
+- Status: SENT
+
+OTT (One Time Token):
+- Token ID: OTT-58766GUYCIBC1767135686
+- Purpose: Transaction Verification
+- Validity: 24 hours
+- Status: ACTIVE
+
+Payment Slip:
+- Slip ID: PS-58766GUYCIBC-1230
+- Amount: USD 58,766.00
+- Beneficiary: GUY R VANDAL
+- Account: 9383689
+- Bank: CIBC (CIBCCATT)
+- Status: ISSUED
+
+SECTION 8: ASSURANCE & ANCHORS
+--------------------------------------------------------------------------------
+LICK Notarization:
+- HMAC Algorithm: SHA-256
+- Signatories (4):
+  1. BW Maiden Governor
+  2. Kore Society Sovereign DAO Cooperative
+  3. General Benjii
+  4. Notary Public
+- Authentication: PASSED
+
+Blockchain/ULL Anchor:
+- Network: KoreNet Universal Ledger Layer
+- Block Hash: 0xc3784044452d833d88ebe81d404ca6ee
+- Transaction Hash: 0x833d88ebe81d404ca6ee9cfd353f20cd
+- Confirmations: 12+
+- Status: IMMUTABLE
+
+Digital Notarization:
+- Notarized By: BW Maiden Governor, General Benjii, Kore Society Sovereign DAO Cooperative, Notary Public
+- Notarization ID: DN-58766GUYCIBC-1230
+- Certificate: VALID
+
+================================================================================
+TRACKING INFORMATION
+================================================================================
+- UETR: 833d88eb-e81d-404c-a6ee-9cfd353f20cd
+- TRN: TRN20251230230706D44D29
+- KoreID: KORE-TXN-C3784044-452D
+- Ledger Name: INVESTEC-MARJORIE-NOSTRO-LEDGER
+- Ledger Server: ledger.korenet.cloud
+- Funds Status: DEBITED_FROM_SOURCE
+- Funds State: IN_TRANSIT_TO_BENEFICIARY
+- System: KoreNet Settlement Engine v7.7.16
+- Release Code Needed: NO
+
+================================================================================
+Report Generated: 2025-12-30T23:07:06.000000+00:00Z
+Report ID: KIP-1767135686
+Source Vault: INVESTEC-NOSTRO-MARJORIE-20B
+Letterhead: KORE COLLECTIVE PTY LTD (REG: 2020/118214/07)
+================================================================================

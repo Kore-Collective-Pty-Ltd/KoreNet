@@ -1,0 +1,22 @@
+{
+  "successful": [],
+  "failed": [
+    {
+      "transfer_name": "5M EUR Sohar Bank to Kings Queens TV Ltd (IBAN TRANSFER)",
+      "error": "Empty response from API"
+    },
+    {
+      "transfer_name": "R67,045 ZAR to BW Maiden (NOSTRO TRANSFER)",
+      "error": "Transfer failed: Vault INVESTEC-NOSTRO-MARJORIE-20B not found"
+    },
+    {
+      "transfer_name": "2M EUR Vale to Wise to Kings Queens TV Ltd (WISE TRANSFER)",
+      "error": "Transfer failed: Vault VALE_LIQUIDITY_BRIDGE not found"
+    }
+  ],
+  "summary": {
+    "total": 3,
+    "successful": 0,
+    "failed": 3
+  }
+}

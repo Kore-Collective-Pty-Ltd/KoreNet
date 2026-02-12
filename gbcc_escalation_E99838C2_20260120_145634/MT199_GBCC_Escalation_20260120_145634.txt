@@ -1,0 +1,27 @@
+:20:GBCC-ESC-20260120
+:21:OPS-IB-ACT-20260119_061250
+:79:URGENT GBCC ESCALATION - SLA BREACH NOTIFICATION
+Reference: GBCC-URGENT-EXEC-20260119112122-E99838C2
+Original Request: OPS-IB-ACT-20260119_061250
+UETR: 33071a7b-158d-47c9-8c4a-b8a17d1e4778
+Date: 2026-01-20 14:56:34 UTC
+
+ESCALATION REASON: Multiple SLA breaches on Internet Banking
+Activation request for Kore Collective Pty Ltd (35 accounts).
+
+BREACHED SLAs:
+1. Internet Banking Activation (4h SLA) - BREACHED 26+ hours
+2. Customer-Facing Features (4h SLA) - BREACHED 26+ hours
+3. Individual Accounts Activation (24h SLA) - BREACHED 6+ hours
+4. Company Accounts Activation (24h SLA) - BREACHED 6+ hours
+5. Mobile Banking Enablement (24h SLA) - BREACHED 6+ hours
+
+REQUIRED ACTION: Immediate acknowledgment and activation of all
+35 accounts (29 Individual + 6 Company) for Kore Collective Pty Ltd.
+
+AUTHORITY: GBCC Tier 1 Technical Nudge Escalation
+AUTHORIZED BY: Bryan Wayne Maiden, Governor
+
+/ACK/IMMEDIATE RESPONSE REQUIRED
+:72:/GBCC/ESCALATION/TIER1
+/REF/GBCC-URGENT-EXEC-20260119112122-E99838C2

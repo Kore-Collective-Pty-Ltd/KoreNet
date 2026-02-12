@@ -1,0 +1,41 @@
+{
+  "document_id": "EU-AMB1-20260118_181656-BDAD558F",
+  "document_type": "TARGET2_CUSTOMER_POSTING_ASSERTION",
+  "region": "EUROPE_WEST",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "AMB1",
+    "name": "AB MANO BANKAS",
+    "swift": "KUSRLT24",
+    "country": "LT",
+    "currency": "EUR",
+    "region": "EUROPE_WEST",
+    "risk_class": "MEDIUM_LOW",
+    "sla_posting_max_hours": 24,
+    "settlement_rail": "TARGET2/SEPA/CHAPS/BACS/FPS"
+  },
+  "settlement_system": "SEPA",
+  "settlement_finality": {
+    "status": "FINAL_IRREVOCABLE",
+    "legal_basis": "Settlement Finality Directive 98/26/EC",
+    "cannot_be_unwound": true
+  },
+  "customer_posting": {
+    "status": "OVERDUE",
+    "compliance_blocking_permitted": false,
+    "exceptions": [
+      "REGULATORY_INSTRUCTION",
+      "COURT_ORDER",
+      "SAR_FILED"
+    ]
+  },
+  "diversion_emphasis": [
+    "TARGET2 confirmation vs internal posting",
+    "Compliance desk post-settlement blocking"
+  ],
+  "default_action": "ESCALATE BEFORE WITHDRAWAL",
+  "lick_signature": "LICK-190F4FB04BCC4FB400E2DA87AE6B23F5",
+  "confirmation_hash": "d4ceba04b597cd83b0d2c41b5864e11cae5aff6f6a83d359c1b668a89ca8f6f4"
+}

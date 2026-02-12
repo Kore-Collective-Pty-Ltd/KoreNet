@@ -1,0 +1,98 @@
+
+================================================================================
+                        INVESTEC BANK ACCOUNT CONFIRMATION
+                              WELCOME LETTER
+================================================================================
+
+Date: 18 November 2025
+
+Dear Zaheer Sheikh,
+
+Welcome to Investec Bank plc!
+
+We are pleased to confirm that your account has been successfully opened and 
+activated. Below are your account details and access information.
+
+================================================================================
+ACCOUNT DETAILS
+================================================================================
+
+Account Holder:     Zaheer Sheikh
+Account Number:     1092398196
+KoreID:             KORE-ENT-034A4887-1502
+Region:             UK
+
+Bank Name:          Investec Bank plc
+SWIFT Code:         IVESGB2X
+IBAN:               GB07IVES1234561092398196
+Jurisdiction:       UNITED_KINGDOM
+Country:            United Kingdom
+
+================================================================================
+VAULT PAIRING INFORMATION
+================================================================================
+
+Your account has been paired with a secure KoreNet vault for enhanced security
+and multi-currency capabilities.
+
+Vault ID:           KORE-VLT-05B29A95-1537
+Pairing ID:         PAIR-CCF7F36B42D680C6
+Authorized Signers: zaheer-sheikh
+
+================================================================================
+ONLINE BANKING ACCESS
+================================================================================
+
+You can access your account online 24/7 through our secure banking portal.
+
+Online Banking URL: https://online.investec.co.uk
+Username:           zaheer.sheikh@korenet.cloud
+Initial Password:   ChangeMe123!@#
+PIN:                1234
+
+IMPORTANT: Please change your password immediately upon first login.
+
+================================================================================
+SUPPORT CONTACT INFORMATION
+================================================================================
+
+If you need assistance, our support team is available to help:
+
+Email:              support@investec.co.uk
+Phone:              +44 20 7597 4000
+
+================================================================================
+NEXT STEPS
+================================================================================
+
+1. Visit https://online.investec.co.uk to activate your online banking
+2. Change your initial password to a secure password
+3. Set up two-factor authentication (2FA) for enhanced security
+4. Review your account limits and settings
+5. Download the Investec mobile banking app (if available in your region)
+
+================================================================================
+IMPORTANT SECURITY INFORMATION
+================================================================================
+
+- Never share your password or PIN with anyone
+- Always verify you are on the official Investec website before logging in
+- Enable all available security features including 2FA
+- Monitor your account regularly for unauthorized transactions
+- Contact us immediately if you suspect any unauthorized access
+
+================================================================================
+
+Thank you for choosing Investec Bank plc.
+
+We look forward to serving your banking needs.
+
+Sincerely,
+
+Investec Bank plc
+Member of the Investec Group
+
+================================================================================
+This document is digitally signed and verified by KoreNet
+Generated: 2025-11-18T01:51:35.616631
+================================================================================

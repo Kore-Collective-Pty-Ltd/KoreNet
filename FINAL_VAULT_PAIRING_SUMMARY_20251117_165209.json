@@ -1,0 +1,637 @@
+{
+  "timestamp": "2025-11-17T16:52:09.540487",
+  "total_accounts": 33,
+  "vaults_created": 33,
+  "vaults_paired": 0,
+  "vault_creation_results": [
+    {
+      "account": "NOMFC",
+      "accountNumber": "7795487888",
+      "koreid": "KORE-ENT-0203A88D-0D81",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-0500F3DD-0D61"
+    },
+    {
+      "account": "Strategic Five",
+      "accountNumber": "7744623385",
+      "koreid": "KORE-ENT-04A05870-14C0",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-0579F583-064D"
+    },
+    {
+      "account": "Marjorie Bingham",
+      "accountNumber": "9042479716",
+      "koreid": "KORE-ENT-0232257B-0827",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-014A80F7-0E87"
+    },
+    {
+      "account": "Attorneys Trust Account",
+      "accountNumber": "7785850300",
+      "koreid": "KORE-ENT-0593A574-0D95",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-0210CA95-1079"
+    },
+    {
+      "account": "David A Ford",
+      "accountNumber": "9077700620",
+      "koreid": "KORE-ENT-0309A318-1337",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-0139DC2F-07D5"
+    },
+    {
+      "account": "Bryan Wayne Maiden",
+      "accountNumber": "9022788817",
+      "koreid": "KORE-ENT-05530DDE-1D34",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-04D72749-1288"
+    },
+    {
+      "account": "Kore Collective Pty Ltd",
+      "accountNumber": "7778979940",
+      "koreid": "KORE-ENT-058F062B-0E5A",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-042C6193-20F2"
+    },
+    {
+      "account": "Francis Hendrika van Heerden",
+      "accountNumber": "9047683782",
+      "koreid": "KORE-ENT-02448543-1D53",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-00FAB163-15E1"
+    },
+    {
+      "account": "Zaheer Sheikh",
+      "accountNumber": "1092398196",
+      "koreid": "KORE-ENT-034A4887-1502",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-02D87C85-1037"
+    },
+    {
+      "account": "Zelmarie Botha",
+      "accountNumber": "1057831684",
+      "koreid": "KORE-ENT-0322FE39-13EC",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-05B29A95-1537"
+    },
+    {
+      "account": "Morrison Connect",
+      "accountNumber": "7734246095",
+      "koreid": "KORE-ENT-0185C853-0CD8",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-04EF86BA-141D"
+    },
+    {
+      "account": "Cornelius Hlatswayo",
+      "accountNumber": "1065964873",
+      "koreid": "KORE-ENT-058BFF96-0C2E",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-05492725-1824"
+    },
+    {
+      "account": "Philip Sklar Jr",
+      "accountNumber": "1066897792",
+      "koreid": "KORE-ENT-01380CF3-0B7E",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-0598267C-0713"
+    },
+    {
+      "account": "Ambient",
+      "accountNumber": "7799839834",
+      "koreid": "KORE-ENT-02EA66B9-0DD9",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-04EBF19E-1DCC"
+    },
+    {
+      "account": "Luke Anthony Maiden",
+      "accountNumber": "1060598878",
+      "koreid": "KORE-ENT-035B7968-24F3",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-01C546AB-1180"
+    },
+    {
+      "account": "Erica Swart",
+      "accountNumber": "1091327456",
+      "koreid": "KORE-ENT-03C474FC-12B6",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-04C0D827-262F"
+    },
+    {
+      "account": "Promise Ncube",
+      "accountNumber": "1095776160",
+      "koreid": "KORE-ENT-02DAD691-1489",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-043A20B1-07BB"
+    },
+    {
+      "account": "Lwandisa Princess Majali",
+      "accountNumber": "1015752799",
+      "koreid": "KORE-ENT-036EE3FC-22DA",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-0153BCA7-10DD"
+    },
+    {
+      "account": "Corne van Tonder",
+      "accountNumber": "1070215963",
+      "koreid": "KORE-ENT-03EDE831-1E6D",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-03CE98EE-22F3"
+    },
+    {
+      "account": "Stephen Senkubuge",
+      "accountNumber": "1079922737",
+      "koreid": "KORE-ENT-040CBC9B-1E5E",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-009BC75A-209F"
+    },
+    {
+      "account": "Thabiso Mokoena",
+      "accountNumber": "1049722300",
+      "koreid": "KORE-ENT-02B0458E-1527",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-03EEB033-1B4F"
+    },
+    {
+      "account": "Philip Sklar Snr",
+      "accountNumber": "1093454567",
+      "koreid": "KORE-ENT-00BC4261-1D73",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-020B7AC5-0BDC"
+    },
+    {
+      "account": "Kate Lily Maiden",
+      "accountNumber": "1045938133",
+      "koreid": "KORE-ENT-00C523F1-11CB",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-04D18C46-0578"
+    },
+    {
+      "account": "Christiaan Sklar",
+      "accountNumber": "1048564939",
+      "koreid": "KORE-ENT-015D6E85-1A92",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-01DB54E4-1B9A"
+    },
+    {
+      "account": "Wyatt Milton",
+      "accountNumber": "1014032004",
+      "koreid": "KORE-ENT-04724F05-0B6B",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-02F076F9-09AB"
+    },
+    {
+      "account": "Jonathan Gumbi",
+      "accountNumber": "1069276220",
+      "koreid": "KORE-ENT-01E1E776-0E88",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-05AA7B38-0482"
+    },
+    {
+      "account": "Eugene Joubert",
+      "accountNumber": "1078405400",
+      "koreid": "KORE-ENT-038E332C-17A7",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-03A9D087-2042"
+    },
+    {
+      "account": "Corne Kotze",
+      "accountNumber": "1020053318",
+      "koreid": "KORE-ENT-00F210BB-0F62",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-058E1E0E-0F74"
+    },
+    {
+      "account": "Elise Tshilumba",
+      "accountNumber": "1084898855",
+      "koreid": "KORE-ENT-034C0A66-0823",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-05AD3641-04FE"
+    },
+    {
+      "account": "Dr Neo Coangae",
+      "accountNumber": "1070309384",
+      "koreid": "KORE-ENT-02D7C81B-0FE3",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-050C916A-1E62"
+    },
+    {
+      "account": "Philip Smith",
+      "accountNumber": "1035957385",
+      "koreid": "KORE-ENT-01749EBF-141F",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-03B0768F-1D05"
+    },
+    {
+      "account": "Alexander Sklar",
+      "accountNumber": "1090438485",
+      "koreid": "KORE-ENT-03F541C3-0843",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-04EF568D-1FEB"
+    },
+    {
+      "account": "Jethro Rombwa",
+      "accountNumber": "1031627156",
+      "koreid": "KORE-ENT-05EF7AC9-1163",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "status": 200,
+      "success": true,
+      "vaultId": "KORE-VLT-02C80527-104C"
+    }
+  ],
+  "vault_pairing_results": [
+    {
+      "account": "Bryan Wayne Maiden",
+      "accountNumber": "9022788817",
+      "vaultId": "KORE-VLT-04D72749-1288",
+      "koreid": "KORE-ENT-05530DDE-1D34",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Attorneys Trust Account",
+      "accountNumber": "7785850300",
+      "vaultId": "KORE-VLT-0210CA95-1079",
+      "koreid": "KORE-ENT-0593A574-0D95",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "NOMFC",
+      "accountNumber": "7795487888",
+      "vaultId": "KORE-VLT-0500F3DD-0D61",
+      "koreid": "KORE-ENT-0203A88D-0D81",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "David A Ford",
+      "accountNumber": "9077700620",
+      "vaultId": "KORE-VLT-0139DC2F-07D5",
+      "koreid": "KORE-ENT-0309A318-1337",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Strategic Five",
+      "accountNumber": "7744623385",
+      "vaultId": "KORE-VLT-0579F583-064D",
+      "koreid": "KORE-ENT-04A05870-14C0",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Francis Hendrika van Heerden",
+      "accountNumber": "9047683782",
+      "vaultId": "KORE-VLT-00FAB163-15E1",
+      "koreid": "KORE-ENT-02448543-1D53",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Marjorie Bingham",
+      "accountNumber": "9042479716",
+      "vaultId": "KORE-VLT-014A80F7-0E87",
+      "koreid": "KORE-ENT-0232257B-0827",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Kore Collective Pty Ltd",
+      "accountNumber": "7778979940",
+      "vaultId": "KORE-VLT-042C6193-20F2",
+      "koreid": "KORE-ENT-058F062B-0E5A",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Zaheer Sheikh",
+      "accountNumber": "1092398196",
+      "vaultId": "KORE-VLT-02D87C85-1037",
+      "koreid": "KORE-ENT-034A4887-1502",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Zelmarie Botha",
+      "accountNumber": "1057831684",
+      "vaultId": "KORE-VLT-05B29A95-1537",
+      "koreid": "KORE-ENT-0322FE39-13EC",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Morrison Connect",
+      "accountNumber": "7734246095",
+      "vaultId": "KORE-VLT-04EF86BA-141D",
+      "koreid": "KORE-ENT-0185C853-0CD8",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Philip Sklar Jr",
+      "accountNumber": "1066897792",
+      "vaultId": "KORE-VLT-0598267C-0713",
+      "koreid": "KORE-ENT-01380CF3-0B7E",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Cornelius Hlatswayo",
+      "accountNumber": "1065964873",
+      "vaultId": "KORE-VLT-05492725-1824",
+      "koreid": "KORE-ENT-058BFF96-0C2E",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Ambient",
+      "accountNumber": "7799839834",
+      "vaultId": "KORE-VLT-04EBF19E-1DCC",
+      "koreid": "KORE-ENT-02EA66B9-0DD9",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Erica Swart",
+      "accountNumber": "1091327456",
+      "vaultId": "KORE-VLT-04C0D827-262F",
+      "koreid": "KORE-ENT-03C474FC-12B6",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Luke Anthony Maiden",
+      "accountNumber": "1060598878",
+      "vaultId": "KORE-VLT-01C546AB-1180",
+      "koreid": "KORE-ENT-035B7968-24F3",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Promise Ncube",
+      "accountNumber": "1095776160",
+      "vaultId": "KORE-VLT-043A20B1-07BB",
+      "koreid": "KORE-ENT-02DAD691-1489",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Lwandisa Princess Majali",
+      "accountNumber": "1015752799",
+      "vaultId": "KORE-VLT-0153BCA7-10DD",
+      "koreid": "KORE-ENT-036EE3FC-22DA",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Corne van Tonder",
+      "accountNumber": "1070215963",
+      "vaultId": "KORE-VLT-03CE98EE-22F3",
+      "koreid": "KORE-ENT-03EDE831-1E6D",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Thabiso Mokoena",
+      "accountNumber": "1049722300",
+      "vaultId": "KORE-VLT-03EEB033-1B4F",
+      "koreid": "KORE-ENT-02B0458E-1527",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Stephen Senkubuge",
+      "accountNumber": "1079922737",
+      "vaultId": "KORE-VLT-009BC75A-209F",
+      "koreid": "KORE-ENT-040CBC9B-1E5E",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Kate Lily Maiden",
+      "accountNumber": "1045938133",
+      "vaultId": "KORE-VLT-04D18C46-0578",
+      "koreid": "KORE-ENT-00C523F1-11CB",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Philip Sklar Snr",
+      "accountNumber": "1093454567",
+      "vaultId": "KORE-VLT-020B7AC5-0BDC",
+      "koreid": "KORE-ENT-00BC4261-1D73",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Wyatt Milton",
+      "accountNumber": "1014032004",
+      "vaultId": "KORE-VLT-02F076F9-09AB",
+      "koreid": "KORE-ENT-04724F05-0B6B",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Christiaan Sklar",
+      "accountNumber": "1048564939",
+      "vaultId": "KORE-VLT-01DB54E4-1B9A",
+      "koreid": "KORE-ENT-015D6E85-1A92",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Jonathan Gumbi",
+      "accountNumber": "1069276220",
+      "vaultId": "KORE-VLT-05AA7B38-0482",
+      "koreid": "KORE-ENT-01E1E776-0E88",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Eugene Joubert",
+      "accountNumber": "1078405400",
+      "vaultId": "KORE-VLT-03A9D087-2042",
+      "koreid": "KORE-ENT-038E332C-17A7",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Corne Kotze",
+      "accountNumber": "1020053318",
+      "vaultId": "KORE-VLT-058E1E0E-0F74",
+      "koreid": "KORE-ENT-00F210BB-0F62",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Elise Tshilumba",
+      "accountNumber": "1084898855",
+      "vaultId": "KORE-VLT-05AD3641-04FE",
+      "koreid": "KORE-ENT-034C0A66-0823",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Dr Neo Coangae",
+      "accountNumber": "1070309384",
+      "vaultId": "KORE-VLT-050C916A-1E62",
+      "koreid": "KORE-ENT-02D7C81B-0FE3",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Philip Smith",
+      "accountNumber": "1035957385",
+      "vaultId": "KORE-VLT-03B0768F-1D05",
+      "koreid": "KORE-ENT-01749EBF-141F",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Alexander Sklar",
+      "accountNumber": "1090438485",
+      "vaultId": "KORE-VLT-04EF568D-1FEB",
+      "koreid": "KORE-ENT-03F541C3-0843",
+      "status": 404,
+      "success": false,
+      "error": ""
+    },
+    {
+      "account": "Jethro Rombwa",
+      "accountNumber": "1031627156",
+      "vaultId": "KORE-VLT-02C80527-104C",
+      "koreid": "KORE-ENT-05EF7AC9-1163",
+      "status": 404,
+      "success": false,
+      "error": ""
+    }
+  ]
+}

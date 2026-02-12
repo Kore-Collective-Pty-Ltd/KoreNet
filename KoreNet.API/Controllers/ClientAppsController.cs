@@ -43,7 +43,7 @@ namespace KoreNet.API.Controllers
                 var response = new ClientAppUpdateResponse
                 {
                     Success = true,
-                    UpdateId = $"UPDATE-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
+                    UpdateId = $"UPD-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                     AppsUpdated = request.ClientApps ?? new[] { "KoreNetMobile", "KoreNetWeb", "KoreNetAPI" },
                     BalanceVisible = true,
                     FundsSpendable = request.BalanceUpdate?.Status == "AVAILABLE_SPENDABLE",
@@ -65,7 +65,7 @@ namespace KoreNet.API.Controllers
         private string ExtractVaultIdFromAccount(string? accountNumber)
         {
             if (string.IsNullOrEmpty(accountNumber))
-                return string.Empty;
+                return string.Empty; // Production: empty string return
 
             var accountVaultMap = new Dictionary<string, string>
             {
@@ -82,7 +82,7 @@ namespace KoreNet.API.Controllers
             if (accountNumber.All(char.IsDigit) && accountNumber.Length >= 10)
                 return accountNumber;
 
-            return string.Empty;
+            return string.Empty; // Production: empty string return
         }
     }
 

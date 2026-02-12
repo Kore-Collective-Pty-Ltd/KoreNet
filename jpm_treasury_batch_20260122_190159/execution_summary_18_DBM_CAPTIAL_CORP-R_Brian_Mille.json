@@ -1,0 +1,275 @@
+{
+  "executionId": "EXEC-20260122190200-3AB971",
+  "executionTimestamp": "2026-01-22T19:02:00.946375Z",
+  "status": "SETTLED - CREDITED - SPENDABLE",
+  "transferDetails": {
+    "koreId": "22012601/9CF2A298-3217-4954-AE1E",
+    "uetr": "2622B102BEB243CCB5175A45B0CAC604",
+    "trn": "SWIFT-INT-20260122-94FA",
+    "amount": 4000000.0,
+    "currency": "CAD",
+    "settlementType": "T+0_UNIVERSAL",
+    "transferType": "INTERNATIONAL_WIRE",
+    "riskClassification": "INTERNATIONAL",
+    "chargeBearer": "OUR",
+    "sourceAccount": {
+      "accountName": "JPMorgan Chase Treasury",
+      "accountNumber": "JPM-TREASURY-USD-001",
+      "bankName": "JPMorgan Chase Bank N.A.",
+      "swiftCode": "CHASUS33",
+      "branchCode": "021000021",
+      "branchName": "New York Main",
+      "country": "United States",
+      "city": "New York"
+    },
+    "beneficiaryAccount": {
+      "accountName": "DBM CAPTIAL CORP-R. Brian Miller Corporate Escrow Account",
+      "accountNumber": "4001111",
+      "bankName": "Royal Bank of Canada",
+      "swiftCode": "ROYCATT2",
+      "routingNumber": "01562",
+      "iban": "",
+      "sortCode": ""
+    }
+  },
+  "escrowDetails": {
+    "escrowId": "ESC-WIRE-20260122-27E1D5DC",
+    "escrowAddress": "0x40faf6e646d1a7c783010a93da083aff42a460ae",
+    "status": "RELEASED",
+    "releaseCodes": {
+      "certificateHash": "68686A363B966846B665106873206295",
+      "settlementTxId": "KESF-20260122-e3ddbd39",
+      "releaseId": "REL-20260122190200-492990",
+      "complianceCertNo": "CC-20260122-8676ee27",
+      "primaryPidCode": "PID-P-CFD45688C3B3",
+      "secondaryPidCode": "PID-S-D035219761B4",
+      "verificationHash": "276E10715D3E28905F7398AFDAB584F610A5BDC1D88CD123"
+    }
+  },
+  "gbccConfig": {
+    "bank": "JPMORGAN",
+    "riskClass": "LOW",
+    "slaPostingMax": "4h",
+    "earlyEscalation": "ENABLED",
+    "escalationTimeline": {
+      "t_plus_1h": "MONITOR",
+      "t_plus_2h": "OPS_ALERT",
+      "t_plus_4h": "TREASURY_ESCALATION",
+      "t_plus_6h": "GBCC_FORCE_PREP"
+    }
+  },
+  "results": {
+    "gbcc_monitoring": {
+      "gbccMonitoringId": "GBCC-20260122190200-F3AFD4",
+      "monitoringTimestamp": "2026-01-22T19:02:00.946462Z",
+      "koreId": "22012601/9CF2A298-3217-4954-AE1E",
+      "uetr": "2622B102BEB243CCB5175A45B0CAC604",
+      "transactionAmount": 4000000.0,
+      "currency": "CAD",
+      "beneficiaryName": "DBM CAPTIAL CORP-R. Brian Miller Corporate Escrow Account",
+      "beneficiaryAccount": "4001111",
+      "currentEscalationLevel": "NONE",
+      "monitoringStatus": {
+        "postingConfirmed": true,
+        "creditConfirmed": true,
+        "fundsAvailable": true,
+        "fundsSpendable": true,
+        "slaBreached": false
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "monitoring": {
+      "monitoringId": "MON-20260122190200-43A642",
+      "monitoringTimestamp": "2026-01-22T19:02:00.946476Z",
+      "sentinelTraceId": "SENT-C540253CED1F4FEA",
+      "apoStatus": {
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "transactionState": "SPENDABLE",
+      "settlementConfirmation": {
+        "debitConfirmed": true,
+        "creditConfirmed": true,
+        "settlementTimestamp": "2026-01-22T19:02:00.946483Z"
+      },
+      "traces": {
+        "hummingbirdTrace": {
+          "status": "COMPLETE",
+          "levels": 6
+        },
+        "deepLedgerTrace": {
+          "status": "COMPLETE",
+          "levels": 5
+        },
+        "sniffSniffTrace": {
+          "status": "COMPLETE",
+          "levels": 6
+        },
+        "deepRootTrace": {
+          "status": "COMPLETE",
+          "levels": 5
+        }
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "nostro_reconciliation": {
+      "reconciliationId": "RECON-20260122190200-08F858",
+      "reconciliationTimestamp": "2026-01-22T19:02:00.946499Z",
+      "status": "RECONCILED",
+      "nostroAccount": "JPM-NOSTRO-MULTI-001",
+      "vaultId": "VAULT-JPM-337CE643",
+      "koreId": "22012601/9CF2A298-3217-4954-AE1E",
+      "uetr": "2622B102BEB243CCB5175A45B0CAC604",
+      "debitReconciliation": {
+        "expectedDebit": 4000000.0,
+        "actualDebit": 4000000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "creditReconciliation": {
+        "expectedCredit": 4000000.0,
+        "actualCredit": 4000000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "ledgerBalance": {
+        "before": 50000000000.0,
+        "after": 49996000000.0,
+        "movement": -4000000.0
+      },
+      "mirrorLedgerSync": {
+        "status": "SYNCED"
+      }
+    },
+    "debit_advice": {
+      "adviceId": "DEB-20260122190200-F2C73E",
+      "adviceType": "DEBIT",
+      "generatedAt": "2026-01-22T19:02:00.946519Z",
+      "accountName": "JPMorgan Chase Treasury",
+      "accountNumber": "JPM-TREASURY-USD-001",
+      "bankName": "JPMorgan Chase Bank N.A.",
+      "koreId": "22012601/9CF2A298-3217-4954-AE1E",
+      "uetr": "2622B102BEB243CCB5175A45B0CAC604",
+      "currency": "CAD",
+      "amount": 4000000.0,
+      "valueDate": "2026-01-22",
+      "balanceBefore": 50000000000.0,
+      "balanceAfter": 49996000000.0,
+      "narrative": "Wire transfer to DBM CAPTIAL CORP-R. Brian Miller Corporate Escrow Account"
+    },
+    "credit_advice": {
+      "adviceId": "CRE-20260122190200-5B574C",
+      "adviceType": "CREDIT",
+      "generatedAt": "2026-01-22T19:02:00.946536Z",
+      "accountName": "DBM CAPTIAL CORP-R. Brian Miller Corporate Escrow Account",
+      "accountNumber": "4001111",
+      "bankName": "Royal Bank of Canada",
+      "koreId": "22012601/9CF2A298-3217-4954-AE1E",
+      "uetr": "2622B102BEB243CCB5175A45B0CAC604",
+      "currency": "CAD",
+      "amount": 4000000.0,
+      "valueDate": "2026-01-22",
+      "balanceBefore": 0.0,
+      "balanceAfter": 4000000.0,
+      "narrative": "Wire transfer from JPMorgan Chase Treasury"
+    },
+    "compliance": {
+      "certificateId": "COMP-20260122190200-5AEDDC",
+      "koreId": "22012601/9CF2A298-3217-4954-AE1E",
+      "uetr": "2622B102BEB243CCB5175A45B0CAC604",
+      "approvalTimestamp": "2026-01-22T19:02:00.946552Z",
+      "approvedBy": "KoreNet Compliance Engine",
+      "complianceStatus": "APPROVED",
+      "riskClassification": "LOW",
+      "riskScore": 15,
+      "amlStatus": "CLEARED",
+      "kycStatus": "VERIFIED",
+      "sanctionsScreening": {
+        "ofac": "CLEARED",
+        "eu": "CLEARED",
+        "un": "CLEARED",
+        "local": "CLEARED"
+      },
+      "regulatoryCompliance": {
+        "fed": "COMPLIANT",
+        "occ": "COMPLIANT",
+        "fincen": "COMPLIANT"
+      },
+      "digitalSignature": "d4ee8de24a087be5a1f7a54082d83f863795624538caea9551d9002519d48570"
+    },
+    "release_workflow": {
+      "releaseId": "REL-20260122190200-3264F9",
+      "releaseTimestamp": "2026-01-22T19:02:00.946567Z",
+      "escrowId": "ESC-WIRE-20260122-44493472",
+      "status": "RELEASED",
+      "releaseCodes": {
+        "certificateHash": "68686A363B966846B665106873206295",
+        "settlementTxId": "KESF-20260122-5458b137",
+        "complianceCertNo": "CC-20260122-ef28bf31",
+        "primaryPidCode": "PID-P-4DF66B996380",
+        "secondaryPidCode": "PID-S-C042195C5F74"
+      },
+      "releaseSteps": [
+        {
+          "step": 1,
+          "action": "ESCROW_LOCK",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 2,
+          "action": "COMPLIANCE_CHECK",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 3,
+          "action": "SWIFT_DISPATCH",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 4,
+          "action": "SETTLEMENT_EXECUTE",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 5,
+          "action": "DEBIT_POSTING",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 6,
+          "action": "CREDIT_POSTING",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 7,
+          "action": "ESCROW_RELEASE",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 8,
+          "action": "ULL_BROADCAST",
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    "ull_broadcast": {
+      "broadcastId": "ULL-20260122190200-775466",
+      "broadcastTimestamp": "2026-01-22T19:02:00.946617Z",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreChain.Validators",
+        "EscrowRegistry",
+        "ComplianceEngine"
+      ],
+      "status": "BROADCAST_COMPLETE"
+    }
+  }
+}

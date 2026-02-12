@@ -28,23 +28,41 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealTezosTransaction(string toAddress, double amount, string currency)
         {
+            var tezosRpcUrl = Environment.GetEnvironmentVariable("TEZOS_RPC_URL");
+            var tezosSecretKey = Environment.GetEnvironmentVariable("TEZOS_SECRET_KEY");
+            
+            if (string.IsNullOrEmpty(tezosRpcUrl) || string.IsNullOrEmpty(tezosSecretKey))
+            {
+                
+                if (true) // PRODUCTION: Always require real blockchain integration
+                {
+                    await _auditTrail.LogAsync("TezosValidatorService", new
+                    {
+                        action = "CreateRealTezosTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Tezos credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Tezos transaction requires TEZOS_RPC_URL and TEZOS_SECRET_KEY. " +
+                        "Configure proper blockchain credentials for production.");
+                }
+            }
+            
             await _auditTrail.LogAsync("TezosValidatorService", new
             {
                 action = "CreateRealTezosTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
+            // PRODUCTION: Return pending status - real blockchain SDK integration required
             return new KoreChain.Validators.Types.ValidatorTransactionResult
             {
-                Success = true,
-                TransactionHash = $"tezos_{Guid.NewGuid():N}",
+                Success = false,
+                Error = "Real Tezos blockchain integration pending. Configure Taquito SDK.",
+                TransactionHash = "PENDING_REAL_TX",
                 Amount = (decimal)amount,
                 Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Tezos"
+                NetworkName = "Tezos-PRODUCTION"
             };
         }
 
@@ -54,12 +72,21 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            return await Task.FromResult(new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true });
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Transaction validation requires real Tezos blockchain RPC query
+            throw new InvalidOperationException(
+                $"Transaction validation requires real Tezos blockchain RPC query. " +
+                $"TxHash: {txHash}. " +
+                "No simulated Success=true validation results allowed in production.");
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Validator status check requires real Tezos node health check
+            throw new InvalidOperationException(
+                "Validator status check requires real Tezos node health check. " +
+                "No hardcoded true values allowed in production.");
         }
     }
 }

@@ -1,0 +1,63 @@
+{
+  "document_id": "ESC-APF-20260118_181656-FA52C6AB",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "APF",
+    "name": "AFFINITY PLUS FEDERAL CREDIT UNION",
+    "swift": "APFDUS44",
+    "region": "AMERICAS_NORTH",
+    "currency": "USD"
+  },
+  "internal_responsibility_domain": "AFFINITY PLUS FEDERAL CREDIT UNION Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "AFFINITY PLUS FEDERAL CREDIT UNION Treasury",
+    "compliance": "AFFINITY PLUS FEDERAL CREDIT UNION Compliance",
+    "operations": "AFFINITY PLUS FEDERAL CREDIT UNION Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 6,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 6,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 12,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 18,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 24,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 30,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 36,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "OCC",
+    "FED",
+    "FDIC"
+  ],
+  "lick_signature": "LICK-09231A021F8CF1DE2282DBA6938E23A3",
+  "confirmation_hash": "58c87826f915740def914de5777ef3ab0fb8bb876b6fdc030e505403e37c4133"
+}

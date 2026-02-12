@@ -1,0 +1,116 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koreswiftnet
+  labels:
+    helm.sh/chart: koreswiftnet-1.0.0
+    app.kubernetes.io/name: koreswiftnet
+    app.kubernetes.io/instance: korenet
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: koreswiftnet
+      app.kubernetes.io/instance: korenet
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: koreswiftnet
+        app.kubernetes.io/instance: korenet
+    spec:
+      serviceAccountName: koreswiftnet
+      securityContext:
+        fsGroup: 2000
+      containers:
+        - name: koreswiftnet
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: "korenetsacr.azurecr.io/koreswiftnet:7.7.7"
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: grpc
+              containerPort: 50051
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: ASPNETCORE_URLS
+              value: http://0.0.0.0:8080
+            - name: JWT__Issuer
+              value: korenet.cloud
+            - name: JWT__Audience
+              value: api.korenet.cloud
+            - name: Fabric__GrpcEndpoint
+              value: "http://fabric-grpc.default.svc.cluster.local:50051"
+            # Azure Service Bus - replaces RabbitMQ
+            - name: AzureServiceBus__Namespace
+              value: "korenet-servicebus.servicebus.windows.net"
+            - name: AzureServiceBus__Port
+              value: "5671"
+            # Azure Cache for Redis
+            - name: Redis__ConnectionString
+              value: "korenet-redis.redis.cache.windows.net:6380,ssl=true"
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: JWT__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret-key
+            # Azure Service Bus connection string from Key Vault
+            - name: AzureServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: servicebus-connection-string
+                  optional: true
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 3
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 250m
+              memory: 256Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: transforms
+              mountPath: /app/Transforms
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: transforms
+          emptyDir: {}

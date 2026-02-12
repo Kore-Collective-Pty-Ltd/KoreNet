@@ -1,0 +1,18 @@
+{
+  "timestamp": "2025-11-24T19:04:26.379939+00:00",
+  "transmission_result": {
+    "success": false,
+    "status_code": 401,
+    "error": "LICK authentication failed: invalid signature",
+    "mt199_reference": "MT199-20251124-17640086"
+  },
+  "configuration": {
+    "api_url": "https://api.korenet.cloud/api",
+    "mt199_reference": "MT199-20251124-17640086",
+    "uetr": "ad872ffb-f900-4610-8975-ba28cf3beb7d",
+    "kore_id": "KORE-MT199-20251124182403-345DE52D",
+    "sender_bic": "CITIUS33XXX",
+    "receiver_bic": "IVESZAJJXXX",
+    "sender_vault_id": "KORE-COLLECTIVE-CITIBANK-1T"
+  }
+}

@@ -1,0 +1,156 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-eventing-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: korenet-eventing
+    component: ops-control-plane
+data:
+  eventing-config.json: |
+    {
+      "eventTaxonomy": {
+        "version": "1.0",
+        "canonicalEvents": [
+          "TxnSent",
+          "ProviderAck",
+          "ProviderNack",
+          "BankCreditObserved",
+          "BankDebitObserved",
+          "StatementIngested",
+          "ReconciliationMatched",
+          "ReconciliationMismatch",
+          "ApprovalRequested",
+          "ApprovalGranted",
+          "ApprovalRejected",
+          "FreezeActivated",
+          "FreezeReleased",
+          "KillSwitchActivated",
+          "KillSwitchReleased",
+          "EvidencePackReady",
+          "CaseCreated",
+          "CaseEscalated",
+          "CaseResolved"
+        ]
+      },
+      "serviceBus": {
+        "namespace": "korenet-servicebus",
+        "topics": {
+          "sentinel-events": {
+            "subscriptions": [
+              {
+                "name": "sentinel-worker",
+                "filter": "eventType IN ('TxnSent', 'ProviderAck', 'ProviderNack', 'BankCreditObserved', 'BankDebitObserved', 'StatementIngested', 'ReconciliationMatched', 'ReconciliationMismatch')"
+              },
+              {
+                "name": "approval-orchestrator",
+                "filter": "eventType IN ('ApprovalRequested', 'ApprovalGranted', 'ApprovalRejected')"
+              },
+              {
+                "name": "evidence-builder",
+                "filter": "eventType = 'EvidencePackReady' OR payload.action = 'EVIDENCE_PACK_REQUEST'"
+              },
+              {
+                "name": "crm-automation",
+                "filter": "eventType IN ('CaseCreated', 'CaseEscalated', 'CaseResolved') OR payload.action LIKE 'CRM_%'"
+              },
+              {
+                "name": "freeze-control",
+                "filter": "eventType IN ('FreezeActivated', 'FreezeReleased', 'KillSwitchActivated', 'KillSwitchReleased') OR payload.controlType IN ('FREEZE', 'KILL_SWITCH')"
+              },
+              {
+                "name": "reconciliation-router",
+                "filter": "eventType IN ('ReconciliationMatched', 'ReconciliationMismatch') OR payload.reconciliationType IS NOT NULL"
+              }
+            ],
+            "maxDeliveryCount": 10,
+            "lockDuration": "PT5M",
+            "defaultMessageTimeToLive": "P14D"
+          }
+        }
+      },
+      "eventEnvelope": {
+        "requiredFields": [
+          "eventId",
+          "eventType",
+          "eventVersion",
+          "timestampUtc",
+          "source",
+          "severity",
+          "koreId",
+          "correlationId"
+        ],
+        "optionalFields": [
+          "stateHint",
+          "payload"
+        ],
+        "severityLevels": [
+          "DEBUG",
+          "INFO",
+          "WARNING",
+          "ERROR",
+          "CRITICAL"
+        ]
+      },
+      "deduplication": {
+        "enabled": false,
+        "windowSeconds": 300,
+        "keyFields": ["eventId", "eventType", "koreId", "correlationId"]
+      },
+      "retryPolicy": {
+        "maxRetries": 3,
+        "initialDelayMs": 1000,
+        "maxDelayMs": 30000,
+        "backoffMultiplier": 2
+      }
+    }
+  event-sources.json: |
+    {
+      "sources": [
+        {
+          "name": "korenet-api",
+          "description": "KoreNet API Gateway",
+          "eventTypes": ["TxnSent"]
+        },
+        {
+          "name": "provider-gateway",
+          "description": "Payment Provider Gateway",
+          "eventTypes": ["ProviderAck", "ProviderNack"]
+        },
+        {
+          "name": "bank-feed-ingest",
+          "description": "Bank Feed Ingestion Logic App",
+          "eventTypes": ["BankCreditObserved", "BankDebitObserved", "StatementIngested"]
+        },
+        {
+          "name": "reconciliation-router",
+          "description": "Reconciliation Router Logic App",
+          "eventTypes": ["ReconciliationMatched", "ReconciliationMismatch"]
+        },
+        {
+          "name": "approval-orchestrator",
+          "description": "Approval Orchestrator Logic App",
+          "eventTypes": ["ApprovalRequested", "ApprovalGranted", "ApprovalRejected"]
+        },
+        {
+          "name": "freeze-kill-switch-control",
+          "description": "Freeze/Kill Switch Control Logic App",
+          "eventTypes": ["FreezeActivated", "FreezeReleased", "KillSwitchActivated", "KillSwitchReleased"]
+        },
+        {
+          "name": "evidence-pack-builder",
+          "description": "Evidence Pack Builder Logic App",
+          "eventTypes": ["EvidencePackReady"]
+        },
+        {
+          "name": "crm-case-automation",
+          "description": "CRM Case Automation Logic App",
+          "eventTypes": ["CaseCreated", "CaseEscalated", "CaseResolved"]
+        },
+        {
+          "name": "sentinel-worker",
+          "description": "Sentinel Worker Service",
+          "eventTypes": ["SlaBreach", "RuleTrigger"]
+        }
+      ]
+    }

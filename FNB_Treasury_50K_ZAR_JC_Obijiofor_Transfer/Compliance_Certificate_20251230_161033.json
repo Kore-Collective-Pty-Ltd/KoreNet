@@ -1,0 +1,18 @@
+{
+  "certificate_number": "CC-20251230-4756844B",
+  "issue_date": "2025-12-30T16:10:33.748067+00:00",
+  "kore_id": "KORE-TXN-30122516/1497AC76",
+  "uetr": "20E49879-1561-452A-A213-C0A5D5710BAC",
+  "amount": {
+    "currency": "ZAR",
+    "value": 50000.0
+  },
+  "compliance_checks": {
+    "kyc_verification": "PASSED",
+    "aml_screening": "CLEARED",
+    "sanctions_check": "PASSED",
+    "sarb_compliance": "COMPLIANT"
+  },
+  "risk_rating": "LOW",
+  "jurisdiction": "South Africa"
+}

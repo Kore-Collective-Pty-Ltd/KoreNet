@@ -1,4 +1,6 @@
 using System;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -35,12 +37,34 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            return await Task.FromResult(new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true });
+            var rpcUrl = _configuration["KoreChain:Validators:PolygonHermez:NodeUrl"] ?? "https://rpc.hermez.io";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var payload = new { jsonrpc = "2.0", id = 1, method = "eth_getTransactionReceipt", @params = new[] { txHash } };
+            var response = await httpClient.PostAsJsonAsync(rpcUrl, payload);
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<EvmTxResponse>();
+            var success = result?.Result?.Status == "0x1";
+            await _auditTrail.LogAsync("PolygonHermezValidatorService", new { action = "ValidateTransaction", txHash, success });
+            return new KoreChain.Validators.Types.ValidatorTransactionResult 
+            { 
+                Success = success, 
+                TransactionHash = txHash,
+                NetworkName = "PolygonHermez"
+            };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            var rpcUrl = _configuration["KoreChain:Validators:PolygonHermez:NodeUrl"] ?? "https://rpc.hermez.io";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            var payload = new { jsonrpc = "2.0", id = 1, method = "eth_blockNumber", @params = new object[] { } };
+            var response = await httpClient.PostAsJsonAsync(rpcUrl, payload);
+            var isRunning = response.IsSuccessStatusCode;
+            await _auditTrail.LogAsync("PolygonHermezValidatorService", new { action = "IsValidatorRunning", isRunning });
+            return isRunning;
         }
+        
+        private class EvmTxResponse { public EvmTxResult? Result { get; set; } }
+        private class EvmTxResult { public string? Status { get; set; } }
     }
 }

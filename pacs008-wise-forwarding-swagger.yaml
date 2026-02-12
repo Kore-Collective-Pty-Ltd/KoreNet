@@ -67,7 +67,7 @@ paths:
                   messageId: "PACS-20250710-001-EUR"
                   amount: 500000000.00
                   currency: "EUR"
-                  creditorIban: "NL91ABNA0417164300"
+                  creditorIban: "NL12ABNA0555670082"
                   creditorName: "ACME Corporation BV"
                   remittanceInformation: "Commercial payment for services"
                   approvedExecution: false
@@ -246,7 +246,7 @@ components:
         creditorIban:
           type: string
           description: Beneficiary IBAN account number
-          example: "NL91ABNA0417164300"
+          example: "NL12ABNA0555670082"
           pattern: "^[A-Z]{2}[0-9]{2}[A-Z0-9]{4}[0-9]{7}([A-Z0-9]?){0,16}$"
           maxLength: 34
         creditorName:

@@ -1,0 +1,64 @@
+{
+  "document_id": "ESC-ABA-20260118_181656-E80F73AC",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ABA",
+    "name": "AACHENER BAUSPARKASSE AG",
+    "swift": "AABSDE31",
+    "region": "EUROPE_WEST",
+    "currency": "EUR"
+  },
+  "internal_responsibility_domain": "AACHENER BAUSPARKASSE AG Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "AACHENER BAUSPARKASSE AG Treasury",
+    "compliance": "AACHENER BAUSPARKASSE AG Compliance",
+    "operations": "AACHENER BAUSPARKASSE AG Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 24,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 24,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 48,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 72,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 96,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 120,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 144,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "ECB",
+    "FCA",
+    "BaFin",
+    "DNB"
+  ],
+  "lick_signature": "LICK-1F41EE227FDF4D9A5F031D69CBD6B994",
+  "confirmation_hash": "4d6207976a3330904e419dbd258fab4fc3a229c7c522d1c451f947b67c5c1cc6"
+}

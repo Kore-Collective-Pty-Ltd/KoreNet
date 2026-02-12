@@ -1,0 +1,52 @@
+{
+  "ncd_id": "NCD-MTN-GROUP-LIMITED-20251230",
+  "isin": "ZAE0F56E65D8",
+  "coreledger_isin": "CLBK20251230E0F56E",
+  "instrument_type": "NCD",
+  "ncd_type": "IMMEDIATELY_CALLABLE",
+  "issuer": {
+    "legal_name": "MTN Group Limited",
+    "registration_number": "CORP-ZA-E0F56E65",
+    "address": "216 14th Avenue, Fairland, Johannesburg, South Africa",
+    "swift_bic": "MTNGZAJJ",
+    "lei": "529900MTNGROUP001ZA",
+    "sector": "Telecommunications",
+    "country": "ZA",
+    "issuer_type": "CORPORATE"
+  },
+  "holder": {
+    "name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+  },
+  "principal": {
+    "amount": 8000000000,
+    "currency": "ZAR",
+    "amount_in_words": "8,000,000,000 ZAR"
+  },
+  "dates": {
+    "issue_date": "2025-12-30",
+    "maturity_date": "2026-12-30",
+    "term_days": 365
+  },
+  "interest": {
+    "rate": 0.0,
+    "type": "ZERO_COUPON",
+    "day_count_convention": "ACT/365"
+  },
+  "call_provisions": {
+    "immediately_callable": true,
+    "call_notice_period_days": 0,
+    "call_premium": 0.0
+  },
+  "clearstream": {
+    "registration": true,
+    "depository": "Clearstream Banking S.A.",
+    "depository_code": "CEDELULLXXX",
+    "deposit_reference": "CLR-MTN-GROUP-LIMIT-20251230"
+  },
+  "governing_law": "England and Wales",
+  "status": "ISSUED",
+  "created_at": "2025-12-30T00:00:00Z",
+  "blockchain_anchor": "42c6f96a346c2187fedf7ef2dba1694cad32ed9e409e26313fca48e69d14df01"
+}

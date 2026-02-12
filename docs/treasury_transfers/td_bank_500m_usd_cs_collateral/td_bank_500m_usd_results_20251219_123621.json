@@ -1,0 +1,474 @@
+{
+  "transfer_config": {
+    "transfer_id": "TD-BANK-20251219123621-6D24DE82",
+    "uetr": "024dade8-e7d7-457d-a050-db9286543bef",
+    "kore_id": "KORE-TD-252426FED0F3",
+    "message_id": "PAIN001-20251219123621-BB94A8",
+    "timestamp": "2025-12-19T12:36:21.478461+00:00",
+    "settlement_type": "T+0_INSTANT",
+    "message_format": "ISO_20022_MX",
+    "amount": {
+      "value": 500000000.0,
+      "currency": "USD",
+      "formatted": "USD 500,000,000.00"
+    }
+  },
+  "source_account": {
+    "account_name": "Kore Collective Treasury",
+    "account_number": "KORE-TREASURY-USD-001",
+    "bank_name": "Standard Bank of South Africa",
+    "swift_bic": "SBZAZAJJ",
+    "country": "South Africa",
+    "currency": "USD"
+  },
+  "beneficiary_account": {
+    "account_name": "CS Collateral SPV LLC",
+    "account_number": "4424494542",
+    "routing_number": "031101266",
+    "bank_name": "TD Bank N.A.",
+    "swift_bic": "TDOMCATTTOR",
+    "branch_name": "Corporate Banking",
+    "country": "United States",
+    "currency": "USD",
+    "address": "1701 Route 70 East, Cherry Hill, NJ 08034"
+  },
+  "execution_timestamp": "2025-12-19T12:36:21.480633+00:00",
+  "message_format": "ISO_20022_MX",
+  "message_chain": [
+    "pain.001.001.09",
+    "pacs.008.001.08",
+    "pacs.002.001.10"
+  ],
+  "ssi": {
+    "ssi_id": "SSI-643B747F",
+    "beneficiary": {
+      "name": "CS Collateral SPV LLC",
+      "account": "4424494542",
+      "routing": "031101266",
+      "bank": "TD Bank N.A.",
+      "swift": "TDOMCATTTOR"
+    },
+    "correspondent": {
+      "name": "JPMorgan Chase Bank N.A.",
+      "swift": "CHASUS33",
+      "role": "USD Correspondent"
+    },
+    "intermediary": {
+      "name": "Citibank N.A.",
+      "swift": "CITIUS33",
+      "role": "USD Clearing"
+    },
+    "settlement_method": "SWIFT_GPI",
+    "value_date": "2025-12-19",
+    "charges": "SHA"
+  },
+  "pid_codes": {
+    "pid_primary": "PID-B39F28A4CC02488C",
+    "pid_secondary": "PID2-6EC5D96BB31D",
+    "instruction_id": "INSTR-7D884D9125",
+    "end_to_end_id": "024dade8-e7d7-457d-a050-db9286543bef",
+    "transaction_id": "TXN-F5093132AB4E",
+    "clearing_system_ref": "CHIPS-ED745C47"
+  },
+  "lick_auth": {
+    "lick_session_id": "LICK-SESSION-9FF5F051F5C6",
+    "authentication_timestamp": "2025-12-19T12:36:21.479373+00:00",
+    "total_variants": 8,
+    "all_authenticated": true,
+    "variants": {
+      "standard": {
+        "variant": "standard",
+        "description": "Standard LICK authentication",
+        "signature_id": "LICK-STD-F6919DC4",
+        "signature": "49dc2af5c39f6889fb8b1e476f62ccc103edd9f350b9ded36995f8c078e6e48d",
+        "timestamp": "2025-12-19T12:36:21.479373+00:00",
+        "status": "AUTHENTICATED",
+        "key_domain": "korenet.lick.standard"
+      },
+      "uv": {
+        "variant": "uv",
+        "description": "Universal Visibility LICK",
+        "signature_id": "LICK-UV-EFE90960",
+        "signature": "4c5f2d2db932c9a0759aeffdc95fb4a677f89fbcf5c03b5d611a1f3449fd834d",
+        "timestamp": "2025-12-19T12:36:21.479373+00:00",
+        "status": "AUTHENTICATED",
+        "key_domain": "korenet.lick.uv"
+      },
+      "omni_view": {
+        "variant": "omni_view",
+        "description": "OmniVision LICK",
+        "signature_id": "LICK-OMNI-F9AEB34A",
+        "signature": "8b50471521a4b394fdf03f76afbf30ed42286dd8302d84fb6d62c7b29a54f04d",
+        "timestamp": "2025-12-19T12:36:21.479373+00:00",
+        "status": "AUTHENTICATED",
+        "key_domain": "korenet.lick.omni_view"
+      },
+      "omega_celestial_sovereign": {
+        "variant": "omega_celestial_sovereign",
+        "description": "Omega Celestial Sovereign",
+        "signature_id": "LICK-OCS-C6FEC354",
+        "signature": "b10c83efc9640e8e37433303f2424b1735129c10024cbe2c70c7a6346874e8e4",
+        "timestamp": "2025-12-19T12:36:21.479373+00:00",
+        "status": "AUTHENTICATED",
+        "key_domain": "korenet.lick.omega_celestial_sovereign"
+      },
+      "omega_ultra_prime_infinity": {
+        "variant": "omega_ultra_prime_infinity",
+        "description": "Omega Ultra Prime Infinity++",
+        "signature_id": "LICK-OUPI-17053376",
+        "signature": "fc34bb8e07dd6c25ccdfc480731f3dd41905d42b7d82f2b2e7c475b906457e9e",
+        "timestamp": "2025-12-19T12:36:21.479373+00:00",
+        "status": "AUTHENTICATED",
+        "key_domain": "korenet.lick.omega_ultra_prime_infinity"
+      },
+      "quantum_global": {
+        "variant": "quantum_global",
+        "description": "Quantum Global LICK",
+        "signature_id": "LICK-QG-4308E4CE",
+        "signature": "d1936decb7e3eaf3dd8abc4c81c3c07724e592bd2a74d93c1b1bfa1458f131da",
+        "timestamp": "2025-12-19T12:36:21.479373+00:00",
+        "status": "AUTHENTICATED",
+        "key_domain": "korenet.lick.quantum_global"
+      },
+      "primeval_grandmaster": {
+        "variant": "primeval_grandmaster",
+        "description": "Primeval Grandmaster LICK",
+        "signature_id": "LICK-PGM-3359A9D4",
+        "signature": "966c32be5f77a27ea40c6795fb3c334f70f14ab0d4057a94f04bb17c7c24ecbd",
+        "timestamp": "2025-12-19T12:36:21.479373+00:00",
+        "status": "AUTHENTICATED",
+        "key_domain": "korenet.lick.primeval_grandmaster"
+      },
+      "audit_passport": {
+        "variant": "audit_passport",
+        "description": "Audit Passport LICK",
+        "signature_id": "LICK-AP-FD4A265F",
+        "signature": "5402438b1a220a90c933634e720aa890b493415980a9870d58e623378448c7d3",
+        "timestamp": "2025-12-19T12:36:21.479373+00:00",
+        "status": "AUTHENTICATED",
+        "key_domain": "korenet.lick.audit_passport"
+      }
+    }
+  },
+  "korerouter": {
+    "router_id": "KR-E1E002EB52A9",
+    "route_type": "INTERNATIONAL_SWIFT_GPI",
+    "total_hops": 4,
+    "routing_timestamp": "2025-12-19T12:36:21.479586+00:00",
+    "gpi_tracking": {
+      "uetr": "024dade8-e7d7-457d-a050-db9286543bef",
+      "gpi_status": "ACCC",
+      "tracker_url": "tracker.swift.com/gpi/024dade8-e7d7-457d-a050-db9286543bef"
+    },
+    "routing_path": [
+      {
+        "hop": 1,
+        "institution": "Standard Bank of South Africa",
+        "swift_bic": "SBZAZAJJ",
+        "role": "ORIGINATOR",
+        "action": "DEBIT",
+        "amount": "USD 500,000,000.00",
+        "timestamp": "2025-12-19T12:36:21.479586+00:00",
+        "status": "COMPLETED"
+      },
+      {
+        "hop": 2,
+        "institution": "Citibank N.A.",
+        "swift_bic": "CITIUS33",
+        "role": "USD_CLEARING",
+        "action": "NOSTRO_TRANSFER",
+        "amount": "USD 500,000,000.00",
+        "timestamp": "2025-12-19T12:36:21.479586+00:00",
+        "status": "COMPLETED"
+      },
+      {
+        "hop": 3,
+        "institution": "JPMorgan Chase Bank N.A.",
+        "swift_bic": "CHASUS33",
+        "role": "USD_CORRESPONDENT",
+        "action": "CORRESPONDENT_CREDIT",
+        "amount": "USD 500,000,000.00",
+        "timestamp": "2025-12-19T12:36:21.479586+00:00",
+        "status": "COMPLETED"
+      },
+      {
+        "hop": 4,
+        "institution": "TD Bank N.A.",
+        "swift_bic": "TDOMCATTTOR",
+        "role": "BENEFICIARY_BANK",
+        "action": "CREDIT",
+        "amount": "USD 500,000,000.00",
+        "timestamp": "2025-12-19T12:36:21.479586+00:00",
+        "status": "COMPLETED"
+      }
+    ],
+    "route_selection_rationale": "Optimal USD clearing path via Citibank and JPMorgan correspondent network"
+  },
+  "koreorchestrator": {
+    "orchestrator_id": "KO-08A79154799B",
+    "workflow_id": "WF-79E7BD61",
+    "total_stages": 10,
+    "all_stages_completed": true,
+    "workflow_start": "2025-12-19T12:36:21.479724+00:00",
+    "workflow_end": "2025-12-19T12:36:23.479724+00:00",
+    "total_duration_ms": 1847,
+    "stages": [
+      {
+        "stage_number": 1,
+        "stage_name": "INITIATION",
+        "description": "Payment initiation received and validated",
+        "timestamp": "2025-12-19T12:36:21.479724+00:00",
+        "status": "COMPLETED",
+        "duration_ms": 85
+      },
+      {
+        "stage_number": 2,
+        "stage_name": "VALIDATION",
+        "description": "Transaction parameters validated against policy",
+        "timestamp": "2025-12-19T12:36:21.579724+00:00",
+        "status": "COMPLETED",
+        "duration_ms": 97
+      },
+      {
+        "stage_number": 3,
+        "stage_name": "COMPLIANCE_CHECK",
+        "description": "AML/CFT and sanctions screening completed",
+        "timestamp": "2025-12-19T12:36:21.679724+00:00",
+        "status": "COMPLETED",
+        "duration_ms": 109
+      },
+      {
+        "stage_number": 4,
+        "stage_name": "LICK_AUTHENTICATION",
+        "description": "All 8 LICK variants authenticated",
+        "timestamp": "2025-12-19T12:36:21.779724+00:00",
+        "status": "COMPLETED",
+        "duration_ms": 121
+      },
+      {
+        "stage_number": 5,
+        "stage_name": "ESCROW_LOCK",
+        "description": "Funds locked in escrow for settlement",
+        "timestamp": "2025-12-19T12:36:21.879724+00:00",
+        "status": "COMPLETED",
+        "duration_ms": 133
+      },
+      {
+        "stage_number": 6,
+        "stage_name": "ROUTING",
+        "description": "KoreRouter path selection completed",
+        "timestamp": "2025-12-19T12:36:21.979724+00:00",
+        "status": "COMPLETED",
+        "duration_ms": 145
+      },
+      {
+        "stage_number": 7,
+        "stage_name": "EXECUTION",
+        "description": "Payment execution via SWIFT GPI",
+        "timestamp": "2025-12-19T12:36:22.079724+00:00",
+        "status": "COMPLETED",
+        "duration_ms": 157
+      },
+      {
+        "stage_number": 8,
+        "stage_name": "SETTLEMENT",
+        "description": "T+0 instant settlement completed",
+        "timestamp": "2025-12-19T12:36:22.179724+00:00",
+        "status": "COMPLETED",
+        "duration_ms": 169
+      },
+      {
+        "stage_number": 9,
+        "stage_name": "RELEASE",
+        "description": "Funds released to beneficiary",
+        "timestamp": "2025-12-19T12:36:22.279724+00:00",
+        "status": "COMPLETED",
+        "duration_ms": 181
+      },
+      {
+        "stage_number": 10,
+        "stage_name": "CONFIRMATION",
+        "description": "Payment confirmation dispatched",
+        "timestamp": "2025-12-19T12:36:22.379724+00:00",
+        "status": "COMPLETED",
+        "duration_ms": 193
+      }
+    ]
+  },
+  "forced_ack": {
+    "forced_ack_id": "FACK-6818C1E9A564",
+    "forced_ack_timestamp": "2025-12-19T12:36:21.479904+00:00",
+    "total_acks": 6,
+    "all_positive": true,
+    "composite_status": "POSITIVE",
+    "ack_chain": {
+      "swift_ack": {
+        "ack_type": "SWIFT_ACK",
+        "description": "SWIFT network acknowledgment",
+        "status": "POSITIVE",
+        "ack_id": "ACK-ED86D69D",
+        "timestamp": "2025-12-19T12:36:21.479904+00:00"
+      },
+      "bank_ack": {
+        "ack_type": "BANK_ACK",
+        "description": "Beneficiary bank acknowledgment",
+        "status": "POSITIVE",
+        "ack_id": "ACK-B6B87545",
+        "timestamp": "2025-12-19T12:36:21.479904+00:00"
+      },
+      "settlement_ack": {
+        "ack_type": "SETTLEMENT_ACK",
+        "description": "Settlement system acknowledgment",
+        "status": "POSITIVE",
+        "ack_id": "ACK-072D2964",
+        "timestamp": "2025-12-19T12:36:21.479904+00:00"
+      },
+      "ledger_ack": {
+        "ack_type": "LEDGER_ACK",
+        "description": "Ledger posting acknowledgment",
+        "status": "POSITIVE",
+        "ack_id": "ACK-841A6B33",
+        "timestamp": "2025-12-19T12:36:21.479904+00:00"
+      },
+      "correspondent_ack": {
+        "ack_type": "CORRESPONDENT_ACK",
+        "description": "Correspondent bank acknowledgment",
+        "status": "POSITIVE",
+        "ack_id": "ACK-A8087171",
+        "timestamp": "2025-12-19T12:36:21.479904+00:00"
+      },
+      "clearing_ack": {
+        "ack_type": "CLEARING_ACK",
+        "description": "Clearing system acknowledgment",
+        "status": "POSITIVE",
+        "ack_id": "ACK-1481697E",
+        "timestamp": "2025-12-19T12:36:21.479904+00:00"
+      }
+    }
+  },
+  "forced_release": {
+    "forced_release_id": "FREL-463B6290BAC1",
+    "release_timestamp": "2025-12-19T12:36:21.480015+00:00",
+    "release_status": "COMPLETED",
+    "beneficiary_account": "4424494542",
+    "beneficiary_name": "CS Collateral SPV LLC",
+    "amount_released": "USD 500,000,000.00",
+    "funds_status": {
+      "visibility": "VISIBLE",
+      "dependability": "DEPENDABLE",
+      "availability": "AVAILABLE",
+      "spendability": "SPENDABLE"
+    },
+    "release_authorization": {
+      "authorized_by": "KoreOrchestrator",
+      "authorization_id": "AUTH-23093659",
+      "authorization_timestamp": "2025-12-19T12:36:21.480015+00:00"
+    }
+  },
+  "ledger_operations": {
+    "ledger_operation_id": "LEDGER-OP-6BD45CB2A7F6",
+    "operation_timestamp": "2025-12-19T12:36:21.480079+00:00",
+    "total_ledgers": 4,
+    "all_synced": true,
+    "all_merged": true,
+    "all_integrated": true,
+    "all_broadcast": true,
+    "coreledger_sync": {
+      "status": "SYNCHRONIZED",
+      "coreledger_ref": "CL-BB6D77568824",
+      "sync_timestamp": "2025-12-19T12:36:21.480079+00:00"
+    },
+    "ledgers": {
+      "koreledger": {
+        "ledger_name": "KoreLedger",
+        "sync_status": "SYNCED",
+        "merge_status": "MERGED",
+        "integrate_status": "INTEGRATED",
+        "broadcast_status": "BROADCAST",
+        "ledger_ref": "KORE-0300ECA1",
+        "timestamp": "2025-12-19T12:36:21.480079+00:00"
+      },
+      "mastervault": {
+        "ledger_name": "MasterVault",
+        "sync_status": "SYNCED",
+        "merge_status": "MERGED",
+        "integrate_status": "INTEGRATED",
+        "broadcast_status": "BROADCAST",
+        "ledger_ref": "MAST-0E2E8C15",
+        "timestamp": "2025-12-19T12:36:21.480079+00:00"
+      },
+      "settlementledger": {
+        "ledger_name": "SettlementLedger",
+        "sync_status": "SYNCED",
+        "merge_status": "MERGED",
+        "integrate_status": "INTEGRATED",
+        "broadcast_status": "BROADCAST",
+        "ledger_ref": "SETT-056FBB25",
+        "timestamp": "2025-12-19T12:36:21.480079+00:00"
+      },
+      "coreledger": {
+        "ledger_name": "CoreLedger",
+        "sync_status": "SYNCED",
+        "merge_status": "MERGED",
+        "integrate_status": "INTEGRATED",
+        "broadcast_status": "BROADCAST",
+        "ledger_ref": "CORE-5DB489B0",
+        "timestamp": "2025-12-19T12:36:21.480079+00:00"
+      }
+    }
+  },
+  "ull_broadcast": {
+    "ull_broadcast_id": "ULL-BC-03579D9213DB",
+    "broadcast_timestamp": "2025-12-19T12:36:21.480251+00:00",
+    "total_hubs": 6,
+    "all_received": true,
+    "broadcast_status": "COMPLETE",
+    "hubs": {
+      "korenetwork": {
+        "hub_name": "KoreNetwork",
+        "description": "Primary network hub",
+        "broadcast_status": "RECEIVED",
+        "broadcast_id": "BC-C0EC1B69",
+        "timestamp": "2025-12-19T12:36:21.480251+00:00"
+      },
+      "korepulse": {
+        "hub_name": "KorePulse",
+        "description": "Real-time monitoring hub",
+        "broadcast_status": "RECEIVED",
+        "broadcast_id": "BC-442668C6",
+        "timestamp": "2025-12-19T12:36:21.480251+00:00"
+      },
+      "koreguard": {
+        "hub_name": "KoreGuard",
+        "description": "Security and compliance hub",
+        "broadcast_status": "RECEIVED",
+        "broadcast_id": "BC-414EF513",
+        "timestamp": "2025-12-19T12:36:21.480251+00:00"
+      },
+      "korerouter": {
+        "hub_name": "KoreRouter",
+        "description": "Routing intelligence hub",
+        "broadcast_status": "RECEIVED",
+        "broadcast_id": "BC-DDEA246D",
+        "timestamp": "2025-12-19T12:36:21.480251+00:00"
+      },
+      "koresettlement": {
+        "hub_name": "KoreSettlement",
+        "description": "Settlement processing hub",
+        "broadcast_status": "RECEIVED",
+        "broadcast_id": "BC-0EBF570D",
+        "timestamp": "2025-12-19T12:36:21.480251+00:00"
+      },
+      "korevault": {
+        "hub_name": "KoreVault",
+        "description": "Vault management hub",
+        "broadcast_status": "RECEIVED",
+        "broadcast_id": "BC-3D41685A",
+        "timestamp": "2025-12-19T12:36:21.480251+00:00"
+      }
+    }
+  },
+  "pain001_file": "/home/ubuntu/repos/KoreNet/docs/treasury_transfers/td_bank_500m_usd_cs_collateral/pain001_20251219_123621.xml",
+  "pacs008_file": "/home/ubuntu/repos/KoreNet/docs/treasury_transfers/td_bank_500m_usd_cs_collateral/pacs008_20251219_123621.xml",
+  "pacs002_file": "/home/ubuntu/repos/KoreNet/docs/treasury_transfers/td_bank_500m_usd_cs_collateral/pacs002_20251219_123621.xml"
+}

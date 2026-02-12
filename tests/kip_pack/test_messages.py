@@ -1,10 +1,12 @@
 import os, sys
 from datetime import datetime
+
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../"))
 if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 from kip_pack.messages.swift_mt103 import MT103Data, build_mt103_text
 from kip_pack.messages.iso_pacs008 import build_pacs008_xml
+
 
 def test_mt103_contains_koreid_and_ack():
     d = MT103Data(
@@ -24,6 +26,7 @@ def test_mt103_contains_koreid_and_ack():
     assert "KORE-TXN-" in msg
     assert "/ACK/REQUEST ACKNOWLEDGMENT" in msg
     assert ":59:/1560706447" in msg
+
 
 def test_pacs008_contains_uetr_and_koreid():
     xml = build_pacs008_xml(

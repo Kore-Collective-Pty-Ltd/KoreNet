@@ -1,0 +1,27 @@
+{
+  "kip_resync": {
+    "operationId": "KIPR-af304fa6d5f04aa9af36562b1f3da6b5",
+    "status": "QUEUED"
+  },
+  "settlement": null,
+  "ull_broadcast": {
+    "success": true,
+    "broadcastId": "ULL-1764045960-981D3D79",
+    "koreId": "KORE-b64d8a08-6662-4d24-801e-7ccefd7227d7",
+    "eventType": "payment_settlement",
+    "timestamp": "2025-11-25T04:46:00.573764Z",
+    "recipients": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "ULL Smart Contract"
+    ],
+    "status": "BROADCAST_COMPLETE"
+  },
+  "release_workflow": {
+    "operationId": "REL-2abd662839514093bb38df93dc6945e0",
+    "status": "QUEUED"
+  }
+}

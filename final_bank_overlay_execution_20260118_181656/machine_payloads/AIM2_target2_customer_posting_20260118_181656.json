@@ -1,0 +1,41 @@
+{
+  "document_id": "EU-AIM2-20260118_181656-0E4556A4",
+  "document_type": "TARGET2_CUSTOMER_POSTING_ASSERTION",
+  "region": "EUROPE_WEST",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "AIM2",
+    "name": "ABRDN INVESTMENT MANAGEMENT LIMITED",
+    "swift": "STNDGB2S",
+    "country": "GB",
+    "currency": "GBP",
+    "region": "EUROPE_WEST",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 24,
+    "settlement_rail": "TARGET2/SEPA/CHAPS/BACS/FPS"
+  },
+  "settlement_system": "CHAPS",
+  "settlement_finality": {
+    "status": "FINAL_IRREVOCABLE",
+    "legal_basis": "Settlement Finality Directive 98/26/EC",
+    "cannot_be_unwound": true
+  },
+  "customer_posting": {
+    "status": "OVERDUE",
+    "compliance_blocking_permitted": false,
+    "exceptions": [
+      "REGULATORY_INSTRUCTION",
+      "COURT_ORDER",
+      "SAR_FILED"
+    ]
+  },
+  "diversion_emphasis": [
+    "TARGET2 confirmation vs internal posting",
+    "Compliance desk post-settlement blocking"
+  ],
+  "default_action": "ESCALATE BEFORE WITHDRAWAL",
+  "lick_signature": "LICK-1B33A2BFAC55E0C1DD10134A336C1203",
+  "confirmation_hash": "902c940a2110204a407ac85eb60abde8bccb7395be378bcf5caecdf650f3b040"
+}

@@ -1,0 +1,59 @@
+{
+  "document_id": "ESC-BOFA-20260118_154324-FE1A0460",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "10.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_154324-4E5AE347",
+  "timestamp": "2026-01-18T15:43:24.027059+00:00",
+  "bank": {
+    "code": "BOFA",
+    "name": "Bank of America",
+    "swift": "BOFAUS3N"
+  },
+  "internal_responsibility_domain": "BofA Global Transaction Services",
+  "desk_responsibilities": {
+    "treasury": "BofA Global Transaction Services",
+    "compliance": "BofA Global Compliance",
+    "operations": "BofA Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 12,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 12,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 24,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 36,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 48,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 60,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 72,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "OCC_FED"
+  ],
+  "lick_signature": "LICK-8B53CE2999B02CB23153E1D01F85864C",
+  "confirmation_hash": "87157700badf81ff4876a1cf893615b1ed1e439783daee9f439231de1e1b6cae"
+}

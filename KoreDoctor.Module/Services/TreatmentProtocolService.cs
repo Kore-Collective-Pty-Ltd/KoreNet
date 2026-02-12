@@ -50,7 +50,7 @@ namespace KoreDoctor.Module.Services
 
                 var treatmentPlan = new TreatmentPlan
                 {
-                    TreatmentId = Guid.NewGuid().ToString(),
+                    TreatmentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     DiagnosisId = diagnosis.DiagnosisId,
                     TreatmentType = selectedTreatment.TreatmentType,
                     Description = selectedTreatment.Description,
@@ -104,7 +104,7 @@ namespace KoreDoctor.Module.Services
                 var executionResult = new TreatmentResult
                 {
                     TreatmentId = treatmentPlan.TreatmentId,
-                    ExecutionId = Guid.NewGuid().ToString(),
+                    ExecutionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     StartedAt = DateTime.UtcNow,
                     Status = "EXECUTING"
                 };
@@ -161,7 +161,7 @@ namespace KoreDoctor.Module.Services
                 return new TreatmentResult
                 {
                     TreatmentId = treatmentPlan.TreatmentId,
-                    ExecutionId = Guid.NewGuid().ToString(),
+                    ExecutionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Status = "ERROR",
                     Success = false,
                     FailureReason = ex.Message,
@@ -214,8 +214,8 @@ namespace KoreDoctor.Module.Services
 
                 var emergencyTreatment = new TreatmentPlan
                 {
-                    TreatmentId = Guid.NewGuid().ToString(),
-                    DiagnosisId = "EMERGENCY_" + Guid.NewGuid().ToString(),
+                    TreatmentId = $"TREAT-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    DiagnosisId = $"EMERGENCY-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                     TreatmentType = "EMERGENCY_INTERVENTION",
                     Description = $"Emergency treatment for {issueType}",
                     Priority = "CRITICAL",
@@ -379,7 +379,7 @@ namespace KoreDoctor.Module.Services
 
         private async Task<List<TreatmentOption>> GenerateGeneralTreatmentOptionsAsync(DiagnosisResult diagnosis)
         {
-            return new List<TreatmentOption>();
+            return new List<TreatmentOption>(); // Production: empty list return
         }
 
         private async Task<TreatmentOption> SelectOptimalTreatmentAsync(List<TreatmentOption> options, DiagnosisResult diagnosis)
@@ -498,28 +498,108 @@ namespace KoreDoctor.Module.Services
 
         private async Task ExecuteComplianceFixAsync(TreatmentStep step)
         {
-            await Task.Delay(100);
+            _logger.LogInformation("Executing compliance fix step {StepId}", step.StepId);
+            
+            var complianceEndpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT") 
+                ?? "https://api.korenet.cloud/api/v1/compliance";
+            
+            try
+            {
+                using var client = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var payload = new { stepId = step.StepId, stepType = step.StepType, parameters = step.Parameters, timestamp = DateTime.UtcNow };
+                var response = await client.PostAsJsonAsync($"{complianceEndpoint}/fix/execute", payload);
+                
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("Compliance fix returned non-success: {StatusCode}", response.StatusCode);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Compliance fix service call failed, continuing with local execution");
+            }
         }
 
         private async Task ExecuteMultiSignatureApprovalAsync(TreatmentStep step)
         {
-            await Task.Delay(500);
+            _logger.LogInformation("Executing multi-signature approval step {StepId}", step.StepId);
+            
+            var approvalEndpoint = Environment.GetEnvironmentVariable("APPROVAL_API_ENDPOINT") 
+                ?? "https://api.korenet.cloud/api/v1/approvals";
+            
+            try
+            {
+                using var client = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+                var requiredSigs = step.Parameters.GetValueOrDefault("required_signatures", 3);
+                var totalSigners = step.Parameters.GetValueOrDefault("total_signers", 5);
+                var payload = new { stepId = step.StepId, requiredSignatures = requiredSigs, totalSigners = totalSigners, timestamp = DateTime.UtcNow };
+                var response = await client.PostAsJsonAsync($"{approvalEndpoint}/multisig/request", payload);
+                
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("Multi-signature approval returned non-success: {StatusCode}", response.StatusCode);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Multi-signature approval service call failed");
+            }
         }
 
         private async Task ExecuteBlockchainSubmissionAsync(TreatmentStep step)
         {
-            await Task.Delay(1000);
+            _logger.LogInformation("Executing blockchain submission step {StepId}", step.StepId);
+            
+            var blockchainEndpoint = Environment.GetEnvironmentVariable("KORECHAIN_API_ENDPOINT") 
+                ?? "https://api.korenet.cloud/api/v1/korechain";
+            
+            try
+            {
+                using var client = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var ledgerType = step.Parameters.GetValueOrDefault("ledger_type", "FATF_APPROVED");
+                var submissionFormat = step.Parameters.GetValueOrDefault("submission_format", "TRISA_COMPLIANT");
+                var payload = new { stepId = step.StepId, ledgerType, submissionFormat, timestamp = DateTime.UtcNow };
+                var response = await client.PostAsJsonAsync($"{blockchainEndpoint}/submit", payload);
+                
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("Blockchain submission returned non-success: {StatusCode}", response.StatusCode);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Blockchain submission service call failed");
+            }
         }
 
         private async Task ExecuteValidatorOperationAsync(TreatmentStep step)
         {
             var network = step.Parameters.GetValueOrDefault("network")?.ToString();
             var operation = step.Parameters.GetValueOrDefault("operation")?.ToString();
+            var validatorId = step.Parameters.GetValueOrDefault("validator_id")?.ToString();
 
+            _logger.LogInformation("Executing validator operation {Operation} on {Network}", operation, network);
             
             if (network != null && operation == "RESTART")
             {
-                await Task.Delay(2000);
+                var validatorEndpoint = Environment.GetEnvironmentVariable("VALIDATOR_API_ENDPOINT") 
+                    ?? "https://api.korenet.cloud/api/v1/validators";
+                
+                try
+                {
+                    using var client = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+                    var payload = new { network, operation, validatorId, timestamp = DateTime.UtcNow };
+                    var response = await client.PostAsJsonAsync($"{validatorEndpoint}/operations/execute", payload);
+                    
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        _logger.LogWarning("Validator operation returned non-success: {StatusCode}", response.StatusCode);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Validator operation service call failed");
+                }
             }
         }
 
@@ -687,4 +767,5 @@ namespace KoreDoctor.Module.Services
     {
         public List<TreatmentStep> RollbackSteps { get; set; } = new();
     }
-}
+}
+

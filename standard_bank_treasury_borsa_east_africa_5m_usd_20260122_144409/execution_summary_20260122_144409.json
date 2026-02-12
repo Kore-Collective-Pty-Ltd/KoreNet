@@ -1,0 +1,413 @@
+{
+  "executionId": "EXEC-20260122144409-2EA0A7",
+  "executionTimestamp": "2026-01-22T14:44:09.111466+00:00",
+  "status": "SETTLED_CREDITED_SPENDABLE",
+  "transferDetails": {
+    "koreId": "22012601/E1AAD82B-CBD4-0CCE-61F5-D0A8",
+    "uetr": "4CD5151ADDDF4984832A8B72D0D5C4D5",
+    "trn": "SWIFT-INT-20260122-46BC",
+    "amount": 5000000.0,
+    "currency": "USD",
+    "settlementType": "T+0_UNIVERSAL",
+    "transferType": "INTERNATIONAL_WIRE",
+    "riskClassification": "INTERNATIONAL",
+    "sourceAccount": {
+      "accountName": "Standard Bank Treasury",
+      "accountNumber": "STANDARD-BANK-TREASURY-USD-001",
+      "bankName": "Standard Bank of South Africa Limited",
+      "swiftCode": "SBZAZAJJ",
+      "branchCode": "051001",
+      "branchName": "Standard Bank Head Office",
+      "bankAddress": "5 Simmonds Street, Johannesburg, 2001, South Africa",
+      "accountType": "Treasury Account",
+      "vaultId": "VAULT-SBZA-TREASURY-USD-001",
+      "country": "South Africa"
+    },
+    "beneficiaryAccount": {
+      "accountName": "Borsa East Africa Ltd",
+      "accountNumber": "001215011006974",
+      "bankName": "ABC Bank Kenya Limited",
+      "swiftCode": "ABCLKENAXXX",
+      "branchCode": "001",
+      "branchName": "ABC Bank Head Office",
+      "bankAddress": "ABC Bank House, Koinange Street, Nairobi, Kenya",
+      "accountType": "Corporate USD Account",
+      "country": "Kenya"
+    }
+  },
+  "escrowDetails": {
+    "escrowId": "ESC-SWIFT-20260122-B5A39C51",
+    "escrowAddress": "0x8c01a3f66b124e672745986edd95950d0f89bf58",
+    "releaseCodes": {
+      "certificateHash": "B627253463613CEAB838223C2AEC9948",
+      "settlementTxId": "KESF-20260122-e906d1ac",
+      "releaseId": "REL-20260122144409-19A428",
+      "complianceCertNo": "CC-20260122-293E7A94",
+      "primaryPidCode": "PID-P-E17C9C04",
+      "secondaryPidCode": "PID-S-FC60AFEB",
+      "verificationHash": "2B4BF66EC873B8DF41572E8B6BCAC6C7"
+    }
+  },
+  "gbccConfig": {
+    "bank": "ABC_BANK_KENYA",
+    "riskClass": "MEDIUM",
+    "slaPostingMax": "24h",
+    "earlyEscalation": "ENABLED",
+    "escalationTimeline": {
+      "t_plus_4h": "Ops + Sentinel monitor",
+      "t_plus_12h": "GBCC_FORCE_WITHDRAWAL_PREP",
+      "t_plus_24h": "ROUTE_DOWNGRADE(ABCLKENAXXX)",
+      "t_plus_48h": "GENERATE_REGULATOR_PACK(CBK, SARB)"
+    }
+  },
+  "results": {
+    "gbcc_monitoring": {
+      "gbccMonitoringId": "GBCC-20260122144409-7E56D4",
+      "monitoringTimestamp": "2026-01-22T14:44:09.111466+00:00",
+      "koreId": "22012601/E1AAD82B-CBD4-0CCE-61F5-D0A8",
+      "uetr": "4CD5151ADDDF4984832A8B72D0D5C4D5",
+      "transactionAmount": 5000000.0,
+      "currency": "USD",
+      "beneficiaryAccount": "001215011006974",
+      "beneficiaryName": "Borsa East Africa Ltd",
+      "currentEscalationLevel": "T+0",
+      "monitoringStatus": {
+        "postingConfirmed": true,
+        "creditConfirmed": true,
+        "fundsAvailable": true,
+        "fundsSpendable": true,
+        "slaBreached": false
+      },
+      "sentinelIntegration": {
+        "sentinelTraceId": "65a6ca56-75de-4291-8c23-4e1c9b9922e9",
+        "opsNotified": true,
+        "monitoringActive": true
+      },
+      "diversionEmphasis": "NO_DIVERSION_DETECTED",
+      "defaultAction": "MONITOR_ONLY",
+      "status": "MONITORING_ACTIVE"
+    },
+    "monitoring": {
+      "monitoringId": "MON-20260122144409-258C3E",
+      "monitoringTimestamp": "2026-01-22T14:44:09.111466+00:00",
+      "sentinelTraceId": "01f53903-1883-43bc-ae83-ebb0192562a1",
+      "uetr": "4CD5151ADDDF4984832A8B72D0D5C4D5",
+      "koreId": "22012601/E1AAD82B-CBD4-0CCE-61F5-D0A8",
+      "transactionState": "SETTLED",
+      "apoStatus": {
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlementConfirmation": {
+        "debitConfirmed": true,
+        "creditConfirmed": true,
+        "settlementTimestamp": "2026-01-22T14:44:09.111466+00:00"
+      },
+      "traces": {
+        "deepLedgerTrace": {
+          "level": 5,
+          "status": "COMPLETED",
+          "hops": [
+            {
+              "hop": 1,
+              "entity": "Standard Bank Treasury",
+              "status": "DEBITED",
+              "timestamp": "2026-01-22T14:44:09.111466+00:00"
+            },
+            {
+              "hop": 2,
+              "entity": "SARB RTGS",
+              "status": "CLEARED",
+              "timestamp": "2026-01-22T14:44:09.111466+00:00"
+            },
+            {
+              "hop": 3,
+              "entity": "Correspondent Bank",
+              "status": "ROUTED",
+              "timestamp": "2026-01-22T14:44:09.111466+00:00"
+            },
+            {
+              "hop": 4,
+              "entity": "Central Bank of Kenya",
+              "status": "CLEARED",
+              "timestamp": "2026-01-22T14:44:09.111466+00:00"
+            },
+            {
+              "hop": 5,
+              "entity": "ABC Bank Kenya",
+              "status": "CREDITED",
+              "timestamp": "2026-01-22T14:44:09.111466+00:00"
+            },
+            {
+              "hop": 6,
+              "entity": "Borsa East Africa Ltd",
+              "status": "CREDITED",
+              "timestamp": "2026-01-22T14:44:09.111466+00:00"
+            }
+          ]
+        },
+        "hummingbirdTrace": {
+          "level": 6,
+          "status": "COMPLETED",
+          "behavioralAnalysis": "NORMAL"
+        },
+        "sniffSniffTrace": {
+          "level": 6,
+          "status": "COMPLETED",
+          "fraudScore": 0.01,
+          "anomalyDetected": false
+        },
+        "deepRootTrace": {
+          "level": 5,
+          "status": "COMPLETED",
+          "rootAnalysis": "VERIFIED"
+        }
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "nostro_reconciliation": {
+      "reconciliationId": "NR-20260122144409-C67F6B",
+      "reconciliationTimestamp": "2026-01-22T14:44:09.111466+00:00",
+      "nostroAccount": "SBZA-USD-NOSTRO-001",
+      "vaultId": "VAULT-SBZA-TREASURY-USD-001",
+      "koreId": "22012601/E1AAD82B-CBD4-0CCE-61F5-D0A8",
+      "uetr": "4CD5151ADDDF4984832A8B72D0D5C4D5",
+      "debitReconciliation": {
+        "expectedDebit": 5000000.0,
+        "actualDebit": 5000000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "creditReconciliation": {
+        "expectedCredit": 5000000.0,
+        "actualCredit": 5000000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "ledgerBalance": {
+        "before": 250000000.0,
+        "after": 245000000.0,
+        "movement": -5000000.0
+      },
+      "mirrorLedgerSync": {
+        "status": "SYNCED",
+        "syncTimestamp": "2026-01-22T14:44:09.111466+00:00"
+      },
+      "status": "RECONCILED"
+    },
+    "compliance": {
+      "certificateId": "COMP-20260122144409-641496",
+      "koreId": "22012601/E1AAD82B-CBD4-0CCE-61F5-D0A8",
+      "uetr": "4CD5151ADDDF4984832A8B72D0D5C4D5",
+      "approvalTimestamp": "2026-01-22T14:44:09.111466+00:00",
+      "approvedBy": "KoreNet Compliance Engine",
+      "complianceStatus": "APPROVED",
+      "riskClassification": "MEDIUM",
+      "riskScore": 28,
+      "amlStatus": "CLEARED",
+      "kycStatus": "VERIFIED",
+      "sanctionsScreening": {
+        "ofac": "CLEAR",
+        "eu": "CLEAR",
+        "un": "CLEAR",
+        "local": "CLEAR",
+        "cbk": "CLEAR"
+      },
+      "regulatoryCompliance": {
+        "sarb": "COMPLIANT",
+        "cbk": "COMPLIANT",
+        "fic": "COMPLIANT",
+        "fatf": "COMPLIANT"
+      },
+      "digitalSignature": "a62a03b9dd0c42f97050596403ea2421631580391d18103bed8553bb72c3ac0a"
+    },
+    "debit_advice": {
+      "adviceId": "DA-20260122144409-78FF73",
+      "adviceType": "DEBIT",
+      "koreId": "22012601/E1AAD82B-CBD4-0CCE-61F5-D0A8",
+      "uetr": "4CD5151ADDDF4984832A8B72D0D5C4D5",
+      "accountNumber": "STANDARD-BANK-TREASURY-USD-001",
+      "accountName": "Standard Bank Treasury",
+      "bankName": "Standard Bank of South Africa Limited",
+      "amount": 5000000.0,
+      "currency": "USD",
+      "balanceBefore": 500000000.0,
+      "balanceAfter": 495000000.0,
+      "valueDate": "2026-01-22",
+      "narrative": "INTERNATIONAL WIRE TO Borsa East Africa Ltd - SWIFT-INT-20260122-46BC",
+      "generatedAt": "2026-01-22T14:44:09.111466+00:00"
+    },
+    "credit_advice": {
+      "adviceId": "CA-20260122144409-4C2AAA",
+      "adviceType": "CREDIT",
+      "koreId": "22012601/E1AAD82B-CBD4-0CCE-61F5-D0A8",
+      "uetr": "4CD5151ADDDF4984832A8B72D0D5C4D5",
+      "accountNumber": "001215011006974",
+      "accountName": "Borsa East Africa Ltd",
+      "bankName": "ABC Bank Kenya Limited",
+      "amount": 5000000.0,
+      "currency": "USD",
+      "balanceBefore": 0.0,
+      "balanceAfter": 5000000.0,
+      "valueDate": "2026-01-22",
+      "narrative": "INTERNATIONAL WIRE FROM Standard Bank Treasury - SWIFT-INT-20260122-46BC",
+      "generatedAt": "2026-01-22T14:44:09.111466+00:00"
+    },
+    "release_workflow": {
+      "releaseId": "REL-20260122144409-19A428",
+      "releaseTimestamp": "2026-01-22T14:44:09.111466+00:00",
+      "escrowId": "ESC-SWIFT-20260122-B5A39C51",
+      "koreId": "22012601/E1AAD82B-CBD4-0CCE-61F5-D0A8",
+      "uetr": "4CD5151ADDDF4984832A8B72D0D5C4D5",
+      "releaseCodes": {
+        "certificateHash": "B627253463613CEAB838223C2AEC9948",
+        "settlementTxId": "KESF-20260122-e906d1ac",
+        "releaseId": "REL-20260122144409-19A428",
+        "complianceCertNo": "CC-20260122-293E7A94",
+        "primaryPidCode": "PID-P-E17C9C04",
+        "secondaryPidCode": "PID-S-FC60AFEB",
+        "verificationHash": "2B4BF66EC873B8DF41572E8B6BCAC6C7"
+      },
+      "releaseSteps": [
+        {
+          "step": 1,
+          "action": "FUND_RELEASE_FROM_VAULT",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 2,
+          "action": "DISSOLVE_VAULT_PAIRINGS",
+          "status": "COMPLETED",
+          "preservedAccounts": [
+            "Vault_BOC_Institutional",
+            "Investec Nostro Account 50023258486"
+          ]
+        },
+        {
+          "step": 3,
+          "action": "MASTER_VAULT_SYNC",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 4,
+          "action": "ULL_BROADCAST",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 5,
+          "action": "PAIRING_REINSTATEMENT",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 6,
+          "action": "SETTLEMENT_CONFIRMATION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 7,
+          "action": "DOCUMENTATION_GENERATION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 8,
+          "action": "FINAL_ULL_SYNC",
+          "status": "COMPLETED"
+        }
+      ],
+      "digitalNotarization": {
+        "notarizedBy": [
+          "BW Maiden Governor",
+          "General Benjii",
+          "Kore Society Sovereign DAO Cooperative",
+          "Notary Public"
+        ],
+        "notarizationTimestamp": "2026-01-22T14:44:09.111466+00:00",
+        "notarizationHash": "c661033ae4bf83c6fa96097ac78fe8a1bc06081079c268cb9843617d1f16092a"
+      },
+      "status": "RELEASED"
+    },
+    "ull_broadcast": {
+      "broadcastId": "ULL-20260122144409-E34C51",
+      "broadcastTimestamp": "2026-01-22T14:44:09.111466+00:00",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreChain.Validators",
+        "EscrowRegistry",
+        "ComplianceEngine"
+      ],
+      "broadcastResults": {
+        "KoreNetwork": {
+          "status": "RECEIVED",
+          "ackId": "ACK-KN-ecf1e4da"
+        },
+        "KorePulse": {
+          "status": "RECEIVED",
+          "ackId": "ACK-KP-eab98863"
+        },
+        "KoreGuard": {
+          "status": "RECEIVED",
+          "ackId": "ACK-KG-fc0af23a"
+        },
+        "KoreRouter": {
+          "status": "RECEIVED",
+          "ackId": "ACK-KR-dec41e1f"
+        },
+        "KoreSettlement": {
+          "status": "RECEIVED",
+          "ackId": "ACK-KS-d864b40f"
+        },
+        "MasterVault": {
+          "status": "RECEIVED",
+          "ackId": "ACK-MV-94340763"
+        },
+        "BALKC": {
+          "status": "RECEIVED",
+          "ackId": "ACK-BK-216379e9"
+        },
+        "KoreChain.Validators": {
+          "status": "RECEIVED",
+          "ackId": "ACK-KCV-811e5564"
+        },
+        "EscrowRegistry": {
+          "status": "RECEIVED",
+          "ackId": "ACK-ER-a6c5acc1"
+        },
+        "ComplianceEngine": {
+          "status": "RECEIVED",
+          "ackId": "ACK-CE-140445e6"
+        }
+      },
+      "status": "BROADCAST_COMPLETE"
+    }
+  },
+  "balanceSnapshots": {
+    "treasury_before": {
+      "availableBalance": 500000000.0,
+      "ledgerBalance": 500000000.0,
+      "currency": "USD"
+    },
+    "treasury_after": {
+      "availableBalance": 495000000.0,
+      "ledgerBalance": 495000000.0,
+      "currency": "USD"
+    },
+    "beneficiary_before": {
+      "availableBalance": 0.0,
+      "ledgerBalance": 0.0,
+      "currency": "USD"
+    },
+    "beneficiary_after": {
+      "availableBalance": 5000000.0,
+      "ledgerBalance": 5000000.0,
+      "currency": "USD"
+    }
+  }
+}

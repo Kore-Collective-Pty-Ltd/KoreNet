@@ -1,0 +1,202 @@
+{
+  "transferData": {
+    "transferId": "KORE-TXN-9154304E-6BFC",
+    "uetr": "18844035-43B8-4C34-A08E-DD94B34F2094",
+    "transactionRef": "NCBA-20260102-BE1ED7DF",
+    "trn": "TRN-D426388C7AC1",
+    "amount": 190000.0,
+    "currency": "USD",
+    "beneficiary": {
+      "accountNumber": "9480200036",
+      "accountHolder": "WYCLIFE KIMUTAI",
+      "bankName": "NCBA BANK KENYA PLC",
+      "bankAddress": "NCBA CENTRE MARA AND RAGATI ROAD, UPPER HILL, NAIROBI 00100, KENYA",
+      "swiftBic": "CBAFKENX",
+      "country": "Kenya",
+      "countryCode": "KE"
+    },
+    "source": {
+      "vaultId": "NCBA-TREASURY-SOVEREIGN-USD",
+      "accountHolder": "KORENET NCBA TREASURY ACCOUNT",
+      "bankName": "NCBA BANK KENYA PLC",
+      "swiftBic": "CBAFKENX"
+    },
+    "reference": "TREASURY-TRANSFER-WYCLIFE-KIMUTAI-190K-USD-T0",
+    "transferType": "NCBA_TREASURY_TRANSFER_USD_T0",
+    "flashSettle": true,
+    "realTimeSettlement": true,
+    "instantSettlement": true,
+    "productionMode": true,
+    "timestamp": "2026-01-02T13:52:18.029322+00:00",
+    "valueDate": "2026-01-02",
+    "pidPrimary": "PID-FC11170F",
+    "pidSecondary": "PID2-415E5602"
+  },
+  "ssi": {
+    "ssiId": "SSI-NCBA-KE-20260102-98B1D6",
+    "beneficiary": {
+      "accountNumber": "9480200036",
+      "accountHolder": "WYCLIFE KIMUTAI",
+      "bankName": "NCBA BANK KENYA PLC",
+      "bankAddress": "NCBA CENTRE MARA AND RAGATI ROAD, UPPER HILL, NAIROBI 00100, KENYA",
+      "swiftBic": "CBAFKENX",
+      "country": "Kenya",
+      "countryCode": "KE",
+      "currency": "USD"
+    },
+    "correspondentBank": {
+      "bankName": "NCBA BANK KENYA PLC",
+      "swiftBic": "CBAFKENX",
+      "role": "Direct Settlement"
+    },
+    "settlementMethod": "RTGS",
+    "settlementCycle": "T+0",
+    "clearingSystem": "KEPSS",
+    "regulatoryJurisdiction": "CBK-KENYA"
+  },
+  "lickAuthentication": {
+    "lickVariants": {
+      "standard": "LICK-ANY-AUTHENTICATED",
+      "uv": "UV-UNIVERSAL-VISIBILITY-AUTHENTICATED",
+      "omniView": "OMNI-VIEW-AUTHENTICATED",
+      "omegaCelestial": "OMEGA-CELESTIAL-SOVEREIGN-AUTHENTICATED",
+      "omegaUltraSovereignUniversal": "OMEGA-ULTRA-SOVEREIGN-UNIVERSAL-AUTHENTICATED",
+      "omegaCelestialSovereignQuantum": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-AUTHENTICATED",
+      "omegaUltraPrimeInfinity": "OMEGA-ULTRA-PRIME-INFINITY+++-AUTHENTICATED",
+      "primevalGrandmaster": "PRIMEVAL-GRANDMASTER-AUTHENTICATED",
+      "totalityImaxGlobalAudit": "TOTALITY-IMAX-GLOBAL-AUDIT-KORENATION-KOREISO-AUTHENTICATED"
+    },
+    "headers": {
+      "x-lick-ts": "1767361938",
+      "x-lick-sig": "12106adb9e01299812c3e9b5d554b5696dee76e04a0fed7bcd0c31b1ae752256",
+      "x-sentinel-trace": "24a0ee01-274f-4352-8ab9-2026cef1ea39",
+      "x-krpt-route": "NCBA-TREASURY-USD",
+      "idempotency_key": "e20d42b7-a4e1-46ed-b5cf-197472567f6a",
+      "audit_tags": "treasury,ncba,usd,t0,sovereign"
+    },
+    "authenticationStatus": "FULLY_AUTHENTICATED",
+    "authenticationLevel": "OMEGA_CELESTIAL_SOVEREIGN_GLOBAL",
+    "overrideAuth": true,
+    "ackRequested": true
+  },
+  "mt103": {
+    "messageType": "MT103",
+    "messageId": "MSG-A2FA38FC2F64",
+    "field_20": "NCBA-20260102-BE1ED7DF",
+    "field_23B": "CRED",
+    "field_32A": "260102USD190000,00",
+    "field_33B": "USD190000,00",
+    "field_50K": "/NCBA-TREASURY-SOVEREIGN-USD\nKORENET NCBA TREASURY ACCOUNT\nNAIROBI KE",
+    "field_52A": "CBAFKENX",
+    "field_53A": "CBAFKENX",
+    "field_57A": "CBAFKENX",
+    "field_59": "/9480200036\nWYCLIFE KIMUTAI\nNCBA BANK KENYA PLC",
+    "field_70": "TREASURY TRANSFER\nKORE-TXN-9154304E-6BFC\nT+0 IMMEDIATE SETTLEMENT",
+    "field_71A": "OUR",
+    "field_72": "/INS/CBAFKENX\n/ACC/9480200036\n/ACK/REQUEST ACKNOWLEDGMENT",
+    "uetr": "18844035-43B8-4C34-A08E-DD94B34F2094",
+    "swiftNetwork": "SWIFT GPI",
+    "processingStatus": "EXECUTED",
+    "ackStatus": "ACK_REQUESTED"
+  },
+  "pacs008": {
+    "Document": {
+      "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08",
+      "FIToFICstmrCdtTrf": {
+        "GrpHdr": {
+          "MsgId": "KORE-TXN-9154304E-6BFC",
+          "CreDtTm": "2026-01-02T13:52:18.029322+00:00",
+          "NbOfTxs": "1",
+          "TtlIntrBkSttlmAmt": {
+            "Ccy": "USD",
+            "Value": "190000.00"
+          },
+          "SttlmInf": {
+            "SttlmMtd": "CLRG",
+            "ClrSys": {
+              "Cd": "RTG"
+            }
+          }
+        },
+        "CdtTrfTxInf": {
+          "PmtId": {
+            "InstrId": "KORE-TXN-9154304E-6BFC",
+            "EndToEndId": "18844035-43B8-4C34-A08E-DD94B34F2094",
+            "TxId": "NCBA-20260102-BE1ED7DF",
+            "UETR": "18844035-43B8-4C34-A08E-DD94B34F2094"
+          },
+          "IntrBkSttlmAmt": {
+            "Ccy": "USD",
+            "Value": "190000.00"
+          },
+          "IntrBkSttlmDt": "2026-01-02",
+          "ChrgBr": "DEBT",
+          "Dbtr": {
+            "Nm": "KORENET NCBA TREASURY ACCOUNT"
+          },
+          "DbtrAcct": {
+            "Id": {
+              "Othr": {
+                "Id": "NCBA-TREASURY-SOVEREIGN-USD"
+              }
+            }
+          },
+          "DbtrAgt": {
+            "FinInstnId": {
+              "BICFI": "CBAFKENX"
+            }
+          },
+          "CdtrAgt": {
+            "FinInstnId": {
+              "BICFI": "CBAFKENX"
+            }
+          },
+          "Cdtr": {
+            "Nm": "WYCLIFE KIMUTAI"
+          },
+          "CdtrAcct": {
+            "Id": {
+              "Othr": {
+                "Id": "9480200036"
+              }
+            }
+          }
+        }
+      }
+    },
+    "complianceStatus": "PACS.008.001.08_COMPLIANT"
+  },
+  "compliance": {
+    "certificateId": "CC-20260102-72E3A367",
+    "transferId": "KORE-TXN-9154304E-6BFC",
+    "uetr": "18844035-43B8-4C34-A08E-DD94B34F2094",
+    "complianceStatus": "APPROVED",
+    "checks": {
+      "amlCheck": "PASSED",
+      "sanctionsCheck": "PASSED",
+      "kycStatus": "VERIFIED",
+      "fraudCheck": "PASSED",
+      "limitCheck": "PASSED",
+      "pepCheck": "CLEARED",
+      "sourceOfFundsCheck": "VERIFIED",
+      "beneficiaryVerification": "CONFIRMED"
+    },
+    "authorizedBy": "KoreNet Compliance System",
+    "complianceOfficer": "Bryan Maiden",
+    "secondaryApprover": "General Benjii",
+    "timestamp": "2026-01-02T13:52:18.029322+00:00",
+    "regulatoryFramework": "CBK-AML-CFT-2024",
+    "jurisdiction": "Kenya"
+  },
+  "releaseCodes": {
+    "certificateHash": "C85CA8A584A187C6B8926699333F0E18",
+    "settlementTransactionId": "KESF-20260102-b7f3fe48",
+    "releaseId": "REL-20260102135218-3898E1",
+    "complianceCertificateNumber": "CC-20260102-47B64F5B",
+    "pidPrimary": "PID-FC11170F",
+    "pidSecondary": "PID2-415E5602",
+    "verificationHash": "61bff4e5bd3759e08ce3dcd0c14c6abfe390e2dcf7edfd507d102cb17c70884c"
+  },
+  "executionStatus": "COMPLETED",
+  "settlementStatus": "T+0_SETTLED"
+}

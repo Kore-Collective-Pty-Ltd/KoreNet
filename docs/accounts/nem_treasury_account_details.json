@@ -1,0 +1,73 @@
+{
+  "document_type": "ACCOUNT_CONFIGURATION",
+  "account_name": "NEM Treasury Account",
+  "last_updated": "2025-12-18T13:48:00Z",
+  
+  "account_details": {
+    "account_holder": "NATURE ENVIRONMENTAL MANAGMENT AND SOLUTIONS PRIVATE LIMITED",
+    "cin": "U74900PN2009PTC134309",
+    "din": "05181059",
+    "account_number": "95225139379",
+    "iban": "US64CHAS95225139379",
+    "swift_code": "CHASUS33",
+    "routing_number": "021000021",
+    "bank_name": "JPMorgan Chase Bank, N.A.",
+    "branch": "New York Main Office",
+    "account_type": "Treasury Corporate Institutional",
+    "currency": "USD"
+  },
+  
+  "contact_details": {
+    "account_contact": {
+      "phone": "+91 8468873272",
+      "email": "nisar.credence@gmail.com"
+    },
+    "primary_signatory_contact": {
+      "phone": "+91 8468873272",
+      "email": "nisar.credence@gmail.com"
+    }
+  },
+  
+  "signatories": [
+    {
+      "name": "Owner",
+      "role": "Sole Signatory",
+      "authority": "FULL_POWER",
+      "phone": "+91 8468873272",
+      "email": "nisar.credence@gmail.com",
+      "status": "ACTIVE"
+    }
+  ],
+  
+  "signatory_requirements": {
+    "total_signatories": 1,
+    "required_for_transactions": 1,
+    "signatory_type": "SOLE_SIGNATORY"
+  },
+  
+  "financial_position": {
+    "account_balance": "$4,999,999,900.00",
+    "available_balance": "$4,999,999,900.00",
+    "credit_line": "$100,000,000,000.00",
+    "total_available": "$104,999,999,900.00",
+    "system_ledger_balance": "$250,000,000,000.00"
+  },
+  
+  "verification": {
+    "verification_code": "ACL-JPMORGAN-20251208204427-6C9F69",
+    "verification_method": "UNIVERSAL_LICK_UV_OPENBANKING",
+    "verified_by": "OpenBanking CoreLedger",
+    "uv_visibility_score": "100%",
+    "uv_status": "SPENDABLE",
+    "coreledger_sync": "SYNCHRONIZED"
+  },
+  
+  "compliance": {
+    "occ": "COMPLIANT",
+    "fed_reserve": "COMPLIANT",
+    "basel_iii": "COMPLIANT",
+    "fatf_aml": "COMPLIANT",
+    "ofac_sanctions": "CLEARED",
+    "kyc_status": "VERIFIED"
+  }
+}

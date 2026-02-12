@@ -1,0 +1,13 @@
+{
+  "modules": [
+    {
+      "name": "controlcenter",
+      "path": "/home/ubuntu/repos/KoreOps/bin/controlcenter.dll",
+      "size": 1870,
+      "registered_at": "2025-10-13T08:34:05.944260Z",
+      "status": "active",
+      "auto_registered": true
+    }
+  ],
+  "last_updated": "2025-10-13T08:34:05.944271Z"
+}

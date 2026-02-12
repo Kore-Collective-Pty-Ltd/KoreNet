@@ -1,0 +1,220 @@
+# KMA (Kore Money Access) - Universal Money Address System for KoreNet
+# Version: 7.7.7 - Genesis Celestial Quantum State
+
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/korenet/kma
+  tag: "7.7.7"
+  pullPolicy: Always
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: "kma"
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: "kma-sa"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/health"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 1000
+
+service:
+  type: ClusterIP
+  port: 8080
+  grpcPort: 50051
+  annotations:
+    service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+
+ingress:
+  enabled: true
+  className: "nginx"
+  # Ingress IP: 4.157.37.241 (locked - ending in 241)
+  # DNS: Managed by Azure DNS
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    # Using Azure Key Vault wildcard certificate (korenetcloud) instead of Let's Encrypt
+  hosts:
+    - host: kma.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - kma.korenet.cloud
+
+grpcIngress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: kma-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - kma-grpc.korenet.cloud
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1024Mi
+  requests:
+    cpu: 250m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - kma
+          topologyKey: kubernetes.io/hostname
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: KORENET_API_URL
+    value: "https://api.korenet.cloud/api"
+  - name: KMA_DOMAIN
+    value: "kma.korenet.cloud"
+  - name: LICK_SECRET_KEY
+    valueFrom:
+      secretKeyRef:
+        name: kma-secrets
+        key: lick-secret-key
+        optional: true
+
+envFrom:
+  - configMapRef:
+      name: kma-config
+      optional: true
+  - secretRef:
+      name: kma-secrets
+      optional: true
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+# KMA-specific configuration
+kma:
+  # Supported fiat currencies
+  supportedFiatCurrencies:
+    - USD
+    - EUR
+    - GBP
+    - ZAR
+    - AED
+    - CHF
+    - JPY
+    - AUD
+    - CAD
+    - SGD
+
+  # Supported cryptocurrencies
+  supportedCryptos:
+    - BTC
+    - ETH
+    - USDT
+    - USDC
+    - BNB
+    - SOL
+
+  # Feature flags
+  features:
+    infinityPullEnabled: true
+    treasuryPullEnabled: true
+    cryptoConversionEnabled: true
+    complianceEnabled: true
+    travelRuleEnabled: true
+
+  # Exchange integrations
+  exchanges:
+    okx:
+      enabled: true
+      baseUrl: "https://www.okx.com"
+    binance:
+      enabled: true
+      baseUrl: "https://api.binance.com"
+    ovex:
+      enabled: true
+      baseUrl: "https://api.ovex.io"
+    coinbase:
+      enabled: true
+      baseUrl: "https://api.coinbase.com"
+    kraken:
+      enabled: true
+      baseUrl: "https://api.kraken.com"
+
+  # Compliance settings
+  compliance:
+    travelRuleThresholdUsd: 3000
+    sanctionsScreeningEnabled: true
+    amlCheckEnabled: true
+    kycVerificationEnabled: true
+
+  # Rate limits
+  rateLimits:
+    addressRegistration: 10  # per minute
+    transfers: 100  # per minute
+    conversions: 50  # per minute

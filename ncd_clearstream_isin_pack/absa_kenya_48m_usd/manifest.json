@@ -1,0 +1,36 @@
+{
+  "ncd_id": "NCD-ABSA_KENYA_48M_USD-20260207002332-09A53A55",
+  "isin": "KE86BCF08399",
+  "coreledger_isin": "CLBK202602073FC28C",
+  "issuer": "ABSA Bank Kenya Plc",
+  "holder": "Kore Collective Pty Ltd",
+  "principal": {
+    "amount": 48000000,
+    "currency": "USD"
+  },
+  "dates": {
+    "issue_date": "2026-02-07",
+    "maturity_date": "2027-02-07"
+  },
+  "clearstream": {
+    "registered": true,
+    "depository_code": "CEDELULLXXX",
+    "deposit_reference": "CLR-ABSA_KENYA_48M_USD-20260207"
+  },
+  "balance_sheet": {
+    "confirmed": true,
+    "confirmation_reference": "BSC-2C8B2481"
+  },
+  "documents": [
+    "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_kenya_48m_usd/ABSA_Bank_Kenya_Plc_NCD_Certificate.pdf",
+    "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_kenya_48m_usd/ABSA_Bank_Kenya_Plc_ISIN_Registration.pdf",
+    "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_kenya_48m_usd/ABSA_Bank_Kenya_Plc_Clearstream_Registration.pdf",
+    "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_kenya_48m_usd/ABSA_Bank_Kenya_Plc_Balance_Sheet_Confirmation.pdf",
+    "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_kenya_48m_usd/ABSA_Bank_Kenya_Plc_Term_Sheet.pdf",
+    "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_kenya_48m_usd/ABSA_Bank_Kenya_Plc_Fund_Location_Instructions.pdf",
+    "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_kenya_48m_usd/absa_kenya_48m_usd_Complete_NCD_Pack.pdf"
+  ],
+  "generated_at": "2026-02-07T00:23:32.817721+00:00",
+  "blockchain_anchor": "0d8fd3883e9a279a6384724396af51f503336088394c6ee89e7f689e3bf876c7",
+  "lick_signature": "LICK-CLASSIC-2E37707674E64FD7"
+}

@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+option csharp_namespace = "KoreGlobal.Module.Protos";
+
+package koreglobal;
+
+service KoreGlobalService {
+  rpc Route (RouteRequest) returns (RouteResponse);
+  rpc Broadcast (BroadcastRequest) returns (BroadcastResponse);
+  rpc GetRoutes (GetRoutesRequest) returns (GetRoutesResponse);
+  rpc GetPost (GetPostRequest) returns (GetPostResponse);
+}
+
+message RouteRequest {
+  string token = 1;
+  string audit_id = 2;
+  repeated string flows = 3;
+}
+
+message RouteResponse {
+  string post_id = 1;
+  string status = 2;
+}
+
+message BroadcastRequest {
+  string token = 1;
+  string audit_signature = 2;
+  repeated string flows = 3;
+  string priority = 4;
+  int32 mirror_retry = 5;
+}
+
+message BroadcastResponse {
+  string post_id = 1;
+  string status = 2;
+}
+
+message GetRoutesRequest {}
+
+message GetRoutesResponse {
+  repeated RouteInfo routes = 1;
+}
+
+message RouteInfo {
+  string route_id = 1;
+  string type = 2;
+  string destination = 3;
+  bool enabled = 4;
+}
+
+message GetPostRequest {
+  string post_id = 1;
+}
+
+message GetPostResponse {
+  string id = 1;
+  string token_id = 2;
+  string route = 3;
+  string status = 4;
+}

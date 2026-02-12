@@ -87,7 +87,7 @@ namespace Common.Fabric.Services
         {
             _logger.LogInformation("Auto-fixing KoreID {UUID}", broken.UUID);
 
-            broken.UUID = broken.UUID?.StartsWith("77-") == true ? broken.UUID : $"77-{Guid.NewGuid()}";
+            broken.UUID = broken.UUID?.StartsWith("77-") == true ? broken.UUID : $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             broken.Timestamp = DateTime.UtcNow.ToString("o");
             broken.KoreVaultAccess = "GRANTED";
             broken.IdentityLayer ??= new IdentityLayer();

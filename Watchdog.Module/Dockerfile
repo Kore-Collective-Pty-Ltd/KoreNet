@@ -1,13 +1,16 @@
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 5021
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY ["Watchdog.Module.csproj", "./"]
-RUN dotnet restore "./Watchdog.Module.csproj"
+COPY ["Watchdog.Module/Watchdog.Module.csproj", "Watchdog.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+RUN dotnet restore "Watchdog.Module/Watchdog.Module.csproj"
 COPY . .
-WORKDIR "/src"
+WORKDIR "/src/Watchdog.Module"
 RUN dotnet build "Watchdog.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish

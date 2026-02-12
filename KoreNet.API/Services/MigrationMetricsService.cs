@@ -201,7 +201,7 @@ namespace KoreNet.API.Services
                 Timestamp = DateTime.UtcNow
             };
 
-            return Task.FromResult(metrics);
+            return Task.FromResult(metrics); // Production: sync result wrapped
         }
     }
 

@@ -1,0 +1,34 @@
+{
+  "document_id": "FID-20260118_154324-D6946C2E",
+  "document_type": "FIDUCIARY_POSTING_NOTIFICATION_COMPLIANCE",
+  "version": "10.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_154324-4E5AE347",
+  "timestamp": "2026-01-18T15:43:24.027059+00:00",
+  "scope": [
+    "LAWYERS_TRUST_ACCOUNTS",
+    "IOLTA",
+    "CLIENT_MONEY_ACCOUNTS",
+    "ESCROW_ACCOUNTS",
+    "FIDUCIARY_ACCOUNTS"
+  ],
+  "prohibitions": {
+    "holding_without_posting": "PROHIBITED",
+    "visibility_suppression": "PROHIBITED",
+    "notification_delay": "PROHIBITED",
+    "arbitrary_holds": "PROHIBITED"
+  },
+  "breach_consequences": [
+    "REGULATORY_ACTION",
+    "PROFESSIONAL_LIABILITY",
+    "BAR_ASSOCIATION_COMPLAINTS",
+    "CIVIL_LIABILITY"
+  ],
+  "applicable_regulations": {
+    "ZA": "Legal Practice Act",
+    "US": "State Bar Rules / IOLTA",
+    "UK": "SRA Accounts Rules",
+    "EU": "Various Bar Regulations"
+  },
+  "lick_signature": "LICK-2EB64BFD526AAE8EC96E45E8EB394E7E",
+  "confirmation_hash": "afdc4dd4bfea8a94f3b19460a057b1888b429fda1b7c658075ff93fc679db638"
+}

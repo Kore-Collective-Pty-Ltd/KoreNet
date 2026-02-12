@@ -1,6 +1,6 @@
 using System.Text;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Services
 {
@@ -50,9 +50,9 @@ namespace KoreNet.API.Services
             string governingLaw,
             string presentmentInstructions)
         {
+            var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}";
             var certificateNumber = $"PB-{beneficiaryName.Replace(" ", "_").ToUpper()}-{bondId}";
             var certificateHash = bondId.Replace("-", "")[..32];
-            var koreId = Guid.NewGuid().ToString();
             var secureCode = certificateHash[..8].ToUpper();
             var verificationUrl = $"https://verify.korenet.cloud/bond/{koreId}";
             var lickHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes($"{bondId}|{beneficiaryName}|{amount}|{currency}|{accountNumber}|{routing}|{swift}|{issuer}|{certificateHash}")));

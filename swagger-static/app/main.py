@@ -11,16 +11,18 @@ import os
 app = FastAPI(
     title="KoreNet API Documentation",
     description="Clean public access to KoreNet Enterprise API documentation",
-    version="2.0.0"
+    version="2.0.0",
 )
+
 
 def load_openapi_spec(filename):
     try:
-        with open(f'/app/{filename}', 'r') as f:
+        with open(f"/app/{filename}", "r") as f:
             return json.load(f)
     except Exception as e:
         print(f"Error loading {filename}: {e}")
         return {}
+
 
 SWAGGER_HTML = """
 <!DOCTYPE html>
@@ -77,24 +79,28 @@ SWAGGER_HTML = """
 </html>
 """
 
+
 @app.get("/")
 async def index():
     return HTMLResponse(content=SWAGGER_HTML)
+
 
 @app.get("/health")
 async def health():
     return {
         "status": "healthy",
         "service": "KoreNet Static API Documentation",
-        "apis": ["KoreNet Enterprise API v1", "KoreNet Open Banking API v1"]
+        "apis": ["KoreNet Enterprise API v1", "KoreNet Open Banking API v1"],
     }
+
 
 @app.get("/api/korenet-api.json")
 async def korenet_api():
-    spec = load_openapi_spec('KoreNet-API-v1-swagger.json')
+    spec = load_openapi_spec("KoreNet-API-v1-swagger.json")
     return JSONResponse(content=spec)
+
 
 @app.get("/api/openbanking-api.json")
 async def openbanking_api():
-    spec = load_openapi_spec('KoreNet-OpenBanking-API-v1-swagger.json')
+    spec = load_openapi_spec("KoreNet-OpenBanking-API-v1-swagger.json")
     return JSONResponse(content=spec)

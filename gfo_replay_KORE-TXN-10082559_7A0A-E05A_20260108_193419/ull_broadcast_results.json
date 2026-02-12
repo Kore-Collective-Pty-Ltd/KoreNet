@@ -1,0 +1,69 @@
+{
+  "broadcast_id": "ULL-BC-20260108193419-467F68F3",
+  "timestamp": "2026-01-08T19:34:19.705991+00:00",
+  "targets": [
+    {
+      "target": "KoreNetwork",
+      "broadcast_status": "DELIVERED",
+      "ack_positive": true,
+      "uetr_alive": true,
+      "common_ledger_commit": true,
+      "vault_release_ack": true,
+      "timestamp": "2026-01-08T19:34:19.705902+00:00"
+    },
+    {
+      "target": "KorePulse",
+      "broadcast_status": "DELIVERED",
+      "ack_positive": true,
+      "uetr_alive": true,
+      "common_ledger_commit": true,
+      "vault_release_ack": true,
+      "timestamp": "2026-01-08T19:34:19.705931+00:00"
+    },
+    {
+      "target": "KoreGuard",
+      "broadcast_status": "DELIVERED",
+      "ack_positive": true,
+      "uetr_alive": true,
+      "common_ledger_commit": true,
+      "vault_release_ack": true,
+      "timestamp": "2026-01-08T19:34:19.705939+00:00"
+    },
+    {
+      "target": "KoreRouter",
+      "broadcast_status": "DELIVERED",
+      "ack_positive": true,
+      "uetr_alive": true,
+      "common_ledger_commit": true,
+      "vault_release_ack": true,
+      "timestamp": "2026-01-08T19:34:19.705945+00:00"
+    },
+    {
+      "target": "KoreSettlement",
+      "broadcast_status": "DELIVERED",
+      "ack_positive": true,
+      "uetr_alive": true,
+      "common_ledger_commit": true,
+      "vault_release_ack": true,
+      "timestamp": "2026-01-08T19:34:19.705976+00:00"
+    },
+    {
+      "target": "BALKC",
+      "broadcast_status": "DELIVERED",
+      "ack_positive": true,
+      "uetr_alive": true,
+      "common_ledger_commit": true,
+      "vault_release_ack": true,
+      "timestamp": "2026-01-08T19:34:19.705984+00:00"
+    }
+  ],
+  "total_targets": 6,
+  "successful_broadcasts": 6,
+  "verification": {
+    "ack_positive": true,
+    "uetr_alive": true,
+    "common_ledger_commit": true,
+    "vault_release_ack": true
+  },
+  "status": "VERIFIED"
+}

@@ -1,0 +1,30 @@
+# Sentinel Document Templates Configuration
+# References to external markdown template files
+# Version: 1.0
+
+sentinel:
+  templates:
+    tpl_ops_evidence_v1:
+      doc_type: OPS_EVIDENCE_PACK
+      title: "Operations Evidence Pack"
+      body_md: "templates/tier2_ops_evidence.md"
+
+    tpl_compliance_notice_v1:
+      doc_type: COMPLIANCE_NOTICE
+      title: "Compliance Notice — Request for Written Position"
+      body_md: "templates/tier3_compliance_notice.md"
+
+    tpl_executive_brief_v1:
+      doc_type: EXECUTIVE_BRIEF
+      title: "Executive Brief — Unresolved Acknowledgement Gap"
+      body_md: "templates/tier4_executive_brief.md"
+
+    tpl_technical_inquiry_v1:
+      doc_type: TECHNICAL_INQUIRY_PACK
+      title: "Technical Inquiry — Processing Status"
+      body_md: "templates/tier1_tech_inquiry.md"
+
+    tpl_regulatory_pack_v1:
+      doc_type: REGULATORY_READINESS_PACK
+      title: "Regulatory Readiness Pack"
+      body_md: "templates/tier5_regulatory_pack.md"

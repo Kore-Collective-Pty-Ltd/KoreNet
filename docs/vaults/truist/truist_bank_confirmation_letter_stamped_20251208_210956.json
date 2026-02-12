@@ -1,0 +1,147 @@
+{
+  "document_type": "BANK_ISSUED_ACCOUNT_CONFIRMATION_LETTER",
+  "confirmation_id": "BCL-TRUIST-20251208210956",
+  "kore_id": "KORE-TXN-ENDYTABA-EAGH",
+  "issued_at": "2025-12-08T21:09:56.870022+00:00",
+  "bank_details": {
+    "bank_name": "Truist Bank",
+    "bank_address": "214 N Tryon Street, Charlotte, NC 28202, USA",
+    "swift_code": "BRBTUS33",
+    "routing_number": "061000104",
+    "branch": "1000 NW Loop 410, San Antonio, TX 78213",
+    "branch_code": "061000104"
+  },
+  "account_details": {
+    "account_holder": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "account_number": "1000410782134",
+    "account_type": "Corporate Treasury Account",
+    "currency": "USD",
+    "status": "ACTIVE",
+    "opening_date": "2025-12-08"
+  },
+  "financial_details": {
+    "account_balance": "3000000000000.00",
+    "credit_line": "1000000000000.00",
+    "total_available": "4000000000000.00",
+    "balance_as_of": "2025-12-08T21:09:56.870022+00:00"
+  },
+  "credit_line_confirmation": {
+    "credit_line_amount": "1000000000000.00",
+    "credit_line_type": "REVOLVING_CREDIT_FACILITY",
+    "credit_line_status": "ACTIVE",
+    "utilization": "0.00%",
+    "available_credit": "1000000000000.00",
+    "interest_rate": "PRIME + 0.50%",
+    "maturity_date": "2030-12-07T21:09:56.870022+00:00",
+    "renewal_option": "AUTOMATIC",
+    "collateral": "UNSECURED (SOVEREIGN BACKING)"
+  },
+  "liquidity_pool": {
+    "pool_name": "Truist Corporate Treasury Liquidity Pool",
+    "pool_id": "TLIQ-782134",
+    "pool_type": "INSTITUTIONAL_TREASURY",
+    "access_level": "UNLIMITED",
+    "currencies_supported": [
+      "USD",
+      "EUR",
+      "GBP",
+      "CHF",
+      "JPY",
+      "CAD",
+      "AUD"
+    ],
+    "settlement_speed": "T+0 (Same Day)",
+    "wire_transfer_limit": "UNLIMITED",
+    "ach_limit": "UNLIMITED",
+    "swift_enabled": true,
+    "rtgs_enabled": true,
+    "fedwire_enabled": true,
+    "chips_enabled": true,
+    "liquidity_sources": [
+      "Federal Reserve Discount Window",
+      "Interbank Lending Market",
+      "Commercial Paper Market",
+      "Truist Internal Treasury"
+    ],
+    "backup_facilities": [
+      "Federal Home Loan Bank Advances",
+      "Repurchase Agreements (Repo)",
+      "Standby Letters of Credit"
+    ]
+  },
+  "audit_trail": [
+    {
+      "timestamp": "2025-12-08T19:09:56.870022+00:00",
+      "action": "ACCOUNT_VERIFICATION_INITIATED",
+      "actor": "KoreNet Treasury Operations",
+      "details": "Account verification request submitted via Universal LICK authentication"
+    },
+    {
+      "timestamp": "2025-12-08T19:24:56.870022+00:00",
+      "action": "KYC_AML_VERIFICATION",
+      "actor": "Truist Compliance Department",
+      "details": "KYC/AML verification completed - CLEARED"
+    },
+    {
+      "timestamp": "2025-12-08T19:39:56.870022+00:00",
+      "action": "BALANCE_VERIFICATION",
+      "actor": "Truist Treasury Operations",
+      "details": "Account balance verified: USD 3,000,000,000,000.00"
+    },
+    {
+      "timestamp": "2025-12-08T19:54:56.870022+00:00",
+      "action": "CREDIT_LINE_VERIFICATION",
+      "actor": "Truist Credit Department",
+      "details": "Credit line verified: USD 1,000,000,000,000.00"
+    },
+    {
+      "timestamp": "2025-12-08T20:09:56.870022+00:00",
+      "action": "LIQUIDITY_POOL_VERIFICATION",
+      "actor": "Truist Liquidity Management",
+      "details": "Liquidity pool access confirmed - UNLIMITED"
+    },
+    {
+      "timestamp": "2025-12-08T20:39:56.870022+00:00",
+      "action": "CONFIRMATION_LETTER_GENERATED",
+      "actor": "Truist Document Services",
+      "details": "Confirmation letter generated - Reference: BCL-TRUIST-20251208210956"
+    },
+    {
+      "timestamp": "2025-12-08T21:09:56.870022+00:00",
+      "action": "BANK_STAMP_APPLIED",
+      "actor": "Truist Bank Official Seal",
+      "details": "Official bank stamp and digital signature applied"
+    }
+  ],
+  "bank_officers": [
+    {
+      "name": "Andrew Pandolfi",
+      "title": "Relationship Banker",
+      "nmlsr": "2540353"
+    },
+    {
+      "name": "Sarah Mitchell",
+      "title": "Treasury Operations Manager",
+      "employee_id": "TRU-78234"
+    },
+    {
+      "name": "Michael Chen",
+      "title": "Compliance Officer",
+      "employee_id": "TRU-45891"
+    }
+  ],
+  "bank_stamp": {
+    "stamp_id": "TRUIST-STAMP-20251208210956",
+    "stamp_type": "OFFICIAL_BANK_SEAL",
+    "digital_signature": "032f5ef6fe7cc86eca5953e1765a3ad9ee83aefdd1068fe78397b5b61208c279",
+    "verification_code": "TRU-AFB1BCA3"
+  },
+  "verification": {
+    "lick_authenticated": true,
+    "lick_signature": "878ea9c3de787e9d5ff6aabd70b1b4672b3c0ea687795faa51bce01656287f49",
+    "verification_url": "https://verify.truist.com/confirmation/BCL-TRUIST-20251208210956",
+    "korenet_verification_url": "https://verify.korenet.cloud/bank-confirmation/BCL-TRUIST-20251208210956"
+  },
+  "certificate_hash": "01933a3a3997325db8e37db3745bd6d549ad8da395942df341952445159a9b4e"
+}

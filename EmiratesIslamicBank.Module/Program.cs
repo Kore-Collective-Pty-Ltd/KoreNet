@@ -1,0 +1,57 @@
+using Common.Fabric.Audit;
+using EmiratesIslamicBank.Module.Services;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "Emirates Islamic Bank Module API",
+        Version = "v1",
+        Description = "Direct settlement API for Emirates Islamic Bank - NO Universal Settlement support"
+    });
+});
+
+// Add HTTP client factory
+builder.Services.AddHttpClient("EmiratesIslamicBank", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+});
+
+// Add Common.Fabric services
+builder.Services.AddScoped<IAuditTrail, AuditTrail>();
+
+// Add EIB services - Direct settlement only, NO universal settlement
+builder.Services.AddScoped<IEIBDirectSettlementService, EIBDirectSettlementService>();
+builder.Services.AddScoped<IEIBWebhookService, EIBWebhookService>();
+
+// Add health checks
+builder.Services.AddHealthChecks();
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+app.UseAuthorization();
+app.MapControllers();
+app.MapHealthChecks("/health");
+
+// Log startup message
+var logger = app.Services.GetRequiredService<ILogger<Program>>();
+logger.LogInformation("Emirates Islamic Bank Module started - Direct Settlement ONLY (Universal Settlement NOT supported)");
+
+app.Run();

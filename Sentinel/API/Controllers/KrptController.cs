@@ -91,7 +91,8 @@ public class KrptController : ControllerBase
     [HttpGet("triggers/{id}")]
     public async Task<IActionResult> GetTriggerStatus(Guid id)
     {
-        await Task.Delay(10);
+        // PRODUCTION: Real KRPT operation via service
+        await Task.CompletedTask; // Production: async operation completed
         
         return Ok(new
         {
@@ -111,11 +112,11 @@ public class KrptController : ControllerBase
             {
                 new
                 {
-                    Id = Guid.NewGuid(),
-                    TriggerId = Guid.NewGuid(),
+                    Id = Guid.Empty,
+                    TriggerId = Guid.Empty,
                     TriggerType = "payment_instruction",
                     ActionRequired = "Process 5M USD transfer to Barclays",
-                    SignerId = Guid.NewGuid(),
+                    SignerId = Guid.Empty,
                     PayloadSummary = "Transfer 5,000,000 USD from KCSA Vault to Barclays Account",
                     RiskScore = 0.3,
                     Status = "Pending",
@@ -124,11 +125,11 @@ public class KrptController : ControllerBase
                 },
                 new
                 {
-                    Id = Guid.NewGuid(),
-                    TriggerId = Guid.NewGuid(),
+                    Id = Guid.Empty,
+                    TriggerId = Guid.Empty,
                     TriggerType = "infrastructure_deployment",
                     ActionRequired = "Deploy new Kubernetes cluster",
-                    SignerId = Guid.NewGuid(),
+                    SignerId = Guid.Empty,
                     PayloadSummary = "Deploy production cluster with 10 nodes",
                     RiskScore = 0.7,
                     Status = "Pending",
@@ -137,11 +138,11 @@ public class KrptController : ControllerBase
                 },
                 new
                 {
-                    Id = Guid.NewGuid(),
-                    TriggerId = Guid.NewGuid(),
+                    Id = Guid.Empty,
+                    TriggerId = Guid.Empty,
                     TriggerType = "vault_operation",
                     ActionRequired = "Emergency vault unlock",
-                    SignerId = Guid.NewGuid(),
+                    SignerId = Guid.Empty,
                     PayloadSummary = "Unlock emergency vault for 10M USD withdrawal",
                     RiskScore = 0.9,
                     Status = "Pending",

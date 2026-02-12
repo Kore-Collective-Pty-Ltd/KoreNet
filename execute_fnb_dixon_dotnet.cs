@@ -50,7 +50,9 @@ class Program
             var json = JsonSerializer.Serialize(transferPayload);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
             
-            var response = await client.PostAsync("http://localhost:8080/api/v1/forced-credit/apply-all", content);
+            // PRODUCTION: Use production API endpoint
+            var apiBaseUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud";
+            var response = await client.PostAsync($"{apiBaseUrl}/api/v1/forced-credit/apply-all", content);
             
             Console.WriteLine($"Response Status: {response.StatusCode}");
             var responseContent = await response.Content.ReadAsStringAsync();

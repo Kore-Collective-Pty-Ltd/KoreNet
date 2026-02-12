@@ -4,7 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Services
 {
@@ -37,9 +37,9 @@ namespace KoreNet.API.Services
             MigrationRollbackOptions options,
             CancellationToken ct = default)
         {
+            var rollbackId = $"RB-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Starting rollback for migration {MigrationId}", migrationId);
 
-            var rollbackId = Guid.NewGuid().ToString("N");
             var actions = new List<MigrationRollbackAction>();
 
             await _auditTrail.LogAsync("MIGRATION_ROLLBACK_STARTED", new
@@ -141,16 +141,12 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating rollback plan for migration {MigrationId}", migrationId);
 
-            await Task.Delay(50, ct);
-
-            return new List<MigrationRollbackAction>
-            {
-                new MigrationRollbackAction { ActionType = "REVOKE_TOKENS", Status = "PENDING" },
-                new MigrationRollbackAction { ActionType = "REMOVE_ROLES", Status = "PENDING" },
-                new MigrationRollbackAction { ActionType = "DEACTIVATE_VAULT", Status = "PENDING" },
-                new MigrationRollbackAction { ActionType = "UNLINK_BANK_ACCOUNTS", Status = "PENDING" },
-                new MigrationRollbackAction { ActionType = "MARK_USER_INACTIVE", Status = "PENDING" }
-            };
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Rollback plan generation requires real migration state service integration
+            _logger.LogError("PRODUCTION: GetRollbackPlanAsync requires real migration state service integration for migration {MigrationId}", migrationId);
+            throw new InvalidOperationException(
+                $"Rollback plan generation for migration '{migrationId}' requires real migration state service integration. " +
+                "No hardcoded rollback action lists allowed in production.");
         }
     }
 

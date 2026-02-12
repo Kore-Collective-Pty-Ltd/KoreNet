@@ -18,7 +18,7 @@ transfer_data = {
     "beneficiaryBank": "FIRST NATIONAL BANK",
     "branchCode": "250655",
     "emergencyOverride": True,
-    "productionMode": True
+    "productionMode": True,
 }
 
 print("=" * 80)
@@ -34,25 +34,26 @@ try:
         API_ENDPOINT,
         headers={
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {AUTH_TOKEN}"
+            "Authorization": f"Bearer {AUTH_TOKEN}",
         },
         json=transfer_data,
-        timeout=120
+        timeout=120,
     )
-    
+
     print(f"\n✅ Status: {response.status_code}\n")
-    
+
     if response.text:
         try:
             result = response.json()
             print(json.dumps(result, indent=2))
         except:
             print(response.text)
-    
+
     sys.exit(0 if response.status_code in [200, 201] else 1)
-        
+
 except Exception as e:
     print(f"❌ Error: {e}")
     import traceback
+
     traceback.print_exc()
     sys.exit(1)

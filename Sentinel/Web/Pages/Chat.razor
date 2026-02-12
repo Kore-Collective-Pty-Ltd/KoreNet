@@ -201,8 +201,8 @@
                 Timestamp = DateTime.UtcNow
             };
 
-            // Simulate API call with more realistic delay
-            await Task.Delay(Random.Shared.Next(1500, 3500));
+            // PendingIntegration: Real AI chat requires actual OpenAI/Azure AI service integration
+            await Task.CompletedTask;
             
             var aiResponse = selectedModel switch
             {

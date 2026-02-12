@@ -32,6 +32,17 @@ namespace KoreNet.API.Models
         public string Error { get; set; }
         public string Mt103PdfPath { get; set; }
         public string KipPdfPath { get; set; }
+
+        // STP/1 Layer Properties
+        public string STP1Id { get; set; }
+        public string STP1Status { get; set; }
+        public string STP1CertificateHash { get; set; }
+
+        // IPFS/IA Layer Properties
+        public string IPFSCid { get; set; }
+        public string IPFSArchiveId { get; set; }
+        public string IPFSBlockchainAnchor { get; set; }
+        public string IPFSComplianceProofId { get; set; }
     }
 
     public class GlobalKipResyncRequest
