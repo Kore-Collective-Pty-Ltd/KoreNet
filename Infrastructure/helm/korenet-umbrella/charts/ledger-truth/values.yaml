@@ -44,7 +44,7 @@ ingress:
   tls:
     - hosts:
         - ledger-truth.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
 
 grpcIngress:
   enabled: true
@@ -61,7 +61,7 @@ grpcIngress:
   tls:
     - hosts:
         - ledger-truth-grpc.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
 
 resources:
   limits:
