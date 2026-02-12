@@ -956,6 +956,10 @@ namespace Common.Fabric
             services.AddScoped<ISurvivabilityCoreService, SurvivabilityCoreService>();
 
             // Phase 2: Financial Truth Enforcement - Settlement, GL Posting, Reconciliation, APO Pipeline
+            // Triple Audit Service - Logs ALL actions to KorePulse, KRPT, and Universal Settlement with LICK signatures
+            services.AddScoped<ITripleAuditService, TripleAuditService>();
+            // Double-Credit Guard - Idempotency-based prevention of duplicate fund crediting
+            services.AddScoped<IDoubleCreditGuard, DoubleCreditGuard>();
             services.AddScoped<ISettlementVerificationService, SettlementVerificationService>();
             services.AddScoped<IGLPostingService, GLPostingService>();
             services.AddScoped<FinancialTruthEnforcement.Interfaces.IReconciliationService, FinancialTruthEnforcement.Services.ReconciliationService>();
