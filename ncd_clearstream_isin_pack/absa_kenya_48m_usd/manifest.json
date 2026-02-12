@@ -3,7 +3,17 @@
   "isin": "KE86BCF08399",
   "coreledger_isin": "CLBK202602073FC28C",
   "issuer": "ABSA Bank Kenya Plc",
-  "holder": "Kore Collective Pty Ltd",
+  "holder": "BRITT VENDORS AND EXCHANGE",
+  "previous_holder": "Kore Collective Pty Ltd",
+  "transfer_date": "2026-02-12",
+  "beneficiary_bank": {
+    "bank": "ABSA Bank",
+    "branch": "Market Branch",
+    "account": "2051176769",
+    "swift": "BARCKENX",
+    "branch_code": "113",
+    "bank_code": "03"
+  },
   "principal": {
     "amount": 48000000,
     "currency": "USD"
@@ -15,12 +25,19 @@
   "clearstream": {
     "registered": true,
     "depository_code": "CEDELULLXXX",
-    "deposit_reference": "CLR-ABSA_KENYA_48M_USD-20260207"
+    "deposit_reference": "CLR-ABSA_KENYA_48M_USD-20260207",
+    "holder_updated": true
   },
   "balance_sheet": {
     "confirmed": true,
     "confirmation_reference": "BSC-2C8B2481"
   },
+  "delivery": {
+    "channel": "INTRABANK_RAILS",
+    "status": "DELIVERED",
+    "timestamp": "2026-02-12T07:11:45.115121+00:00"
+  },
+  "production_published": true,
   "documents": [
     "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_kenya_48m_usd/ABSA_Bank_Kenya_Plc_NCD_Certificate.pdf",
     "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_kenya_48m_usd/ABSA_Bank_Kenya_Plc_ISIN_Registration.pdf",
@@ -30,7 +47,18 @@
     "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_kenya_48m_usd/ABSA_Bank_Kenya_Plc_Fund_Location_Instructions.pdf",
     "/home/ubuntu/repos/KoreNet/ncd_clearstream_isin_pack/absa_kenya_48m_usd/absa_kenya_48m_usd_Complete_NCD_Pack.pdf"
   ],
+  "transfer_documents": [
+    "absa_kenya_48m_usd_ncd_britt_vendors/absa_kenya_48m_ncd_certificate_britt_vendors.pdf",
+    "absa_kenya_48m_usd_ncd_britt_vendors/absa_kenya_48m_ownership_certificate_britt_vendors.pdf",
+    "absa_kenya_48m_usd_ncd_britt_vendors/absa_kenya_48m_intrabank_transfer_britt_vendors.pdf",
+    "absa_kenya_48m_usd_ncd_britt_vendors/absa_kenya_48m_mt103_confirmation_britt_vendors.pdf",
+    "absa_kenya_48m_usd_ncd_britt_vendors/absa_kenya_48m_fund_location_instructions_britt_vendors.pdf",
+    "absa_kenya_48m_usd_ncd_britt_vendors/absa_kenya_48m_lick_signatures_britt_vendors.pdf",
+    "absa_kenya_48m_usd_ncd_britt_vendors/absa_kenya_48m_usd_ncd_britt_vendors_complete_pack.pdf"
+  ],
   "generated_at": "2026-02-07T00:23:32.817721+00:00",
+  "updated_at": "2026-02-12T07:11:45.265633+00:00",
   "blockchain_anchor": "0d8fd3883e9a279a6384724396af51f503336088394c6ee89e7f689e3bf876c7",
-  "lick_signature": "LICK-CLASSIC-2E37707674E64FD7"
+  "transfer_blockchain_anchor": "204d84f95bf668de5b92e6bc7afc9a15a819361dd47c3f60621f810a228eac00",
+  "lick_signature": "LICK-CLASSIC-F4EF0FBE5F9B48B8"
 }
