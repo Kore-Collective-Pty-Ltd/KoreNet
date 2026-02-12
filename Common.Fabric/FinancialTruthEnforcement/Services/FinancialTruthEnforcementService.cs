@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.FinancialTruthEnforcement.Interfaces;
 using Common.Fabric.FinancialTruthEnforcement.Models;
 using Common.Fabric.Audit;
+using Common.Fabric.Security;
 using System.Security.Cryptography;
 
 namespace Common.Fabric.FinancialTruthEnforcement.Services;
@@ -20,11 +21,14 @@ public class FinancialTruthEnforcementService : IFinancialTruthEnforcementServic
 {
     private readonly ILogger<FinancialTruthEnforcementService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly ITripleAuditService _tripleAudit;
+    private readonly ILickSigner _lickSigner;
     private readonly ISettlementVerificationService _settlementService;
     private readonly IGLPostingService _glPostingService;
     private readonly IReconciliationService _reconciliationService;
     private readonly IEconomicFinalityService _finalityService;
     private readonly IAPOStateService _apoStateService;
+    private readonly IDoubleCreditGuard _doubleCreditGuard;
     private const string VERSION = "7.7.7";
 
     private readonly List<TruthViolation> _activeViolations = new();
@@ -32,19 +36,25 @@ public class FinancialTruthEnforcementService : IFinancialTruthEnforcementServic
     public FinancialTruthEnforcementService(
         ILogger<FinancialTruthEnforcementService> logger,
         IAuditTrail auditTrail,
+        ITripleAuditService tripleAudit,
+        ILickSigner lickSigner,
         ISettlementVerificationService settlementService,
         IGLPostingService glPostingService,
         IReconciliationService reconciliationService,
         IEconomicFinalityService finalityService,
-        IAPOStateService apoStateService)
+        IAPOStateService apoStateService,
+        IDoubleCreditGuard doubleCreditGuard)
     {
         _logger = logger;
         _auditTrail = auditTrail;
+        _tripleAudit = tripleAudit;
+        _lickSigner = lickSigner;
         _settlementService = settlementService;
         _glPostingService = glPostingService;
         _reconciliationService = reconciliationService;
         _finalityService = finalityService;
         _apoStateService = apoStateService;
+        _doubleCreditGuard = doubleCreditGuard;
     }
 
     public async Task<FinancialTruthState> AssessFinancialTruthAsync(CancellationToken ct = default)
@@ -76,8 +86,15 @@ public class FinancialTruthEnforcementService : IFinancialTruthEnforcementServic
             state.AllInvariantsMet = CheckAllInvariants(state);
             state.Violations = await GetActiveViolationsAsync(ct);
 
-            await _auditTrail.LogAsync($"[{stateId}] Financial truth assessment completed: Score={state.OverallTruthScore:F2}, InvariantsMet={state.AllInvariantsMet}",
-                new { stateId, state.OverallTruthScore, state.AllInvariantsMet, violationCount = state.Violations.Count });
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var body = $"TRUTH_ASSESSMENT:{stateId}:{state.OverallTruthScore:F2}:{state.AllInvariantsMet}";
+            var sig = _lickSigner.Sign(body, ts);
+
+            await _tripleAudit.LogToAllChannelsAsync(
+                "FINANCIAL_TRUTH_ASSESSMENT",
+                stateId,
+                new { stateId, state.OverallTruthScore, state.AllInvariantsMet, violationCount = state.Violations.Count },
+                sig, ts, ct);
 
             _logger.LogInformation("[{StateId}] Financial truth assessment completed: Score={Score:F2}, InvariantsMet={InvariantsMet}",
                 stateId, state.OverallTruthScore, state.AllInvariantsMet);
@@ -97,10 +114,33 @@ public class FinancialTruthEnforcementService : IFinancialTruthEnforcementServic
 
         try
         {
+            var enfTs = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+            var hasBeenCredited = await _doubleCreditGuard.HasBeenCreditedAsync(transactionId, ct);
+            if (hasBeenCredited)
+            {
+                _logger.LogWarning("[{EnforcementId}] DOUBLE-CREDIT BLOCKED for {TransactionId}", enforcementId, transactionId);
+                var dcBody = $"DOUBLE_CREDIT_ENFORCEMENT:{enforcementId}:{transactionId}";
+                var dcSig = _lickSigner.Sign(dcBody, enfTs);
+                await _tripleAudit.LogToAllChannelsAsync(
+                    "ENFORCEMENT_DOUBLE_CREDIT_BLOCKED",
+                    transactionId,
+                    new { enforcementId, transactionId, blockedAt = DateTime.UtcNow },
+                    dcSig, enfTs, ct);
+                return false;
+            }
+
             var settlementVerified = await _settlementService.VerifySettlementAsync(transactionId, ct);
             if (settlementVerified.Status != SettlementStatus.Settled)
             {
                 _logger.LogWarning("[{EnforcementId}] Settlement not verified for {TransactionId}", enforcementId, transactionId);
+                var svBody = $"SETTLEMENT_NOT_VERIFIED:{enforcementId}:{transactionId}";
+                var svSig = _lickSigner.Sign(svBody, enfTs);
+                await _tripleAudit.LogToAllChannelsAsync(
+                    "ENFORCEMENT_SETTLEMENT_NOT_VERIFIED",
+                    transactionId,
+                    new { enforcementId, transactionId, settlementStatus = settlementVerified.Status.ToString() },
+                    svSig, enfTs, ct);
                 await RecordViolationAsync("SETTLEMENT_NOT_VERIFIED", transactionId, "Settlement verification failed", ct);
                 return false;
             }
@@ -108,6 +148,13 @@ public class FinancialTruthEnforcementService : IFinancialTruthEnforcementServic
             if (!settlementVerified.PASARailCrossed)
             {
                 _logger.LogWarning("[{EnforcementId}] PASA rail has NOT crossed node desk for {TransactionId}", enforcementId, transactionId);
+                var pasaBody = $"PASA_NOT_CROSSED:{enforcementId}:{transactionId}";
+                var pasaSig = _lickSigner.Sign(pasaBody, enfTs);
+                await _tripleAudit.LogToAllChannelsAsync(
+                    "ENFORCEMENT_PASA_NOT_CROSSED",
+                    transactionId,
+                    new { enforcementId, transactionId, pasaCrossed = false },
+                    pasaSig, enfTs, ct);
                 await RecordViolationAsync("PASA_NOT_CROSSED", transactionId, "PASA rail has not crossed node desk - funds cannot be marked as available", ct);
                 return false;
             }
@@ -153,8 +200,15 @@ public class FinancialTruthEnforcementService : IFinancialTruthEnforcementServic
                 await _apoStateService.TransitionStateAsync(transactionId, APOState.Spendable, ct);
             }
 
-            await _auditTrail.LogAsync($"[{enforcementId}] Financial truth ENFORCED for transaction {transactionId}",
-                new { enforcementId, transactionId, settlementVerified = true, postingVerified = true, reconciled = true, finalityAchieved = true });
+            var completionTs = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var completionBody = $"TRUTH_ENFORCED:{enforcementId}:{transactionId}:{DateTime.UtcNow:O}";
+            var completionSig = _lickSigner.Sign(completionBody, completionTs);
+
+            await _tripleAudit.LogToAllChannelsAsync(
+                "FINANCIAL_TRUTH_ENFORCED",
+                transactionId,
+                new { enforcementId, transactionId, settlementVerified = true, postingVerified = true, reconciled = true, finalityAchieved = true },
+                completionSig, completionTs, ct);
 
             _logger.LogInformation("[{EnforcementId}] Financial truth ENFORCED for transaction {TransactionId}", enforcementId, transactionId);
 
@@ -260,8 +314,15 @@ public class FinancialTruthEnforcementService : IFinancialTruthEnforcementServic
 
         _activeViolations.Add(violation);
 
-        await _auditTrail.LogAsync($"TRUTH VIOLATION RECORDED: {violationType} for {transactionId}: {description}",
-            new { violation.ViolationId, violationType, transactionId, description });
+        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var body = $"VIOLATION:{violation.ViolationId}:{violationType}:{transactionId}";
+        var sig = _lickSigner.Sign(body, ts);
+
+        await _tripleAudit.LogToAllChannelsAsync(
+            "TRUTH_VIOLATION_RECORDED",
+            transactionId,
+            new { violation.ViolationId, violationType, transactionId, description, violation.Severity },
+            sig, ts, ct);
     }
 
     private static decimal ComputeOverallTruthScore(FinancialTruthState state)
