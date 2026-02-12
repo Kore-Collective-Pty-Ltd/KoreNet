@@ -22,8 +22,8 @@ data:
     CLOUD_CERT_NAME="wildcardcloudcert2a355947-4abf-421a-88e0-80df83a72a94"
     VIP_CERT_NAME="korenetvipe7163959-e107-4c59-a9bb-34d9ee14705c"
     PFX_PASSWORD=""
-    API_TLS_SECRET="korenet-api-tls"
-    MONITOR_TLS_SECRET="paylockx-monitor-tls"
+    API_TLS_SECRET="korenetcloud"
+    MONITOR_TLS_SECRET="korenetvip"
 
     download_pfx() {
       local name="$1"
