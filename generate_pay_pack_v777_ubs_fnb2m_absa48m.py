@@ -89,9 +89,11 @@ class FinalPackPDFGenerator:
                            width=1.8*inch, height=0.9*inch, preserveAspectRatio=True, mask='auto')
         canvas.setFillColor(self.bank_color)
         canvas.rect(0, 0, A4[0], 0.55*inch, fill=1, stroke=0)
+        is_intl = self.tx.get('transfer_classification', 'DOMESTIC') == 'INTERNATIONAL'
+        uip_label = 'INTERNATIONAL' if is_intl else 'DOMESTIC'
         canvas.setFont('Helvetica-Bold', 7)
         canvas.setFillColor(colors.HexColor('#FFD700'))
-        canvas.drawCentredString(A4[0]/2, 0.4*inch, f"UETR: {self.tx['uetr_formatted']}  |  OPEN TO RECEIVER  |  ALWAYS TRACEABLE")
+        canvas.drawCentredString(A4[0]/2, 0.4*inch, f"UETR: {self.tx['uetr_formatted']}  |  OPEN TO RECEIVER  |  UIP: {uip_label}  |  {self.tx.get('uip_code', '')}")
         canvas.setFont('Helvetica', 6)
         canvas.setFillColor(colors.white)
         canvas.drawString(0.5*inch, 0.25*inch, f"KoreID: {self.tx['kore_id']} | TRN: {self.tx['trn']}")
@@ -126,6 +128,44 @@ class FinalPackPDFGenerator:
         styles.add(ParagraphStyle(name='BlackYellow', fontName='Courier-Bold', fontSize=8, leading=10,
                                   textColor=colors.HexColor('#FFD700'), backColor=colors.black))
         return styles
+
+    def _uip_banner(self, styles):
+        is_intl = self.tx.get('transfer_classification', 'DOMESTIC') == 'INTERNATIONAL'
+        uip_label = 'UNIVERSAL INTERNATIONAL PAYMENT' if is_intl else 'UNIVERSAL DOMESTIC PAYMENT'
+        uip_bg = colors.HexColor('#1e3a5f') if is_intl else colors.HexColor('#1a5f2a')
+        uip_light = colors.HexColor('#e8f0fe') if is_intl else colors.HexColor('#f0fff4')
+        uip_text = colors.HexColor('#0d2137') if is_intl else colors.HexColor('#14532d')
+        uip_data = [
+            [f'UIP - {uip_label}', ''],
+            ['UIP Code', self.tx.get('uip_code', 'N/A')],
+            ['Transfer Classification', self.tx.get('transfer_classification', 'DOMESTIC')],
+            ['Receptor Type', self.tx.get('uip_receptor_type', 'DOMESTIC RECEPTOR')],
+            ['Payment Corridor', self.tx.get('uip_corridor', 'N/A')],
+            ['Originator Country', self.tx.get('originator_country', 'South Africa')],
+            ['Beneficiary Country', self.tx.get('beneficiary_country', 'South Africa')],
+            ['Risk Classification', 'INTERNATIONAL' if is_intl else 'DOMESTIC'],
+            ['Regulatory Framework', 'SARB + FATF + EU AML Directive' if is_intl else 'SARB + FICA + PASA'],
+        ]
+        uip_style = TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), uip_bg),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 11),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 8),
+            ('TOPPADDING', (0, 0), (-1, 0), 8),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('BACKGROUND', (0, 1), (-1, -1), uip_light),
+            ('TEXTCOLOR', (0, 1), (-1, -1), uip_text),
+            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 1), (-1, -1), 9),
+            ('GRID', (0, 0), (-1, -1), 1, uip_bg),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('BOTTOMPADDING', (0, 1), (-1, -1), 5),
+            ('TOPPADDING', (0, 1), (-1, -1), 5),
+        ])
+        table = Table(uip_data, colWidths=[2.5*inch, 4*inch])
+        table.setStyle(uip_style)
+        return table
 
     def _uetr_receiver_banner(self, styles):
         uetr_data = [
@@ -191,6 +231,8 @@ class FinalPackPDFGenerator:
         story.append(Spacer(1, 0.1*inch))
         story.append(self._uetr_receiver_banner(styles))
         story.append(Spacer(1, 0.1*inch))
+        story.append(self._uip_banner(styles))
+        story.append(Spacer(1, 0.1*inch))
         summary_data = [
             ['TRANSACTION DETAILS', ''],
             ['Amount', self.tx['formatted_amount']],
@@ -201,6 +243,9 @@ class FinalPackPDFGenerator:
             ['Settlement Type', self.tx['settlement_type']],
             ['UETR (Open to Receiver)', self.tx['uetr_formatted']],
             ['UETR Visibility', 'OPEN TO RECEIVER - ALWAYS TRACEABLE VIA SWIFT gpi'],
+            ['UIP Classification', self.tx.get('transfer_classification', 'DOMESTIC')],
+            ['UIP Code', self.tx.get('uip_code', 'N/A')],
+            ['Receptor Type', self.tx.get('uip_receptor_type', 'DOMESTIC RECEPTOR')],
             ['KoreID', self.tx['kore_id']],
             ['TRN', self.tx['trn']],
             ['', ''],
@@ -257,6 +302,8 @@ class FinalPackPDFGenerator:
         story.append(Spacer(1, 0.1*inch))
         story.append(self._uetr_receiver_banner(styles))
         story.append(Spacer(1, 0.1*inch))
+        story.append(self._uip_banner(styles))
+        story.append(Spacer(1, 0.1*inch))
         beneficiary_data = [
             ['FIELD', 'VALUE'],
             ['Account Holder Name', self.tx['beneficiary_name']],
@@ -275,6 +322,10 @@ class FinalPackPDFGenerator:
             ['UETR Format', 'ISO 20022 (8-4-4-4-12)'],
             ['UETR Visibility', 'OPEN TO RECEIVER - ALWAYS TRACEABLE'],
             ['Receiver May Track Via', 'SWIFT gpi Tracker / Bank Portal / MT199'],
+            ['', ''],
+            ['UIP Classification', self.tx.get('transfer_classification', 'DOMESTIC')],
+            ['UIP Receptor Type', self.tx.get('uip_receptor_type', 'DOMESTIC RECEPTOR')],
+            ['UIP Payment Corridor', self.tx.get('uip_corridor', 'N/A')],
         ]
         beneficiary_table_style = TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a5f2a')),
@@ -443,6 +494,8 @@ class FinalPackPDFGenerator:
             ['Payment Reference', self.tx['trn']],
             ['KoreID', self.tx['kore_id']],
             ['UETR (Open to Receiver)', self.tx['uetr_formatted']],
+            ['UIP Classification', self.tx.get('transfer_classification', 'DOMESTIC')],
+            ['UIP Code', self.tx.get('uip_code', 'N/A')],
             ['Payment Date', self.tx['value_date']],
             ['', ''],
             ['PAYER DETAILS', ''],
@@ -606,6 +659,12 @@ class FinalPackPDFGenerator:
             ['UETR', self.tx['uetr_formatted']],
             ['Receiver Visibility', 'OPEN - ALWAYS TRACEABLE'],
             ['Trace Methods', 'SWIFT gpi Tracker / Bank Portal / MT199 Query'],
+            ['', ''],
+            ['UIP CLASSIFICATION', ''],
+            ['UIP Code', self.tx.get('uip_code', 'N/A')],
+            ['Transfer Classification', self.tx.get('transfer_classification', 'DOMESTIC')],
+            ['Receptor Type', self.tx.get('uip_receptor_type', 'DOMESTIC RECEPTOR')],
+            ['Payment Corridor', self.tx.get('uip_corridor', 'N/A')],
         ]
         table = Table(settlement_data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(table_style)
@@ -662,6 +721,7 @@ class FinalPackPDFGenerator:
             f"*** ACCOUNT NAME         : {self.tx['beneficiary_name']}",
             f"*** ACCOUNT NUMBER       : {self.tx['beneficiary_account']}",
             f"UETR: {self.tx['uetr_formatted']}  [OPEN TO RECEIVER]",
+            f"UIP: {self.tx.get('transfer_classification', 'DOMESTIC')}  |  {self.tx.get('uip_code', '')}  |  {self.tx.get('uip_receptor_type', '')}",
             f"{'='*70}",
             f"*** F20: SENDER'S REFERENCE: {self.tx['trn']}",
             "*** F23B: OPERATION CODE: CRED",
@@ -709,6 +769,15 @@ class FinalPackPDFGenerator:
         black_content.append(Paragraph("  RELEASED            : YES", styles['BlackBG']))
         black_content.append(Paragraph("  SPENDABLE           : YES", styles['BlackBG']))
         black_content.append(Paragraph("  SETTLEMENT CONFIRMED: YES", styles['BlackBG']))
+        is_intl = self.tx.get('transfer_classification', 'DOMESTIC') == 'INTERNATIONAL'
+        uip_label = 'UNIVERSAL INTERNATIONAL PAYMENT' if is_intl else 'UNIVERSAL DOMESTIC PAYMENT'
+        black_content.append(Paragraph(f">>> UIP - {uip_label} <<<", styles['BlackYellow']))
+        black_content.append(Paragraph(f"  UIP CODE       : {self.tx.get('uip_code', 'N/A')}", styles['BlackBG']))
+        black_content.append(Paragraph(f"  CLASSIFICATION : {self.tx.get('transfer_classification', 'DOMESTIC')}", styles['BlackBG']))
+        black_content.append(Paragraph(f"  RECEPTOR TYPE  : {self.tx.get('uip_receptor_type', 'DOMESTIC RECEPTOR')}", styles['BlackBG']))
+        black_content.append(Paragraph(f"  CORRIDOR       : {self.tx.get('uip_corridor', 'N/A')}", styles['BlackBG']))
+        black_content.append(Paragraph(f"  RISK CLASS     : {'INTERNATIONAL' if is_intl else 'DOMESTIC'}", styles['BlackBG']))
+        black_content.append(Paragraph(f"  REGULATORY     : {'SARB + FATF + EU AML Directive' if is_intl else 'SARB + FICA + PASA'}", styles['BlackBG']))
         black_content.append(Paragraph(">>> UETR RECEIVER ACCESS <<<", styles['BlackYellow']))
         black_content.append(Paragraph(f"  UETR           : {self.tx['uetr_formatted']}", styles['BlackBG']))
         black_content.append(Paragraph("  VISIBILITY     : OPEN TO RECEIVER", styles['BlackBG']))
@@ -877,7 +946,7 @@ class FinalPackPDFGenerator:
             f"[SS-L1] Amount: {self.tx['formatted_amount']} | Currency: {self.tx['currency']}",
             "",
             f"[SS-L2] Compliance Sniff: OFAC=CLEAR | EU=CLEAR | UN=CLEAR | PEP=CLEAR",
-            f"[SS-L2] AML Sniff: CLEARED | Risk: DOMESTIC | FICA: COMPLIANT",
+            f"[SS-L2] AML Sniff: CLEARED | Risk: {self.tx.get('transfer_classification', 'DOMESTIC')} | UIP: {self.tx.get('uip_code', 'N/A')} | FICA: COMPLIANT",
             "",
             f"[SS-L3] Settlement Path: {self.tx['originator_bank']} -> BankservAfrica -> {self.tx['beneficiary_bank']}",
             f"[SS-L3] EFT Reference: {self.tx.get('eft_reference', 'N/A')}",
@@ -970,6 +1039,10 @@ TX_UBS_ROLLBACK = {
     'originator_color': '#E60000',
     'originator_address': 'Bahnhofstrasse 45, 8001 Zurich, Switzerland',
     'originator_country': 'Switzerland',
+    'transfer_classification': 'INTERNATIONAL',
+    'uip_code': 'UIP-INTL-UBS-EUR-500M',
+    'uip_receptor_type': 'INTERNATIONAL RECEPTOR',
+    'uip_corridor': 'SOUTH AFRICA -> SWITZERLAND (EUR)',
     'beneficiary_name': 'UBS GROUP AG (BALANCE SHEET - NCD HOLDER)',
     'beneficiary_account': '0230-784512.01V',
     'beneficiary_bank': 'UBS Switzerland AG',
@@ -1012,6 +1085,10 @@ TX_FNB_2M = {
     'originator_color': '#009639',
     'originator_address': '70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa',
     'originator_country': 'South Africa',
+    'transfer_classification': 'DOMESTIC',
+    'uip_code': 'UIP-DOM-FNB-ZAR-2M',
+    'uip_receptor_type': 'DOMESTIC RECEPTOR',
+    'uip_corridor': 'SOUTH AFRICA -> SOUTH AFRICA (ZAR)',
     'beneficiary_name': 'FNB ACCOUNT 63029307914',
     'beneficiary_account': '63029307914',
     'beneficiary_bank': 'First National Bank',
@@ -1053,6 +1130,10 @@ TX_ABSA_48M = {
     'originator_color': '#AF0C0C',
     'originator_address': 'Absa, South Campus, Ground Floor, 15 Alice Lane, Sandton, 2196, South Africa',
     'originator_country': 'South Africa',
+    'transfer_classification': 'DOMESTIC',
+    'uip_code': 'UIP-DOM-ABSA-ZAR-48M',
+    'uip_receptor_type': 'DOMESTIC RECEPTOR',
+    'uip_corridor': 'SOUTH AFRICA -> SOUTH AFRICA (ZAR)',
     'beneficiary_name': 'MR SAGADEVAN CHETTY',
     'beneficiary_account': '62248496805',
     'beneficiary_bank': 'First National Bank',
