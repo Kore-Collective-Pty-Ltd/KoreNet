@@ -70,14 +70,13 @@ ingress:
     nginx.ingress.kubernetes.io/proxy-body-size: "50m"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
   hosts:
     - host: jpm.korenet.cloud
       paths:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenetcloud
+    - secretName: korenet-api-tls
       hosts:
         - jpm.korenet.cloud
 
@@ -95,7 +94,7 @@ grpcIngress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenetcloud
+    - secretName: korenet-api-tls
       hosts:
         - jpm-grpc.korenet.cloud
 
