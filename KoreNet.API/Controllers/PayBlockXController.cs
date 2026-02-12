@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class PayBlockXController : ControllerBase
     {
+        private readonly ILogger<PayBlockXController> _logger;
+
+        public PayBlockXController(ILogger<PayBlockXController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("payment")]
         public async Task<IActionResult> CreatePayment([FromBody] PBXPaymentRequest request) => Ok(new { success = true, paymentId = $"PBX-{Guid.NewGuid().ToString()[..8].ToUpper()}", amount = request.Amount, currency = request.Currency ?? "ZAR", beneficiary = request.Beneficiary, blockchainAnchored = true, status = "INITIATED", timestamp = DateTime.UtcNow.ToString("O") });
 

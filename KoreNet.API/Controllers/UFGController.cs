@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class UFGController : ControllerBase
     {
+        private readonly ILogger<UFGController> _logger;
+
+        public UFGController(ILogger<UFGController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("guarantee")]
         public async Task<IActionResult> CreateGuarantee([FromBody] UFGGuaranteeRequest request) => Ok(new { success = true, guaranteeId = $"UFG-{Guid.NewGuid().ToString()[..8].ToUpper()}", beneficiary = request.Beneficiary, amount = request.Amount, currency = request.Currency ?? "ZAR", guaranteeType = request.GuaranteeType ?? "PAYMENT", expiryDate = DateTime.UtcNow.AddMonths(12).ToString("yyyy-MM-dd"), status = "ACTIVE", timestamp = DateTime.UtcNow.ToString("O") });
 

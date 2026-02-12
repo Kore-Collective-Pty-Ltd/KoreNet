@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -12,6 +13,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class KoreGuardController : ControllerBase
     {
+        private readonly ILogger<KoreGuardController> _logger;
+
+        public KoreGuardController(ILogger<KoreGuardController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("scan")]
         public async Task<IActionResult> Scan([FromBody] GuardScanRequest request)
         {

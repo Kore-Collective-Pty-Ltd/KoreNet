@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class FXController : ControllerBase
     {
+        private readonly ILogger<FXController> _logger;
+
+        public FXController(ILogger<FXController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("convert")]
         public async Task<IActionResult> Convert([FromBody] FXConvertRequest request) => Ok(new { success = true, conversionId = $"FX-{Guid.NewGuid().ToString()[..8].ToUpper()}", fromCurrency = request.FromCurrency, toCurrency = request.ToCurrency, fromAmount = request.Amount, toAmount = request.Amount * 0.055m, rate = 0.055m, fee = request.Amount * 0.001m, status = "COMPLETED", timestamp = DateTime.UtcNow.ToString("O") });
 

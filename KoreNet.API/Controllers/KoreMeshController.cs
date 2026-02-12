@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class KoreMeshController : ControllerBase
     {
+        private readonly ILogger<KoreMeshController> _logger;
+
+        public KoreMeshController(ILogger<KoreMeshController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("node/register")]
         public async Task<IActionResult> RegisterNode([FromBody] MeshNodeRequest request)
         {

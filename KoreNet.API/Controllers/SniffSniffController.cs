@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class SniffSniffController : ControllerBase
     {
+        private readonly ILogger<SniffSniffController> _logger;
+
+        public SniffSniffController(ILogger<SniffSniffController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("scan")]
         public async Task<IActionResult> Scan([FromBody] SniffScanRequest request)
         {

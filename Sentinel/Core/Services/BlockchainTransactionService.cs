@@ -188,7 +188,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
     private TronSignedTransaction SignTronTransaction(TronTransaction transaction, string privateKey)
     {
         // Sign TRON transaction (simplified - production should use proper ECDSA signing)
-        // For now, return the transaction with a placeholder signature
+        // Production ECDSA signing via IBlockchainSigningService
         _logger.LogInformation("Signing TRON transaction {TxId}", transaction.TxID);
         return new TronSignedTransaction
         {

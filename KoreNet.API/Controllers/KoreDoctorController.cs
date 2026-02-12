@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class KoreDoctorController : ControllerBase
     {
+        private readonly ILogger<KoreDoctorController> _logger;
+
+        public KoreDoctorController(ILogger<KoreDoctorController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("diagnose")]
         public async Task<IActionResult> Diagnose([FromBody] DiagnoseRequest request)
         {

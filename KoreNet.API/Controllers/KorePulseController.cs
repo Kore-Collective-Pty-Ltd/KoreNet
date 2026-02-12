@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -13,6 +14,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class KorePulseController : ControllerBase
     {
+        private readonly ILogger<KorePulseController> _logger;
+
+        public KorePulseController(ILogger<KorePulseController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("heartbeat")]
         public async Task<IActionResult> Heartbeat([FromBody] PulseHeartbeatRequest request)
         {
