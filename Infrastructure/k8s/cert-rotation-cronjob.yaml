@@ -62,7 +62,7 @@ spec:
                   if [ "$CERT_NAME" = "korenetcloud" ]; then
                       K8S_SECRET_NAME="korenet-api-tls"
                   elif [ "$CERT_NAME" = "korenetvip" ]; then
-                      K8S_SECRET_NAME="paylockx-monitor-tls"
+                      K8S_SECRET_NAME="korenet-vip-tls"
                   else
                       K8S_SECRET_NAME="${CERT_NAME//[^a-zA-Z0-9]/-}-secret"
                   fi
