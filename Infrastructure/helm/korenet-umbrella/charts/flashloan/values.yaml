@@ -39,7 +39,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenetcloud
+  - secretName: korenet-api-tls
     hosts:
     - flashloan.korenet.cloud
   backend:
