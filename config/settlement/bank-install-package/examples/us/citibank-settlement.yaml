@@ -1,0 +1,86 @@
+# KoreNet Bank Settlement Configuration
+# Bank: Citibank - United States
+# Version: 1.0.0
+
+bankCode: CITI
+bankName: "Citibank, N.A."
+swiftCode: CITIUS33
+
+description: |
+  Citibank settlement configuration for KoreNet integration.
+  Citibank is a major global bank with extensive international correspondent
+  banking capabilities and full API integration support.
+
+postingMode: AUTOMATED
+settlementType: REAL_TIME
+
+capabilities:
+  apiIntegration: true
+  swiftGpi: true
+  realTimeClearing: true
+  batchProcessing: true
+  correspondentBanking: true
+
+postingRules:
+  domestic:
+    fedwire:
+      mode: AUTOMATED
+      settlementType: REAL_TIME
+      cutoffTime: "18:00"
+      maxAmount: 500000000
+    ach:
+      mode: AUTOMATED
+      settlementType: SAME_DAY
+      cutoffTime: "16:45"
+    achSameDay:
+      mode: AUTOMATED
+      settlementType: SAME_DAY
+      cutoffTime: "14:45"
+
+  international:
+    swift:
+      mode: AUTOMATED
+      settlementType: T_PLUS_1
+      cutoffTime: "17:00"
+    swiftGpi:
+      mode: AUTOMATED
+      settlementType: SAME_DAY
+      cutoffTime: "17:00"
+
+thresholds:
+  autoPostingLimit: 500000000
+  manualReviewThreshold: 1000000000
+  requiresDualApproval: 2500000000
+
+pasaIntegration:
+  enabled: false
+  nodeDeskRequired: false
+  autoConfirmation: false
+
+hubNodeConfig:
+  enabled: true
+  uetrTracking: true
+  creditVisibility: true
+  debitVisibility: true
+
+ledgerSyncConfig:
+  ullSync: true
+  balkSync: true
+  masterVaultSync: true
+  ledgerInventoryRouting: true
+
+apoStateConfig:
+  visibleOnReceipt: true
+  dependableAfterConfirmation: true
+  availableAfterClearing: true
+  spendableAfterSettlement: true
+
+contacts:
+  technical:
+    name: "Citibank Integration Team"
+    email: "integration@citi.com"
+    phone: "+1 212 XXX XXXX"
+  operations:
+    name: "Citibank Operations"
+    email: "operations@citi.com"
+    phone: "+1 212 XXX XXXX"

@@ -1,0 +1,195 @@
+replicaCount: 3
+
+image:
+  repository: korenetsacr.azurecr.io/korecard
+  pullPolicy: Always
+  tag: "7.7.7"
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: "korecard"
+fullnameOverride: "korecard"
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: "korecard"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  allowPrivilegeEscalation: false
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+  grpcPort: 50051
+
+grpcService:
+  enabled: true
+  type: ClusterIP
+  port: 50051
+  targetPort: 50051
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+  hosts:
+    - host: korecard.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - korecard.korenet.cloud
+
+grpcIngress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  hosts:
+    - host: korecard-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - korecard-grpc.korenet.cloud
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 500m
+    memory: 1Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - korecard
+          topologyKey: kubernetes.io/hostname
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: ConnectionStrings__FabricDb
+    value: "Host=postgres.default.svc.cluster.local;Port=5432;Database=koreops;Username=kore_user;Password=secure_pass"
+  - name: Redis__ConnectionString
+    value: "redis-service.default.svc.cluster.local:6379"
+  - name: Jwt__Key
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-key
+  - name: Jwt__Issuer
+    value: "korenet.cloud"
+  - name: Jwt__Audience
+    value: "korenet.cloud"
+  - name: Webhooks__BaseUrl
+    value: "https://webhooks.korenet.cloud/v1"
+  - name: KoreCard__ApiVersion
+    value: "2.1"
+  - name: KoreCard__Environment
+    value: "production"
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+volumeMounts:
+  - name: logs
+    mountPath: /app/logs
+
+volumes:
+  - name: logs
+    emptyDir: {}
+
+# Omniversal Integration Configuration
+omniversalIntegration:
+  enabled: true
+  aiMl:
+    enabled: true
+    sniffSniff: true
+    hummingbird: true
+    koreAI: true
+    devinAI: true
+    nvidiaAI: true
+  monitoring:
+    enabled: true
+    korePulse: true
+    structuredLogging: true
+    auditTrail: true
+  orchestration:
+    enabled: true
+    messageBus: true
+    eventDriven: true
+  validation:
+    enabled: true
+    koreId: true
+    compliance: true
+    policy: true
+  crossModule:
+    enabled: true
+    grpc: true
+    rabbitmq: true
+    redis: true

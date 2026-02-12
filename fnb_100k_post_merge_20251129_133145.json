@@ -1,0 +1,23 @@
+{
+  "koreId": "KORE-TXN-E6B09EB4-1331",
+  "uetr": "badfeb65-9d3a-4af8-99a8-a83968c31368",
+  "timestamp": "2025-11-29T13:31:44.168646",
+  "endpoints": {
+    "/api/transfer/nostro-transfer": {
+      "status": 400,
+      "response": "{\"success\":false,\"error\":\"Vault lookup failed: 42703: column v.Custodian does not exist\\n\\nPOSITION: 126\"}"
+    },
+    "/api/transfer/straight-bank-transfer": {
+      "status": 400,
+      "response": "{\"error\":\"Vault lookup failed: 42703: column v.Custodian does not exist\\n\\nPOSITION: 126\"}"
+    },
+    "/api/transfer/fnb-from-vault": {
+      "status": 400,
+      "response": "{\"success\":false,\"error\":\"Invalid signatures for FNB institutional vault transfer\"}"
+    },
+    "/api/transfer/vault-to-account": {
+      "status": 200,
+      "response": "{\"success\":true,\"koreId\":\"KORE-TXN-E6B09EB4-1331\",\"transferId\":\"KORE-TXN-E6B09EB4-1331\",\"status\":\"initiated\",\"amount\":100000.0,\"currency\":\"ZAR\",\"fromVaultId\":\"\",\"toAccountNumber\":\"\",\"toAccountName\":\"\",\"toRoutingNumber\":\"\",\"settlementType\":\"T+0\",\"paymentMethod\":\"ACH\",\"pdfEnqueued\":true,\"message\":\"Vault-to-account transfer initiated: 100000.0 ZAR from  to account \",\"timestamp\":\"2025-11-29T13:31:45.3901931Z\"}"
+    }
+  }
+}

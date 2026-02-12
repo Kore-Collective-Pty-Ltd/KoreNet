@@ -1,0 +1,300 @@
+{
+  "session_id": "1768332633",
+  "timestamp": "2026-01-13T19:30:33.382475+00:00",
+  "transfer_details": {
+    "trn": "FDW-20260113-9ED8",
+    "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA",
+    "kore_id": "13012619/6306a4fe-f4c5-4730-8962-b061178e6678",
+    "imad": "IMAD-20260113193033-BOFA-INT",
+    "omad": "OMAD-20260113193033-BOFA",
+    "amount": 47000000.0,
+    "currency": "USD",
+    "source": {
+      "name": "Bank of America Treasury Account - Kore Collective Pty Ltd",
+      "vault_id": "BOFA-KORECOLLECTIVE-FF2CB35E",
+      "vault_type": "Treasury Corporate Institutional",
+      "bank": "Bank of America N.A.",
+      "bank_full_name": "Bank of America N.A. - Treasury Services Division",
+      "swift": "BOFAUS3N",
+      "routing": "026009593",
+      "fed_wire_routing": "026009593",
+      "iban": "US89BOFA4830012847591",
+      "account": "4830012847591",
+      "account_type": "Treasury Corporate Institutional",
+      "address": "Bank of America Corporate Center, Charlotte, NC 28255, USA",
+      "country": "US",
+      "entity_name": "KORE COLLECTIVE PTY LTD",
+      "entity_registration": "2020/118214/07",
+      "directors": [
+        "Bryan Wayne Maiden",
+        "Francis Hendrika van Heerden"
+      ],
+      "custodians": [
+        "BW Maiden Governor",
+        "General Benjii",
+        "Kore Society Sovereign DAO Cooperative"
+      ],
+      "nostro_account": "BOFA-NOSTRO-USD-001"
+    },
+    "beneficiary": {
+      "name": "INFINITE POWER SYSTEMS LLC",
+      "account": "466024726988",
+      "account_display": "466024726988",
+      "routing": "026009593",
+      "bank": "Bank of America N.A.",
+      "swift": "BOFAUS3N",
+      "bank_address": "100 North Tryon Street, Charlotte, NC 28255, United States",
+      "beneficiary_address": "Infinite Power Systems LLC, United States",
+      "account_type": "Business",
+      "country": "US"
+    }
+  },
+  "workflow_results": [
+    {
+      "step": 1,
+      "name": "SSI_REQUEST",
+      "description": "Standard Settlement Instructions Request",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA",
+      "kore_id": "13012619/6306a4fe-f4c5-4730-8962-b061178e6678"
+    },
+    {
+      "step": 2,
+      "name": "VALIDATION",
+      "description": "Account & Compliance Validation",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA",
+      "kore_id": "13012619/6306a4fe-f4c5-4730-8962-b061178e6678"
+    },
+    {
+      "step": 3,
+      "name": "ESCROW_CONTRACT",
+      "description": "Escrow Contract Generation",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA",
+      "kore_id": "13012619/6306a4fe-f4c5-4730-8962-b061178e6678"
+    },
+    {
+      "step": 4,
+      "name": "FUND_RESERVATION",
+      "description": "Fund Reservation - $47,000,000.00 USD",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA",
+      "kore_id": "13012619/6306a4fe-f4c5-4730-8962-b061178e6678"
+    },
+    {
+      "step": 5,
+      "name": "FEDWIRE_INSTRUCTION",
+      "description": "Fedwire Instruction Composition",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA",
+      "kore_id": "13012619/6306a4fe-f4c5-4730-8962-b061178e6678"
+    },
+    {
+      "step": 6,
+      "name": "TREASURY_SIGNOFF",
+      "description": "Treasury Operator Sign-off (4 Signatories)",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA",
+      "kore_id": "13012619/6306a4fe-f4c5-4730-8962-b061178e6678"
+    },
+    {
+      "step": 7,
+      "name": "LICK_AUTHENTICATION",
+      "description": "LICK Authentication (12 Variants)",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA",
+      "kore_id": "13012619/6306a4fe-f4c5-4730-8962-b061178e6678"
+    },
+    {
+      "step": 8,
+      "name": "FEDWIRE_DISPATCH",
+      "description": "Fedwire Dispatch to Federal Reserve",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA",
+      "kore_id": "13012619/6306a4fe-f4c5-4730-8962-b061178e6678"
+    },
+    {
+      "step": 9,
+      "name": "BANK_CONFIRMATION",
+      "description": "Bank Confirmation Monitoring",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA",
+      "kore_id": "13012619/6306a4fe-f4c5-4730-8962-b061178e6678"
+    },
+    {
+      "step": 10,
+      "name": "MULTISIG_RELEASE",
+      "description": "Multisig Release Execution",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA",
+      "kore_id": "13012619/6306a4fe-f4c5-4730-8962-b061178e6678"
+    }
+  ],
+  "lick_signatures": {
+    "any": "0c8314b3dd66d6d2cee730a7ee0b0e4f32d9470bf00c950451755737bf372a89",
+    "uv": "42c632b714e74c4a7e22030f4fdfd2e52d4a0985af4216852ff38943512fe379",
+    "omni-view": "68386319e79c79a8c03be4c6d22bcdeebe616141e90a291941edb43f1afda74c",
+    "omega-celestial": "44cf8b86baadaf46755d4679350f105ca40c533323c43eff6a13df10eebd9bb6",
+    "omega-ultra-prime-infinity+++": "5c8e14cbf9dc95c9a751b44c6112e03820b77eaf9219711cf8bfbcdf8613c34d",
+    "omega-celestial-sovereign-quantum": "bd426a3635fe7e8e527e2083759e18aa9030883061fcb9cca996d3fcdf5806ad",
+    "primeval-grandmaster": "c1b319db9c07ac44ac70b47dd1e91a69f377897460fb7d0abbb93cf284af9f09",
+    "genesis": "515e25e401dfa81f31a68e0fc835f3afe31306378b100323f9535649383786c8",
+    "celestial-sovereign-quantum": "9121164d321713164b15442f9f8ec0921649a328353e2a0cfbf2bea3f327b7ca",
+    "totality-imax-global-audit-korenation-koreiso": "77152b1aad92770c01d313f2170ca74373dcd104f719ff1420da6a848e3d3fb0",
+    "sovereign": "6d39b14b383278015c709b70fed6abfd9a998eb7c42c813b122fb4c4fc665bb3",
+    "omega-ultra-sovereign-universal": "68e997c5372818f97864dec4472ea6ef649d12a7ee134e3582fa3ef0bd6a71d2"
+  },
+  "release_codes": {
+    "certificate_hash": "dc8966c767dc6a3ff4b8b13fb0058d656c18fe731e13b713d9e302689bac70de",
+    "settlement_transaction_id": "KESF-20260113-c6e4609b",
+    "release_id": "REL-20260113193033-57ad7499",
+    "compliance_certificate_number": "CC-20260113-313b0b91",
+    "primary_pid": "PID-20260113-58F08C1F",
+    "secondary_pid": "PID-20260113-4AF71F43",
+    "verification_hash": "bae08848dc7b505252696fd6fca030f24faf0ceb2a80f65465513216a83ed733"
+  },
+  "ull_broadcast": {
+    "ULL-GLOBAL-NETWORK": {
+      "status": "DELIVERED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA"
+    },
+    "VALIDATOR-NETWORK": {
+      "status": "DELIVERED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA"
+    },
+    "COMPLIANCE-MONITORING": {
+      "status": "DELIVERED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA"
+    },
+    "REGULATORY-AUTHORITIES": {
+      "status": "DELIVERED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA"
+    },
+    "BANKING-PARTNERS": {
+      "status": "DELIVERED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA"
+    },
+    "CBDC-INTEGRATIONS": {
+      "status": "DELIVERED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA"
+    },
+    "KoreNetwork": {
+      "status": "DELIVERED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA"
+    },
+    "KorePulse": {
+      "status": "DELIVERED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA"
+    },
+    "KoreGuard": {
+      "status": "DELIVERED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA"
+    },
+    "KoreRouter": {
+      "status": "DELIVERED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA"
+    },
+    "KoreSettlement": {
+      "status": "DELIVERED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA"
+    },
+    "BALKC": {
+      "status": "DELIVERED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA"
+    },
+    "MasterVault": {
+      "status": "DELIVERED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA"
+    },
+    "KoreLedger": {
+      "status": "DELIVERED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA"
+    },
+    "KoreOracle": {
+      "status": "DELIVERED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA"
+    },
+    "KoreOrchestrator": {
+      "status": "DELIVERED",
+      "timestamp": "2026-01-13T19:30:33.382475+00:00",
+      "trn": "FDW-20260113-9ED8",
+      "uetr": "C546001F-0C89-4338-A650-4AE6065FA4BA"
+    }
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Governor",
+      "email": "bryan@korenet.cloud"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Military Signatory",
+      "email": "benjii@korenet.cloud"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "DAO Authority",
+      "email": "dao@korenet.cloud"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal Witness",
+      "email": "notary@korenet.cloud"
+    }
+  ],
+  "status": "COMPLETED",
+  "settlement_status": "T+0 SETTLED",
+  "fund_status": "VISIBLE_AND_SPENDABLE"
+}

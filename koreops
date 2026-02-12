@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""
+KoreOps Unified CLI
+Version: 2.4.0
+Purpose: Unified command-line interface for all KoreOps operations
+"""
+
+import sys
+import asyncio
+import argparse
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent / "core"))
+
+from orchestration_engine import OrchestrationEngine
+from validation_monitor import ValidationMonitor
+from cross_module_integration import CrossModuleIntegration
+from advanced_deployment import DeploymentManager
+from audit_logger import AuditLogger
+from service_manager import ServiceManager
+
+class KoreOpsCLI:
+    def __init__(self):
+        self.version = "2.4.0"
+        
+    def print_banner(self):
+        print(f"""
+╔════════════════════════════════════════════════════════════════════╗
+║                    KoreOps Control System                          ║
+║                      Version {self.version}                               ║
+║         Livinci Labs / KoreOps Engineering                         ║
+╚════════════════════════════════════════════════════════════════════╝
+""")
+    
+    async def run_orchestration(self, args):
+        """Run orchestration engine"""
+        engine = OrchestrationEngine()
+        
+        if args.action == "init":
+            await engine.execute_workflow("system_initialization")
+        elif args.action == "status":
+            engine.load_state()
+            print(f"Orchestration Status:")
+            print(f"  Modules: {len(engine.modules)}")
+            print(f"  Workflows: {len(engine.workflows)}")
+            print(f"  Events: {len(engine.events)}")
+    
+    async def run_validation(self, args):
+        """Run validation and monitoring"""
+        monitor = ValidationMonitor()
+        
+        if args.action == "health":
+            await monitor.run_all_health_checks()
+        elif args.action == "integrity":
+            result = monitor.validate_system_integrity()
+            print(f"System Integrity: {'VALID' if result['overall_valid'] else 'INVALID'}")
+        elif args.action == "metrics":
+            metrics = monitor.get_system_metrics()
+            print(f"Uptime: {metrics['uptime_percentage']}%")
+            print(f"Avg Response Time: {metrics['average_response_time_ms']}ms")
+    
+    async def run_integration(self, args):
+        """Run integration tests"""
+        integration = CrossModuleIntegration()
+        
+        if args.action == "test":
+            await integration.test_all_integrations()
+        elif args.action == "flow":
+            if not args.flow_name:
+                print("Error: --flow-name required")
+                return
+            await integration.execute_integration_flow(args.flow_name, {})
+    
+    async def run_deployment(self, args):
+        """Run deployment operations"""
+        manager = DeploymentManager()
+        
+        if args.action == "deploy":
+            config = {
+                "name": args.module or "controlcenter",
+                "version": args.version or "2.4.0"
+            }
+            await manager.deploy_module(config, strategy=args.strategy or "direct")
+        elif args.action == "rollback":
+            if not args.snapshot:
+                print("Error: --snapshot required")
+                return
+            await manager.rollback_to_snapshot(args.snapshot)
+        elif args.action == "list":
+            if args.list_type == "deployments":
+                for deploy in manager.list_deployments()[:5]:
+                    print(f"{deploy['deployment_id']}: {deploy['status']}")
+            else:
+                for snapshot in manager.list_snapshots()[:5]:
+                    print(f"  - {snapshot}")
+    
+    async def run_repair(self, args):
+        """Run auto-repair"""
+        import subprocess
+        subprocess.run(["python3", "/home/ubuntu/repos/KoreOps/core/auto_repair.py"])
+    
+    def run_services(self, args):
+        """Manage services"""
+        manager = ServiceManager()
+        
+        if args.action == "restart":
+            manager.restart_all()
+        elif args.action == "status":
+            manager.status()
+    
+    def run_audit(self, args):
+        """View audit logs"""
+        logger = AuditLogger()
+        
+        if args.action == "show":
+            logger.show_recent_logs(args.count or 10)
+        elif args.action == "log":
+            if not args.message:
+                print("Error: --message required")
+                return
+            logger.log_event("MANUAL_LOG", args.message)
+    
+    async def run_full_test(self):
+        """Run comprehensive system test"""
+        self.print_banner()
+        print("Running Comprehensive System Test...")
+        print("="*70)
+        
+        print("\n1. Orchestration Engine Test")
+        print("-"*70)
+        engine = OrchestrationEngine()
+        await engine.execute_workflow("system_initialization")
+        
+        print("\n2. Validation & Monitoring Test")
+        print("-"*70)
+        monitor = ValidationMonitor()
+        await monitor.run_all_health_checks()
+        
+        print("\n3. Cross-Module Integration Test")
+        print("-"*70)
+        integration = CrossModuleIntegration()
+        await integration.test_all_integrations()
+        
+        print("\n4. Deployment System Test")
+        print("-"*70)
+        manager = DeploymentManager()
+        config = {"name": "controlcenter", "version": "2.4.0"}
+        await manager.deploy_module(config, strategy="direct")
+        
+        print("\n" + "="*70)
+        print("✓ Comprehensive System Test Complete")
+        print("="*70 + "\n")
+    
+    def main(self):
+        parser = argparse.ArgumentParser(
+            description="KoreOps Unified Control System",
+            formatter_class=argparse.RawDescriptionHelpFormatter
+        )
+        
+        subparsers = parser.add_subparsers(dest="command", help="Command to execute")
+        
+        orchestration = subparsers.add_parser("orchestration", help="Orchestration operations")
+        orchestration.add_argument("action", choices=["init", "status"])
+        
+        validation = subparsers.add_parser("validation", help="Validation and monitoring")
+        validation.add_argument("action", choices=["health", "integrity", "metrics"])
+        
+        integration = subparsers.add_parser("integration", help="Integration tests")
+        integration.add_argument("action", choices=["test", "flow"])
+        integration.add_argument("--flow-name", help="Integration flow name")
+        
+        deployment = subparsers.add_parser("deployment", help="Deployment operations")
+        deployment.add_argument("action", choices=["deploy", "rollback", "list"])
+        deployment.add_argument("--module", help="Module name")
+        deployment.add_argument("--version", help="Version")
+        deployment.add_argument("--strategy", choices=["direct", "blue_green", "canary", "rolling"])
+        deployment.add_argument("--snapshot", help="Snapshot name for rollback")
+        deployment.add_argument("--list-type", choices=["deployments", "snapshots"])
+        
+        repair = subparsers.add_parser("repair", help="Auto-repair operations")
+        
+        services = subparsers.add_parser("services", help="Service management")
+        services.add_argument("action", choices=["restart", "status"])
+        
+        audit = subparsers.add_parser("audit", help="Audit log operations")
+        audit.add_argument("action", choices=["show", "log"])
+        audit.add_argument("--count", type=int, help="Number of logs to show")
+        audit.add_argument("--message", help="Log message")
+        
+        test = subparsers.add_parser("test", help="Run full system test")
+        
+        args = parser.parse_args()
+        
+        if not args.command:
+            self.print_banner()
+            parser.print_help()
+            return
+        
+        if args.command == "orchestration":
+            asyncio.run(self.run_orchestration(args))
+        elif args.command == "validation":
+            asyncio.run(self.run_validation(args))
+        elif args.command == "integration":
+            asyncio.run(self.run_integration(args))
+        elif args.command == "deployment":
+            asyncio.run(self.run_deployment(args))
+        elif args.command == "repair":
+            asyncio.run(self.run_repair(args))
+        elif args.command == "services":
+            self.run_services(args)
+        elif args.command == "audit":
+            self.run_audit(args)
+        elif args.command == "test":
+            asyncio.run(self.run_full_test())
+
+if __name__ == "__main__":
+    cli = KoreOpsCLI()
+    cli.main()

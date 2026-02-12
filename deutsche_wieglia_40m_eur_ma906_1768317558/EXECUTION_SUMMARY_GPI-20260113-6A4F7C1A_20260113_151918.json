@@ -1,0 +1,115 @@
+{
+  "executionId": "EXEC-945BA610C216",
+  "sessionId": "1768317558",
+  "timestamp": "2026-01-13T15:19:18.363045+00:00",
+  "transferDetails": {
+    "transferId": "GPI-20260113-6A4F7C1A",
+    "koreId": "KORE-TXN-E981F16E-26011315",
+    "uetr": "50122739-af26-40b2-9861-23336b9dcb5e",
+    "amount": 40000000.0,
+    "currency": "EUR",
+    "formattedAmount": "EUR 40,000,000.00",
+    "reference": "REF-Project-MA906",
+    "settlementType": "T+0",
+    "messageFormat": "MT103_GPI",
+    "gpiEnabled": true
+  },
+  "sourceAccount": {
+    "bank_name": "Deutsche Bank AG",
+    "swift_code": "DEUTDEFFXXX",
+    "iban": "DE89370400440532013000",
+    "account_name": "Kore Collective Pty Ltd - Deutsche Bank Treasury",
+    "account_type": "Treasury Account",
+    "country": "DE",
+    "address": "Taunusanlage 12, 60325 Frankfurt am Main, Germany"
+  },
+  "beneficiaryAccount": {
+    "account_holder": "Wieglia Beheer B.V.",
+    "account_holder_address": "De Lairessestraat 90-III-M, 1071 PJ, Amsterdam, Netherlands",
+    "bank_name": "ABN AMRO NV",
+    "bank_address": "Gustav Mahlerlaan 10, 1082PP, Amsterdam, Netherlands",
+    "iban": "NL12ABNA0555670082",
+    "bic": "ABNANL2A",
+    "account_number": "0555670082",
+    "country": "NL",
+    "city": "Amsterdam",
+    "kyc_status": "PRE-CLEARED",
+    "compliance_status": "APPROVED"
+  },
+  "releaseCodes": {
+    "certificateHash": "CERT-1C3C9022C8964A2E",
+    "settlementTransactionId": "KESF-20260113151918-96252c81-b714-46e1-be58-d6c3d2ee364e",
+    "releaseId": "REL-20260113151918-6FDD6BCC",
+    "complianceCertificateNumber": "CC-20260113151918-0f78260d-336f-49f5-a4a9-69d271114685",
+    "primaryPID": "PID-P-0C49DC260AE7",
+    "secondaryPID": "PID-S-4405B6F5BAB3",
+    "verificationHash": "79f273d6bfbbcdc4c1379317be8e28d30e750b8db7eabd92746199dd79715d4f",
+    "escrowContractAddress": "0x3afdaf2e16f044db96a711186e40c634",
+    "blockchainAnchorHash": "0xaafb39f29cd4c90e66a336e5ced3dc72b9bc6d2fa22c03d67cf851c26fbe64f9",
+    "treasuryAuthCode": "TREAS-AUTH-CBECE594",
+    "gpiTrackerId": "GPI-727FE2302206"
+  },
+  "escrowContract": {
+    "escrowId": "ESC-139E75D0F7F5",
+    "escrowAddress": "0xc4ece5f8421b4849870441d33f840bcb",
+    "status": "ESCROWED"
+  },
+  "routerInstruction": {
+    "routerId": "RTR-A760E10E7607",
+    "selectedRoute": "PRIMARY",
+    "settlementRail": "TARGET2"
+  },
+  "monitoring": {
+    "monitoringId": "MON-90B0AADD304A",
+    "status": "GREEN",
+    "currentTier": "TIER_0_OBSERVATION"
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "title": "Governor"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "title": "Authorized Representative"
+    },
+    {
+      "name": "General Benjii",
+      "title": "Chief Operations Officer"
+    },
+    {
+      "name": "Notary Public",
+      "title": "Certified Notary"
+    }
+  ],
+  "generatedDocuments": {
+    "pacs008": "/home/ubuntu/repos/KoreNet/deutsche_wieglia_40m_eur_ma906_1768317558/PACS008_GPI-20260113-6A4F7C1A_20260113_151918.xml",
+    "mt103": "/home/ubuntu/repos/KoreNet/deutsche_wieglia_40m_eur_ma906_1768317558/MT103_GPI-20260113-6A4F7C1A_20260113_151918.fin",
+    "mt199": "/home/ubuntu/repos/KoreNet/deutsche_wieglia_40m_eur_ma906_1768317558/MT199_GPI-20260113-6A4F7C1A_20260113_151918.fin",
+    "mt910": "/home/ubuntu/repos/KoreNet/deutsche_wieglia_40m_eur_ma906_1768317558/MT910_GPI-20260113-6A4F7C1A_20260113_151918.fin",
+    "camt054": "/home/ubuntu/repos/KoreNet/deutsche_wieglia_40m_eur_ma906_1768317558/CAMT054_GPI-20260113-6A4F7C1A_20260113_151918.json",
+    "traces": "/home/ubuntu/repos/KoreNet/deutsche_wieglia_40m_eur_ma906_1768317558/TRACES_GPI-20260113-6A4F7C1A_20260113_151918.json",
+    "creditConfirmation": "/home/ubuntu/repos/KoreNet/deutsche_wieglia_40m_eur_ma906_1768317558/CREDIT_CONFIRMATION_GPI-20260113-6A4F7C1A_20260113_151918.json",
+    "releaseNote": "/home/ubuntu/repos/KoreNet/deutsche_wieglia_40m_eur_ma906_1768317558/RELEASE_NOTE_GPI-20260113-6A4F7C1A_20260113_151918.txt",
+    "releaseCodes": "/home/ubuntu/repos/KoreNet/deutsche_wieglia_40m_eur_ma906_1768317558/RELEASE_CODES_GPI-20260113-6A4F7C1A_20260113_151918.json",
+    "escrowContract": "/home/ubuntu/repos/KoreNet/deutsche_wieglia_40m_eur_ma906_1768317558/ESCROW_CONTRACT_GPI-20260113-6A4F7C1A_20260113_151918.json",
+    "routerInstruction": "/home/ubuntu/repos/KoreNet/deutsche_wieglia_40m_eur_ma906_1768317558/ROUTER_INSTRUCTION_GPI-20260113-6A4F7C1A_20260113_151918.json",
+    "monitoringConfig": "/home/ubuntu/repos/KoreNet/deutsche_wieglia_40m_eur_ma906_1768317558/MONITORING_CONFIG_GPI-20260113-6A4F7C1A_20260113_151918.json",
+    "comprehensivePdf": "/home/ubuntu/repos/KoreNet/deutsche_wieglia_40m_eur_ma906_1768317558/COMPREHENSIVE_PACK_GPI-20260113-6A4F7C1A_20260113_151918.pdf"
+  },
+  "status": "EXECUTED",
+  "lickAuthentication": {
+    "signatures": {
+      "standard": "8AA5B43D5575A8BDF9CEF79E1659D3807D4D2FDE763A44B54E62101CC312D95B",
+      "uv": "C6448887B0F51AF1A15DB99363A128083252CEA71073C6D5E20B30D04BD55708",
+      "omni-view": "7CC408E144ED2078134B2B80329FB2862E3BBA8714C1A86D0EB99165695D44B1",
+      "omega-celestial": "F433A7E49BEAFE380C911B5A371518C21F267BE274167389003E556EE9C02719",
+      "omega-ultra-sovereign-universal": "5C29C054B41FAE516D7CDB4F874C9C8C711473D596841CB58ED427251EFFDAF1",
+      "omega-celestial-sovereign-quantum": "CA994F335BD0798FD70F5F47283A1F634378FE7640CAA3B4ACB3941388D1D820",
+      "omega-ultra-prime-infinity+++": "A115C702AA6266417DF84D36A031C8CD4892CD63A98C8816D01D51DF7028D8AE",
+      "primeval-grandmaster": "CECE8E7A55DCF473F3F323D45EAD44421841A4A5D8C2E8FBCC04AE92F07B86D1",
+      "genesis": "9DECB334C7B16111D14BA068E13D169CA8A1B7CD893A42587F1827C5723A622B"
+    },
+    "status": "VERIFIED"
+  }
+}

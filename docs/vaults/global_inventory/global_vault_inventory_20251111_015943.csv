@@ -1,0 +1,21 @@
+vault_id,vault_type,balance,currency,owner_id,vault_name,created_at
+ESCROW-SYSTEM-G3H4I5J6,1,0.0,ZAR,korenet-system,Escrow System Vault,2025-11-11 01:57:40.918663+00
+COMPLIANCE-SYSTEM-C9D0E1F2,1,0.0,ZAR,korenet-system,Compliance System Vault,2025-11-11 01:57:40.113965+00
+TREASURY-SYSTEM-Y5Z6A7B8,1,0.0,ZAR,korenet-system,Treasury System Vault,2025-11-11 01:57:39.318706+00
+SETTLEMENT-SYSTEM-U1V2W3X4,1,0.0,ZAR,korenet-system,Settlement System Vault,2025-11-11 01:57:38.555369+00
+FED-SOVEREIGN-Q7R8S9T0,3,0.0,USD,korenet-system,Federal Reserve Sovereign Vault,2025-11-11 01:57:37.779369+00
+BOE-SOVEREIGN-M3N4O5P6,3,0.0,GBP,korenet-system,Bank of England Sovereign Vault,2025-11-11 01:57:36.889476+00
+CBUAE-SOVEREIGN-I9J0K1L2,3,0.0,AED,korenet-system,Central Bank of UAE Sovereign Vault,2025-11-11 01:57:35.984655+00
+BOG-SOVEREIGN-E5F6G7H8,3,0.0,GHS,korenet-system,Bank of Ghana Sovereign Vault,2025-11-11 01:57:35.172694+00
+SARB-SOVEREIGN-A1B2C3D4,3,0.0,ZAR,korenet-system,South African Reserve Bank Sovereign Vault,2025-11-11 01:57:34.2504+00
+NBE-INSTITUTIONAL-7E9F0A2B,2,0.0,EGP,korenet-system,National Bank of Egypt Institutional Vault,2025-11-11 01:57:33.41839+00
+KCB-INSTITUTIONAL-5D7E9F1A,2,0.0,KES,korenet-system,Kenya Commercial Bank Institutional Vault,2025-11-11 01:57:32.605232+00
+ABN-INSTITUTIONAL-3C6D8E0F,2,0.0,NGN,korenet-system,Access Bank Nigeria Institutional Vault,2025-11-11 01:57:31.767932+00
+DB-INSTITUTIONAL-1B5C7D9E,2,0.0,EUR,korenet-system,Deutsche Bank Institutional Vault,2025-11-11 01:57:30.934167+00
+JPMC-INSTITUTIONAL-9A4B6C8D,2,0.0,USD,korenet-system,JPMorgan Chase Institutional Vault,2025-11-11 01:57:30.177873+00
+BARC-INSTITUTIONAL-7C2D4E6F,2,0.0,GBP,korenet-system,Barclays UK Institutional Vault,2025-11-11 01:57:29.36617+00
+ENBD-INSTITUTIONAL-5E8F9A1B,2,0.0,AED,korenet-system,Emirates NBD Institutional Vault,2025-11-11 01:57:28.517737+00
+SBSA-INSTITUTIONAL-3A7B2C4D,2,0.0,ZAR,korenet-system,Standard Bank South Africa Institutional Vault,2025-11-11 01:57:27.655161+00
+GCB-INSTITUTIONAL-2256A109,2,0.0,USD,korenet-system,Ghana Commercial Bank Institutional Vault,2025-11-11 01:57:26.804214+00
+INFINITY_MASTER_VAULT,1,100000000000.0,ZAR,korenet-system,Infinity Master Vault - System Funding Source,2025-10-08 12:40:55.836989+00
+1560706447,0,1004997000.0,ZAR,bryan@korenet.cloud,Capitec Vault 1560706447,2025-10-08 11:33:25.518959+00

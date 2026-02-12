@@ -1,0 +1,58 @@
+{
+  "transferDetails": {
+    "koreId": "12122522/73F0708D-90EB",
+    "uetr": "1266610b-df42-4928-87f3-36eaf2ce7b1c",
+    "trn": "FNB-EFT-20251212-9994",
+    "amount": 300000000,
+    "currency": "ZAR",
+    "transferType": "DOMESTIC_EFT",
+    "settlementType": "T+0",
+    "valueDate": "2025-12-12",
+    "executionTimestamp": "2025-12-12T22:31:31.250Z"
+  },
+  "sourceAccount": {
+    "accountName": "Kore Collective FNB Treasury",
+    "accountNumber": "62792142095",
+    "bankName": "First National Bank",
+    "bankCode": "250655",
+    "branchCode": "250655",
+    "swiftBic": "FIRNZAJJ",
+    "vaultId": "FNB-TREASURY-62792142095"
+  },
+  "beneficiary": {
+    "accountName": "Banyan IB Advisory",
+    "accountNumber": "63068578039",
+    "bankName": "First National Bank",
+    "bankCode": "250655",
+    "branchCode": "250655",
+    "swiftBic": "FIRNZAJJ",
+    "vaultId": "BANYAN-IB-63068578039"
+  },
+  "authorization": {
+    "primaryAuthorizer": "Bryan Wayne Maiden",
+    "email": "bryan@korecollective.co.za",
+    "kycStatus": "VERIFIED",
+    "passportVerified": true,
+    "authorizationTimestamp": "2025-12-12T22:31:31.250Z"
+  },
+  "orchestration": {
+    "orchestratorUrl": "https://orchestrator.korenet.cloud",
+    "apiBaseUrl": "https://api.korenet.cloud",
+    "fabricGrpcUrl": "fabric.korenet.cloud:443",
+    "settlementService": "korenet-koresettlement",
+    "paymentService": "korenet-korepay"
+  },
+  "compliance": {
+    "kycCleared": true,
+    "amlCleared": true,
+    "sanctionsCleared": true,
+    "sourceOfFundsVerified": true,
+    "riskAssessment": "domestic"
+  },
+  "status": {
+    "initiationStatus": "COMPLETED",
+    "settlementStatus": "PENDING_BANK_CONFIRMATION",
+    "webhookStatus": "AWAITING_CALLBACK",
+    "note": "Transfer initiated via KoreNet orchestration. Actual fund movement via FNB banking rails. Webhook will update status upon bank confirmation."
+  }
+}

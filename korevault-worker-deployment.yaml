@@ -7,7 +7,7 @@ metadata:
     app: korevault
     role: worker
 spec:
-  replicas: 0   # keep at 0 while debugging. scale up to 1 when ready.
+  replicas: 1   # Production mode - scaled up for flawless distribution
   selector:
     matchLabels:
       app: korevault
@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
         - name: worker
-          image: korenetsacr.azurecr.io/korevault:7.7.7-services:latest
+          image: korenetsacr.azurecr.io/korevault:10.7.7-services:latest
           imagePullPolicy: Always
           command: ["dotnet", "KoreVault.Master.dll", "--worker"]
           envFrom:

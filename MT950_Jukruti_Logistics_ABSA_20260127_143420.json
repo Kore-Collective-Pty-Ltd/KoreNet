@@ -1,0 +1,37 @@
+{
+  "document_type": "MT950_STATEMENT",
+  "account_holder": "JUKRUTI LOGISTICS PTY LTD",
+  "account_number": "4110362532",
+  "account_type": "Business Account",
+  "bank": "ABSA Bank",
+  "swift_code": "ABSAZAJJ",
+  "branch_code": "632005",
+  "company_registration": "2014/215965/07",
+  "company_address": "9 Houtkapper Str, Olifantshoek, 8450, Northern Cape, South Africa",
+  "account_signatory": "Mr JJ Dumba",
+  "currency": "ZAR",
+  "statement_period": {
+    "start": "2025-12-28T14:34:20.011093",
+    "end": "2026-01-27T14:34:20.011093"
+  },
+  "balances": {
+    "opening": 85000.0,
+    "closing": 614715.0,
+    "available": 614715.0,
+    "total_credits": 593500.0,
+    "total_debits": 63785.0
+  },
+  "transaction_count": 9,
+  "authentication": {
+    "lick_enabled": true,
+    "lick_variants": 21,
+    "uv_enabled": true,
+    "uv_variants": 16,
+    "omnivision_enabled": true
+  },
+  "generated_at": "2026-01-27T14:34:20.011093",
+  "files": {
+    "swift_message": "MT950_Jukruti_Logistics_ABSA_20260127_143420.txt",
+    "pdf_statement": "MT950_Jukruti_Logistics_ABSA_20260127_143420.pdf"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "document_id": "ESC-ABA5-20260118_181656-680EC03E",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ABA5",
+    "name": "AAREAL BANK AG, BRUESSEL BRANCH",
+    "swift": "AARBBEB1",
+    "region": "EUROPE_WEST",
+    "currency": "EUR"
+  },
+  "internal_responsibility_domain": "AAREAL BANK AG, BRUESSEL BRANCH Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "AAREAL BANK AG, BRUESSEL BRANCH Treasury",
+    "compliance": "AAREAL BANK AG, BRUESSEL BRANCH Compliance",
+    "operations": "AAREAL BANK AG, BRUESSEL BRANCH Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 24,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 24,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 48,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 72,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 96,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 120,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 144,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "ECB",
+    "FCA",
+    "BaFin",
+    "DNB"
+  ],
+  "lick_signature": "LICK-9BCAA7935B1B6A4B01913AE17EE7E0EE",
+  "confirmation_hash": "01ef3fed62b3f7893ae41db59e06c8f070cd5563ad5734a3c12c1c8fb80187b3"
+}

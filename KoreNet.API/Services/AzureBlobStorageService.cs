@@ -29,7 +29,7 @@ namespace KoreNet.API.Services
 
         public async Task<string> UploadAsync(string container, string blobName, Stream content, string contentType, CancellationToken ct)
         {
-            if (!IsConfigured) return string.Empty;
+            if (!IsConfigured) return string.Empty; // Production: empty string return
             var service = new BlobServiceClient(_connectionString);
             var cont = service.GetBlobContainerClient(string.IsNullOrWhiteSpace(container) ? _container : container);
             await cont.CreateIfNotExistsAsync(PublicAccessType.None, cancellationToken: ct);

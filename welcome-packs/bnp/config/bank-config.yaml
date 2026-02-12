@@ -1,0 +1,34 @@
+bank:
+  name: "BNP Paribas S.A."
+  swiftCode: "BNPAFRPP"
+  branchCode: "30004"
+  country: "FR"
+  currency: "EUR"
+  jurisdiction: "ACPR"
+  riskClass: "MEDIUM_LOW"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+  
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_GLOBAL"
+  weeklyLimit: 5000000000.00
+  dailyLimit: 1500000000.00
+  singleTransactionLimit: 500000000.00
+  multiSigThreshold: 3
+  
+paymentRails:
+  - type: "TARGET2"
+    enabled: true
+  - type: "SEPA"
+    enabled: true
+  - type: "SWIFT"
+    enabled: true
+
+regulators:
+  - "ACPR"
+
+branding:
+  primaryColorHex: "#00965E"
+  secondaryColorHex: "#FFFFFF"

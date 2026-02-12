@@ -1,0 +1,81 @@
+# KoreNet Bank Overlay - HSBC Germany
+# Version: 7.7.7
+# Region: EMEA (Germany)
+
+global:
+  bankProfile: HSBC_DE
+  region: EMEA
+  timezone: Europe/Berlin
+
+bankConfig:
+  bankCode: HSBC_DE
+  bankName: "HSBC Trinkaus & Burkhardt GmbH"
+  swiftCode: TUBDDEDD
+  jurisdiction:
+    country: DE
+    regulator: BaFin
+    region: EMEA
+    timezone: Europe/Berlin
+    complianceFrameworks:
+      - BaFin
+      - MiFID_II
+      - GDPR
+      - Basel_III
+  ledgerModel:
+    type: CORRESPONDENT
+    accountingStandard: IFRS
+    baseCurrency: EUR
+    supportedCurrencies:
+      - EUR
+      - USD
+      - GBP
+      - CHF
+      - JPY
+    reconciliationMode: T+1
+  postingSLA:
+    domesticPayments:
+      standardSLA: PT2H
+      expressSLA: PT30M
+      cutoffTime: "17:00"
+    internationalPayments:
+      standardSLA: P1D
+      expressSLA: PT4H
+  sentinelThresholds:
+    transactionLimits:
+      singleTransaction: 100000000
+      dailyAggregate: 1000000000
+    alertThresholds:
+      tier1: 5000000
+      tier2: 25000000
+      tier3: 100000000
+      tier4: 500000000
+    velocityLimits:
+      maxTransactionsPerHour: 2000
+      maxTransactionsPerDay: 20000
+  paymentRails:
+    - type: SEPA
+      enabled: true
+      priority: 1
+      maxAmount: 999999999
+    - type: SWIFT
+      enabled: true
+      priority: 2
+      maxAmount: 999999999
+    - type: RTGS
+      enabled: true
+      priority: 3
+      maxAmount: 999999999
+
+recognition:
+  packGenerator:
+    enabled: true
+    outputPath: /data/artifacts/hsbc_de
+    templates:
+      letterhead: hsbc-de-letterhead
+      disclaimer: hsbc-de-legal-disclaimer
+
+sentinel:
+  bankSpecificRules:
+    enabled: true
+    bafinReporting: true
+    mifidCompliance: true

@@ -179,7 +179,7 @@ metadata:
 spec:
   ingressClassName: nginx
   tls:
-  - secretName: korenetcloud
+  - secretName: wildcardcloudcert
     hosts:
     - $module_name.korenet.cloud
   rules:

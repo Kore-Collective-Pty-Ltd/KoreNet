@@ -1,8 +1,10 @@
 using Grpc.Core;
+using KoreRouter.Module.Protos;
+using static KoreRouter.Module.Protos.KoreRouterService;
 
 namespace KoreRouter.Module.Services;
 
-public class KoreRouterGrpcService : KoreRouterService.KoreRouterServiceBase
+public class KoreRouterGrpcService : KoreRouterServiceBase
 {
     private readonly IKoreRouterService _service;
 

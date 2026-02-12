@@ -127,18 +127,16 @@ email_data = {
 </html>""",
     "headers": {
         "message_id": f"<{uuid.uuid4()}@investec.co.za>",
-        "date": datetime.utcnow().strftime("%a, %d %b %Y %H:%M:%S +0000")
-    }
+        "date": datetime.utcnow().strftime("%a, %d %b %Y %H:%M:%S +0000"),
+    },
 }
 
 # Generate LICK signature
 timestamp = int(time.time() * 1000)
-body_str = json.dumps(email_data, separators=(',', ':'), sort_keys=True)
+body_str = json.dumps(email_data, separators=(",", ":"), sort_keys=True)
 canonical = f"{body_str}\n{timestamp}"
 signature = hmac.new(
-    LICK_HMAC_KEY.encode(),
-    canonical.encode(),
-    hashlib.sha256
+    LICK_HMAC_KEY.encode(), canonical.encode(), hashlib.sha256
 ).hexdigest()
 
 # Prepare headers
@@ -147,7 +145,7 @@ headers = {
     "x-lick-ts": str(timestamp),
     "x-lick-sig": signature,
     "x-sentinel-trace": str(uuid.uuid4()),
-    "x-krpt-route": "email-service"
+    "x-krpt-route": "email-service",
 }
 
 print("=" * 80)
@@ -166,34 +164,34 @@ api_url = "https://api.korenet.cloud/api/v1/email/send"
 try:
     print(f"\n📧 Attempting to send via {api_url}...")
     response = requests.post(api_url, json=email_data, headers=headers, timeout=30)
-    
+
     if response.status_code == 200:
         print("✅ EMAIL SENT SUCCESSFULLY via KoreNet API!")
         print(json.dumps(response.json(), indent=2))
     else:
         print(f"⚠ API returned status {response.status_code}")
         print(f"Response: {response.text}")
-        
+
         # Save locally as backup
         eml_file = f"HSBC_HK_EMAIL_35B_{datetime.now().strftime('%Y%m%d_%H%M%S')}.eml"
-        with open(eml_file, 'w') as f:
+        with open(eml_file, "w") as f:
             f.write(f"From: {email_data['from_address']}\n")
             f.write(f"To: {', '.join(email_data['to'])}\n")
             f.write(f"Subject: {email_data['subject']}\n")
             f.write(f"Content-Type: text/html\n\n")
-            f.write(email_data['html_body'])
+            f.write(email_data["html_body"])
         print(f"📄 Email saved locally: {eml_file}")
-        
+
 except Exception as e:
     print(f"❌ Error: {e}")
     # Save locally
     eml_file = f"HSBC_HK_EMAIL_35B_{datetime.now().strftime('%Y%m%d_%H%M%S')}.eml"
-    with open(eml_file, 'w') as f:
+    with open(eml_file, "w") as f:
         f.write(f"From: {email_data['from_address']}\n")
         f.write(f"To: {', '.join(email_data['to'])}\n")
         f.write(f"Subject: {email_data['subject']}\n")
         f.write(f"Content-Type: text/html\n\n")
-        f.write(email_data['html_body'])
+        f.write(email_data["html_body"])
     print(f"📄 Email saved locally: {eml_file}")
 
 print("\n" + "=" * 80)

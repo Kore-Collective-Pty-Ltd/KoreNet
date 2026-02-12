@@ -9,7 +9,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Services
 {
@@ -43,7 +43,7 @@ namespace KoreNet.API.Services
             WebhookDeliveryOptions options,
             CancellationToken ct = default)
         {
-            var webhookId = Guid.NewGuid().ToString("N");
+            var webhookId = $"WH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             _logger.LogInformation("Delivering webhook {WebhookId} to {Url} with {MaxRetries} max retries",
                 webhookId, MaskUrl(url), options.MaxRetries);
 
@@ -149,7 +149,7 @@ namespace KoreNet.API.Services
 
         public async Task<bool> ValidateWebhookSignatureAsync(string payload, string signature, string secret)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
 
             var expectedSignature = GenerateSignature(payload, secret);
             return signature == expectedSignature;
@@ -160,18 +160,12 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving webhook history for {WebhookId}", webhookId);
 
-            await Task.Delay(50, ct);
-
-            return new List<WebhookAttempt>
-            {
-                new WebhookAttempt
-                {
-                    AttemptNumber = 1,
-                    Success = true,
-                    StatusCode = 200,
-                    ResponseTime = DateTime.UtcNow.AddMinutes(-5)
-                }
-            };
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Webhook history requires real database/storage integration
+            _logger.LogError("PRODUCTION: GetWebhookHistoryAsync requires real database/storage integration for webhook {WebhookId}", webhookId);
+            throw new InvalidOperationException(
+                $"Webhook history for '{webhookId}' requires real database/storage integration. " +
+                "No simulated webhook history allowed in production.");
         }
 
         private string GenerateSignature(string payload, string secret)

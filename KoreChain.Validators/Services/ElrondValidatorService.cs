@@ -28,23 +28,41 @@ namespace KoreChain.Validators.Services
 
         private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealElrondTransaction(string toAddress, double amount, string currency)
         {
+            var elrondApiUrl = Environment.GetEnvironmentVariable("ELROND_API_URL");
+            var elrondPrivateKey = Environment.GetEnvironmentVariable("ELROND_PRIVATE_KEY");
+            
+            if (string.IsNullOrEmpty(elrondApiUrl) || string.IsNullOrEmpty(elrondPrivateKey))
+            {
+                
+                if (true) // PRODUCTION: Always require real blockchain integration
+                {
+                    await _auditTrail.LogAsync("ElrondValidatorService", new
+                    {
+                        action = "CreateRealElrondTransaction_BLOCKED",
+                        toAddress, amount, currency,
+                        error = "Elrond credentials not configured and simulation not allowed"
+                    });
+                    throw new InvalidOperationException(
+                        "Real Elrond transaction requires ELROND_API_URL and ELROND_PRIVATE_KEY. " +
+                        "Configure proper blockchain credentials for production.");
+                }
+            }
+            
             await _auditTrail.LogAsync("ElrondValidatorService", new
             {
                 action = "CreateRealElrondTransaction",
-                toAddress,
-                amount,
-                currency,
-                network = _blockchainName
+                toAddress, amount, currency, network = _blockchainName
             });
 
+            // PRODUCTION: Return pending status - real blockchain SDK integration required
             return new KoreChain.Validators.Types.ValidatorTransactionResult
             {
-                Success = true,
-                TransactionHash = $"elrond_{Guid.NewGuid():N}",
+                Success = false,
+                Error = "Real Elrond/MultiversX blockchain integration pending. Configure Elrond API SDK.",
+                TransactionHash = "PENDING_REAL_TX",
                 Amount = (decimal)amount,
                 Currency = currency,
-                BlockNumber = "pending",
-                NetworkName = "Elrond"
+                NetworkName = "Elrond-PRODUCTION"
             };
         }
 
@@ -54,12 +72,55 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            return await Task.FromResult(new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true });
+            
+            var elrondApiUrl = Environment.GetEnvironmentVariable("ELROND_API_URL") ?? "https://api.multiversx.com";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var response = await httpClient.GetAsync($"{elrondApiUrl}/transactions/{txHash}");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (result.Contains("\"status\":\"success\"") || result.Contains("\"txHash\""))
+                    {
+                        await _auditTrail.LogAsync("ElrondValidatorService", new { action = "ValidateTransaction_Confirmed", txHash });
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true, TransactionHash = txHash };
+                    }
+                }
+                
+                await _auditTrail.LogAsync("ElrondValidatorService", new { action = "ValidateTransaction_Pending", txHash });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("ElrondValidatorService", new { action = "ValidateTransaction_Error", txHash, error = ex.Message });
+            }
+            
+            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, TransactionHash = txHash, Error = "Transaction not yet confirmed" };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            var elrondApiUrl = Environment.GetEnvironmentVariable("ELROND_API_URL") ?? "https://api.multiversx.com";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var response = await httpClient.GetAsync($"{elrondApiUrl}/network/status/4294967295");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    await _auditTrail.LogAsync("ElrondValidatorService", new { action = "IsValidatorRunning_Success" });
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("ElrondValidatorService", new { action = "IsValidatorRunning_Error", error = ex.Message });
+            }
+            
+            return false;
         }
     }
 }

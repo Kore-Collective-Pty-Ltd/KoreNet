@@ -19,54 +19,53 @@ BINANCE_API_SECRET = os.getenv("BINANCE_API_SECRET", "")
 if BINANCE_API_KEY and BINANCE_API_SECRET:
     print("✅ Binance credentials detected - will attempt automated transfer")
     print()
-    
+
     import requests
     import hmac
     import hashlib
     import time
-    
+
     DESTINATION_TRC20 = "TAKorS5AkXJGhVH8cUuMpNcUhBAnMFZh3c"
     USDT_AMOUNT = 9500000
-    
+
     def create_signature(params, secret):
-        query_string = '&'.join([f"{k}={v}" for k, v in sorted(params.items())])
-        return hmac.new(secret.encode(), query_string.encode(), hashlib.sha256).hexdigest()
-    
+        query_string = "&".join([f"{k}={v}" for k, v in sorted(params.items())])
+        return hmac.new(
+            secret.encode(), query_string.encode(), hashlib.sha256
+        ).hexdigest()
+
     print("Executing Binance USDT TRC20 Withdrawal...")
     print(f"  Amount: {USDT_AMOUNT:,.0f} USDT")
     print(f"  Network: TRC20")
     print(f"  Destination: {DESTINATION_TRC20}")
     print()
-    
+
     timestamp = int(time.time() * 1000)
     params = {
         "coin": "USDT",
         "network": "TRX",
         "address": DESTINATION_TRC20,
         "amount": USDT_AMOUNT,
-        "timestamp": timestamp
+        "timestamp": timestamp,
     }
-    
+
     signature = create_signature(params, BINANCE_API_SECRET)
-    params['signature'] = signature
-    
-    headers = {
-        "X-MBX-APIKEY": BINANCE_API_KEY,
-        "Content-Type": "application/json"
-    }
-    
+    params["signature"] = signature
+
+    headers = {"X-MBX-APIKEY": BINANCE_API_KEY, "Content-Type": "application/json"}
+
     try:
         response = requests.post(
             "https://api.binance.com/sapi/v1/capital/withdraw/apply",
             params=params,
             headers=headers,
-            timeout=30
+            timeout=30,
         )
-        
+
         if response.status_code == 200:
             result = response.json()
-            withdrawal_id = result.get('id')
-            
+            withdrawal_id = result.get("id")
+
             print("=" * 80)
             print("🎉 BINANCE WITHDRAWAL INITIATED SUCCESSFULLY")
             print("=" * 80)
@@ -81,7 +80,7 @@ if BINANCE_API_KEY and BINANCE_API_SECRET:
             print(f"Monitor on TronScan:")
             print(f"  https://tronscan.org/#/address/{DESTINATION_TRC20}")
             print()
-            
+
             record = {
                 "timestamp": time.time(),
                 "withdrawal_id": withdrawal_id,
@@ -89,12 +88,12 @@ if BINANCE_API_KEY and BINANCE_API_SECRET:
                 "network": "TRC20",
                 "destination": DESTINATION_TRC20,
                 "status": "processing",
-                "response": result
+                "response": result,
             }
-            
+
             with open("binance_withdrawal_record.json", "w") as f:
                 json.dump(record, f, indent=2)
-            
+
             print("Record saved: binance_withdrawal_record.json")
             print()
             sys.exit(0)
@@ -104,7 +103,7 @@ if BINANCE_API_KEY and BINANCE_API_SECRET:
             print()
             print("Falling back to manual transfer instructions...")
             print()
-    
+
     except Exception as e:
         print(f"❌ Error: {str(e)}")
         print()
@@ -175,7 +174,9 @@ print("Once the transfer is complete, provide:")
 print()
 print("1. Transaction Hash (TxID)")
 print("   - Found in the exchange/wallet confirmation")
-print("   - Or check: https://tronscan.org/#/address/TAKorS5AkXJGhVH8cUuMpNcUhBAnMFZh3c")
+print(
+    "   - Or check: https://tronscan.org/#/address/TAKorS5AkXJGhVH8cUuMpNcUhBAnMFZh3c"
+)
 print()
 print("2. I will then generate comprehensive KIP Report Pack with:")
 print("   - PACS008 message structure")

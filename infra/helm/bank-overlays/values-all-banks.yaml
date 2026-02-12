@@ -1,0 +1,2034 @@
+bankOverlays:
+  enabled: true
+  totalBanks: 195
+  generatedFrom: BIC Directory (ISO 9362)
+  banks:
+    AI:
+      bankCode: AI
+      bankName: ABAX INVESTMENTS
+      swiftCode: ABIVZAJ1
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    AAM:
+      bankCode: AAM
+      bankName: ABSA ASSET MANAGEMENT (PTY) LTD
+      swiftCode: ABVSZAJJ
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ABL:
+      bankCode: ABL
+      bankName: ABSA BANK LIMITED
+      swiftCode: ABSAZAJJ
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ACS:
+      bankCode: ACS
+      bankName: ABSA CAPITAL SECURITIES PROPRIETARY LIMITED
+      swiftCode: ABSAZAJ3
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ATL:
+      bankCode: ATL
+      bankName: ABSA TRUST LIMITED
+      swiftCode: ABTRZAJ1
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ABS:
+      bankCode: ABS
+      bankName: ACCESS BANK (SOUTH AFRICA) LIMITED
+      swiftCode: BATHZAJJ
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ACP:
+      bankCode: ACP
+      bankName: ACUMEN CAPITAL (PTY) LTD
+      swiftCode: ACCYZAJ1
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    AIM:
+      bankCode: AIM
+      bankName: AFC INVESTMENT MANAGEMENT
+      swiftCode: SICPZAJ1
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ABL1:
+      bankCode: ABL1
+      bankName: AFRICAN BANK LIMITED
+      swiftCode: AFRCZAJJ
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ASP:
+      bankCode: ASP
+      bankName: AFRIFOCUS SECURITIES (PTY) LTD
+      swiftCode: AFRFZAJJ
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ABL2:
+      bankCode: ABL2
+      bankName: ALBARAKA BANK LIMITED
+      swiftCode: ALBRZAJJ
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    AAM1:
+      bankCode: AAM1
+      bankName: ARGON ASSET MANAGEMENT (PTY) LIMITED
+      swiftCode: AREMZAJ1
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    AFS:
+      bankCode: AFS
+      bankName: ARROW FINANCIAL SERVICES
+      swiftCode: ARFSZAJ1
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ASP1:
+      bankCode: ASP1
+      bankName: ATISA SECURITIES (PTY) LTD
+      swiftCode: WWSEZAJJ
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ACM:
+      bankCode: ACM
+      bankName: AVIOR CAPITAL MARKETS (PTY) LTD
+      swiftCode: GDPTZAJJ
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    BOC:
+      bankCode: BOC
+      bankName: BANK OF CHINA LIMITED (INCORPORATED IN CHINA)
+      swiftCode: BKCHZAJJ
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    BOC1:
+      bankCode: BOC1
+      bankName: BANK OF COMMUNICATIONS CO., LTD. JOHANNESBURG BRANCH
+      swiftCode: COMMZAJJ
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    BOT:
+      bankCode: BOT
+      bankName: BANK OF TAIWAN, SOUTH AFRICA BRANCH
+      swiftCode: BKTWZAJJ
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    BZM:
+      bankCode: BZM
+      bankName: BANK ZERO MUTUAL BANK
+      swiftCode: ZERMZAJJ
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    BANK:
+      bankCode: BANK
+      bankName: BANKSERVAFRICA
+      swiftCode: BKSVZAJ2
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    BANK1:
+      bankCode: BANK1
+      bankName: BANKSERVAFRICA
+      swiftCode: BKSVZAJJ
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    BANK2:
+      bankCode: BANK2
+      bankName: BANKSERVAFRICA
+      swiftCode: BKSVZAJS
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    BBL:
+      bankCode: BBL
+      bankName: BIDVEST BANK LTD
+      swiftCode: BIDBZAJJ
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    BSS:
+      bankCode: BSS
+      bankName: BOND STREET SECURITIES (PTY) LTD
+      swiftCode: BSSYZAJ1
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    BCI:
+      bankCode: BCI
+      bankName: BOUTIQUE COLLECTIVE INVESTMENTS (RF) (PTY) LTD
+      swiftCode: ECITZAJ1
+      country: ZA
+      region: AFRICA_SOUTH
+      currency: ZAR
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    RL:
+      bankCode: RL
+      bankName: 1776 RIVERBANK LTD
+      swiftCode: RIVEGB21
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    SAA:
+      bankCode: SAA
+      bankName: 1ST ALLIANCE (AYRSHIRE) CREDIT UNION LIMITED
+      swiftCode: AARUGB21
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    SCC:
+      bankCode: SCC
+      bankName: 1ST CLASS CREDIT UNION LIMITED
+      swiftCode: CLTUGB21
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    IIP:
+      bankCode: IIP
+      bankName: 3I INVESTMENTS PLC
+      swiftCode: IIIGGB22
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    SAM:
+      bankCode: SAM
+      bankName: 4 SHIRES ASSET MANAGEMENT LTD
+      swiftCode: SHEMGB21
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    TCU:
+      bankCode: TCU
+      bankName: 6TOWNS CREDIT UNION
+      swiftCode: TOCUGB21
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ANF:
+      bankCode: ANF
+      bankName: ABBEY NATIONAL FINANCIAL AND INVESTMENT SERVICES PLC. 287 ST. VINCENT
+        STREET
+      swiftCode: ABFIGB21
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AIB:
+      bankCode: AIB
+      bankName: ABC INTERNATIONAL BANK PLC
+      swiftCode: ABCEGB2L
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AAI:
+      bankCode: AAI
+      bankName: ABERDEEN ASSET INVESTMENTS LIMITED
+      swiftCode: ABAVGB21
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AAM2:
+      bankCode: AAM2
+      bankName: ABERDEEN ASSET MANAGERS LIMITED
+      swiftCode: DAMIGB21
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AAM3:
+      bankCode: AAM3
+      bankName: ABERDEEN ASSET MANAGERS LIMITED
+      swiftCode: ABSNGB21
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AAM4:
+      bankCode: AAM4
+      bankName: ABERDEEN ASSET MANAGERS LIMITED
+      swiftCode: ABPIGB21
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AAM5:
+      bankCode: AAM5
+      bankName: ABERDEEN ASSET MANAGERS LIMITED
+      swiftCode: APILGB21
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AAM6:
+      bankCode: AAM6
+      bankName: ABERDEEN ASSET MANAGERS LIMITED
+      swiftCode: MJPIGB21
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AIS:
+      bankCode: AIS
+      bankName: ABERDEEN INVESTMENT SOLUTIONS LIMITED
+      swiftCode: HSAGGB21
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ASI:
+      bankCode: ASI
+      bankName: ABERDEEN STANDARD INVESTMENT LIFE AND PENSIONS LIMITED
+      swiftCode: DAMEGB21
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AUT:
+      bankCode: AUT
+      bankName: ABERFORTH UNIT TRUST MANAGERS LIMITED
+      swiftCode: AURMGB21
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AAB:
+      bankCode: AAB
+      bankName: ABN AMRO BANK N.V. (UK BRANCH)
+      swiftCode: FTSBGB2L
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ACM1:
+      bankCode: ACM1
+      bankName: ABRAXAS CAPITAL MANAGEMENT LIMITED
+      swiftCode: ABRXGB22
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AIM1:
+      bankCode: AIM1
+      bankName: ABRDN INVESTMENT MANAGEMENT LIMITED
+      swiftCode: STNDGB2P
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AIM2:
+      bankCode: AIM2
+      bankName: ABRDN INVESTMENT MANAGEMENT LIMITED
+      swiftCode: STNDGB2S
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AIM3:
+      bankCode: AIM3
+      bankName: ABRDN INVESTMENT MANAGEMENT LIMITED
+      swiftCode: STNDGB3S
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AIL:
+      bankCode: AIL
+      bankName: ACPI INVESTMENTS LIMITED
+      swiftCode: ACNNGB21
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AIL1:
+      bankCode: AIL1
+      bankName: ACPI INVESTMENTS LIMITED
+      swiftCode: TRIAGB21
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AFG:
+      bankCode: AFG
+      bankName: AD FINANCIAL GROUP LTD
+      swiftCode: FNGRGB22
+      country: GB
+      region: EUROPE_WEST
+      currency: GBP
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    IM:
+      bankCode: IM
+      bankName: 123 INVESTMENT MANAGERS
+      swiftCode: VENRFRP1
+      country: FR
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    BGI:
+      bankCode: BGI
+      bankName: 3 BANKEN- GENERALI INVESTMENT- GESELLSCHAFT M.B.H.
+      swiftCode: GEINATW1
+      country: AT
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    BWA:
+      bankCode: BWA
+      bankName: 3-BANKEN WOHNBAUBANK AG
+      swiftCode: WOHAAT21
+      country: AT
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    CIF:
+      bankCode: CIF
+      bankName: 321 CREDITO INSTITUICAO FINANCEIRA DE CREDITO S.A.
+      swiftCode: CIEDPTP1
+      country: PT
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    BAS:
+      bankCode: BAS
+      bankName: 365.BANK, A. S.
+      swiftCode: POBNSKBA
+      country: SK
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    FS:
+      bankCode: FS
+      bankName: 42 FINANCIAL SERVICES
+      swiftCode: FNSECZP1
+      country: CZ
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    OAM:
+      bankCode: OAM
+      bankName: 7ORCA ASSET MANAGEMENT AG
+      swiftCode: ORAADE22
+      country: DE
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    SCM:
+      bankCode: SCM
+      bankName: 9STREET CAPITAL MARKETS B.V.
+      swiftCode: TAAINL21
+      country: NL
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    AAG:
+      bankCode: AAG
+      bankName: A AND G BANCO, S.A.U.
+      swiftCode: AYGBESMM
+      country: ES
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    AUL:
+      bankCode: AUL
+      bankName: A.N.S.A.C.CREDIT UNION LIMITED
+      swiftCode: ANUNIE21
+      country: IE
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ACU:
+      bankCode: ACU
+      bankName: A.S.T.I. CREDIT UNION LIMITED
+      swiftCode: ASRNIE21
+      country: IE
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ACS1:
+      bankCode: ACS1
+      bankName: A3E CAPITAL SICAV P.L.C.
+      swiftCode: CPSCMTM1
+      country: MT
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    AIG:
+      bankCode: AIG
+      bankName: AAB INVESTMENT GMBH
+      swiftCode: JMIGATW1
+      country: AT
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ABA:
+      bankCode: ABA
+      bankName: AACHENER BAUSPARKASSE AG
+      swiftCode: AABSDE31
+      country: DE
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ABA1:
+      bankCode: ABA1
+      bankName: AAREAL BANK AG
+      swiftCode: AARBFRP1
+      country: FR
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ABA2:
+      bankCode: ABA2
+      bankName: AAREAL BANK AG
+      swiftCode: AARBDE5W
+      country: DE
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ABA3:
+      bankCode: ABA3
+      bankName: AAREAL BANK AG
+      swiftCode: IMMODE5M
+      country: DE
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ABA4:
+      bankCode: ABA4
+      bankName: AAREAL BANK AG
+      swiftCode: AARBITR1
+      country: IT
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ABA5:
+      bankCode: ABA5
+      bankName: AAREAL BANK AG, BRUESSEL BRANCH
+      swiftCode: AARBBEB1
+      country: BE
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ABA6:
+      bankCode: ABA6
+      bankName: AAREAL BANK AG, MADRID BRANCH
+      swiftCode: AARBESM1
+      country: ES
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    AFB:
+      bankCode: AFB
+      bankName: AB FJORD BANK
+      swiftCode: FJORLT21
+      country: LT
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    AFB1:
+      bankCode: AFB1
+      bankName: AB FJORD BANK
+      swiftCode: FJORLT23
+      country: LT
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    AMB:
+      bankCode: AMB
+      bankName: AB MANO BANKAS
+      swiftCode: KUSRLT21
+      country: LT
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    AMB1:
+      bankCode: AMB1
+      bankName: AB MANO BANKAS
+      swiftCode: KUSRLT24
+      country: LT
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ASB:
+      bankCode: ASB
+      bankName: AB SEB BANKAS
+      swiftCode: CBVILT2X
+      country: LT
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ACB:
+      bankCode: ACB
+      bankName: ABANCA CORPORACION BANCARIA, S.A.
+      swiftCode: CAGLESMM
+      country: ES
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ACB1:
+      bankCode: ACB1
+      bankName: ABANCA CORPORACION BANCARIA, S.A.
+      swiftCode: CMCIESA1
+      country: ES
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ACB2:
+      bankCode: ACB2
+      bankName: ABANCA CORPORACION BANCARIA, SA, SUCURSAL EM PORTUGAL
+      swiftCode: CAGLPTPL
+      country: PT
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    AGD:
+      bankCode: AGD
+      bankName: ABANCA GESTION DE ACTIVOS SGIIC SA
+      swiftCode: IMCAESMM
+      country: ES
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ACL:
+      bankCode: ACL
+      bankName: ABBEY CAPITAL LTD
+      swiftCode: ABAPIE21
+      country: IE
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ACU1:
+      bankCode: ACU1
+      bankName: ABBEYFEALE CREDIT UNION LIMITED
+      swiftCode: ABRUIE21
+      country: IE
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    AAA:
+      bankCode: AAA
+      bankName: ABC ARBITRAGE ASSET MANAGEMENT
+      swiftCode: AAEAFRP1
+      country: FR
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    AG:
+      bankCode: AG
+      bankName: ABCBANK GMBH
+      swiftCode: WWBADE31
+      country: DE
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    AG1:
+      bankCode: AG1
+      bankName: ABCBANK GMBH
+      swiftCode: WWBADE3A
+      country: DE
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ACS2:
+      bankCode: ACS2
+      bankName: ABE CLEARING S.A.S. A CAPITAL VARIABLE
+      swiftCode: EBATFRPP
+      country: FR
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ACS3:
+      bankCode: ACS3
+      bankName: ABE CLEARING S.A.S. A CAPITAL VARIABLE
+      swiftCode: EBAPFRPS
+      country: FR
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ACS4:
+      bankCode: ACS4
+      bankName: ABE CLEARING S.A.S. A CAPITAL VARIABLE
+      swiftCode: EBAPFRPP
+      country: FR
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ASI1:
+      bankCode: ASI1
+      bankName: ABERDEEN STANDARD INVESTMENTS DEUTSCHLAND AG
+      swiftCode: DEGIDEF1
+      country: DE
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    ASA:
+      bankCode: ASA
+      bankName: ABG SECURITIES AS (NORGE), FILIAL STOCKHOLM
+      swiftCode: ASNFSES1
+      country: SE
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    AAM7:
+      bankCode: AAM7
+      bankName: ABILITY ASSET MANAGEMENT SCANDINAVIA
+      swiftCode: AAMISEG1
+      country: SE
+      region: EUROPE_WEST
+      currency: EUR
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM_LOW
+      enabled: true
+    CML:
+      bankCode: CML
+      bankName: 1492 CAPITAL MANAGEMENT, LLC
+      swiftCode: CMNLUS41
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    CPL:
+      bankCode: CPL
+      bankName: 1607 CAPITAL PARTNERS, LLC
+      swiftCode: CPPCUS31
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    SPB:
+      bankCode: SPB
+      bankName: 1ST PMF BANCORP
+      swiftCode: PMFAUS66
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    SSB:
+      bankCode: SSB
+      bankName: 1ST SECURITY BANK OF WASHINGTON
+      swiftCode: FSBWUS62
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    SSB1:
+      bankCode: SSB1
+      bankName: 1ST SOURCE BANK
+      swiftCode: SRCEUS31
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    SSB2:
+      bankCode: SSB2
+      bankName: 1ST STATE BANK, INC.
+      swiftCode: TTAEUS33
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    FCL:
+      bankCode: FCL
+      bankName: 337 FRONTIER CAPITAL LP
+      swiftCode: FRCLUS31
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    CL:
+      bankCode: CL
+      bankName: 9823 CAPITAL, LP
+      swiftCode: CPLTUS42
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    AFS1:
+      bankCode: AFS1
+      bankName: ABACUS FEDERAL SAVINGS BANK
+      swiftCode: AFSBUS33
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    AFG1:
+      bankCode: AFG1
+      bankName: ABACUS FINANCIAL GROUP, INC.
+      swiftCode: ABFGUS41
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    ACB3:
+      bankCode: ACB3
+      bankName: ABANCA CORPORACION BANCARIA SA
+      swiftCode: CAGLUS3M
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    ABN:
+      bankCode: ABN
+      bankName: ACADEMY BANK, N.A.
+      swiftCode: ACAYUS41
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    ASI2:
+      bankCode: ASI2
+      bankName: ACADEMY SECURITIES, INC.
+      swiftCode: ACEEUS31
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    ASI3:
+      bankCode: ASI3
+      bankName: ACADEMY SECURITIES, INC.
+      swiftCode: ACEEUS3A
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    ASL:
+      bankCode: ASL
+      bankName: ACCESS SECURITIES, LLC
+      swiftCode: ACSUUS31
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    ASI4:
+      bankCode: ASI4
+      bankName: ACCI SECURITIES INC.
+      swiftCode: ACSEUS31
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    ACG:
+      bankCode: ACG
+      bankName: ACI CAPITAL GROUP, LLC
+      swiftCode: ACIXUS31
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    ACM2:
+      bankCode: ACM2
+      bankName: ACORN CAPITAL MANAGEMENT, LLC
+      swiftCode: ACNLUS31
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    AAC:
+      bankCode: AAC
+      bankName: ACR ALPINE CAPITAL RESEARCH, LLC
+      swiftCode: ANMLUS41
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    ACB4:
+      bankCode: ACB4
+      bankName: ADAMS COMMUNITY BANK
+      swiftCode: ADCYUS32
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    ACM3:
+      bankCode: ACM3
+      bankName: ADELANTE CAPITAL MANAGEMENT LLC
+      swiftCode: ACTLUS61
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    ATC:
+      bankCode: ATC
+      bankName: ADIRONDACK TRUST COMPANY FINANCIAL SERVICES INC
+      swiftCode: ADTRUS31
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    ACH:
+      bankCode: ACH
+      bankName: ADVANTAGE CAPITAL HOLDINGS LLC
+      swiftCode: ACOCUS31
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    AFC:
+      bankCode: AFC
+      bankName: ADVANTAGE FEDERAL CREDIT UNION
+      swiftCode: AFCUUS33
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    ACM4:
+      bankCode: ACM4
+      bankName: ADVENT CAPITAL MANAGEMENT, LLC
+      swiftCode: ADCMUS3B
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    ACM5:
+      bankCode: ACM5
+      bankName: ADVENT CAPITAL MANAGEMENT, LLC
+      swiftCode: ADCMUS31
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    AFC1:
+      bankCode: AFC1
+      bankName: AEGIS FINANCIAL CORPORATION
+      swiftCode: BGBCUS31
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    AUI:
+      bankCode: AUI
+      bankName: AEGON USA INVESTMENT MANAGEMENT, LLC
+      swiftCode: AEGUUS42
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    AUI1:
+      bankCode: AUI1
+      bankName: AEGON USA INVESTMENT MANAGEMENT, LLC
+      swiftCode: AEGUUS44
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    APF:
+      bankCode: APF
+      bankName: AFFINITY PLUS FEDERAL CREDIT UNION
+      swiftCode: APFDUS44
+      country: US
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 6
+      riskClass: MEDIUM
+      enabled: true
+    ACL1:
+      bankCode: ACL1
+      bankName: AARNA CAPITAL LIMITED
+      swiftCode: AARPAEAA
+      country: AE
+      region: MIDDLE_EAST
+      currency: AED
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AI1:
+      bankCode: AI1
+      bankName: ABC INVESTMENTS
+      swiftCode: ABCVJOA1
+      country: JO
+      region: MIDDLE_EAST
+      currency: AED
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AIB1:
+      bankCode: AIB1
+      bankName: ABC ISLAMIC BANK (E.C)
+      swiftCode: ABCIBHBM
+      country: BH
+      region: MIDDLE_EAST
+      currency: AED
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ACL2:
+      bankCode: ACL2
+      bankName: ABRAAJ CAPITAL LIMITED
+      swiftCode: ABPPAEA1
+      country: AE
+      region: MIDDLE_EAST
+      currency: AED
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ADC:
+      bankCode: ADC
+      bankName: ABU DHABI COMMERCIAL BANK
+      swiftCode: ADCBAEAA
+      country: AE
+      region: MIDDLE_EAST
+      currency: AED
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ADC1:
+      bankCode: ADC1
+      bankName: ABU DHABI COMMERCIAL BANK - EGYPT ADCB EGYPT
+      swiftCode: ADCBEGCX
+      country: EG
+      region: MIDDLE_EAST
+      currency: AED
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ADI:
+      bankCode: ADI
+      bankName: ABU DHABI INVESTMENT AUTHORITY
+      swiftCode: ADINAEAA
+      country: AE
+      region: MIDDLE_EAST
+      currency: AED
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ADI1:
+      bankCode: ADI1
+      bankName: ABU DHABI INVESTMENT COMPANY
+      swiftCode: ADICAEAA
+      country: AE
+      region: MIDDLE_EAST
+      currency: AED
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ADI2:
+      bankCode: ADI2
+      bankName: ABU DHABI INVESTMENT COUNCIL COMPANY PJSC
+      swiftCode: ADCNAEAD
+      country: AE
+      region: MIDDLE_EAST
+      currency: AED
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ADI3:
+      bankCode: ADI3
+      bankName: ABU DHABI INVESTMENT COUNCIL COMPANY PJSC
+      swiftCode: ADCNAEAA
+      country: AE
+      region: MIDDLE_EAST
+      currency: AED
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ADI4:
+      bankCode: ADI4
+      bankName: ABU DHABI ISLAMIC BANK
+      swiftCode: ABDIAEAD
+      country: AE
+      region: MIDDLE_EAST
+      currency: AED
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ADI5:
+      bankCode: ADI5
+      bankName: ABU DHABI ISLAMIC BANK
+      swiftCode: ABDIAEAA
+      country: AE
+      region: MIDDLE_EAST
+      currency: AED
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ADI6:
+      bankCode: ADI6
+      bankName: ABU DHABI ISLAMIC BANK
+      swiftCode: ABDIQAQA
+      country: QA
+      region: MIDDLE_EAST
+      currency: AED
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ADI7:
+      bankCode: ADI7
+      bankName: ABU DHABI ISLAMIC BANK
+      swiftCode: ABDIIQBA
+      country: QA
+      region: MIDDLE_EAST
+      currency: AED
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ADI8:
+      bankCode: ADI8
+      bankName: ABU DHABI ISLAMIC BANK - EGYPT
+      swiftCode: ABDIEGCA
+      country: EG
+      region: MIDDLE_EAST
+      currency: AED
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    CP:
+      bankCode: CP
+      bankName: 1770 CAPITAL PARTNERS
+      swiftCode: CPANAU21
+      country: AU
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    SMB:
+      bankCode: SMB
+      bankName: 1ST MACRO BANK, INC. (A RURAL BANK)
+      swiftCode: MCRUPHM1
+      country: PH
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    SVB:
+      bankCode: SVB
+      bankName: 1ST VALLEY BANK INC., A DEVELOPMENT BANK
+      swiftCode: VADVPHM1
+      country: PH
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    STL:
+      bankCode: STL
+      bankName: 3 SING TRUSTEE LIMITED
+      swiftCode: SNNRHKH2
+      country: HK
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    AAA1:
+      bankCode: AAA1
+      bankName: A AND A SECURITIES INC.
+      swiftCode: SEUUPHM1
+      country: PH
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ADC2:
+      bankCode: ADC2
+      bankName: A.T. DE CASTRO SECURITIES CORP.
+      swiftCode: CASUPHM1
+      country: PH
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ASP2:
+      bankCode: ASP2
+      bankName: AADHAR SECURITIES PRIVATE LIMITED
+      swiftCode: AASVIND1
+      country: IN
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ABL3:
+      bankCode: ABL3
+      bankName: AB BANK LIMITED NEW MARINE LINES
+      swiftCode: ABBLINBB
+      country: IN
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ACA:
+      bankCode: ACA
+      bankName: AB CAPITAL AND INVESTMENT CORPORATION
+      swiftCode: CAVPPHM1
+      country: PH
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ACS5:
+      bankCode: ACS5
+      bankName: AB CAPITAL SECURITIES INC.
+      swiftCode: ANSCPHM1
+      country: PH
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ACA1:
+      bankCode: ACA1
+      bankName: ABACUS CAPITAL AND INVESTMENT CORPORATION
+      swiftCode: ACICPHM1
+      country: PH
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ASC:
+      bankCode: ASC
+      bankName: ABACUS SECURITIES CORP.
+      swiftCode: ABAEPHM1
+      country: PH
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ASC1:
+      bankCode: ASC1
+      bankName: ABCI SECURITIES COMPANY LIMITED
+      swiftCode: ABSYHKH1
+      country: HK
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ASI5:
+      bankCode: ASI5
+      bankName: ABERDEEN STANDARD INVESTMENTS (ASIA) LIMITED
+      swiftCode: ABFMSGS1
+      country: SG
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ASI6:
+      bankCode: ASI6
+      bankName: ABERDEEN STANDARD INVESTMENTS AUSTRALIA LIMITED
+      swiftCode: ABEMAU21
+      country: AU
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ACB5:
+      bankCode: ACB5
+      bankName: ABHYUDAYA CO-OPERATIVE BANK LTD.
+      swiftCode: ACBLINBB
+      country: IN
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    AAC1:
+      bankCode: AAC1
+      bankName: ABN AMRO CLEARING BANK N.V.
+      swiftCode: ABNCSGSG
+      country: SG
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    AAC2:
+      bankCode: AAC2
+      bankName: ABN AMRO CLEARING BANK N.V., SINGAPORE BRANCH
+      swiftCode: FGCISGS1
+      country: SG
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ASC2:
+      bankCode: ASC2
+      bankName: ACB SECURITIES CO., LTD
+      swiftCode: ACBSVN21
+      country: VN
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    AIB2:
+      bankCode: AIB2
+      bankName: ACE INVESTMENT BANK LIMITED
+      swiftCode: AIBMMYKL
+      country: MY
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ASC3:
+      bankCode: ASC3
+      bankName: ACE SECURITIES CO., LTD.
+      swiftCode: ACSRJPJ1
+      country: JP
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    AC:
+      bankCode: AC
+      bankName: ACORN CAPITAL
+      swiftCode: ACCAAU31
+      country: AU
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    AHC:
+      bankCode: AHC
+      bankName: ADMIRALTY HARBOUR CAPITAL LIMITED
+      swiftCode: ADHBHKH2
+      country: HK
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    AAM8:
+      bankCode: AAM8
+      bankName: ADVANCE ASSET MANAGEMENT LIMITED
+      swiftCode: AAMNAU21
+      country: AU
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ASP3:
+      bankCode: ASP3
+      bankName: AEC SECURITIES PUBLIC COMPANY LIMITED
+      swiftCode: ASPCTHB1
+      country: TH
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ASP4:
+      bankCode: ASP4
+      bankName: AEC SECURITIES PUBLIC COMPANY LIMITED
+      swiftCode: UNSETHB1
+      country: TH
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ABL4:
+      bankCode: ABL4
+      bankName: AEON BANK, LTD.
+      swiftCode: AEONJPJ1
+      country: JP
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ABL5:
+      bankCode: ABL5
+      bankName: AEON BANK, LTD.
+      swiftCode: AEONJPJT
+      country: JP
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ASL1:
+      bankCode: ASL1
+      bankName: AEVITAS SECURITIES LIMITED
+      swiftCode: LAESHKH1
+      country: HK
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ABB:
+      bankCode: ABB
+      bankName: AFFIN BANK BERHAD
+      swiftCode: ACFBMYK1
+      country: MY
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    ABB1:
+      bankCode: ABB1
+      bankName: AFFIN BANK BERHAD
+      swiftCode: PHBMMYKL
+      country: MY
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    AHI:
+      bankCode: AHI
+      bankName: AFFIN HWANG INVESTMENT BANK BERHAD
+      swiftCode: AFIDMYK1
+      country: MY
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    AHI1:
+      bankCode: AHI1
+      bankName: AFFIN HWANG INVESTMENT BANK BERHAD
+      swiftCode: PMBBMYK1
+      country: MY
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    AHI2:
+      bankCode: AHI2
+      bankName: AFFIN HWANG INVESTMENT BANK BERHAD
+      swiftCode: HDSBMY2P
+      country: MY
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    AHI3:
+      bankCode: AHI3
+      bankName: AFFIN HWANG INVESTMENT BANK BERHAD
+      swiftCode: AFUOMYK1
+      country: MY
+      region: ASIA_EAST
+      currency: USD
+      slaPostingMaxHours: 12
+      riskClass: MEDIUM
+      enabled: true
+    PSB:
+      bankCode: PSB
+      bankName: 9 PAYMENT SERVICE BANK LIMITED
+      swiftCode: IPSBNGLA
+      country: NG
+      region: AFRICA_SOUTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: HIGH
+      enabled: true
+    ABR:
+      bankCode: ABR
+      bankName: AB BANK RWANDA PLC
+      swiftCode: ABBRRWRW
+      country: RW
+      region: AFRICA_SOUTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: HIGH
+      enabled: true
+    ABZ:
+      bankCode: ABZ
+      bankName: AB BANK ZAMBIA LTD.
+      swiftCode: ABBAZMLU
+      country: ZM
+      region: AFRICA_SOUTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: HIGH
+      enabled: true
+    ABS1:
+      bankCode: ABS1
+      bankName: ABAY BANK S.C.
+      swiftCode: ABAYETAA
+      country: ET
+      region: AFRICA_SOUTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: HIGH
+      enabled: true
+    ABC:
+      bankCode: ABC
+      bankName: ABC BANKING CORPORATION LTD
+      swiftCode: ABCKMUMU
+      country: MU
+      region: AFRICA_SOUTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: HIGH
+      enabled: true
+    ACB6:
+      bankCode: ACB6
+      bankName: ABC CAPITAL BANK LIMITED
+      swiftCode: ABCFUGKA
+      country: UG
+      region: AFRICA_SOUTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: HIGH
+      enabled: true
+    ABM:
+      bankCode: ABM
+      bankName: ABSA BANK (MAURITIUS) LIMITED
+      swiftCode: BARCMUMU
+      country: MU
+      region: AFRICA_SOUTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: HIGH
+      enabled: true
+    ABB2:
+      bankCode: ABB2
+      bankName: ABSA BANK BOTSWANA LIMITED
+      swiftCode: BARCBWGX
+      country: BW
+      region: AFRICA_SOUTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: HIGH
+      enabled: true
+    ABK:
+      bankCode: ABK
+      bankName: ABSA BANK KENYA PLC
+      swiftCode: BARCKENX
+      country: KE
+      region: AFRICA_SOUTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: HIGH
+      enabled: true
+    ABM1:
+      bankCode: ABM1
+      bankName: ABSA BANK MOCAMBIQUE, SA
+      swiftCode: ABMZMZMA
+      country: MZ
+      region: AFRICA_SOUTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: HIGH
+      enabled: true
+    ABN1:
+      bankCode: ABN1
+      bankName: ABSA BANK NAMIBIA LIMITED
+      swiftCode: ABSANAN1
+      country: NA
+      region: AFRICA_SOUTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: HIGH
+      enabled: true
+    ABO:
+      bankCode: ABO
+      bankName: ABSA BANK OF GHANA LIMITED
+      swiftCode: BARCGHAC
+      country: GH
+      region: AFRICA_SOUTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: HIGH
+      enabled: true
+    ABT:
+      bankCode: ABT
+      bankName: ABSA BANK TANZANIA LIMITED
+      swiftCode: BARCTZTZ
+      country: TZ
+      region: AFRICA_SOUTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: HIGH
+      enabled: true
+    ABU:
+      bankCode: ABU
+      bankName: ABSA BANK UGANDA LIMITED
+      swiftCode: BARCUGKX
+      country: UG
+      region: AFRICA_SOUTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: HIGH
+      enabled: true
+    ABZ1:
+      bankCode: ABZ1
+      bankName: ABSA BANK ZAMBIA PLC
+      swiftCode: BARCZMLX
+      country: ZM
+      region: AFRICA_SOUTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: HIGH
+      enabled: true
+    BBU:
+      bankCode: BBU
+      bankName: 100 0/0 BANCO, BANCO UNIVERSAL C.A.
+      swiftCode: FNCOVECA
+      country: VE
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ACF:
+      bankCode: ACF
+      bankName: ACUMEN CAPITAL FINANCE PARTNERS LIMITED
+      swiftCode: ACCTCA61
+      country: CA
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ADF:
+      bankCode: ADF
+      bankName: ADMINISTRADORA DE FONDOS DE PENSIONES CAPITAL S.A.
+      swiftCode: AFNTCLRS
+      country: CL
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AII:
+      bankCode: AII
+      bankName: AGF INVESTMENTS INC.
+      swiftCode: AIVVCATT
+      country: CA
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ACP1:
+      bankCode: ACP1
+      bankName: AIR CANADA PENSION MASTER TRUST FUND
+      swiftCode: ACMTCAMM
+      country: CA
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AIM4:
+      bankCode: AIM4
+      bankName: ALBERTA INVESTMENT MANAGEMENT CORPORATION
+      swiftCode: AIMCCA61
+      country: CA
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AIM5:
+      bankCode: AIM5
+      bankName: ALBERTA INVESTMENT MANAGEMENT CORPORATION
+      swiftCode: AIMCCA66
+      country: CA
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    ABS2:
+      bankCode: ABS2
+      bankName: ALFIN BANCO S.A.
+      swiftCode: AIFNPEPL
+      country: PE
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AC1:
+      bankCode: AC1
+      bankName: ALPHAFIXE CAPITAL
+      swiftCode: ALPICAM1
+      country: CA
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+    AEB:
+      bankCode: AEB
+      bankName: AMERICAN EXPRESS BANK LTD.
+      swiftCode: AEIBARB1
+      country: AR
+      region: AMERICAS_NORTH
+      currency: USD
+      slaPostingMaxHours: 24
+      riskClass: MEDIUM
+      enabled: true
+regionalOverlays:
+  AFRICA_SOUTH:
+    timezone: Africa/Johannesburg
+    cutoffTime: '16:00'
+    settlementWindow: T+0
+    regulators:
+    - SARB
+    - FSCA
+    paymentRails:
+    - RTGS
+    - SAMOS
+    - SASWITCH
+    - EFT
+    - SWIFT
+    currency: ZAR
+    complianceFramework: FIC_ACT
+  AMERICAS_NORTH:
+    timezone: America/New_York
+    cutoffTime: '17:00'
+    settlementWindow: T+0
+    regulators:
+    - OCC
+    - FED
+    - FDIC
+    paymentRails:
+    - FEDWIRE
+    - ACH
+    - CHIPS
+    - SWIFT
+    currency: USD
+    complianceFramework: BSA_AML
+  EUROPE_WEST:
+    timezone: Europe/London
+    cutoffTime: '16:00'
+    settlementWindow: T+0
+    regulators:
+    - ECB
+    - FCA
+    - BaFin
+    - DNB
+    paymentRails:
+    - TARGET2
+    - SEPA
+    - CHAPS
+    - BACS
+    - FPS
+    - SWIFT
+    currency: EUR
+    complianceFramework: AMLD6
+  ASIA_EAST:
+    timezone: Asia/Shanghai
+    cutoffTime: '16:00'
+    settlementWindow: T+0
+    regulators:
+    - PBOC
+    - CBIRC
+    - MAS
+    - HKMA
+    paymentRails:
+    - CNAPS
+    - CIPS
+    - SWIFT
+    - RTGS
+    currency: CNY
+    complianceFramework: PBOC_AML
+  MIDDLE_EAST:
+    timezone: Asia/Dubai
+    cutoffTime: '14:00'
+    settlementWindow: T+0
+    regulators:
+    - CBUAE
+    - SAMA
+    - QCB
+    paymentRails:
+    - UAEFTS
+    - SWIFT
+    currency: AED
+    complianceFramework: CBUAE_AML

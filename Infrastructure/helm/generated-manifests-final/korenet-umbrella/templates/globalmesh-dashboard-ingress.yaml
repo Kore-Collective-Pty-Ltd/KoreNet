@@ -19,7 +19,7 @@ spec:
                 port:
                   number: 80
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: korenetcloud
       hosts:
         - globalmesh.korenet.cloud
         - id.korenet.cloud

@@ -35,12 +35,57 @@ namespace KoreChain.Validators.Services
             {
                 return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
             }
-            return await Task.FromResult(new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true });
+            
+            var nodeUrl = _configuration["KoreChain:Validators:Celo:NodeUrl"] ?? "https://forno.celo.org";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var rpcPayload = new { jsonrpc = "2.0", method = "eth_getTransactionReceipt", @params = new[] { txHash }, id = 1 };
+                var response = await httpClient.PostAsJsonAsync(nodeUrl, rpcPayload);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadAsStringAsync();
+                    if (result.Contains("\"status\":\"0x1\"") || result.Contains("\"blockNumber\""))
+                    {
+                        await _auditTrail.LogAsync("CeloValidatorService", new { action = "ValidateTransaction_Confirmed", txHash });
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true, TransactionHash = txHash };
+                    }
+                }
+                
+                await _auditTrail.LogAsync("CeloValidatorService", new { action = "ValidateTransaction_Pending", txHash });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("CeloValidatorService", new { action = "ValidateTransaction_Error", txHash, error = ex.Message });
+            }
+            
+            return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, TransactionHash = txHash, Error = "Transaction not yet confirmed" };
         }
 
         public async Task<bool> IsValidatorRunningAsync()
         {
-            return await Task.FromResult(true);
+            var nodeUrl = _configuration["KoreChain:Validators:Celo:NodeUrl"] ?? "https://forno.celo.org";
+            
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var rpcPayload = new { jsonrpc = "2.0", method = "eth_blockNumber", @params = Array.Empty<object>(), id = 1 };
+                var response = await httpClient.PostAsJsonAsync(nodeUrl, rpcPayload);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    await _auditTrail.LogAsync("CeloValidatorService", new { action = "IsValidatorRunning_Success" });
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("CeloValidatorService", new { action = "IsValidatorRunning_Error", error = ex.Message });
+            }
+            
+            return false;
         }
     }
 }

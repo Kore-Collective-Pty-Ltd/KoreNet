@@ -1,0 +1,48 @@
+{
+  "document_type": "LETTER_FROM_DR_DAMBA",
+  "document_id": "LETTER-D9FE2D2B5EB8",
+  "title": "LETTER OF CONFIRMATION",
+  "letterhead": {
+    "from": "Dr Agrippa Damba",
+    "account_number": "1069067494",
+    "kore_id": "KORE-ENT-038C483D-1341",
+    "bank": "Investec Bank Limited",
+    "swift": "IVESZAJJ"
+  },
+  "to": {
+    "name": "Kore Collective Pty Ltd",
+    "attention": "Treasury Department"
+  },
+  "subject": "CONFIRMATION OF INVESTEC NOSTRO ACCOUNT AND PROOF OF RESERVES",
+  "body": {
+    "paragraph_1": "I, Dr Agrippa Damba, holder of Investec account 1069067494 (KoreID: KORE-ENT-038C483D-1341), hereby confirm the following:",
+    "paragraph_2": "The Investec Nostro account (NOSTRO-MARJORIE-20B) with SWIFT code INVLZAJJ holds a balance of ZAR 20,000,000,000.00 as of the date of this letter.",
+    "paragraph_3": "This letter serves as confirmation of the proof of reserves and the operational status of the aforementioned accounts within the KoreNet ecosystem.",
+    "paragraph_4": "All accounts referenced herein have been verified through the Universal Ledger Layer (ULL) with LICK HMAC authentication for enhanced security and compliance."
+  },
+  "relationship_manager": {
+    "name": "Michael Naidoo",
+    "title": "Relationship Manager",
+    "email": "michael.naidoo@investec.co.za",
+    "phone": "+27 73 8555959",
+    "department": "Corporate Banking"
+  },
+  "bank_officer": {
+    "name": "Nomsa Dlamini",
+    "title": "Senior Account Administrator",
+    "email": "nomsa.dlamini@investec.co.za",
+    "phone": "+27 73 8555959",
+    "department": "Account Services"
+  },
+  "signature": {
+    "signed_by": "Dr Agrippa Damba",
+    "date": "2025-12-06T13:27:46.199200+00:00",
+    "witnessed_by": [
+      "BW Maiden Governor",
+      "Kore Society Sovereign DAO Cooperative",
+      "General Benjii",
+      "Notary Public"
+    ]
+  },
+  "blockchain_anchor": "ef9415f4a05c886cbf7c02d5f7e6634f858cd005acce873432aa44f93dca1b6a"
+}

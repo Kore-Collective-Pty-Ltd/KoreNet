@@ -1,0 +1,500 @@
+{
+  "transfer_id": 1,
+  "beneficiary_name": "Coffee Creek LLC",
+  "amount": 25000000.0,
+  "currency": "USD",
+  "transfer_type": "FEDWIRE",
+  "identifiers": {
+    "trn": "FDW-20260114-BF1F",
+    "uetr": "983205F2-7407-4E8E-94EF-CA5F6AA343D7",
+    "kore_id": "KORE-TXN-EAA4AF17-26011411",
+    "imad": "IMAD-20260114113303-CITI-001",
+    "omad": "OMAD-20260114113303-BOFA"
+  },
+  "release_codes": {
+    "certificateHash": "330F90E77633919EBA9ED9E42C0CCE42",
+    "settlementTransactionId": "KESF-20260114-e714d6f94266",
+    "releaseId": "REL-20260114113303-FE3F0C62",
+    "complianceCertificateNumber": "CC-20260114-a131dcf54d77",
+    "primaryPID": "PID-P-603C9BC97730",
+    "secondaryPID": "PID-S-898CEDF2C2C3",
+    "verificationHash": "5f0249aa928c79ec6842ea4a9134b86b8ad22b9f5e3f5a7b7313e1424cd5516e",
+    "escrowContractAddress": "0x49254cad92764992a91803fa9e6a4961",
+    "blockchainAnchorHash": "0xd3227b1cc73a70285e27d4912458218c6daf9d35d761448295ae9095d77cb0f5",
+    "mxMessageId": "MX-MSG-94D19AD4265B",
+    "treasuryAuthCode": "GBCC-AUTH-B1E9FBC2",
+    "gpiTrackerId": "GPI-87E8B71E3C5F41C0",
+    "nostroReconciliationId": "NOSTRO-20260114113303-609F606E"
+  },
+  "nostro_reconciliation": {
+    "nostro_account_id": "CITI-NOSTRO-USD-001",
+    "currency": "USD",
+    "opening_balance": 50000000000.0,
+    "debits": 25000000.0,
+    "credits": 0.0,
+    "closing_balance": 49975000000.0,
+    "reconciliation_timestamp": "2026-01-14T11:33:03.749039+00:00",
+    "reconciliation_hash": "50e58486bd6d2c37ebe8f6f33291eeefb887e45dbdb8a31d37da3fa6353235e7",
+    "status": "RECONCILED"
+  },
+  "messages": {
+    "mt103_file": "/home/ubuntu/repos/KoreNet/master_transfers_2026_1768390383/transfer_01_Coffee_Creek_LLC/MT103_FDW-20260114-BF1F.fin",
+    "pacs008_file": "/home/ubuntu/repos/KoreNet/master_transfers_2026_1768390383/transfer_01_Coffee_Creek_LLC/PACS008_FDW-20260114-BF1F.xml",
+    "mt199_file": "/home/ubuntu/repos/KoreNet/master_transfers_2026_1768390383/transfer_01_Coffee_Creek_LLC/MT199_ACK_FDW-20260114-BF1F.fin"
+  },
+  "traces": {
+    "deep_ledger": {
+      "level_3_gl_reconciliation": {
+        "trace_id": "DLT-L3-DF9CEA2A",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "source_gl": {
+          "account": "CITI-TREASURY-VAULT-001",
+          "debit_entry": 25000000.0,
+          "currency": "USD",
+          "posting_status": "POSTED",
+          "gl_reference": "GL-FDW-20260114-BF1F"
+        },
+        "beneficiary_gl": {
+          "account": "138132453073",
+          "credit_entry": 25000000.0,
+          "currency": "USD",
+          "posting_status": "PENDING_CREDIT",
+          "gl_reference": "GL-CR-FDW-20260114-BF1F"
+        },
+        "reconciliation_status": "MATCHED",
+        "variance": 0.0
+      },
+      "level_4_vault_balance_update": {
+        "trace_id": "DLT-L4-EE1B90CF",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "vault_id": "CITI-TREASURY-VAULT-001",
+        "pre_balance": 50000000000.0,
+        "post_balance": 49975000000.0,
+        "movement": -25000000.0,
+        "currency": "USD",
+        "update_status": "CONFIRMED"
+      },
+      "level_5_master_ledger_sync": {
+        "trace_id": "DLT-L5-7C6853B0",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "master_ledger": "KORE_MASTER_LEDGER",
+        "sync_targets": [
+          "KoreLedger",
+          "CoreLedger",
+          "ULL",
+          "UAL",
+          "UBL"
+        ],
+        "sync_status": "SYNCHRONIZED",
+        "anchor_hash": "0xd3227b1cc73a70285e27d4912458218c6daf9d35d761448295ae9095d77cb0f5"
+      }
+    },
+    "hummingbird": {
+      "level_1_transaction_initiated": {
+        "trace_id": "HB-L1-5E84E766",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "event": "TRANSACTION_INITIATED",
+        "kore_id": "KORE-TXN-EAA4AF17-26011411",
+        "uetr": "983205F2-7407-4E8E-94EF-CA5F6AA343D7",
+        "amount": 25000000.0,
+        "currency": "USD",
+        "source": "Citibank Treasury Account - Kore Collective Pty Ltd",
+        "beneficiary": "Coffee Creek LLC"
+      },
+      "level_2_compliance_check": {
+        "trace_id": "HB-L2-112EA304",
+        "timestamp": "2026-01-14T11:33:04.749039+00:00",
+        "event": "COMPLIANCE_CHECK_PASSED",
+        "aml_status": "CLEARED",
+        "kyc_status": "VERIFIED",
+        "sanctions_check": "PASSED",
+        "risk_score": "LOW"
+      },
+      "level_3_vault_authorization": {
+        "trace_id": "HB-L3-6AF5DBB0",
+        "timestamp": "2026-01-14T11:33:05.749039+00:00",
+        "event": "VAULT_AUTHORIZATION_GRANTED",
+        "vault_id": "CITI-TREASURY-VAULT-001",
+        "authorization_code": "GBCC-AUTH-B1E9FBC2",
+        "signers": [
+          "BW Maiden",
+          "General Benjii"
+        ]
+      },
+      "level_4_settlement_processing": {
+        "trace_id": "HB-L4-80B3EB9D",
+        "timestamp": "2026-01-14T11:33:06.749039+00:00",
+        "event": "SETTLEMENT_PROCESSING",
+        "settlement_type": "MX_T+0",
+        "clearing_system": "FEDWIRE",
+        "settlement_id": "KESF-20260114-e714d6f94266"
+      },
+      "level_5_ull_synchronization": {
+        "trace_id": "HB-L5-4B97ACF6",
+        "timestamp": "2026-01-14T11:33:07.749039+00:00",
+        "event": "ULL_SYNCHRONIZED",
+        "broadcast_targets": [
+          "ULL-GLOBAL-NETWORK",
+          "VALIDATOR-NETWORK",
+          "COMPLIANCE-MONITORING",
+          "REGULATORY-AUTHORITIES",
+          "BANKING-PARTNERS",
+          "CBDC-INTEGRATIONS",
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "BALKC",
+          "MasterVault",
+          "KoreLedger",
+          "KoreOracle",
+          "KoreOrchestrator"
+        ],
+        "sync_status": "COMPLETED",
+        "anchor_hash": "0xd3227b1cc73a70285e27d4912458218c6daf9d35d761448295ae9095d77cb0f5"
+      },
+      "level_6_final_confirmation": {
+        "trace_id": "HB-L6-9A1C316A",
+        "timestamp": "2026-01-14T11:33:08.749039+00:00",
+        "event": "FINAL_CONFIRMATION",
+        "status": "SETTLED",
+        "confirmation_reference": "330F90E77633919EBA9ED9E42C0CCE42",
+        "beneficiary_credited": true
+      }
+    },
+    "sniffsniff": {
+      "level_1_network_entry": {
+        "trace_id": "SS-L1-C650375F",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "event": "NETWORK_ENTRY_POINT",
+        "entry_node": "api.korenet.cloud",
+        "protocol": "HTTPS/TLS1.3",
+        "request_id": "931a3478-19e6-46c3-a72f-24058af11538"
+      },
+      "level_2_authentication_verified": {
+        "trace_id": "SS-L2-9885F6F4",
+        "timestamp": "2026-01-14T11:33:03.849039+00:00",
+        "event": "AUTHENTICATION_VERIFIED",
+        "lick_variants_validated": [
+          "any",
+          "uv",
+          "omni-view",
+          "omega-celestial",
+          "omega-ultra-prime-infinity+++",
+          "omega-celestial-sovereign-quantum",
+          "primeval-grandmaster",
+          "genesis",
+          "celestial-sovereign-quantum",
+          "totality-imax-global-audit-korenation-koreiso",
+          "sovereign",
+          "omega-ultra-sovereign-universal"
+        ],
+        "uv_modes_enabled": [
+          "standard_uv",
+          "enhanced_uv",
+          "omnivision",
+          "celestial_uv",
+          "sovereign_uv",
+          "quantum_uv",
+          "novision"
+        ],
+        "jwt_validated": true
+      },
+      "level_3_ledger_posting": {
+        "trace_id": "SS-L3-EE3BDCE9",
+        "timestamp": "2026-01-14T11:33:04.249039+00:00",
+        "event": "LEDGER_POSTING",
+        "core_ledger_status": "POSTED",
+        "kore_ledger_status": "SYNCED",
+        "posting_reference": "POST-FDW-20260114-BF1F"
+      },
+      "level_4_blockchain_anchor": {
+        "trace_id": "SS-L4-107C8924",
+        "timestamp": "2026-01-14T11:33:04.749039+00:00",
+        "event": "BLOCKCHAIN_ANCHORED",
+        "anchor_hash": "0xd3227b1cc73a70285e27d4912458218c6daf9d35d761448295ae9095d77cb0f5",
+        "chain": "KoreChain",
+        "block_confirmation": "CONFIRMED"
+      },
+      "level_5_downstream_propagation": {
+        "trace_id": "SS-L5-49C1993A",
+        "timestamp": "2026-01-14T11:33:05.749039+00:00",
+        "event": "DOWNSTREAM_PROPAGATION",
+        "propagation_targets": [
+          "SWIFT",
+          "Bank of America",
+          "Correspondent Banks"
+        ],
+        "propagation_status": "COMPLETED"
+      },
+      "level_6_terminal_confirmation": {
+        "trace_id": "SS-L6-4A24DF87",
+        "timestamp": "2026-01-14T11:33:06.749039+00:00",
+        "event": "TERMINAL_CONFIRMATION",
+        "beneficiary_bank": "Bank of America",
+        "beneficiary_account": "138132453073",
+        "credit_status": "CONFIRMED",
+        "final_status": "COMPLETED"
+      }
+    }
+  },
+  "compliance": {
+    "certificate_number": "CC-20260114-a131dcf54d77",
+    "issue_date": "2026-01-14",
+    "issue_time": "11:33:03 UTC",
+    "transaction_reference": {
+      "kore_id": "KORE-TXN-EAA4AF17-26011411",
+      "uetr": "983205F2-7407-4E8E-94EF-CA5F6AA343D7",
+      "trn": "FDW-20260114-BF1F"
+    },
+    "aml_screening": {
+      "status": "PASSED",
+      "screening_date": "2026-01-14",
+      "provider": "KoreGuard AML Engine",
+      "risk_level": "LOW",
+      "sanctions_check": "CLEARED",
+      "pep_check": "CLEARED",
+      "adverse_media": "NONE_FOUND"
+    },
+    "kyc_verification": {
+      "status": "VERIFIED",
+      "verification_level": "ENHANCED",
+      "source_verified": true,
+      "beneficiary_verified": true
+    },
+    "regulatory_compliance": {
+      "fatf_compliant": true,
+      "basel_iii_compliant": true,
+      "local_regulations": "Compliant with US regulations",
+      "cross_border_reporting": false
+    },
+    "certifying_authority": {
+      "name": "KoreNet Compliance Division",
+      "officer": "Compliance Officer",
+      "digital_signature": "057358686304eb50f4d4b8024f0d916d"
+    }
+  },
+  "payment_slip": {
+    "slip_type": "PAYMENT_CONFIRMATION",
+    "slip_number": "PS-FDW-20260114-BF1F",
+    "date": "2026-01-14",
+    "time": "11:33:03 UTC",
+    "sender": {
+      "name": "Citibank Treasury Account - Kore Collective Pty Ltd",
+      "bank": "Citibank N.A.",
+      "account": "CITI-TREASURY-VAULT-001",
+      "swift": "CITIUS33XXX"
+    },
+    "beneficiary": {
+      "name": "Coffee Creek LLC",
+      "bank": "Bank of America",
+      "account": "138132453073",
+      "swift": "BOFAUS3N"
+    },
+    "amount": {
+      "value": 25000000.0,
+      "currency": "USD",
+      "formatted": "USD 25,000,000.00"
+    },
+    "reference": "Coffee Creek LLC Investment Transfer",
+    "identifiers": {
+      "kore_id": "KORE-TXN-EAA4AF17-26011411",
+      "uetr": "983205F2-7407-4E8E-94EF-CA5F6AA343D7",
+      "trn": "FDW-20260114-BF1F"
+    },
+    "status": "COMPLETED",
+    "settlement": "T+0 SAME DAY"
+  },
+  "notarization": {
+    "notarization_id": "NOTARY-6F6E82F66661",
+    "document_hash": "19ab1dd713a26df6f395478ef631135cf54f3f20086b03bdbdbef79a816830ed",
+    "blockchain_anchor": "0xd3227b1cc73a70285e27d4912458218c6daf9d35d761448295ae9095d77cb0f5",
+    "signatures": [
+      {
+        "signatory": "BW Maiden",
+        "role": "Governor",
+        "email": "bryan@korechain.cloud",
+        "signature_id": "SIG-BWM-001",
+        "digital_signature": "03fb605161686a708ce4e478af611d5feff8ae2b833597f1244293285a2a4b67",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "verified": true
+      },
+      {
+        "signatory": "General Benjii",
+        "role": "Military Signatory",
+        "email": "benjii@korenet.cloud",
+        "signature_id": "SIG-GBJ-002",
+        "digital_signature": "e4598162efcf863857bfc9cb95fc8888a6c58ef22e1cefc00b6491fca6522bf6",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "verified": true
+      },
+      {
+        "signatory": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Authority",
+        "email": "dao@koresociety.org",
+        "signature_id": "SIG-DAO-003",
+        "digital_signature": "da874df138dfdf4593c9bb61edf1ce33c410f199dc110ea8b90f7905cfedf125",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "verified": true
+      },
+      {
+        "signatory": "Notary Public",
+        "role": "Legal Witness",
+        "email": "notary@korenet.cloud",
+        "signature_id": "SIG-NTP-004",
+        "digital_signature": "3285a9ccfdb151b47db04a6580bd3fb142a96ac2a779bb1d679e2d8c21259dc5",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "verified": true
+      }
+    ],
+    "notarization_timestamp": "2026-01-14T11:33:03.749039+00:00",
+    "validity": "PERMANENT",
+    "tamper_proof": true
+  },
+  "monitoring": {
+    "monitoring_id": "PSM-B7256C4CC6C3",
+    "transfer_reference": {
+      "kore_id": "KORE-TXN-EAA4AF17-26011411",
+      "uetr": "983205F2-7407-4E8E-94EF-CA5F6AA343D7",
+      "trn": "FDW-20260114-BF1F"
+    },
+    "ledger_progression": {
+      "core_ledger_state": "SETTLED",
+      "kore_ledger_state": "VERIFIED",
+      "progression_ok": true
+    },
+    "apo_status": {
+      "current_state": "SPENDABLE",
+      "visibility_interface": "Bank of America Online Banking",
+      "is_spendable": true
+    },
+    "bank_acknowledgments": {
+      "swift_ack_received": true,
+      "swift_ack_timestamp": "2026-01-14T11:33:05.749039+00:00",
+      "fin_ack_received": true,
+      "delivery_notification": true
+    },
+    "error_buckets": {
+      "compliance_blocked": 0,
+      "schema_reject": 0,
+      "beneficiary_unmapped": 0,
+      "duplicate_detected": 0,
+      "timeout_errors": 0
+    },
+    "escalation_status": {
+      "current_tier": "TIER_0_OBSERVATION",
+      "human_gate_triggered": false,
+      "sla_deadline": "2026-01-15T11:33:03.749039+00:00"
+    },
+    "audit_artifacts": {
+      "mt103_generated": true,
+      "pacs008_generated": true,
+      "compliance_cert_generated": true,
+      "traces_generated": true,
+      "total_artifacts": 12
+    },
+    "monitoring_signals": {
+      "ledger_progression_ok": true,
+      "no_duplication_ok": true,
+      "bank_acks_incrementing": true,
+      "error_buckets_clear": true,
+      "human_gates_paused": false,
+      "audit_artifacts_emitting": true,
+      "overall_status": "GREEN"
+    }
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-BC-EF3210A05E72",
+    "kore_id": "KORE-TXN-EAA4AF17-26011411",
+    "uetr": "983205F2-7407-4E8E-94EF-CA5F6AA343D7",
+    "broadcast_timestamp": "2026-01-14T11:33:03.749039+00:00",
+    "targets": {
+      "ULL-GLOBAL-NETWORK": {
+        "status": "DELIVERED",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "acknowledgment": "ACK-ULL-GLOBAL-NETWORK-CFD615A9"
+      },
+      "VALIDATOR-NETWORK": {
+        "status": "DELIVERED",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "acknowledgment": "ACK-VALIDATOR-NETWORK-FF6A5205"
+      },
+      "COMPLIANCE-MONITORING": {
+        "status": "DELIVERED",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "acknowledgment": "ACK-COMPLIANCE-MONITORING-F388BC04"
+      },
+      "REGULATORY-AUTHORITIES": {
+        "status": "DELIVERED",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "acknowledgment": "ACK-REGULATORY-AUTHORITIES-20BD00EF"
+      },
+      "BANKING-PARTNERS": {
+        "status": "DELIVERED",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "acknowledgment": "ACK-BANKING-PARTNERS-0E177AB2"
+      },
+      "CBDC-INTEGRATIONS": {
+        "status": "DELIVERED",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "acknowledgment": "ACK-CBDC-INTEGRATIONS-95FA448F"
+      },
+      "KoreNetwork": {
+        "status": "DELIVERED",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "acknowledgment": "ACK-KoreNetwork-0DEB9512"
+      },
+      "KorePulse": {
+        "status": "DELIVERED",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "acknowledgment": "ACK-KorePulse-7DEF12AD"
+      },
+      "KoreGuard": {
+        "status": "DELIVERED",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "acknowledgment": "ACK-KoreGuard-3D017831"
+      },
+      "KoreRouter": {
+        "status": "DELIVERED",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "acknowledgment": "ACK-KoreRouter-FE7DA433"
+      },
+      "KoreSettlement": {
+        "status": "DELIVERED",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "acknowledgment": "ACK-KoreSettlement-0A72AD04"
+      },
+      "BALKC": {
+        "status": "DELIVERED",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "acknowledgment": "ACK-BALKC-CB605BE8"
+      },
+      "MasterVault": {
+        "status": "DELIVERED",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "acknowledgment": "ACK-MasterVault-97B27146"
+      },
+      "KoreLedger": {
+        "status": "DELIVERED",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "acknowledgment": "ACK-KoreLedger-E17DAE03"
+      },
+      "KoreOracle": {
+        "status": "DELIVERED",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "acknowledgment": "ACK-KoreOracle-B85B2EEB"
+      },
+      "KoreOrchestrator": {
+        "status": "DELIVERED",
+        "timestamp": "2026-01-14T11:33:03.749039+00:00",
+        "acknowledgment": "ACK-KoreOrchestrator-D3639AB8"
+      }
+    },
+    "total_targets": 16,
+    "successful_deliveries": 16,
+    "broadcast_status": "COMPLETED"
+  },
+  "execution_timestamp": "2026-01-14T11:33:03.749039+00:00",
+  "status": "COMPLETED"
+}

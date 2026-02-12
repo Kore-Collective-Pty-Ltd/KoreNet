@@ -29,7 +29,7 @@ if ! kubectl get deployment -n ingress-nginx ingress-nginx-controller &>/dev/nul
     helm install ingress-nginx ingress-nginx/ingress-nginx \
         --namespace ingress-nginx \
         --create-namespace \
-        --set controller.service.loadBalancerIP=4.236.240.87
+        --set controller.service.loadBalancerIP=4.157.37.241
 else
     echo "✅ NGINX Ingress Controller is already deployed"
 fi

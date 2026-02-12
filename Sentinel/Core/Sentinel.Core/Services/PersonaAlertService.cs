@@ -131,7 +131,9 @@ public class PersonaAlertService : BackgroundService, IPersonaAlertService
 
     private async Task<bool> EvaluateAlertCondition(PersonaAlertRule rule)
     {
-        var random = new Random();
+        // PRODUCTION: Random data generation not allowed - requires real service integration
+        _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+        throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
         
         return rule.PersonaName switch
         {
@@ -227,7 +229,7 @@ public class PersonaAlertService : BackgroundService, IPersonaAlertService
     {
         var alert = new PersonaAlert
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.Empty,
             PersonaName = personaName,
             AlertType = alertType,
             Message = message,

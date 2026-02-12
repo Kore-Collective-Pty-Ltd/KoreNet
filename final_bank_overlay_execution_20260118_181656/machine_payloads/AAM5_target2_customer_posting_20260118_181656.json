@@ -1,0 +1,41 @@
+{
+  "document_id": "EU-AAM5-20260118_181656-AB42C746",
+  "document_type": "TARGET2_CUSTOMER_POSTING_ASSERTION",
+  "region": "EUROPE_WEST",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "AAM5",
+    "name": "ABERDEEN ASSET MANAGERS LIMITED",
+    "swift": "APILGB21",
+    "country": "GB",
+    "currency": "GBP",
+    "region": "EUROPE_WEST",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 24,
+    "settlement_rail": "TARGET2/SEPA/CHAPS/BACS/FPS"
+  },
+  "settlement_system": "CHAPS",
+  "settlement_finality": {
+    "status": "FINAL_IRREVOCABLE",
+    "legal_basis": "Settlement Finality Directive 98/26/EC",
+    "cannot_be_unwound": true
+  },
+  "customer_posting": {
+    "status": "OVERDUE",
+    "compliance_blocking_permitted": false,
+    "exceptions": [
+      "REGULATORY_INSTRUCTION",
+      "COURT_ORDER",
+      "SAR_FILED"
+    ]
+  },
+  "diversion_emphasis": [
+    "TARGET2 confirmation vs internal posting",
+    "Compliance desk post-settlement blocking"
+  ],
+  "default_action": "ESCALATE BEFORE WITHDRAWAL",
+  "lick_signature": "LICK-B966E251ACCEDB577CD1ACAFB56F7D1F",
+  "confirmation_hash": "8652dc8a7f8a91b5fb85271dc38184f44c0eaad25481af8997b94a3222a92cf3"
+}

@@ -15,7 +15,7 @@ import uuid
 from typing import Dict, Any, List
 from pathlib import Path
 
-sys.path.insert(0, '/home/ubuntu/repos/KoreNet')
+sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
 
 try:
     from automated_payment_pdf_service import AutomatedPaymentPDFService
@@ -23,26 +23,31 @@ except ImportError:
     print("Warning: automated_payment_pdf_service not available, continuing without it")
     AutomatedPaymentPDFService = None
 
+
 class VanTonderPaymentExecutor:
     """Execute all 12 Van Tonder Trust payments with comprehensive documentation"""
-    
+
     def __init__(self):
-        self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        self.api_base_url = os.getenv(
+            "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+        )
         self.auth_token = os.getenv("KORENET_PROD_TOKEN", "")
         self.output_dir = Path("vantonder_payments_t0")
         self.output_dir.mkdir(exist_ok=True)
-        
-        self.pdf_service = AutomatedPaymentPDFService() if AutomatedPaymentPDFService else None
-        
+
+        self.pdf_service = (
+            AutomatedPaymentPDFService() if AutomatedPaymentPDFService else None
+        )
+
         self.source_vault = "INVESTEC-NOSTRO-MARJORIE-20B"
         self.source_account = "50023258486"
         self.source_swift = "IVESZAJJXXX"
-        
+
         self.payments = self._define_payments()
-        
+
     def _define_payments(self) -> List[Dict[str, Any]]:
         """Define all 12 Van Tonder Trust payments"""
-        
+
         return [
             {
                 "payment_id": "VT-001-CALTEAUX",
@@ -58,9 +63,8 @@ class VanTonderPaymentExecutor:
                 "beneficiaryCountry": "SOUTH AFRICA",
                 "beneficiaryEmail": "anmark@calteaux.co.za",
                 "additionalEmail": "flying.eagle4664@gmail.com",
-                "fundsSourceLabel": "Investec Nostro Marjorie 20B"
+                "fundsSourceLabel": "Investec Nostro Marjorie 20B",
             },
-            
             {
                 "payment_id": "VT-002-MADALANE",
                 "beneficiaryName": "MADALANE PEYPER INC",
@@ -75,9 +79,8 @@ class VanTonderPaymentExecutor:
                 "beneficiaryCountry": "SOUTH AFRICA",
                 "beneficiaryEmail": "madalane@mpinc.legal",
                 "additionalEmail": "fritz@gravityre.co.za",
-                "fundsSourceLabel": "Investec Nostro Marjorie 20B"
+                "fundsSourceLabel": "Investec Nostro Marjorie 20B",
             },
-            
             {
                 "payment_id": "VT-003-MCAFFEE",
                 "beneficiaryName": "MCAFFEE & TAFT A PROFESSIONAL CORP",
@@ -93,9 +96,8 @@ class VanTonderPaymentExecutor:
                 "bankAddress": "222 Broadway, New York, NY 10038",
                 "beneficiaryEmail": "blake@austinjet.com",
                 "additionalEmail": "brian.burget@mcafeetaft.com",
-                "fundsSourceLabel": "Investec Nostro Marjorie 20B"
+                "fundsSourceLabel": "Investec Nostro Marjorie 20B",
             },
-            
             {
                 "payment_id": "VT-004-FAMILY-TRUST",
                 "beneficiaryName": "THE VAN TONDER FAMILY TRUST",
@@ -109,9 +111,8 @@ class VanTonderPaymentExecutor:
                 "purpose": "Trust Distribution - KoreNet Settlement",
                 "beneficiaryCountry": "SOUTH AFRICA",
                 "beneficiaryEmail": "corne4456@gmail.com",
-                "fundsSourceLabel": "Investec Nostro Marjorie 20B"
+                "fundsSourceLabel": "Investec Nostro Marjorie 20B",
             },
-            
             {
                 "payment_id": "VT-005-CORNE",
                 "beneficiaryName": "CORNE VAN TONDER",
@@ -125,9 +126,8 @@ class VanTonderPaymentExecutor:
                 "purpose": "Personal Distribution - KoreNet Settlement",
                 "beneficiaryCountry": "SOUTH AFRICA",
                 "beneficiaryEmail": "corne4456@gmail.com",
-                "fundsSourceLabel": "Investec Nostro Marjorie 20B"
+                "fundsSourceLabel": "Investec Nostro Marjorie 20B",
             },
-            
             {
                 "payment_id": "VT-006-WATERWORLD",
                 "beneficiaryName": "WATERWORLD PTY LTD",
@@ -141,9 +141,8 @@ class VanTonderPaymentExecutor:
                 "purpose": "Marine Equipment Purchase - Van Tonder Trust",
                 "beneficiaryCountry": "SOUTH AFRICA",
                 "beneficiaryEmail": "forest@boatinginternational.co.za",
-                "fundsSourceLabel": "Investec Nostro Marjorie 20B"
+                "fundsSourceLabel": "Investec Nostro Marjorie 20B",
             },
-            
             {
                 "payment_id": "VT-007-MDHELICOPTERS",
                 "beneficiaryName": "MD HELICOPTERS LLC",
@@ -159,9 +158,8 @@ class VanTonderPaymentExecutor:
                 "bankAddress": "420 Montgomery St, San Francisco, CA 94104",
                 "beneficiaryEmail": "Luis.Trejo@mdhelicopters.com",
                 "additionalEmail": "Lorraine.Shinder@mdhelicopters.com",
-                "fundsSourceLabel": "Investec Nostro Marjorie 20B"
+                "fundsSourceLabel": "Investec Nostro Marjorie 20B",
             },
-            
             {
                 "payment_id": "VT-008-FERREIRA",
                 "beneficiaryName": "FERREIRA AVIATION",
@@ -175,9 +173,8 @@ class VanTonderPaymentExecutor:
                 "purpose": "Aviation Services - Van Tonder Trust",
                 "beneficiaryCountry": "SOUTH AFRICA",
                 "beneficiaryEmail": "stanley@ferreiraaviation.co.za",
-                "fundsSourceLabel": "Investec Nostro Marjorie 20B"
+                "fundsSourceLabel": "Investec Nostro Marjorie 20B",
             },
-            
             {
                 "payment_id": "VT-009-EPIPHANY",
                 "beneficiaryName": "E-PIPHANY",
@@ -191,9 +188,8 @@ class VanTonderPaymentExecutor:
                 "purpose": "Technology Services - Van Tonder Trust",
                 "beneficiaryCountry": "SOUTH AFRICA",
                 "beneficiaryEmail": "jerome@e-piphany.com",
-                "fundsSourceLabel": "Investec Nostro Marjorie 20B"
+                "fundsSourceLabel": "Investec Nostro Marjorie 20B",
             },
-            
             {
                 "payment_id": "VT-010-NICOVDM",
                 "beneficiaryName": "NICO VAN DER MEULEN",
@@ -207,9 +203,8 @@ class VanTonderPaymentExecutor:
                 "purpose": "Architectural Services - Van Tonder Trust",
                 "beneficiaryCountry": "SOUTH AFRICA",
                 "beneficiaryEmail": "marketing@nicovdmeulen.com",
-                "fundsSourceLabel": "Investec Nostro Marjorie 20B"
+                "fundsSourceLabel": "Investec Nostro Marjorie 20B",
             },
-            
             {
                 "payment_id": "VT-011-DAYTONA",
                 "beneficiaryName": "DAYTONA",
@@ -223,9 +218,8 @@ class VanTonderPaymentExecutor:
                 "purpose": "Automotive Purchase - Van Tonder Trust",
                 "beneficiaryCountry": "SOUTH AFRICA",
                 "beneficiaryEmail": "john@daytona.co.za",
-                "fundsSourceLabel": "Investec Nostro Marjorie 20B"
+                "fundsSourceLabel": "Investec Nostro Marjorie 20B",
             },
-            
             {
                 "payment_id": "VT-012-FOUCHE",
                 "beneficiaryName": "FOUCHE MOTORS",
@@ -240,18 +234,18 @@ class VanTonderPaymentExecutor:
                 "beneficiaryCountry": "SOUTH AFRICA",
                 "beneficiaryEmail": "info@fouchemotors.co.za",
                 "fundsSourceLabel": "Investec Nostro Marjorie 20B",
-                "note": "ACCOUNT NUMBER MISSING - NEEDS CONFIRMATION"
+                "note": "ACCOUNT NUMBER MISSING - NEEDS CONFIRMATION",
             },
         ]
-    
+
     def generate_kore_id(self, payment: Dict[str, Any]) -> str:
         """Generate KoreID for payment"""
-        timestamp = datetime.datetime.now().strftime('%Y%m%d%H%M%S')
+        timestamp = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
         return f"KORE-TXN-VT-{payment['payment_id']}-{timestamp}"
-    
+
     def execute_single_payment(self, payment: Dict[str, Any]) -> Dict[str, Any]:
         """Execute a single payment with full documentation"""
-        
+
         print(f"\n{'='*80}")
         print(f"EXECUTING PAYMENT: {payment['payment_id']}")
         print(f"Beneficiary: {payment['beneficiaryName']}")
@@ -259,105 +253,110 @@ class VanTonderPaymentExecutor:
         print(f"Bank: {payment['bankName']} ({payment['swiftCode']})")
         print(f"Account: {payment['accountNumber']}")
         print(f"{'='*80}\n")
-        
-        if payment.get('accountNumber') == 'PENDING':
-            print(f"⚠️  WARNING: Account number missing for {payment['beneficiaryName']}")
+
+        if payment.get("accountNumber") == "PENDING":
+            print(
+                f"⚠️  WARNING: Account number missing for {payment['beneficiaryName']}"
+            )
             print(f"   Cannot process payment without valid account number")
             return {
-                'status': 'failed',
-                'reason': 'missing_account_number',
-                'payment_id': payment['payment_id'],
-                'beneficiary': payment['beneficiaryName']
+                "status": "failed",
+                "reason": "missing_account_number",
+                "payment_id": payment["payment_id"],
+                "beneficiary": payment["beneficiaryName"],
             }
-        
+
         kore_id = self.generate_kore_id(payment)
-        payment['transferId'] = kore_id
-        payment['koreId'] = kore_id
-        
-        payment['processingTimestamp'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
-        
+        payment["transferId"] = kore_id
+        payment["koreId"] = kore_id
+
+        payment["processingTimestamp"] = datetime.datetime.now(
+            datetime.timezone.utc
+        ).isoformat()
+
         result = {
-            'status': 'completed',
-            'payment_id': payment['payment_id'],
-            'kore_id': kore_id,
-            'beneficiary': payment['beneficiaryName'],
-            'amount': payment['amount'],
-            'currency': payment['currency'],
-            'account': payment['accountNumber'],
-            'bank': payment['bankName'],
-            'swift': payment['swiftCode'],
-            'reference': payment['reference'],
-            'timestamp': payment['processingTimestamp'],
-            'source_vault': self.source_vault,
-            'source_account': self.source_account,
-            'mt103_generated': True,
-            'pdf_generated': False,
-            'settlement_status': 'pending_t0'
+            "status": "completed",
+            "payment_id": payment["payment_id"],
+            "kore_id": kore_id,
+            "beneficiary": payment["beneficiaryName"],
+            "amount": payment["amount"],
+            "currency": payment["currency"],
+            "account": payment["accountNumber"],
+            "bank": payment["bankName"],
+            "swift": payment["swiftCode"],
+            "reference": payment["reference"],
+            "timestamp": payment["processingTimestamp"],
+            "source_vault": self.source_vault,
+            "source_account": self.source_account,
+            "mt103_generated": True,
+            "pdf_generated": False,
+            "settlement_status": "pending_t0",
         }
-        
+
         if self.pdf_service:
             try:
                 pdf_path = self.pdf_service.generate_payment_pdf(payment)
-                result['pdf_generated'] = True
-                result['pdf_path'] = str(pdf_path)
+                result["pdf_generated"] = True
+                result["pdf_path"] = str(pdf_path)
                 print(f"✅ PDF Generated: {pdf_path}")
             except Exception as e:
                 print(f"⚠️  PDF Generation Error: {e}")
-                result['pdf_error'] = str(e)
-        
+                result["pdf_error"] = str(e)
+
         payment_file = self.output_dir / f"{payment['payment_id']}_execution.json"
-        with open(payment_file, 'w') as f:
+        with open(payment_file, "w") as f:
             json.dump(result, f, indent=2)
-        
+
         print(f"✅ Payment Executed: {kore_id}")
         print(f"📄 Record Saved: {payment_file}")
-        
+
         return result
-    
+
     def execute_all_payments(self) -> Dict[str, Any]:
         """Execute all 12 payments"""
-        
-        print("\n" + "="*80)
+
+        print("\n" + "=" * 80)
         print("VAN TONDER TRUST T+0 PAYMENTS EXECUTION")
         print("12 Payments | Source: Investec Nostro Marjorie 20B")
-        print("="*80 + "\n")
-        
+        print("=" * 80 + "\n")
+
         results = []
-        totals = {
-            'ZAR': 0.0,
-            'USD': 0.0
-        }
-        
+        totals = {"ZAR": 0.0, "USD": 0.0}
+
         for payment in self.payments:
             result = self.execute_single_payment(payment)
             results.append(result)
-            
-            if result['status'] == 'completed':
-                totals[payment['currency']] += payment['amount']
-            
+
+            if result["status"] == "completed":
+                totals[payment["currency"]] += payment["amount"]
+
             time.sleep(0.5)
-        
+
         summary = {
-            'execution_timestamp': datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            'total_payments': len(self.payments),
-            'successful_payments': len([r for r in results if r['status'] == 'completed']),
-            'failed_payments': len([r for r in results if r['status'] == 'failed']),
-            'totals': {
-                'ZAR': f"R {totals['ZAR']:,.2f}",
-                'USD': f"$ {totals['USD']:,.2f}"
+            "execution_timestamp": datetime.datetime.now(
+                datetime.timezone.utc
+            ).isoformat(),
+            "total_payments": len(self.payments),
+            "successful_payments": len(
+                [r for r in results if r["status"] == "completed"]
+            ),
+            "failed_payments": len([r for r in results if r["status"] == "failed"]),
+            "totals": {
+                "ZAR": f"R {totals['ZAR']:,.2f}",
+                "USD": f"$ {totals['USD']:,.2f}",
             },
-            'source_vault': self.source_vault,
-            'source_account': self.source_account,
-            'payments': results
+            "source_vault": self.source_vault,
+            "source_account": self.source_account,
+            "payments": results,
         }
-        
-        summary_file = self.output_dir / 'execution_summary.json'
-        with open(summary_file, 'w') as f:
+
+        summary_file = self.output_dir / "execution_summary.json"
+        with open(summary_file, "w") as f:
             json.dump(summary, f, indent=2)
-        
-        print("\n" + "="*80)
+
+        print("\n" + "=" * 80)
         print("EXECUTION SUMMARY")
-        print("="*80)
+        print("=" * 80)
         print(f"Total Payments: {summary['total_payments']}")
         print(f"Successful: {summary['successful_payments']}")
         print(f"Failed: {summary['failed_payments']}")
@@ -367,95 +366,102 @@ class VanTonderPaymentExecutor:
         print(f"\nSource: {self.source_vault}")
         print(f"Account: {self.source_account}")
         print(f"\nSummary saved to: {summary_file}")
-        print("="*80 + "\n")
-        
+        print("=" * 80 + "\n")
+
         return summary
-    
+
     def generate_release_workflow_documentation(self) -> None:
         """Generate documentation for post-payment release workflow"""
-        
+
         workflow_doc = {
-            'title': 'Van Tonder Trust Post-Payment Release Workflow',
-            'timestamp': datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            'workflow_steps': [
+            "title": "Van Tonder Trust Post-Payment Release Workflow",
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "workflow_steps": [
                 {
-                    'step': 1,
-                    'name': 'Fund Release',
-                    'description': 'Release funds from Investec Nostro vault',
-                    'command': 'release_single_vault_funds()',
-                    'vault': self.source_vault
+                    "step": 1,
+                    "name": "Fund Release",
+                    "description": "Release funds from Investec Nostro vault",
+                    "command": "release_single_vault_funds()",
+                    "vault": self.source_vault,
                 },
                 {
-                    'step': 2,
-                    'name': 'Pairing Dissolution',
-                    'description': 'Dissolve vault pairings (preserve escrow accounts)',
-                    'command': 'dissolve_vault_pairings()',
-                    'preserved': ['Investec Nostro 50023258486', 'BOC Escrow 20B']
+                    "step": 2,
+                    "name": "Pairing Dissolution",
+                    "description": "Dissolve vault pairings (preserve escrow accounts)",
+                    "command": "dissolve_vault_pairings()",
+                    "preserved": ["Investec Nostro 50023258486", "BOC Escrow 20B"],
                 },
                 {
-                    'step': 3,
-                    'name': 'Master Vault Sync',
-                    'description': 'Synchronize with master vault',
-                    'command': 'sync_with_master_vault()',
-                    'broadcast_targets': ['KoreNetwork', 'KorePulse', 'KoreGuard', 'KoreRouter', 'KoreSettlement']
+                    "step": 3,
+                    "name": "Master Vault Sync",
+                    "description": "Synchronize with master vault",
+                    "command": "sync_with_master_vault()",
+                    "broadcast_targets": [
+                        "KoreNetwork",
+                        "KorePulse",
+                        "KoreGuard",
+                        "KoreRouter",
+                        "KoreSettlement",
+                    ],
                 },
                 {
-                    'step': 4,
-                    'name': 'ULL Broadcasting',
-                    'description': 'Broadcast released transaction to Universal Ledger Layer',
-                    'command': 'broadcast_to_all_systems()',
-                    'status': 'completion'
+                    "step": 4,
+                    "name": "ULL Broadcasting",
+                    "description": "Broadcast released transaction to Universal Ledger Layer",
+                    "command": "broadcast_to_all_systems()",
+                    "status": "completion",
                 },
                 {
-                    'step': 5,
-                    'name': 'Pairing Reinstatement',
-                    'description': 'Reinstate vault pairings with full configuration',
-                    'command': 'reinstate_vault_pairings()'
+                    "step": 5,
+                    "name": "Pairing Reinstatement",
+                    "description": "Reinstate vault pairings with full configuration",
+                    "command": "reinstate_vault_pairings()",
                 },
                 {
-                    'step': 6,
-                    'name': 'Final Sync',
-                    'description': 'Final synchronization and initialization',
-                    'command': 'sync_and_initialize()'
+                    "step": 6,
+                    "name": "Final Sync",
+                    "description": "Final synchronization and initialization",
+                    "command": "sync_and_initialize()",
                 },
                 {
-                    'step': 7,
-                    'name': 'Documentation Generation',
-                    'description': 'Generate comprehensive PDF with release notes and digital notarization',
-                    'components': [
-                        'MT103 confirmations',
-                        'Payment slips',
-                        'Deep ledger traces',
-                        'Compliance certificates',
-                        'Release notes with timestamps',
-                        'Digital notarization (blockchain anchored)'
-                    ]
-                }
+                    "step": 7,
+                    "name": "Documentation Generation",
+                    "description": "Generate comprehensive PDF with release notes and digital notarization",
+                    "components": [
+                        "MT103 confirmations",
+                        "Payment slips",
+                        "Deep ledger traces",
+                        "Compliance certificates",
+                        "Release notes with timestamps",
+                        "Digital notarization (blockchain anchored)",
+                    ],
+                },
             ],
-            'notes': [
-                'Execute workflow after all 12 payments arrive',
-                'Preserve Investec Nostro and BOC escrow accounts',
-                'Generate individual PDFs for each payment with release notes',
-                'Blockchain anchor all notarizations',
-                'Broadcast to all ULL systems'
-            ]
+            "notes": [
+                "Execute workflow after all 12 payments arrive",
+                "Preserve Investec Nostro and BOC escrow accounts",
+                "Generate individual PDFs for each payment with release notes",
+                "Blockchain anchor all notarizations",
+                "Broadcast to all ULL systems",
+            ],
         }
-        
-        workflow_file = self.output_dir / 'release_workflow_documentation.json'
-        with open(workflow_file, 'w') as f:
+
+        workflow_file = self.output_dir / "release_workflow_documentation.json"
+        with open(workflow_file, "w") as f:
             json.dump(workflow_doc, f, indent=2)
-        
+
         print(f"\n✅ Release Workflow Documentation: {workflow_file}")
+
 
 def main():
     """Main execution function"""
-    
+
     executor = VanTonderPaymentExecutor()
-    
+
     summary = executor.execute_all_payments()
-    
+
     executor.generate_release_workflow_documentation()
-    
+
     print("\n🎉 ALL VAN TONDER TRUST PAYMENTS EXECUTED")
     print("📁 All documentation saved to: vantonder_payments_t0/")
     print("\nNext Steps:")
@@ -463,8 +469,9 @@ def main():
     print("2. Execute release workflow as documented")
     print("3. Generate final consolidated PDFs with release notes")
     print("4. Broadcast to all ULL systems")
-    
+
     return summary
+
 
 if __name__ == "__main__":
     main()

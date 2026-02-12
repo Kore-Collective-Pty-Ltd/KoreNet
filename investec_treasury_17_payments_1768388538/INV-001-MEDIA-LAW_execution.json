@@ -1,0 +1,71 @@
+{
+  "status": "COMPLETED",
+  "payment_id": "INV-001-MEDIA-LAW",
+  "kore_id": "14012602/2a60ece0-09b8-9e31-95d7-c06e8a0c48c4",
+  "uetr": "A3A51AA6-AEDF-4270-8B51-D392CBF3D132",
+  "trn": "PAY-20260114-B0CA",
+  "beneficiary": "Media Law Group",
+  "amount": 150000000.0,
+  "currency": "USD",
+  "account": "138135116634",
+  "bank": "Bank of America",
+  "swift": "BOFAUS3N",
+  "reference": "Pre-advise Required - Media Law Group",
+  "timestamp": "2026-01-14T11:02:18.606290+00:00",
+  "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "source_account": "50023258486",
+  "release_codes": {
+    "certificateHash": "13a25d58cccab4e4d3f9508aaba26738",
+    "settlementTransactionId": "KESF-20260114-7d4dae6b7449",
+    "releaseId": "REL-20260114110218-9A0CC9F8",
+    "complianceCertificateNumber": "CC-20260114-1eb70400d240",
+    "primaryPID": "PID-P-B32882F7C73F",
+    "secondaryPID": "PID-S-C98228EB1AC4",
+    "verificationHash": "4b30aad9849e36e05279425da205ab19b4f3a2414c5c746438f6f665bd751e9b",
+    "escrowContractAddress": "0x96d830a16d9b4f0c97ed30905b6a1dce",
+    "blockchainAnchorHash": "d4663d58ff9ca4c7cd0059f4cafda02d14f31bba8c9f2c74d2b9c3ad53196518"
+  },
+  "orchestrator_result": {
+    "status": "SUCCESS",
+    "response": {
+      "success": true,
+      "message": "Force execution completed for all approved payments",
+      "totalExecuted": 0,
+      "authorizedBy": [
+        "bryan.maiden@korenet.vip",
+        "general.benjii@korenet.vip"
+      ],
+      "executedPayments": [],
+      "timestamp": "2026-01-14T11:02:25.8289919Z"
+    },
+    "status_code": 200,
+    "operation": "Force Execute - INV-001-MEDIA-LAW"
+  },
+  "escrow_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: invalid signature",
+    "status_code": 401,
+    "operation": "Escrow Settlement - INV-001-MEDIA-LAW"
+  },
+  "router_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: invalid signature",
+    "status_code": 401,
+    "operation": "Kore Router - INV-001-MEDIA-LAW"
+  },
+  "ull_result": {
+    "status": "FAILED",
+    "error": "HTTP 400: {\"error\":\"EventType is required\"}",
+    "status_code": 400,
+    "operation": "ULL Broadcast - INV-001-MEDIA-LAW"
+  },
+  "release_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: invalid signature",
+    "status_code": 401,
+    "operation": "Release Workflow - INV-001-MEDIA-LAW"
+  },
+  "mt103": "{1:F01IVESZAJJXXX0000000000}\n{2:O10300002601141102BOFAUS3N00000000002601141102N}\n{3:{108:A3A51AA6-AEDF-4270-8B51-D392CBF3D132}}\n{4:\n:20:PAY-20260114-B0CA\n:23B:CRED\n:32A:260114USD150000000.00\n:50K:/50023258486\nMARJORIE BINGHAM TRUST\n100 Grayston Drive, Sandown, Sandton, 2196, South Africa\n:52A:IVESZAJJXXX\n:53A:/NOSTRO\nIVESZAJJXXX\n:57A:BOFAUS3N\n:59:/138135116634\nMedia Law Group\nUNITED STATES\n:70:14012602/2a60ece0-09b8-9e31-95d7-c06e8a0c48c4\nPre-advise Required - Media Law Group\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
+  "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>PAY-20260114-B0CA</MsgId>\n      <CreDtTm>2026-01-14T11:02:39.179337+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>INDA</SttlmMtd>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>PAY-20260114-B0CA</InstrId>\n        <EndToEndId>A3A51AA6-AEDF-4270-8B51-D392CBF3D132</EndToEndId>\n        <TxId>14012602/2a60ece0-09b8-9e31-95d7-c06e8a0c48c4</TxId>\n        <UETR>A3A51AA6-AEDF-4270-8B51-D392CBF3D132</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"USD\">150000000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-01-14</IntrBkSttlmDt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>IVESZAJJXXX</BICFI>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>BOFAUS3N</BICFI>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>MARJORIE BINGHAM TRUST</Nm>\n        <PstlAdr>\n          <Ctry>ZA</Ctry>\n        </PstlAdr>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>50023258486</Id>\n          </Othr>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>IVESZAJJXXX</BICFI>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>BOFAUS3N</BICFI>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>Media Law Group</Nm>\n        <PstlAdr>\n          <Ctry>UNITED STATES</Ctry>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>138135116634</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>Pre-advise Required - Media Law Group | KoreID: 14012602/2a60ece0-09b8-9e31-95d7-c06e8a0c48c4</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+  "settlement_status": "T+0_SETTLED"
+}

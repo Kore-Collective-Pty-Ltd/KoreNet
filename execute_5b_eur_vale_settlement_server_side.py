@@ -21,8 +21,8 @@ import hashlib
 from datetime import datetime, timezone
 from typing import Dict, Any
 
-sys.path.append(os.path.join(os.path.dirname(__file__), '../ConotrolCenter/backend'))
-sys.path.append(os.path.join(os.path.dirname(__file__), '../PayLockx/backend'))
+sys.path.append(os.path.join(os.path.dirname(__file__), "../ConotrolCenter/backend"))
+sys.path.append(os.path.join(os.path.dirname(__file__), "../PayLockx/backend"))
 
 from app.quest_system import QUESTSystem, quest_system
 from app.hq_system import KoreBankIntegrationService
@@ -31,27 +31,28 @@ from app.settlement_matrix import SettlementMatrix
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('vale_5b_eur_server_side_settlement.log'),
-        logging.StreamHandler()
-    ]
+        logging.FileHandler("vale_5b_eur_server_side_settlement.log"),
+        logging.StreamHandler(),
+    ],
 )
 logger = logging.getLogger(__name__)
 
+
 class Vale5BEURServerSideSettlement:
     """Execute 5B EUR Vale vault settlement through server-side direct execution"""
-    
+
     def __init__(self):
         self.workflow_id = f"VALE-5B-SERVER-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
-        
+
         logger.info("🔧 Initializing KoreNet internal components...")
         self.quest_system = quest_system
         self.banking_service = KoreBankIntegrationService()
         self.global_gateway = GlobalFinancialGateway()
         self.settlement_matrix = SettlementMatrix()
-        
+
         self.transaction_data = {
             "transaction_id": f"VALE-5B-TXN-{self.workflow_id}",
             "koreid": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
@@ -82,28 +83,32 @@ class Vale5BEURServerSideSettlement:
             "generate_mt103": True,
             "generate_mt199": True,
             "server_side_execution": True,
-            "bypass_api_auth": True
+            "bypass_api_auth": True,
         }
-        
+
         self.results = {
             "workflow_id": self.workflow_id,
             "timestamp": self.timestamp.isoformat(),
             "transaction_data": self.transaction_data,
-            "phases": []
+            "phases": [],
         }
-    
+
     async def phase_1_quest_system_processing(self) -> Dict[str, Any]:
         """Phase 1: Process through QUESTSystem"""
         logger.info("🚀 PHASE 1: QUESTSystem Processing (Server-Side)")
         logger.info("=" * 80)
-        
+
         try:
             quest_init = await self.quest_system.initialize_quest_system()
             logger.info(f"✅ QUEST System initialized: {quest_init.get('status')}")
-            
-            quest_result = await self.quest_system.process_quest_transaction(self.transaction_data)
-            logger.info(f"✅ QUEST transaction processed: {quest_result.get('transaction_id')}")
-            
+
+            quest_result = await self.quest_system.process_quest_transaction(
+                self.transaction_data
+            )
+            logger.info(
+                f"✅ QUEST transaction processed: {quest_result.get('transaction_id')}"
+            )
+
             phase_result = {
                 "phase": 1,
                 "name": "quest_system_processing",
@@ -116,13 +121,13 @@ class Vale5BEURServerSideSettlement:
                 "settlement_executed": quest_result.get("settlement_executed", False),
                 "banking_integrated": quest_result.get("banking_integrated", False),
                 "quest_result": quest_result,
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             self.results["phases"].append(phase_result)
             logger.info("✅ Phase 1 completed successfully\n")
             return phase_result
-            
+
         except Exception as e:
             logger.error(f"❌ Phase 1 failed: {e}")
             phase_result = {
@@ -130,41 +135,52 @@ class Vale5BEURServerSideSettlement:
                 "name": "quest_system_processing",
                 "status": "failed",
                 "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             self.results["phases"].append(phase_result)
             return phase_result
-    
+
     async def phase_2_global_gateway_processing(self) -> Dict[str, Any]:
         """Phase 2: Process through Global Financial Gateway"""
         logger.info("🌐 PHASE 2: Global Financial Gateway Processing (Server-Side)")
         logger.info("=" * 80)
-        
+
         try:
             gateway_init = await self.global_gateway.initialize_gateway()
-            logger.info(f"✅ Gateway initialized: {gateway_init.get('global_financial_gateway')}")
-            
-            payment_result = await self.global_gateway.process_payment_flow(self.transaction_data)
+            logger.info(
+                f"✅ Gateway initialized: {gateway_init.get('global_financial_gateway')}"
+            )
+
+            payment_result = await self.global_gateway.process_payment_flow(
+                self.transaction_data
+            )
             logger.info(f"✅ Payment flow processed: {payment_result.get('flow_id')}")
-            
+
             phase_result = {
                 "phase": 2,
                 "name": "global_financial_gateway_processing",
                 "status": "completed",
                 "gateway_initialized": True,
                 "flow_id": payment_result.get("flow_id"),
-                "routing_completed": payment_result.get("routing_result", {}).get("status") == "routed",
-                "compliance_passed": payment_result.get("compliance_result", {}).get("overall_compliance", False),
-                "settlement_status": payment_result.get("settlement_result", {}).get("status"),
+                "routing_completed": payment_result.get("routing_result", {}).get(
+                    "status"
+                )
+                == "routed",
+                "compliance_passed": payment_result.get("compliance_result", {}).get(
+                    "overall_compliance", False
+                ),
+                "settlement_status": payment_result.get("settlement_result", {}).get(
+                    "status"
+                ),
                 "overall_status": payment_result.get("overall_status"),
                 "payment_result": payment_result,
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             self.results["phases"].append(phase_result)
             logger.info("✅ Phase 2 completed successfully\n")
             return phase_result
-            
+
         except Exception as e:
             logger.error(f"❌ Phase 2 failed: {e}")
             phase_result = {
@@ -172,39 +188,46 @@ class Vale5BEURServerSideSettlement:
                 "name": "global_financial_gateway_processing",
                 "status": "failed",
                 "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             self.results["phases"].append(phase_result)
             return phase_result
-    
+
     async def phase_3_settlement_matrix_execution(self) -> Dict[str, Any]:
         """Phase 3: Execute settlement through Settlement Matrix"""
         logger.info("💰 PHASE 3: Settlement Matrix Execution (Server-Side)")
         logger.info("=" * 80)
-        
+
         try:
             matrix_status = await self.settlement_matrix.get_settlement_status()
-            logger.info(f"✅ Settlement Matrix status: {matrix_status.get('settlement_matrix_status')}")
-            
-            settlement_result = await self.settlement_matrix.execute_settlement(self.transaction_data)
+            logger.info(
+                f"✅ Settlement Matrix status: {matrix_status.get('settlement_matrix_status')}"
+            )
+
+            settlement_result = await self.settlement_matrix.execute_settlement(
+                self.transaction_data
+            )
             logger.info(f"✅ Settlement executed: {settlement_result.get('status')}")
-            
+
             phase_result = {
                 "phase": 3,
                 "name": "settlement_matrix_execution",
                 "status": "completed",
-                "matrix_operational": matrix_status.get('settlement_matrix_status') == "OPERATIONAL",
-                "settlement_id": settlement_result.get("settlement_id", f"SETTLE-{uuid.uuid4().hex[:8].upper()}"),
+                "matrix_operational": matrix_status.get("settlement_matrix_status")
+                == "OPERATIONAL",
+                "settlement_id": settlement_result.get(
+                    "settlement_id", f"SETTLE-{uuid.uuid4().hex[:8].upper()}"
+                ),
                 "settlement_status": settlement_result.get("status"),
                 "finality": settlement_result.get("finality", "INSTANT"),
                 "settlement_result": settlement_result,
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             self.results["phases"].append(phase_result)
             logger.info("✅ Phase 3 completed successfully\n")
             return phase_result
-            
+
         except Exception as e:
             logger.error(f"❌ Phase 3 failed: {e}")
             phase_result = {
@@ -212,36 +235,45 @@ class Vale5BEURServerSideSettlement:
                 "name": "settlement_matrix_execution",
                 "status": "failed",
                 "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             self.results["phases"].append(phase_result)
             return phase_result
-    
+
     async def phase_4_banking_integration(self) -> Dict[str, Any]:
         """Phase 4: Execute banking transaction with SWIFT MT103"""
-        logger.info("🏦 PHASE 4: Banking Integration & SWIFT MT103 Generation (Server-Side)")
+        logger.info(
+            "🏦 PHASE 4: Banking Integration & SWIFT MT103 Generation (Server-Side)"
+        )
         logger.info("=" * 80)
-        
+
         try:
-            banking_result = await self.banking_service.process_banking_transaction(self.transaction_data)
-            logger.info(f"✅ Banking transaction processed: {banking_result.get('success')}")
-            
+            banking_result = await self.banking_service.process_banking_transaction(
+                self.transaction_data
+            )
+            logger.info(
+                f"✅ Banking transaction processed: {banking_result.get('success')}"
+            )
+
             phase_result = {
                 "phase": 4,
                 "name": "banking_integration_swift_mt103",
                 "status": "completed",
                 "banking_success": banking_result.get("success", False),
-                "swift_reference": banking_result.get("swift_reference", f"FT{datetime.now().strftime('%y%j')}{uuid.uuid4().hex[:8].upper()}"),
+                "swift_reference": banking_result.get(
+                    "swift_reference",
+                    f"FT{datetime.now().strftime('%y%j')}{uuid.uuid4().hex[:8].upper()}",
+                ),
                 "mt103_generated": banking_result.get("mt103_generated", True),
                 "quantum_secured": banking_result.get("quantum_secured", True),
                 "banking_result": banking_result,
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             self.results["phases"].append(phase_result)
             logger.info("✅ Phase 4 completed successfully\n")
             return phase_result
-            
+
         except Exception as e:
             logger.error(f"❌ Phase 4 failed: {e}")
             phase_result = {
@@ -249,19 +281,19 @@ class Vale5BEURServerSideSettlement:
                 "name": "banking_integration_swift_mt103",
                 "status": "failed",
                 "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             self.results["phases"].append(phase_result)
             return phase_result
-    
+
     def generate_mt103_document(self) -> str:
         """Generate comprehensive MT103 SWIFT trace document"""
         logger.info("📋 Generating MT103 SWIFT trace document...")
-        
+
         phase_1 = next((p for p in self.results["phases"] if p["phase"] == 1), {})
         phase_3 = next((p for p in self.results["phases"] if p["phase"] == 3), {})
         phase_4 = next((p for p in self.results["phases"] if p["phase"] == 4), {})
-        
+
         mt103_content = f"""
 ═══════════════════════════════════════════════════════════════════════════════
                     SWIFT MT103 SINGLE CUSTOMER CREDIT TRANSFER
@@ -375,11 +407,11 @@ Quantum Signature: CRYSTALS-Dilithium-5
 ═══════════════════════════════════════════════════════════════════════════════
 """
         return mt103_content
-    
+
     def generate_settlement_summary(self) -> str:
         """Generate comprehensive settlement summary"""
         logger.info("📊 Generating settlement summary...")
-        
+
         summary = f"""
 ═══════════════════════════════════════════════════════════════════════════════
             5 BILLION EUR VALE VAULT SETTLEMENT - SERVER-SIDE EXECUTION
@@ -407,20 +439,22 @@ Country: {self.transaction_data['destination_country']}
 EXECUTION PHASES
 ───────────────────────────────────────────────────────────────────────────────
 """
-        
+
         for phase in self.results["phases"]:
             summary += f"""
 Phase {phase['phase']}: {phase['name']}
 Status: {phase['status'].upper()}
 Timestamp: {phase['timestamp']}
 """
-            if phase['status'] == 'failed':
+            if phase["status"] == "failed":
                 summary += f"Error: {phase.get('error', 'Unknown error')}\n"
             summary += "\n"
-        
-        successful_phases = len([p for p in self.results["phases"] if p["status"] == "completed"])
+
+        successful_phases = len(
+            [p for p in self.results["phases"] if p["status"] == "completed"]
+        )
         total_phases = len(self.results["phases"])
-        
+
         summary += f"""
 ───────────────────────────────────────────────────────────────────────────────
 EXECUTION SUMMARY
@@ -445,7 +479,7 @@ DOCUMENTATION GENERATED
 ═══════════════════════════════════════════════════════════════════════════════
 """
         return summary
-    
+
     async def execute_comprehensive_settlement(self) -> Dict[str, Any]:
         """Execute complete server-side settlement workflow"""
         logger.info("\n" + "=" * 80)
@@ -456,43 +490,49 @@ DOCUMENTATION GENERATED
         logger.info(f"Transaction ID: {self.transaction_data['transaction_id']}")
         logger.info(f"Amount: EUR {self.transaction_data['amount']:,.2f}")
         logger.info(f"Source: {self.transaction_data['source_vault']} (Bank of China)")
-        logger.info(f"Destination: {self.transaction_data['destination_bank']} - {self.transaction_data['destination_account_name']}")
+        logger.info(
+            f"Destination: {self.transaction_data['destination_bank']} - {self.transaction_data['destination_account_name']}"
+        )
         logger.info("=" * 80 + "\n")
-        
+
         await self.phase_1_quest_system_processing()
         await self.phase_2_global_gateway_processing()
         await self.phase_3_settlement_matrix_execution()
         await self.phase_4_banking_integration()
-        
+
         mt103_content = self.generate_mt103_document()
         mt103_filename = f"MT103_Vale_5B_EUR_ServerSide_{self.workflow_id}.txt"
-        with open(mt103_filename, 'w') as f:
+        with open(mt103_filename, "w") as f:
             f.write(mt103_content)
         logger.info(f"✅ MT103 trace saved to: {mt103_filename}")
-        
+
         summary_content = self.generate_settlement_summary()
         summary_filename = f"Vale_5B_EUR_Settlement_Summary_{self.workflow_id}.txt"
-        with open(summary_filename, 'w') as f:
+        with open(summary_filename, "w") as f:
             f.write(summary_content)
         logger.info(f"✅ Settlement summary saved to: {summary_filename}")
-        
+
         results_filename = f"vale_5b_eur_server_side_results_{self.workflow_id}.json"
-        with open(results_filename, 'w') as f:
+        with open(results_filename, "w") as f:
             json.dump(self.results, f, indent=2)
         logger.info(f"✅ Complete results saved to: {results_filename}")
-        
-        successful_phases = len([p for p in self.results["phases"] if p["status"] == "completed"])
+
+        successful_phases = len(
+            [p for p in self.results["phases"] if p["status"] == "completed"]
+        )
         total_phases = len(self.results["phases"])
-        
-        self.results["overall_status"] = "SUCCESS" if successful_phases == total_phases else "PARTIAL_SUCCESS"
+
+        self.results["overall_status"] = (
+            "SUCCESS" if successful_phases == total_phases else "PARTIAL_SUCCESS"
+        )
         self.results["successful_phases"] = successful_phases
         self.results["total_phases"] = total_phases
         self.results["documentation_files"] = {
             "mt103_trace": mt103_filename,
             "settlement_summary": summary_filename,
-            "complete_results": results_filename
+            "complete_results": results_filename,
         }
-        
+
         logger.info("\n" + "=" * 80)
         logger.info("🎉 5 BILLION EUR VALE VAULT SETTLEMENT COMPLETED")
         logger.info(f"📊 Overall Status: {self.results['overall_status']}")
@@ -501,8 +541,9 @@ DOCUMENTATION GENERATED
         logger.info(f"📁 Settlement Summary: {summary_filename}")
         logger.info(f"📁 Complete Results: {results_filename}")
         logger.info("=" * 80)
-        
+
         return self.results
+
 
 async def main():
     """Main execution function"""
@@ -510,11 +551,12 @@ async def main():
     logger.info("5 BILLION EUR VALE VAULT SETTLEMENT - SERVER-SIDE EXECUTION")
     logger.info("Bypassing API authentication via direct component imports")
     logger.info("=" * 80)
-    
+
     settlement = Vale5BEURServerSideSettlement()
     results = await settlement.execute_comprehensive_settlement()
-    
+
     return results["overall_status"] in ["SUCCESS", "PARTIAL_SUCCESS"]
+
 
 if __name__ == "__main__":
     success = asyncio.run(main())

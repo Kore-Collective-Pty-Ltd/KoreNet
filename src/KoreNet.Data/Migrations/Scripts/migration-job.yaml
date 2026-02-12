@@ -1,0 +1,71 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: korenet-db-migration
+  namespace: korenet
+  labels:
+    app: korenet-db-migration
+    version: "7.7.7"
+spec:
+  ttlSecondsAfterFinished: 3600
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: korenet-db-migration
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: migration
+          image: korenetsacr.azurecr.io/korenet/db-migration:7.7.7
+          env:
+            - name: SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sql-connection-string
+          command:
+            - /bin/sh
+            - -c
+            - |
+              echo "Starting KoreNet database migration..."
+              echo "Version: 7.7.7"
+              echo "Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+              
+              # Run EF Core migrations
+              dotnet ef database update --project /app/KoreNet.Data.csproj
+              
+              # Run append-only trigger scripts
+              sqlcmd -S "$SQL_SERVER" -d "$SQL_DATABASE" -U "$SQL_USER" -P "$SQL_PASSWORD" \
+                -i /app/Migrations/Scripts/001_CreateAppendOnlyTriggers.sql
+              
+              # Validate append-only enforcement
+              sqlcmd -S "$SQL_SERVER" -d "$SQL_DATABASE" -U "$SQL_USER" -P "$SQL_PASSWORD" \
+                -i /app/Migrations/Scripts/002_ValidateAppendOnlyEnforcement.sql
+              
+              echo "Migration completed successfully"
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          volumeMounts:
+            - name: migration-scripts
+              mountPath: /app/Migrations/Scripts
+      volumes:
+        - name: migration-scripts
+          configMap:
+            name: korenet-migration-scripts
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-migration-scripts
+  namespace: korenet
+data:
+  001_CreateAppendOnlyTriggers.sql: |
+    -- See src/KoreNet.Data/Migrations/Scripts/001_CreateAppendOnlyTriggers.sql
+  002_ValidateAppendOnlyEnforcement.sql: |
+    -- See src/KoreNet.Data/Migrations/Scripts/002_ValidateAppendOnlyEnforcement.sql

@@ -1,0 +1,90 @@
+{
+  "confirmation_id": "CONF-197562966F5A",
+  "document_type": "ELITE_CORPORATE_ACCOUNT_CONFIRMATION",
+  "bank": {
+    "bank_name": "Barclays Bank PLC",
+    "bank_legal_name": "Barclays Bank PLC",
+    "bank_address": "1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom",
+    "swift_code": "BARCGB22",
+    "sort_code": "20-00-00",
+    "country": "United Kingdom",
+    "country_code": "GB",
+    "regulator": "FCA / PRA",
+    "pra_firm_reference": "121885",
+    "fca_firm_reference": "122702",
+    "account_type": "ELITE_CORPORATE",
+    "currency": "GBP"
+  },
+  "entity": {
+    "entity_name": "Delta Energis LLC",
+    "entity_type": "Limited Liability Company",
+    "trading_as": "Delta Energis",
+    "jurisdiction": "Florida, USA",
+    "state_of_formation": "Florida",
+    "country_code": "US",
+    "date_of_formation": "2024-02-14",
+    "document_number": "L24000088624",
+    "ein": "99-1595619",
+    "status": "Active",
+    "address": {
+      "street": "513 N Reus Street",
+      "city": "Pensacola",
+      "state": "Florida",
+      "postal_code": "32501",
+      "country": "United States",
+      "country_code": "US"
+    }
+  },
+  "ubo": {
+    "full_name": "Millicent E Bozeman",
+    "role": "Sole Member / UBO / Sole Signatory / Mandate Holder / Account Opener",
+    "email": "deltaenergisllc@outlook.com",
+    "phone": "+1-850-530-4896",
+    "address": {
+      "street": "513 N Reus Street",
+      "city": "Pensacola",
+      "state": "Florida",
+      "postal_code": "32501",
+      "country": "United States"
+    },
+    "ownership_percentage": 100.0,
+    "is_ubo": true,
+    "is_sole_signatory": true,
+    "is_mandate_holder": true,
+    "is_account_opener": true
+  },
+  "account": {
+    "account_number": "BARC-1EE7C4CE1F2F",
+    "iban": "GB16BARC200000C4CE1F2F",
+    "sort_code": "20-00-00",
+    "swift": "BARCGB22",
+    "type": "ELITE_CORPORATE",
+    "status": "ACTIVE"
+  },
+  "vault": {
+    "vault_id": "BARCLAYS-DELTA-ENERGIS-VAULT-C22E9A4D",
+    "balance": 5000000000.0,
+    "currency": "GBP",
+    "type": "SOVEREIGN_PERPETUAL"
+  },
+  "credit_line": {
+    "amount": 1000000000.0,
+    "currency": "GBP",
+    "status": "ACTIVATED_AND_AVAILABLE"
+  },
+  "authentication": {
+    "lick_variants": 21,
+    "uv_variants": 8,
+    "quantum_handshake": "ESTABLISHED"
+  },
+  "integrations": {
+    "bank_genesis_global_sovereign": "SYNCHRONIZED",
+    "coreledger": "SYNCED",
+    "koreledger": "SYNCED",
+    "ull": "SYNCED"
+  },
+  "kore_id": "02022601/0DB56A08-DELTA-ENERGIS-BARC",
+  "uetr": "15d98226-e52a-410e-afed-2358f5788b47",
+  "session_id": "DELTA-ENERGIS-1769993978",
+  "generated_at": "2026-02-02T00:59:38.611705+00:00"
+}

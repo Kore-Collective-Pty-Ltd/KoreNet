@@ -1,14 +1,14 @@
-{{/*
+{/*
 Expand the name of the chart.
-*/}}
-{{- define "chart.name" -}}
+*/}
+{{- define "quantum-handshake.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{/*
+{/*
 Create a default fully qualified app name.
-*/}}
-{{- define "chart.fullname" -}}
+*/}
+{{- define "quantum-handshake.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -21,39 +21,39 @@ Create a default fully qualified app name.
 {{- end }}
 {{- end }}
 
-{{/*
+{/*
 Create chart name and version as used by the chart label.
-*/}}
-{{- define "chart.chart" -}}
+*/}
+{{- define "quantum-handshake.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{/*
+{/*
 Common labels
-*/}}
-{{- define "chart.labels" -}}
-helm.sh/chart: {{ include "chart.chart" . }}
-{{ include "chart.selectorLabels" . }}
+*/}
+{{- define "quantum-handshake.labels" -}}
+helm.sh/chart: {{ include "quantum-handshake.chart" . }}
+{{ include "quantum-handshake.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{/*
+{/*
 Selector labels
-*/}}
-{{- define "chart.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "chart.name" . }}
+*/}
+{{- define "quantum-handshake.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "quantum-handshake.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{/*
+{/*
 Create the name of the service account to use
-*/}}
-{{- define "chart.serviceAccountName" -}}
+*/}
+{{- define "quantum-handshake.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "chart.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "quantum-handshake.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}

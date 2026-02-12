@@ -1,0 +1,41 @@
+{
+  "document_id": "EU-AIB2-20260118_181656-025DCBD2",
+  "document_type": "TARGET2_CUSTOMER_POSTING_ASSERTION",
+  "region": "ASIA_EAST",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "AIB2",
+    "name": "ACE INVESTMENT BANK LIMITED",
+    "swift": "AIBMMYKL",
+    "country": "MY",
+    "currency": "USD",
+    "region": "ASIA_EAST",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 12,
+    "settlement_rail": "CNAPS/CIPS/RTGS"
+  },
+  "settlement_system": "SEPA",
+  "settlement_finality": {
+    "status": "FINAL_IRREVOCABLE",
+    "legal_basis": "Settlement Finality Directive 98/26/EC",
+    "cannot_be_unwound": true
+  },
+  "customer_posting": {
+    "status": "OVERDUE",
+    "compliance_blocking_permitted": false,
+    "exceptions": [
+      "REGULATORY_INSTRUCTION",
+      "COURT_ORDER",
+      "SAR_FILED"
+    ]
+  },
+  "diversion_emphasis": [
+    "CNAPS finality vs customer posting",
+    "Cross-border settlement complexity"
+  ],
+  "default_action": "ESCALATE BEFORE WITHDRAWAL",
+  "lick_signature": "LICK-C4C5FE8BE3058CA60C77A2211DCDCBDA",
+  "confirmation_hash": "a64ada268c257c6545a29c738a8a96c3ff24eb44a2a7430ac5a94f040bc76f5f"
+}

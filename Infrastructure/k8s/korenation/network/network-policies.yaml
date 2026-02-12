@@ -1,0 +1,247 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: korechain-isolation
+  namespace: korenet
+spec:
+  podSelector:
+    matchLabels:
+      app: korechain
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: korechain
+    ports:
+    - protocol: TCP
+      port: 26656
+    - protocol: TCP
+      port: 26657
+  - from:
+    - podSelector:
+        matchLabels:
+          app: korebridge
+    ports:
+    - protocol: TCP
+      port: 26657
+  - from:
+    - podSelector:
+        matchLabels:
+          app: benjii
+    ports:
+    - protocol: TCP
+      port: 26657
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: korechain
+    ports:
+    - protocol: TCP
+      port: 26656
+    - protocol: TCP
+      port: 26657
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: korebridge-isolation
+  namespace: korenet
+spec:
+  podSelector:
+    matchLabels:
+      app: korebridge
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: koregateway
+    ports:
+    - protocol: TCP
+      port: 8080
+    - protocol: TCP
+      port: 9090
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: korechain
+    ports:
+    - protocol: TCP
+      port: 26657
+  - to:
+    - podSelector:
+        matchLabels:
+          app: livinci
+    ports:
+    - protocol: TCP
+      port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: livinci-isolation
+  namespace: korenet
+spec:
+  podSelector:
+    matchLabels:
+      app: livinci
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: korebridge
+    ports:
+    - protocol: TCP
+      port: 8080
+  - from:
+    - podSelector:
+        matchLabels:
+          app: benjii
+    ports:
+    - protocol: TCP
+      port: 8080
+  - from:
+    - podSelector:
+        matchLabels:
+          app: koregateway
+    ports:
+    - protocol: TCP
+      port: 8080
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: korechain
+    ports:
+    - protocol: TCP
+      port: 26657
+  - to:
+    - podSelector:
+        matchLabels:
+          app: korevault
+    ports:
+    - protocol: TCP
+      port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: benjii-isolation
+  namespace: korenet
+spec:
+  podSelector:
+    matchLabels:
+      app: benjii
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: koregateway
+    ports:
+    - protocol: TCP
+      port: 8080
+    - protocol: TCP
+      port: 9090
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: korechain
+    ports:
+    - protocol: TCP
+      port: 26657
+  - to:
+    - podSelector:
+        matchLabels:
+          app: korevault
+    ports:
+    - protocol: TCP
+      port: 8080
+  - to:
+    - podSelector:
+        matchLabels:
+          app: livinci
+    ports:
+    - protocol: TCP
+      port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: koregateway-isolation
+  namespace: korenet
+spec:
+  podSelector:
+    matchLabels:
+      app: koregateway
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector: {}
+    ports:
+    - protocol: TCP
+      port: 8080
+    - protocol: TCP
+      port: 8443
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: korebridge
+    ports:
+    - protocol: TCP
+      port: 8080
+  - to:
+    - podSelector:
+        matchLabels:
+          app: korechain
+    ports:
+    - protocol: TCP
+      port: 26657
+  - to:
+    - podSelector:
+        matchLabels:
+          app: korevault
+    ports:
+    - protocol: TCP
+      port: 8080
+  - to:
+    - podSelector:
+        matchLabels:
+          app: livinci
+    ports:
+    - protocol: TCP
+      port: 8080
+  - to:
+    - podSelector:
+        matchLabels:
+          app: benjii
+    ports:
+    - protocol: TCP
+      port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: korenet
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress

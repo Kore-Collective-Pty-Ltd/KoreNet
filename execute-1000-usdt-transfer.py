@@ -8,13 +8,14 @@ import json
 import uuid
 from datetime import datetime
 
+
 def execute_1000_usdt_transfer():
     """Execute 1000 USDT transfer with forced multi-signature authorization"""
-    
+
     base_url = "https://api.korenet.cloud/api/transfer"
-    
+
     operational_vault_id = "12345678-1234-5678-9abc-123456789012"
-    
+
     transfer_payload = {
         "fromVaultId": operational_vault_id,
         "toAddress": "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg",
@@ -25,9 +26,9 @@ def execute_1000_usdt_transfer():
         "approvedExecution": True,
         "overrideApproval": True,
         "timestamp": datetime.utcnow().isoformat() + "Z",
-        "description": "Forced 1000 USDT transfer to Tron wallet with Bryan and General Benjii signatures"
+        "description": "Forced 1000 USDT transfer to Tron wallet with Bryan and General Benjii signatures",
     }
-    
+
     print("💰 Executing FORCED 1000 USDT Transfer")
     print(f"From Vault: {operational_vault_id}")
     print(f"To Address: TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg")
@@ -35,11 +36,11 @@ def execute_1000_usdt_transfer():
     print(f"Approved Execution: ENABLED")
     print(f"Override Approval: ENABLED")
     print(f"Authorized by: Bryan Maiden & General Benjii")
-    
+
     try:
         print("\n🔄 Attempting crypto-transfer endpoint...")
         response = requests.post(f"{base_url}/crypto-transfer", json=transfer_payload)
-        
+
         if response.status_code == 200:
             result = response.json()
             print(f"✅ Transfer successful!")
@@ -50,18 +51,20 @@ def execute_1000_usdt_transfer():
         else:
             print(f"❌ Crypto-transfer failed: {response.status_code}")
             print(f"Error: {response.text}")
-            
+
             print("\n🔄 Attempting crypto-transfer-legacy endpoint...")
             legacy_payload = {
                 "fromVaultId": operational_vault_id,
                 "toAddress": "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg",
                 "amount": 1000.0,
                 "currency": "USDT",
-                "signers": ["bryan-maiden", "authorized-director"]
+                "signers": ["bryan-maiden", "authorized-director"],
             }
-            
-            response = requests.post(f"{base_url}/crypto-transfer-legacy", json=legacy_payload)
-            
+
+            response = requests.post(
+                f"{base_url}/crypto-transfer-legacy", json=legacy_payload
+            )
+
             if response.status_code == 200:
                 result = response.json()
                 print(f"✅ Legacy transfer successful!")
@@ -72,15 +75,18 @@ def execute_1000_usdt_transfer():
                 print(f"❌ Legacy transfer failed: {response.status_code}")
                 print(f"Error: {response.text}")
                 return False
-                
+
     except Exception as e:
         print(f"❌ Transfer error: {e}")
         return False
 
+
 def verify_transfer_status(transfer_id):
     """Verify transfer status"""
     try:
-        response = requests.get(f"https://api.korenet.cloud/api/transfer/status/{transfer_id}")
+        response = requests.get(
+            f"https://api.korenet.cloud/api/transfer/status/{transfer_id}"
+        )
         if response.status_code == 200:
             status = response.json()
             print(f"\n📊 Transfer Status: {status}")
@@ -88,6 +94,7 @@ def verify_transfer_status(transfer_id):
     except Exception as e:
         print(f"❌ Status check error: {e}")
     return None
+
 
 if __name__ == "__main__":
     success = execute_1000_usdt_transfer()

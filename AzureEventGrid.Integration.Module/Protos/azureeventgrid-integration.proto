@@ -2,9 +2,9 @@ syntax = "proto3";
 
 option csharp_namespace = "AzureEventGrid.Integration.Module";
 
-package azureeventgrid-integration;
+package azureeventgrid_integration;
 
-service AzureEventGrid.IntegrationService {
+service AzureEventGridIntegrationService {
   rpc GetHealth (HealthRequest) returns (HealthResponse);
 }
 

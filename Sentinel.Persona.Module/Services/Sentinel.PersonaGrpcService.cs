@@ -1,24 +1,27 @@
 using Grpc.Core;
+using Sentinel.Persona.Module;
+using GrpcProto = Sentinel.Persona.Module.SentinelPersonaService;
 
 namespace Sentinel.Persona.Module.Services;
 
-public class Sentinel.PersonaGrpcService : Sentinel.PersonaService.Sentinel.PersonaServiceBase
+public class SentinelPersonaGrpcService : GrpcProto.SentinelPersonaServiceBase
 {
-    private readonly ISentinel.PersonaService _service;
+    private readonly ISentinelPersonaService _personaService;
 
-    public Sentinel.PersonaGrpcService(ISentinel.PersonaService service)
+    public SentinelPersonaGrpcService(ISentinelPersonaService personaService)
     {
-        _service = service;
+        _personaService = personaService;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)
     {
-        var health = await _service.GetHealthAsync();
+        var health = await _personaService.GetHealthAsync();
+        
         return new HealthResponse
         {
             IsHealthy = health.IsHealthy,
             Version = health.Version,
-            Timestamp = health.Timestamp.ToString("O")
+            Timestamp = health.Timestamp.ToString("o")
         };
     }
 }

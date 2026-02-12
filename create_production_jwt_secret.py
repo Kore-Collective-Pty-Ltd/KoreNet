@@ -10,22 +10,24 @@ import jwt
 import time
 from datetime import datetime
 
+
 def generate_production_jwt_secret():
     """Generate a 42-character production JWT secret"""
-    alphabet = string.ascii_letters + string.digits + '-_'
-    secret = ''.join(secrets.choice(alphabet) for _ in range(42))
-    
+    alphabet = string.ascii_letters + string.digits + "-_"
+    secret = "".join(secrets.choice(alphabet) for _ in range(42))
+
     print("🔐 GENERATED NEW PRODUCTION JWT SECRET:")
     print("=" * 80)
     print(f"SECRET: {secret}")
     print(f"LENGTH: {len(secret)} characters")
     print("=" * 80)
-    
+
     return secret
+
 
 def generate_jwt_token_with_new_secret(secret):
     """Generate JWT token using the new production secret"""
-    
+
     payload = {
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
@@ -39,11 +41,11 @@ def generate_jwt_token_with_new_secret(secret):
         "roles": "transfers.read,transfers.write,korevault.write",
         "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
         "vault_access": ["*"],
-        "blockchain_mode": "PRODUCTION"
+        "blockchain_mode": "PRODUCTION",
     }
-    
+
     token = jwt.encode(payload, secret, algorithm="HS256")
-    
+
     print("🔑 GENERATED JWT TOKEN WITH NEW SECRET:")
     print("=" * 80)
     print(token)
@@ -56,17 +58,18 @@ def generate_jwt_token_with_new_secret(secret):
     print(f"📋 Expires: {datetime.fromtimestamp(payload['exp'])}")
     print(f"📋 Secret Length: {len(secret)} characters")
     print("=" * 80)
-    
+
     return token, secret
+
 
 if __name__ == "__main__":
     print("🚀 CREATING NEW PRODUCTION JWT SECRET FOR KORENET")
     print("=" * 80)
-    
+
     new_secret = generate_production_jwt_secret()
-    
+
     token, secret = generate_jwt_token_with_new_secret(new_secret)
-    
+
     print("\n📋 PRODUCTION DEPLOYMENT INSTRUCTIONS:")
     print("=" * 80)
     print("1. Update Azure Key Vault 'koreconfigsa' with new JWT secret:")

@@ -3,9 +3,10 @@ import sys
 import argparse
 from datetime import datetime
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from kip_pack.pack_builder import PaymentContext, build_kip_pack
+
 
 def main():
     p = argparse.ArgumentParser()
@@ -44,6 +45,7 @@ def main():
     )
     res = build_kip_pack(ctx, args.out_dir)
     print(res)
+
 
 if __name__ == "__main__":
     main()

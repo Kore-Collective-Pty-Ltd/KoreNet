@@ -1,0 +1,18 @@
+[
+  {
+    "payment": "Emirates 200M USD",
+    "uetr": "3d7370bf-4401-48c2-ac35-c3e87f6e7640",
+    "result": {
+      "success": false,
+      "error": "HTTP 401 - "
+    }
+  },
+  {
+    "payment": "Wells Fargo 25M USD",
+    "uetr": "60ebd745-44f4-48ea-a996-2ed0f048d71d",
+    "result": {
+      "success": false,
+      "error": "HTTP 401 - "
+    }
+  }
+]

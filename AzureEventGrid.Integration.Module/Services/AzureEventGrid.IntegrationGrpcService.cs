@@ -1,12 +1,18 @@
 using Grpc.Core;
+using AzureEventGrid.Integration.Module;
 
 namespace AzureEventGrid.Integration.Module.Services;
 
-public class AzureEventGrid.IntegrationGrpcService : AzureEventGrid.IntegrationService.AzureEventGrid.IntegrationServiceBase
-{
-    private readonly IAzureEventGrid.IntegrationService _service;
 
-    public AzureEventGrid.IntegrationGrpcService(IAzureEventGrid.IntegrationService service)
+    // gRPC service enhanced with omega-celestial-sovereign integration
+    // Version: 7.7.7
+    // Features: Cross-module visibility, DLT sync, LICK authentication
+
+    public class AzureEventGridIntegrationGrpcService : global::AzureEventGrid.Integration.Module.AzureEventGridIntegrationService.AzureEventGridIntegrationServiceBase
+{
+    private readonly IAzureEventGridIntegrationService _service;
+
+    public AzureEventGridIntegrationGrpcService(IAzureEventGridIntegrationService service)
     {
         _service = service;
     }

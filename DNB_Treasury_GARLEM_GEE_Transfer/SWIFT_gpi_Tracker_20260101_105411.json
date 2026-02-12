@@ -1,0 +1,60 @@
+{
+  "tracker_type": "SWIFT_GPI",
+  "uetr": "527cd590-e78e-4a29-8041-8d48da3e86f6",
+  "kore_id": "KORE-TXN-01012601/0D517DCD-DE4E-496A-805F-5F58",
+  "transaction_status": "ACSC",
+  "status_reason": "G000",
+  "update_date_time": "2026-01-01T10:54:11.994256+00:00",
+  "service_type": "001",
+  "tracker_events": [
+    {
+      "event_id": "EVT-B9562A44",
+      "event_type": "INITIATION",
+      "timestamp": "2026-01-01T10:54:11.994256+00:00",
+      "from_agent": "DNBAZAJJ",
+      "to_agent": "FIRNZAJJ",
+      "status": "ACSP",
+      "reason_code": "G000"
+    },
+    {
+      "event_id": "EVT-F1FCF37D",
+      "event_type": "FORWARDED",
+      "timestamp": "2026-01-01T10:54:16.994256+00:00",
+      "from_agent": "DNBAZAJJ",
+      "to_agent": "FIRNZAJJ",
+      "status": "ACSP",
+      "reason_code": "G000"
+    },
+    {
+      "event_id": "EVT-BE2956DB",
+      "event_type": "CREDIT_CONFIRMATION",
+      "timestamp": "2026-01-01T10:54:21.994256+00:00",
+      "from_agent": "FIRNZAJJ",
+      "to_agent": "DNBAZAJJ",
+      "status": "ACSC",
+      "reason_code": "G000",
+      "credit_date_time": "2026-01-01T10:54:21.994256+00:00",
+      "credited_amount": {
+        "currency": "ZAR",
+        "amount": 1000000.0
+      }
+    }
+  ],
+  "charges": {
+    "total_charges": {
+      "currency": "ZAR",
+      "amount": 0.0
+    },
+    "charge_bearer": "OUR"
+  },
+  "payment_confirmation": {
+    "confirmation_id": "CONF-FD3FCCD2",
+    "confirmation_date_time": "2026-01-01T10:54:21.994256+00:00",
+    "confirmed_amount": {
+      "currency": "ZAR",
+      "amount": 1000000.0
+    },
+    "beneficiary_account": "63161194625",
+    "beneficiary_name": "GARLEM GEE INVESTMENTS (PTY)LTD"
+  }
+}

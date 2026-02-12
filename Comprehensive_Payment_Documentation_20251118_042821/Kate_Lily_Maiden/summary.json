@@ -1,0 +1,16 @@
+{
+  "entity": "Kate Lily Maiden",
+  "account_number": "1045938133",
+  "region": "NL",
+  "uetr": "54a4a53f-b45b-4212-a17a-9cec43b0fd34",
+  "trn": "PAY-20251118-8133",
+  "test_payment_amount": "EUR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T04:28:21.072051"
+}

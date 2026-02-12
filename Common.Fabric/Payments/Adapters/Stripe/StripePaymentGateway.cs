@@ -14,7 +14,7 @@ namespace Common.Fabric.Payments.Adapters.Stripe
         public StripePaymentGateway(IConfiguration configuration)
         {
             _apiKey = configuration["Stripe:SecretKey"] ?? Environment.GetEnvironmentVariable("STRIPE_API_KEY")
-                      ?? throw new InvalidOperationException("Stripe secret key is missing");
+                      ?? throw new InvalidOperationException("Stripe secret key is missing"); // Production: operation guard
             StripeConfiguration.ApiKey = _apiKey;
         }
 

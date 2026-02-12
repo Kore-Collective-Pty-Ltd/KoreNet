@@ -1,0 +1,317 @@
+# Genesis KRPT Triggers ConfigMap - EXECUTE MODE
+# Run ID: GENESIS-EXECUTE-20251229-001
+# Mode: EXECUTE (dryRun: false, execute: true)
+# Approved By: bryan@korenet.cloud
+# Approval Phrase: GENESIS_EXECUTE_CONFIRMED_BRYAN
+# Generated: 2025-12-29T16:02:00Z
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: genesis-krpt-triggers
+  namespace: default
+  labels:
+    app: genesis-execute
+    component: krpt-triggers
+    mode: execute
+  annotations:
+    korenet.cloud/run-id: "GENESIS-EXECUTE-20251229-001"
+    korenet.cloud/approved-by: "bryan@korenet.cloud"
+    korenet.cloud/approval-phrase: "GENESIS_EXECUTE_CONFIRMED_BRYAN"
+    korenet.cloud/approval-timestamp: "2025-12-29T15:49:00Z"
+data:
+  triggers.yaml: |
+    # KRPT Genesis Execute Trigger Definitions
+    # Mode: EXECUTE (dryRun: false, execute: true)
+    
+    triggers:
+      - triggerId: KRPT-GENESIS-RECONCILE-001
+        name: Genesis Reconcile Trigger
+        type: KRPT.Sentinel.GenesisReconcile.v1
+        phase: RECONCILE
+        order: 1
+        execution:
+          dryRun: false
+          execute: true
+          humanAckRequired: false
+          humanAck:
+            mode: SINGLE_STEP
+            actor: bryan@korenet.cloud
+            acknowledged: true
+            acknowledgedAt: "2025-12-29T15:49:00Z"
+            phrase: "GENESIS_EXECUTE_CONFIRMED_BRYAN"
+          maxBatchSize: 250
+          throttleMs: 100
+          maxRetries: 5
+          backoffMultiplier: 2
+          initialDelayMs: 1000
+          timeoutMs: 300000
+        scope:
+          targetEnvironment: prod
+          timeWindow:
+            start: "2025-10-01T00:00:00Z"
+            end: "2025-12-29T23:59:59Z"
+          currencyFilter:
+            - USD
+            - EUR
+            - ZAR
+            - GBP
+            - USDT
+            - USDC
+            - BTC
+            - ETH
+            - BNB
+            - SOL
+          prioritizeSmallestFirst: true
+        serviceBus:
+          namespace: korenet
+          topic: korenet.genesis.reconcile
+          subscription: sentinel.genesis.reconcile.worker
+        lick:
+          required: true
+          variant: LICK.V3
+          requiredSignature: "LICK.V3[BRYAN_W_MAIDEN]"
+          requiredRole: "Sovereign.Controller"
+        audit:
+          enabled: true
+          storagePath: "gbcc_audit/genesis_runs/GENESIS-EXECUTE-20251229-001/reconcile"
+          retentionDays: 2555
+          blockchainAnchor: true
+        killSwitch:
+          enabled: true
+          checkInterval: 5000
+          endpoint: "https://sentinel.korenet.cloud/api/killswitch/genesis-reconcile"
+
+      - triggerId: KRPT-GENESIS-REPAIR-001
+        name: Genesis Repair Trigger
+        type: KRPT.Sentinel.GenesisRepair.v1
+        phase: REPAIR
+        order: 2
+        execution:
+          dryRun: false
+          execute: true
+          humanAckRequired: false
+          humanAck:
+            mode: SINGLE_STEP
+            actor: bryan@korenet.cloud
+            acknowledged: true
+            acknowledgedAt: "2025-12-29T15:49:00Z"
+            phrase: "GENESIS_EXECUTE_CONFIRMED_BRYAN"
+          maxBatchSize: 100
+          throttleMs: 200
+          maxRetries: 5
+          backoffMultiplier: 2
+          initialDelayMs: 1000
+          timeoutMs: 600000
+        dependencies:
+          - KRPT-GENESIS-RECONCILE-001
+        serviceBus:
+          namespace: korenet
+          topic: korenet.genesis.repair
+          subscription: sentinel.genesis.repair.worker
+        lick:
+          required: true
+          variant: LICK.V3
+          requiredSignature: "LICK.V3[BRYAN_W_MAIDEN]"
+          requiredRole: "Sovereign.Controller"
+        audit:
+          enabled: true
+          storagePath: "gbcc_audit/genesis_runs/GENESIS-EXECUTE-20251229-001/repair"
+          retentionDays: 2555
+          blockchainAnchor: true
+        killSwitch:
+          enabled: true
+          checkInterval: 5000
+          endpoint: "https://sentinel.korenet.cloud/api/killswitch/genesis-repair"
+        repairActions:
+          - type: REPOST_LEDGER
+            priority: 1
+            idempotent: true
+          - type: RESEND_BANK_ACK
+            priority: 1
+            idempotent: true
+          - type: RESEND_OPS_NOTIFY
+            priority: 2
+            idempotent: true
+          - type: REGENERATE_HASH
+            priority: 2
+            idempotent: true
+          - type: EMIT_UV_EVENT
+            priority: 2
+            idempotent: true
+          - type: VERIFY_LICK
+            priority: 1
+            idempotent: true
+          - type: DEDUPLICATE
+            priority: 0
+            idempotent: true
+          - type: RESUME_WORKFLOW
+            priority: 0
+            idempotent: true
+
+      - triggerId: KRPT-GENESIS-RESEND-001
+        name: Genesis Resend Trigger
+        type: KRPT.Sentinel.GenesisResend.v1
+        phase: RESEND
+        order: 3
+        execution:
+          dryRun: false
+          execute: true
+          humanAckRequired: false
+          humanAck:
+            mode: SINGLE_STEP
+            actor: bryan@korenet.cloud
+            acknowledged: true
+            acknowledgedAt: "2025-12-29T15:49:00Z"
+            phrase: "GENESIS_EXECUTE_CONFIRMED_BRYAN"
+          maxBatchSize: 50
+          throttleMs: 500
+          maxRetries: 5
+          backoffMultiplier: 2
+          initialDelayMs: 2000
+          timeoutMs: 900000
+        dependencies:
+          - KRPT-GENESIS-REPAIR-001
+        serviceBus:
+          namespace: korenet
+          topic: korenet.genesis.resend
+          subscription: sentinel.genesis.resend.worker
+        lick:
+          required: true
+          variant: LICK.V3
+          requiredSignature: "LICK.V3[BRYAN_W_MAIDEN]"
+          requiredRole: "Sovereign.Controller"
+        audit:
+          enabled: true
+          storagePath: "gbcc_audit/genesis_runs/GENESIS-EXECUTE-20251229-001/resend"
+          retentionDays: 2555
+          blockchainAnchor: true
+        killSwitch:
+          enabled: true
+          checkInterval: 5000
+          endpoint: "https://sentinel.korenet.cloud/api/killswitch/genesis-resend"
+        idempotency:
+          keyFormat: "SHA256(transactionId|actionType|preservedRef|version)"
+          version: "v1"
+          preserveReferences: true
+          noRecreditPolicy: true
+        paymentRails:
+          - name: SWIFT
+            enabled: true
+            messageTypes: [MT103, MT199, MT910]
+          - name: FEDWIRE
+            enabled: true
+          - name: RTGS
+            enabled: true
+          - name: EFT
+            enabled: true
+          - name: SEPA
+            enabled: true
+          - name: BLOCKCHAIN
+            enabled: true
+            chains: [Bitcoin, Ethereum, Tron, Polygon, BSC]
+
+      - triggerId: KRPT-GENESIS-REBROADCAST-001
+        name: Genesis Rebroadcast Trigger
+        type: KRPT.Sentinel.GenesisRebroadcast.v1
+        phase: REBROADCAST
+        order: 4
+        execution:
+          dryRun: false
+          execute: true
+          humanAckRequired: false
+          humanAck:
+            mode: SINGLE_STEP
+            actor: bryan@korenet.cloud
+            acknowledged: true
+            acknowledgedAt: "2025-12-29T15:49:00Z"
+            phrase: "GENESIS_EXECUTE_CONFIRMED_BRYAN"
+          maxBatchSize: 100
+          throttleMs: 100
+          maxRetries: 5
+          backoffMultiplier: 2
+          initialDelayMs: 1000
+          timeoutMs: 600000
+        dependencies:
+          - KRPT-GENESIS-RESEND-001
+        serviceBus:
+          namespace: korenet
+          topic: korenet.genesis.rebroadcast
+          subscription: sentinel.genesis.rebroadcast.worker
+        lick:
+          required: true
+          variant: LICK.V3
+          requiredSignature: "LICK.V3[BRYAN_W_MAIDEN]"
+          requiredRole: "Sovereign.Controller"
+        audit:
+          enabled: true
+          storagePath: "gbcc_audit/genesis_runs/GENESIS-EXECUTE-20251229-001/rebroadcast"
+          retentionDays: 2555
+          blockchainAnchor: true
+        killSwitch:
+          enabled: true
+          checkInterval: 5000
+          endpoint: "https://sentinel.korenet.cloud/api/killswitch/genesis-rebroadcast"
+        ullBroadcast:
+          enabled: true
+          targets:
+            - KoreNetwork
+            - KorePulse
+            - KoreGuard
+            - KoreRouter
+            - KoreSettlement
+            - MasterVault
+            - BALKC
+            - KoreChain.Validators
+            - EscrowRegistry
+            - ComplianceEngine
+          verifyAll: true
+          verifyCommand: "BROADCAST_VERIFY:ULL=ALL"
+
+      - triggerId: KRPT-GENESIS-CONFIRM-001
+        name: Genesis Confirm ACKs Trigger
+        type: KRPT.Sentinel.GenesisConfirmAcks.v1
+        phase: CONFIRM_ACKS
+        order: 5
+        execution:
+          dryRun: false
+          execute: true
+          humanAckRequired: false
+          humanAck:
+            mode: SINGLE_STEP
+            actor: bryan@korenet.cloud
+            acknowledged: true
+            acknowledgedAt: "2025-12-29T15:49:00Z"
+            phrase: "GENESIS_EXECUTE_CONFIRMED_BRYAN"
+          maxBatchSize: 100
+          throttleMs: 100
+          maxRetries: 5
+          backoffMultiplier: 2
+          initialDelayMs: 1000
+          timeoutMs: 600000
+        dependencies:
+          - KRPT-GENESIS-REBROADCAST-001
+        serviceBus:
+          namespace: korenet
+          topic: korenet.genesis.confirm
+          subscription: sentinel.genesis.confirm.worker
+        lick:
+          required: true
+          variant: LICK.V3
+          requiredSignature: "LICK.V3[BRYAN_W_MAIDEN]"
+          requiredRole: "Sovereign.Controller"
+        audit:
+          enabled: true
+          storagePath: "gbcc_audit/genesis_runs/GENESIS-EXECUTE-20251229-001/confirm"
+          retentionDays: 2555
+          blockchainAnchor: true
+        killSwitch:
+          enabled: true
+          checkInterval: 5000
+          endpoint: "https://sentinel.korenet.cloud/api/killswitch/genesis-confirm"
+        confirmations:
+          uetrAliveCheck: true
+          commonLedgerCommit: true
+          vaultRelease: true
+          bankAckRequired: true
+          blockchainAnchorRequired: true

@@ -296,9 +296,9 @@ namespace KoreNet.API.Controllers
         [HttpPost("deployment/prepare")]
         public async Task<IActionResult> PrepareDeployment([FromBody] DeploymentPrepareRequest request)
         {
+            var deploymentId = $"DEPLOY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                var deploymentId = $"DEP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
                 var validationResult = await _validationService.ValidateEntityAsync(new Dictionary<string, object>
                 {

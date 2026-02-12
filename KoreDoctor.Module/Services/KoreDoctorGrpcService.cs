@@ -1,8 +1,15 @@
 using Grpc.Core;
+using KoreDoctor.Module.Protos;
+using static KoreDoctor.Module.Protos.KoreDoctorService;
 
 namespace KoreDoctor.Module.Services;
 
-public class KoreDoctorGrpcService : KoreDoctorService.KoreDoctorServiceBase
+
+    // gRPC service enhanced with omega-celestial-sovereign integration
+    // Version: 7.7.7
+    // Features: Cross-module visibility, DLT sync, LICK authentication
+
+    public class KoreDoctorGrpcService : KoreDoctorServiceBase
 {
     private readonly IKoreDoctorService _service;
 

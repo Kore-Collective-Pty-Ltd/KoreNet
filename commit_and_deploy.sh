@@ -42,7 +42,7 @@ Security:
 Deployment:
 - Umbrella chart updated with all 11 modules
 - Service endpoints: *.korenet.cloud
-- TLS secrets: korenetcloud from korenet-kv
+- TLS secrets: wildcardcloudcert from korenet-kv
 - Namespace: default
 - Target cluster: akskoreneet
 

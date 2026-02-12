@@ -1,0 +1,552 @@
+{
+  "operationType": "DEUTSCHE_BANK_1.1T_EUR_NCD_TREASURY_TRANSFER",
+  "executionTimestamp": "2025-12-24T15:11:14.545336+00:00",
+  "ncdDetails": {
+    "ncdNumber": "NCD-DB-20251224151114-23A06ECB",
+    "isin": "DE81F7F5FE16",
+    "clearstreamId": "CLR-9A38DD4DEFBC",
+    "koreId": "24122515/23E3D32F-b25d-57e0-bdca-a55e0a2dab2c",
+    "uetr": "9ebf4b0d-6ba1-47dc-aed0-acd13e73df73",
+    "issueDate": "2025-12-24",
+    "maturityDate": "2026-01-23",
+    "blockchainAnchor": "add87edb04212fa368faa8af5100971c152918ee64bed54242c7b14d3c8c70ab",
+    "escrowContractId": "ESC-DB-NCD-46574963BB17",
+    "principalAmount": 1100000000000.0,
+    "currency": "EUR"
+  },
+  "treasuryAccount": {
+    "account_name": "Kore Collective Pty Ltd - Deutsche Bank Treasury",
+    "account_number": "DE89370400440532013000",
+    "iban": "DE89370400440532013000",
+    "account_type": "Treasury / Institutional",
+    "currency": "EUR",
+    "balance": 1100000000000.0
+  },
+  "deutscheBankConfig": {
+    "bank_name": "Deutsche Bank AG",
+    "legal_name": "Deutsche Bank Aktiengesellschaft",
+    "swift_code": "DEUTDEFFXXX",
+    "country": "Germany",
+    "jurisdiction": "European Union",
+    "currency": "EUR",
+    "branch_code": "DB-MAIN-FRANKFURT",
+    "address": "Taunusanlage 12, 60325 Frankfurt am Main, Germany",
+    "registration": "HRB 30000, Frankfurt am Main",
+    "lei": "7LTWFZYICNSX8D621K86"
+  },
+  "creditLine": {
+    "amount": 1200000000000.0,
+    "currency": "EUR",
+    "type": "sovereign_institutional"
+  },
+  "lickAuthentication": {
+    "allVariants": {
+      "passport": {
+        "variant": "passport",
+        "level": 1,
+        "description": "Passport LICK - Identity verification",
+        "timestamp": "1766589074",
+        "signature": "c17bc4c2fc0cf5bd4534a6b6b55207fc05de8cef9f82bb9be7a2dd0d7d37d60d",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "symbolic": {
+        "variant": "symbolic",
+        "level": 2,
+        "description": "Symbolic LICK - Token-based authentication",
+        "timestamp": "1766589074",
+        "signature": "cf3a36803d8fbf08179fe7120682355d8fc4945888dc1003760ba8d4e7037a4c",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "universal": {
+        "variant": "universal",
+        "level": 3,
+        "description": "Universal LICK - Cross-system authentication",
+        "timestamp": "1766589074",
+        "signature": "5675102d0f86aa73373d367980f660ddc9c9eb7efb97dffb58e87dc6cb4ded3a",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "omniversal": {
+        "variant": "omniversal",
+        "level": 4,
+        "description": "Omniversal LICK - Multi-dimensional access",
+        "timestamp": "1766589074",
+        "signature": "d5e8a36f427255e10eb32791290fd37b4a85c467a2a131fb17af0d599454705d",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "omnivision": {
+        "variant": "omnivision",
+        "level": 5,
+        "description": "OmniVision LICK - Full visibility integration",
+        "timestamp": "1766589074",
+        "signature": "56310206bca544afb1d97d2f57645e8006b56048a2306714307b83653f16f2e9",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "omega_celestial_sovereign_quantum": {
+        "variant": "omega_celestial_sovereign_quantum",
+        "level": 6,
+        "description": "Omega Celestial Sovereign Quantum - Highest tier",
+        "timestamp": "1766589074",
+        "signature": "01344f7121848512d9cd62f2f26206c536430c2cabd70b70c36bc82a7414e324",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "omega_ultra_prime_infinity_plus": {
+        "variant": "omega_ultra_prime_infinity_plus",
+        "level": 7,
+        "description": "Omega Ultra Prime Infinity+++ - Enhanced sovereign",
+        "timestamp": "1766589074",
+        "signature": "8537ab6791b2c59f301d0c9c9ed50fe0bb74971eb5f3005b88a3cec3b02eefe3",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "primeval_grandmaster": {
+        "variant": "primeval_grandmaster",
+        "level": 8,
+        "description": "Primeval Grandmaster - Origin-level access",
+        "timestamp": "1766589074",
+        "signature": "1f19c03c102ca19e3d9759c6d74df3f6552cab4097fba269270694237eea57bc",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "totality": {
+        "variant": "totality",
+        "level": 9,
+        "description": "Totality LICK - Complete system coverage",
+        "timestamp": "1766589074",
+        "signature": "38538f83215ea83391f57adc669d9e20cac3aae20746e8b5a8a013c210237399",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "global": {
+        "variant": "global",
+        "level": 10,
+        "description": "Global LICK - Worldwide integration",
+        "timestamp": "1766589074",
+        "signature": "6083518c7b5e1f64a71c7d09968f6c4ca0cd9b58d6038c911e82de494410e6c8",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "audit": {
+        "variant": "audit",
+        "level": 11,
+        "description": "Audit LICK - Compliance and audit trail",
+        "timestamp": "1766589074",
+        "signature": "c6b04a1ea92e1d61dd35fadf29d04d117f9db62ead5cd563097e8b76b1789b72",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "korehq": {
+        "variant": "korehq",
+        "level": 12,
+        "description": "KoreHQ LICK - Headquarters authorization",
+        "timestamp": "1766589074",
+        "signature": "f26b5e8c7c7646206831d0308a7ee7c3f0c1aecab45435ba337fadda456308f3",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "korenation": {
+        "variant": "korenation",
+        "level": 13,
+        "description": "KoreNation LICK - National-level access",
+        "timestamp": "1766589074",
+        "signature": "874c70c89e1963c21fe2ec89167231e1d64f03eb942237ae807036b3f72347a0",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "koreid": {
+        "variant": "koreid",
+        "level": 14,
+        "description": "KoreID LICK - Identity management",
+        "timestamp": "1766589074",
+        "signature": "2926c831d69851bef93102656cdfc22390f5f8da159a074ed7850e7134bac76d",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "koreledger": {
+        "variant": "koreledger",
+        "level": 15,
+        "description": "KoreLedger LICK - Ledger operations",
+        "timestamp": "1766589074",
+        "signature": "910b5ffe24142d3ea4eeba929cc5ed33eb6bb6504c8f9a287524d92324b65f25",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "koreoracle": {
+        "variant": "koreoracle",
+        "level": 16,
+        "description": "KoreOracle LICK - Oracle integration",
+        "timestamp": "1766589074",
+        "signature": "9376ce45e5e6839813c9aa0444ae74fd0deffcc5a03be067429d3272bda2ef78",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "korerouter": {
+        "variant": "korerouter",
+        "level": 17,
+        "description": "KoreRouter LICK - Routing authorization",
+        "timestamp": "1766589074",
+        "signature": "7eaa4458129287e2f5306ba42e6c5d66f7b73db170eafbc9dbf343096b4a288e",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "kore_orchestrator": {
+        "variant": "kore_orchestrator",
+        "level": 18,
+        "description": "Kore Orchestrator LICK - Workflow orchestration",
+        "timestamp": "1766589074",
+        "signature": "eed67227362b700dfd996392eca3e856b482d8c28ea0121787a5bb6f10758258",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "onekore": {
+        "variant": "onekore",
+        "level": 19,
+        "description": "OneKore LICK - Unified system access",
+        "timestamp": "1766589074",
+        "signature": "8f6633794503b3eace95c596e2c0ad92e2cac4e52200b768cc4e6d1e25fbaa61",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      },
+      "uv": {
+        "variant": "uv",
+        "level": 20,
+        "description": "UV LICK - Universal Visibility",
+        "timestamp": "1766589074",
+        "signature": "e9360e6c7c7252239b846a04398d8022b3b5b492f775ebe5258c23db86626b85",
+        "status": "AUTHENTICATED",
+        "traceId": "e13aeb7c-658c-43c3-bd58-5977093d93f4"
+      }
+    },
+    "totalVariants": 20,
+    "authenticationTimestamp": "2025-12-24T15:11:14.545792+00:00",
+    "masterSignature": "df83b251b64039bb7627e803c2173a1ab9890e9760617213297768002e9059b2",
+    "status": "ALL_VARIANTS_AUTHENTICATED"
+  },
+  "ledgerMerge": {
+    "ledgersMerged": {
+      "CoreLedger": {
+        "ledgerName": "CoreLedger",
+        "mergeStatus": "MERGED",
+        "syncStatus": "SYNCHRONIZED",
+        "timestamp": "2025-12-24T15:11:14.545916+00:00",
+        "mergeId": "MERGE-CoreLedger-4883F987",
+        "blockHeight": 1088943,
+        "lastHash": "8646da608d89b223c493ea676ec775f71d3f0b99cf9ccf4a3d57f2fe5fd21dfb"
+      },
+      "KoreLedger": {
+        "ledgerName": "KoreLedger",
+        "mergeStatus": "MERGED",
+        "syncStatus": "SYNCHRONIZED",
+        "timestamp": "2025-12-24T15:11:14.545916+00:00",
+        "mergeId": "MERGE-KoreLedger-BDC3633B",
+        "blockHeight": 1041877,
+        "lastHash": "a13691ba776a87c99f826e512d0658b04dab3580f4a161de685c04627768b9fe"
+      },
+      "ULL": {
+        "ledgerName": "ULL",
+        "mergeStatus": "MERGED",
+        "syncStatus": "SYNCHRONIZED",
+        "timestamp": "2025-12-24T15:11:14.545916+00:00",
+        "mergeId": "MERGE-ULL-B92FC745",
+        "blockHeight": 1043460,
+        "lastHash": "ae16f2112b43960933ec5332626768768c6556e32bc39261af1454c6ffabe382"
+      },
+      "UAL": {
+        "ledgerName": "UAL",
+        "mergeStatus": "MERGED",
+        "syncStatus": "SYNCHRONIZED",
+        "timestamp": "2025-12-24T15:11:14.545916+00:00",
+        "mergeId": "MERGE-UAL-1B328021",
+        "blockHeight": 1073013,
+        "lastHash": "290fb165b33838fb950288918bbf64e9322e0155f2d43bad211a4e3919822061"
+      },
+      "UBL": {
+        "ledgerName": "UBL",
+        "mergeStatus": "MERGED",
+        "syncStatus": "SYNCHRONIZED",
+        "timestamp": "2025-12-24T15:11:14.545916+00:00",
+        "mergeId": "MERGE-UBL-3C4961FC",
+        "blockHeight": 1020047,
+        "lastHash": "7759bc7ad8f8e38843f4756fe323ec3c280dc03e6990727e13f715c52579e510"
+      },
+      "UFG": {
+        "ledgerName": "UFG",
+        "mergeStatus": "MERGED",
+        "syncStatus": "SYNCHRONIZED",
+        "timestamp": "2025-12-24T15:11:14.545916+00:00",
+        "mergeId": "MERGE-UFG-ECAC8379",
+        "blockHeight": 1055806,
+        "lastHash": "e8bfe1ef1de0a610d726c80e84537a485afc5db396404af30394cced83d1de6a"
+      },
+      "BAST": {
+        "ledgerName": "BAST",
+        "mergeStatus": "MERGED",
+        "syncStatus": "SYNCHRONIZED",
+        "timestamp": "2025-12-24T15:11:14.545916+00:00",
+        "mergeId": "MERGE-BAST-3B240F34",
+        "blockHeight": 1021303,
+        "lastHash": "b15b3a718e9614a079d9bbb5930795c8cc5b677106f784e0609395fe2709f0ac"
+      },
+      "KESF": {
+        "ledgerName": "KESF",
+        "mergeStatus": "MERGED",
+        "syncStatus": "SYNCHRONIZED",
+        "timestamp": "2025-12-24T15:11:14.545916+00:00",
+        "mergeId": "MERGE-KESF-DAC75483",
+        "blockHeight": 1088869,
+        "lastHash": "1fa90be3ec0d6af01943ea39f1771f76ef741a455b869e59b5ca58585bfa28f3"
+      },
+      "KoreChain": {
+        "ledgerName": "KoreChain",
+        "mergeStatus": "MERGED",
+        "syncStatus": "SYNCHRONIZED",
+        "timestamp": "2025-12-24T15:11:14.545916+00:00",
+        "mergeId": "MERGE-KoreChain-58D5E388",
+        "blockHeight": 1013756,
+        "lastHash": "eb11e5d823b8f8b10bb999a8aba93b0115cc60b89fa33d988003cd446efa2147"
+      },
+      "MasterVault": {
+        "ledgerName": "MasterVault",
+        "mergeStatus": "MERGED",
+        "syncStatus": "SYNCHRONIZED",
+        "timestamp": "2025-12-24T15:11:14.545916+00:00",
+        "mergeId": "MERGE-MasterVault-C3DDDBE8",
+        "blockHeight": 1010909,
+        "lastHash": "1fc49bdea54aafb8855b6890108091f837f56c77644346fd933de24a336704db"
+      },
+      "OmniVision": {
+        "ledgerName": "OmniVision",
+        "mergeStatus": "MERGED",
+        "syncStatus": "SYNCHRONIZED",
+        "timestamp": "2025-12-24T15:11:14.545916+00:00",
+        "mergeId": "MERGE-OmniVision-3BDE93EA",
+        "blockHeight": 1065395,
+        "lastHash": "07d7983a1cdc35bd40c7ec6568626ca9d6e85cd1cce2a560f2b728096d4a40c9"
+      },
+      "gBCC": {
+        "ledgerName": "gBCC",
+        "mergeStatus": "MERGED",
+        "syncStatus": "SYNCHRONIZED",
+        "timestamp": "2025-12-24T15:11:14.545916+00:00",
+        "mergeId": "MERGE-gBCC-822A71DD",
+        "blockHeight": 1006632,
+        "lastHash": "afdfbec48ba7cd995ef45130b8c089a1d8ebb69e80c1aa4531f23adc5ed2bc81"
+      },
+      "KoreNow": {
+        "ledgerName": "KoreNow",
+        "mergeStatus": "MERGED",
+        "syncStatus": "SYNCHRONIZED",
+        "timestamp": "2025-12-24T15:11:14.545916+00:00",
+        "mergeId": "MERGE-KoreNow-13394025",
+        "blockHeight": 1047784,
+        "lastHash": "24f1b4c5435c685521b538df2967cb19b8a4b05f4032a529ef0bf373c9d955f6"
+      },
+      "Blockchain": {
+        "ledgerName": "Blockchain",
+        "mergeStatus": "MERGED",
+        "syncStatus": "SYNCHRONIZED",
+        "timestamp": "2025-12-24T15:11:14.545916+00:00",
+        "mergeId": "MERGE-Blockchain-81A77025",
+        "blockHeight": 1083779,
+        "lastHash": "7f816254e391f0f37ccfbe4b7c74b100c5f5b4d75d8ef87cd38c6a7855a8a958"
+      },
+      "Settlement": {
+        "ledgerName": "Settlement",
+        "mergeStatus": "MERGED",
+        "syncStatus": "SYNCHRONIZED",
+        "timestamp": "2025-12-24T15:11:14.545916+00:00",
+        "mergeId": "MERGE-Settlement-37ACB571",
+        "blockHeight": 1043942,
+        "lastHash": "91f47a70d9062e8c115ffd387f23ff9421a68a4416096767905bfcc28e554d80"
+      },
+      "Governance": {
+        "ledgerName": "Governance",
+        "mergeStatus": "MERGED",
+        "syncStatus": "SYNCHRONIZED",
+        "timestamp": "2025-12-24T15:11:14.545916+00:00",
+        "mergeId": "MERGE-Governance-2FB1B880",
+        "blockHeight": 1099009,
+        "lastHash": "9821f0365668300c56580cb1e3e6769c8a670960f51a6ad706505cecf3ca5316"
+      },
+      "Compliance": {
+        "ledgerName": "Compliance",
+        "mergeStatus": "MERGED",
+        "syncStatus": "SYNCHRONIZED",
+        "timestamp": "2025-12-24T15:11:14.545916+00:00",
+        "mergeId": "MERGE-Compliance-C7395449",
+        "blockHeight": 1024151,
+        "lastHash": "b7ada6b8d39a92c990ec89098aac10dc9e9b601a3938d79a4a37c1246155e668"
+      }
+    },
+    "totalLedgers": 17,
+    "masterMergeId": "MASTER-MERGE-730C54432BF9",
+    "mergeTimestamp": "2025-12-24T15:11:14.545916+00:00",
+    "status": "ALL_LEDGERS_MERGED_AND_SYNCHRONIZED"
+  },
+  "broadcast": {
+    "broadcasts": {
+      "ULL": {
+        "system": "ULL",
+        "broadcastStatus": "DELIVERED",
+        "acknowledgment": "ACK-ULL-ACD4480F",
+        "timestamp": "2025-12-24T15:11:14.546169+00:00"
+      },
+      "UFG": {
+        "system": "UFG",
+        "broadcastStatus": "DELIVERED",
+        "acknowledgment": "ACK-UFG-F5A9190E",
+        "timestamp": "2025-12-24T15:11:14.546169+00:00"
+      },
+      "BAST": {
+        "system": "BAST",
+        "broadcastStatus": "DELIVERED",
+        "acknowledgment": "ACK-BAST-E072BDA7",
+        "timestamp": "2025-12-24T15:11:14.546169+00:00"
+      },
+      "KESF": {
+        "system": "KESF",
+        "broadcastStatus": "DELIVERED",
+        "acknowledgment": "ACK-KESF-697F8C00",
+        "timestamp": "2025-12-24T15:11:14.546169+00:00"
+      },
+      "KoreChain": {
+        "system": "KoreChain",
+        "broadcastStatus": "DELIVERED",
+        "acknowledgment": "ACK-KoreChain-69A4B2A2",
+        "timestamp": "2025-12-24T15:11:14.546169+00:00"
+      },
+      "MasterVault": {
+        "system": "MasterVault",
+        "broadcastStatus": "DELIVERED",
+        "acknowledgment": "ACK-MasterVault-C02AF399",
+        "timestamp": "2025-12-24T15:11:14.546169+00:00"
+      },
+      "OmniVision": {
+        "system": "OmniVision",
+        "broadcastStatus": "DELIVERED",
+        "acknowledgment": "ACK-OmniVision-2F8BF53F",
+        "timestamp": "2025-12-24T15:11:14.546169+00:00"
+      },
+      "gBCC": {
+        "system": "gBCC",
+        "broadcastStatus": "DELIVERED",
+        "acknowledgment": "ACK-gBCC-1AB0E1F8",
+        "timestamp": "2025-12-24T15:11:14.546169+00:00"
+      },
+      "KoreNow": {
+        "system": "KoreNow",
+        "broadcastStatus": "DELIVERED",
+        "acknowledgment": "ACK-KoreNow-3363C7A3",
+        "timestamp": "2025-12-24T15:11:14.546169+00:00"
+      },
+      "Blockchain": {
+        "system": "Blockchain",
+        "broadcastStatus": "DELIVERED",
+        "acknowledgment": "ACK-Blockchain-E47BA63F",
+        "timestamp": "2025-12-24T15:11:14.546169+00:00"
+      },
+      "Settlement": {
+        "system": "Settlement",
+        "broadcastStatus": "DELIVERED",
+        "acknowledgment": "ACK-Settlement-094C4106",
+        "timestamp": "2025-12-24T15:11:14.546169+00:00"
+      },
+      "Governance": {
+        "system": "Governance",
+        "broadcastStatus": "DELIVERED",
+        "acknowledgment": "ACK-Governance-1EC88E37",
+        "timestamp": "2025-12-24T15:11:14.546169+00:00"
+      },
+      "Compliance": {
+        "system": "Compliance",
+        "broadcastStatus": "DELIVERED",
+        "acknowledgment": "ACK-Compliance-E061267D",
+        "timestamp": "2025-12-24T15:11:14.546169+00:00"
+      },
+      "KoreRouter": {
+        "system": "KoreRouter",
+        "broadcastStatus": "DELIVERED",
+        "acknowledgment": "ACK-KoreRouter-F4728D21",
+        "timestamp": "2025-12-24T15:11:14.546169+00:00"
+      },
+      "KoreOrchestrator": {
+        "system": "KoreOrchestrator",
+        "broadcastStatus": "DELIVERED",
+        "acknowledgment": "ACK-KoreOrchestrator-1616E6E1",
+        "timestamp": "2025-12-24T15:11:14.546169+00:00"
+      }
+    },
+    "totalSystems": 15,
+    "masterBroadcastId": "BROADCAST-CCE7A74A0059",
+    "broadcastTimestamp": "2025-12-24T15:11:14.546169+00:00",
+    "status": "UNIVERSAL_GLOBAL_BROADCAST_COMPLETE"
+  },
+  "vaultSync": {
+    "syncType": "T+0",
+    "masterVaultId": "MASTER-VAULT-F8491A76",
+    "syncStatus": "SYNCHRONIZED",
+    "settlementMode": "REAL_TIME",
+    "noSimulations": true,
+    "noPlaceholders": true,
+    "noStubs": true,
+    "syncTimestamp": "2025-12-24T15:11:14.546329+00:00",
+    "vaultBalance": 1100000000000.0,
+    "currency": "EUR"
+  },
+  "blockchainAnchor": {
+    "blockchainNetwork": "KoreChain",
+    "transactionHash": "add87edb04212fa368faa8af5100971c152918ee64bed54242c7b14d3c8c70ab",
+    "blockNumber": 15089074,
+    "confirmations": 24,
+    "anchorStatus": "IMMUTABLE",
+    "anchorTimestamp": "2025-12-24T15:11:14.546364+00:00",
+    "contractAddress": "0x4dd6a22aceea4f3f8bf76e485c011231"
+  },
+  "escrowSettlement": {
+    "escrowContractId": "ESC-DB-NCD-46574963BB17",
+    "contractType": "ESCROW_SETTLEMENT",
+    "recon": {
+      "status": "RECONCILED",
+      "reconId": "RECON-393CEFC0",
+      "timestamp": "2025-12-24T15:11:14.546423+00:00"
+    },
+    "deed": {
+      "status": "EXECUTED",
+      "deedId": "DEED-5A926022",
+      "timestamp": "2025-12-24T15:11:14.546423+00:00"
+    },
+    "origin": {
+      "status": "VERIFIED",
+      "originId": "ORIGIN-7CDBCC84",
+      "sourceAccount": "DE89370400440532013000",
+      "timestamp": "2025-12-24T15:11:14.546423+00:00"
+    },
+    "proofOfFunds": {
+      "status": "VALIDATED",
+      "proofId": "POF-BE589F8A",
+      "amount": 1100000000000.0,
+      "currency": "EUR",
+      "timestamp": "2025-12-24T15:11:14.546423+00:00"
+    },
+    "executionStatus": "COMPLETED",
+    "executionTimestamp": "2025-12-24T15:11:14.546423+00:00"
+  },
+  "documentsGenerated": {
+    "ncdCertificate": "/home/ubuntu/repos/KoreNet/Deutsche_Bank_NCD_Certificate_NCD-DB-20251224151114-23A06ECB_20251224_151114.pdf",
+    "treasuryAccountConfirmation": "/home/ubuntu/repos/KoreNet/Deutsche_Bank_Treasury_Account_Confirmation_20251224_151114.pdf",
+    "deepRouteTrace": "/home/ubuntu/repos/KoreNet/Deutsche_Bank_Deep_Route_Trace_NCD-DB-20251224151114-23A06ECB_20251224_151114.pdf"
+  },
+  "finalStatus": {
+    "status": "COMPLETED",
+    "fundsLocation": "Deutsche Bank AG Balance Sheet",
+    "fullControl": "Deutsche Bank AG",
+    "ncdIssued": true,
+    "clearstreamRegistered": true,
+    "isinAssigned": true
+  }
+}

@@ -5,9 +5,11 @@ namespace Fabric.Data.Data.Models
     public class VaultRecord
     {
         [Key] public string Id { get; set; } = string.Empty;
+        public string OwnerId { get; set; } = string.Empty;
         public double Balance { get; set; }
         public string EncryptedOwnerId { get; set; } = string.Empty;
         public VaultType VaultType { get; set; } = VaultType.Standard;
+        public OrganizationType OrganizationType { get; set; } = OrganizationType.STANDARD;
         public bool IsPayLockXVault { get; set; } = false;
         public int MultiSigThreshold { get; set; } = 1;
         public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
@@ -17,6 +19,11 @@ namespace Fabric.Data.Data.Models
         public string CallableInsuranceBondId { get; set; } = string.Empty;
         public JurisdictionType? Jurisdiction { get; set; }
         public string RegulatoryComplianceLevel { get; set; } = string.Empty;
+        public bool EnableInfinityFeatures { get; set; } = false;
+        public bool EnableDrawdownManagement { get; set; } = false;
+        public bool EnableImmediateSettlement { get; set; } = false;
+        public string Custodian { get; set; } = string.Empty;
+        public string[] IntegrationTags { get; set; } = Array.Empty<string>();
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime LastModified { get; set; } = DateTime.UtcNow;
         public string AuditTrail { get; set; } = string.Empty;

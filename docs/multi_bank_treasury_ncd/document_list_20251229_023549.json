@@ -1,0 +1,10 @@
+[
+  {
+    "bank": "Dubai Islamic Bank",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Dubai_Islamic_Bank_NCD_5Y_5PCT_20251229_023549.pdf"
+  },
+  {
+    "bank": "Emirates NBD",
+    "pdf_path": "/home/ubuntu/repos/KoreNet/docs/multi_bank_treasury_ncd/Emirates_NBD_NCD_5Y_5PCT_20251229_023549.pdf"
+  }
+]

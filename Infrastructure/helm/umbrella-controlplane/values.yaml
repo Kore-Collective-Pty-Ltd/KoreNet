@@ -1,0 +1,122 @@
+namespace: korenet-umbrella
+
+images:
+  api: korenetsaacr.azurecr.io/umbrella/api:prod
+  dashboard: korenetsaacr.azurecr.io/umbrella/dashboard:prod
+  evidenceWorker: korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
+  pdfRenderer: korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
+  snapshotter: korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+
+replicaCounts:
+  api: 2
+  dashboard: 2
+  evidenceWorker: 2
+  pdfRenderer: 1
+
+resources:
+  api:
+    requests:
+      cpu: "200m"
+      memory: "512Mi"
+    limits:
+      cpu: "2000m"
+      memory: "2Gi"
+  dashboard:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "1000m"
+      memory: "1Gi"
+  evidenceWorker:
+    requests:
+      cpu: "300m"
+      memory: "1Gi"
+    limits:
+      cpu: "4000m"
+      memory: "4Gi"
+  pdfRenderer:
+    requests:
+      cpu: "200m"
+      memory: "512Mi"
+    limits:
+      cpu: "2000m"
+      memory: "2Gi"
+  snapshotter:
+    requests:
+      cpu: "50m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+config:
+  environment: PRODUCTION
+  executionMode: LIVE
+  simulation: DISABLED
+  dryRun: DISABLED
+  rollback: DISABLED
+  externalDispatchMode: APPROVAL_REQUIRED
+  banks: "FNB,CAPITEC,ABSA,INVESTEC,JPM"
+  blockerClasses: "CorePostingDelay,AvailabilityHold,SpendabilityHold,VisibilitySuppression,LedgerImpairment,CreditDenialDespiteProof,ReferenceMismatch,SLAExceeded"
+  dashboardSnapshotIntervalSeconds: "300"
+  stateStallThresholdSeconds: "1800"
+  slaBreachLookbackHours: "24"
+  signingProvider: LICK
+  signingRequired: "true"
+  ledgerEventStreamUrl: "http://korenet-ledger-stream.korenet.svc.cluster.local:8080"
+  auditStoreUrl: "http://korenet-audit-store.korenet.svc.cluster.local:8080"
+
+host:
+  enabled: true
+  domain: umbrella.korenet.cloud
+  ingressClassName: nginx
+  tls:
+    enabled: true
+    secretName: korenetcloud
+
+networkPolicy:
+  enabled: true
+  allowNamespaceEgressTo: korenet
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 12
+  cpuUtilization: 70
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+workloadIdentity:
+  enabled: true
+  clientId: ""
+  tenantId: ""
+
+keyVault:
+  enabled: true
+  name: koreconfigsa
+  useCsiDriver: true
+  mountPath: /mnt/secrets-store
+  objects:
+    - objectName: "LICK-SIGNING-KEY-ID"
+      objectType: secret
+      envVar: "LICK_SIGNING_KEY_ID"
+    - objectName: "LICK-SIGNING-ENDPOINT"
+      objectType: secret
+      envVar: "LICK_SIGNING_ENDPOINT"
+    - objectName: "LICK-SIGNING-TOKEN"
+      objectType: secret
+      envVar: "LICK_SIGNING_TOKEN"
+
+istio:
+  enabled: false
+  strictMtls: true
+  gateway:
+    enabled: false
+    host: umbrella.korenet.cloud
+
+serviceAccount:
+  create: true
+  name: umbrella-sa

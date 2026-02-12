@@ -1,0 +1,28 @@
+{
+  "sender_ledger": {
+    "ledger_id": "KC-CORELEDGER-FNB-TREASURY",
+    "account_holder": "Kore Collective Pty Ltd - FNB Treasury",
+    "account_number": "62792142095",
+    "bank": "First National Bank",
+    "entry_type": "DEBIT",
+    "amount": "ZAR -10,000,000.00",
+    "reference": "FNB-BOOK-20251230-C00D78A1",
+    "kore_id": "KORE-TXN-30122514/B3D69001",
+    "status": "POSTED",
+    "verification_status": "VERIFIED",
+    "posting_timestamp": "2025-12-30T14:41:25.207896+00:00"
+  },
+  "receiver_ledger": {
+    "ledger_id": "KC-CORELEDGER-FNB-AWANPROP",
+    "account_holder": "aWANPROP",
+    "account_number": "63101403002",
+    "bank": "First National Bank",
+    "entry_type": "CREDIT",
+    "amount": "ZAR +10,000,000.00",
+    "reference": "FNB-BOOK-20251230-C00D78A1",
+    "kore_id": "KORE-TXN-30122514/B3D69001",
+    "status": "POSTED",
+    "verification_status": "VERIFIED",
+    "posting_timestamp": "2025-12-30T14:41:25.207896+00:00"
+  }
+}

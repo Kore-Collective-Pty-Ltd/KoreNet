@@ -1,0 +1,63 @@
+{
+  "document_id": "ESC-AFS1-20260118_181656-03308961",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "AFS1",
+    "name": "ABACUS FEDERAL SAVINGS BANK",
+    "swift": "AFSBUS33",
+    "region": "AMERICAS_NORTH",
+    "currency": "USD"
+  },
+  "internal_responsibility_domain": "ABACUS FEDERAL SAVINGS BANK Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "ABACUS FEDERAL SAVINGS BANK Treasury",
+    "compliance": "ABACUS FEDERAL SAVINGS BANK Compliance",
+    "operations": "ABACUS FEDERAL SAVINGS BANK Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 6,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 6,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 12,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 18,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 24,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 30,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 36,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "OCC",
+    "FED",
+    "FDIC"
+  ],
+  "lick_signature": "LICK-598F0E8D33008029511BB1070D4ECB35",
+  "confirmation_hash": "949f0f1847778b668f36a98dd191f088c039c4c875dd4c85c424a3a8465e29a4"
+}

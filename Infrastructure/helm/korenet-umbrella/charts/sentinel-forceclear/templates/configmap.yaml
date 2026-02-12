@@ -1,0 +1,102 @@
+{{- if .Values.tuningPacks.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "sentinel-forceclear.fullname" . }}-tuning-packs
+  labels:
+    {{- include "sentinel-forceclear.labels" . | nindent 4 }}
+data:
+  south-africa-default.yaml: |
+    bankName: south-africa-default
+    packId: sa-default-v1
+    version: "1.0.0"
+    description: Default tuning pack for South African banks
+    postRunGraceMinutes: 60
+    visibilityMismatchMinutes: 30
+    trustImpairmentMaxMinutes: 15
+    complianceHoldMaxMinutes: 1440
+    autoClearEnabled: false
+    requireLickSignature: true
+    requireUserApproval: true
+    adapterConfig:
+      endpoint: "https://api.korenet.cloud/adapters/sa-default"
+      timeout: "30000"
+      retryCount: "3"
+    lastUpdated: "2026-01-12T00:00:00Z"
+  fnb.yaml: |
+    bankName: fnb
+    packId: fnb-v1
+    version: "1.0.0"
+    description: Tuning pack for First National Bank (FNB)
+    postRunGraceMinutes: 45
+    visibilityMismatchMinutes: 20
+    trustImpairmentMaxMinutes: 10
+    complianceHoldMaxMinutes: 720
+    autoClearEnabled: false
+    requireLickSignature: true
+    requireUserApproval: true
+    adapterConfig:
+      endpoint: "https://api.korenet.cloud/adapters/fnb"
+      bankCode: "FNB"
+      swiftCode: "FIRNZAJJ"
+      timeout: "30000"
+      retryCount: "3"
+    lastUpdated: "2026-01-12T00:00:00Z"
+  absa.yaml: |
+    bankName: absa
+    packId: absa-v1
+    version: "1.0.0"
+    description: Tuning pack for ABSA Bank
+    postRunGraceMinutes: 60
+    visibilityMismatchMinutes: 30
+    trustImpairmentMaxMinutes: 15
+    complianceHoldMaxMinutes: 1440
+    autoClearEnabled: false
+    requireLickSignature: true
+    requireUserApproval: true
+    adapterConfig:
+      endpoint: "https://api.korenet.cloud/adapters/absa"
+      bankCode: "ABSA"
+      swiftCode: "ABSAZAJJ"
+      timeout: "30000"
+      retryCount: "3"
+    lastUpdated: "2026-01-12T00:00:00Z"
+  capitec.yaml: |
+    bankName: capitec
+    packId: capitec-v1
+    version: "1.0.0"
+    description: Tuning pack for Capitec Bank
+    postRunGraceMinutes: 30
+    visibilityMismatchMinutes: 15
+    trustImpairmentMaxMinutes: 10
+    complianceHoldMaxMinutes: 480
+    autoClearEnabled: false
+    requireLickSignature: true
+    requireUserApproval: true
+    adapterConfig:
+      endpoint: "https://api.korenet.cloud/adapters/capitec"
+      bankCode: "CAPITEC"
+      swiftCode: "CABORJJXXX"
+      timeout: "30000"
+      retryCount: "3"
+    lastUpdated: "2026-01-12T00:00:00Z"
+  nedbank.yaml: |
+    bankName: nedbank
+    packId: nedbank-v1
+    version: "1.0.0"
+    description: Tuning pack for Nedbank
+    postRunGraceMinutes: 60
+    visibilityMismatchMinutes: 30
+    trustImpairmentMaxMinutes: 15
+    complianceHoldMaxMinutes: 1440
+    autoClearEnabled: false
+    requireLickSignature: true
+    requireUserApproval: true
+    adapterConfig:
+      endpoint: "https://api.korenet.cloud/adapters/nedbank"
+      bankCode: "NEDBANK"
+      swiftCode: "NEDSZAJJ"
+      timeout: "30000"
+      retryCount: "3"
+    lastUpdated: "2026-01-12T00:00:00Z"
+{{- end }}

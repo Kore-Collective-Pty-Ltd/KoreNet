@@ -1,0 +1,180 @@
+
+═══════════════════════════════════════════════════════════════════════════════
+                    KORENET ACQUISITION SURETY BOND CERTIFICATE
+                          LLOYD'S OF LONDON ENDORSED AT 2x (450K)
+                         IMMEDIATELY CALLABLE BY COUNTERPARTY
+═══════════════════════════════════════════════════════════════════════════════
+
+BOND CREATION DETAILS:
+├─ Bond ID: AB_1761872529_USD_225000.0
+├─ Face Value: $225,000.00 USD
+├─ Currency: United States Dollar (USD)
+├─ Issue Date: 2025-10-31T01:02:09.972458Z
+├─ Maturity Date: 2035-10-29T01:02:09.972492Z
+├─ Bond Type: ACQUISITION_SURETY_BOND
+└─ Issuer: KoreNet Sovereign Treasury
+
+COUNTERPARTY INFORMATION:
+├─ Entity Name: Kore Collective Pty Ltd
+├─ Registration Number: 2020/118214/07
+├─ Entity Type: Private Company
+├─ Jurisdiction: South Africa
+├─ Role: COUNTERPARTY
+├─ SWIFT Code: KORECTZAJJ
+├─ Callable Authority: IMMEDIATE
+└─ Invoice Trigger: BENEFICIARY_REQUEST
+
+BENEFICIARIES INFORMATION:
+├─ Beneficiary 1: KoreChain
+│  ├─ Type: Blockchain Platform
+│  ├─ Ownership: 50.0%
+│  ├─ Email: korechain@korenet.vip
+│  └─ Portal Access: True
+└─ Beneficiary 2: KoreConX
+   ├─ Type: Financial Technology Platform
+   ├─ Ownership: 50.0%
+   ├─ Email: koreconx@korenet.vip
+   └─ Portal Access: True
+
+BINANCE REGISTRATION:
+├─ Registration ID: BN_1761872529_AB_AB_1761872529_USD_225000.0
+├─ Trading Symbol: ABKCKX225
+├─ Trading Pair: ABKCKX225/USDT
+├─ Initial Liquidity: $11,250.00 USD
+├─ Settlement Rail: binance_spot
+├─ Asset Type: ACQUISITION_BACKED_BOND
+└─ Regulatory Framework: MiCA_COMPLIANT
+
+MULTI-SIGNATURE AUTHORIZATION:
+├─ Required Signatures: 4/4
+├─ Authorization Status: FULLY_APPROVED
+├─ Signatory 1: BW Maiden (Governor) ✅ APPROVED
+├─ Signatory 2: Kore Society Sovereign DAO Cooperative ✅ APPROVED
+├─ Signatory 3: General Benjii (Primary Authority) ✅ APPROVED
+├─ Signatory 4: Notary Public ✅ APPROVED
+└─ Approval Method: DIGITAL_SIGNATURE_QUANTUM_SECURED
+
+CALLABLE BOND STRUCTURE:
+├─ Callable Status: IMMEDIATELY_CALLABLE
+├─ Settlement Terms: T+0
+├─ Call Protection Period: NONE (Immediately Callable)
+├─ Call Premium: 0% (Par Value Call)
+├─ Call Notice Period: IMMEDIATE
+├─ Call Authority: Counterparty (Kore Collective Pty Ltd)
+└─ Invoice Mechanism: Beneficiaries can request counterparty to call bond
+
+LLOYD'S INSURANCE WRAPPER (2x COVERAGE - 450K USD MAX):
+├─ Policy ID: LLOYDS_1761872529_225K_USD_KORECHAIN_KORECONX_ACQUISITION
+├─ Coverage Amount: $450,000.00 USD (2x of Face Value)
+├─ Maximum Value: $450,000.00 USD
+├─ Coverage Multiplier: 2x
+├─ Premium: $2,250.00 USD (1% of Face Value)
+├─ Lead Syndicate: 2987 (Hiscox Syndicate 33)
+├─ Lead Underwriter: James Morrison
+├─ Underwriter Email: james.morrison@hiscox.com
+├─ Underwriter Phone: +44 20 7448 6000
+├─ Reinsurance Layer 1: Swiss Re (50% quota share)
+├─ Reinsurance Layer 2: Munich Re (25% surplus)
+├─ Coverage Type: COMPREHENSIVE_ACQUISITION_BOND_INSURANCE
+├─ Policy Term: 10_YEARS
+├─ Deductible: $0
+└─ Claims Handling: 24_7_GLOBAL_COVERAGE
+
+LLOYD'S CLAIMS CONTACT INFORMATION:
+├─ Claims Department: Lloyd's Bond Claims Division
+├─ Claims Contact Person: Sarah Chen
+├─ Claims Email: claims.bonds@lloyds.com
+├─ Claims Phone: +44 20 7327 5693
+└─ Claims Hours: 24/7 Global Coverage
+
+HOW TO CALL THE BOND:
+1. Beneficiary Request: Either KoreChain or KoreConX can initiate a call request
+2. Contact Counterparty: Email or call Kore Collective Pty Ltd
+3. Submit Formal Request: Include bond ID, amount to call (full or partial), and justification
+4. Counterparty Verification: Kore Collective verifies the request (1-2 business days)
+5. Bond Call Execution: Counterparty executes the call with T+0 settlement
+6. Funds Release: Funds released from KCSA vault within 24 hours
+7. Confirmation: All parties receive confirmation and settlement documentation
+
+HOW TO CLAIM FROM LLOYD'S INSURANCE:
+1. Claim Notification: Contact Lloyd's Claims Division within 48 hours
+   - Email: claims.bonds@lloyds.com
+   - Phone: +44 20 7327 5693
+   - Contact: Sarah Chen
+
+2. Submit Documentation:
+   - Bond certificate (this document)
+   - Proof of loss or claim trigger event
+   - Supporting documentation (contracts, correspondence, evidence)
+   - Claim amount (can be partial or full, up to $450,000.00 USD)
+
+3. Claims Process Timeline:
+   - Acknowledgment: Within 24 hours
+   - Assessment: Within 5 business days
+   - Payment: Within 10 business days of approval
+
+4. Claim Triggers:
+   - Counterparty default or insolvency
+   - Failure to meet acquisition obligations
+   - Breach of bond covenants
+   - Force majeure events
+   - Beneficiary drawdown request
+
+5. Partial Claims: You can claim any amount from $1 up to $450,000 USD
+6. Multiple Claims: Multiple partial claims allowed up to maximum coverage
+7. Global Coverage: Claims handled 24/7 from any jurisdiction
+
+KCSA VAULT BACKING:
+├─ Source Vault: KCSA Sovereign Treasury Vault
+├─ Vault Capacity: 500B EUR
+├─ Backing Amount (USD): $225,000.00 USD
+├─ Backing Amount (EUR): €207,000.00 EUR
+├─ Conversion Rate: 1 USD = 0.92 EUR
+├─ Backing Percentage: 100.0%
+└─ Vault Utilization: 0.000041400%
+
+BOND OPERATIONS AVAILABLE:
+├─ Call Bond: Request full or partial call through counterparty
+├─ Claim Insurance: File claim with Lloyd's for up to 200% ($450,000.00 USD)
+├─ Drawdown: Request drawdown of funds (full or partial)
+├─ Cede Bond: Transfer bond ownership to another party
+├─ Verify Bond: Verify authenticity via blockchain registration
+├─ Tokenize Bond: Convert bond to tradeable tokens on Binance
+├─ Trade Tokens: Trade bond tokens on Binance (ABKCKX225/USDT)
+├─ Return Bond: Return bond to counterparty (cancel)
+└─ Print Documents: Generate and print all bond documentation
+
+CLIENT PORTAL ACCESS:
+├─ Portal URL: https://vault.korenet.cloud
+├─ KoreChain Login: korechain@korenet.vip
+├─ Password: K0r3Ch@1n
+├─ Features: Bond search, call, claim, drawdown, cede, verify, tokenize, trade
+└─ Certificate: Client certificate issued for secure access
+
+DIGITAL SIGNATURES (4/4 REQUIRED):
+├─ Signature 1: BW Maiden (Governor)
+│  └─ Timestamp: 2025-10-31T01:02:09.972786Z
+├─ Signature 2: Kore Society Sovereign DAO Cooperative
+│  └─ Timestamp: 2025-10-31T01:02:09.972807Z
+├─ Signature 3: General Benjii (Primary Authority)
+│  └─ Timestamp: 2025-10-31T01:02:09.972823Z
+└─ Signature 4: Notary Public
+   └─ Timestamp: 2025-10-31T01:02:09.972837Z
+
+═══════════════════════════════════════════════════════════════════════════════
+Certificate Hash: 5228140B2C56F2B3
+Generated: 2025-10-31T01:02:09.972940Z
+Blockchain Anchored: Ethereum Mainnet
+Regulatory Compliance: SARB, MiCA, Basel III/IV
+═══════════════════════════════════════════════════════════════════════════════
+
+This certificate represents a legally binding acquisition surety bond issued under
+the authority of KoreNet Sovereign Treasury and registered with Binance Exchange.
+The bond is fully insured by Lloyd's of London at 2x coverage ($450,000.00 USD max)
+and backed by the KCSA vault. The bond is immediately callable by the counterparty
+(Kore Collective Pty Ltd) upon request from beneficiaries (KoreChain or KoreConX).
+
+For questions or support:
+- Email: support@korenet.cloud
+- Phone: +27 11 123 4567
+- Portal: https://vault.korenet.cloud

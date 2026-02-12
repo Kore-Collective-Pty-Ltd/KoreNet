@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
+using System.Net.Http.Json;
 
 namespace Hummingbird.Module;
 
@@ -12,11 +13,13 @@ public interface ITracingService
 public class TracingService : ITracingService
 {
     private readonly ILogger<TracingService> _logger;
+    private readonly IHttpClientFactory _httpClientFactory;
     private readonly ConcurrentDictionary<string, List<TraceHop>> _traceCache = new();
 
-    public TracingService(ILogger<TracingService> logger)
+    public TracingService(ILogger<TracingService> logger, IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
+        _httpClientFactory = httpClientFactory;
     }
 
     public async Task<TraceResult> ExecuteTraceAsync(TraceRequest request)
@@ -58,35 +61,31 @@ public class TracingService : ITracingService
 
     private async Task<List<TraceHop>> GenerateTraceLevelAsync(string uetr, int level, string mode)
     {
-        var hops = new List<TraceHop>();
-        var hopCount = level switch
+        _logger.LogInformation("Generating trace level {Level} for UETR {Uetr} in mode {Mode}", level, uetr, mode);
+        var tracingEndpoint = Environment.GetEnvironmentVariable("HUMMINGBIRD_TRACING_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/tracing";
+        
+        try
         {
-            1 => 4,
-            2 => 8,
-            3 => 16,
-            4 => 32,
-            5 => 64,
-            6 => 128,
-            _ => 4
-        };
-
-        for (int i = 0; i < hopCount; i++)
-        {
-            hops.Add(new TraceHop
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{tracingEndpoint}/trace-level", new { uetr, level, mode });
+            
+            if (response.IsSuccessStatusCode)
             {
-                Level = level,
-                HopNumber = i + 1,
-                NodeId = $"NODE-L{level}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}",
-                NodeType = GetNodeType(level, i),
-                Location = GetLocation(level, i),
-                Timestamp = DateTime.UtcNow.AddMilliseconds(-hopCount + i),
-                Status = "PROCESSED",
-                ProcessingTime = Random.Shared.Next(10, 500),
-                Metadata = GenerateMetadata(level, mode)
-            });
+                var hops = await response.Content.ReadFromJsonAsync<List<TraceHop>>();
+                if (hops != null)
+                {
+                    _logger.LogInformation("Retrieved {HopCount} trace hops for UETR {Uetr} level {Level}", hops.Count, uetr, level);
+                    return hops;
+                }
+            }
         }
-
-        return await Task.FromResult(hops);
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to retrieve trace hops via API for UETR {Uetr}", uetr);
+        }
+        
+        // Return empty list if API call fails - no simulated data
+        return new List<TraceHop>(); // Production: empty list return
     }
 
     private string GetNodeType(int level, int hop)

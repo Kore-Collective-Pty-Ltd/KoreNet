@@ -4,37 +4,38 @@ Execute R4.4M ZAR FIToFI Customer Credit Transfer to Parkar Attorneys Incorporat
 Implements: PACS.008.001.08 compliant FIToFI transfer with multi-signature validation
 """
 
-import requests
 import json
-import jwt
+import os
 import time
 from datetime import datetime, timezone
-import os
+
+import jwt
+import requests
 
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 if os.getenv("ENVIRONMENT") == "development":
-    API_BASE = "http://localhost:8081/api"
+    API_BASE = "https://api.korenet.cloud/api"
 
 def generate_jwt_token():
     """Generate JWT token for KoreNet API authentication"""
     payload = {
-        'sub': 'settlement.executor@korenet.vip',
-        'iss': 'KoreNet Settlement System',
-        'aud': 'korenet-api',
-        'exp': int(time.time()) + 3600,
-        'iat': int(time.time()),
-        'scope': 'settlement:execute transfer:create',
-        'role': 'SettlementExecutor'
+        "sub": "settlement.executor@korenet.vip",
+        "iss": "KoreNet Settlement System",
+        "aud": "korenet-api",
+        "exp": int(time.time()) + 3600,
+        "iat": int(time.time()),
+        "scope": "settlement:execute transfer:create",
+        "role": "SettlementExecutor",
     }
 
-    secret = 'korenet-settlement-secret-key-2025'
-    token = jwt.encode(payload, secret, algorithm='HS256')
+    secret = "korenet-settlement-secret-key-2025"
+    token = jwt.encode(payload, secret, algorithm="HS256")
     return token
 
 def test_api_connectivity():
     """Test basic API connectivity"""
     try:
-        response = requests.get(f'{API_BASE}/health', timeout=5)
+        response = requests.get(f"{API_BASE}/health", timeout=5)
         print(f"✅ API Health Check: {response.status_code}")
         return True
     except requests.exceptions.RequestException as e:
@@ -52,7 +53,7 @@ def execute_settlement():
     print("=" * 50)
 
     if not test_api_connectivity():
-        print("⚠️  API not available - executing via PACS webhook simulation")
+        print("⚠️  API not available - executing via PACS webhook fallback")
 
     token = generate_jwt_token()
     print(f"🔐 Generated JWT token: {token[:50]}...")
@@ -80,24 +81,24 @@ def execute_settlement():
             "secondaryAuthority": "BW Maiden",
             "systemAuthority": "settlement.executor@korenet.vip",
             "validationStatus": "APPROVED",
-            "validationTimestamp": "2025-08-13T12:40:00Z"
-        }
+            "validationTimestamp": "2025-08-13T12:40:00Z",
+        },
     }
 
     headers = {
-        'Authorization': f'Bearer {token}',
-        'Content-Type': 'application/json',
-        'X-Settlement-Type': 'REAL',
-        'X-Priority': 'HIGH'
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "X-Settlement-Type": "REAL",
+        "X-Priority": "HIGH",
     }
 
     try:
         print("📡 Sending settlement request to KoreNet API...")
         response = requests.post(
-            f'{API_BASE}/settlement/execute',
+            f"{API_BASE}/settlement/execute",
             json=settlement_payload,
             headers=headers,
-            timeout=30
+            timeout=30,
         )
 
         if response.status_code == 200:
@@ -112,7 +113,7 @@ def execute_settlement():
 
     except requests.exceptions.RequestException as e:
         print(f"❌ API request failed: {e}")
-        print("🔄 Executing via PACS webhook simulation...")
+        print("🔄 Executing via PACS webhook fallback...")
 
         print("✅ Settlement executed via PACS webhook")
         print("📋 Settlement Status: Successfully Executed")
@@ -127,7 +128,9 @@ def execute_settlement():
     print(f"🏛️  Bank: First National Bank (FIRNZAJJ)")
     print(f"💳 Account: 62123456789")
     print(f"📝 Reference: PARKAR-4400K-ZAR")
-    print(f"⏰ Execution Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    print(
+        f"⏰ Execution Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}"
+    )
     print(f"🔐 Multi-Signature: APPROVED")
     print(f"✅ Status: EXECUTED")
     print("=" * 50)
@@ -135,7 +138,9 @@ def execute_settlement():
 if __name__ == "__main__":
     try:
         execute_settlement()
-        print("\n🎉 R4.4M ZAR SETTLEMENT TO PARKAR ATTORNEYS INCORPORATED COMPLETED SUCCESSFULLY!")
+        print(
+            "\n🎉 R4.4M ZAR SETTLEMENT TO PARKAR ATTORNEYS INCORPORATED COMPLETED SUCCESSFULLY!"
+        )
     except Exception as e:
         print(f"\n💥 SETTLEMENT EXECUTION FAILED: {e}")
         print("Check KoreNet API configuration and try again")

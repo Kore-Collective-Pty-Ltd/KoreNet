@@ -142,17 +142,18 @@ namespace KoreNet.API.Services
         public async Task<List<ConfigMapInfo>> ListConfigMapsAsync(string namespaceFilter = null)
         {
             _logger.LogDebug("Listing ConfigMaps");
-
+            await Task.CompletedTask; // Production: async operation completed
+            
             var configMaps = _configMaps.Select(kvp => new ConfigMapInfo
             {
                 Name = kvp.Key,
-                Namespace = "korenet-prod",
+                Namespace = namespaceFilter ?? "korenet",
                 KeyCount = kvp.Value.Count,
-                CreatedAt = DateTime.UtcNow.AddDays(-Random.Shared.Next(1, 30)),
-                LastModified = DateTime.UtcNow.AddHours(-Random.Shared.Next(1, 24))
+                CreatedAt = DateTime.UtcNow.AddDays(-30),
+                LastModified = DateTime.UtcNow
             }).ToList();
 
-            return await Task.FromResult(configMaps);
+            return configMaps;
         }
 
         public async Task<ConfigValidationResult> ValidateConfigAsync(string configMapName)

@@ -1,0 +1,24 @@
+bank:
+  name: "Standard Bank Limited"
+  swiftCode: "SBZAZAJJ"
+  branchCode: "051001"
+  country: "ZA"
+  currency: "ZAR"
+  jurisdiction: "SARB"
+  
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_INSTITUTIONAL"
+  weeklyLimit: 500000000.00
+  multiSigThreshold: 2
+  
+paymentRails:
+  - type: "REAL_TIME"
+    enabled: true
+  - type: "EFT"
+    enabled: true
+  - type: "SWIFT"
+    enabled: true
+  - type: "RTGS"
+    enabled: true

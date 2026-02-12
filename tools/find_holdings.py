@@ -1,11 +1,13 @@
 import os, sys, json, time
 from typing import Any, Dict, List
 
+
 def _num(v):
     try:
         return float(v)
     except Exception:
         return 0.0
+
 
 def summarize(vaults: List[Dict[str, Any]]):
     cur = {}
@@ -14,16 +16,20 @@ def summarize(vaults: List[Dict[str, Any]]):
         cur[c] = cur.get(c, 0) + 1
     return cur
 
+
 def pick_candidates(vaults: List[Dict[str, Any]]):
     usd = [v for v in vaults if (v.get("currency") or "").upper() == "USD"]
     zar = [v for v in vaults if (v.get("currency") or "").upper() == "ZAR"]
+
     def bal(v):
-        for k in ("availableBalance","available_balance","balance"):
+        for k in ("availableBalance", "available_balance", "balance"):
             if k in v:
                 return _num(v[k])
         return 0.0
+
     usd_49m = [v for v in usd if 4.8e7 <= bal(v) <= 5.2e7]
     zar_90m = [v for v in zar if 8.5e7 <= bal(v) <= 9.5e7]
+
     def slim(v):
         return {
             "vaultId": v.get("vaultId") or v.get("id") or v.get("vault_id"),
@@ -32,17 +38,35 @@ def pick_candidates(vaults: List[Dict[str, Any]]):
             "bank": v.get("bank") or v.get("bankName") or v.get("name"),
             "currency": (v.get("currency") or "").upper(),
             "available_balance": bal(v),
-            "accountNumber": v.get("accountNumber") or v.get("account") or v.get("iban"),
+            "accountNumber": v.get("accountNumber")
+            or v.get("account")
+            or v.get("iban"),
             "status": v.get("status"),
         }
-    top_usd = [slim(v) for v in sorted(usd, key=lambda x: _num(x.get("balance") or x.get("availableBalance") or 0), reverse=True)[:5]]
-    top_zar = [slim(v) for v in sorted(zar, key=lambda x: _num(x.get("balance") or x.get("availableBalance") or 0), reverse=True)[:5]]
+
+    top_usd = [
+        slim(v)
+        for v in sorted(
+            usd,
+            key=lambda x: _num(x.get("balance") or x.get("availableBalance") or 0),
+            reverse=True,
+        )[:5]
+    ]
+    top_zar = [
+        slim(v)
+        for v in sorted(
+            zar,
+            key=lambda x: _num(x.get("balance") or x.get("availableBalance") or 0),
+            reverse=True,
+        )[:5]
+    ]
     return {
         "usd_49m_candidates": [slim(v) for v in usd_49m],
         "zar_90m_candidates": [slim(v) for v in zar_90m],
         "usd_top": top_usd,
-        "zar_top": top_zar
+        "zar_top": top_zar,
     }
+
 
 def main():
     if len(sys.argv) < 2:
@@ -57,11 +81,9 @@ def main():
         items = data
     else:
         items = []
-    out = {
-        "summary": summarize(items),
-        "candidates": pick_candidates(items)
-    }
+    out = {"summary": summarize(items), "candidates": pick_candidates(items)}
     print(json.dumps(out, indent=2))
+
 
 if __name__ == "__main__":
     main()

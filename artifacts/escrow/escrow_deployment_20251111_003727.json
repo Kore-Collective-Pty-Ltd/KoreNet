@@ -1,0 +1,36 @@
+{
+  "timestamp": "2025-11-11T00:37:27.125284",
+  "summary": {
+    "total_vaults": 2,
+    "deployed": 0,
+    "skipped": 0,
+    "errors": 2,
+    "endpoint_unavailable": 0
+  },
+  "results": [
+    {
+      "vaultId": "INFINITY_MASTER_VAULT",
+      "vaultType": "institutional",
+      "timestamp": "2025-11-11T00:37:27.125404",
+      "contractAddress": null,
+      "txHash": null,
+      "blockchain": null,
+      "status": "error",
+      "errors": [
+        "Could not fetch vault details"
+      ]
+    },
+    {
+      "vaultId": "1560706447",
+      "vaultType": "standard",
+      "timestamp": "2025-11-11T00:37:27.360798",
+      "contractAddress": null,
+      "txHash": null,
+      "blockchain": null,
+      "status": "error",
+      "errors": [
+        "Could not fetch vault details"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "SWIFT_API_ENDPOINT": {
+      "type": "string",
+      "defaultValue": "https://api.swift.com"
+    },
+    "SWIFT_API_TOKEN": {
+      "type": "securestring"
+    },
+    "KORENET_CALLBACK_URL": {
+      "type": "string",
+      "defaultValue": "https://api.korenet.cloud/api/settlement/callback/logicapps"
+    },
+    "KORENET_CALLBACK_TOKEN": {
+      "type": "securestring"
+    }
+  },
+  "triggers": {
+    "manual": {
+      "type": "Request",
+      "kind": "Http",
+      "inputs": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "transferId": {"type": "string"},
+            "koreId": {"type": "string"},
+            "fromVaultId": {"type": "string"},
+            "toRecipientCode": {"type": "string"},
+            "accountHolder": {"type": "string"},
+            "accountNumber": {"type": "string"},
+            "routingNumber": {"type": "string"},
+            "swiftBic": {"type": "string"},
+            "bankName": {"type": "string"},
+            "currency": {"type": "string"},
+            "amount": {"type": "number"},
+            "reference": {"type": "string"},
+            "transferType": {"type": "string"},
+            "signers": {"type": "array"},
+            "idempotencyKey": {"type": "string"},
+            "timestamp": {"type": "string"}
+          },
+          "required": ["transferId", "koreId", "accountNumber", "swiftBic", "amount", "currency"]
+        }
+      }
+    }
+  },
+  "actions": {
+    "Initialize_UETR": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "UETR",
+            "type": "string",
+            "value": "@{guid()}"
+          }
+        ]
+      },
+      "runAfter": {}
+    },
+    "Initialize_TRN": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "TRN",
+            "type": "string",
+            "value": "@{concat('PAY-', formatDateTime(utcNow(), 'yyyyMMdd'), '-', substring(guid(), 0, 8))}"
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_UETR": ["Succeeded"]
+      }
+    },
+    "Build_MT103_Message": {
+      "type": "Compose",
+      "inputs": {
+        "MessageType": "MT103",
+        "UETR": "@variables('UETR')",
+        "TRN": "@variables('TRN')",
+        "SenderBIC": "KORENETVXXX",
+        "ReceiverBIC": "@triggerBody()?['swiftBic']",
+        "Amount": "@triggerBody()?['amount']",
+        "Currency": "@triggerBody()?['currency']",
+        "ValueDate": "@formatDateTime(utcNow(), 'yyyyMMdd')",
+        "OrderingCustomer": "@triggerBody()?['fromVaultId']",
+        "BeneficiaryCustomer": "@triggerBody()?['accountHolder']",
+        "BeneficiaryAccountNumber": "@triggerBody()?['accountNumber']",
+        "BeneficiaryRoutingNumber": "@triggerBody()?['routingNumber']",
+        "BankName": "@triggerBody()?['bankName']",
+        "RemittanceInformation": "@triggerBody()?['reference']",
+        "KoreID": "@triggerBody()?['koreId']",
+        "Field20": "@variables('TRN')",
+        "Field23B": "CRED",
+        "Field32A": "@{formatDateTime(utcNow(), 'yyMMdd')}@{triggerBody()?['currency']}@{triggerBody()?['amount']}",
+        "Field50K": "@{triggerBody()?['fromVaultId']}\nKoreNet Treasury Vault",
+        "Field52A": "KORENETVXXX\nKoreNet Financial Services",
+        "Field57A": "@{triggerBody()?['swiftBic']}\n@{triggerBody()?['bankName']}",
+        "Field59": "@{triggerBody()?['accountHolder']}\nAccount: @{triggerBody()?['accountNumber']}\nRouting: @{triggerBody()?['routingNumber']}",
+        "Field70": "@{triggerBody()?['reference']}\nKoreID: @{triggerBody()?['koreId']}",
+        "Field71A": "OUR",
+        "Field72": "/ACK/REQUEST ACKNOWLEDGMENT\n/UETR/@{variables('UETR')}\n/TRN/@{variables('TRN')}",
+        "Block3": {
+          "Tag108": "@variables('UETR')"
+        },
+        "Timestamp": "@utcNow()",
+        "IdempotencyKey": "@triggerBody()?['idempotencyKey']"
+      },
+      "runAfter": {
+        "Initialize_TRN": ["Succeeded"]
+      }
+    },
+    "Send_MT103_to_SWIFT": {
+      "type": "Http",
+      "inputs": {
+        "method": "POST",
+        "uri": "@{parameters('SWIFT_API_ENDPOINT')}/v1/messages/mt103",
+        "headers": {
+          "Authorization": "Bearer @{parameters('SWIFT_API_TOKEN')}",
+          "Content-Type": "application/json",
+          "X-Idempotency-Key": "@triggerBody()?['idempotencyKey']"
+        },
+        "body": "@outputs('Build_MT103_Message')"
+      },
+      "runAfter": {
+        "Build_MT103_Message": ["Succeeded"]
+      }
+    },
+    "Check_SWIFT_Response": {
+      "type": "If",
+      "expression": {
+        "and": [
+          {
+            "equals": [
+              "@outputs('Send_MT103_to_SWIFT')['statusCode']",
+              200
+            ]
+          }
+        ]
+      },
+      "actions": {
+        "Callback_Success": {
+          "type": "Http",
+          "inputs": {
+            "method": "POST",
+            "uri": "@parameters('KORENET_CALLBACK_URL')",
+            "headers": {
+              "Authorization": "Bearer @{parameters('KORENET_CALLBACK_TOKEN')}",
+              "Content-Type": "application/json"
+            },
+            "body": {
+              "transferId": "@triggerBody()?['transferId']",
+              "koreId": "@triggerBody()?['koreId']",
+              "status": "swift_dispatched",
+              "uetr": "@variables('UETR')",
+              "trn": "@variables('TRN')",
+              "providerReference": "@body('Send_MT103_to_SWIFT')?['reference']",
+              "swiftResponse": "@body('Send_MT103_to_SWIFT')",
+              "timestamp": "@utcNow()"
+            }
+          }
+        }
+      },
+      "else": {
+        "actions": {
+          "Callback_Failure": {
+            "type": "Http",
+            "inputs": {
+              "method": "POST",
+              "uri": "@parameters('KORENET_CALLBACK_URL')",
+              "headers": {
+                "Authorization": "Bearer @{parameters('KORENET_CALLBACK_TOKEN')}",
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "transferId": "@triggerBody()?['transferId']",
+                "koreId": "@triggerBody()?['koreId']",
+                "status": "swift_failed",
+                "uetr": "@variables('UETR')",
+                "trn": "@variables('TRN')",
+                "errorMessage": "@body('Send_MT103_to_SWIFT')?['error']",
+                "errorCode": "@outputs('Send_MT103_to_SWIFT')['statusCode']",
+                "timestamp": "@utcNow()"
+              }
+            }
+          }
+        }
+      },
+      "runAfter": {
+        "Send_MT103_to_SWIFT": ["Succeeded", "Failed"]
+      }
+    }
+  },
+  "outputs": {
+    "uetr": {
+      "type": "string",
+      "value": "@variables('UETR')"
+    },
+    "trn": {
+      "type": "string",
+      "value": "@variables('TRN')"
+    },
+    "status": {
+      "type": "string",
+      "value": "@if(equals(outputs('Send_MT103_to_SWIFT')['statusCode'], 200), 'success', 'failed')"
+    }
+  }
+}

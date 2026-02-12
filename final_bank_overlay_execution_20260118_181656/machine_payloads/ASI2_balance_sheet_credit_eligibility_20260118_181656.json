@@ -1,0 +1,39 @@
+{
+  "document_id": "US-ASI2-20260118_181656-D535F277",
+  "document_type": "BALANCE_SHEET_CREDIT_ELIGIBILITY_OVERLAY",
+  "region": "AMERICAS_NORTH",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ASI2",
+    "name": "ACADEMY SECURITIES, INC.",
+    "swift": "ACEEUS31",
+    "country": "US",
+    "currency": "USD",
+    "region": "AMERICAS_NORTH",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 6,
+    "settlement_rail": "FEDWIRE/ACH/CHIPS"
+  },
+  "credit_eligibility": {
+    "credit_line_backing": "ELIGIBLE",
+    "margin_requirement": "ELIGIBLE",
+    "liquidity_usage": "ELIGIBLE",
+    "collateral_posting": "ELIGIBLE",
+    "regulatory_capital": "ELIGIBLE"
+  },
+  "ambiguity_elimination": "NOTHING_BEHIND_IT_NOT_VALID",
+  "settlement_confirmation_sources": [
+    "IMAD_OMAD",
+    "FEDWIRE_CHIPS",
+    "KORENET_LEDGER"
+  ],
+  "diversion_emphasis": [
+    "Fedwire IMAD/OMAD vs direction channel blocks",
+    "Credit line backing verification"
+  ],
+  "default_action": "WITHDRAW ON SECOND BREACH",
+  "lick_signature": "LICK-71DF5B0D0416A169502219F0F836BBCB",
+  "confirmation_hash": "8ae19197a3044e04a1d401be07eb35f855e7cce3f0c43d632b2f95df0184774b"
+}

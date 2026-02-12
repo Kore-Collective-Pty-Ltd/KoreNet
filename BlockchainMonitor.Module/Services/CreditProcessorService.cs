@@ -283,7 +283,8 @@ namespace BlockchainMonitor.Module.Services
                     return null;
                 }
                 
-                var creditId = Guid.NewGuid().ToString();
+                // Generate credit ID using KoreID service pattern
+                var creditId = $"CRD-{DateTime.UtcNow:yyyyMMddHHmmss}-{transaction.TxHash[..8].ToUpperInvariant()}";
                 
                 await using var connection = new NpgsqlConnection(_dbConnectionString);
                 await connection.OpenAsync();

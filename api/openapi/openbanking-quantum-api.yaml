@@ -1,1204 +1,1512 @@
-openapi: 3.0.3
+
+
+openapi: 3.1.0
 info:
-  title: Open Banking Quantum API
-  description: |
-    Open Banking Quantum API - Next-Generation Quantum-Secure Banking Infrastructure
-    
-    This API provides quantum-resistant security for Open Banking operations, ensuring future-proof financial data protection:
-    
-    ## Quantum Security Features
-    - **Quantum Key Distribution (QKD)** for ultra-secure communication
-    - **Post-quantum cryptography** algorithms (CRYSTALS-Kyber, CRYSTALS-Dilithium)
-    - **Quantum-resistant digital signatures** for transaction integrity
-    - **Quantum random number generation** for enhanced security
-    - **Quantum entanglement verification** for communication channels
-    
-    ## Open Banking Compliance
-    - **PSD2 compliance** with quantum security enhancements
-    - **UK Open Banking standards** with quantum cryptography
-    - **GDPR compliance** with quantum-safe data protection
-    - **ISO 27001** quantum security framework
-    - **NIST post-quantum cryptography** standards
-    
-    ## Advanced Features
-    - Real-time quantum threat detection
-    - Quantum-safe API endpoints
-    - Future-proof encryption migration
-    - Quantum computing attack simulation
-    - Quantum supremacy readiness assessment
-  version: 1.0.0-quantum
+  title: KoreNet & KoreVault API
+  version: "1.0.0"
+  description: Banking + Crypto custody API for KoreNet (banking) and KoreVault (crypto/digital assets)
   contact:
-    name: KoreNet Quantum Security Team
-    url: https://quantum.korenet.com/support
-    email: quantum@korenet.com
-
+    name: API Support
+    email: bryan@korenet.cloud
+  license:
+    name: Proprietary
+    url: https://korenet.cloud/terms
 servers:
-  - url: https://quantum-banking.korenet.com/api/v1
-    description: Production quantum-secure banking API
-  - url: https://staging-quantum.korenet.com/api/v1
-    description: Staging quantum environment
-
-security:
-  - quantumAuth: []
-
-tags:
-  - name: Quantum Security
-    description: Quantum cryptography and security operations
-  - name: Accounts
-    description: Quantum-secured account information services
-  - name: Payments
-    description: Quantum-protected payment initiation services
-  - name: Transactions
-    description: Quantum-verified transaction history
-  - name: Consent
-    description: Quantum-authenticated consent management
-  - name: Identity
-    description: Quantum identity verification
-  - name: Threat Detection
-    description: Quantum threat monitoring and response
-
-paths:
-  # Quantum Security
-  /quantum/key-exchange:
-    post:
-      tags: [Quantum Security]
-      summary: Quantum key exchange
-      description: Perform quantum key distribution for secure communication
-      operationId: quantumKeyExchange
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/QuantumKeyExchangeRequest'
-      responses:
-        '200':
-          description: Quantum key exchange completed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumKeyExchangeResponse'
-
-  /quantum/verify-entanglement:
-    post:
-      tags: [Quantum Security]
-      summary: Verify quantum entanglement
-      description: Verify quantum entanglement state for secure channel
-      operationId: verifyQuantumEntanglement
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/QuantumEntanglementRequest'
-      responses:
-        '200':
-          description: Quantum entanglement verified
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumEntanglementResponse'
-
-  /quantum/random:
-    get:
-      tags: [Quantum Security]
-      summary: Generate quantum random numbers
-      description: Generate true random numbers using quantum processes
-      operationId: generateQuantumRandom
-      parameters:
-        - name: length
-          in: query
-          required: true
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 1024
-        - name: format
-          in: query
-          schema:
-            type: string
-            enum: [hex, base64, binary]
-            default: hex
-      responses:
-        '200':
-          description: Quantum random numbers generated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumRandomResponse'
-
-  /quantum/sign:
-    post:
-      tags: [Quantum Security]
-      summary: Quantum digital signature
-      description: Create quantum-resistant digital signature
-      operationId: createQuantumSignature
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/QuantumSignatureRequest'
-      responses:
-        '200':
-          description: Quantum signature created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumSignatureResponse'
-
-  /quantum/verify-signature:
-    post:
-      tags: [Quantum Security]
-      summary: Verify quantum signature
-      description: Verify quantum-resistant digital signature
-      operationId: verifyQuantumSignature
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/QuantumSignatureVerificationRequest'
-      responses:
-        '200':
-          description: Quantum signature verification completed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumSignatureVerificationResponse'
-
-  # Quantum-Secured Accounts
-  /accounts:
-    get:
-      tags: [Accounts]
-      summary: Get quantum-secured accounts
-      description: Retrieve account information with quantum encryption
-      operationId: getQuantumSecuredAccounts
-      parameters:
-        - name: account-type
-          in: query
-          schema:
-            type: string
-            enum: [personal, business, savings, current]
-      responses:
-        '200':
-          description: Quantum-secured accounts retrieved
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumAccountsResponse'
-
-  /accounts/{accountId}:
-    get:
-      tags: [Accounts]
-      summary: Get quantum-secured account details
-      description: Retrieve detailed account information with quantum protection
-      operationId: getQuantumSecuredAccount
-      parameters:
-        - name: accountId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Quantum-secured account details retrieved
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumAccountResponse'
-
-  /accounts/{accountId}/balance:
-    get:
-      tags: [Accounts]
-      summary: Get quantum-protected balance
-      description: Retrieve account balance with quantum encryption
-      operationId: getQuantumProtectedBalance
-      parameters:
-        - name: accountId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Quantum-protected balance retrieved
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumBalanceResponse'
-
-  # Quantum-Protected Payments
-  /payments:
-    post:
-      tags: [Payments]
-      summary: Initiate quantum-protected payment
-      description: Initiate payment with quantum cryptographic protection
-      operationId: initiateQuantumProtectedPayment
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/QuantumPaymentInitiationRequest'
-      responses:
-        '201':
-          description: Quantum-protected payment initiated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumPaymentInitiationResponse'
-
-  /payments/{paymentId}:
-    get:
-      tags: [Payments]
-      summary: Get quantum-verified payment status
-      description: Retrieve payment status with quantum verification
-      operationId: getQuantumVerifiedPaymentStatus
-      parameters:
-        - name: paymentId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Quantum-verified payment status retrieved
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumPaymentStatusResponse'
-
-  /payments/quantum-validate:
-    post:
-      tags: [Payments]
-      summary: Quantum payment validation
-      description: Validate payment using quantum cryptographic methods
-      operationId: quantumPaymentValidation
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/QuantumPaymentValidationRequest'
-      responses:
-        '200':
-          description: Quantum payment validation completed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumPaymentValidationResponse'
-
-  # Quantum-Verified Transactions
-  /transactions:
-    get:
-      tags: [Transactions]
-      summary: Get quantum-verified transactions
-      description: Retrieve transaction history with quantum integrity verification
-      operationId: getQuantumVerifiedTransactions
-      parameters:
-        - name: account-id
-          in: query
-          required: true
-          schema:
-            type: string
-        - name: from-date
-          in: query
-          schema:
-            type: string
-            format: date
-        - name: to-date
-          in: query
-          schema:
-            type: string
-            format: date
-        - name: quantum-verified
-          in: query
-          schema:
-            type: boolean
-            default: true
-      responses:
-        '200':
-          description: Quantum-verified transactions retrieved
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumTransactionsResponse'
-
-  /transactions/{transactionId}/quantum-proof:
-    get:
-      tags: [Transactions]
-      summary: Get quantum proof of transaction
-      description: Retrieve quantum cryptographic proof of transaction integrity
-      operationId: getQuantumTransactionProof
-      parameters:
-        - name: transactionId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Quantum transaction proof retrieved
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumTransactionProofResponse'
-
-  # Quantum-Authenticated Consent
-  /consent:
-    post:
-      tags: [Consent]
-      summary: Create quantum-authenticated consent
-      description: Create consent with quantum authentication
-      operationId: createQuantumAuthenticatedConsent
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/QuantumConsentRequest'
-      responses:
-        '201':
-          description: Quantum-authenticated consent created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumConsentResponse'
-
-  /consent/{consentId}:
-    get:
-      tags: [Consent]
-      summary: Get quantum-authenticated consent
-      description: Retrieve consent details with quantum authentication
-      operationId: getQuantumAuthenticatedConsent
-      parameters:
-        - name: consentId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Quantum-authenticated consent retrieved
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumConsentResponse'
-
-    delete:
-      tags: [Consent]
-      summary: Revoke quantum-authenticated consent
-      description: Revoke consent with quantum authentication
-      operationId: revokeQuantumAuthenticatedConsent
-      parameters:
-        - name: consentId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Quantum-authenticated consent revoked
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumConsentRevocationResponse'
-
-  # Quantum Identity
-  /identity/verify:
-    post:
-      tags: [Identity]
-      summary: Quantum identity verification
-      description: Perform identity verification using quantum cryptography
-      operationId: quantumIdentityVerification
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/QuantumIdentityVerificationRequest'
-      responses:
-        '200':
-          description: Quantum identity verification completed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumIdentityVerificationResponse'
-
-  /identity/biometric-quantum:
-    post:
-      tags: [Identity]
-      summary: Quantum biometric authentication
-      description: Authenticate using quantum-enhanced biometric verification
-      operationId: quantumBiometricAuthentication
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/QuantumBiometricRequest'
-      responses:
-        '200':
-          description: Quantum biometric authentication completed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumBiometricResponse'
-
-  # Quantum Threat Detection
-  /threats/quantum-scan:
-    post:
-      tags: [Threat Detection]
-      summary: Quantum threat scan
-      description: Scan for quantum computing threats and vulnerabilities
-      operationId: quantumThreatScan
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/QuantumThreatScanRequest'
-      responses:
-        '200':
-          description: Quantum threat scan completed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumThreatScanResponse'
-
-  /threats/post-quantum-readiness:
-    get:
-      tags: [Threat Detection]
-      summary: Post-quantum readiness assessment
-      description: Assess readiness for post-quantum cryptography migration
-      operationId: postQuantumReadinessAssessment
-      responses:
-        '200':
-          description: Post-quantum readiness assessment completed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PostQuantumReadinessResponse'
-
-  /threats/quantum-attack-simulation:
-    post:
-      tags: [Threat Detection]
-      summary: Quantum attack simulation
-      description: Simulate quantum computing attacks for testing
-      operationId: quantumAttackSimulation
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/QuantumAttackSimulationRequest'
-      responses:
-        '200':
-          description: Quantum attack simulation completed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuantumAttackSimulationResponse'
+  - url: https://api.korenet.cloud/v1
+    description: Production API server
+  - url: https://vault.korenet.cloud/v1
+    description: Crypto custody server
+  - url: https://sandbox-api.korenet.cloud/v1
+    description: Sandbox environment for testing
 
 components:
   securitySchemes:
-    quantumAuth:
+    OAuth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.korenet.cloud/oauth/token
+          scopes:
+            korenet.read: Read banking info
+            korenet.write: Create/update banking resources
+            korevault.read: Read custody resources
+            korevault.write: Execute custody ops
+    MutualTLS:
+      type: mutualTLS
+      description: Mutual TLS authentication for webhooks and high-security operations
+    ApiKey:
       type: apiKey
       in: header
-      name: X-Quantum-Token
+      name: x-api-key
+      description: API key for service-to-service authentication
+    Jwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token for user authentication
 
   schemas:
-    # Quantum Security Schemas
-    QuantumKeyExchangeRequest:
+    Error:
       type: object
       required:
-        - public_key
-        - algorithm
+        - code
+        - message
       properties:
-        public_key:
+        code:
           type: string
-          description: Public key for quantum key exchange
-        algorithm:
+          example: INSUFFICIENT_FUNDS
+        message:
           type: string
-          enum: [CRYSTALS-Kyber, SABER, NTRU]
-        key_size:
-          type: integer
-          enum: [512, 768, 1024]
+          example: Account has insufficient funds
+        details:
+          type: object
+          additionalProperties: true
+        requestId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
 
-    QuantumKeyExchangeResponse:
+    ValidationError:
       type: object
       properties:
-        shared_secret:
+        code:
           type: string
-          description: Quantum-generated shared secret
-        session_id:
+          example: VALIDATION_ERROR
+        message:
           type: string
-        algorithm_used:
-          type: string
-        key_size:
-          type: integer
-        entropy_level:
-          type: number
-        quantum_state_verified:
-          type: boolean
-
-    QuantumEntanglementRequest:
-      type: object
-      required:
-        - qubit_pairs
-        - measurement_basis
-      properties:
-        qubit_pairs:
-          type: array
-          items:
-            $ref: '#/components/schemas/QubitPair'
-        measurement_basis:
-          type: string
-          enum: [computational, hadamard, diagonal]
-
-    QubitPair:
-      type: object
-      properties:
-        qubit_a:
-          type: string
-        qubit_b:
-          type: string
-        entanglement_strength:
-          type: number
-
-    QuantumEntanglementResponse:
-      type: object
-      properties:
-        entanglement_verified:
-          type: boolean
-        bell_state:
-          type: string
-        fidelity:
-          type: number
-        decoherence_time:
-          type: number
-        measurement_results:
+          example: Request validation failed
+        errors:
           type: array
           items:
             type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+              code:
+                type: string
 
-    QuantumRandomResponse:
-      type: object
-      properties:
-        random_data:
-          type: string
-        length:
-          type: integer
-        format:
-          type: string
-        entropy_source:
-          type: string
-        quantum_verified:
-          type: boolean
-        generated_at:
-          type: string
-          format: date-time
-
-    QuantumSignatureRequest:
+    Customer:
       type: object
       required:
-        - data
-        - algorithm
+        - id
+        - legalName
+        - status
       properties:
-        data:
+        id:
           type: string
-          description: Data to be signed
-        algorithm:
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        legalName:
           type: string
-          enum: [CRYSTALS-Dilithium, FALCON, SPHINCS+]
-        security_level:
-          type: integer
-          enum: [128, 192, 256]
-
-    QuantumSignatureResponse:
-      type: object
-      properties:
-        signature:
+          example: John Doe Corporation
+        displayName:
           type: string
-        algorithm_used:
-          type: string
-        security_level:
-          type: integer
-        public_key:
-          type: string
-        signature_size:
-          type: integer
-        quantum_resistant:
-          type: boolean
-
-    QuantumSignatureVerificationRequest:
-      type: object
-      required:
-        - data
-        - signature
-        - public_key
-      properties:
-        data:
-          type: string
-        signature:
-          type: string
-        public_key:
-          type: string
-        algorithm:
-          type: string
-
-    QuantumSignatureVerificationResponse:
-      type: object
-      properties:
-        valid:
-          type: boolean
-        algorithm_verified:
-          type: string
-        security_level:
-          type: integer
-        verification_time:
-          type: number
-        quantum_resistant_verified:
-          type: boolean
-
-    # Quantum-Secured Account Schemas
-    QuantumAccountsResponse:
-      type: object
-      properties:
-        accounts:
-          type: array
-          items:
-            $ref: '#/components/schemas/QuantumAccountSummary'
-        quantum_encryption_level:
-          type: string
-        total_accounts:
-          type: integer
-
-    QuantumAccountSummary:
-      type: object
-      properties:
-        account_id:
-          type: string
-        account_type:
-          type: string
-        currency:
-          type: string
+          example: John Doe Corp
         status:
           type: string
-        quantum_protected:
-          type: boolean
-        encryption_algorithm:
-          type: string
-
-    QuantumAccountResponse:
-      type: object
-      properties:
-        account_id:
-          type: string
-        account_type:
-          type: string
-        currency:
-          type: string
-        account_holder:
-          $ref: '#/components/schemas/QuantumProtectedAccountHolder'
-        balance:
-          $ref: '#/components/schemas/QuantumEncryptedBalance'
-        quantum_security:
-          $ref: '#/components/schemas/QuantumSecurityDetails'
-
-    QuantumProtectedAccountHolder:
-      type: object
-      properties:
-        name:
-          type: string
-          description: Quantum-encrypted account holder name
-        quantum_identity_hash:
-          type: string
-        verification_level:
-          type: string
-
-    QuantumEncryptedBalance:
-      type: object
-      properties:
-        encrypted_amount:
-          type: string
-        currency:
-          type: string
-        quantum_encryption:
-          type: boolean
-        last_updated:
+          enum:
+            - pending_kyc
+            - active
+            - suspended
+            - closed
+        createdAt:
           type: string
           format: date-time
-
-    QuantumBalanceResponse:
-      type: object
-      properties:
-        account_id:
-          type: string
-        available_balance:
-          type: number
-        currency:
-          type: string
-        quantum_verified:
-          type: boolean
-        quantum_signature:
-          type: string
-        timestamp:
+        updatedAt:
           type: string
           format: date-time
+  /api/v1/workflows/release:
+    post:
+      summary: Trigger a guarded single release via gRPC fabric
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                targetId:
+                  type: string
+                  description: Identifier of the release target; may be an accountNumber, vaultId, bridgeId, escrow id, alias, or SWIFT code.
+                  example: BOC-ESCROW-MARJORIE-20B-USD
+                type:
+                  type: string
+                  enum: [nostro, bridge, vault, escrow]
+                  description: Target type classification.
+                currency: { type: string }
+                amount: { type: number, format: decimal }
+                uetr: { type: string }
+                pid: { type: string }
+                idempotencyKey: { type: string }
+                superadminOverride: { type: boolean }
+                currentBalance: { type: number, format: decimal }
+              required: [targetId, type, currency, amount]
+      responses:
+        '202':
+          description: Queued
+        '409':
+          description: Preservation violation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: PreservationViolation
+                  message:
+                    type: string
+                  targetId:
+                    type: string
+                  currency:
+                    type: string
+                  threshold:
+                    type: number
+                    format: decimal
+                  postBalance:
+                    type: number
+                    format: decimal
+                    nullable: true
+                  capacity:
+                    type: boolean
+        '400':
+          description: Validation error
+  /api/v1/workflows/global-release:
+    post:
+      summary: Trigger a guarded batch release via gRPC fabric
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                releaseBatchId: { type: string }
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      targetId: { type: string }
+                      type: { type: string }
+                      currency: { type: string }
+                      amount: { type: number, format: decimal }
+                      currentBalance: { type: number, format: decimal }
+                    required: [targetId, type, currency, amount]
+                idempotencyKey: { type: string }
+                policyFlags:
+                  type: object
+                  additionalProperties: { type: string }
+                superadminOverride: { type: boolean }
+              required: [releaseBatchId, items]
+      responses:
+        '202':
+          description: Queued
+        '409':
+          description: Preservation violation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: PreservationViolation
+                  message:
+                    type: string
+                  targetId:
+                    type: string
+                  currency:
+                    type: string
+                  threshold:
+                    type: number
+                    format: decimal
+                  postBalance:
+                    type: number
+                    format: decimal
+                    nullable: true
+                  capacity:
+                    type: boolean
+        '400':
+          description: Validation error
+  /api/v1/workflows/kip-resync:
+    post:
+      summary: Trigger KIP payment resync via gRPC fabric
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mode: { type: string, enum: [swift, iso] }
+                bankStyle: { type: string }
+                fromDate: { type: string, format: date-time }
+                toDate: { type: string, format: date-time }
+                idempotencyKey: { type: string }
+              required: [mode]
+      responses:
+        '202':
+          description: Queued
+        '400':
+          description: Validation error
 
-    QuantumSecurityDetails:
+        kyc:
+          $ref: '#/components/schemas/KYCRecord'
+
+    KYCRecord:
       type: object
       properties:
-        encryption_algorithm:
+        kycId:
           type: string
-        key_size:
-          type: integer
-        quantum_resistant:
-          type: boolean
-        last_key_rotation:
+          example: kyc_123456789
+        provider:
+          type: string
+          example: veriff
+        status:
+          type: string
+          enum:
+            - not_started
+            - pending
+            - verified
+            - failed
+        completedAt:
           type: string
           format: date-time
-        security_level:
-          type: integer
+        level:
+          type: string
+          enum:
+            - basic
+            - enhanced
+            - corporate
+          example: enhanced
 
-    # Quantum Payment Schemas
-    QuantumPaymentInitiationRequest:
+    Account:
       type: object
       required:
-        - debtor_account
-        - creditor_account
+        - id
+        - customerId
+        - currency
+        - balance
+      properties:
+        id:
+          type: string
+          format: uuid
+        customerId:
+          type: string
+          format: uuid
+        accountNumber:
+          type: string
+          pattern: '^[A-Z0-9]{8,20}$'
+        type:
+          type: string
+          enum:
+            - checking
+            - savings
+            - custody
+            - loan
+            - card
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          example: USD
+        balance:
+          type: number
+          format: double
+          minimum: 0
+        ledgerBalance:
+          type: number
+          minimum: 0
+        status:
+          type: string
+          enum:
+            - active
+            - frozen
+            - closed
+            - pending
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    PaymentRequest:
+      type: object
+      required:
+        - fromAccountId
+        - toAccountId
+        - amount
+        - currency
+        - idempotencyKey
+      properties:
+        fromAccountId:
+          type: string
+          format: uuid
+        toAccountId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+          minimum: 0.01
+          example: 100.5
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          example: USD
+        description:
+          type: string
+          maxLength: 255
+        idempotencyKey:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+
+    PaymentResponse:
+      type: object
+      required:
+        - id
+        - status
         - amount
         - currency
       properties:
-        debtor_account:
+        id:
           type: string
-        creditor_account:
+          format: uuid
+        status:
           type: string
+          enum:
+            - pending
+            - processing
+            - completed
+            - failed
+            - cancelled
+        fromAccountId:
+          type: string
+          format: uuid
+        toAccountId:
+          type: string
+          format: uuid
         amount:
           type: number
         currency:
           type: string
-        payment_reference:
+        description:
           type: string
-        quantum_security_level:
-          type: integer
-          enum: [128, 192, 256]
-        quantum_signature_required:
-          type: boolean
-          default: true
-
-    QuantumPaymentInitiationResponse:
-      type: object
-      properties:
-        payment_id:
-          type: string
-        status:
-          type: string
-        quantum_protected:
-          type: boolean
-        quantum_signature:
-          type: string
-        initiated_at:
+        createdAt:
           type: string
           format: date-time
-        expected_settlement:
+        updatedAt:
           type: string
           format: date-time
 
-    QuantumPaymentStatusResponse:
+    LedgerEntry:
+      type: object
+      required:
+        - id
+        - accountId
+        - amount
+        - currency
+        - type
+      properties:
+        id:
+          type: string
+          format: uuid
+        accountId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+        type:
+          type: string
+          enum:
+            - debit
+            - credit
+        description:
+          type: string
+        metadata:
+          type: object
+        createdAt:
+          type: string
+          format: date-time
+        referenceId:
+          type: string
+          format: uuid
+
+    PaginatedResponse:
       type: object
       properties:
-        payment_id:
-          type: string
-        status:
-          type: string
-        quantum_verified:
-          type: boolean
-        quantum_proof:
-          type: string
-        status_updates:
+        data:
           type: array
-          items:
-            $ref: '#/components/schemas/QuantumStatusUpdate'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
 
-    QuantumStatusUpdate:
+    Pagination:
       type: object
       properties:
+        page:
+          type: integer
+          minimum: 1
+          example: 1
+        perPage:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 25
+        total:
+          type: integer
+          example: 100
+        totalPages:
+          type: integer
+          example: 4
+
+    Wallet:
+      type: object
+      required:
+        - id
+        - label
+        - type
+        - chain
+        - address
+        - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+          maxLength: 100
+        type:
+          type: string
+          enum:
+            - custodial_hot
+            - custodial_cold
+            - external
+        chain:
+          type: string
+          enum:
+            - ethereum
+            - bitcoin
+            - polygon
+            - solana
+            - avalanche
+            - arbitrum
+            - optimism
+        address:
+          type: string
+        status:
+          type: string
+          enum:
+            - active
+            - archived
+            - compromised
+            - pending
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        balance:
+          type: string
+          description: Current balance in wei/satoshi or token units
+
+    OnChainTransferRequest:
+      type: object
+      required:
+        - walletId
+        - toAddress
+        - amount
+        - chain
+        - feePriority
+        - idempotencyKey
+      properties:
+        walletId:
+          type: string
+          format: uuid
+        toAddress:
+          type: string
+          pattern: '^0x[a-fA-F0-9]{40}$|^[13][a-km-zA-HJ-NP-Z1-9]{25,34}$'
+        amount:
+          type: string
+
+
+  /api/settlement/complete:
+    post:
+      summary: Complete settlement workflow and generate artifacts
+      operationId: completeSettlement
+      tags:
+        - Transfers
+      security:
+        - Jwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [uetr, pid]
+              properties:
+                uetr:
+                  type: string
+                pid:
+                  type: string
+                forceComplete:
+                  type: boolean
+                  default: false
+                dryRun:
+                  type: boolean
+                  default: false
+      responses:
+        '200':
+          description: Orchestration result with artifacts and events
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  koreId:
+                    type: string
+                  artifacts:
+                    type: array
+                    items:
+                      type: object
+                  events:
+                    type: array
+                    items:
+                      type: string
+                  meta:
+                    type: object
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+
+          type: string
+          enum:
+            - ethereum
+            - bitcoin
+            - polygon
+            - solana
+            - avalanche
+            - arbitrum
+            - optimism
+        token:
+          type: string
+          example: USDC
+        feePriority:
+          type: string
+          enum:
+            - low
+            - normal
+            - high
+            - custom
+        maxFeePerGas:
+          type: string
+          description: Maximum fee per gas (for custom priority)
+        maxPriorityFeePerGas:
+          type: string
+          description: Maximum priority fee per gas (for custom priority)
+        idempotencyKey:
+          type: string
+          format: uuid
+
+    OnChainTransferResponse:
+      type: object
+      required:
+        - id
+        - status
+        - transactionHash
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - pending
+            - confirmed
+            - failed
+            - stuck
+        transactionHash:
+          type: string
+        fromAddress:
+          type: string
+        toAddress:
+          type: string
+        amount:
+          type: string
+        chain:
+          type: string
+        fee:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        confirmedAt:
+          type: string
+          format: date-time
+
+    WebhookEvent:
+      type: object
+      required:
+        - eventType
+        - data
+        - timestamp
+        - signature
+      properties:
+        eventType:
+          type: string
+          enum:
+            - payment.completed
+            - payment.failed
+            - transfer.completed
+            - transfer.failed
+            - kyc.updated
+            - account.updated
+            - wallet.created
+        data:
+          type: object
+          additionalProperties: true
+        signature:
+          type: string
+          description: HMAC signature of the payload
         timestamp:
           type: string
           format: date-time
-        status:
+        webhookId:
           type: string
-        quantum_verified:
-          type: boolean
-        quantum_signature:
-          type: string
+          format: uuid
 
-    QuantumPaymentValidationRequest:
-      type: object
-      required:
-        - payment_data
-        - validation_type
-      properties:
-        payment_data:
-          type: object
-        validation_type:
-          type: string
-          enum: [integrity, authenticity, non_repudiation]
-        quantum_verification:
-          type: boolean
-          default: true
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PerPageParam:
+      name: perPage
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 25
+    CustomerIdParam:
+      name: customerId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    AccountIdParam:
+      name: accountId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    WalletIdParam:
+      name: walletId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
 
-    QuantumPaymentValidationResponse:
-      type: object
-      properties:
-        validation_result:
-          type: boolean
-        validation_type:
-          type: string
-        quantum_verified:
-          type: boolean
-        confidence_level:
-          type: number
-        validation_details:
-          type: object
+  headers:
+    IdempotencyKey:
+      description: Unique key to ensure idempotent requests
+      schema:
+        type: string
+        format: uuid
+    RateLimitLimit:
+      description: The number of requests allowed per time window
+      schema:
+        type: integer
+    RateLimitRemaining:
+      description: The number of requests remaining in the current time window
+      schema:
+        type: integer
+    RateLimitReset:
+      description: The time at which the rate limit resets
+      schema:
+        type: integer
 
-    # Quantum Transaction Schemas
-    QuantumTransactionsResponse:
-      type: object
-      properties:
-        transactions:
-          type: array
-          items:
-            $ref: '#/components/schemas/QuantumTransaction'
-        quantum_integrity_verified:
-          type: boolean
-        total_transactions:
-          type: integer
+  /customers:
+    post:
+      summary: Create customer (KYC kick-off)
+      description: Creates a new customer and initiates KYC process
+      security:
+        - OAuth2:
+            - korenet.write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Customer'
+            examples:
+              basicCustomer:
+                summary: Basic customer creation
+                value:
+                  legalName: John Doe Corporation
+                  displayName: John Doe Corp
+      responses:
+        '201':
+          description: Customer created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          headers:
+            Location:
+              schema:
+  /api/v1/postpaymentreport:
+    post:
+      summary: Generate comprehensive post-payment document pack (consolidated PDF) by UETR/PID
+      operationId: generatePostPaymentReport
+      tags:
+        - Transfers
+      security:
+        - Jwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                Uetr:
+                  type: string
+                Pid:
+                  type: string
+                ForceComplete:
+                  type: boolean
+                  default: false
+              required:
+                - Uetr
+                - Pid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Status:
+                    type: string
+                  KoreId:
+                    type: string
+                  Artifacts:
+                    type: array
+                    items:
+                      type: object
+                  Events:
+                    type: array
+                    items:
+                      type: string
+                  Meta:
+                    type: object
+                  ConsolidatedPdfUri:
+                    type: string
+                  ConsolidatedPdfFilename:
+                    type: string
 
-    QuantumTransaction:
-      type: object
-      properties:
-        transaction_id:
-          type: string
-        amount:
-          type: number
-        currency:
-          type: string
-        transaction_date:
-          type: string
-          format: date-time
-        description:
-          type: string
-        quantum_verified:
-          type: boolean
-        quantum_signature:
-          type: string
-        integrity_hash:
-          type: string
-
-    QuantumTransactionProofResponse:
-      type: object
-      properties:
-        transaction_id:
-          type: string
-        quantum_proof:
-          type: string
-        proof_algorithm:
-          type: string
-        integrity_verified:
-          type: boolean
-        authenticity_verified:
-          type: boolean
-        non_repudiation_proof:
-          type: string
-        generated_at:
-          type: string
-          format: date-time
-
-    # Quantum Consent Schemas
-    QuantumConsentRequest:
-      type: object
-      required:
-        - permissions
-        - duration
-      properties:
-        permissions:
-          type: array
-          items:
+                type: string
+                format: uri
+              description: URL of the created customer
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '409':
+          description: Customer already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    get:
+      summary: List customers (paged)
+      description: Retrieves a paginated list of customers
+      security:
+        - OAuth2:
+            - korenet.read
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PerPageParam'
+        - name: status
+          in: query
+          schema:
             type: string
-        duration:
-          type: integer
-          description: Duration in seconds
-        quantum_authentication:
-          type: boolean
-          default: true
-        biometric_required:
-          type: boolean
-          default: false
-
-    QuantumConsentResponse:
-      type: object
-      properties:
-        consent_id:
-          type: string
-        status:
-          type: string
-        permissions:
-          type: array
-          items:
+            enum:
+              - pending_kyc
+              - active
+              - suspended
+              - closed
+        - name: search
+          in: query
+          schema:
             type: string
-        quantum_authenticated:
-          type: boolean
-        quantum_signature:
-          type: string
-        expires_at:
-          type: string
-          format: date-time
-        created_at:
-          type: string
-          format: date-time
+            description: Search by name or email
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Customer'
+          headers:
+            x-rate-limit-limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            x-rate-limit-remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            x-rate-limit-reset:
+              $ref: '#/components/headers/RateLimitReset'
 
-    QuantumConsentRevocationResponse:
-      type: object
-      properties:
-        consent_id:
-          type: string
-        revoked_at:
-          type: string
-          format: date-time
-        quantum_proof_of_revocation:
-          type: string
-        status:
-          type: string
+  /customers/{customerId}:
+    get:
+      summary: Fetch customer
+      description: Retrieves a specific customer by ID
+      security:
+        - OAuth2:
+            - korenet.read
+      parameters:
+        - $ref: '#/components/parameters/CustomerIdParam'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '404':
+          description: Customer not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+                example:
+                  code: CUSTOMER_NOT_FOUND
+                  message: Customer with the specified ID was not found
 
-    # Quantum Identity Schemas
-    QuantumIdentityVerificationRequest:
-      type: object
-      required:
-        - identity_data
-        - verification_method
-      properties:
-        identity_data:
-          type: object
-        verification_method:
-          type: string
-          enum: [quantum_biometric, quantum_signature, quantum_challenge]
-        security_level:
-          type: integer
-          enum: [128, 192, 256]
+  /accounts:
+    post:
+      summary: Create account
+      description: Creates a new banking account for a customer
+      security:
+        - OAuth2:
+            - korenet.write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Account'
+      responses:
+        '201':
+          description: Account created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '404':
+          description: Customer not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 
-    QuantumIdentityVerificationResponse:
-      type: object
-      properties:
-        verification_result:
-          type: boolean
-        confidence_score:
-          type: number
-        quantum_verified:
-          type: boolean
-        verification_method:
-          type: string
-        quantum_proof:
-          type: string
-        verified_at:
-          type: string
-          format: date-time
+  /payments:
+    post:
+      summary: Execute payment (idempotent)
+      description: Initiates a payment between accounts
+      security:
+        - OAuth2:
+            - korenet.write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+      responses:
+        '202':
+          description: Payment accepted for processing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+          headers:
+            x-idempotency-key:
+              $ref: '#/components/headers/IdempotencyKey'
+        '400':
+          description: Invalid payment request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '402':
+          description: Insufficient funds
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+                example:
+                  code: INSUFFICIENT_FUNDS
+                  message: Account has insufficient funds for this transaction
 
-    QuantumBiometricRequest:
-      type: object
-      required:
-        - biometric_data
-        - biometric_type
-      properties:
-        biometric_data:
-          type: string
-          description: Quantum-encrypted biometric data
-        biometric_type:
-          type: string
-          enum: [fingerprint, iris, voice, facial]
-        quantum_enhancement:
-          type: boolean
-          default: true
-
-    QuantumBiometricResponse:
-      type: object
-      properties:
-        authentication_result:
-          type: boolean
-        biometric_match_score:
-          type: number
-        quantum_enhanced:
-          type: boolean
-        liveness_detected:
-          type: boolean
-        quantum_proof:
-          type: string
-
-    # Quantum Threat Detection Schemas
-    QuantumThreatScanRequest:
-      type: object
-      required:
-        - scan_target
-      properties:
-        scan_target:
-          type: string
-          enum: [system, transaction, communication, cryptographic]
-        scan_depth:
-          type: string
-          enum: [basic, comprehensive, deep]
-        quantum_threat_types:
-          type: array
-          items:
+  /ledger/{accountId}/entries:
+    get:
+      summary: Get ledger entries for account
+      description: Retrieves ledger entries for a specific account
+      security:
+        - OAuth2:
+            - korenet.read
+      parameters:
+        - $ref: '#/components/parameters/AccountIdParam'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PerPageParam'
+        - name: startDate
+          in: query
+          schema:
             type: string
-            enum: [quantum_cryptanalysis, shor_algorithm, grover_algorithm, quantum_machine_learning]
-
-    QuantumThreatScanResponse:
-      type: object
-      properties:
-        scan_id:
-          type: string
-        threats_detected:
-          type: array
-          items:
-            $ref: '#/components/schemas/QuantumThreat'
-        overall_risk_level:
-          type: string
-          enum: [low, medium, high, critical]
-        quantum_resistance_score:
-          type: number
-        recommendations:
-          type: array
-          items:
+            format: date-time
+        - name: endDate
+          in: query
+          schema:
             type: string
-
-    QuantumThreat:
-      type: object
-      properties:
-        threat_type:
-          type: string
-        severity:
-          type: string
-        description:
-          type: string
-        affected_components:
-          type: array
-          items:
+            format: date-time
+        - name: type
+          in: query
+          schema:
             type: string
-        mitigation_steps:
-          type: array
-          items:
+            enum:
+              - debit
+              - credit
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/LedgerEntry'
+        '404':
+          description: Account not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /wallets:
+    post:
+      summary: Create a new wallet (custodial)
+      description: Creates a new custodial wallet for digital assets
+      security:
+        - OAuth2:
+            - korevault.write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - label
+                - chain
+                - type
+              properties:
+                label:
+                  type: string
+                  maxLength: 100
+                chain:
+                  type: string
+                  enum:
+                    - ethereum
+                    - bitcoin
+                    - polygon
+                    - solana
+                    - avalanche
+                    - arbitrum
+                    - optimism
+                type:
+                  type: string
+                  enum:
+                    - custodial_hot
+                    - custodial_cold
+      responses:
+        '201':
+          description: Wallet created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Wallet'
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+    get:
+      summary: List wallets
+      description: Retrieves a paginated list of wallets
+      security:
+        - OAuth2:
+            - korevault.read
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PerPageParam'
+        - name: chain
+          in: query
+          schema:
             type: string
-
-    PostQuantumReadinessResponse:
-      type: object
-      properties:
-        readiness_score:
-          type: number
-        current_algorithms:
-          type: array
-          items:
-            $ref: '#/components/schemas/CryptographicAlgorithm'
-        post_quantum_algorithms:
-          type: array
-          items:
-            $ref: '#/components/schemas/CryptographicAlgorithm'
-        migration_plan:
-          $ref: '#/components/schemas/MigrationPlan'
-        estimated_completion:
-          type: string
-          format: date
-
-    CryptographicAlgorithm:
-      type: object
-      properties:
-        algorithm_name:
-          type: string
-        quantum_resistant:
-          type: boolean
-        security_level:
-          type: integer
-        usage_areas:
-          type: array
-          items:
+            enum:
+              - ethereum
+              - bitcoin
+              - polygon
+              - solana
+              - avalanche
+              - arbitrum
+              - optimism
+        - name: status
+          in: query
+          schema:
             type: string
+            enum:
+              - active
+              - archived
+              - compromised
+              - pending
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Wallet'
 
-    MigrationPlan:
-      type: object
-      properties:
-        phases:
-          type: array
-          items:
-            $ref: '#/components/schemas/MigrationPhase'
-        total_duration:
-          type: integer
-        estimated_cost:
-          type: number
+  /wallets/{walletId}/onchain/transfer:
+    post:
+      summary: Send on-chain transfer (custodial)
+      description: Initiates an on-chain transfer from a custodial wallet
+      security:
+        - OAuth2:
+            - korevault.write
+      parameters:
+        - $ref: '#/components/parameters/WalletIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnChainTransferRequest'
+      responses:
+        '202':
+          description: Transfer accepted for processing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnChainTransferResponse'
+          headers:
+            x-idempotency-key:
+              $ref: '#/components/headers/IdempotencyKey'
+        '400':
+          description: Invalid transfer request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '404':
+          description: Wallet not found
+          content:
+            application/json:
+              schema:
+  /api/transfer/nostro-transfer:
+    post:
+      summary: Execute Nostro-to-Nostro transfer
+      description: Initiates a Nostro transfer, generates SWIFT MT103, and automatically produces a confirmation PDF. The response includes pdfPath when available.
+      operationId: processNostroTransfer
+      security:
+        - Jwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - sourceVaultId
+                - destinationVaultId
+                - amount
+                - currency
+              properties:
+                sourceVaultId:
+                  type: string
+                  description: KoreID of source Nostro vault
+                destinationVaultId:
+                  type: string
+                  description: KoreID of destination Nostro vault
+                amount:
+                  type: number
+                  format: double
+                  minimum: 0.01
+                currency:
+                  type: string
+                  example: EUR
+                transferType:
+                  type: string
+                  example: nostro_to_nostro
+                priority:
+                  type: string
+                  example: IMMEDIATE
+                settlementMode:
+                  type: string
+                  example: T0_REAL_TIME
+                reference:
+                  type: string
+                  description: Remittance information; KoreID is automatically appended to SWIFT Field 70
+                authorizedSigners:
+                  type: array
+                  items:
+                    type: string
+                generateSwiftMT103:
+                  type: boolean
+                  default: true
+                enableAuditTrail:
+                  type: boolean
+                  default: true
+                complianceLevel:
+                  type: string
+                  example: ENHANCED
+      responses:
+        '200':
+          description: Nostro transfer processed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  transferId:
+                    type: string
+                    description: KoreID of the transfer
+                  amount:
+                    type: number
+                    format: double
+                    example: 100000000.00
+                  currency:
+                    type: string
+                    example: EUR
+                  status:
+                    type: string
+                    example: COMPLETED
+                  swiftMT103Reference:
+                    type: string
+                    description: Reference20 for the SWIFT MT103
+                  koreId:
+                    type: string
+                    description: KoreID associated with the message and transfer
+                  message:
+                    type: string
+                  error:
+                    type: string
+                    nullable: true
+                  timestamp:
+                    type: string
+                    format: date-time
+                  pdfPath:
+                    type: string
+                    nullable: true
+                    description: Absolute or server-local path to the generated SWIFT MT103 confirmation PDF
+        '400':
+          description: Validation or business rule failure
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  error:
+                    type: string
 
-    MigrationPhase:
-      type: object
-      properties:
-        phase_name:
-          type: string
-        duration:
-          type: integer
-        activities:
-          type: array
-          items:
+                $ref: '#/components/schemas/Error'
+
+  /api/transfer/status/{transferId}:
+    get:
+      summary: Get transfer status with pdfPath
+      tags: [Transfers]
+      security:
+        - Jwt: []
+      parameters:
+        - name: transferId
+          in: path
+          required: true
+          schema:
             type: string
-        success_criteria:
-          type: array
-          items:
-            type: string
+            description: KoreID of the transfer
+      responses:
+        "200":
+          description: Transfer status with pdfPath
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  transferId:
+                    type: string
+                  status:
+                    type: string
+                    enum: [Processing, Completed, Failed, Invalid]
+                  error:
+                    type: string
+                    nullable: true
+                  createdAt:
+                    type: string
+                    format: date-time
+                  completedAt:
+                    type: string
+                    format: date-time
+                    nullable: true
+                  pdfPath:
+                    type: string
+                    nullable: true
+              examples:
+                completed:
+                  value:
+                    transferId: "13082502/01140001-840c-0a1b-03e8-00010da94eae"
+                    status: "Completed"
+                    createdAt: "2025-08-22T09:30:00Z"
+                    completedAt: "2025-08-22T09:31:04Z"
+                    pdfPath: "/payment_confirmations/SWIFT_MT103_CONFIRMATION_13082502-01140001-840c-0a1b-03e8-00010da94eae_20250822_093104.pdf"
 
-    QuantumAttackSimulationRequest:
-      type: object
-      required:
-        - attack_type
-        - target_systems
-      properties:
-        attack_type:
-          type: string
-          enum: [shor_factorization, grover_search, quantum_machine_learning_attack]
-        target_systems:
-          type: array
-          items:
+  /api/transfer/nostro/{transferId}/mt103-pdf:
+    get:
+      summary: Download SWIFT MT103 confirmation PDF
+      tags: [Transfers]
+      security:
+        - Jwt: []
+      parameters:
+        - name: transferId
+          in: path
+          required: true
+          schema:
             type: string
-        simulation_parameters:
-          type: object
-
-    QuantumAttackSimulationResponse:
-      type: object
-      properties:
-        simulation_id:
-          type: string
-        attack_success_probability:
-          type: number
-        time_to_breach:
-          type: number
-        affected_systems:
-          type: array
-          items:
+            description: KoreID of the transfer
+      responses:
+        "200":
+          description: MT103 PDF
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "302":
+          description: Redirect to blob URL for the PDF
+          headers:
+            Location:
+              description: URL to the PDF in blob storage
+              schema:
+                type: string
+                format: uri
+        "202":
+          description: PDF generation in progress
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+          content:
+            application/json:
+              examples:
+                processing:
+                  value:
+                    status: processing
+        "403":
+          description: Forbidden
+        "404":
+          description: PDF not found
+    post:
+      summary: Regenerate SWIFT MT103 confirmation PDF
+      tags: [Transfers]
+      security:
+        - Jwt: []
+      parameters:
+        - name: transferId
+          in: path
+          required: true
+          schema:
             type: string
-        vulnerability_details:
-          type: array
-          items:
-            $ref: '#/components/schemas/VulnerabilityDetail'
-        mitigation_effectiveness:
-          type: object
+            description: KoreID of the transfer
+        - name: x-idempotency-key
+          in: header
+          required: false
+          description: Ensures a single regeneration within 24 hours
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "202":
+          description: Regeneration enqueued
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+          content:
+            application/json:
+              examples:
+                queued:
+                  value:
+                    status: queued
+                    message: Regeneration queued or already queued
+        "400":
+          description: Regeneration failed
+        "403":
+          description: Forbidden
 
-    VulnerabilityDetail:
-      type: object
-      properties:
-        system:
-          type: string
-        vulnerability_type:
-          type: string
-        severity:
-          type: string
-        exploitation_difficulty:
-          type: string
-        impact_assessment:
-          type: string
+/events/webhook:
+    post:
+      summary: Receive external webhooks2 (e.g., payment network callbacks)
+      description: Endpoint for receiving external webhook notifications
+      security:
+        - MutualTLS: []
+        - ApiKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookEvent'
+            examples:
+              paymentCompleted:
+                summary: Payment completed webhook
+                value:
+                  eventType: payment.completed
+                  data:
+                    paymentId: 123e4567-e89b-12d3-a456-426614174000
+                    status: completed
+                    amount: 100.5
+                    currency: USD
+                  signature: abc123def456
+                  timestamp: 2023-12-01T10:00:00Z
+                  webhookId: webhook_123456789
+      responses:
+        '200':
+          description: Webhook received successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        '400':
+          description: Invalid webhook payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '401':
+          description: Unauthorized webhook request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /health:
+    get:
+      summary: Health check
+      description: Returns the health status of the API
+      responses:
+        '200':
+          description: API is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: healthy
+                  timestamp:
+                    type: string
+                    format: date-time
+                  version:
+                    type: string
+                    example: 1.0.0
+
+security:
+  - OAuth2: []
+  - ApiKey: []
+
+x-rate-limit:
+  clientCredentials: 1000/60
+  apiKey: 100/60
+  webhook: 1000/60
+
+x-idempotency:
+  enabled: true
+  ttl: 86400
+
+x-webhook:
+  signatureHeader: x-signature
+  signatureAlgorithm: HMAC-SHA256
+  timestampHeader: x-timestamp
+  timestampTolerance: 300

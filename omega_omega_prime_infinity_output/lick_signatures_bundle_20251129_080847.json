@@ -1,0 +1,1902 @@
+{
+  "execution_id": "OMEGA-INFINITY-20251129_080847-2D867597",
+  "signature_count": 79,
+  "signatures": [
+    {
+      "transaction_id": "ESC-A1-Diamonds-20251112-DB138B64",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "ffac454861ce219752f94a8451b26d8cfa462da3bb274b1055fe62162e1c9ed5",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.728477+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "19d11a71e99e016e47e315ca2d374a8e8bbe5f97dc9e0f4f32d3f228398d0d6b",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.728485+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-C8E2FCF7D06246C8",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-57AB482EA659",
+        "embedded_in_apo": true,
+        "hmac_sha256": "aedb07f64b0159c62c911d1c4d9f72af06b47ae6a6b96ca56da1802d278f684d",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "ESC-Harishri-Precious-DM-20251112-EBEE16D0",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "5dfbfe2da4d5f7dc81eac3c3a1fb8bca9d7eb0b748167ef638307a3ef7277e00",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.728532+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "01da4460032ed3d0fa0c9721d74bacc4bff19f58b69ce69eebf462c8d55be28e",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.728538+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-7BD68A3BD3046932",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-A6B4BAD50B79",
+        "embedded_in_apo": true,
+        "hmac_sha256": "0ef5f849675c31b913df418e4d4e80f28df5365ee1caf683a303f3655deefa4b",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "26ea80d3320ce1b9fa07c602c30e66046d971e9987fae4208947858ed66fdd02",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.728572+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "eef8429f9dfac393c048c22b1f79fe71cfbefdb55a1ee56044f1f9a32f2eb7a6",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.728577+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-41000BE10B2A4203",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-ACAA83ABF798",
+        "embedded_in_apo": true,
+        "hmac_sha256": "da23d736f84e3e9967f6ac27a83c0f8967cb2f5523551aae1a14b87f79453422",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "FNB-ZAR-20251028011338-AFFB4989",
+      "kore_id": "10280113/e701e693-858f-49e6-a0b3-009a51fa5ba2",
+      "sovereign_lick_sign": {
+        "signature": "8bbe5c3f7d23bdfe338a15588af6c43783975fcb3f1e8dc54be49e2900ae1e63",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.728607+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "490edea5ad77005ce57f92882fc8f70e1fc1d10a93a63a8feae95d858d99fbda",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.728611+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-1E546701591AEC4C",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-C201F7EA0BA6",
+        "embedded_in_apo": true,
+        "hmac_sha256": "f11258711f0d8bed7fbdf671fc720a274a738b1650c8d2832a4380b13897db95",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "ESC-FARGO-SRL-20251112-CF8986E8",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "98247c2d4c072316767981715bdbcb1bbc01c3fd853a836b7f5a789e5fb94748",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.728640+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "12e4b0c2576f62df83d6fcf41c5ad2e573e9894978128d436903e9dfdf473729",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.728645+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-A0F3D63F66E62C79",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-7CBE1811C228",
+        "embedded_in_apo": true,
+        "hmac_sha256": "b256a4bfec7bb0b8df46a2f6eca980511a443fbee6d90efc43c18b91be51be58",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "OKX_50BTC_1761688046",
+      "kore_id": "KORE-1761688046-50BTC-OKX-TRANSFER",
+      "sovereign_lick_sign": {
+        "signature": "45f0a5f6872aed320b719bea3ae873eb84e6bb4994787a148c84a29df2ee1eec",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.728673+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "0880c872a4f1bd78fa1778a9436f97b608b19f4595fb8737514c8e94e981feca",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.728677+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-7C57CE1121D40406",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-03A3B7A1EB58",
+        "embedded_in_apo": true,
+        "hmac_sha256": "4f8cfe73d946f7ec928438c4266a99e2506fff9e6ae119944be43a4e409bff22",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-020D503C",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "e0aab0897b935b9c9df696217b529a7c4c2147e88ada2f4b70f638f05c78fef0",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.728704+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "ecf09932f23e8f3f1ca6cc94fcade756f9b23576dee5b36085c9780bbe2d0f6d",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.728709+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-6B1A38C8DF4B8C31",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-B99302208F18",
+        "embedded_in_apo": true,
+        "hmac_sha256": "ab6ce530cc9c4ee5aef0351756481ae2aa5ae4a6f05fd289ae2938f147baea80",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "5a9e2dbde8cc640d881b371047689420e3e4ba9179347b175ce3a2f728029836",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.728735+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "c1ec517c62bc0ea7eaf8c2799cd1e2e9230cb0fe97413b0cd20b4fe15e95ac8d",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.728739+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-5769D95A48D72513",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-F3F095CC26D3",
+        "embedded_in_apo": true,
+        "hmac_sha256": "521dcb9dc6b968a18f5942d1928c30098d8f753f002b557c01db5b2d38eb31e4",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "6b87b0bd42dd1b11a96cb9aa3510a3999d9d8082dfc6d9506bf2cacf4ff74874",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.728765+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "4ad04aad0149c84bf45f70940a6d4cb44c2a3c096f43b5b3e208704d6c6b2f52",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.728769+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-E33671CD3E06A547",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-D703296DAEB7",
+        "embedded_in_apo": true,
+        "hmac_sha256": "699405a3359afa06eaeef9b6f0add7d5f294258239c355598a68604d940f1561",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "537bfcf54f1e9f1a087da506507320b1bedc2bf1cefac898d3a56b26e12d00dc",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.728796+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "6e4d589e1934daade696fb41c51296a6340bb39d93c58144d95a10b110a71fc3",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.728800+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-F502E952D3C12B2A",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-2D585F6C7F49",
+        "embedded_in_apo": true,
+        "hmac_sha256": "fd0669b5f9203e8d042ae78a46e691a996fa4900ecc9cb5925283f0fc0d47406",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "e12cc841e5fce480df209e9d46a480a24c7f02ac88f107db7b636c847c60a085",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.728826+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "be1f712a482cbf8751ccb674c00a047cbbfef773cdb1b3274dec871df20bc5bc",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.728830+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-C3C857E88640B544",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-AFB42E6181DC",
+        "embedded_in_apo": true,
+        "hmac_sha256": "c1b30dd24aab0e5b7aa59a3fe7e0cf31fa62364a3872b77db87cf9d66085d3a4",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "OKX_50BTC_UNIVERSAL_1761689032",
+      "kore_id": "KORE-1761689032-50BTC-OKX-UNIVERSAL",
+      "sovereign_lick_sign": {
+        "signature": "d56e5de60dd679913a0b3d10d2fb50d95293a43b94ed16264aafa057e7e81df7",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.728856+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "ee07a0ba61eb6f12bd9e74bc15cd536988b9a47ae61580519137a97c2da9741a",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.728860+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-CEC3DA1542EE21A9",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-EE23896288C6",
+        "embedded_in_apo": true,
+        "hmac_sha256": "b76bd0e832c3407511a1ca7d4e167d4f5a3b913f3ecd2a84cfffe1d224c318c1",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "S2S-1.7T-EUR-MAHKOTA-20251029212248",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "a7d29bf69e35da205270ef22fa8bb0c899bbbb9422d4dc9b1426734bb7231402",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.728886+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "dd3f55fd48ed50e6019c900653e0929a40a0269a973ecb090c90a2d43a500254",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.728890+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-A9A259651E04BA15",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-563C2EEEC74F",
+        "embedded_in_apo": true,
+        "hmac_sha256": "eea0553a0d8e909014491e4229df782dd62671105f9a150086c6cff46aaa28fb",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "ESC-ASTRADE-Commodities--20251112-DD6B9ED4",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "ec8cf458034609d8dd0e41cfb5bd9400e1959ed647e62cbc61d6f556f1b3aca1",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.728916+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "5901b088f4486ecf575e025fb6d15e86d488fdc4b79a46b14b5409e666ba380f",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.728920+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-EA52A10DB4409F68",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-5BE53B7584DE",
+        "embedded_in_apo": true,
+        "hmac_sha256": "3f492696ea7cc277400d3b96f87bad8fb141605a1a920b8279bfc13bbd362f82",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "ESC-FARGO-Commodities-Tr-20251112-8C117E5C",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "512eff0f06e174cadd1235a5547154cf7e8d2c53fe7f2183b740931f761e367d",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.728945+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "c1ce605f60f20e9d7d774595c4910402fd2357367cc308c7811f557442899e94",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.728949+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-D442E681BCC7C12B",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-7BCF98FF8DF1",
+        "embedded_in_apo": true,
+        "hmac_sha256": "43fb0599b9968f278d1dd963fddbef704055ebf08d84062f2908ea8a9d9acb13",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "ESC-SM-ASSAM-20251112-C7B6CCF2",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "42bf8c8db94948da593166abe7e80651f25ce9f33a3e607721fadde1dd838443",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.728974+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "045b3f190fdb823fd6e0ce4b28310b265dfdce01a60b48ce5de88c477346a079",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.728978+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-6D0C3732416963B9",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-21C643DA80A0",
+        "embedded_in_apo": true,
+        "hmac_sha256": "851f4e5c6e89a2d70db8f1574e3a2f13824e068f22dea33653fc008bb569fd94",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "fc7087c2cfd444e2dd75a638f8599c9c3a3870d5600efb6131480f6d425baad7",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729003+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "f7beb452a64b876bfa873145dc1a30cac6f5f000f965b8152cd89716b2c80d28",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729007+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-52ACDE895F76F573",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-989DB0C95030",
+        "embedded_in_apo": true,
+        "hmac_sha256": "0b30e537bd8e313c67355fee7f97a7482b169b63703d8c9401571d257e706d5a",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "ESC-FARGO-SRL-20251112-02DEB0A9",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "f9a4f9e5df1338873470b1eb7998c58ae71b17038ac05d4795ce84e38931de59",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729032+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "993e736f7b6f9b72ad4f75762b78c21ec679a8452f89558b4111634b9a5adc5d",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729036+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-15CEBBA7C882FAD7",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-960CF8B216F7",
+        "embedded_in_apo": true,
+        "hmac_sha256": "87a5861ffefc0c536d37b0d8514b453faf17610f5b45228ea601be4e64ebe5a3",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "b958205f-5740-41b0-9274-bd84e19e5db0",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "65295d571b831d185b15a0996e69899752e642354258b10e976d15e560e717af",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729062+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "aaf4686185452992de526371e280651d90a1e7aa4ea06e29a8bc78abc1895a05",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729066+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-CF8286CDA66BB267",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-9E8DF9374A5D",
+        "embedded_in_apo": true,
+        "hmac_sha256": "c8299eac352aeebad984a6f8bfc43328faa39cb4aff14c32dab09e4c107c2be7",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "FNB-ZAR-20251028001209-18FD26AE",
+      "kore_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "sovereign_lick_sign": {
+        "signature": "8410eb4448205a1de122053259efb7e3a6c380063352f3f30fb414856694ae1b",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729092+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "2aed02a19ad96fdb958785c922495d82f7eda7ef03a937f37567b616883bcc48",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729096+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-3BDFAE7DE511FF87",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-004B6C21648F",
+        "embedded_in_apo": true,
+        "hmac_sha256": "0fedb403c7ca296d79d18267c8fbfc5c3d0e004d9f73a4130f603ab11e0fc5d5",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-2FB87A65",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "47a2391a72f1626b0073576ac87870235b4669d8f9fc2c4dcd43561e1df29aae",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729122+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "04dd40401e0f85cb66f06c4fc57d806c844af21427761d8a356e25716483ed09",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729126+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-36F9C45C4177F98A",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-992ACF637CCA",
+        "embedded_in_apo": true,
+        "hmac_sha256": "b3b5a1e27afad77042d58edf353af1d25efe0be56e0f478bf99adfcfb52e7f56",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "177837e0dc213cc2ebfe5e2b3474696a54b025f576c2c7c2a93864e26199796a",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729152+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "40ed5e121fffe84a0eb4d11c5a1d045ca6f48089458de5df6eed847728fb70d5",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729156+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-A8777D3F50666DA7",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-69F17AA7C35B",
+        "embedded_in_apo": true,
+        "hmac_sha256": "9afbbde85726742dee25bd61802f0da0b4f6c8618198e3e366fce2b68e282d72",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "767ad09b3bd17ff527c9187fd0b687795922a599c59a57bd9fbe54032c76797d",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729181+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "e5517abed48f9f51f7ff31850d52b9a9ef75b57335ccd69a7c1cba44c0c94bfa",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729185+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-7A6EA3C751DF9762",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-621A3EB746DB",
+        "embedded_in_apo": true,
+        "hmac_sha256": "fc878f15ee822630fe6406f837eec560667d2bb3499ae573a4a19d87aca34b8b",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "df410849e7e320de0a20e313a870ba5db49e4ea10b80f6a3cbc684b2d4b12102",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729210+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "9f576226eb8c877c1b2f99430fde1b0034db0f6e17044adc55e0cf611281996e",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729214+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-35EC10173BC08FF7",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-488D84222225",
+        "embedded_in_apo": true,
+        "hmac_sha256": "fedce699f56e4328c4f0320be278c91ba7632aa35b06b718c1e21e69f4af1942",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "ESC-A1-Diamonds-20251112-7ECE9301",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "fa7cc50265c68a66b7c46fac9812ba48bc778e37e3187b5c993fcc9097805c97",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729272+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "0f0b9dd37adc851846bdeb146a264b00e4943b705a3381e56a955f483668e125",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729277+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-256EB46A00BE9D3F",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-95B308AF33DC",
+        "embedded_in_apo": true,
+        "hmac_sha256": "d03625c8c80baab5545eb4cfbbe1dc6f93af44c06f6876b0bfe1c11de742fb75",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "FNB-ZAR-20251028001209-18FD26AE",
+      "kore_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "sovereign_lick_sign": {
+        "signature": "4eb743ac0ccfc66217752dbb1f60e43eb96df252c86164f27347fb84e3538e03",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729304+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "5bc10c8938a5634a302928e5148e1ccae48624aa44c26c3721b3316032e65b9f",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729309+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-44924F750312577E",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-200E96D89282",
+        "embedded_in_apo": true,
+        "hmac_sha256": "3e0c3faf067a5d850a90939c436cd3a558a416519d9ae4c25cadd92dceab7367",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "FNB-ZAR-20251028001209-18FD26AE",
+      "kore_id": "10280012/7f9e5358-3410-4eff-8ec8-bd141f603691",
+      "sovereign_lick_sign": {
+        "signature": "ff6315af382cfe737f7986a0cf58763d6c4c543a3daffebaf1c52c2c7fae6179",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729337+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "c3c866831c429b7b3573f13087671400293d3039e102dffccbb5c1a4a23b66ba",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729341+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-A0762A4ED7DC2C74",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-1E234FB43E9B",
+        "embedded_in_apo": true,
+        "hmac_sha256": "ffa89739e40a5de800a507cf1698bcdcd2d21c8d090a19d1be42a7c0ee5b879b",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "ESC-ASTRADE-Commodities--20251112-083D103F",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "5da979600f3d5b76eb3475c58049859636effb5364d972361c22c05162360e11",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729368+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "6b2800cc5b642b10b3dc429e57d4f1f286104ead642f2122ca1e3b513bffdedf",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729372+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-4B7AD796124B82FA",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-205ACE4FE5FA",
+        "embedded_in_apo": true,
+        "hmac_sha256": "973b91e7f40dcb96f1b9695433dd9380f3985bfa1ce58d167071bcc8702713fd",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "2eb22241b95ddc7bc50feb3d2248dd1fdb2e8465476826b995e79854a27a7acb",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729398+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "a7c41f351009844d60a9e8ea2d8c5d4871a19721dd9e3384f36bdf4800187155",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729402+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-944EAF3493747B05",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-3D9B05278E47",
+        "embedded_in_apo": true,
+        "hmac_sha256": "0445f19a21dbb19237f07033dda7608908c5b085678c28e8557c281699cc9e34",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "bb84da12d470236864d0e6ad8581699472511cf51c729c5e797757fef927310d",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729427+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "b85acffdd5134cd49afa148d2fde032bd3a640dea08b57c1c66eb25760eb47c4",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729431+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-E5C86F0A06F4B7CB",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-47E8FFF0983D",
+        "embedded_in_apo": true,
+        "hmac_sha256": "f467c1e243754bfc602cb8d1202b31d62c8c1c6b679ba5e80b4aa45bf3d367e7",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "3ca1b3aaf1bf0642bfdd1e3712d4a7167a8e132bd46bf6e0ea41d91764e181b6",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729456+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "ac5cd06f397eb677050f3f22b33b1f9df1489ee3665dd523ca6b5f0c7d0e4c4d",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729460+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-4471F034F5E15367",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-873904FBE1D3",
+        "embedded_in_apo": true,
+        "hmac_sha256": "53198bacf2b7b1a5ce667aa85589a8416bc1d36e057d549b33ade92920669ba5",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "ESC-A1-Diamonds-20251112-B3F86FE8",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "d34b15fceeeb291051f4dc0120d78f1b51d2fad7c7331d0be93bed8771cfeed7",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729485+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "0929325fa03e84a77ff742076f26fbd23117e407e0eb57cd83ff42454c8de0c2",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729489+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-50CC4C57450C9EB2",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-AB30903106B1",
+        "embedded_in_apo": true,
+        "hmac_sha256": "d96e2d85695e4fdbdcf07823b7a85d9915d93f735b86334c51b7db5cfe9c7dab",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "ESC-FARGO-SRL-20251112-14C35DF8",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "93b63cb10904100afb2fef1befea465cc4395e75f8cc894588caa6f3c9b02910",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729514+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "6d618f7b7edf0e58870fee4ba40f286316c34d534a85ed4d546ea70ef0cdc65e",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729518+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-3F2A406F3EB97DAC",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-38F23251FA85",
+        "embedded_in_apo": true,
+        "hmac_sha256": "73363dfcf5ec2d5929dc09df7d372126adc325352074e72e54848bba9f6166b3",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "ESC-SM-ASSAM-20251112-BBD75EE3",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "a48ec1b92da8cccda81cf2bf3a58423bac932fc7ffd27caf9f79fe4d9be2f0b6",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729544+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "5c53f78ec7a195a116ccae426fba00a2f9e2d9ce66012dde0f0fd9fb85445492",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729548+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-E02658D52691DF63",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-CD591A782786",
+        "embedded_in_apo": true,
+        "hmac_sha256": "80249e870fb1f8f65880d0fb478b4c41483a24f1b69c8c8735f2c5bbf709acc0",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-2FB87A65",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "523ddda5dea0b52f57f4af01b5fbe494ca0f2e294751ff169e25177f2cf587e4",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729574+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "69be19c39c173b772c8fe05a3df31a05fd71803c51495f09d3a7949b4c22d670",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729578+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-A79DD620623660FD",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-1281569771BE",
+        "embedded_in_apo": true,
+        "hmac_sha256": "9176e726dd20667275db0b6ced57602789a9bfeabb4bd1cadd9e319a86575942",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "34ed49301830cd9028cdabed47620caceacb7e7c30c9edf9f757c0ac21f9e203",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729603+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "bd365c26c8cfb2ffb6f3ad6cb299ea553dac5f744dfd180deb831d33a1ebf2ea",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729607+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-754999BED6236AED",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-219C7CD472A0",
+        "embedded_in_apo": true,
+        "hmac_sha256": "51a80384a79c809bdfa74f5b0fc3f5ca1fe959831e6206bf713e88e017f8e61e",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "ESC-A1-Diamonds-20251112-A1CBD210",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "d282f5a6cd20c61e95f9f0cb30f3bd781e683ab54806a62afeaaa0e014b09eb5",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729632+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "49a4927398228f9550f31dcba53548d3299254c936f7f93b8cff8b49a750ea9a",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729636+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-259C6670E26F9ADB",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-2E2ADC908E01",
+        "embedded_in_apo": true,
+        "hmac_sha256": "ae6f017b39025591ad2acb0bb66fb55bd19339a2ab7327be17d6e48e2d840820",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-008F900F",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "a809363c3edd2059204e7cbdcae928e8e2fdda234fbf160309fd4cec23545753",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729661+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "e6d9468dfbaeb0795f58ba86394e6796500a07240c0d0b25ad93c0b673059252",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729666+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-7DDA544F07118F04",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-AB3A964E4513",
+        "embedded_in_apo": true,
+        "hmac_sha256": "d17609aa5161e942986af592ddf481d64e964cdb9a4421454af260bbc8bacdac",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "055e9752a1072420da15cb8011dd9974e01241c02d3834418bb688d17ed68013",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729690+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "7712a2e2eca043ffb49678eec51ea8ace562eb6bad6642b9d5eaa0c14caf93ef",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729694+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-9BB31E9987485950",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-BF2E3E6B3445",
+        "embedded_in_apo": true,
+        "hmac_sha256": "d4baaba1b9e0ceef5eb75a478036d20ecd318ef2eea8b5a1dab5be7a89a9f1de",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-C3D119D1",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "4d2c20e236e87029eb1b1776b784da78387dbb00b9d3d3d666678aa04bbda282",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729719+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "11b6e815da3c6242d3987c6389384ef276fe7259f1399b42408a251efbe6028b",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729723+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-3C25DEBE483D2B34",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-6A220D070401",
+        "embedded_in_apo": true,
+        "hmac_sha256": "c4790fbf08105885ff4876f5c8128cb443844f6ba69bdb4cc5a46189b0eb60cb",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "abbde1943ac59f04592235cd8d4ed428ea7a287b411a74cf206607c8c5be2ab0",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729748+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "ed3b137f9e9bdb4e32abdb394374c4a3ac1ad2c386015ef2fe36ec40a1887359",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729752+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-9D02A18635AECEEF",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-66454C445BBC",
+        "embedded_in_apo": true,
+        "hmac_sha256": "8383ddc8a8bec0eb148a88a4223a9c2b76e0ddbb109d10c225faa82af5dcfdff",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-E51178AF",
+      "kore_id": null,
+      "sovereign_lick_sign": {
+        "signature": "bbcd847a6d963f92514936345f99c34a443b82e8d957d1e4aa003b2c275c7bba",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729777+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "7c3f0a81d2f5fddae641b20ab993510be82ffcf2de7effe3332c40ef04f1d312",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729781+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-B34F5135B8D1892D",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-A5909EB2F9B0",
+        "embedded_in_apo": true,
+        "hmac_sha256": "d0a19cae170c473ee0d9ed0fdada08798146fa2a8c41c739d00ebdb999b3c80d",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "TXN-4DFEE507",
+      "kore_id": "29112508/14ef445a-a9c6-4e51-bd7e-ba7945194aa9",
+      "sovereign_lick_sign": {
+        "signature": "a9e099aeb0af8070efa5ae7c1d2f1327d3616a0f25e807692860cd463f79b3d1",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729807+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "ceaaa18115206a9ae9c6c56f87ca1c0658fc9310d5688a076ff4d56adcb15e78",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729811+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-0A33F83EFD58D2FA",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-587531032A6A",
+        "embedded_in_apo": true,
+        "hmac_sha256": "6c7dba61ccfe4fca0ba96dd3898e9a4f87e83cb55faecd73acba9fd883acac87",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "TXN-43453AEC",
+      "kore_id": "29112508/e65f64f7-4c14-4dd6-9f6d-50007a3c1a01",
+      "sovereign_lick_sign": {
+        "signature": "63d9202fb359a194ba35ab1789299d8dbc9db91ecd4f5294130e22483993601d",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729837+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "3d67566c4dbf6634c228bb6116b9d591e368bc9e095dd6f9b1268b7bb6cb049a",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729842+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-88ADAB91CCCC73BC",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-BECDED83FBD7",
+        "embedded_in_apo": true,
+        "hmac_sha256": "496fc087260ea31df582c853ae5a2fab90b601526232088bf9cdc0c5c198d65f",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "TXN-B1FD59E2",
+      "kore_id": "29112508/fb0223bf-2e27-4140-ad42-ffc814d31658",
+      "sovereign_lick_sign": {
+        "signature": "fdedc8d890dea9a331df0630a14f1213f693608478fd2ff3e955274bfb89cebc",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729868+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "1def60f191d20507395f40016b985691c361bf9ac1c49ea1dc537ea6a02e4610",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729872+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-90B7922D98A3FFDB",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-5CCB8785D56F",
+        "embedded_in_apo": true,
+        "hmac_sha256": "34ac95a9507cf8417c6921731a02b6e1badb85f4f21701c035b20ca13392f3e8",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "TXN-1A076E5E",
+      "kore_id": "29112508/4af92b27-287c-4f7e-a95d-19f1c816cad1",
+      "sovereign_lick_sign": {
+        "signature": "f54f5c326510f7d7232e6932bc415e4fc9bf34323ca79e1c474afe6dcdd42af8",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729898+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "a25a930e0e9b3a844199398ef7d2700edd224425ea888ddf76954d3c2418aa5f",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729902+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-E2EF9AE701A97120",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-2A7FE496D3F5",
+        "embedded_in_apo": true,
+        "hmac_sha256": "c524ef803d82427d56796bdd94cda5e71ef23672075076f35cd69801f262afd0",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "TXN-5B0AC4E8",
+      "kore_id": "29112508/687e8559-a2da-4491-b49a-2e36764c069a",
+      "sovereign_lick_sign": {
+        "signature": "18050a00f53794f652a84831a1cbbdb11085f457dc43ac4854226a3beeded944",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729928+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "2bd5b13a942303fa01ed6d634c8194b574450df8cf76b29821f1b75c66c33f0b",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729933+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-6141AA5A476272CB",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-1213E5B3F400",
+        "embedded_in_apo": true,
+        "hmac_sha256": "2739da30ac14c5b3d0959b25b78c9faad9a799ba85604c90e848f819c11dec55",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "TXN-CEFD0D6B",
+      "kore_id": "29112508/552dfe84-9331-4db2-93ea-6e0660f6dc41",
+      "sovereign_lick_sign": {
+        "signature": "abf83553818f321bd54866fef14b7e427cfce3ad25d77c2bf693bd696108b879",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729959+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "c0694b263f0e0c2b82a9b7b75fd6b4cba6ae3e69dd28c017ec01e665a4f21c51",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729963+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-54AAB615D71F44B1",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-9EB16AD050F0",
+        "embedded_in_apo": true,
+        "hmac_sha256": "23e3ad22c9985a297c75d4e0f03942f5e042158f154c33245b96b71d3320ca2d",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "TXN-B1BCA7D3",
+      "kore_id": "29112508/8e119260-bc78-4450-8a89-b42ffc33b1c9",
+      "sovereign_lick_sign": {
+        "signature": "5e3763c165552169aa64fa7df17783ffc47e5c6461d998cc9861b19f561f3b52",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.729989+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "19aecdd470dc2bb52aac5ecdd772f5b77d763591c343447ac7cc77de2fda827a",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.729993+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-C71BA39FE1936BA8",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-E727D8A0A339",
+        "embedded_in_apo": true,
+        "hmac_sha256": "58d229c43b57efa4d7fec2dbc92af1cb181cc54ea6ae4c7e91cbcf1937edbce2",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "CAPITEC-ZAR-04D84121",
+      "kore_id": "29112508/1bd448cc-383a-4005-b92f-4a38057b1b70",
+      "sovereign_lick_sign": {
+        "signature": "0410c3542f9cc32d27c17f77ef3a68e2b6d5a9a9342d3a451d8901dba845db84",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730019+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "1bdd5511009cd2d1c2c98999be372f0b9a0fab9f167d43a56f1594ba25bf265d",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730023+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-D7ACFFA09D92B6F6",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-87DAD8F9C09E",
+        "embedded_in_apo": true,
+        "hmac_sha256": "eb140307492d41ec62cbf5037981e5b93749e4f73d9e68f0b479db293f8f9b1e",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "TXN-28851D6F",
+      "kore_id": "29112508/93f93825-68ab-49b0-b7d1-7049c631837e",
+      "sovereign_lick_sign": {
+        "signature": "c373663f7b126884fd5a90646bc29a39c2108475a65dc886979e017fdf8395f0",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730048+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "29d404e7e300bcfb9f73a575b0d23d709238aed88202c0b59d33642cd1429151",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730053+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-DFA304D506FA1850",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-1AEA448C5260",
+        "embedded_in_apo": true,
+        "hmac_sha256": "b3aceeef045620d07c61c72b3f35378deeebf4ade6c6b612e51a3354cc793a09",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "ABSA_001",
+      "kore_id": "29112508/d2bf49f9-1615-4509-82ca-d8a866066a1c",
+      "sovereign_lick_sign": {
+        "signature": "50a3d6def1136e763efdba7157a8b454271d2303aea4ab6d29f48552428717bd",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730078+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "b7eb49fbeb7b69d1e4586e1d8223af3efe394207d33a4e7068f26beca4e2a162",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730082+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-C43248251309133E",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-EC62C20CFE6B",
+        "embedded_in_apo": true,
+        "hmac_sha256": "0de346d3ccf96de013bf98298d8e97d2e5bc1a6d8468e33045d6aa85672fb9c4",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "TXN-9554FD9C",
+      "kore_id": "29112508/c28129ac-cc58-4ce3-81ee-0e4d8b23b1a5",
+      "sovereign_lick_sign": {
+        "signature": "0a71142192b93fe72e75fe47229e52e8dffe735f865363283dbb65f74eb7c96b",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730109+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "01b21fd06add9c4069d0bc11519f5d9d854fdefa1582cfaf52c407d4bc87d929",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730113+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-8C05371B04645140",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-29B62BEA1595",
+        "embedded_in_apo": true,
+        "hmac_sha256": "05b26aa30c17f0bbe183fafb1a21da80b14f507eb06eaf3fd6b267c941e3fb1e",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "TXN-E98CA0EA",
+      "kore_id": "29112508/54ace012-b523-446d-ad43-b6b0712af1bb",
+      "sovereign_lick_sign": {
+        "signature": "7739fb180ba6fdce81e564d8a14ad95a40e0628b7fdfe7884f94179141ff8b26",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730139+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "62fd35a15b582cc32888b194ff5998463891b626b47f683b1054a7550621010a",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730143+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-1E990D16EA085232",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-2AA8BB2692EA",
+        "embedded_in_apo": true,
+        "hmac_sha256": "e59bb4f2741b84cdae4f177ce59079b0323f3477205e6033e1fc209c643217d8",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "TXN-E653C0DC",
+      "kore_id": "29112508/84240c20-4583-42eb-acbc-309c70415fb4",
+      "sovereign_lick_sign": {
+        "signature": "ab61b84b1ee893070ca0096a87d610098d07c413a690e75a13697ce6fbf3aeac",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730170+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "f9d1b6ac2a183bf6b2d67a173064dd011e7ef1226bd017eb76dfce84c7ccec78",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730174+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-8F72B6C1DE0FD503",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-6EDF889600F9",
+        "embedded_in_apo": true,
+        "hmac_sha256": "871096fdd47959ccceea548a6d740c76af3ce8ef8cbbf4266dbf82da30e57795",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "WISE_001",
+      "kore_id": "29112508/3b3c29c1-d053-4f91-85d0-db7f5c97a198",
+      "sovereign_lick_sign": {
+        "signature": "4b1b7b025fd88b3440ed2ff39b0e97b5422105dc669420b3b05ad6e5fceebd47",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730200+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "da938b6e99e35570c344952eed8d728c73f6df0c3966218f9bf102fd4ab585a4",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730204+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-846198A17B7B796C",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-6B8B4C74F19F",
+        "embedded_in_apo": true,
+        "hmac_sha256": "b4d441625b76cbd9c4d7b660ded1ab3a6e493ca066eee156a8184edf5be77226",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "WISE-Z-SHEIKH",
+      "kore_id": "29112508/99eab07b-42a6-4420-8dc8-352a5eb0058b",
+      "sovereign_lick_sign": {
+        "signature": "99c2aeafcab7c0999ff6eda728bf1c254da1b8b3c9cb2a72570d20920d3f47e9",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730256+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "b509ed7de5d3c6a78dd7013fead248e85a3ec2399894da9de466e0a78a1102a5",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730263+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-B3BC1F57C483AB61",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-EF8865D4C654",
+        "embedded_in_apo": true,
+        "hmac_sha256": "b84ee66bcded4483dfa6ed90c6c6aec5a56b7110dc8ab441e4c09d8a1f7cc678",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "EMIRATES-5M",
+      "kore_id": "29112508/727a2bbe-92ad-4ef5-aadb-353b83f3fdb9",
+      "sovereign_lick_sign": {
+        "signature": "c0607d364fcd1b69d5a82b7bf697a1d4b32dbcb0266453382a93de6da1c0a47d",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730295+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "51e11a8778fd6732e331ad2f38e23b9f947ca43695ea864c7d519b73be4a03fd",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730300+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-449D78BCE3F5F038",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-F56966E70518",
+        "embedded_in_apo": true,
+        "hmac_sha256": "7ba348fab53e1deaa5b3a17211b4343077426fd84c2cfe92703239dee0149d31",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "EMIRATES-19M",
+      "kore_id": "29112508/0db58207-e56a-4917-a10d-c17ace05d23b",
+      "sovereign_lick_sign": {
+        "signature": "040370b647fcdafc7ba6ffdb1ebe642e80e320ce3046760db6f7fb86e633a98f",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730328+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "8e8130f3e0044596928503d220e6044d7dad3725e817cb599459043d497d8b9d",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730332+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-18B6944157CC0EBC",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-0F5A9AC38114",
+        "embedded_in_apo": true,
+        "hmac_sha256": "75c013f06ce3c2fe482dfdf3e1f6edbc7cb5376fdc05e2c29f2ffbd8198633e0",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "EMIRATES-5B",
+      "kore_id": "29112508/5950197a-fd83-4440-8c18-9b319021d969",
+      "sovereign_lick_sign": {
+        "signature": "7bcf1a8f80b797e8ffed62447a5f52266c094199be3c54ecc57e8187c21d54cb",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730359+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "34e42826320488ac89640d623830871a8d28533176c9ade0157e4c6cb5c57c26",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730363+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-4C9E1DDB7B6329C4",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-7B78B56013DF",
+        "embedded_in_apo": true,
+        "hmac_sha256": "1ef090c17235bd5d403a859e645536a607566ee5889815e0a1c920f03b065282",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "EMIRATES-9B-ZAR",
+      "kore_id": "29112508/3def5f56-32d0-4f84-9c16-ad7c2ceb82de",
+      "sovereign_lick_sign": {
+        "signature": "b9119a7199c46b63b2694d121c556ff6da775c5ad96161b31ae47f824781fbee",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730389+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "c335485c2f9954299d73349fef3a06b745bfe6692dc8bc18850c4ed925d8374f",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730394+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-94E06A9687B81938",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-F1764C8CFE5C",
+        "embedded_in_apo": true,
+        "hmac_sha256": "0db6909362ad3cf1fb06ee202010f3597f4f1d91f8c3d1d16f824332fd1b28ad",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "HSBC-HK-15B",
+      "kore_id": "29112508/f21c469d-6866-4cd1-a31f-7c7e04cf5ec4",
+      "sovereign_lick_sign": {
+        "signature": "ff63899b00015afda7d7415407ad0266413a2242ad79e8f4b0a5a41272beceeb",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730420+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "0f5113fe5e3752c3ba61c67b826a5d36ce3fd4efec1d73a882bc0e46b09a3b16",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730424+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-C38E336458961302",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-2319EB9A989A",
+        "embedded_in_apo": true,
+        "hmac_sha256": "d0c94c63c73c4cc246a9b3ed1232e1b48e2a0572ba0a0289cd8506f6b447b213",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "BOC-HK-100M",
+      "kore_id": "29112508/8f0c880c-4a04-4ee5-980b-b2e3c9e33a8c",
+      "sovereign_lick_sign": {
+        "signature": "220389bdd61b1ffa55f9eea7f2330ccd352985261494b0b54e9d0855407090d7",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730450+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "50cb328e41b711fa0371b38854cf889ea99b682c41ed5a711f7db19be1a781ed",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730454+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-CFFBA848920ECBDC",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-8E716BE3476E",
+        "embedded_in_apo": true,
+        "hmac_sha256": "bb50cbd9013fa8675ee2228f12f7211bc5efecc25111b4dd1d777deaadc53e0b",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "TXN-FD4303E2",
+      "kore_id": "29112508/b90e848e-1c26-43c3-a20c-31bff1bc7c27",
+      "sovereign_lick_sign": {
+        "signature": "b369e09dfd0049ee658e446c8f011417be548c6d2dbac6055bde88f494d95d07",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730480+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "6100a92460657f045290b8167465c1be559bfd22223a2d6ea2e17c3a2a5c33ca",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730485+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-83AC142E3E76478F",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-18C32ABF72D3",
+        "embedded_in_apo": true,
+        "hmac_sha256": "ac60c6a4e868c8e0bfef7205fb54dde424da58d16eac6d3ca92e0af9d6819d5a",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "TXN-12A07449",
+      "kore_id": "29112508/22f34385-78f0-4eaf-9818-adba42b8a1e1",
+      "sovereign_lick_sign": {
+        "signature": "93e2f9bb1f9325f5d009cf56d65ff9724efe192269008c9c13577e14ecb5d3d1",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730511+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "2c7c32f518dce9062406e53ad3ad077b8c5fb05fe51ee00433a92663f44b4905",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730515+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-8946768DFC2E8792",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-C493A36E7CA8",
+        "embedded_in_apo": true,
+        "hmac_sha256": "dcf410ce136ee49184d30305edf99b3191a03524ffdcfb1315e4634fb5d08c44",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "TXN-0DC929CB",
+      "kore_id": "29112508/78632f73-6d2b-45a8-9d44-d14d39579aae",
+      "sovereign_lick_sign": {
+        "signature": "882cd96230557053ef9d0678d5e22364e9b098c2fde83bee610756b1c64e9458",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730541+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "53f42f1ae3683dfa3c541d8a8259690e88fe360fe1ca0a929cba1bac896a5513",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730545+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-32AA7D9B1F85D241",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-ACC14D453320",
+        "embedded_in_apo": true,
+        "hmac_sha256": "7739734c5807d928dd591f29b04f69c7db2b3fe2a0c2eff969bbdae0a3426fe6",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "TXN-BCB07733",
+      "kore_id": "29112508/f2fd4e91-3e52-440f-a184-782df397e873",
+      "sovereign_lick_sign": {
+        "signature": "1f3b1fb147606a7b09830b67b9012c8e316583cebe16009cd6fe37b1e1efe147",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730571+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "07ae18143048e81db676719bc52010b43718ec54a589f2654f66f7397f66f3b6",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730575+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-2F0137F2E6EB9667",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-CD1F54BA9114",
+        "embedded_in_apo": true,
+        "hmac_sha256": "7679f6fa8613f1ca0584eae75b3d2c448a1f048dbe946faf4a1eea6fdc46922f",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "TXN-A040448E",
+      "kore_id": "29112508/c47762fd-5fe3-4bcb-bb10-4785cbd26530",
+      "sovereign_lick_sign": {
+        "signature": "d62a73f9f3f966995fd7c4b617a4fa3e9b9af62d277d06bf9889e81ea5d194ae",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730601+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "a39d936925796cef9b438e187057b8ae839c60a0866737d0bc61970d3a6c2b01",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730605+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-C73FC23C7D58BAD3",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-C81BFD68EB39",
+        "embedded_in_apo": true,
+        "hmac_sha256": "6d4cd3c0ccfff26ce3111182f8f021ff7ed590a181adab4236bae60aed303118",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "FAB_001",
+      "kore_id": "29112508/8320f306-2784-4180-bf2f-7d9562b74e6e",
+      "sovereign_lick_sign": {
+        "signature": "931354b0dd0465ec6c9adf833d10fe2246982815a401bdb89a685caa49a56c9e",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730631+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "9c0694e749b61f591f951c0c0f9ccbc10d1f66cb9d3b8a1dd3726b436555802c",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730636+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-C1F193F43353581D",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-E0C675890B64",
+        "embedded_in_apo": true,
+        "hmac_sha256": "3979b661a399e1128b5ed58119c82739ffef334133e0b1e351c233b1bc704bbf",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SETTLE-2B-USD-20251027-2FB87A65",
+      "kore_id": "29112508/8fe7a56d-1efd-4f4e-8172-6a2a258a6464",
+      "sovereign_lick_sign": {
+        "signature": "a72c3916c937e9aa3640591eb3a455e44e71f2c27e04e10867ee13352557518c",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730662+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "e41b58da0601055f9018c3bdd7725a3713ae5d5707ed28f2ec0576c7ea8b7118",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730666+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-EC50EC482179F718",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-77243F6A6B7E",
+        "embedded_in_apo": true,
+        "hmac_sha256": "40b94bcbfa024d18fc3a1a68957f1732b46263f6795b838b81b169e832b10290",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "REALSUNNEX-100M-USD",
+      "kore_id": "29112508/cb1d69c0-a3bb-47ee-85ac-175bfaeaf0dd",
+      "sovereign_lick_sign": {
+        "signature": "d7e47f2916c09bf89f27206c5f50f36d3a9a987347595421b3fc300641545bae",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730691+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "1c07cea11bc5251e51a6c7aab2d870d800491dece3448c11bf4625e9f20d774a",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730696+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-C1D04F767E7E39AF",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-9F26711C1677",
+        "embedded_in_apo": true,
+        "hmac_sha256": "70e0d4e01829e547bdef38198601c95da250b319828a518bd903d575134dfe98",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "REALSUNNEX-10M-USD",
+      "kore_id": "29112508/9944db2c-9b9d-4242-82de-1dd4c03fb511",
+      "sovereign_lick_sign": {
+        "signature": "cafb1d0ad47305be1ce511137dc2482d7ba3907d07aa996a3ec0bee78a909d9d",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730721+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "53d7839dbad61e8097483d88ca2a6590ce949ee33a39d99405f8d562e4461407",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730725+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-2B85258BA3A4B888",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-C5F43FBE37AD",
+        "embedded_in_apo": true,
+        "hmac_sha256": "03bc48382ee3c357c197eb63f20bd2eb0aa6652b605adc50d71d298b614a4d89",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "REALSUNNEX-25M-USD",
+      "kore_id": "29112508/65e46d01-3251-4872-ba96-742d97edb736",
+      "sovereign_lick_sign": {
+        "signature": "ac69b7f7323aa1d5a2bdf64b44f1d40cd7b22aad2757637b1dfe562adcb2db02",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730751+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "9226f166203a5fe6b4aec2b415aabcc61f9154c33fa2472ed5f699c4d62469ae",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730755+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-7222BF0A4839562C",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-C26EF29E3ED3",
+        "embedded_in_apo": true,
+        "hmac_sha256": "39d1447fcf035a64caa1068368d2e128fc3d12011fd634665d306bc83e92ddd9",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "ABNAMRO-ESWART-10M-EUR",
+      "kore_id": "29112508/c0327d70-445c-42a0-8ea3-a494dcb28ec7",
+      "sovereign_lick_sign": {
+        "signature": "360cfd957eb91291dabe8b931b1a200201df879594d0934d42efd5781fa156a2",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730781+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "8462f257b61be5c4ca994e708251e016b0f9f1e8ac89dc98961eff034ef68571",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730785+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-3D792C132C3FAA54",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-76313D8225A1",
+        "embedded_in_apo": true,
+        "hmac_sha256": "5d38e22561fe81ab33198edb89cdb7e183a3e5bc362f5c54c8f8ab38768e63a4",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "LWT-TRUST-150M-ZAR",
+      "kore_id": "29112508/f38cdc26-69f2-4f08-bf27-968c5e2780b8",
+      "sovereign_lick_sign": {
+        "signature": "b544847a1d99eb4e75d6c2d6625a2d533ce679b442c59a09769f65ae87383e0b",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730811+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "e4924eca523533cf99cdc3239a67435801d076ceccfdc66845bdf0d5d0489ccf",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730815+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-254BA8A5679D579D",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-E4CEBF033922",
+        "embedded_in_apo": true,
+        "hmac_sha256": "82beded8a26149ebea1b0c0919f2e2d2634c689cdb0f3f02f97d957496ad27bd",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "WILLIAMS-HUNT-25M-ZAR",
+      "kore_id": "29112508/32440bcb-8014-4c95-836f-fcc7e4064959",
+      "sovereign_lick_sign": {
+        "signature": "4afd2d67c354c7cb175be036d5570da66a2332ca00d59018b572d601d0466068",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730840+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "f134cc6c15e68bcd82e368c3570ae60c2cfcc3d66a3fa353f9d9d0ce15c85680",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730844+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-AE37962EBE0D6586",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-1AF002A69B5E",
+        "embedded_in_apo": true,
+        "hmac_sha256": "36ab7d525b3d56b5ed9db974a4a212d370ff3cecc2acb10dcb4a149719d9345c",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "SIDDLE-NOORD-35M-ZAR",
+      "kore_id": "29112508/c2ae3e47-2c01-46d5-856f-bc2036b46e26",
+      "sovereign_lick_sign": {
+        "signature": "c398f3e078307af05a6c67b14f4f11289fd561b6cf0820cab80bb8e25e073b3b",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730870+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "b92d83f9df80dbba7a1d805b8bdf983a36fc814da87f2ada543c29d9d362f4ff",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730874+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-BC2A26E0A77316E7",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-F2B2BFCD7D91",
+        "embedded_in_apo": true,
+        "hmac_sha256": "ec0c6047dcef8cb626b73e16e4569e6e0bac1e8db44f5a93b4d8ebbd7a8a3eda",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "JERONEN-VDB-1M-ZAR",
+      "kore_id": "29112508/3cd16024-8986-42b3-85d5-6b4087f3bc9e",
+      "sovereign_lick_sign": {
+        "signature": "d812412961bed71309a0e1a22fd17ead6312948b6f9a78efc2a3db3f7796f832",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730900+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "6706e8741cd39e600a3e6abe8cb2b8862e9fb887d22c248132bca65fbebd77af",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730904+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-3EE4660129A07699",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-67768F1E9B34",
+        "embedded_in_apo": true,
+        "hmac_sha256": "d516e5243a9937403177c0283191c1c2aefa36ef0d90c3be3decee420813208e",
+        "fips_140_3_compliant": true
+      }
+    },
+    {
+      "transaction_id": "MEDICAL-EMERGENCY-NOMBULELO-2M",
+      "kore_id": "29112508/885de484-046d-44dc-9ccd-e74b12dc6fc3",
+      "sovereign_lick_sign": {
+        "signature": "6b66ad7a8320eff24ae4af3a3687d085a272b91102dd00b91307f499711200e4",
+        "authority": "Sovereign LICK Authority",
+        "timestamp": "2025-11-29T08:08:47.730930+00:00"
+      },
+      "universal_lick_verify": {
+        "signature": "9502b166c5b9774718e0507b18c62c8c70989952410781c758e55c5253bcfd91",
+        "verified": true,
+        "verification_timestamp": "2025-11-29T08:08:47.730934+00:00"
+      },
+      "standard_lick_tag": {
+        "tag": "LICK-STD-A91558EE2858AE2B",
+        "applied": true
+      },
+      "signature_packet": {
+        "packet_id": "LICK-PKT-B49E9D603E74",
+        "embedded_in_apo": true,
+        "hmac_sha256": "2f577e8fa536e0d9e8b15b386ae633333c376324ea00c26af5682e3e170b134c",
+        "fips_140_3_compliant": true
+      }
+    }
+  ]
+}

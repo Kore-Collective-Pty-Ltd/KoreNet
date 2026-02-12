@@ -49,15 +49,12 @@ payload = {
     "authorization": {
         "signers": ["General Benjii", "BW Maiden"],
         "autoApprove": True,
-        "productionMode": True
+        "productionMode": True,
     },
-    "execution": {
-        "forceTronProduction": True,
-        "flashSettle": True
-    }
+    "execution": {"forceTronProduction": True, "flashSettle": True},
 }
 
-body_json = json.dumps(payload, separators=(',', ':'))
+body_json = json.dumps(payload, separators=(",", ":"))
 message = body_json + timestamp
 signature = hmac.new(LICK_SECRET.encode(), message.encode(), hashlib.sha256).hexdigest()
 
@@ -66,16 +63,25 @@ print()
 
 # Try LICK service endpoint
 endpoints_to_try = [
-    ("http://korenet-lick.korenet.svc.cluster.local:5004/api/lick/crypto-movement", "LICK API crypto-movement"),
-    ("http://korenet-lick.korenet.svc.cluster.local:5004/api/liquidity/transfer", "Liquidity transfer"),
-    ("http://korenet-lick.korenet.svc.cluster.local:5004/health", "Health check (to verify service)")
+    (
+        "http://korenet-lick.korenet.svc.cluster.local:5004/api/lick/crypto-movement",
+        "LICK API crypto-movement",
+    ),
+    (
+        "http://korenet-lick.korenet.svc.cluster.local:5004/api/liquidity/transfer",
+        "Liquidity transfer",
+    ),
+    (
+        "http://korenet-lick.korenet.svc.cluster.local:5004/health",
+        "Health check (to verify service)",
+    ),
 ]
 
 for endpoint, description in endpoints_to_try:
     print(f"Trying: {description}")
     print(f"  URL: {endpoint}")
-    
-    curl_cmd = f'''
+
+    curl_cmd = f"""
 kubectl run curl-lick-{int(time.time())}-{uuid.uuid4().hex[:8]} --image=curlimages/curl:latest --rm -i --restart=Never --timeout=30s -n korenet -- \
   curl -s -w "\\nHTTP_STATUS:%{{http_code}}" \
   -X POST "{endpoint}" \
@@ -84,35 +90,45 @@ kubectl run curl-lick-{int(time.time())}-{uuid.uuid4().hex[:8]} --image=curlimag
   -H "x-lick-sig: {signature}" \
   -H "x-sentinel-trace: {TRACE_ID}" \
   -d '{body_json}'
-'''
-    
-    result = subprocess.run(curl_cmd, shell=True, capture_output=True, text=True, timeout=45)
+"""
+
+    result = subprocess.run(
+        curl_cmd, shell=True, capture_output=True, text=True, timeout=45
+    )
     response = result.stdout
-    
+
     # Filter pod messages
-    lines = [l for l in response.split('\n') if 'pod' not in l.lower() or 'deleted' not in l.lower()]
-    response = '\n'.join(lines)
-    
-    if 'HTTP_STATUS:200' in response or 'HTTP_STATUS:201' in response or 'HTTP_STATUS:202' in response:
+    lines = [
+        l
+        for l in response.split("\n")
+        if "pod" not in l.lower() or "deleted" not in l.lower()
+    ]
+    response = "\n".join(lines)
+
+    if (
+        "HTTP_STATUS:200" in response
+        or "HTTP_STATUS:201" in response
+        or "HTTP_STATUS:202" in response
+    ):
         print("✅ SUCCESS!")
         print(response)
         print()
-        
+
         # Try to extract TxID
         try:
-            response_data = json.loads(response.split('HTTP_STATUS:')[0])
-            txid = response_data.get('transactionHash') or response_data.get('txHash')
+            response_data = json.loads(response.split("HTTP_STATUS:")[0])
+            txid = response_data.get("transactionHash") or response_data.get("txHash")
             if txid:
                 print(f"🎉 TRON TRANSACTION HASH: {txid}")
                 print(f"Monitor: https://tronscan.org/#/transaction/{txid}")
                 break
         except:
             pass
-    elif 'HTTP_STATUS:404' in response:
+    elif "HTTP_STATUS:404" in response:
         print(f"❌ Endpoint not found (404)")
     else:
         print(f"Response: {response[:200]}")
-    
+
     print()
 
 print("=" * 80)

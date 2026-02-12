@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cardcorrespondence
+description: Card Correspondence for notifications
+type: application
+version: 7.7.7
+appVersion: "7.7.7"

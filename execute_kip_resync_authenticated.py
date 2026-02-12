@@ -21,7 +21,7 @@ token_payload = {
     "iat": datetime.utcnow(),
     "exp": datetime.utcnow() + timedelta(hours=1),
     "iss": "korenet.cloud",
-    "aud": "api.korenet.cloud"
+    "aud": "api.korenet.cloud",
 }
 
 token = jwt.encode(token_payload, JWT_SECRET, algorithm="HS256")
@@ -34,14 +34,14 @@ try:
         f"{API_BASE}/api/v1/workflows/kip-resync",
         headers={
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {token}"
+            "Authorization": f"Bearer {token}",
         },
         json={
             "Mode": "swift",
             "BankStyle": "fnb",
-            "IdempotencyKey": f"kip-resync-{int(datetime.utcnow().timestamp())}"
+            "IdempotencyKey": f"kip-resync-{int(datetime.utcnow().timestamp())}",
         },
-        timeout=120
+        timeout=120,
     )
     print(f"   Status: {response.status_code}")
     if response.status_code in [200, 202]:

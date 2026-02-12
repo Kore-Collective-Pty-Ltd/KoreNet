@@ -1,0 +1,23 @@
+{
+  "koreId": "KORE-TXN-8618DB6D-1320",
+  "uetr": "55e9e713-2a3c-4203-89bc-ad18975b9b11",
+  "timestamp": "2025-11-29T13:20:49.766797",
+  "endpoints": {
+    "straight-bank-transfer": {
+      "status": 400,
+      "response": "{\"error\":\"Vault lookup failed: 42703: column v.Custodian does not exist\\n\\nPOSITION: 126\"}"
+    },
+    "fnb-from-vault": {
+      "status": 400,
+      "response": "{\"success\":false,\"error\":\"Invalid signatures for FNB institutional vault transfer\"}"
+    },
+    "vault-to-account": {
+      "status": 200,
+      "response": "{\"success\":true,\"koreId\":\"KORE-TXN-8618DB6D-1320\",\"transferId\":\"KORE-TXN-8618DB6D-1320\",\"status\":\"initiated\",\"amount\":100000.0,\"currency\":\"ZAR\",\"fromVaultId\":\"\",\"toAccountNumber\":\"\",\"toAccountName\":\"\",\"toRoutingNumber\":\"\",\"settlementType\":\"T+0\",\"paymentMethod\":\"ACH\",\"pdfEnqueued\":true,\"message\":\"Vault-to-account transfer initiated: 100000.0 ZAR from  to account \",\"timestamp\":\"2025-11-29T13:20:50.6629044Z\"}"
+    },
+    "status": {
+      "status": 401,
+      "response": ""
+    }
+  }
+}
