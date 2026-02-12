@@ -7,8 +7,8 @@ VIP_CERT_NAME="korenetvipe7163959-e107-4c59-a9bb-34d9ee14705c"
 BANK_CERT_NAME="wildcardbankcertf0e1b16f-18f8-4158-a34c-f6db5649d0e2"
 PFX_PASSWORD=""
 NAMESPACE="korenet"
-API_TLS_SECRET="wildcardcloudcert"
-MONITOR_TLS_SECRET="wildcardvipcert"
+API_TLS_SECRET="korenetcloud"
+MONITOR_TLS_SECRET="korenetvip"
 BANK_TLS_SECRET="wildcardbankcert"
 
 while [[ $# -gt 0 ]]; do
