@@ -11,11 +11,11 @@ spec:
     solvers:
     - dns01:
         azureDNS:
-          clientID: "<SP_APPID>"
+          clientID: "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288"
           clientSecretSecretRef:
-            name: azure-dns-creds
-            key: client-secret
-          subscriptionID: "<SUBSCRIPTION_ID>"
-          tenantID: "<TENANT_ID>"
-          resourceGroupName: "<DNS_ZONE_RESOURCE_GROUP>"
+            name: azure-credentials
+            key: clientSecret
+          subscriptionID: ""
+          tenantID: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+          resourceGroupName: "korenetprod"
           hostedZoneName: "korenet.cloud"
