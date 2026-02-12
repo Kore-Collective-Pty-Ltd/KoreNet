@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class GovernanceController : ControllerBase
     {
+        private readonly ILogger<GovernanceController> _logger;
+
+        public GovernanceController(ILogger<GovernanceController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("proposal")]
         public async Task<IActionResult> CreateProposal([FromBody] GovProposalRequest request)
         {

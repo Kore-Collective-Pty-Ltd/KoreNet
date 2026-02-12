@@ -234,7 +234,7 @@ namespace KoreNet.API.Services
                 }
             }
 
-            throw new Exception("Transaction routing failed after maximum retry attempts");
+            throw new InvalidOperationException("Transaction routing failed after maximum retry attempts");
         }
 
         private async Task CreateLedgerComplianceEntryAsync(VaultToCardTransactionRequest request, string transactionId)

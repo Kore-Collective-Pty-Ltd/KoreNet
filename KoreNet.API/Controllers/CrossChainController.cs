@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class CrossChainController : ControllerBase
     {
+        private readonly ILogger<CrossChainController> _logger;
+
+        public CrossChainController(ILogger<CrossChainController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("transfer")]
         public async Task<IActionResult> Transfer([FromBody] CCTransferRequest request) => Ok(new { success = true, transferId = $"CC-{Guid.NewGuid().ToString()[..8].ToUpper()}", sourceChain = request.SourceChain, targetChain = request.TargetChain, amount = request.Amount, asset = request.Asset, status = "INITIATED", timestamp = DateTime.UtcNow.ToString("O") });
 

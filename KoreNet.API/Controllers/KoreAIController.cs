@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class KoreAIController : ControllerBase
     {
+        private readonly ILogger<KoreAIController> _logger;
+
+        public KoreAIController(ILogger<KoreAIController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("analyze")]
         public async Task<IActionResult> Analyze([FromBody] AIAnalyzeRequest request) => Ok(new { success = true, analysisId = $"KAI-{Guid.NewGuid().ToString()[..8].ToUpper()}", input = request.Input, result = "NORMAL", confidence = 0.95, model = "kore-ai-v7", timestamp = DateTime.UtcNow.ToString("O") });
 

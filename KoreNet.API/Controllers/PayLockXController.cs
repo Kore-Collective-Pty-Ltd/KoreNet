@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class PayLockXController : ControllerBase
     {
+        private readonly ILogger<PayLockXController> _logger;
+
+        public PayLockXController(ILogger<PayLockXController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("lock")]
         public async Task<IActionResult> LockPayment([FromBody] PLXLockRequest request) => Ok(new { success = true, lockId = $"PLX-{Guid.NewGuid().ToString()[..8].ToUpper()}", transactionId = request.TransactionId, amount = request.Amount, currency = request.Currency ?? "ZAR", lockType = request.LockType ?? "STANDARD", expiresAt = DateTime.UtcNow.AddHours(24).ToString("O"), status = "LOCKED", timestamp = DateTime.UtcNow.ToString("O") });
 

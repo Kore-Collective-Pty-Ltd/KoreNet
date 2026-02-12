@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class LiquidityCardController : ControllerBase
     {
+        private readonly ILogger<LiquidityCardController> _logger;
+
+        public LiquidityCardController(ILogger<LiquidityCardController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("issue")]
         public async Task<IActionResult> IssueCard([FromBody] LCIssueRequest request) => Ok(new { success = true, cardId = $"LC-{Guid.NewGuid().ToString()[..8].ToUpper()}", cardholderName = request.CardholderName, cardType = request.CardType ?? "VIRTUAL", fundingSource = request.FundingSource ?? "VAULT", creditLimit = request.CreditLimit, currency = request.Currency ?? "ZAR", status = "ISSUED", timestamp = DateTime.UtcNow.ToString("O") });
 

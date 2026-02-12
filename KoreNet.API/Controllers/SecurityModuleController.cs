@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class SecurityModuleController : ControllerBase
     {
+        private readonly ILogger<SecurityModuleController> _logger;
+
+        public SecurityModuleController(ILogger<SecurityModuleController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("scan")]
         public async Task<IActionResult> SecurityScan([FromBody] SecScanRequest request) => Ok(new { success = true, scanId = $"SEC-{Guid.NewGuid().ToString()[..8].ToUpper()}", target = request.Target, vulnerabilities = 0, riskLevel = "LOW", status = "CLEAN", timestamp = DateTime.UtcNow.ToString("O") });
 

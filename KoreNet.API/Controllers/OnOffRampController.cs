@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class OnOffRampController : ControllerBase
     {
+        private readonly ILogger<OnOffRampController> _logger;
+
+        public OnOffRampController(ILogger<OnOffRampController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("on-ramp")]
         public async Task<IActionResult> OnRamp([FromBody] RampRequest request) => Ok(new { success = true, rampId = $"ONR-{Guid.NewGuid().ToString()[..8].ToUpper()}", direction = "ON_RAMP", fiatAmount = request.Amount, fiatCurrency = request.FiatCurrency ?? "ZAR", cryptoAsset = request.CryptoAsset ?? "USDT", estimatedCryptoAmount = request.Amount * 0.055m, status = "PROCESSING", timestamp = DateTime.UtcNow.ToString("O") });
 

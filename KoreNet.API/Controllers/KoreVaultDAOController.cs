@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class KoreVaultDAOController : ControllerBase
     {
+        private readonly ILogger<KoreVaultDAOController> _logger;
+
+        public KoreVaultDAOController(ILogger<KoreVaultDAOController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("vault/create")]
         public async Task<IActionResult> CreateDAOVault([FromBody] DAOVaultCreateRequest request) => Ok(new { success = true, vaultId = $"KVDAO-{Guid.NewGuid().ToString()[..8].ToUpper()}", name = request.Name, governors = request.Governors, quorum = request.Quorum > 0 ? request.Quorum : 2, status = "ACTIVE", timestamp = DateTime.UtcNow.ToString("O") });
 

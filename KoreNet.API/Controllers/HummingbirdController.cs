@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class HummingbirdController : ControllerBase
     {
+        private readonly ILogger<HummingbirdController> _logger;
+
+        public HummingbirdController(ILogger<HummingbirdController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("trace")]
         public async Task<IActionResult> StartTrace([FromBody] HBTraceRequest request)
         {

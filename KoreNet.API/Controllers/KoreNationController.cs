@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class KoreNationController : ControllerBase
     {
+        private readonly ILogger<KoreNationController> _logger;
+
+        public KoreNationController(ILogger<KoreNationController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpGet("status")]
         public async Task<IActionResult> GetStatus() => Ok(new { success = true, nation = "KoreNation", status = "ACTIVE", citizens = 0, governance = "DAO", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
