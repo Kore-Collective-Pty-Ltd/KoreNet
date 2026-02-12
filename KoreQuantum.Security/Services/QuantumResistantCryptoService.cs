@@ -12,6 +12,7 @@ using Org.BouncyCastle.Crypto.Generators;
 using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Crypto.Engines;
 using Org.BouncyCastle.Pqc.Crypto.Ntru;
+using Org.BouncyCastle.Pqc.Crypto.Utilities;
 using Org.BouncyCastle.Security;
 
 namespace KoreQuantum.Security.Services
@@ -179,8 +180,8 @@ namespace KoreQuantum.Security.Services
             keyGen.Init(new Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium.DilithiumKeyGenerationParameters(random, Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium.DilithiumParameters.Dilithium5));
             var keyPair = keyGen.GenerateKeyPair();
             
-            var privateKey = ((Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium.DilithiumPrivateKeyParameters)keyPair.Private).GetEncoded();
-            var publicKey = ((Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium.DilithiumPublicKeyParameters)keyPair.Public).GetEncoded();
+            var privateKey = PqcPrivateKeyInfoFactory.CreatePrivateKeyInfo(keyPair.Private).GetEncoded();
+            var publicKey = PqcSubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(keyPair.Public).GetEncoded();
             
             return (privateKey, publicKey);
         }
@@ -192,8 +193,8 @@ namespace KoreQuantum.Security.Services
             keyGen.Init(new Org.BouncyCastle.Pqc.Crypto.Crystals.Kyber.KyberKeyGenerationParameters(random, Org.BouncyCastle.Pqc.Crypto.Crystals.Kyber.KyberParameters.kyber1024));
             var keyPair = keyGen.GenerateKeyPair();
             
-            var privateKey = ((Org.BouncyCastle.Pqc.Crypto.Crystals.Kyber.KyberPrivateKeyParameters)keyPair.Private).GetEncoded();
-            var publicKey = ((Org.BouncyCastle.Pqc.Crypto.Crystals.Kyber.KyberPublicKeyParameters)keyPair.Public).GetEncoded();
+            var privateKey = PqcPrivateKeyInfoFactory.CreatePrivateKeyInfo(keyPair.Private).GetEncoded();
+            var publicKey = PqcSubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(keyPair.Public).GetEncoded();
             
             return (privateKey, publicKey);
         }
@@ -205,8 +206,8 @@ namespace KoreQuantum.Security.Services
             keyGen.Init(new NtruKeyGenerationParameters(random, NtruParameters.NtruHps4096821));
             var keyPair = keyGen.GenerateKeyPair();
             
-            var privateKey = ((NtruPrivateKeyParameters)keyPair.Private).GetEncoded();
-            var publicKey = ((NtruPublicKeyParameters)keyPair.Public).GetEncoded();
+            var privateKey = PqcPrivateKeyInfoFactory.CreatePrivateKeyInfo(keyPair.Private).GetEncoded();
+            var publicKey = PqcSubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(keyPair.Public).GetEncoded();
             
             return (privateKey, publicKey);
         }
@@ -270,30 +271,30 @@ namespace KoreQuantum.Security.Services
 
         private async Task<byte[]> SignWithDilithiumAsync(byte[] data, QuantumPrivateKey privateKey)
         {
-            await Task.CompletedTask; // Production: async operation completed
+            await Task.CompletedTask;
             var signer = new Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium.DilithiumSigner();
-            var privateKeyParams = new Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium.DilithiumPrivateKeyParameters(
-                Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium.DilithiumParameters.Dilithium5, privateKey.KeyMaterial);
+            var privateKeyParams = (Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium.DilithiumPrivateKeyParameters)
+                PqcPrivateKeyFactory.CreateKey(privateKey.KeyMaterial);
             signer.Init(true, privateKeyParams);
             return signer.GenerateSignature(data);
         }
 
         private async Task<bool> VerifyWithDilithiumAsync(byte[] data, byte[] signature, QuantumPublicKey publicKey)
         {
-            await Task.CompletedTask; // Production: async operation completed
+            await Task.CompletedTask;
             var verifier = new Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium.DilithiumSigner();
-            var publicKeyParams = new Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium.DilithiumPublicKeyParameters(
-                Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium.DilithiumParameters.Dilithium5, publicKey.KeyMaterial);
+            var publicKeyParams = (Org.BouncyCastle.Pqc.Crypto.Crystals.Dilithium.DilithiumPublicKeyParameters)
+                PqcPublicKeyFactory.CreateKey(publicKey.KeyMaterial);
             verifier.Init(false, publicKeyParams);
             return verifier.VerifySignature(data, signature);
         }
 
         private async Task<byte[]> EncryptWithKyberAsync(byte[] data, QuantumPublicKey publicKey)
         {
-            await Task.CompletedTask; // Production: async operation completed
+            await Task.CompletedTask;
             var kemGen = new Org.BouncyCastle.Pqc.Crypto.Crystals.Kyber.KyberKemGenerator(new SecureRandom());
-            var publicKeyParams = new Org.BouncyCastle.Pqc.Crypto.Crystals.Kyber.KyberPublicKeyParameters(
-                Org.BouncyCastle.Pqc.Crypto.Crystals.Kyber.KyberParameters.kyber1024, publicKey.KeyMaterial);
+            var publicKeyParams = (Org.BouncyCastle.Pqc.Crypto.Crystals.Kyber.KyberPublicKeyParameters)
+                PqcPublicKeyFactory.CreateKey(publicKey.KeyMaterial);
             var encapsulated = kemGen.GenerateEncapsulated(publicKeyParams);
             
             var sharedSecret = encapsulated.GetSecret();
@@ -316,7 +317,7 @@ namespace KoreQuantum.Security.Services
 
         private async Task<byte[]> DecryptWithKyberAsync(byte[] encryptedData, QuantumPrivateKey privateKey)
         {
-            await Task.CompletedTask; // Production: async operation completed
+            await Task.CompletedTask;
             var ciphertextLength = 1568;
             var ivLength = 16;
             
@@ -325,8 +326,8 @@ namespace KoreQuantum.Security.Services
             var encrypted = encryptedData.Skip(ciphertextLength + ivLength).ToArray();
             
             var kemExtractor = new Org.BouncyCastle.Pqc.Crypto.Crystals.Kyber.KyberKemExtractor(
-                new Org.BouncyCastle.Pqc.Crypto.Crystals.Kyber.KyberPrivateKeyParameters(
-                    Org.BouncyCastle.Pqc.Crypto.Crystals.Kyber.KyberParameters.kyber1024, privateKey.KeyMaterial));
+                (Org.BouncyCastle.Pqc.Crypto.Crystals.Kyber.KyberPrivateKeyParameters)
+                    PqcPrivateKeyFactory.CreateKey(privateKey.KeyMaterial));
             var sharedSecret = kemExtractor.ExtractSecret(ciphertext);
             
             using var aes = System.Security.Cryptography.Aes.Create();
@@ -341,7 +342,7 @@ namespace KoreQuantum.Security.Services
         {
             await Task.CompletedTask;
             var kemGen = new NtruKemGenerator(new SecureRandom());
-            var publicKeyParams = new NtruPublicKeyParameters(NtruParameters.NtruHps4096821, publicKey.KeyMaterial);
+            var publicKeyParams = (NtruPublicKeyParameters)PqcPublicKeyFactory.CreateKey(publicKey.KeyMaterial);
             var encapsulated = kemGen.GenerateEncapsulated(publicKeyParams);
             
             var sharedSecret = encapsulated.GetSecret();
@@ -373,7 +374,7 @@ namespace KoreQuantum.Security.Services
             var encrypted = encryptedData.Skip(ciphertextLength + ivLength).ToArray();
             
             var kemExtractor = new NtruKemExtractor(
-                new NtruPrivateKeyParameters(NtruParameters.NtruHps4096821, privateKey.KeyMaterial));
+                (NtruPrivateKeyParameters)PqcPrivateKeyFactory.CreateKey(privateKey.KeyMaterial));
             var sharedSecret = kemExtractor.ExtractSecret(ciphertext);
             
             using var aes = System.Security.Cryptography.Aes.Create();
