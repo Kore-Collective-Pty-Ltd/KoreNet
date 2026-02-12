@@ -128,7 +128,7 @@ ingress:
 
   tls:
 
-    - secretName: korenetcloud
+    - secretName: korenet-api-tls
 
       hosts:
 
