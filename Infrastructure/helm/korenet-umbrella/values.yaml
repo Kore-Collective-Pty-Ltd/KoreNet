@@ -2,7 +2,33 @@ global:
   registry: korenetsacr.azurecr.io
   version: 7.7.7
   namespace: korenet
-  tlsSecret: korenetcloud
+  tlsSecret: korenet-api-tls
+
+  tls:
+    enabled: true
+    keyVaultName: "korenet-kv"
+    servicePrincipal:
+      clientID: ""
+      tenantID: ""
+    certificates:
+      cloud:
+        secretName: korenet-api-tls
+        keyVaultCertName: korenetcloud
+        domain: "*.korenet.cloud"
+        certManagerEnabled: false
+      vip:
+        secretName: korenet-vip-tls
+        keyVaultCertName: korenetvip
+        domain: "*.korenet.vip"
+        certManagerEnabled: false
+    clusterIssuer:
+      enabled: false
+      email: ops@korenet.cloud
+      azureDNS:
+        clientSecretRef: azure-dns-creds
+        subscriptionID: ""
+        resourceGroupName: ""
+        hostedZoneName: "korenet.cloud"
   
 common.fabric:
   enabled: true

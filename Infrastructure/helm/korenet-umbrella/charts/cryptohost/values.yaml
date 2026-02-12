@@ -42,14 +42,13 @@ ingress:
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/rate-limit: "100"
     nginx.ingress.kubernetes.io/rate-limit-window: "1m"
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
   hosts:
     - host: cryptohost.korenet.cloud
       paths:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: cryptohost-korenet-tls
+    - secretName: korenet-api-tls
       hosts:
         - cryptohost.korenet.cloud
 
