@@ -82,7 +82,7 @@ namespace KoreNet.API.Services
         {
             ChaosExceptionInjections.Inc();
             _logger.LogWarning("Chaos: Injecting exception - {Message}", message);
-            throw new Exception($"Chaos Engineering: {message}");
+            throw new InvalidOperationException($"Chaos Engineering: {message}");
         }
 
         public async Task<T> ExecuteWithChaosAsync<T>(Func<Task<T>> action, ChaosConfig config = null)

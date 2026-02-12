@@ -40,7 +40,7 @@ public class KeyVaultService : IKeyVaultService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve LICK signature");
-            throw new Exception($"Failed to retrieve LICK signature: {ex.Message}");
+            throw new InvalidOperationException($"Failed to retrieve LICK signature: {ex.Message}");
         }
     }
 
@@ -57,7 +57,7 @@ public class KeyVaultService : IKeyVaultService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve signer ID");
-            throw new Exception($"Failed to retrieve signer ID: {ex.Message}");
+            throw new InvalidOperationException($"Failed to retrieve signer ID: {ex.Message}");
         }
     }
 
@@ -75,7 +75,7 @@ public class KeyVaultService : IKeyVaultService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve secret '{SecretName}'", secretName);
-            throw new Exception($"Failed to retrieve secret '{secretName}': {ex.Message}");
+            throw new InvalidOperationException($"Failed to retrieve secret '{secretName}': {ex.Message}");
         }
     }
 
@@ -93,7 +93,7 @@ public class KeyVaultService : IKeyVaultService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to store secret '{SecretName}'", secretName);
-            throw new Exception($"Failed to store secret '{secretName}': {ex.Message}");
+            throw new InvalidOperationException($"Failed to store secret '{secretName}': {ex.Message}");
         }
     }
 
@@ -165,7 +165,7 @@ public class KeyVaultService : IKeyVaultService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to store build key for variant '{Variant}'", variant);
-            throw new Exception($"Failed to store build key for variant '{variant}': {ex.Message}");
+            throw new InvalidOperationException($"Failed to store build key for variant '{variant}': {ex.Message}");
         }
     }
 
@@ -193,7 +193,7 @@ public class KeyVaultService : IKeyVaultService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve Bryan KoreNet password");
-            throw new Exception($"Failed to retrieve Bryan KoreNet password: {ex.Message}");
+            throw new InvalidOperationException($"Failed to retrieve Bryan KoreNet password: {ex.Message}");
         }
     }
 }

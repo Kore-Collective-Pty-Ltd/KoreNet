@@ -1439,7 +1439,7 @@ namespace KoreNet.API.Services
             
             if (receipt == null)
             {
-                throw new Exception($"Transaction {txHash} not confirmed after 120 seconds");
+                throw new InvalidOperationException($"Transaction {txHash} not confirmed after 120 seconds");
             }
             
             await _auditTrail.LogAsync("DirectUsdtErc20TransferExecuted", new
