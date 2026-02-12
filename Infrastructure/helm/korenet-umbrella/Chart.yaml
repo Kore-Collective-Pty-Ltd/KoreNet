@@ -294,6 +294,11 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/accounts-orchestrator"
     condition: accounts-orchestrator.enabled
+  # Customer Portal - Settlements, Payments, and Proof of Reserves
+  - name: customer-portal
+    version: 7.7.7
+    repository: "file://./charts/customer-portal"
+    condition: customer-portal.enabled
   # Superadmin Dashboard - Celestial Sovereign Quantum Omega Ultra Prime Infinity+++ Totality
   - name: superadmin-dashboard
     version: 7.7.7
