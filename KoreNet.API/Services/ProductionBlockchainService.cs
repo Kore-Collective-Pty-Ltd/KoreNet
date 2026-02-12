@@ -1243,7 +1243,7 @@ namespace KoreNet.API.Services
 
                 if (string.IsNullOrEmpty(infuraApiKey) || string.IsNullOrEmpty(privateKey))
                 {
-                    throw new Exception("Web3 configuration missing - InfuraApiKey and EthereumPrivateKey required for real transactions"); // Production: configuration required
+                    throw new InvalidOperationException("Web3 configuration missing - InfuraApiKey and EthereumPrivateKey required for real transactions"); // Production: configuration required
                 }
 
                 var transactionHash = await ExecuteRealEthereumTransfer(amount, toAddress, infuraApiKey, privateKey);

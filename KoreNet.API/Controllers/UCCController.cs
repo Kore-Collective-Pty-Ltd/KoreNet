@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class UCCController : ControllerBase
     {
+        private readonly ILogger<UCCController> _logger;
+
+        public UCCController(ILogger<UCCController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("filing")]
         public async Task<IActionResult> CreateFiling([FromBody] UCCFilingRequest request) => Ok(new { success = true, filingId = $"UCC-{Guid.NewGuid().ToString()[..8].ToUpper()}", debtorName = request.DebtorName, securedParty = request.SecuredParty, collateral = request.Collateral, status = "FILED", timestamp = DateTime.UtcNow.ToString("O") });
 

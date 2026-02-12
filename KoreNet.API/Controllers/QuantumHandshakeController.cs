@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -12,6 +13,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class QuantumHandshakeController : ControllerBase
     {
+        private readonly ILogger<QuantumHandshakeController> _logger;
+
+        public QuantumHandshakeController(ILogger<QuantumHandshakeController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("initiate")]
         public async Task<IActionResult> Initiate([FromBody] QHInitiateRequest request)
         {

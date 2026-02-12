@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class KorePayController : ControllerBase
     {
+        private readonly ILogger<KorePayController> _logger;
+
+        public KorePayController(ILogger<KorePayController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("initiate")]
         public async Task<IActionResult> InitiatePayment([FromBody] KorePayInitiateRequest request)
         {
