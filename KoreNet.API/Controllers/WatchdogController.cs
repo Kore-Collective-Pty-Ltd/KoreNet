@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class WatchdogController : ControllerBase
     {
+        private readonly ILogger<WatchdogController> _logger;
+
+        public WatchdogController(ILogger<WatchdogController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("watch")]
         public async Task<IActionResult> StartWatch([FromBody] WatchRequest request)
         {

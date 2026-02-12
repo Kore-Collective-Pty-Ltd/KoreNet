@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class UnifyController : ControllerBase
     {
+        private readonly ILogger<UnifyController> _logger;
+
+        public UnifyController(ILogger<UnifyController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("aggregate")]
         public async Task<IActionResult> Aggregate([FromBody] UnifyAggregateRequest request) => Ok(new { success = true, aggregationId = $"UNI-{Guid.NewGuid().ToString()[..8].ToUpper()}", sources = request.Sources, totalRecords = 0, status = "AGGREGATED", timestamp = DateTime.UtcNow.ToString("O") });
 

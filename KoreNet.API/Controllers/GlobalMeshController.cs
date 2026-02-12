@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class GlobalMeshController : ControllerBase
     {
+        private readonly ILogger<GlobalMeshController> _logger;
+
+        public GlobalMeshController(ILogger<GlobalMeshController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpGet("dashboard")]
         public async Task<IActionResult> GetDashboard()
         {

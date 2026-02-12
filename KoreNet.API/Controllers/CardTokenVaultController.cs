@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class CardTokenVaultController : ControllerBase
     {
+        private readonly ILogger<CardTokenVaultController> _logger;
+
+        public CardTokenVaultController(ILogger<CardTokenVaultController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("tokenize")]
         public async Task<IActionResult> Tokenize([FromBody] CTVTokenizeRequest request) => Ok(new { success = true, tokenId = $"CTV-{Guid.NewGuid().ToString()[..8].ToUpper()}", cardLastFour = request.CardNumber?.Length >= 4 ? request.CardNumber[^4..] : "****", tokenType = "PCI_DSS_COMPLIANT", status = "TOKENIZED", timestamp = DateTime.UtcNow.ToString("O") });
 

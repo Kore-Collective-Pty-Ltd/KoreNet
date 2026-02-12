@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class AtomicSwapController : ControllerBase
     {
+        private readonly ILogger<AtomicSwapController> _logger;
+
+        public AtomicSwapController(ILogger<AtomicSwapController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("initiate")]
         public async Task<IActionResult> Initiate([FromBody] SwapInitiateRequest request) => Ok(new { success = true, swapId = $"ASWP-{Guid.NewGuid().ToString()[..8].ToUpper()}", initiator = request.Initiator, counterparty = request.Counterparty, offerAsset = request.OfferAsset, offerAmount = request.OfferAmount, wantAsset = request.WantAsset, wantAmount = request.WantAmount, status = "INITIATED", hashLock = $"0x{Guid.NewGuid():N}", timeLockExpiry = DateTime.UtcNow.AddHours(24).ToString("O"), timestamp = DateTime.UtcNow.ToString("O") });
 

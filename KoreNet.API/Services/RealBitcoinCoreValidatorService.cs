@@ -118,7 +118,7 @@ namespace KoreNet.API.Services
                 var txid = result.RootElement.GetProperty("result").GetString();
                 _logger.LogInformation("Created Bitcoin transaction {TransactionId} to {ToAddress} for {Amount} BTC", 
                     txid, toAddress, amount);
-                return txid ?? throw new Exception("Transaction ID was null"); // Production: configuration required
+                return txid ?? throw new InvalidOperationException("Transaction ID was null"); // Production: configuration required
             }
             catch (Exception ex)
             {
@@ -244,7 +244,7 @@ namespace KoreNet.API.Services
                 
                 if (!complete)
                 {
-                    throw new Exception("Transaction signing incomplete"); // Production: configuration required
+                    throw new InvalidOperationException("Transaction signing incomplete"); // Production: configuration required
                 }
 
                 var sendRawTxResult = await CallRpcAsync("sendrawtransaction", signedTx);

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class OneKoreNetController : ControllerBase
     {
+        private readonly ILogger<OneKoreNetController> _logger;
+
+        public OneKoreNetController(ILogger<OneKoreNetController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpGet("status")]
         public async Task<IActionResult> GetStatus()
         {
