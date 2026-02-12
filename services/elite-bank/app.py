@@ -630,6 +630,122 @@ LIQUIDITY_TEMPLATE = """
 """
 
 
+SETTLEMENTS_TEMPLATE = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Elite Bank - Settlements</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0a0e17; color: #e0e0e0; }
+        .topbar { background: #141b2d; border-bottom: 1px solid #1e3a5f; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; }
+        .topbar .brand { display: flex; align-items: center; gap: 12px; }
+        .topbar .brand h1 { font-size: 20px; color: #ffd700; letter-spacing: 2px; }
+        .topbar .brand .badge { background: linear-gradient(135deg, #ffd700, #ff8c00); color: #000; font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+        .topbar .user-info { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+        .topbar .user-info a { color: #7a8ba8; text-decoration: none; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 32px; }
+        .nav-tabs { display: flex; gap: 8px; margin-bottom: 32px; flex-wrap: wrap; }
+        .nav-tabs a { padding: 10px 20px; background: #141b2d; border: 1px solid #1e3a5f; border-radius: 8px; color: #7a8ba8; text-decoration: none; font-size: 14px; transition: all 0.2s; }
+        .nav-tabs a:hover, .nav-tabs a.active { background: #1e3a5f; color: #ffd700; border-color: #ffd700; }
+        .card { background: #141b2d; border: 1px solid #1e3a5f; border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+        .card h2 { font-size: 18px; color: #ffd700; margin-bottom: 16px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 24px; }
+        .stat-card { background: #141b2d; border: 1px solid #1e3a5f; border-radius: 12px; padding: 24px; text-align: center; }
+        .stat-card .number { font-size: 36px; font-weight: 700; color: #ffd700; }
+        .stat-card .label { font-size: 13px; color: #7a8ba8; margin-top: 8px; text-transform: uppercase; letter-spacing: 1px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 12px; font-size: 12px; color: #7a8ba8; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #1e3a5f; }
+        td { padding: 12px; font-size: 14px; border-bottom: 1px solid #0a0e17; }
+        .status-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+        .status-settled { background: #1b2d1b; color: #00ff88; }
+        .status-pending { background: #2d2d1b; color: #ffcc00; }
+        .status-processing { background: #1b1b2d; color: #4da6ff; }
+        .empty-state { text-align: center; padding: 48px; color: #4a5568; }
+        .rail-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; background: #1e3a5f; color: #7a8ba8; }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="brand"><h1>KORENET BANK</h1><span class="badge">ELITE</span></div>
+        <div class="user-info"><span>{{ user_email }}</span><a href="/logout">Logout</a></div>
+    </div>
+    <div class="container">
+        <div class="nav-tabs">
+            <a href="/">Dashboard</a>
+            <a href="/rails">Payment Rails</a>
+            <a href="/api-keys">API Keys</a>
+            <a href="/liquidity">Liquidity</a>
+            <a href="/settlements" class="active">Settlements</a>
+        </div>
+        <div class="grid">
+            <div class="stat-card">
+                <div class="number">{{ settlements|length }}</div>
+                <div class="label">Total Settlements</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">{{ settlements|selectattr('status', 'equalto', 'settled')|list|length }}</div>
+                <div class="label">Settled</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">{{ settlements|selectattr('status', 'equalto', 'pending')|list|length }}</div>
+                <div class="label">Pending</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">{{ rails|length }}</div>
+                <div class="label">Active Rails</div>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Settlement History</h2>
+            {% if settlements %}
+            <table>
+                <thead>
+                    <tr><th>Reference</th><th>Rail</th><th>Currency</th><th>Amount</th><th>Status</th><th>Timestamp</th></tr>
+                </thead>
+                <tbody>
+                    {% for s in settlements %}
+                    <tr>
+                        <td style="font-family: monospace; font-size: 12px;">{{ s.reference }}</td>
+                        <td><span class="rail-tag">{{ s.rail }}</span></td>
+                        <td>{{ s.currency }}</td>
+                        <td style="font-weight: 600;">{{ s.amount }}</td>
+                        <td><span class="status-badge status-{{ s.status }}">{{ s.status }}</span></td>
+                        <td style="color: #7a8ba8; font-size: 12px;">{{ s.timestamp }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">No settlements yet. Settlements will appear here as transactions are processed through payment rails.</div>
+            {% endif %}
+        </div>
+        <div class="card">
+            <h2>Settlement Rails Status</h2>
+            <table>
+                <thead>
+                    <tr><th>Rail</th><th>Protocol</th><th>Type</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for rail in rails %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ rail.name }}</td>
+                        <td>{{ rail.protocol }}</td>
+                        <td>{{ rail.type }}</td>
+                        <td><span class="status-badge status-settled">active</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
+"""
+
+
 @app.route("/login", methods=["GET"])
 def login_page():
     mtls_email = check_mtls_cert()
@@ -710,17 +826,14 @@ def settlements_page():
     try:
         resp = requests.get(f"{API_BASE_URL}/settlements", timeout=10)
         resp.raise_for_status()
-        data = resp.json()
+        data = resp.json().get("settlements", [])
     except RequestException:
-        data = {"settlements": []}
+        data = []
     return render_template_string(
-        DASHBOARD_TEMPLATE,
+        SETTLEMENTS_TEMPLATE,
         user_email=request.user_email,
-        auth_method=request.auth_method,
+        settlements=data,
         rails=FORM_RAILS,
-        currencies=SUPPORTED_CURRENCIES,
-        api_key_count=len(ELITE_API_KEYS),
-        whitelisted_ips=WHITELISTED_IPS,
     )
 
 
