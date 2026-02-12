@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class KoreLedgerController : ControllerBase
     {
+        private readonly ILogger<KoreLedgerController> _logger;
+
+        public KoreLedgerController(ILogger<KoreLedgerController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("entry")]
         public async Task<IActionResult> CreateEntry([FromBody] LedgerEntryRequest request)
         {

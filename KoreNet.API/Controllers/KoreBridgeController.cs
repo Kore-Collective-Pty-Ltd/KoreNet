@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class KoreBridgeController : ControllerBase
     {
+        private readonly ILogger<KoreBridgeController> _logger;
+
+        public KoreBridgeController(ILogger<KoreBridgeController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("connect")]
         public async Task<IActionResult> Connect([FromBody] BridgeConnectRequest request)
         {

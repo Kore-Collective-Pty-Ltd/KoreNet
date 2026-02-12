@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class QuestController : ControllerBase
     {
+        private readonly ILogger<QuestController> _logger;
+
+        public QuestController(ILogger<QuestController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("create")]
         public async Task<IActionResult> CreateQuest([FromBody] QuestCreateRequest request)
         {

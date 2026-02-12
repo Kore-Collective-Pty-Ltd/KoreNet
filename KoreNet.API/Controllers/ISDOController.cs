@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class ISDOController : ControllerBase
     {
+        private readonly ILogger<ISDOController> _logger;
+
+        public ISDOController(ILogger<ISDOController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] ISDORegisterRequest request)
         {

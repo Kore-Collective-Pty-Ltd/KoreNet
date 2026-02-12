@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -10,6 +11,13 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class KoreSettlementController : ControllerBase
     {
+        private readonly ILogger<KoreSettlementController> _logger;
+
+        public KoreSettlementController(ILogger<KoreSettlementController> logger)
+        {
+            _logger = logger;
+        }
+
         [HttpPost("initiate")]
         public async Task<IActionResult> Initiate([FromBody] KSInitiateRequest request)
         {
