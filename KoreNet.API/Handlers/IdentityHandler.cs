@@ -33,7 +33,7 @@ namespace KoreNet.API.Handlers
             await _auditTrail.LogAsync("CreateUser", new { username, email });
 
             var rsp = await _client.CreateUserAsync(new CreateUserRequest { Username = username, Email = email });
-            if (!rsp.Success) throw new Exception("User creation failed"); // Production: configuration required
+            if (!rsp.Success) throw new InvalidOperationException("User creation failed"); // Production: configuration required
 
             await _auditTrail.LogAsync("UserCreated", new { userId = rsp.UserId, username });
             return rsp.UserId;
