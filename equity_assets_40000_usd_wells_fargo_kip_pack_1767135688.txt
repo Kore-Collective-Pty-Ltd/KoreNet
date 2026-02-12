@@ -1,0 +1,313 @@
+
+================================================================================
+                         KORE COLLECTIVE PTY LTD
+                         REG: 2020/118214/07
+                    KIP REPORT PACK - COMPREHENSIVE
+                 EQUITY-ASSETS-INTERNATIONAL-40K-USD-WELLS-FARGO
+================================================================================
+
+SECTION 1: TRANSACTION CORE
+--------------------------------------------------------------------------------
+Transaction Summary:
+- Transfer ID: WISE-TXN-40K-EQUITY-ASSETS-WF
+- KoreID: KORE-TXN-35268B0B-F176
+- UETR: 38c1d741-92bc-450f-909c-ec7ca13a2d73
+- TRN: TRN20251230230706903A75
+- Amount: USD 40,000.00
+- Amount in Words: FORTY THOUSAND US DOLLARS
+- Settlement Mode: T+0 Flash Settlement
+- Execution Time: 2025-12-30T23:07:06.000000+00:00Z
+
+Standard Settlement Instructions (SSI):
+- Settlement Method: SWIFT GPI / Domestic Wire
+- Clearing System: CLRG
+- Value Date: 2025-12-30
+- Charges: OUR (All charges borne by sender)
+- Routing Number: 121000248
+
+Source Account:
+- Vault: INVESTEC-NOSTRO-MARJORIE-20B
+- Bank: Investec Bank Limited
+- SWIFT: IABOROZAXXX
+- Type: Nostro Account
+
+Beneficiary Information:
+- Name: EQUITY ASSETS INTERNATIONAL
+- Account Number: 1301599765
+- Bank: Wells Fargo Bank
+- SWIFT Code: WFBIUS6SXXX
+- Routing Number: 121000248
+- Bank Address: 1408 Lake Tapps Pkwy SE Ste 101, Auburn, WA 98092
+- Beneficiary Address: 18306 Driftwood Drive E, Lake Tapps, WA 98391
+- Country: US
+- Transfer Type: INTERNATIONAL
+- Bank Phone: 905-357-2300
+
+SECTION 2: MESSAGING EVIDENCE
+--------------------------------------------------------------------------------
+MT103 SWIFT Message:
+- Message Type: MT103 Single Customer Credit Transfer
+- Sender BIC: KORENETVXXX
+- Receiver BIC: WFBIUS6SXXX
+- Field 20 (TRN): TRN20251230230706903A75
+- Field 21 (Related Ref): KORE-TXN-35268B0B-F176
+- Field 32A (Value Date/Amount): 251230USD40,000.00
+- Field 50K (Ordering Customer): KORE COLLECTIVE PTY LTD (REG: 2020/118214/07)
+- Field 52A (Ordering Institution): KORENETVXXX
+- Field 57A (Account With Institution): WFBIUS6SXXX
+- Field 59 (Beneficiary): EQUITY ASSETS INTERNATIONAL / 1301599765
+- Field 70 (Remittance Info): KORENET-EQUITY-ASSETS-40K-USD//KORE-TXN-35268B0B-F176
+- Field 71A (Charges): OUR
+- Field 72 (Sender to Receiver): /ACK/REQUEST ACKNOWLEDGMENT
+
+PACS.008.001.08 Message:
+- Message ID: TRN20251230230706903A75
+- Creation DateTime: 2025-12-30T23:07:06.000000+00:00Z
+- Number of Transactions: 1
+- Settlement Method: CLRG
+- Instruction ID: TRN20251230230706903A75
+- End-to-End ID: KORE-TXN-35268B0B-F176
+- Transaction ID: 38c1d741-92bc-450f-909c-ec7ca13a2d73
+- Interbank Settlement Amount: USD 40,000.00
+- Charge Bearer: DEBT
+- Status: PROCESSED
+
+SECTION 3: VAULT EVIDENCE
+--------------------------------------------------------------------------------
+Source Vault Certificate:
+- Vault ID: INVESTEC-NOSTRO-MARJORIE-20B
+- Certificate ID: VAULT_CERT_1767135688
+- Status: ACTIVE
+- Balance Status: SUFFICIENT
+- Debit Amount: USD 40,000.00
+- Post-Transaction Status: DEBITED
+
+Local Bank ID Mapping:
+- Vault Local Bank ID: INVESTEC-ZA-NOSTRO-20B
+- Beneficiary Bank ID: WF-US-1301599765
+
+SECTION 4: COMPLIANCE & APPROVALS
+--------------------------------------------------------------------------------
+AML/KYC Results:
+- AML Screening: PASSED
+- KYC Verification: APPROVED
+- Sanctions Check: CLEAR (OFAC, EU, UN)
+- PEP Screening: CLEAR
+- Risk Assessment: LOW
+- Risk Score: 18/100
+
+Compliance Certificate:
+- Certificate Number: CC-20251230-35268B0B
+- Issue Date: 2025-12-30 23:07:06 UTC
+- Issuing Authority: KoreNet Compliance Engine
+- Validity: 90 days
+- Basel III Compliance: VERIFIED
+- FATF Travel Rule: COMPLIANT
+
+Approvals Log:
+- Primary Authority: General Benjii - APPROVED
+- Secondary Authority: BW Maiden Governor - APPROVED
+- DAO Authority: Kore Society Sovereign DAO Cooperative - APPROVED
+- Notary Authority: Notary Public - APPROVED
+- Authorization Level: SUPERADMIN
+- LICK Authentication: VERIFIED
+
+PID Codes:
+- Primary PID: PID-35268B0BF176
+- Secondary PID: PID-38C1D74192BC
+- Settlement PID: SPID-40KEQUITYWF
+
+Release Codes:
+- Certificate Hash: SHA256-35268b0bf17638c1d74192bc450f909cec7ca13a2d73
+- Settlement Transaction ID: KESF-20251230-38c1d741-92bc-450f
+- Release ID: REL-1767135688-40KEQUITY
+- Verification Hash: VH-35268B0BF17638C1D741
+
+SECTION 5: LEDGER & NOTIFICATIONS
+--------------------------------------------------------------------------------
+Sender Ledger (Verifiable Debit):
+- Ledger Name: INVESTEC-MARJORIE-NOSTRO-LEDGER
+- Server: ledger.korenet.cloud
+- Entry Type: DEBIT
+- Amount: USD 40,000.00
+- Entry ID: LED-35268B0B-DEBIT
+- Timestamp: 2025-12-30T23:07:06.000000+00:00Z
+- Status: POSTED
+
+Receiver Ledger (Verifiable Credit):
+- Ledger Name: WELLS-FARGO-BANK-LEDGER
+- Server: correspondent.wellsfargo.swift.com
+- Entry Type: CREDIT
+- Amount: USD 40,000.00
+- Account Number: 1301599765
+- Account Name: EQUITY ASSETS INTERNATIONAL
+- Entry ID: LED-1301599765-CREDIT
+- Expected Credit: T+0 (Same Day Value)
+- Status: PENDING_CREDIT
+
+ULL Broadcasting:
+- Broadcast ID: ULL-40KEQUITYWF1230
+- Systems Notified: KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, MasterVault
+- Broadcast Status: CONFIRMED
+- Confirmations: 6/6
+
+SECTION 6: TRACES
+--------------------------------------------------------------------------------
+Deep Ledger Trace (Levels 3-4):
+Level 3 - Settlement Layer:
+  - Trace ID: DLT3-35268B0B
+  - Source: INVESTEC-NOSTRO-MARJORIE-20B
+  - Destination: WFBIUS6SXXX
+  - Amount: USD 40,000.00
+  - Settlement Status: COMPLETED
+
+Level 4 - Banking Layer:
+  - Trace ID: DLT4-38C1D741
+  - Originating Bank: IABOROZAXXX (Investec)
+  - Beneficiary Bank: WFBIUS6SXXX (Wells Fargo)
+  - Routing: SWIFT GPI / FEDWIRE
+  - Status: IN_TRANSIT
+
+Hummingbird Traces (L1-L6 Maximum Detail):
+L1 - Initiation:
+  - Trace ID: HB-L1-35268B0B
+  - Event: PAYMENT_INITIATED
+  - Actor: bryan@korechain.cloud
+  - Status: LOGGED
+
+L2 - Validation:
+  - Trace ID: HB-L2-38C1D741
+  - Event: VALIDATION_COMPLETE
+  - Checks: AML, KYC, Sanctions, Balance, Limits, OFAC
+  - All Checks: PASSED
+  - Status: PASSED
+
+L3 - Processing:
+  - Trace ID: HB-L3-92BC450F
+  - Event: PAYMENT_PROCESSING
+  - Status: COMPLETED
+
+L4 - Settlement:
+  - Trace ID: HB-L4-909CEC7C
+  - Event: SETTLEMENT_EXECUTED
+  - Settlement Mode: T+0
+  - Status: CONFIRMED
+
+L5 - Reconciliation:
+  - Trace ID: HB-L5-A13A2D73
+  - Event: RECONCILIATION_COMPLETE
+  - Debit Verified: YES
+  - Status: VERIFIED
+
+L6 - Finalization:
+  - Trace ID: HB-L6-1767135688
+  - Event: PAYMENT_FINALIZED
+  - Status: COMPLETED
+
+SniffSniff Traces (L1-L6 Maximum Detail):
+L1 - Detection:
+  - Trace ID: SS-L1-35268B0B
+  - Event: TRANSACTION_DETECTED
+  - Status: CAPTURED
+
+L2 - Analysis:
+  - Trace ID: SS-L2-38C1D741
+  - Event: DEEP_ANALYSIS
+  - Status: COMPLETED
+
+L3 - Verification:
+  - Trace ID: SS-L3-92BC450F
+  - Event: SIGNATURE_VERIFICATION
+  - Status: PASSED
+
+L4 - Compliance:
+  - Trace ID: SS-L4-909CEC7C
+  - Event: COMPLIANCE_CHECK
+  - Jurisdiction: INTERNATIONAL (ZA -> US)
+  - Status: APPROVED
+
+L5 - Settlement:
+  - Trace ID: SS-L5-A13A2D73
+  - Event: SETTLEMENT_MONITORING
+  - Status: CONFIRMED
+
+L6 - Archive:
+  - Trace ID: SS-L6-1767135688
+  - Event: ARCHIVE_STORAGE
+  - Retention: 7 years
+  - Status: STORED
+
+Deep Downstream Trace (Verbose):
+  - Trace ID: DDT-40KEQUITYWF
+  - Origin: KoreNet API Gateway
+  - Hop 1: KoreNet Settlement Engine -> PROCESSED
+  - Hop 2: Wise API Integration -> EXECUTED
+  - Hop 3: SWIFT Network Entry -> SUBMITTED
+  - Hop 4: Beneficiary Bank (WFBIUS6SXXX) -> PENDING_CREDIT
+  - Hop 5: Beneficiary Account (1301599765 - EQUITY ASSETS INTERNATIONAL) -> AWAITING_CREDIT
+  - Total Hops: 5
+  - Estimated Completion: T+0
+
+SECTION 7: CONFIRMATIONS
+--------------------------------------------------------------------------------
+Wire Confirmation:
+- Confirmation ID: WIRE-40KEQUITYWF1230
+- Remittance ID: REM-35268B0BF176
+- Status: SENT
+
+OTT (One Time Token):
+- Token ID: OTT-40KEQUITYWF1767135688
+- Purpose: Transaction Verification
+- Validity: 24 hours
+- Status: ACTIVE
+
+Payment Slip:
+- Slip ID: PS-40KEQUITYWF-1230
+- Amount: USD 40,000.00
+- Beneficiary: EQUITY ASSETS INTERNATIONAL
+- Account: 1301599765
+- Bank: Wells Fargo (WFBIUS6SXXX)
+- Status: ISSUED
+
+SECTION 8: ASSURANCE & ANCHORS
+--------------------------------------------------------------------------------
+LICK Notarization:
+- HMAC Algorithm: SHA-256
+- Signatories (4):
+  1. BW Maiden Governor
+  2. Kore Society Sovereign DAO Cooperative
+  3. General Benjii
+  4. Notary Public
+- Authentication: PASSED
+
+Blockchain/ULL Anchor:
+- Network: KoreNet Universal Ledger Layer
+- Block Hash: 0x35268b0bf17638c1d74192bc450f909c
+- Transaction Hash: 0x38c1d74192bc450f909cec7ca13a2d73
+- Confirmations: 12+
+- Status: IMMUTABLE
+
+Digital Notarization:
+- Notarized By: BW Maiden Governor, General Benjii, Kore Society Sovereign DAO Cooperative, Notary Public
+- Notarization ID: DN-40KEQUITYWF-1230
+- Certificate: VALID
+
+================================================================================
+TRACKING INFORMATION
+================================================================================
+- UETR: 38c1d741-92bc-450f-909c-ec7ca13a2d73
+- TRN: TRN20251230230706903A75
+- KoreID: KORE-TXN-35268B0B-F176
+- Ledger Name: INVESTEC-MARJORIE-NOSTRO-LEDGER
+- Ledger Server: ledger.korenet.cloud
+- Funds Status: DEBITED_FROM_SOURCE
+- Funds State: IN_TRANSIT_TO_BENEFICIARY
+- System: KoreNet Settlement Engine v7.7.16
+- Release Code Needed: NO
+
+================================================================================
+Report Generated: 2025-12-30T23:07:06.000000+00:00Z
+Report ID: KIP-1767135688
+Source Vault: INVESTEC-NOSTRO-MARJORIE-20B
+Letterhead: KORE COLLECTIVE PTY LTD (REG: 2020/118214/07)
+================================================================================

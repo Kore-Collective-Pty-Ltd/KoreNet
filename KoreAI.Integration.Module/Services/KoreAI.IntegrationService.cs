@@ -4,14 +4,14 @@ using Microsoft.Extensions.Logging;
 
 namespace KoreAI.Integration.Module.Services;
 
-public class KoreAI.IntegrationService : IKoreAI.IntegrationService
+public class KoreAIIntegrationService : IKoreAIIntegrationService
 {
-    private readonly ILogger<KoreAI.IntegrationService> _logger;
+    private readonly ILogger<KoreAIIntegrationService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
-    public KoreAI.IntegrationService(
-        ILogger<KoreAI.IntegrationService> logger,
+    public KoreAIIntegrationService(
+        ILogger<KoreAIIntegrationService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)
     {

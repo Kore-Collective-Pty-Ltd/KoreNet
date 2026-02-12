@@ -1,0 +1,27 @@
+{
+  "kore_id": "KORE-TXN-9469F445-5813",
+  "uetr": "5a89b928-c59a-62d5-55d2-9fc8216f0b91",
+  "timestamp": "2025-11-29T14:16:56.512218+00:00",
+  "amount": 100000.0,
+  "currency": "ZAR",
+  "beneficiary": "Ambient Morrison Connect",
+  "account": "63137403232",
+  "bank": "FNB",
+  "endpoints_tried": [
+    {
+      "endpoint": "vault-to-account (korenet-api)",
+      "status": 404,
+      "response": ""
+    },
+    {
+      "endpoint": "fnb-from-vault (korenet-api)",
+      "status": 404,
+      "response": ""
+    },
+    {
+      "endpoint": "nostro-transfer (korenet-api)",
+      "status": 400,
+      "response": "{\"success\":false,\"error\":\"Vault lookup failed: 42703: column v.EnableImmediateSettlement does not exist\\n\\nPOSITION: 187\"}"
+    }
+  ]
+}

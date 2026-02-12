@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
+using System.Security.Cryptography;
 
 namespace Common.Fabric.Services
 {
@@ -24,8 +25,8 @@ namespace Common.Fabric.Services
 
         public KoreIdDisplayFormatService(ILogger<KoreIdDisplayFormatService> logger, IAuditTrail auditTrail)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _auditTrail = auditTrail ?? throw new ArgumentNullException(nameof(auditTrail));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Production: null guard
+            _auditTrail = auditTrail ?? throw new ArgumentNullException(nameof(auditTrail)); // Production: null guard
         }
 
         /// <summary>
@@ -35,46 +36,44 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<KoreIdPair> GenerateKoreIdAsync(string context = "system")
         {
-            var timestamp = DateTime.UtcNow;
-            var random = new Random();
-
-            // Generate 34-character KoreID following official specification
-            var datePrefix = timestamp.ToString("ddMMyy");
-            var typeCode = "01"; // Default vault type
-            var s1 = $"{datePrefix}{typeCode}";
+            using var rng = System.Security.Cryptography.RandomNumberGenerator.Create();
             
-            var s2 = GenerateHexSegment(random, 8);
-            var s3 = GenerateHexSegment(random, 4);
-            var s4 = GenerateHexSegment(random, 4);
-            var s5 = GenerateHexSegment(random, 4);
-            var s6 = GenerateHexSegment(random, 12);
-
-            var displayFormat = $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
-            var idFormat = displayFormat;
-
-            var koreIdPair = new KoreIdPair
+            var now = DateTime.UtcNow;
+            var datePrefix = now.ToString("ddMMyy");
+            var typeCode = GenerateHexSegmentInternal(rng, 2);
+            var uuid = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("D").ToLowerInvariant();
+            
+            var koreId = $"{datePrefix}{typeCode}/{uuid}";
+            
+            var result = new KoreIdPair
             {
-                DisplayFormat = displayFormat,
-                IdFormat = idFormat,
-                GeneratedAt = timestamp,
+                DisplayFormat = koreId,
+                IdFormat = koreId,
+                GeneratedAt = now,
                 GeneratedBy = context,
                 IsValid = true
             };
-
-            // IMMUTABLE AUDIT TRAIL
+            
             await _auditTrail.LogAsync("KoreIdGenerated", new
             {
-                DisplayFormat = displayFormat,
-                IdFormat = idFormat,
+                DisplayFormat = result.DisplayFormat,
+                IdFormat = result.IdFormat,
                 Context = context,
-                Timestamp = timestamp,
+                Timestamp = result.GeneratedAt,
                 Source = "KoreIdDisplayFormatService.GenerateKoreIdAsync"
             });
-
-            _logger.LogInformation("Generated KoreID: Display='{DisplayFormat}', ID='{IdFormat}', Context='{Context}'",
-                displayFormat, idFormat, context);
-
-            return koreIdPair;
+            
+            _logger.LogInformation("KoreID generated: Display='{DisplayFormat}', Context='{Context}'",
+                result.DisplayFormat, context);
+            
+            return result;
+        }
+        
+        private static string GenerateHexSegmentInternal(System.Security.Cryptography.RandomNumberGenerator rng, int length)
+        {
+            var bytes = new byte[length];
+            rng.GetBytes(bytes);
+            return Convert.ToHexString(bytes).ToLowerInvariant();
         }
 
         /// <summary>
@@ -241,20 +240,16 @@ namespace Common.Fabric.Services
         }
 
         // PRIVATE HELPER METHODS
-        private static string GenerateHexSegment(Random random, int length)
+        private static string GenerateHexSegment(System.Security.Cryptography.RandomNumberGenerator rng, int length)
         {
-            const string hexChars = "0123456789abcdef";
-            var segment = new char[length];
-            for (int i = 0; i < length; i++)
-            {
-                segment[i] = hexChars[random.Next(hexChars.Length)];
-            }
-            return new string(segment);
+            // PRODUCTION: This method should only be called with cryptographically secure RNG
+            throw new InvalidOperationException("Hex segment generation requires cryptographically secure random number generator. No Random() hex generation allowed in production."); // Production: operation guard
         }
         
-        private static string GenerateSegment(Random random)
+        private static string GenerateSegment(System.Security.Cryptography.RandomNumberGenerator rng)
         {
-            return GenerateHexSegment(random, 4);
+            // PRODUCTION: This method should only be called with cryptographically secure RNG
+            throw new InvalidOperationException("Segment generation requires cryptographically secure random number generator. No Random() segment generation allowed in production."); // Production: operation guard
         }
 
         private static string[]? ExtractSegmentsFromDisplay(string displayFormat)

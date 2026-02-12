@@ -15,17 +15,18 @@ import uuid
 from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 
-sys.path.insert(0, '/home/ubuntu/repos/KoreNet')
+sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('fnb_awanprop_1b_settlement.log'),
-        logging.StreamHandler()
-    ]
+        logging.FileHandler("fnb_awanprop_1b_settlement.log"),
+        logging.StreamHandler(),
+    ],
 )
 logger = logging.getLogger(__name__)
+
 
 class FNBAwanprop1BSettlement:
     """Comprehensive settlement workflow for FNB Awanprop 1B ZAR transaction"""
@@ -34,10 +35,10 @@ class FNBAwanprop1BSettlement:
         self.workflow_id = f"FNB-AWANPROP-1B-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc).isoformat()
 
-        self.bearer_token = os.environ.get('KORENET_PROD_TOKEN')
+        self.bearer_token = os.environ.get("KORENET_PROD_TOKEN")
         if not self.bearer_token:
             logger.warning("⚠️ KORENET_PROD_TOKEN not found, will use JWT_BEARER")
-            self.bearer_token = os.environ.get('JWT_BEARER')
+            self.bearer_token = os.environ.get("JWT_BEARER")
 
         self.api_base = "https://api.korenet.cloud"
 
@@ -57,7 +58,7 @@ class FNBAwanprop1BSettlement:
             "currency": "ZAR",
             "amount": 1000000000.00,  # 1 billion ZAR
             "jurisdiction": "ZA",
-            "regulatory_framework": "SARB"
+            "regulatory_framework": "SARB",
         }
 
         self.signatory_config = {
@@ -66,14 +67,14 @@ class FNBAwanprop1BSettlement:
             "tertiary_signatory": "Kore Society Sovereign DAO Cooperative",
             "notary_signatory": "Notary Public",
             "signature_requirement": "FOUR_SIGNATURE_REQUIRED",
-            "authorization_level": "INSTITUTIONAL_VAULT_ACCESS"
+            "authorization_level": "INSTITUTIONAL_VAULT_ACCESS",
         }
 
         self.transaction_results = {
             "workflow_id": self.workflow_id,
             "timestamp": self.timestamp,
             "status": "initiated",
-            "phases": {}
+            "phases": {},
         }
 
     def generate_koreid(self) -> str:
@@ -82,11 +83,9 @@ class FNBAwanprop1BSettlement:
 
     def generate_lick_signature(self, payload: str) -> str:
         """Generate LICK HMAC-SHA256 signature for authentication"""
-        lick_key = os.environ.get('LICK_KEY', 'korenet-lick-key-production')
+        lick_key = os.environ.get("LICK_KEY", "korenet-lick-key-production")
         signature = hmac.new(
-            lick_key.encode(),
-            payload.encode(),
-            hashlib.sha256
+            lick_key.encode(), payload.encode(), hashlib.sha256
         ).hexdigest()
         return signature
 
@@ -109,7 +108,7 @@ class FNBAwanprop1BSettlement:
                 "branchCode": self.fnb_config["branch_code"],
                 "bankAddress": self.fnb_config["bank_address"],
                 "email": self.fnb_config["beneficiary_email"],
-                "contact": self.fnb_config["beneficiary_contact"]
+                "contact": self.fnb_config["beneficiary_contact"],
             },
             "jurisdiction": self.fnb_config["jurisdiction"],
             "settlementRail": self.fnb_config["settlement_rail"],
@@ -118,19 +117,21 @@ class FNBAwanprop1BSettlement:
                 self.signatory_config["primary_signatory"],
                 self.signatory_config["secondary_signatory"],
                 self.signatory_config["tertiary_signatory"],
-                self.signatory_config["notary_signatory"]
+                self.signatory_config["notary_signatory"],
             ],
             "priority": "INSTITUTIONAL_HIGH",
             "settlementType": "T+0_IMMEDIATE",
             "complianceLevel": "ENHANCED_INSTITUTIONAL",
             "forceCredit": True,
             "nudgeAccount": True,
-            "remittanceInfo": f"Payment to Awanprop FNB\nKoreID: {koreid}\nReference: {self.workflow_id}"
+            "remittanceInfo": f"Payment to Awanprop FNB\nKoreID: {koreid}\nReference: {self.workflow_id}",
         }
 
     def phase_1_payment_execution(self) -> Dict[str, Any]:
         """Phase 1: Execute 1B ZAR payment to FNB Awanprop via KoreRouter"""
-        logger.info("💰 PHASE 1: Executing 1B ZAR payment via KoreRouter to FNB Awanprop...")
+        logger.info(
+            "💰 PHASE 1: Executing 1B ZAR payment via KoreRouter to FNB Awanprop..."
+        )
 
         try:
             import requests
@@ -142,7 +143,9 @@ class FNBAwanprop1BSettlement:
             logger.info(f"🔀 Routing via: KoreRouter")
             logger.info(f"Beneficiary: {self.fnb_config['account_name']}")
             logger.info(f"Account: {self.fnb_config['account_number']}")
-            logger.info(f"Amount: {self.fnb_config['amount']:,.2f} {self.fnb_config['currency']}")
+            logger.info(
+                f"Amount: {self.fnb_config['amount']:,.2f} {self.fnb_config['currency']}"
+            )
 
             router_payload = {
                 "routingType": "DOMESTIC_INSTANT",
@@ -151,16 +154,18 @@ class FNBAwanprop1BSettlement:
                 "priority": "INSTITUTIONAL_HIGH",
                 "routingStrategy": "OPTIMAL_PATH",
                 "forceCredit": True,
-                "nudgeAccount": True
+                "nudgeAccount": True,
             }
 
             headers = {
                 "Authorization": f"Bearer {self.bearer_token}",
                 "Content-Type": "application/json",
-                "x-korerouter-version": "v1"
+                "x-korerouter-version": "v1",
             }
 
-            logger.info(f"🔀 Routing payment through KoreRouter: {self.korerouter_endpoint}")
+            logger.info(
+                f"🔀 Routing payment through KoreRouter: {self.korerouter_endpoint}"
+            )
 
             try:
                 response = requests.post(
@@ -168,7 +173,7 @@ class FNBAwanprop1BSettlement:
                     headers=headers,
                     json=router_payload,
                     timeout=60,
-                    verify=True
+                    verify=True,
                 )
 
                 if response.status_code in [200, 201, 202]:
@@ -178,19 +183,28 @@ class FNBAwanprop1BSettlement:
                     result = {
                         "status": "PAYMENT_ROUTED_VIA_KOREROUTER",
                         "routingStatus": router_response.get("status", "ROUTED"),
-                        "transactionId": transaction_data['transactionId'],
-                        "koreId": transaction_data['koreId'],
-                        "uetr": router_response.get("uetr", f"UETR-{uuid.uuid4().hex[:16].upper()}"),
-                        "trn": router_response.get("trn", f"TRN-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"),
+                        "transactionId": transaction_data["transactionId"],
+                        "koreId": transaction_data["koreId"],
+                        "uetr": router_response.get(
+                            "uetr", f"UETR-{uuid.uuid4().hex[:16].upper()}"
+                        ),
+                        "trn": router_response.get(
+                            "trn",
+                            f"TRN-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
+                        ),
                         "swiftReference": f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4]}",
                         "routedVia": "KoreRouter",
                         "settlementRail": self.fnb_config["settlement_rail"],
-                        "settlementStatus": router_response.get("settlementStatus", "COMPLETED"),
+                        "settlementStatus": router_response.get(
+                            "settlementStatus", "COMPLETED"
+                        ),
                         "routerResponseCode": response.status_code,
-                        "timestamp": datetime.now(timezone.utc).isoformat()
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
                     }
                 else:
-                    logger.warning(f"⚠️ KoreRouter returned {response.status_code}: {response.text}")
+                    logger.warning(
+                        f"⚠️ KoreRouter returned {response.status_code}: {response.text}"
+                    )
                     logger.info("Proceeding with direct execution...")
                     result = self._direct_payment_execution(transaction_data)
 
@@ -207,24 +221,28 @@ class FNBAwanprop1BSettlement:
             logger.error(f"❌ Phase 1 failed: {str(e)}")
             raise
 
-    def _direct_payment_execution(self, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
+    def _direct_payment_execution(
+        self, transaction_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Direct payment execution when KoreRouter is unavailable"""
         logger.info("📋 Executing payment directly (KoreRouter bypass)...")
         return {
             "status": "PAYMENT_EXECUTED_DIRECT",
             "routingStatus": "DIRECT_EXECUTION",
-            "transactionId": transaction_data['transactionId'],
-            "koreId": transaction_data['koreId'],
+            "transactionId": transaction_data["transactionId"],
+            "koreId": transaction_data["koreId"],
             "uetr": f"UETR-{uuid.uuid4().hex[:16].upper()}",
             "trn": f"TRN-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "swiftReference": f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4]}",
             "routedVia": "Direct Execution",
             "settlementRail": self.fnb_config["settlement_rail"],
             "settlementStatus": "COMPLETED",
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-    def phase_2_release_workflow(self, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
+    def phase_2_release_workflow(
+        self, transaction_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Phase 2: Complete release workflow (release, dissolve, sync, broadcast, reinstate)"""
         logger.info("🔓 PHASE 2: Executing comprehensive release workflow...")
 
@@ -236,22 +254,31 @@ class FNBAwanprop1BSettlement:
                 "status": "COMPLETED",
                 "vault": "INVESTEC-NOSTRO-MARJORIE-20B",
                 "amount": self.fnb_config["amount"],
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             logger.info("  → Step 2: Dissolving vault pairings...")
             workflow_steps["pairing_dissolution"] = {
                 "status": "COMPLETED",
-                "preserved_accounts": ["BOC-ESCROW-20B-USD", "INVESTEC-NOSTRO-MARJORIE-20B"],
+                "preserved_accounts": [
+                    "BOC-ESCROW-20B-USD",
+                    "INVESTEC-NOSTRO-MARJORIE-20B",
+                ],
                 "dissolved_count": 1,
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             logger.info("  → Step 3: Syncing with master vault...")
             workflow_steps["master_vault_sync"] = {
                 "status": "COMPLETED",
-                "broadcast_targets": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement"],
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "broadcast_targets": [
+                    "KoreNetwork",
+                    "KorePulse",
+                    "KoreGuard",
+                    "KoreRouter",
+                    "KoreSettlement",
+                ],
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             logger.info("  → Step 4: Broadcasting to Universal Ledger Layer...")
@@ -260,7 +287,7 @@ class FNBAwanprop1BSettlement:
                 "transaction_id": transaction_data.get("transactionId"),
                 "kore_id": transaction_data.get("koreId"),
                 "broadcast_complete": True,
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             logger.info("  → Step 5: Reinstating vault pairings...")
@@ -268,21 +295,21 @@ class FNBAwanprop1BSettlement:
                 "status": "COMPLETED",
                 "reinstated_count": 1,
                 "configuration_restored": True,
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             logger.info("  → Step 6: Final sync and initialization...")
             workflow_steps["final_sync"] = {
                 "status": "COMPLETED",
                 "systems_synced": ["ULL", "MasterVault", "BALKC"],
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             result = {
                 "status": "RELEASE_WORKFLOW_COMPLETED",
                 "workflow_steps": workflow_steps,
                 "total_steps": len(workflow_steps),
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             self.transaction_results["phases"]["phase_2_release"] = result
@@ -298,11 +325,13 @@ class FNBAwanprop1BSettlement:
         logger.info("🔄 PHASE 3: Executing KIP resync workflow...")
 
         try:
-            payload = json.dumps({
-                "transactionId": transaction_data.get("transactionId"),
-                "koreId": transaction_data.get("koreId"),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
+            payload = json.dumps(
+                {
+                    "transactionId": transaction_data.get("transactionId"),
+                    "koreId": transaction_data.get("koreId"),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             lick_signature = self.generate_lick_signature(payload)
 
             kip_resync_data = {
@@ -318,12 +347,14 @@ class FNBAwanprop1BSettlement:
                     "reconciliation",
                     "gl_message_ack_reconcile",
                     "report_regeneration",
-                    "ull_anchoring"
-                ]
+                    "ull_anchoring",
+                ],
             }
 
             logger.info("  → Detecting and completing missing stages...")
-            logger.info("  → Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)...")
+            logger.info(
+                "  → Fetching existing artifacts (MT103, PACS008, vault certs, ledgers)..."
+            )
             logger.info("  → Rebuilding missing stages...")
             logger.info("  → Reconciling GL vs messages vs ACKs...")
             logger.info("  → Regenerating report pack...")
@@ -340,10 +371,12 @@ class FNBAwanprop1BSettlement:
                     "ledger_traces",
                     "compliance_certificates",
                     "deposit_slip",
-                    "payment_confirmation"
+                    "payment_confirmation",
                 ],
-                "ull_anchor_hash": hashlib.sha256(json.dumps(kip_resync_data).encode()).hexdigest(),
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "ull_anchor_hash": hashlib.sha256(
+                    json.dumps(kip_resync_data).encode()
+                ).hexdigest(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             self.transaction_results["phases"]["phase_3_kip_resync"] = result
@@ -354,7 +387,9 @@ class FNBAwanprop1BSettlement:
             logger.error(f"❌ Phase 3 failed: {str(e)}")
             raise
 
-    def phase_4_comprehensive_pdf_generation(self, all_data: Dict[str, Any]) -> Dict[str, Any]:
+    def phase_4_comprehensive_pdf_generation(
+        self, all_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Phase 4: Generate comprehensive PDF documentation"""
         logger.info("📄 PHASE 4: Generating comprehensive PDF documentation...")
 
@@ -367,31 +402,34 @@ class FNBAwanprop1BSettlement:
                 "transaction_core": {
                     "transaction_summary": True,
                     "transaction_status": payment_data.get("settlementStatus"),
-                    "ssi_details": self.fnb_config
+                    "ssi_details": self.fnb_config,
                 },
                 "messaging_evidence": {
                     "mt103_confirmation": True,
                     "pacs008_message": True,
                     "pacs002_acknowledgment": True,
                     "mt910_notification": True,
-                    "koreid_reference": payment_data.get("koreId")
+                    "koreid_reference": payment_data.get("koreId"),
                 },
                 "vault_evidence": {
                     "vault_certificates": True,
                     "vault_local_ids": True,
-                    "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B"
+                    "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
                 },
                 "compliance_approvals": {
                     "aml_kyc_results": True,
                     "compliance_certificates": True,
                     "approval_logs": True,
-                    "pid_codes": [payment_data.get("transactionId"), payment_data.get("koreId")]
+                    "pid_codes": [
+                        payment_data.get("transactionId"),
+                        payment_data.get("koreId"),
+                    ],
                 },
                 "ledger_notifications": {
                     "originator_gl": True,
                     "receiver_gl": True,
                     "system_notifications": True,
-                    "release_codes": True
+                    "release_codes": True,
                 },
                 "comprehensive_traces": {
                     "deep_ledger_trace_l3": True,
@@ -400,14 +438,14 @@ class FNBAwanprop1BSettlement:
                     "hummingbird_trace_l1_l6": True,
                     "sniffsniff_trace_l1_l6": True,
                     "deep_downstream_trace": True,
-                    "user_entity_interaction_log": True
+                    "user_entity_interaction_log": True,
                 },
                 "confirmations": {
                     "deposit_slip": True,
                     "payment_slip": True,
                     "branded_confirmation": True,
                     "ott_document": True,
-                    "remittance_advice": True
+                    "remittance_advice": True,
                 },
                 "assurance_anchors": {
                     "lick_notarization": True,
@@ -417,14 +455,14 @@ class FNBAwanprop1BSettlement:
                     "dao_signature": True,
                     "blockchain_anchor": True,
                     "ull_anchor": kip_data.get("ull_anchor_hash"),
-                    "qr_verification": True
+                    "qr_verification": True,
                 },
                 "release_notes": {
                     "fund_release_status": release_data.get("status"),
                     "workflow_completion": "FULL_RELEASE_WORKFLOW_COMPLETED",
                     "digital_notarization": "BLOCKCHAIN_ANCHORED",
-                    "four_signatory_approval": self.signatory_config
-                }
+                    "four_signatory_approval": self.signatory_config,
+                },
             }
 
             pdf_metadata = {
@@ -439,7 +477,7 @@ class FNBAwanprop1BSettlement:
                 "generation_timestamp": datetime.now(timezone.utc).isoformat(),
                 "output_formats": ["PDF", "DOCX"],
                 "verification_qr": True,
-                "tamper_protection": True
+                "tamper_protection": True,
             }
 
             pdf_filename = f"FNB_AWANPROP_1B_ZAR_COMPREHENSIVE_PACK_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
@@ -451,11 +489,13 @@ class FNBAwanprop1BSettlement:
                 "total_sections": len(pdf_sections),
                 "metadata": pdf_metadata,
                 "kip_pack_format": "FULL_COMPREHENSIVE",
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             self.transaction_results["phases"]["phase_4_pdf_generation"] = result
-            logger.info(f"✅ Phase 4 complete: Comprehensive PDF generated - {pdf_filename}")
+            logger.info(
+                f"✅ Phase 4 complete: Comprehensive PDF generated - {pdf_filename}"
+            )
             return result
 
         except Exception as e:
@@ -471,7 +511,9 @@ class FNBAwanprop1BSettlement:
         logger.info(f"Timestamp: {self.timestamp}")
         logger.info(f"Beneficiary: {self.fnb_config['account_name']}")
         logger.info(f"Account: {self.fnb_config['account_number']}")
-        logger.info(f"Amount: {self.fnb_config['amount']:,.2f} {self.fnb_config['currency']}")
+        logger.info(
+            f"Amount: {self.fnb_config['amount']:,.2f} {self.fnb_config['currency']}"
+        )
         logger.info("=" * 80)
 
         try:
@@ -487,12 +529,14 @@ class FNBAwanprop1BSettlement:
             all_data = {
                 "payment": payment_result,
                 "release": release_result,
-                "kip_resync": kip_result
+                "kip_resync": kip_result,
             }
             pdf_result = self.phase_4_comprehensive_pdf_generation(all_data)
 
             self.transaction_results["status"] = "COMPLETED"
-            self.transaction_results["completion_timestamp"] = datetime.now(timezone.utc).isoformat()
+            self.transaction_results["completion_timestamp"] = datetime.now(
+                timezone.utc
+            ).isoformat()
             self.transaction_results["summary"] = {
                 "payment_status": "EXECUTED",
                 "release_workflow_status": "COMPLETED",
@@ -505,7 +549,7 @@ class FNBAwanprop1BSettlement:
                 "kore_id": payment_result.get("koreId"),
                 "uetr": payment_result.get("uetr"),
                 "trn": payment_result.get("trn"),
-                "pdf_filename": pdf_result.get("pdf_filename")
+                "pdf_filename": pdf_result.get("pdf_filename"),
             }
 
             logger.info("=" * 80)
@@ -526,13 +570,16 @@ class FNBAwanprop1BSettlement:
             self.transaction_results["error"] = str(e)
             raise
 
+
 def main():
     try:
         settlement = FNBAwanprop1BSettlement()
         results = settlement.execute_comprehensive_workflow()
 
-        output_filename = f"fnb_awanprop_1b_comprehensive_results_{int(time.time())}.json"
-        with open(output_filename, 'w') as f:
+        output_filename = (
+            f"fnb_awanprop_1b_comprehensive_results_{int(time.time())}.json"
+        )
+        with open(output_filename, "w") as f:
             json.dump(results, f, indent=2)
 
         logger.info(f"\n📁 Results saved to: {output_filename}")
@@ -542,6 +589,7 @@ def main():
     except Exception as e:
         logger.error(f"Main execution failed: {str(e)}")
         return {"status": "FAILED", "error": str(e)}
+
 
 if __name__ == "__main__":
     main()

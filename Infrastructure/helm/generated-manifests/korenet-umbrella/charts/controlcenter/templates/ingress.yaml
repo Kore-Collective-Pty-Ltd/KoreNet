@@ -5,13 +5,22 @@ kind: Ingress
 metadata:
   name: korenet-controlcenter
   labels:
-    helm.sh/chart: controlcenter-1.0.0
+    helm.sh/chart: controlcenter-7.7.7
     app.kubernetes.io/name: controlcenter
     app.kubernetes.io/instance: korenet
-    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
   annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/client-max-body-size: "50m"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
     kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
 spec:
@@ -19,10 +28,10 @@ spec:
   tls:
     - hosts:
         - "admin.korenet.cloud"
-        - "payments.korenet.cloud"
         - "control.korenet.cloud"
         - "command.korenet.cloud"
-      secretName: korenet-api-tls
+        - "ops.korenet.cloud"
+      secretName: korenetcloud
   rules:
     - host: "admin.korenet.cloud"
       http:
@@ -31,19 +40,9 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-controlcenter
+                name: korenet-api
                 port:
-                  number: 80
-    - host: "payments.korenet.cloud"
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: korenet-controlcenter
-                port:
-                  number: 80
+                  number: 8080
     - host: "control.korenet.cloud"
       http:
         paths:
@@ -51,9 +50,9 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-controlcenter
+                name: korenet-api
                 port:
-                  number: 80
+                  number: 8080
     - host: "command.korenet.cloud"
       http:
         paths:
@@ -61,6 +60,16 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-controlcenter
+                name: korenet-api
                 port:
-                  number: 80
+                  number: 8080
+    - host: "ops.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 8080

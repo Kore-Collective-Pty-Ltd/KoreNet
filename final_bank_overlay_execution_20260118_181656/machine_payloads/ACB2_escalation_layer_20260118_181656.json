@@ -1,0 +1,64 @@
+{
+  "document_id": "ESC-ACB2-20260118_181656-63A94BCE",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ACB2",
+    "name": "ABANCA CORPORACION BANCARIA, SA, SUCURSAL EM PORTUGAL",
+    "swift": "CAGLPTPL",
+    "region": "EUROPE_WEST",
+    "currency": "EUR"
+  },
+  "internal_responsibility_domain": "ABANCA CORPORACION BANCARIA, SA, SUCURSAL EM PORTUGAL Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "ABANCA CORPORACION BANCARIA, SA, SUCURSAL EM PORTUGAL Treasury",
+    "compliance": "ABANCA CORPORACION BANCARIA, SA, SUCURSAL EM PORTUGAL Compliance",
+    "operations": "ABANCA CORPORACION BANCARIA, SA, SUCURSAL EM PORTUGAL Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 24,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 24,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 48,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 72,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 96,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 120,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 144,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "ECB",
+    "FCA",
+    "BaFin",
+    "DNB"
+  ],
+  "lick_signature": "LICK-5468B5B51B4AA0FB7F3F1CD9FED4723B",
+  "confirmation_hash": "4c46fe2c3747c3929c598c0b8095d3e732cf59c562baf0744064126c06ad44ad"
+}

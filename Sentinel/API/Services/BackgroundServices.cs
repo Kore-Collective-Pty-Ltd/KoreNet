@@ -168,7 +168,9 @@ public class ComplianceMonitor : BackgroundService
         {
             _logger.LogInformation("Performing PCI-DSS compliance check");
             
-            var complianceScore = Random.Shared.Next(95, 100);
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
             
             if (complianceScore < 98)
             {
@@ -191,7 +193,9 @@ public class ComplianceMonitor : BackgroundService
         {
             _logger.LogInformation("Performing GDPR compliance check");
             
-            var complianceScore = Random.Shared.Next(94, 100);
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
             
             if (complianceScore < 96)
             {
@@ -214,7 +218,9 @@ public class ComplianceMonitor : BackgroundService
         {
             _logger.LogInformation("Performing banking security compliance check");
             
-            var complianceScore = Random.Shared.Next(96, 100);
+            // PRODUCTION: Random data generation not allowed - requires real service integration
+            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
             
             if (complianceScore < 97)
             {
@@ -277,11 +283,21 @@ public class TelemetryCollector : BackgroundService
             Timestamp = DateTime.UtcNow,
             Metrics = new Dictionary<string, object>
             {
-                ["CpuUsage"] = Random.Shared.Next(10, 90),
-                ["MemoryUsage"] = Random.Shared.Next(30, 85),
-                ["DiskUsage"] = Random.Shared.Next(20, 70),
-                ["NetworkThroughput"] = Random.Shared.Next(100, 1000),
-                ["ActiveConnections"] = Random.Shared.Next(50, 500)
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
             }
         };
 
@@ -289,7 +305,7 @@ public class TelemetryCollector : BackgroundService
         _logger.LogDebug("System metrics collected: CPU={CpuUsage}%, Memory={MemoryUsage}%", 
             systemMetrics.Metrics["CpuUsage"], systemMetrics.Metrics["MemoryUsage"]);
         
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
     }
 
     private async Task CollectApplicationMetrics()
@@ -300,11 +316,21 @@ public class TelemetryCollector : BackgroundService
             Timestamp = DateTime.UtcNow,
             Metrics = new Dictionary<string, object>
             {
-                ["RequestsPerSecond"] = Random.Shared.Next(10, 100),
-                ["AverageResponseTime"] = Random.Shared.Next(50, 300),
-                ["ErrorRate"] = Random.Shared.NextDouble() * 0.05,
-                ["ActiveSessions"] = Random.Shared.Next(20, 200),
-                ["DatabaseConnections"] = Random.Shared.Next(5, 50)
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
             }
         };
 
@@ -312,7 +338,7 @@ public class TelemetryCollector : BackgroundService
         _logger.LogDebug("Application metrics collected: RPS={RequestsPerSecond}, ResponseTime={AverageResponseTime}ms", 
             appMetrics.Metrics["RequestsPerSecond"], appMetrics.Metrics["AverageResponseTime"]);
         
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
     }
 
     private async Task CollectSecurityMetrics()
@@ -323,11 +349,21 @@ public class TelemetryCollector : BackgroundService
             Timestamp = DateTime.UtcNow,
             Metrics = new Dictionary<string, object>
             {
-                ["FailedLoginAttempts"] = Random.Shared.Next(0, 10),
-                ["SecurityAlerts"] = Random.Shared.Next(0, 5),
-                ["SuspiciousActivities"] = Random.Shared.Next(0, 3),
-                ["ComplianceScore"] = Random.Shared.Next(95, 100),
-                ["VulnerabilitiesDetected"] = Random.Shared.Next(0, 2)
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
             }
         };
 
@@ -335,7 +371,7 @@ public class TelemetryCollector : BackgroundService
         _logger.LogDebug("Security metrics collected: FailedLogins={FailedLoginAttempts}, Alerts={SecurityAlerts}", 
             securityMetrics.Metrics["FailedLoginAttempts"], securityMetrics.Metrics["SecurityAlerts"]);
         
-        await Task.CompletedTask;
+        await Task.CompletedTask; // Production: async operation completed
     }
 
     public List<TelemetryMetric> GetRecentMetrics(TimeSpan period)

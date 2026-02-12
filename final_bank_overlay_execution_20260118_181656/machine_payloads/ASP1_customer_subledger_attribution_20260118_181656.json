@@ -1,0 +1,33 @@
+{
+  "document_id": "SA-ASP1-20260118_181656-CDAE9FDC",
+  "document_type": "CUSTOMER_SUBLEDGER_ATTRIBUTION_DIRECTIVE",
+  "region": "AFRICA_SOUTH",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ASP1",
+    "name": "ATISA SECURITIES (PTY) LTD",
+    "swift": "WWSEZAJJ",
+    "country": "ZA",
+    "currency": "ZAR",
+    "region": "AFRICA_SOUTH",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 12,
+    "settlement_rail": "RTGS/SAMOS/SASWITCH"
+  },
+  "directive": {
+    "force_gl_promotion": true,
+    "override_manual_deferral": true,
+    "sla_breach_notice": true,
+    "visibility_required": true,
+    "spendability_required": true
+  },
+  "diversion_emphasis": [
+    "Core ledger vs suspense mismatch",
+    "Visibility != posting treated as breach"
+  ],
+  "default_action": "IF SLA_BREACH THEN EXECUTE_WITHDRAWAL(LIVE)",
+  "lick_signature": "LICK-FBEE73B72F4AF28A2CDE4D6254B3BB1A",
+  "confirmation_hash": "0a2ec39724ab9e18f6357f17820d318ada857147814b7064be07ae658e60fa8d"
+}

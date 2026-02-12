@@ -1,15 +1,19 @@
 using KoreNet.API.Models;
+using KoreNet.API.Models.OpenBanking;
 
 namespace KoreNet.API.Services
 {
     public interface IOpenBankingService
     {
-        Task<IEnumerable<BankAccount>> GetAccountsAsync(string consentId, string region);
+        Task<IEnumerable<Models.BankAccount>> GetAccountsAsync(string consentId, string region);
         Task<PaymentInitiationResult> InitiatePaymentAsync(PaymentInitiationRequest request, string region);
         Task<PaymentStatus> GetPaymentStatusAsync(string paymentId);
         Task<ConsentAuthorizationResult> AuthorizeConsentAsync(ConsentAuthorizationRequest request, string region);
         Task<TransactionHistory> GetTransactionsAsync(string accountId, string consentId, DateTime? fromDate, DateTime? toDate);
         Task<BalanceInformation> GetBalanceAsync(string accountId, string consentId);
+        Task<BankConsent?> ExchangeCodeForTokenAsync(string code, string state);
+        Task<IEnumerable<BankConsent>> GetUserConsentsAsync(string userId);
+        Task<bool> RevokeConsentAsync(string consentId);
     }
 
     public interface IRegionalComplianceService
@@ -30,5 +34,16 @@ namespace KoreNet.API.Services
         Task RegisterSettlementEndpointAsync(string region, string endpointUrl, string authToken);
         Task ProcessBankTransferSettlementAsync(SettlementMessage message);
         Task ProcessStripeWebhookAsync(Stripe.Event stripeEvent, string payload);
+        
+        /// <summary>
+        /// Process ABSA OpenBanking webhook for bank payment status updates.
+        /// Updates escrow smart contract when bank confirms payment.
+        /// </summary>
+        Task<AbsaWebhookResult> ProcessAbsaOpenBankingWebhookAsync(AbsaOpenBankingWebhook webhook);
+        
+        /// <summary>
+        /// Validate ABSA OpenBanking webhook signature using LICK authentication.
+        /// </summary>
+        bool ValidateAbsaWebhookSignature(string payload, string signature, string timestamp);
     }
 }

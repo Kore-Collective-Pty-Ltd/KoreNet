@@ -1,0 +1,26 @@
+{
+  "timestamp": "2026-01-25T02:59:07.269094+00:00",
+  "output_directory": "/home/ubuntu/repos/KoreNet/t0_settlement_final_packs_20260125_025907",
+  "documents": {
+    "bofa_kairos_deposit_slip": "/home/ubuntu/repos/KoreNet/t0_settlement_final_packs_20260125_025907/DEPOSIT_SLIP_BOFA_KAIROS_1B_20260125_025907.pdf",
+    "bofa_kairos_final_pack": "/home/ubuntu/repos/KoreNet/t0_settlement_final_packs_20260125_025907/FINAL_PACK_INVESTEC_BOFA_KAIROS_1B_20260125_025907.pdf",
+    "schwab_24b_deposit_slip": "/home/ubuntu/repos/KoreNet/t0_settlement_final_packs_20260125_025907/DEPOSIT_SLIP_KORENET_SCHWAB_24B_20260125_025907.pdf",
+    "schwab_24b_final_pack": "/home/ubuntu/repos/KoreNet/t0_settlement_final_packs_20260125_025907/FINAL_PACK_SCHWAB_KORENET_24B_20260125_025907.pdf"
+  },
+  "payments": {
+    "bofa_kairos": {
+      "amount": "1000000000.0",
+      "currency": "USD",
+      "uetr": "4e5ca5949f084b2cb73595d1edc1d90e",
+      "kore_id": "KORE-TXN-70A90F00-26011403",
+      "beneficiary": "Kairos Solutions, Inc"
+    },
+    "schwab_24b": {
+      "amount": "24000000000.0",
+      "currency": "USD",
+      "uetr": "de32c47a8a7c4653918627ce068aebe6",
+      "kore_id": "04012601/E7EA52A7-04DF-492E-8D63-1F3B",
+      "beneficiary": "KoreNet T+0 Settlement Account"
+    }
+  }
+}

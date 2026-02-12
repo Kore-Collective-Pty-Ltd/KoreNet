@@ -1,0 +1,110 @@
+{
+  "messageId": "PACS008-PAY-20251223-C367",
+  "creationDateTime": "2025-12-23T20:56:40.497672+00:00",
+  "numberOfTransactions": "1",
+  "controlSum": 59675999.0,
+  "interbankSettlementDate": "2025-12-23",
+  "settlementMethod": "CLRG",
+  "settlementAccount": {
+    "identification": "62792142095",
+    "name": "Kore Collective Pty Ltd"
+  },
+  "instructingAgent": {
+    "financialInstitutionIdentification": {
+      "bicfi": "FIRNZAJJ",
+      "name": "First National Bank",
+      "clearingSystemMemberId": {
+        "clearingSystemId": "ZACSC",
+        "memberId": "250655"
+      }
+    }
+  },
+  "instructedAgent": {
+    "financialInstitutionIdentification": {
+      "bicfi": "ABSAZAJJ",
+      "name": "ABSA Bank Limited",
+      "clearingSystemMemberId": {
+        "clearingSystemId": "ZACSC",
+        "memberId": "632005"
+      }
+    }
+  },
+  "creditTransferTransactionInformation": {
+    "paymentIdentification": {
+      "instructionIdentification": "PAY-20251223-C367",
+      "endToEndIdentification": "5c1739f5-7a35-438f-95e3-e2fd81e8c998",
+      "transactionIdentification": "KORE-TXN-DA1C3878-C350",
+      "uetr": "5c1739f5-7a35-438f-95e3-e2fd81e8c998"
+    },
+    "paymentTypeInformation": {
+      "instructionPriority": "HIGH",
+      "serviceLevel": "URGP",
+      "localInstrument": "EFT",
+      "categoryPurpose": "SUPP"
+    },
+    "interbankSettlementAmount": {
+      "value": 59675999.0,
+      "currency": "ZAR"
+    },
+    "chargeBearer": "SHAR",
+    "debtor": {
+      "name": "Kore Collective Pty Ltd",
+      "postalAddress": {
+        "country": "ZA",
+        "addressLine": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+      }
+    },
+    "debtorAccount": {
+      "identification": {
+        "other": "62792142095"
+      }
+    },
+    "debtorAgent": {
+      "financialInstitutionIdentification": {
+        "bicfi": "FIRNZAJJ",
+        "name": "First National Bank",
+        "clearingSystemMemberId": {
+          "clearingSystemId": "ZACSC",
+          "memberId": "250655"
+        }
+      }
+    },
+    "creditor": {
+      "name": "PHAROAH AUTO INVESTMENTS",
+      "postalAddress": {
+        "addressLine": "15, 15th Street, Marlboro, Sandton",
+        "country": "ZA"
+      }
+    },
+    "creditorAccount": {
+      "identification": {
+        "other": "4066977251"
+      }
+    },
+    "creditorAgent": {
+      "financialInstitutionIdentification": {
+        "bicfi": "ABSAZAJJ",
+        "name": "ABSA Bank Limited",
+        "clearingSystemMemberId": {
+          "clearingSystemId": "ZACSC",
+          "memberId": "632005"
+        }
+      }
+    },
+    "remittanceInformation": {
+      "unstructured": [
+        "Payment of commercial invoice for Kore Collective",
+        "KoreID: KORE-TXN-DA1C3878-C350",
+        "UETR: 5c1739f5-7a35-438f-95e3-e2fd81e8c998",
+        "/ACK/REQUEST ACKNOWLEDGMENT"
+      ]
+    }
+  },
+  "supplementaryData": {
+    "orchestrator": "KoreOrchestrator",
+    "router": "KoreRouter",
+    "escrow": "Enabled",
+    "settlementType": "T+0",
+    "swiftNetMX": true
+  }
+}

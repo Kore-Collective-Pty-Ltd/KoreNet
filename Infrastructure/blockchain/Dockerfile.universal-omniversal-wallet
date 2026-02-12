@@ -1,0 +1,62 @@
+# Universal Omniversal Wallet
+# Supports all 109 mainnets + all fiat + all CBDCs
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install dependencies
+RUN apt-get update && apt-get install -y \
+    wget curl ca-certificates gnupg jq \
+    python3 python3-pip nodejs npm \
+    libusb-1.0-0-dev libudev-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python wallet libraries
+RUN pip3 install \
+    web3==6.11.3 \
+    eth-account==0.10.0 \
+    bitcoinlib==0.6.14 \
+    tronpy==0.4.0 \
+    requests==2.31.0 \
+    fastapi==0.104.1 \
+    uvicorn==0.24.0 \
+    redis==5.0.1 \
+    psycopg2-binary==2.9.9 \
+    cryptography==41.0.7 \
+    mnemonic==0.20 \
+    bip32==3.4 \
+    pycryptodome==3.19.0
+
+# Install hardware wallet support
+RUN pip3 install ledgerblue==0.1.48 trezor==0.13.8
+
+# Create wallet user
+RUN useradd -r -m -s /bin/bash wallet
+
+# Create directories
+RUN mkdir -p /etc/wallet /var/lib/wallet /var/log/wallet \
+    && chown -R wallet:wallet /etc/wallet /var/lib/wallet /var/log/wallet
+
+# Copy wallet files
+COPY universal-omniversal-wallet-config.yaml /etc/wallet/config.yaml
+COPY universal-wallet-manager.py /usr/local/bin/wallet-manager.py
+COPY universal-wallet-api.py /usr/local/bin/wallet-api.py
+COPY universal-wallet-signer.py /usr/local/bin/wallet-signer.py
+COPY universal-wallet-entrypoint.sh /usr/local/bin/entrypoint.sh
+
+RUN chmod +x /usr/local/bin/entrypoint.sh \
+    /usr/local/bin/wallet-manager.py \
+    /usr/local/bin/wallet-api.py \
+    /usr/local/bin/wallet-signer.py
+
+# Expose ports (API: 8092, WebSocket: 8093, Metrics: 9097)
+EXPOSE 8092 8093 9097
+
+WORKDIR /etc/wallet
+USER wallet
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:8092/health || exit 1
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["start"]

@@ -1,0 +1,58 @@
+[
+  {
+    "entity": "NOMFC",
+    "result": {
+      "success": false,
+      "error": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"request\":[\"The request field is required.\"],\"$.limitLevel\":[\"The JSON value could not be converted to KoreNet.API.Models.AccountLimitLevel. Path: $.limitLevel | LineNumber: 0 | BytePositionInLine: 831.\"]},\"traceId\":\"00-e6a55047bd1c2f08fbc5e69e4c90675f-ed93d1dd413e2993-01\"}",
+      "status_code": 400
+    }
+  },
+  {
+    "entity": "Kore Collective Pty Ltd",
+    "result": {
+      "success": false,
+      "error": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"request\":[\"The request field is required.\"],\"$.limitLevel\":[\"The JSON value could not be converted to KoreNet.API.Models.AccountLimitLevel. Path: $.limitLevel | LineNumber: 0 | BytePositionInLine: 995.\"]},\"traceId\":\"00-c430d2fa1ab25604c394cf23879cb910-8509b7c972f4abbb-01\"}",
+      "status_code": 400
+    }
+  },
+  {
+    "entity": "Bryan Wayne Maiden",
+    "result": {
+      "success": false,
+      "error": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"request\":[\"The request field is required.\"],\"$.limitLevel\":[\"The JSON value could not be converted to KoreNet.API.Models.AccountLimitLevel. Path: $.limitLevel | LineNumber: 0 | BytePositionInLine: 653.\"]},\"traceId\":\"00-f1a9e33e69603e8edc91da575b6ce840-0f3437ae9fb4a125-01\"}",
+      "status_code": 400
+    }
+  },
+  {
+    "entity": "David A Ford",
+    "result": {
+      "success": false,
+      "error": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"request\":[\"The request field is required.\"],\"$.limitLevel\":[\"The JSON value could not be converted to KoreNet.API.Models.AccountLimitLevel. Path: $.limitLevel | LineNumber: 0 | BytePositionInLine: 640.\"]},\"traceId\":\"00-e2f65994ea48b56b901c2e48ee0cf184-49e03cbe10e62258-01\"}",
+      "status_code": 400
+    }
+  },
+  {
+    "entity": "Francis Hendrika van Heerden",
+    "result": {
+      "success": false,
+      "error": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"request\":[\"The request field is required.\"],\"$.limitLevel\":[\"The JSON value could not be converted to KoreNet.API.Models.AccountLimitLevel. Path: $.limitLevel | LineNumber: 0 | BytePositionInLine: 674.\"]},\"traceId\":\"00-f8c99b9a316ac5ece1abfd42e9ae6193-b6abfb04ad793475-01\"}",
+      "status_code": 400
+    }
+  },
+  {
+    "entity": "Marjorie Bingham",
+    "result": {
+      "success": false,
+      "error": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"request\":[\"The request field is required.\"],\"$.limitLevel\":[\"The JSON value could not be converted to KoreNet.API.Models.AccountLimitLevel. Path: $.limitLevel | LineNumber: 0 | BytePositionInLine: 648.\"]},\"traceId\":\"00-286d0ef044f3c23817ba40089d8deca9-cd05b21177a58782-01\"}",
+      "status_code": 400
+    }
+  },
+  {
+    "entity": "Attorneys Trust Account",
+    "result": {
+      "success": false,
+      "error": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"request\":[\"The request field is required.\"],\"$.accountType\":[\"The JSON value could not be converted to KoreNet.API.Models.AccountType. Path: $.accountType | LineNumber: 0 | BytePositionInLine: 104.\"]},\"traceId\":\"00-095a907f6f18babf6f654ebe58acf397-d2aa515ac396188e-01\"}",
+      "status_code": 400
+    }
+  }
+]

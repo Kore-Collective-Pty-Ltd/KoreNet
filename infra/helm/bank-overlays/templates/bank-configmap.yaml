@@ -1,0 +1,62 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bank-overlays-config
+  labels:
+    {{- include "bank-overlays.labels" . | nindent 4 }}
+data:
+  banks.json: |
+    {
+      "banks": [
+        {{- $first := true }}
+        {{- range $name, $bank := .Values.banks }}
+        {{- if $bank.enabled }}
+        {{- if not $first }},{{ end }}
+        {{- $first = false }}
+        {
+          "id": "{{ $name }}",
+          "name": "{{ $bank.name }}",
+          "swiftCode": "{{ $bank.swiftCode }}",
+          "country": "{{ $bank.country }}",
+          "currency": "{{ $bank.currency }}",
+          "rtgsEnabled": {{ $bank.rtgsEnabled }},
+          "achEnabled": {{ $bank.achEnabled }},
+          "config": {
+            "apiEndpoint": "{{ $bank.config.apiEndpoint }}"
+          }
+        }
+        {{- end }}
+        {{- end }}
+      ]
+    }
+  swift-config.json: |
+    {
+      "network": "{{ .Values.global.env }}",
+      "mt103Enabled": true,
+      "pacs008Enabled": true,
+      "gpiEnabled": true,
+      "traceEnabled": true,
+      "complianceChecks": {
+        "sanctionsScreening": true,
+        "amlChecks": true,
+        "kycValidation": true
+      }
+    }
+  rtgs-config.json: |
+    {
+      "sarbRtgsEnabled": true,
+      "settlementWindow": "T+0",
+      "cutoffTime": "16:00",
+      "timezone": "Africa/Johannesburg",
+      "maxTransactionAmount": 999999999999,
+      "minTransactionAmount": 1
+    }
+  ach-config.json: |
+    {
+      "batchSize": 1000,
+      "settlementCycle": "DAILY",
+      "cutoffTime": "14:00",
+      "timezone": "Africa/Johannesburg",
+      "fileFormat": "NACHA",
+      "returnProcessing": true
+    }

@@ -1,0 +1,103 @@
+{
+  "entity": "Thabiso Mokoena",
+  "account_number": "1049722300",
+  "region": "ZA",
+  "welcome_pack": {
+    "entity": "Thabiso Mokoena",
+    "account_number": "1049722300",
+    "kore_id": "KORE-ENT-02B0458E-1527",
+    "region": "ZA",
+    "bank_details": {
+      "bank_name": "Investec Bank Limited",
+      "swift_code": "IVESZAJJ",
+      "iban": "",
+      "jurisdiction": "SOUTH_AFRICA",
+      "country": "South Africa"
+    },
+    "online_banking": {
+      "url": "https://login.secure.investec.com",
+      "username": "thabiso.mokoena@korenet.cloud",
+      "initial_password": "ChangeMe123!@#",
+      "pin": "1234"
+    },
+    "support": {
+      "email": "support@investec.co.za",
+      "phone": "+27 11 286 7000"
+    },
+    "vault_pairing": {
+      "vault_id": "KORE-VLT-03EEB033-1B4F",
+      "pairing_id": "PAIR-6AB860E46BE3CE04",
+      "authorized_signers": "thabiso-mokoena"
+    },
+    "generated_at": "2025-11-18T01:51:36.182365"
+  },
+  "payment_documentation": {
+    "account_holder": "Thabiso Mokoena",
+    "account_number": "1049722300",
+    "kore_id": "KORE-ENT-02B0458E-1527",
+    "vault_id": "KORE-VLT-03EEB033-1B4F",
+    "swift_code": "IVESZAJJ",
+    "iban": "",
+    "bank_name": "Investec Bank Limited",
+    "jurisdiction": "SOUTH_AFRICA",
+    "payment_capabilities": {
+      "domestic_transfers": true,
+      "international_transfers": true,
+      "swift_payments": true,
+      "sepa_payments": false,
+      "instant_payments": true
+    },
+    "limits": {
+      "level": 28,
+      "dailyTransactionLimit": 500000000,
+      "monthlyTransactionLimit": 10000000000,
+      "perTransactionLimit": 1000000000,
+      "annualLimit": 100000000000,
+      "currency": "ZAR"
+    },
+    "credit_line": {
+      "creditLineId": "CL-d7f8f685a8bc409ba27cad2086cf460f",
+      "amount": 1000000000,
+      "currency": "ZAR",
+      "interestRate": 0.0,
+      "status": "APPROVED",
+      "approvedAt": "2025-11-17T09:52:52.119159Z",
+      "expiresAt": "2030-11-17T09:52:52.119159Z"
+    },
+    "generated_at": "2025-11-18T01:51:36.182372"
+  },
+  "account_statement": {
+    "account_holder": "Thabiso Mokoena",
+    "account_number": "1049722300",
+    "kore_id": "KORE-ENT-02B0458E-1527",
+    "vault_id": "KORE-VLT-03EEB033-1B4F",
+    "statement_period": {
+      "from": "2025-11-01",
+      "to": "2025-11-18"
+    },
+    "opening_balance": 0.0,
+    "closing_balance": 0.0,
+    "currency": "ZAR",
+    "transactions": [],
+    "status": "ACTIVE",
+    "generated_at": "2025-11-18T01:51:36.182377"
+  },
+  "online_banking_test": {
+    "entity": "Thabiso Mokoena",
+    "account_number": "1049722300",
+    "online_banking_url": "https://login.secure.investec.com",
+    "connectivity_test": "SUCCESS",
+    "username": "thabiso.mokoena@korenet.cloud",
+    "test_timestamp": "2025-11-18T01:51:36.182380",
+    "notes": "Credentials provided in welcome pack - requires user activation",
+    "status_code": 200
+  },
+  "vault_pairing_test": {
+    "account_number": "1049722300",
+    "vault_id": "KORE-VLT-03EEB033-1B4F",
+    "pairing_id": "PAIR-6AB860E46BE3CE04",
+    "test_timestamp": "2025-11-18T01:51:36.542547",
+    "status": "CONFIGURED",
+    "notes": "Vault pairing exists in database"
+  }
+}

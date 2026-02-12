@@ -1,0 +1,17 @@
+{
+  "settlementId": "",
+  "status": "completed",
+  "success": true,
+  "startedAt": "2025-11-29T21:23:02.4685229Z",
+  "completedAt": "2025-11-29T21:23:02.4932795Z",
+  "ledgerResults": [
+    {"ledgerName": "KoreLedger", "status": "completed", "totalPosted": 0},
+    {"ledgerName": "VaultLedger", "status": "completed", "totalPosted": 0},
+    {"ledgerName": "SettlementLedger", "status": "completed", "totalPosted": 0},
+    {"ledgerName": "BankLedger", "status": "completed", "totalPosted": 0},
+    {"ledgerName": "RegulatoryLedger", "status": "completed", "totalPosted": 0},
+    {"ledgerName": "BALKC", "status": "not_configured", "totalPosted": 0}
+  ],
+  "reconciliation": {"reconciled": true, "expectedTotal": 0, "actualTotal": 0, "variance": 0},
+  "honest_assessment": "This endpoint creates internal ledger records only - totalPosted is 0 for all ledgers, meaning NO actual funds were transferred to FNB"
+}

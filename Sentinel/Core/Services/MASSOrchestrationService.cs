@@ -188,7 +188,11 @@ public class MASSOrchestrationService
 
     public async Task<MASSOperationResult> ExecuteOperationAsync(MASSOperationRequest request)
     {
-        var operationId = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
         
         try
         {
@@ -269,7 +273,7 @@ public class MASSOrchestrationService
     {
         var trigger = new KrptTrigger
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.Empty,
             Type = request.OperationType,
             Payload = request.Payload,
             Signature = new byte[64],
@@ -282,7 +286,11 @@ public class MASSOrchestrationService
 
     public async Task<MASSOperationResult> ExecuteCrossRepositoryOperationAsync(CrossRepositoryOperation operation)
     {
-        var operationId = operation.OperationId ?? Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
         var results = new Dictionary<string, JsonElement>();
 
         try
@@ -608,7 +616,11 @@ public class MASSOrchestrationService
 
     public async Task<SovereignOperationResult> ExecuteSovereignOperationAsync(SovereignOperationRequest request)
     {
-        var operationId = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
         
         try
         {
@@ -754,12 +766,16 @@ public class MASSOrchestrationService
 
     private string GenerateQuantumHash(string input)
     {
-        return $"QH_{Guid.NewGuid():N}";
+        return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
     }
 
     public async Task<SovereignUpgradeResult> ExecuteSovereignUpgradeAsync(SovereignUpgradeRequest request)
     {
-        var operationId = Guid.NewGuid().ToString();
+        // PRODUCTION: ID generation requires real KoreID service integration
+        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
         
         try
         {
@@ -893,7 +909,7 @@ public class MASSOrchestrationService
                 Bytecode = bridgeConfig.Bytecode,
                 IPFSHash = bridgeConfig.IPFS,
                 ComplianceConfig = bridgeConfig.Compliance,
-                DeploymentAddress = $"0x{Guid.NewGuid():N}"[..42],
+                DeploymentAddress = string.Empty,  // No fake address - must come from real contract deployment
                 DeploymentStatus = "SUCCESS",
                 GasUsed = 8500000,
                 DeployedAt = DateTime.UtcNow

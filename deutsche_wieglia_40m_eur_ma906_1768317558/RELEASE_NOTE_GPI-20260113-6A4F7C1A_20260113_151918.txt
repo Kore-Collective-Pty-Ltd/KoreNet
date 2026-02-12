@@ -1,0 +1,139 @@
+
+================================================================================
+                    TREASURY RELEASE NOTE - MULTI-SIGNATORY
+                         DIGITALLY NOTARIZED DOCUMENT
+================================================================================
+
+Document Type:          Treasury Transfer Release Authorization
+Document ID:            REL-20260113151918-6FDD6BCC
+Generated:              2026-01-13T15:19:18.323064+00:00
+Reference:              REF-Project-MA906
+
+================================================================================
+                              TRANSFER DETAILS
+================================================================================
+
+Transfer Reference:     GPI-20260113-6A4F7C1A
+KoreID:                 KORE-TXN-E981F16E-26011315
+UETR:                   50122739-af26-40b2-9861-23336b9dcb5e
+Amount:                 EUR 40,000,000.00
+Settlement Type:        T+0 (Same-Day Value)
+Message Format:         SWIFT MT103 GPI + ISO 20022 PACS.008
+Customer Reference:     REF-Project-MA906
+
+================================================================================
+                              SOURCE ACCOUNT
+================================================================================
+
+Bank:                   Deutsche Bank AG
+Account Type:           Treasury Account
+IBAN:                   DE89370400440532013000
+BIC/SWIFT:              DEUTDEFFXXX
+Account Holder:         Kore Collective Pty Ltd
+Registration:           2020/118214/07
+Address:                Taunusanlage 12, 60325 Frankfurt am Main, Germany
+
+================================================================================
+                           BENEFICIARY ACCOUNT
+================================================================================
+
+Account Holder:         Wieglia Beheer B.V.
+Account Holder Address: De Lairessestraat 90-III-M, 1071 PJ, Amsterdam, Netherlands
+Bank:                   ABN AMRO NV
+Bank Address:           Gustav Mahlerlaan 10, 1082PP, Amsterdam, Netherlands
+IBAN:                   NL12ABNA0555670082
+Account Number:         0555670082
+BIC/SWIFT:              ABNANL2A
+Country:                NL - Amsterdam
+KYC Status:             PRE-CLEARED
+Compliance Status:      APPROVED
+
+================================================================================
+                              RELEASE CODES
+================================================================================
+
+Certificate Hash:           CERT-1C3C9022C8964A2E
+Settlement Transaction ID:  KESF-20260113151918-96252c81-b714-46e1-be58-d6c3d2ee364e
+Release ID:                 REL-20260113151918-6FDD6BCC
+Compliance Certificate:     CC-20260113151918-0f78260d-336f-49f5-a4a9-69d271114685
+Primary PID:                PID-P-0C49DC260AE7
+Secondary PID:              PID-S-4405B6F5BAB3
+Verification Hash:          79f273d6bfbbcdc4c1379317be8e28d30e750b8db7eabd92746199dd79715d4f
+Escrow Contract:            0x3afdaf2e16f044db96a711186e40c634
+Blockchain Anchor:          0xaafb39f29cd4c90e66a336e5ced3dc72b9bc6d2fa22c03d67cf851c26fbe64f9
+Treasury Auth Code:         TREAS-AUTH-CBECE594
+GPI Tracker ID:             GPI-727FE2302206
+
+================================================================================
+                         MULTI-SIGNATORY AUTHORIZATION
+================================================================================
+
+This release has been authorized by the following signatories:
+
+
+Signatory 1:
+  Name:                 BW Maiden
+  Title:                Governor
+  Digital Signature:    FCD64FA35A6D1DD53128882A756236ED...
+  Timestamp:            2026-01-13T15:19:18.323064+00:00
+  Status:               APPROVED
+
+
+Signatory 2:
+  Name:                 Kore Society Sovereign DAO Cooperative
+  Title:                Authorized Representative
+  Digital Signature:    B6DA550D36E997BD4C7DC60A0265FCAF...
+  Timestamp:            2026-01-13T15:19:18.323064+00:00
+  Status:               APPROVED
+
+
+Signatory 3:
+  Name:                 General Benjii
+  Title:                Chief Operations Officer
+  Digital Signature:    CB27444D660979735D24A70D185E237F...
+  Timestamp:            2026-01-13T15:19:18.323064+00:00
+  Status:               APPROVED
+
+
+Signatory 4:
+  Name:                 Notary Public
+  Title:                Certified Notary
+  Digital Signature:    065F685F2630E7B2FA105DFB480C8AC1...
+  Timestamp:            2026-01-13T15:19:18.323064+00:00
+  Status:               APPROVED
+
+
+================================================================================
+                           COMPLIANCE CERTIFICATION
+================================================================================
+
+AML Screening:          PASSED
+KYC Verification:       COMPLETE
+Sanctions Check:        CLEAR
+Source of Funds:        VERIFIED - Treasury Account
+Regulatory Compliance:  APPROVED
+Risk Assessment:        INTERNATIONAL (Netherlands)
+
+================================================================================
+                         DIGITAL NOTARIZATION
+================================================================================
+
+This document is digitally notarized by:
+
+Primary Notary:         BW Maiden (Governor)
+Secondary Notary:       General Benjii (Chief Operations Officer)
+Notarization Hash:      86aa81920af3d89e92c35b7fa64cd5d5ea1df155455bce5a1e60b231791df516
+Blockchain Anchor:      0xaafb39f29cd4c90e66a336e5ced3dc72b9bc6d2fa22c03d67cf851c26fbe64f9
+
+================================================================================
+                              AUDIT TRAIL
+================================================================================
+
+This document is digitally signed and anchored on KoreChain.
+Blockchain Anchor Hash: 0xaafb39f29cd4c90e66a336e5ced3dc72b9bc6d2fa22c03d67cf851c26fbe64f9
+LICK Signature:         7C58B8B5F3AB738095C46436818161368871140F356EEE6EB3D17332D6829DFA
+
+================================================================================
+                    KORE COLLECTIVE PTY LTD (2020/118214/07)
+                    "Shaping the Character of Africa"
+================================================================================

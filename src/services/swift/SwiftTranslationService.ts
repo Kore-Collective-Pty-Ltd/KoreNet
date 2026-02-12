@@ -362,8 +362,20 @@ export class SwiftTranslationService extends EventEmitter {
      * Calculate cache hit rate
      */
     private calculateCacheHitRate(): number {
-        // Implementation would track cache hits vs misses
-        return 0.85; // Placeholder
+        // PRODUCTION: Placeholder cache hit rate is not allowed in production
+        const isProduction = process.env.NODE_ENV === 'production' || 
+                            process.env.KORENET_ENVIRONMENT === 'production';
+        
+        if (isProduction) {
+            throw new Error(
+                'Placeholder cache hit rate is not allowed in production. ' +
+                'Implement real cache hit tracking. ' +
+                'Set NODE_ENV=development to enable placeholder values for testing.'
+            );
+        }
+        
+        // Development/test placeholder - NOT FOR PRODUCTION USE
+        return 0.85;
     }
 
     /**

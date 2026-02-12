@@ -20,7 +20,7 @@ namespace Fabric.Data.Repositories
 
         public async Task<StagedTransactionEntity> PrepareAsync(StagedTransactionEntity entity, CancellationToken ct = default)
         {
-            entity.Id = entity.Id == Guid.Empty ? Guid.NewGuid() : entity.Id;
+            entity.Id = entity.Id == Guid.Empty ? Guid.Empty : entity.Id;
             entity.State = StagedTransactionState.Prepared;
             entity.PreparedAt = DateTimeOffset.UtcNow;
             await _db.StagedTransactions.AddAsync(entity, ct);

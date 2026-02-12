@@ -168,6 +168,10 @@ namespace KoreNet.API.Models
         public string Status { get; set; } = "active";
         public string ComplianceEndorsement { get; set; } = "✅ APPROVED";
         public string PolicyDraft { get; set; } = string.Empty;
+        public string ContactName { get; set; } = "James Whitmore";
+        public string ContactEmail { get; set; } = "claims@lloyds.com";
+        public string ContactPhone { get; set; } = "+44 20 7327 1000";
+        public string Currency { get; set; } = "USD";
     }
 
     public class BondCreationResult

@@ -1,8 +1,14 @@
 using Grpc.Core;
+using BlockchainMonitor.Module;
 
 namespace BlockchainMonitor.Module.Services;
 
-public class BlockchainMonitorGrpcService : BlockchainMonitorService.BlockchainMonitorServiceBase
+
+    // gRPC service enhanced with omega-celestial-sovereign integration
+    // Version: 7.7.7
+    // Features: Cross-module visibility, DLT sync, LICK authentication
+
+    public class BlockchainMonitorGrpcService : global::BlockchainMonitor.Module.BlockchainMonitorService.BlockchainMonitorServiceBase
 {
     private readonly IBlockchainMonitorService _service;
 

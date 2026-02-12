@@ -1,0 +1,15 @@
+{
+  "timestamp": "2025-10-29T03:36:30.201752+00:00",
+  "results": [
+    {
+      "status": "failed",
+      "payment": "$2B USD",
+      "error": "All endpoints failed"
+    },
+    {
+      "status": "failed",
+      "payment": "50K ZAR",
+      "error": "All endpoints failed"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "execution_id": "T2T-234M-20260101_204144-6295F93D",
+  "kore_id": "KORE-TXN-01012620/CA83-D4A2",
+  "uetr": "250e23d4-3e31-4b76-a0c0-f236cacd5c28",
+  "trn": "T2T-234M-20260101204144-456E2383",
+  "events": [
+    {
+      "sequence": 1,
+      "event": "TRANSFER_INITIATED",
+      "timestamp": "2026-01-01T20:41:44.964613Z",
+      "details": "Treasury transfer initiated: $234000000.00 USD"
+    },
+    {
+      "sequence": 2,
+      "event": "LICK_AUTHENTICATION",
+      "timestamp": "2026-01-01T20:41:44.964659Z",
+      "details": "11 LICK variants verified"
+    },
+    {
+      "sequence": 3,
+      "event": "UV_ACKNOWLEDGMENT",
+      "timestamp": "2026-01-01T20:41:44.964687Z",
+      "details": "8 UV variants acknowledged"
+    },
+    {
+      "sequence": 4,
+      "event": "PRIMEVAL_GRANDMASTER_AUTH",
+      "timestamp": "2026-01-01T20:41:44.964704Z",
+      "details": "5 Primeval Grandmaster authorizations"
+    },
+    {
+      "sequence": 5,
+      "event": "OMNIVISION_ACTIVATED",
+      "timestamp": "2026-01-01T20:41:44.964738Z",
+      "details": "Tracking ID: OMNI-9D07B96A"
+    },
+    {
+      "sequence": 6,
+      "event": "GENESIS_AUTHORIZED",
+      "timestamp": "2026-01-01T20:41:44.964775Z",
+      "details": "Authorization ID: GEN-AUTH-C4DDE534"
+    },
+    {
+      "sequence": 7,
+      "event": "MT910_REQUESTED",
+      "timestamp": "2026-01-01T20:41:44.964809Z",
+      "details": "MT910 ID: MT910-20260101_204144-8C2EAEE0"
+    },
+    {
+      "sequence": 8,
+      "event": "CREDIT_TO_BENEFICIARY_LEDGER",
+      "timestamp": "2026-01-01T20:41:44.964829Z",
+      "details": "Funds credited to beneficiary ledger"
+    },
+    {
+      "sequence": 9,
+      "event": "DYNAMICS_ENTRY_CREATED",
+      "timestamp": "2026-01-01T20:41:44.964846Z",
+      "details": "Case ID: DYN-F20BB803 - Released to beneficiary ledger"
+    },
+    {
+      "sequence": 10,
+      "event": "SETTLEMENT_COMPLETE",
+      "timestamp": "2026-01-01T20:41:44.964905Z",
+      "details": "T+0 settlement complete - Funds SPENDABLE"
+    }
+  ],
+  "final_status": "SETTLEMENT_COMPLETE",
+  "funds_status": "SPENDABLE"
+}

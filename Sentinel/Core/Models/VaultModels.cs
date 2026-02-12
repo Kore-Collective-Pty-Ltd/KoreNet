@@ -34,7 +34,11 @@ public class LICKKey
 
 public class ApiKey
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // PRODUCTION: ID generation requires real KoreID service integration
+    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            var idBytes = new byte[16];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
     public string KeyId { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string KeyValue { get; set; } = string.Empty;

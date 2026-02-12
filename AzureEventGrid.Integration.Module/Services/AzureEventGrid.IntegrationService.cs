@@ -4,14 +4,14 @@ using Microsoft.Extensions.Logging;
 
 namespace AzureEventGrid.Integration.Module.Services;
 
-public class AzureEventGrid.IntegrationService : IAzureEventGrid.IntegrationService
+public class AzureEventGridIntegrationService : IAzureEventGridIntegrationService
 {
-    private readonly ILogger<AzureEventGrid.IntegrationService> _logger;
+    private readonly ILogger<AzureEventGridIntegrationService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
 
-    public AzureEventGrid.IntegrationService(
-        ILogger<AzureEventGrid.IntegrationService> logger,
+    public AzureEventGridIntegrationService(
+        ILogger<AzureEventGridIntegrationService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger)
     {

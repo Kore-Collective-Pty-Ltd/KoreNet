@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Messaging;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Messaging;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using Prometheus;
 using System;
 using System.Diagnostics;
@@ -163,13 +163,5 @@ namespace KoreNet.API.Services
             
             await _auditTrail.LogAsync("VaultEventBroadcasted", new { eventType, eventData });
         }
-    }
-
-    public class VaultOperationResult
-    {
-        public bool Success { get; set; }
-        public string VaultId { get; set; }
-        public string TransactionId { get; set; }
-        public string Message { get; set; }
     }
 }

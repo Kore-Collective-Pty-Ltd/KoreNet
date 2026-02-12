@@ -1,0 +1,34 @@
+{
+  "document_type": "MT950_STATEMENT",
+  "account_holder": "ZIZHOU PROJECT ENGINEERS AND CONSULTANTS",
+  "account_number": "63073906209",
+  "account_type": "Platinum Business Account",
+  "bank": "First National Bank",
+  "swift_code": "FIRNZAJJ",
+  "branch_code": "250655",
+  "currency": "ZAR",
+  "statement_period": {
+    "start": "2025-12-28T14:06:50.498054",
+    "end": "2026-01-27T14:06:50.498054"
+  },
+  "balances": {
+    "opening": 1500000.0,
+    "closing": 7773500.0,
+    "available": 7773500.0,
+    "total_credits": 7050000.0,
+    "total_debits": 776500.0
+  },
+  "transaction_count": 9,
+  "authentication": {
+    "lick_enabled": true,
+    "lick_variants": 21,
+    "uv_enabled": true,
+    "uv_variants": 16,
+    "omnivision_enabled": true
+  },
+  "generated_at": "2026-01-27T14:06:50.498054",
+  "files": {
+    "swift_message": "MT950_ZIZHOU_FNB_Platinum_Business_20260127_140650.txt",
+    "pdf_statement": "MT950_ZIZHOU_FNB_Platinum_Business_20260127_140650.pdf"
+  }
+}

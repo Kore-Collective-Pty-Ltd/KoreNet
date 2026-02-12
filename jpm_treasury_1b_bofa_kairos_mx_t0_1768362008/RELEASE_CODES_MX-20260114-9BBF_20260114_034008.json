@@ -1,0 +1,16 @@
+{
+  "certificateHash": "74bf0a7ba45c800170f3e5025112f1d8",
+  "settlementTransactionId": "KESF-20260114-e9ed2c372deb",
+  "releaseId": "REL-20260114034008-184966A7",
+  "complianceCertificateNumber": "CC-20260114-37cca0d0a324",
+  "primaryPID": "PID-P-B5D2CEE5F114",
+  "secondaryPID": "PID-S-1ED29A0FFA8C",
+  "verificationHash": "92779a7ecd21171bf3da019b0f7d952a2b3adcc18d6faca34a27f24a67826deb",
+  "escrowContractAddress": "0x95ecf34e96c543f68ec138dd3b27c8df",
+  "blockchainAnchorHash": "d8d70d4cb61a667b63da5b58b275bbff51211a023b0be766ec06d0abd5e849ce",
+  "fedwireConfirmationNumber": "FW17683620081A824B",
+  "treasuryAuthCode": "GBCC-AUTH-33E9333E",
+  "gpiTrackerId": "GPI-6CBDD9B5435744DA",
+  "nostroReconciliationId": "NOSTRO-20260114034008-4FC45C07",
+  "mxMessageId": "MX-MSG-47F8D1965BA3"
+}

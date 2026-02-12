@@ -1,0 +1,101 @@
+@page "/ssi"
+@inject Sentinel.OmniView.Console.Services.OmniViewClient Client
+@using Sentinel.OmniView.Console.Models
+
+<h1>SSI / KoreID Mapping</h1>
+
+<div class="ssi-search">
+    <label>KoreID:</label>
+    <input @bind="_koreId" placeholder="KORE-ZA-FNB-0001" />
+    <button @onclick="LookupKoreId">Lookup</button>
+</div>
+
+@if (_lookupResultMessage is not null)
+{
+    <p>@_lookupResultMessage</p>
+}
+
+@if (_koreIdResult is not null)
+{
+    <h3>Result for @_koreId</h3>
+    <pre>@System.Text.Json.JsonSerializer.Serialize(_koreIdResult,
+        new System.Text.Json.JsonSerializerOptions { WriteIndented = true })</pre>
+}
+
+<h2>All SSI Records (sample)</h2>
+
+@if (_loadingAll)
+{
+    <p>Loading SSI table…</p>
+}
+else if (_all.Count == 0)
+{
+    <p>No SSI entries configured.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>KoreId</th>
+                <th>Bank</th>
+                <th>Country</th>
+                <th>SWIFT</th>
+                <th>Routing</th>
+                <th>Account</th>
+                <th>Default?</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var s in _all)
+        {
+            <tr>
+                <td>@s.KoreId</td>
+                <td>@s.BankName</td>
+                <td>@s.Country</td>
+                <td>@s.SwiftBic</td>
+                <td>@s.LocalRoutingCode</td>
+                <td>@s.AccountNumber</td>
+                <td>@(s.IsDefaultForBank ? "Yes" : "No")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@code {
+    private bool _loadingAll = true;
+    private string _koreId = "KORE-ZA-FNB-0001";
+    private string? _lookupResultMessage;
+    private SettlementInstruction? _koreIdResult;
+    private List<SettlementInstruction> _all = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _all = (await Client.GetSsiAsync()).ToList();
+        _loadingAll = false;
+    }
+
+    private async Task LookupKoreId()
+    {
+        _lookupResultMessage = null;
+        _koreIdResult = null;
+
+        if (string.IsNullOrWhiteSpace(_koreId))
+        {
+            _lookupResultMessage = "Please provide a KoreID.";
+            return;
+        }
+
+        var result = await Client.GetSsiFromKoreIdAsync(_koreId);
+        if (result is null)
+        {
+            _lookupResultMessage = $"No SSI mapping found for '{_koreId}'.";
+        }
+        else
+        {
+            _koreIdResult = result;
+            _lookupResultMessage = $"Mapping found for '{_koreId}'.";
+        }
+    }
+}

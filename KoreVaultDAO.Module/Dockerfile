@@ -1,4 +1,5 @@
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 50051
@@ -7,13 +8,14 @@ FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY ["KoreVaultDAO.Module/KoreVaultDAO.Module.csproj", "KoreVaultDAO.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 RUN dotnet restore "KoreVaultDAO.Module/KoreVaultDAO.Module.csproj"
 COPY . .
 WORKDIR "/src/KoreVaultDAO.Module"
 RUN dotnet build "KoreVaultDAO.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "KoreVaultDAO.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "KoreVaultDAO.Module.csproj" -c Release -o /app/publish /p:PublishSingleFile=false /p:SelfContained=false
 
 FROM base AS final
 WORKDIR /app

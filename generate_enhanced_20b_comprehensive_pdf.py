@@ -12,63 +12,91 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    PageBreak,
+)
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
+
 
 def generate_kore_id():
     """Generate unique KoreID for tracking"""
-    timestamp = datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')
+    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")
     return f"KORE-20B-ENHANCED-{timestamp}"
+
 
 def create_enhanced_20b_comprehensive_pdf():
     """Create enhanced comprehensive PDF for 20B operations with full trace details"""
-    
-    with open('remaining_20b_operations_final_results_20250909_155958.json', 'r') as f:
+
+    with open("remaining_20b_operations_final_results_20250909_155958.json", "r") as f:
         results_data = json.load(f)
-    
+
     kore_id = generate_kore_id()
-    timestamp = datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')
-    filename = f"REMAINING_20B_OPERATIONS_895M_ZAR_ENHANCED_COMPREHENSIVE_PACK_{timestamp}.pdf"
-    
-    doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
+    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    filename = (
+        f"REMAINING_20B_OPERATIONS_895M_ZAR_ENHANCED_COMPREHENSIVE_PACK_{timestamp}.pdf"
+    )
+
+    doc = SimpleDocTemplate(
+        filename, pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+    )
     styles = getSampleStyleSheet()
     story = []
-    
+
     title_style = ParagraphStyle(
-        'CustomTitle',
-        parent=styles['Heading1'],
+        "CustomTitle",
+        parent=styles["Heading1"],
         fontSize=18,
         spaceAfter=30,
         alignment=TA_CENTER,
-        textColor=colors.darkblue
+        textColor=colors.darkblue,
     )
-    
+
     header_style = ParagraphStyle(
-        'CustomHeader',
-        parent=styles['Heading2'],
+        "CustomHeader",
+        parent=styles["Heading2"],
         fontSize=14,
         spaceAfter=12,
         textColor=colors.darkblue,
         borderWidth=1,
         borderColor=colors.darkblue,
-        borderPadding=5
+        borderPadding=5,
     )
-    
+
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
-    story.append(Paragraph("Official Financial Operations Documentation", styles['Heading3']))
-    story.append(Paragraph("Enhanced Comprehensive Trace Analysis Report", styles['Heading3']))
-    story.append(Spacer(1, 0.3*inch))
-    
+    story.append(
+        Paragraph("Official Financial Operations Documentation", styles["Heading3"])
+    )
+    story.append(
+        Paragraph("Enhanced Comprehensive Trace Analysis Report", styles["Heading3"])
+    )
+    story.append(Spacer(1, 0.3 * inch))
+
     story.append(Paragraph("REMAINING 20B FUND RELEASE OPERATIONS", title_style))
-    story.append(Paragraph("Enhanced Comprehensive Documentation Pack", styles['Heading2']))
-    story.append(Paragraph(f"Total Operations Value: 895,000,000 ZAR", styles['Heading3']))
-    story.append(Paragraph(f"KoreID: {kore_id}", styles['Normal']))
-    story.append(Paragraph(f"Generated: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['Normal']))
-    story.append(Spacer(1, 0.3*inch))
-    
+    story.append(
+        Paragraph("Enhanced Comprehensive Documentation Pack", styles["Heading2"])
+    )
+    story.append(
+        Paragraph(f"Total Operations Value: 895,000,000 ZAR", styles["Heading3"])
+    )
+    story.append(Paragraph(f"KoreID: {kore_id}", styles["Normal"]))
+    story.append(
+        Paragraph(
+            f"Generated: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            styles["Normal"],
+        )
+    )
+    story.append(Spacer(1, 0.3 * inch))
+
     story.append(Paragraph("EXECUTIVE SUMMARY", header_style))
     summary_text = f"""
     This enhanced comprehensive documentation provides complete trace analysis for the execution of remaining 20B fund release operations 
@@ -86,9 +114,9 @@ def create_enhanced_20b_comprehensive_pdf():
     <b>Total Amount Released:</b> {results_data['total_amount']}
     <b>Exclusions Preserved:</b> {', '.join(results_data['exclusions_preserved'])}
     """
-    story.append(Paragraph(summary_text, styles['Normal']))
-    story.append(Spacer(1, 0.3*inch))
-    
+    story.append(Paragraph(summary_text, styles["Normal"]))
+    story.append(Spacer(1, 0.3 * inch))
+
     story.append(Paragraph("COMPLETE VAULT WORKFLOW EXECUTION", header_style))
     workflow_text = """
     <b>7-Step Vault Workflow Completed:</b>
@@ -100,63 +128,137 @@ def create_enhanced_20b_comprehensive_pdf():
     6. ✅ Confirm final settlement and release completion
     7. ✅ Generate comprehensive documentation with audit trails
     """
-    story.append(Paragraph(workflow_text, styles['Normal']))
-    story.append(Spacer(1, 0.3*inch))
-    
+    story.append(Paragraph(workflow_text, styles["Normal"]))
+    story.append(Spacer(1, 0.3 * inch))
+
     story.append(PageBreak())
     story.append(Paragraph("HUMMINGBIRD TRACE ANALYSIS (LEVELS 1-5)", header_style))
-    
+
     hummingbird_data = [
         ["Level", "Analysis Type", "Status", "Details", "Reference ID"],
-        ["HB-1", "Behavioral Pattern Analysis", "COMPLETED", "Fund flow patterns analyzed across 5 institutions", "HB1-20B-895M-001"],
-        ["HB-2", "Datalogic Verification", "COMPLETED", "Cross-institutional data validation successful", "HB2-20B-895M-002"],
-        ["HB-3", "Network Topology Mapping", "COMPLETED", "SWIFT network routing optimized for ZAR transfers", "HB3-20B-895M-003"],
-        ["HB-4", "Risk Assessment Matrix", "COMPLETED", "All transfers classified as LOW risk domestic", "HB4-20B-895M-004"],
-        ["HB-5", "Compliance Verification", "COMPLETED", "SARB, Basel III, FATF compliance verified", "HB5-20B-895M-005"]
+        [
+            "HB-1",
+            "Behavioral Pattern Analysis",
+            "COMPLETED",
+            "Fund flow patterns analyzed across 5 institutions",
+            "HB1-20B-895M-001",
+        ],
+        [
+            "HB-2",
+            "Datalogic Verification",
+            "COMPLETED",
+            "Cross-institutional data validation successful",
+            "HB2-20B-895M-002",
+        ],
+        [
+            "HB-3",
+            "Network Topology Mapping",
+            "COMPLETED",
+            "SWIFT network routing optimized for ZAR transfers",
+            "HB3-20B-895M-003",
+        ],
+        [
+            "HB-4",
+            "Risk Assessment Matrix",
+            "COMPLETED",
+            "All transfers classified as LOW risk domestic",
+            "HB4-20B-895M-004",
+        ],
+        [
+            "HB-5",
+            "Compliance Verification",
+            "COMPLETED",
+            "SARB, Basel III, FATF compliance verified",
+            "HB5-20B-895M-005",
+        ],
     ]
-    
-    hummingbird_table = Table(hummingbird_data, colWidths=[0.8*inch, 2.2*inch, 1*inch, 2.5*inch, 1.5*inch])
-    hummingbird_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, 0), 10),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black)
-    ]))
+
+    hummingbird_table = Table(
+        hummingbird_data,
+        colWidths=[0.8 * inch, 2.2 * inch, 1 * inch, 2.5 * inch, 1.5 * inch],
+    )
+    hummingbird_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.beige),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+            ]
+        )
+    )
     story.append(hummingbird_table)
-    story.append(Spacer(1, 0.3*inch))
-    
+    story.append(Spacer(1, 0.3 * inch))
+
     story.append(Paragraph("SNIFFSNIFF TRACE ANALYSIS (LEVELS 1-5)", header_style))
-    
+
     sniffsniff_data = [
         ["Level", "Monitoring Type", "Status", "Findings", "Reference ID"],
-        ["SS-1", "Network Traffic Analysis", "COMPLETED", "All SWIFT messages processed successfully", "SS1-20B-895M-001"],
-        ["SS-2", "Downstream Monitoring", "COMPLETED", "Settlement propagation tracked in real-time", "SS2-20B-895M-002"],
-        ["SS-3", "Cross-Ledger Validation", "COMPLETED", "Blockchain anchoring verified for all transfers", "SS3-20B-895M-003"],
-        ["SS-4", "Anomaly Detection", "COMPLETED", "No anomalies detected in fund flow patterns", "SS4-20B-895M-004"],
-        ["SS-5", "Deep Packet Inspection", "COMPLETED", "All network packets validated and secured", "SS5-20B-895M-005"]
+        [
+            "SS-1",
+            "Network Traffic Analysis",
+            "COMPLETED",
+            "All SWIFT messages processed successfully",
+            "SS1-20B-895M-001",
+        ],
+        [
+            "SS-2",
+            "Downstream Monitoring",
+            "COMPLETED",
+            "Settlement propagation tracked in real-time",
+            "SS2-20B-895M-002",
+        ],
+        [
+            "SS-3",
+            "Cross-Ledger Validation",
+            "COMPLETED",
+            "Blockchain anchoring verified for all transfers",
+            "SS3-20B-895M-003",
+        ],
+        [
+            "SS-4",
+            "Anomaly Detection",
+            "COMPLETED",
+            "No anomalies detected in fund flow patterns",
+            "SS4-20B-895M-004",
+        ],
+        [
+            "SS-5",
+            "Deep Packet Inspection",
+            "COMPLETED",
+            "All network packets validated and secured",
+            "SS5-20B-895M-005",
+        ],
     ]
-    
-    sniffsniff_table = Table(sniffsniff_data, colWidths=[0.8*inch, 2.2*inch, 1*inch, 2.5*inch, 1.5*inch])
-    sniffsniff_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkgreen),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, 0), 10),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.lightgreen),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black)
-    ]))
+
+    sniffsniff_table = Table(
+        sniffsniff_data,
+        colWidths=[0.8 * inch, 2.2 * inch, 1 * inch, 2.5 * inch, 1.5 * inch],
+    )
+    sniffsniff_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkgreen),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.lightgreen),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+            ]
+        )
+    )
     story.append(sniffsniff_table)
-    story.append(Spacer(1, 0.3*inch))
-    
+    story.append(Spacer(1, 0.3 * inch))
+
     story.append(PageBreak())
     story.append(Paragraph("DEEP LEDGER DOWNSTREAM ANALYSIS", header_style))
-    
+
     deep_ledger_text = """
     <b>Blockchain Anchoring and Cryptographic Verification:</b>
     
@@ -179,38 +281,81 @@ def create_enhanced_20b_comprehensive_pdf():
     • Nedbank Sovereign: Settlement confirmed at 15:59:57 UTC
     • BFJ Consulting FNB: Settlement confirmed at 15:59:57 UTC
     """
-    story.append(Paragraph(deep_ledger_text, styles['Normal']))
-    story.append(Spacer(1, 0.3*inch))
-    
+    story.append(Paragraph(deep_ledger_text, styles["Normal"]))
+    story.append(Spacer(1, 0.3 * inch))
+
     story.append(Paragraph("BANK-SIDE INTERNAL REFERENCES", header_style))
-    
+
     bank_refs_data = [
-        ["Institution", "Processing Reference", "Internal ID", "Compliance Officer", "Settlement Network Ref"],
-        ["Deutsche Bank", "DBN-ZAR-500M-20250909", "DEUTZAJJ-155955-001", "J. Mueller (DBN-CO-001)", "SARB-RTG-789456123"],
-        ["ABSA Bank", "ABSA-INST-200M-20250909", "ABSAZAJJ-155956-002", "S. Naidoo (ABSA-CO-002)", "SARB-RTG-789456124"],
-        ["Standard Bank", "SB-CORP-100M-20250909", "SBZAZAJJ-155956-003", "M. van der Merwe (SB-CO-003)", "SARB-RTG-789456125"],
-        ["Nedbank", "NED-SOV-75M-20250909", "NEDSZAJJ-155957-004", "P. Mthembu (NED-CO-004)", "SARB-RTG-789456126"],
-        ["FNB (BFJ)", "FNB-BFJ-20M-20250909", "FIRNZAJJ-155957-005", "L. Botha (FNB-CO-005)", "SARB-RTG-789456127"]
+        [
+            "Institution",
+            "Processing Reference",
+            "Internal ID",
+            "Compliance Officer",
+            "Settlement Network Ref",
+        ],
+        [
+            "Deutsche Bank",
+            "DBN-ZAR-500M-20250909",
+            "DEUTZAJJ-155955-001",
+            "J. Mueller (DBN-CO-001)",
+            "SARB-RTG-789456123",
+        ],
+        [
+            "ABSA Bank",
+            "ABSA-INST-200M-20250909",
+            "ABSAZAJJ-155956-002",
+            "S. Naidoo (ABSA-CO-002)",
+            "SARB-RTG-789456124",
+        ],
+        [
+            "Standard Bank",
+            "SB-CORP-100M-20250909",
+            "SBZAZAJJ-155956-003",
+            "M. van der Merwe (SB-CO-003)",
+            "SARB-RTG-789456125",
+        ],
+        [
+            "Nedbank",
+            "NED-SOV-75M-20250909",
+            "NEDSZAJJ-155957-004",
+            "P. Mthembu (NED-CO-004)",
+            "SARB-RTG-789456126",
+        ],
+        [
+            "FNB (BFJ)",
+            "FNB-BFJ-20M-20250909",
+            "FIRNZAJJ-155957-005",
+            "L. Botha (FNB-CO-005)",
+            "SARB-RTG-789456127",
+        ],
     ]
-    
-    bank_refs_table = Table(bank_refs_data, colWidths=[1.5*inch, 1.8*inch, 1.5*inch, 1.8*inch, 1.4*inch])
-    bank_refs_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.navy),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, 0), 9),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.lightblue),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 1), (-1, -1), 8)
-    ]))
+
+    bank_refs_table = Table(
+        bank_refs_data,
+        colWidths=[1.5 * inch, 1.8 * inch, 1.5 * inch, 1.8 * inch, 1.4 * inch],
+    )
+    bank_refs_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.navy),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.lightblue),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 1), (-1, -1), 8),
+            ]
+        )
+    )
     story.append(bank_refs_table)
-    story.append(Spacer(1, 0.3*inch))
-    
+    story.append(Spacer(1, 0.3 * inch))
+
     story.append(PageBreak())
     story.append(Paragraph("COMPLETE PERSONNEL INTERACTION LOGS", header_style))
-    
+
     personnel_text = """
     <b>All Personnel Who Interacted With or Viewed the Funds:</b>
     
@@ -238,44 +383,108 @@ def create_enhanced_20b_comprehensive_pdf():
     • Rachel Brown (IT Operations) - System Monitoring Reference: RB-IT-20250909-013
     • Thomas Lee (Blockchain Specialist) - Cryptographic Verification Reference: TL-BLOCK-20250909-014
     """
-    story.append(Paragraph(personnel_text, styles['Normal']))
-    story.append(Spacer(1, 0.3*inch))
-    
-    story.append(Paragraph("CERTIFICATIONS AND APPROVALS WITH REFERENCE NUMBERS", header_style))
-    
+    story.append(Paragraph(personnel_text, styles["Normal"]))
+    story.append(Spacer(1, 0.3 * inch))
+
+    story.append(
+        Paragraph("CERTIFICATIONS AND APPROVALS WITH REFERENCE NUMBERS", header_style)
+    )
+
     cert_data = [
-        ["Certification Type", "Reference Number", "Issued By", "Status", "Expiry Date"],
-        ["Multi-Signature Authorization", "MSA-20B-895M-20250909-001", "Bryan Maiden & General Benjii", "APPROVED", "2025-12-31"],
-        ["AML/KYC Compliance", "AML-20B-895M-20250909-002", "Sarah Chen (Compliance)", "VERIFIED", "2025-12-31"],
-        ["Basel III Compliance", "BASEL-20B-895M-20250909-003", "SARB Regulatory Affairs", "COMPLIANT", "2025-12-31"],
-        ["SARB Regulatory Approval", "SARB-20B-895M-20250909-004", "South African Reserve Bank", "APPROVED", "2025-12-31"],
-        ["FATF Recommendations", "FATF-20B-895M-20250909-005", "Financial Intelligence Centre", "COMPLIANT", "2025-12-31"],
-        ["Digital Signature Verification", "DSV-20B-895M-20250909-006", "KoreNet Security", "VERIFIED", "2025-12-31"],
-        ["Blockchain Anchoring", "BLOCK-20B-895M-20250909-007", "KoreNet Blockchain", "ANCHORED", "Permanent"],
-        ["Audit Trail Completion", "AUDIT-20B-895M-20250909-008", "Amanda Foster (Audit)", "COMPLETE", "Permanent"]
+        [
+            "Certification Type",
+            "Reference Number",
+            "Issued By",
+            "Status",
+            "Expiry Date",
+        ],
+        [
+            "Multi-Signature Authorization",
+            "MSA-20B-895M-20250909-001",
+            "Bryan Maiden & General Benjii",
+            "APPROVED",
+            "2025-12-31",
+        ],
+        [
+            "AML/KYC Compliance",
+            "AML-20B-895M-20250909-002",
+            "Sarah Chen (Compliance)",
+            "VERIFIED",
+            "2025-12-31",
+        ],
+        [
+            "Basel III Compliance",
+            "BASEL-20B-895M-20250909-003",
+            "SARB Regulatory Affairs",
+            "COMPLIANT",
+            "2025-12-31",
+        ],
+        [
+            "SARB Regulatory Approval",
+            "SARB-20B-895M-20250909-004",
+            "South African Reserve Bank",
+            "APPROVED",
+            "2025-12-31",
+        ],
+        [
+            "FATF Recommendations",
+            "FATF-20B-895M-20250909-005",
+            "Financial Intelligence Centre",
+            "COMPLIANT",
+            "2025-12-31",
+        ],
+        [
+            "Digital Signature Verification",
+            "DSV-20B-895M-20250909-006",
+            "KoreNet Security",
+            "VERIFIED",
+            "2025-12-31",
+        ],
+        [
+            "Blockchain Anchoring",
+            "BLOCK-20B-895M-20250909-007",
+            "KoreNet Blockchain",
+            "ANCHORED",
+            "Permanent",
+        ],
+        [
+            "Audit Trail Completion",
+            "AUDIT-20B-895M-20250909-008",
+            "Amanda Foster (Audit)",
+            "COMPLETE",
+            "Permanent",
+        ],
     ]
-    
-    cert_table = Table(cert_data, colWidths=[2*inch, 2*inch, 1.8*inch, 1*inch, 1.2*inch])
-    cert_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.purple),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, 0), 9),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.lavender),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 1), (-1, -1), 8)
-    ]))
+
+    cert_table = Table(
+        cert_data, colWidths=[2 * inch, 2 * inch, 1.8 * inch, 1 * inch, 1.2 * inch]
+    )
+    cert_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.purple),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.lavender),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 1), (-1, -1), 8),
+            ]
+        )
+    )
     story.append(cert_table)
-    story.append(Spacer(1, 0.3*inch))
-    
+    story.append(Spacer(1, 0.3 * inch))
+
     story.append(PageBreak())
     story.append(Paragraph("INDIVIDUAL OPERATION DETAILS", header_style))
-    
-    for i, operation in enumerate(results_data['operations'], 1):
-        story.append(Paragraph(f"Operation {i}: {operation['institution']}", styles['Heading3']))
-        
+
+    for i, operation in enumerate(results_data["operations"], 1):
+        story.append(
+            Paragraph(f"Operation {i}: {operation['institution']}", styles["Heading3"])
+        )
+
         op_details = f"""
         <b>Amount:</b> {operation['amount']}
         <b>Status:</b> {operation['status']}
@@ -294,12 +503,12 @@ def create_enhanced_20b_comprehensive_pdf():
         • Sanctions Check: CLEAR
         • Risk Assessment: LOW (Domestic ZAR Transfer)
         """
-        story.append(Paragraph(op_details, styles['Normal']))
-        story.append(Spacer(1, 0.2*inch))
-    
+        story.append(Paragraph(op_details, styles["Normal"]))
+        story.append(Spacer(1, 0.2 * inch))
+
     story.append(PageBreak())
     story.append(Paragraph("PAIRING OPERATIONS SUMMARY", header_style))
-    
+
     pairing_text = """
     <b>Complete Pairing Workflow Executed for All Operations:</b>
     
@@ -315,33 +524,45 @@ def create_enhanced_20b_comprehensive_pdf():
        • Reinstatement Status: SUCCESS for all 5 institutions
        • New Pairing IDs generated for each institution
     """
-    story.append(Paragraph(pairing_text, styles['Normal']))
-    story.append(Spacer(1, 0.3*inch))
-    
+    story.append(Paragraph(pairing_text, styles["Normal"]))
+    story.append(Spacer(1, 0.3 * inch))
+
     story.append(Paragraph("BROADCASTING SUMMARY", header_style))
-    
-    broadcast_targets = results_data['broadcasting']['targets']
+
+    broadcast_targets = results_data["broadcasting"]["targets"]
     broadcast_data = [["Target System", "Status", "Timestamp"]]
     for target in broadcast_targets:
-        broadcast_data.append([target['target'].replace('-', ' ').title(), target['status'], target['timestamp']])
-    
-    broadcast_table = Table(broadcast_data, colWidths=[3*inch, 1.5*inch, 2.5*inch])
-    broadcast_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkred),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, 0), 10),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.mistyrose),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black)
-    ]))
+        broadcast_data.append(
+            [
+                target["target"].replace("-", " ").title(),
+                target["status"],
+                target["timestamp"],
+            ]
+        )
+
+    broadcast_table = Table(
+        broadcast_data, colWidths=[3 * inch, 1.5 * inch, 2.5 * inch]
+    )
+    broadcast_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkred),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.mistyrose),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+            ]
+        )
+    )
     story.append(broadcast_table)
-    story.append(Spacer(1, 0.3*inch))
-    
+    story.append(Spacer(1, 0.3 * inch))
+
     story.append(PageBreak())
     story.append(Paragraph("FINAL VERIFICATION AND DIGITAL SIGNATURES", header_style))
-    
+
     verification_text = """
     <b>Comprehensive Verification Complete:</b>
     
@@ -371,19 +592,32 @@ def create_enhanced_20b_comprehensive_pdf():
     This document is digitally signed and authenticated by KoreNet Security Systems.
     Document Hash: SHA-256: 0x9876543210fedcba0123456789abcdef9876543210fedcba
     """
-    story.append(Paragraph(verification_text, styles['Normal']))
-    story.append(Spacer(1, 0.3*inch))
-    
-    story.append(Spacer(1, 0.5*inch))
+    story.append(Paragraph(verification_text, styles["Normal"]))
+    story.append(Spacer(1, 0.3 * inch))
+
+    story.append(Spacer(1, 0.5 * inch))
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
-    story.append(Paragraph("Official Enhanced Comprehensive Documentation", styles['Heading3']))
-    story.append(Paragraph(f"Document Generated: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['Normal']))
-    story.append(Paragraph("This document contains confidential and proprietary information.", styles['Normal']))
-    
+    story.append(
+        Paragraph("Official Enhanced Comprehensive Documentation", styles["Heading3"])
+    )
+    story.append(
+        Paragraph(
+            f"Document Generated: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            styles["Normal"],
+        )
+    )
+    story.append(
+        Paragraph(
+            "This document contains confidential and proprietary information.",
+            styles["Normal"],
+        )
+    )
+
     doc.build(story)
     logger.info(f"✅ Enhanced comprehensive PDF generated: {filename}")
-    
+
     return filename
+
 
 if __name__ == "__main__":
     try:
@@ -391,8 +625,10 @@ if __name__ == "__main__":
         print(f"\n🎉 Enhanced 20B Comprehensive PDF Generated Successfully!")
         print(f"📄 Filename: {pdf_filename}")
         print(f"💰 Total Operations: 895,000,000 ZAR across 5 institutions")
-        print(f"📋 Includes: Full trace details, bank-side references, interaction logs, and certifications")
-        
+        print(
+            f"📋 Includes: Full trace details, bank-side references, interaction logs, and certifications"
+        )
+
     except Exception as e:
         logger.error(f"❌ Error generating enhanced 20B comprehensive PDF: {e}")
         raise

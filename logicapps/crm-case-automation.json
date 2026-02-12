@@ -1,0 +1,285 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "fabricGrpcEndpoint": {
+      "type": "string",
+      "defaultValue": "https://fabric.korenet.cloud:443"
+    },
+    "crmConnection": {
+      "type": "string"
+    }
+  },
+  "triggers": {
+    "When_case_action_requested": {
+      "type": "ServiceBusTopic",
+      "inputs": {
+        "parameters": {
+          "topicName": "sentinel-events",
+          "subscriptionName": "crm-automation"
+        }
+      }
+    }
+  },
+  "actions": {
+    "Parse_Case_Request": {
+      "type": "ParseJson",
+      "inputs": {
+        "content": "@triggerBody()?['ContentData']",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "koreId": { "type": "string" },
+            "correlationId": { "type": "string" },
+            "action": { "type": "string" },
+            "state": { "type": "string" },
+            "escalationLevel": { "type": "integer" },
+            "status": { "type": "string" }
+          }
+        }
+      },
+      "runAfter": {}
+    },
+    "Switch_Case_Action": {
+      "type": "Switch",
+      "expression": "@body('Parse_Case_Request')?['action']",
+      "cases": {
+        "CRM_CASE_CREATE": {
+          "case": "CRM_CASE_CREATE",
+          "actions": {
+            "Get_Transaction_Details": {
+              "type": "Http",
+              "inputs": {
+                "method": "GET",
+                "uri": "@{parameters('fabricGrpcEndpoint')}/ops/state/@{body('Parse_Case_Request')?['koreId']}"
+              },
+              "runAfter": {}
+            },
+            "Determine_Priority": {
+              "type": "Compose",
+              "inputs": "@if(greater(body('Parse_Case_Request')?['escalationLevel'], 2), 'HIGH', if(greater(body('Parse_Case_Request')?['escalationLevel'], 1), 'MEDIUM', 'LOW'))",
+              "runAfter": {
+                "Get_Transaction_Details": ["Succeeded"]
+              }
+            },
+            "Determine_Assignment": {
+              "type": "Switch",
+              "expression": "@body('Parse_Case_Request')?['state']",
+              "cases": {
+                "ESCALATED": {
+                  "case": "ESCALATED",
+                  "actions": {
+                    "Assign_Escalation_Team": {
+                      "type": "Compose",
+                      "inputs": {
+                        "team": "ops-escalation",
+                        "queue": "escalation-queue"
+                      },
+                      "runAfter": {}
+                    }
+                  }
+                },
+                "MISMATCH": {
+                  "case": "MISMATCH",
+                  "actions": {
+                    "Assign_Reconciliation_Team": {
+                      "type": "Compose",
+                      "inputs": {
+                        "team": "ops-reconciliation",
+                        "queue": "reconciliation-queue"
+                      },
+                      "runAfter": {}
+                    }
+                  }
+                },
+                "FROZEN": {
+                  "case": "FROZEN",
+                  "actions": {
+                    "Assign_Compliance_Team": {
+                      "type": "Compose",
+                      "inputs": {
+                        "team": "compliance",
+                        "queue": "compliance-queue"
+                      },
+                      "runAfter": {}
+                    }
+                  }
+                },
+                "KILL_SWITCHED": {
+                  "case": "KILL_SWITCHED",
+                  "actions": {
+                    "Assign_Executive_Team": {
+                      "type": "Compose",
+                      "inputs": {
+                        "team": "executive-ops",
+                        "queue": "executive-queue"
+                      },
+                      "runAfter": {}
+                    }
+                  }
+                }
+              },
+              "default": {
+                "actions": {
+                  "Assign_Default_Team": {
+                    "type": "Compose",
+                    "inputs": {
+                      "team": "ops-general",
+                      "queue": "general-queue"
+                    },
+                    "runAfter": {}
+                  }
+                }
+              },
+              "runAfter": {
+                "Determine_Priority": ["Succeeded"]
+              }
+            },
+            "Create_CRM_Case": {
+              "type": "Http",
+              "inputs": {
+                "method": "POST",
+                "uri": "@{parameters('fabricGrpcEndpoint')}/ops/crm/cases",
+                "body": {
+                  "koreId": "@body('Parse_Case_Request')?['koreId']",
+                  "correlationId": "@body('Parse_Case_Request')?['correlationId']",
+                  "title": "Transaction Exception - @{body('Parse_Case_Request')?['state']} - @{body('Parse_Case_Request')?['koreId']}",
+                  "description": "Automated case created for transaction in @{body('Parse_Case_Request')?['state']} state",
+                  "priority": "@outputs('Determine_Priority')",
+                  "state": "@body('Parse_Case_Request')?['state']",
+                  "escalationLevel": "@body('Parse_Case_Request')?['escalationLevel']",
+                  "amount": "@body('Get_Transaction_Details')?['amount']",
+                  "currency": "@body('Get_Transaction_Details')?['currency']",
+                  "bankCode": "@body('Get_Transaction_Details')?['bankCode']",
+                  "status": "OPEN",
+                  "createdAt": "@utcNow()"
+                }
+              },
+              "runAfter": {
+                "Determine_Assignment": ["Succeeded"]
+              }
+            },
+            "Emit_Case_Created_Event": {
+              "type": "ServiceBusTopicMessage",
+              "inputs": {
+                "parameters": {
+                  "topicName": "sentinel-events"
+                },
+                "body": {
+                  "eventId": "@guid()",
+                  "eventType": "CaseCreated",
+                  "eventVersion": "1.0",
+                  "timestampUtc": "@utcNow()",
+                  "source": "crm-case-automation",
+                  "severity": "INFO",
+                  "koreId": "@body('Parse_Case_Request')?['koreId']",
+                  "correlationId": "@body('Parse_Case_Request')?['correlationId']",
+                  "payload": {
+                    "caseId": "@body('Create_CRM_Case')?['caseId']",
+                    "priority": "@outputs('Determine_Priority')",
+                    "state": "@body('Parse_Case_Request')?['state']"
+                  }
+                }
+              },
+              "runAfter": {
+                "Create_CRM_Case": ["Succeeded"]
+              }
+            }
+          }
+        },
+        "CRM_CASE_UPDATE": {
+          "case": "CRM_CASE_UPDATE",
+          "actions": {
+            "Get_Existing_Case": {
+              "type": "Http",
+              "inputs": {
+                "method": "GET",
+                "uri": "@{parameters('fabricGrpcEndpoint')}/ops/crm/cases?koreId=@{body('Parse_Case_Request')?['koreId']}"
+              },
+              "runAfter": {}
+            },
+            "Update_CRM_Case": {
+              "type": "Http",
+              "inputs": {
+                "method": "PUT",
+                "uri": "@{parameters('fabricGrpcEndpoint')}/ops/crm/cases/@{body('Get_Existing_Case')?['cases'][0]?['caseId']}",
+                "body": {
+                  "status": "@body('Parse_Case_Request')?['status']",
+                  "updatedAt": "@utcNow()",
+                  "notes": "Status updated to @{body('Parse_Case_Request')?['status']} via automation"
+                }
+              },
+              "runAfter": {
+                "Get_Existing_Case": ["Succeeded"]
+              }
+            }
+          }
+        }
+      },
+      "default": {
+        "actions": {}
+      },
+      "runAfter": {
+        "Parse_Case_Request": ["Succeeded"]
+      }
+    },
+    "Check_SLA_Aging": {
+      "type": "Http",
+      "inputs": {
+        "method": "GET",
+        "uri": "@{parameters('fabricGrpcEndpoint')}/ops/crm/cases/aging"
+      },
+      "runAfter": {
+        "Switch_Case_Action": ["Succeeded"]
+      }
+    },
+    "Process_Aged_Cases": {
+      "type": "Foreach",
+      "foreach": "@body('Check_SLA_Aging')?['agedCases']",
+      "actions": {
+        "Escalate_Aged_Case": {
+          "type": "Http",
+          "inputs": {
+            "method": "POST",
+            "uri": "@{parameters('fabricGrpcEndpoint')}/ops/crm/cases/@{items('Process_Aged_Cases')?['caseId']}/escalate",
+            "body": {
+              "reason": "SLA aging - case open for @{items('Process_Aged_Cases')?['ageHours']} hours",
+              "escalatedAt": "@utcNow()"
+            }
+          },
+          "runAfter": {}
+        },
+        "Emit_Case_Escalated_Event": {
+          "type": "ServiceBusTopicMessage",
+          "inputs": {
+            "parameters": {
+              "topicName": "sentinel-events"
+            },
+            "body": {
+              "eventId": "@guid()",
+              "eventType": "CaseEscalated",
+              "eventVersion": "1.0",
+              "timestampUtc": "@utcNow()",
+              "source": "crm-case-automation",
+              "severity": "WARNING",
+              "koreId": "@items('Process_Aged_Cases')?['koreId']",
+              "correlationId": "@items('Process_Aged_Cases')?['correlationId']",
+              "payload": {
+                "caseId": "@items('Process_Aged_Cases')?['caseId']",
+                "ageHours": "@items('Process_Aged_Cases')?['ageHours']",
+                "reason": "SLA aging"
+              }
+            }
+          },
+          "runAfter": {
+            "Escalate_Aged_Case": ["Succeeded"]
+          }
+        }
+      },
+      "runAfter": {
+        "Check_SLA_Aging": ["Succeeded"]
+      }
+    }
+  },
+  "outputs": {}
+}

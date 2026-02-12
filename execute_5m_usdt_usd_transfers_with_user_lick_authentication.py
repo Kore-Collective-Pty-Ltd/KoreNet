@@ -13,6 +13,7 @@ import time
 VAULT_NAME = "koreconfigsa"
 SECRET_NAME = "KORE-LICK-HMAC-KEY"
 
+
 def fetch_hmac_key():
     """Fetch HMAC key from Azure Key Vault"""
     kv_url = f"https://{VAULT_NAME}.vault.azure.net"
@@ -23,6 +24,7 @@ def fetch_hmac_key():
     except Exception:
         return secret_value.encode()
 
+
 def generate_signature(body: str, timestamp: str, encoding: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     key = fetch_hmac_key()
@@ -32,9 +34,10 @@ def generate_signature(body: str, timestamp: str, encoding: str) -> str:
         return base64.b64encode(sig_bytes).decode()
     return sig_bytes.hex()
 
+
 def call_api(api_url: str, body_dict: dict, description: str):
     """Call API using user's exact LICK authentication template"""
-    body = json.dumps(body_dict, separators=(',', ':'))
+    body = json.dumps(body_dict, separators=(",", ":"))
     ts = str(int(datetime.utcnow().timestamp()))
 
     sentinel_trace = str(uuid.uuid4())
@@ -51,16 +54,31 @@ def call_api(api_url: str, body_dict: dict, description: str):
         sig = generate_signature(body, ts, encoding)
 
         curl_cmd = [
-            "curl", "-s", "-o", "-", "-w", "\nHTTP %{http_code}\n",
-            "-X", "POST", api_url,
-            "-H", "Content-Type: application/json",
-            "-H", f"x-lick-ts: {ts}",
-            "-H", f"x-lick-sig: {sig}",
-            "-H", f"x-sentinel-trace: {sentinel_trace}",
-            "-H", f"x-krpt-route: {krpt_route}",
-            "-H", f"idempotency_key: {idempotency_key}",
-            "-H", f"audit_tags: {audit_tags}",
-            "-d", body
+            "curl",
+            "-s",
+            "-o",
+            "-",
+            "-w",
+            "\nHTTP %{http_code}\n",
+            "-X",
+            "POST",
+            api_url,
+            "-H",
+            "Content-Type: application/json",
+            "-H",
+            f"x-lick-ts: {ts}",
+            "-H",
+            f"x-lick-sig: {sig}",
+            "-H",
+            f"x-sentinel-trace: {sentinel_trace}",
+            "-H",
+            f"x-krpt-route: {krpt_route}",
+            "-H",
+            f"idempotency_key: {idempotency_key}",
+            "-H",
+            f"audit_tags: {audit_tags}",
+            "-d",
+            body,
         ]
 
         print(f"\n--- Trying {encoding.upper()} signature ---")
@@ -68,19 +86,20 @@ def call_api(api_url: str, body_dict: dict, description: str):
         result = subprocess.run(curl_cmd, capture_output=True, text=True)
         print("Response:")
         print(result.stdout.strip())
-        
+
         if "HTTP 200" in result.stdout or "HTTP 201" in result.stdout:
             print(f"✅ {description} SUCCESS with {encoding.upper()} encoding")
             return True
         else:
             print(f"❌ {description} failed with {encoding.upper()} encoding")
-    
+
     return False
+
 
 def execute_5m_usdt_spectrocoin_transfer():
     """Execute 5M USDT transfer to SpectroCoin via Vale liquidity bridge"""
     api_url = "https://api.korenet.cloud/api/transfer/crypto-transfer"
-    
+
     transfer_data = {
         "fromVaultId": "vale-liquidity-bridge",
         "toAddress": "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87",
@@ -95,15 +114,16 @@ def execute_5m_usdt_spectrocoin_transfer():
         "signers": ["bryan-maiden", "general-benjii"],
         "approvedExecution": True,
         "reference": f"SPECTROCOIN-5M-USDT-{int(time.time())}",
-        "description": "5M USDT transfer to SpectroCoin via Vale liquidity bridge with multi-signature validation"
+        "description": "5M USDT transfer to SpectroCoin via Vale liquidity bridge with multi-signature validation",
     }
-    
+
     return call_api(api_url, transfer_data, "5M USDT SpectroCoin Transfer")
+
 
 def execute_5m_usd_spectrocoin_transfer():
     """Execute 5M USD transfer to SpectroCoin (USD→USDT conversion)"""
     api_url = "https://api.korenet.cloud/api/transfer/crypto-transfer"
-    
+
     transfer_data = {
         "fromVaultId": "vale-liquidity-bridge",
         "toAddress": "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87",
@@ -119,15 +139,16 @@ def execute_5m_usd_spectrocoin_transfer():
         "signers": ["bryan-maiden", "general-benjii"],
         "approvedExecution": True,
         "reference": f"SPECTROCOIN-5M-USD-{int(time.time())}",
-        "description": "5M USD transfer to SpectroCoin with USD→USDT conversion via Vale liquidity bridge"
+        "description": "5M USD transfer to SpectroCoin with USD→USDT conversion via Vale liquidity bridge",
     }
-    
+
     return call_api(api_url, transfer_data, "5M USD SpectroCoin Transfer")
+
 
 def execute_250k_gbp_blackstone_transfer():
     """Execute 250k GBP transfer to Blackstone UK Investigations"""
     api_url = "https://api.korenet.cloud/api/transfer/nostro-transfer"
-    
+
     transfer_data = {
         "sourceVaultId": "vale-liquidity-bridge",
         "destinationVaultId": "blackstone-uk-investigations",
@@ -140,10 +161,11 @@ def execute_250k_gbp_blackstone_transfer():
         "signers": ["bryan-maiden", "general-benjii"],
         "approvedExecution": True,
         "reference": f"BLACKSTONE-250K-GBP-{int(time.time())}",
-        "description": "250k GBP transfer to Blackstone UK Investigations with SWIFT MT103 generation"
+        "description": "250k GBP transfer to Blackstone UK Investigations with SWIFT MT103 generation",
     }
-    
+
     return call_api(api_url, transfer_data, "250k GBP Blackstone Transfer")
+
 
 def main():
     """Execute all transfers using LICK authentication"""
@@ -157,7 +179,7 @@ def main():
     print("  3. 250k GBP → Blackstone UK Investigations (GB13TRWI23080192461400)")
     print("Source: Vale Liquidity Bridge")
     print("Authorization: Bryan Maiden & General Benjii")
-    
+
     try:
         print("\n🔑 Fetching HMAC key from Azure Key Vault...")
         hmac_key = fetch_hmac_key()
@@ -165,39 +187,39 @@ def main():
     except Exception as e:
         print(f"❌ Failed to fetch HMAC key: {e}")
         return False
-    
+
     results = {}
-    
-    results['usdt'] = execute_5m_usdt_spectrocoin_transfer()
+
+    results["usdt"] = execute_5m_usdt_spectrocoin_transfer()
     time.sleep(2)
-    
-    results['usd'] = execute_5m_usd_spectrocoin_transfer()
+
+    results["usd"] = execute_5m_usd_spectrocoin_transfer()
     time.sleep(2)
-    
-    results['gbp'] = execute_250k_gbp_blackstone_transfer()
-    
+
+    results["gbp"] = execute_250k_gbp_blackstone_transfer()
+
     print("\n" + "=" * 60)
     print("🎯 LICK AUTHENTICATION TRANSFER SUMMARY")
     print("=" * 60)
-    
-    if results['usdt']:
+
+    if results["usdt"]:
         print("✅ 5M USDT SpectroCoin Transfer: SUCCESS")
     else:
         print("❌ 5M USDT SpectroCoin Transfer: FAILED")
-    
-    if results['usd']:
+
+    if results["usd"]:
         print("✅ 5M USD SpectroCoin Transfer: SUCCESS")
     else:
         print("❌ 5M USD SpectroCoin Transfer: FAILED")
-    
-    if results['gbp']:
+
+    if results["gbp"]:
         print("✅ 250k GBP Blackstone Transfer: SUCCESS")
     else:
         print("❌ 250k GBP Blackstone Transfer: FAILED")
-    
+
     overall_success = all(results.values())
     print(f"\n🎯 Overall Result: {'SUCCESS' if overall_success else 'PARTIAL/FAILED'}")
-    
+
     if overall_success:
         print("\n✅ All transfers completed successfully using LICK authentication!")
         print("✅ Azure Key Vault HMAC key authentication working")
@@ -207,8 +229,9 @@ def main():
         print("✅ Audit logs and PDF generation triggered automatically")
     else:
         print("\n⚠️ One or more transfers failed - check logs above")
-    
+
     return overall_success
+
 
 if __name__ == "__main__":
     success = main()

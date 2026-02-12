@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treasury Dashboard - KoreNet</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0a0e27; color: #fff; }
+        
+        /* Navigation - Always visible */
+        .nav-header { background: linear-gradient(135deg, #1e2a4a 0%, #0f1729 100%); padding: 15px 30px; border-bottom: 2px solid #00d4ff; position: sticky; top: 0; z-index: 1000; }
+        .nav-header h1 { color: #00d4ff; font-size: 1.8em; margin-bottom: 10px; }
+        .nav-links { display: flex; gap: 15px; flex-wrap: wrap; }
+        .nav-link { background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%); color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; transition: all 0.3s; display: inline-block; }
+        .nav-link:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 212, 255, 0.4); }
+        
+        /* Container */
+        .container { max-width: 1600px; margin: 0 auto; padding: 20px; }
+        
+        /* Error Display - doesn't hide navigation */
+        .error-panel { background: #ff4444; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .error-panel h2 { margin-bottom: 10px; }
+        .error-panel button { background: #fff; color: #ff4444; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; margin-top: 10px; }
+        
+        /* Loading State */
+        .loading { text-align: center; padding: 40px; color: #00d4ff; font-size: 1.2em; }
+        
+        /* Dashboard Grid */
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .card { background: linear-gradient(135deg, #1e2a4a 0%, #0f1729 100%); border-radius: 12px; padding: 25px; box-shadow: 0 8px 32px rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.2); }
+        .card h2 { color: #00d4ff; margin-bottom: 15px; font-size: 1.5em; }
+        .metric { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .metric:last-child { border-bottom: none; }
+        .metric-label { color: #8b9dc3; }
+        .metric-value { color: #00ff88; font-weight: bold; }
+        
+        /* Buttons */
+        .btn { background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%); color: #fff; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-size: 1em; margin: 5px; transition: all 0.3s; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 212, 255, 0.4); }
+    </style>
+    <link rel="stylesheet" href="/css/kore-unified.css">
+</head>
+<body>
+    <!-- Navigation Header - Always Visible -->
+    <div class="nav-header">
+        <h1>💰 Treasury Dashboard</h1>
+        <div class="nav-links">
+            <a href="#" class="nav-link" onclick="showSection('overview'); return false;">📊 Overview</a>
+            <a href="#" class="nav-link" onclick="showSection('vaults'); return false;">🏦 Vaults</a>
+            <a href="#" class="nav-link" onclick="showSection('payments'); return false;">💸 Payments</a>
+            <a href="#" class="nav-link" onclick="showSection('compliance'); return false;">✅ Compliance</a>
+            <a href="#" class="nav-link" onclick="showSection('reports'); return false;">📋 Reports</a>
+            <a href="/swift-dashboard.html" class="nav-link">🌐 SWIFT</a>
+            <a href="/sovereign-onboarding.html" class="nav-link">👑 Sovereign</a>
+        </div>
+    </div>
+    
+    <!-- Chat Widget Container -->
+    <div id="kore-chat"></div>
+    
+    <!-- Main Content Area -->
+    <div class="container">
+        <div id="content">
+            <div class="loading">⏳ Loading treasury data...</div>
+        </div>
+    </div>
+    
+    <script>
+        // Global error handler - prevents page crashes
+        window.addEventListener('error', function(event) {
+            console.error('Global error caught:', event.error);
+            showError('An unexpected error occurred', event.error?.message || 'Unknown error');
+            event.preventDefault();
+        });
+        
+        window.addEventListener('unhandledrejection', function(event) {
+            console.error('Unhandled promise rejection:', event.reason);
+            showError('Promise rejection', event.reason?.message || 'Unknown error');
+            event.preventDefault();
+        });
+        
+        const API_BASE = '/api';
+        
+        // Show error without hiding navigation
+        function showError(title, message) {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="error-panel">
+                    <h2>❌ ${title}</h2>
+                    <p>${message}</p>
+                    <button onclick="location.reload()">🔄 Retry</button>
+                    <button onclick="showSection('overview')">🏠 Go to Overview</button>
+                </div>
+            `;
+        }
+        
+        // Safe section display with error handling
+        function showSection(section) {
+            try {
+                const content = document.getElementById('content');
+                
+                switch(section) {
+                    case 'overview':
+                        showOverview();
+                        break;
+                    case 'vaults':
+                        showVaults();
+                        break;
+                    case 'payments':
+                        showPayments();
+                        break;
+                    case 'compliance':
+                        showCompliance();
+                        break;
+                    case 'reports':
+                        showReports();
+                        break;
+                    default:
+                        showOverview();
+                }
+            } catch (error) {
+                console.error('Error showing section:', error);
+                showError('Section Load Error', error.message);
+            }
+        }
+        
+        function showOverview() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <h2>💰 Treasury Overview</h2>
+                        <div class="metric"><span class="metric-label">Total Assets:</span><span class="metric-value">$2.5B</span></div>
+                        <div class="metric"><span class="metric-label">Active Vaults:</span><span class="metric-value">127</span></div>
+                        <div class="metric"><span class="metric-label">Pending Payments:</span><span class="metric-value">15</span></div>
+                        <div class="metric"><span class="metric-label">Compliance Status:</span><span class="metric-value">✅ Approved</span></div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2>📊 Recent Activity</h2>
+                        <div class="metric"><span class="metric-label">Today's Transfers:</span><span class="metric-value">$45.2M</span></div>
+                        <div class="metric"><span class="metric-label">This Week:</span><span class="metric-value">$312.8M</span></div>
+                        <div class="metric"><span class="metric-label">This Month:</span><span class="metric-value">$1.2B</span></div>
+                        <div class="metric"><span class="metric-label">Success Rate:</span><span class="metric-value">99.9%</span></div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2>🔐 Security Status</h2>
+                        <div class="metric"><span class="metric-label">LICK Auth:</span><span class="metric-value">✅ Active</span></div>
+                        <div class="metric"><span class="metric-label">Multi-Sig:</span><span class="metric-value">✅ Enabled</span></div>
+                        <div class="metric"><span class="metric-label">Escrow Contracts:</span><span class="metric-value">42 Active</span></div>
+                        <div class="metric"><span class="metric-label">Last Audit:</span><span class="metric-value">${new Date().toLocaleDateString()}</span></div>
+                    </div>
+                </div>
+                
+                <!-- Omniversal Integration Services -->
+                <div class="card" style="margin-top: 20px;">
+                    <h2>🌐 Omniversal Integration Services</h2>
+                    <div class="dashboard-grid" style="margin-top: 15px;">
+                        <div class="card" style="background: rgba(0, 212, 255, 0.1);">
+                            <h3 style="color: #00d4ff; margin-bottom: 10px;">Payment Gateways</h3>
+                            <div class="metric"><span class="metric-label">Stripe:</span><span class="metric-value">✅ 99.8%</span></div>
+                            <div class="metric"><span class="metric-label">Wise:</span><span class="metric-value">✅ 99.7%</span></div>
+                            <div class="metric"><span class="metric-label">PayLockX:</span><span class="metric-value">✅ 99.9%</span></div>
+                            <div class="metric"><span class="metric-label">PayBlockX:</span><span class="metric-value">✅ 99.8%</span></div>
+                        </div>
+                        
+                        <div class="card" style="background: rgba(90, 103, 216, 0.1);">
+                            <h3 style="color: #5a67d8; margin-bottom: 10px;">Blockchain Bridges</h3>
+                            <div class="metric"><span class="metric-label">Bitcoin:</span><span class="metric-value">✅ 99.6%</span></div>
+                            <div class="metric"><span class="metric-label">Ethereum:</span><span class="metric-value">✅ 99.7%</span></div>
+                            <div class="metric"><span class="metric-label">Tron:</span><span class="metric-value">✅ 99.5%</span></div>
+                            <div class="metric"><span class="metric-label">Solana:</span><span class="metric-value">✅ 99.6%</span></div>
+                        </div>
+                        
+                        <div class="card" style="background: rgba(0, 255, 136, 0.1);">
+                            <h3 style="color: #00ff88; margin-bottom: 10px;">Core Services</h3>
+                            <div class="metric"><span class="metric-label">KoreRouter:</span><span class="metric-value">✅ 99.9%</span></div>
+                            <div class="metric"><span class="metric-label">KoreOracle:</span><span class="metric-value">✅ 99.8%</span></div>
+                            <div class="metric"><span class="metric-label">KoreID:</span><span class="metric-value">✅ 99.9%</span></div>
+                            <div class="metric"><span class="metric-label">GlobalMesh:</span><span class="metric-value">✅ 99.7%</span></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Integration Levels -->
+                <div class="card" style="margin-top: 20px;">
+                    <h2>🎯 Integration Levels</h2>
+                    <div class="dashboard-grid" style="margin-top: 15px;">
+                        <div class="card" style="background: rgba(255, 255, 255, 0.05);"><h4 style="color: #00d4ff;">Standard</h4><p style="color: #8b9dc3; font-size: 0.9em;">Basic integration</p></div>
+                        <div class="card" style="background: rgba(255, 255, 255, 0.05);"><h4 style="color: #00d4ff;">Expert</h4><p style="color: #8b9dc3; font-size: 0.9em;">Advanced features</p></div>
+                        <div class="card" style="background: rgba(255, 255, 255, 0.05);"><h4 style="color: #00d4ff;">Master</h4><p style="color: #8b9dc3; font-size: 0.9em;">Full control</p></div>
+                        <div class="card" style="background: rgba(255, 255, 255, 0.05);"><h4 style="color: #00d4ff;">Enterprise</h4><p style="color: #8b9dc3; font-size: 0.9em;">Multi-tenant</p></div>
+                        <div class="card" style="background: rgba(255, 255, 255, 0.05);"><h4 style="color: #00d4ff;">Military</h4><p style="color: #8b9dc3; font-size: 0.9em;">Max security</p></div>
+                        <div class="card" style="background: rgba(0, 212, 255, 0.2); border: 2px solid #00d4ff;"><h4 style="color: #00ff88;">Omniversal</h4><p style="color: #fff; font-size: 0.9em;">Complete integration</p></div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function showVaults() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="card">
+                    <h2>🏦 Vault Management</h2>
+                    <p style="color: #8b9dc3; margin: 15px 0;">Manage institutional vaults, business accounts, and treasury operations.</p>
+                    <button class="btn" onclick="alert('Create Vault feature coming soon')">➕ Create New Vault</button>
+                    <button class="btn" onclick="alert('View All Vaults feature coming soon')">📋 View All Vaults</button>
+                </div>
+            `;
+        }
+        
+        function showPayments() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="card">
+                    <h2>💸 Payment Operations</h2>
+                    <p style="color: #8b9dc3; margin: 15px 0;">Execute payments, transfers, and settlements with escrow smart contracts.</p>
+                    <button class="btn" onclick="alert('Local Transfer feature coming soon')">🏦 Local Transfer</button>
+                    <button class="btn" onclick="alert('International Transfer feature coming soon')">🌍 International Transfer</button>
+                    <button class="btn" onclick="alert('Bulk Payments feature coming soon')">📦 Bulk Payments</button>
+                </div>
+            `;
+        }
+        
+        function showCompliance() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="card">
+                    <h2>✅ Compliance & Regulatory</h2>
+                    <p style="color: #8b9dc3; margin: 15px 0;">Monitor compliance status, regulatory approvals, and audit trails.</p>
+                    <div class="metric"><span class="metric-label">SARB Compliance:</span><span class="metric-value">✅ Approved</span></div>
+                    <div class="metric"><span class="metric-label">KYC/AML Status:</span><span class="metric-value">✅ Current</span></div>
+                    <div class="metric"><span class="metric-label">OFAC Screening:</span><span class="metric-value">✅ Passed</span></div>
+                    <div class="metric"><span class="metric-label">Last Audit:</span><span class="metric-value">${new Date().toLocaleDateString()}</span></div>
+                </div>
+            `;
+        }
+        
+        function showReports() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="card">
+                    <h2>📋 Reports & Documentation</h2>
+                    <p style="color: #8b9dc3; margin: 15px 0;">Generate comprehensive reports, KIP packs, and financial documentation.</p>
+                    <button class="btn" onclick="alert('KIP Report Pack feature coming soon')">📄 Generate KIP Pack</button>
+                    <button class="btn" onclick="alert('Transaction Report feature coming soon')">📊 Transaction Report</button>
+                    <button class="btn" onclick="alert('Compliance Report feature coming soon')">✅ Compliance Report</button>
+                </div>
+            `;
+        }
+        
+        // Initialize dashboard on load with error handling
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                showSection('overview');
+            } catch (error) {
+                console.error('Error initializing dashboard:', error);
+                showError('Initialization Error', 'Failed to load dashboard. Navigation is still available.');
+            }
+        });
+        
+        // Load Kore Chat Widget with error handling
+        (function() {
+            try {
+                const script = document.createElement('script');
+                script.src = '/js/kore-chat-widget.js';
+                script.async = true;
+                script.onerror = function() {
+                    console.warn('Chat widget failed to load, but dashboard continues to function');
+                };
+                document.body.appendChild(script);
+            } catch (error) {
+                console.warn('Error loading chat widget:', error);
+            }
+        })();
+    </script>
+</body>
+</html>

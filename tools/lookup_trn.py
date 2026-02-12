@@ -6,6 +6,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent))
 import fetch_transfer_artifacts as fta
 
+
 def main():
     trn = os.getenv("TRN", "DB-28091513")
     out_dir = Path(__file__).resolve().parent.parent / "deliverables"
@@ -15,6 +16,7 @@ def main():
     with open(out_path, "w") as f:
         json.dump({"trn": trn, "result": res}, f, indent=2)
     print(str(out_path))
+
 
 if __name__ == "__main__":
     if not (os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")):

@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
       - name: korevault-api
-        image: korenetsacr.azurecr.io/korevault:7.7.7-services:latest
+        image: korenetsacr.azurecr.io/korevault:10.7.7-services:latest
         ports:
         - containerPort: 5021
           name: http

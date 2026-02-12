@@ -1,0 +1,16 @@
+{
+  "entity": "Corne Kotze",
+  "account_number": "1020053318",
+  "region": "ZA",
+  "uetr": "8979ef9f-93b2-4f45-b714-6d536a224f31",
+  "trn": "PAY-20251118-3318",
+  "test_payment_amount": "ZAR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T04:30:29.517070"
+}

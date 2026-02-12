@@ -1,0 +1,97 @@
+================================================================================
+BANK OFFICER INSTRUCTION LETTER
+KORE COLLECTIVE PTY LTD - KORENET FINANCIAL INFRASTRUCTURE
+================================================================================
+
+Date: 2025-11-27 20:58:26 UTC
+Reference: BOIL-20251127205826
+
+--------------------------------------------------------------------------------
+BENEFICIARY ACCOUNT DETAILS
+--------------------------------------------------------------------------------
+Bank Name:           N/A
+Beneficiary Name:    N/A
+Account Number:      N/A
+IBAN:                N/A
+SWIFT/BIC:           N/A
+Branch:              N/A
+
+--------------------------------------------------------------------------------
+FORCED CREDITS SUMMARY
+--------------------------------------------------------------------------------
+Total Credits:       1
+Total Amount:        0.00
+Currencies:          
+
+--------------------------------------------------------------------------------
+INDIVIDUAL CREDIT DETAILS
+--------------------------------------------------------------------------------
+
+Credit #1:
+  ID:                dashboard-SWIFT_MT103-1764277106
+  Correlation ID:    N/A
+  UETR:              N/A
+  Amount:            0.00 
+  Status:            DASHBOARD_AGGREGATE
+  Classification:    DATA_FROM_DASHBOARD
+  Created At:        N/A
+  Settled At:        N/A
+  Is Spendable:      False
+
+--------------------------------------------------------------------------------
+TRACE ANALYSIS RESULTS
+--------------------------------------------------------------------------------
+
+Trace for dashboard-SWIFT_MT103-1764277106:
+  Current Classification: DATA_FROM_DASHBOARD
+  Errors: Could not retrieve trace data from API
+
+--------------------------------------------------------------------------------
+FIX OPERATION RESULTS
+--------------------------------------------------------------------------------
+
+Fix for dashboard-SWIFT_MT103-1764277106:
+  Operation:              AUTO_FIX
+  Success:                False
+  Previous Classification: DATA_FROM_DASHBOARD
+  New Classification:     N/A
+  Errors: API call failed or returned no data
+
+--------------------------------------------------------------------------------
+BANK OFFICER INSTRUCTIONS
+--------------------------------------------------------------------------------
+
+Please take the following actions to ensure funds visibility:
+
+1. VERIFY that all listed credits have been received in the bank's
+   common/suspense account.
+
+2. RELEASE any funds held in suspense to the customer's ledger account
+   using the correlation IDs and UETRs provided above.
+
+3. CONFIRM posting to the customer ledger and ensure the funds are
+   visible and spendable in the beneficiary's account.
+
+4. UPDATE the KoreNet system via the bank bridge API with the
+   posting confirmation and visibility status.
+
+5. CONTACT KoreNet Operations if any credits cannot be processed:
+   Email: operations@korenet.cloud
+   Phone: +27 11 XXX XXXX
+
+--------------------------------------------------------------------------------
+AUTHORIZATION
+--------------------------------------------------------------------------------
+
+Digitally Signed By:
+
+BW Maiden                          General Benjii
+Governor                           Operations Director
+Kore Collective Pty Ltd            Kore Collective Pty Ltd
+
+Kore Society Sovereign DAO         Notary Public
+Cooperative                        Digital Certification
+
+================================================================================
+END OF BANK OFFICER INSTRUCTION LETTER
+================================================================================

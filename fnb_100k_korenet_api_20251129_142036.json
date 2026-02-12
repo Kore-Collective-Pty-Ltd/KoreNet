@@ -1,0 +1,27 @@
+{
+  "kore_id": "KORE-TXN-C460C7DF-6032",
+  "uetr": "42a1dc9e-dcf7-5583-4f46-a4661b6060c8",
+  "timestamp": "2025-11-29T14:20:35.543208+00:00",
+  "amount": 100000.0,
+  "currency": "ZAR",
+  "beneficiary": "Ambient Morrison Connect",
+  "account": "63137403232",
+  "bank": "FNB",
+  "endpoints_tried": [
+    {
+      "endpoint": "vault-to-account (korenet-api)",
+      "status": 404,
+      "response": ""
+    },
+    {
+      "endpoint": "fnb-from-vault (korenet-api)",
+      "status": 404,
+      "response": ""
+    },
+    {
+      "endpoint": "nostro-transfer (korenet-api)",
+      "status": 400,
+      "response": "{\"success\":false,\"error\":\"Vault lookup failed: Value cannot be null. (Parameter 's')\"}"
+    }
+  ]
+}

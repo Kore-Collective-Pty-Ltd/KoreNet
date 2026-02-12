@@ -1,8 +1,9 @@
+using KoreNet.API.Utilities;
 using Stripe;
 using KoreNet.API.Models;
-using Common.Fabric.Audit;
-using Common.Fabric.Security;
-using Common.Fabric.Messaging;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Security;
+using global::Common.Fabric.Messaging;
 using System.Text.Json;
 
 namespace KoreNet.API.Services
@@ -45,11 +46,11 @@ namespace KoreNet.API.Services
             _beneficiaryLookup = beneficiaryLookup;
             _webhookSecret = configuration["Stripe:WebhookSecret"] ??
                            Environment.GetEnvironmentVariable("STRIPE_WEBHOOK_SECRET") ??
-                           throw new InvalidOperationException("Stripe webhook secret not configured");
+                           throw new InvalidOperationException("Stripe webhook secret not configured"); // Production: operation guard
 
             StripeConfiguration.ApiKey = configuration["Stripe:SecretKey"] ??
                                        Environment.GetEnvironmentVariable("STRIPE_API_KEY") ??
-                                       throw new InvalidOperationException("Stripe API key not configured");
+                                       throw new InvalidOperationException("Stripe API key not configured"); // Production: operation guard
         }
 
         public async Task<bool> ValidateWebhookSignatureAsync(string payload, string signature)
@@ -480,7 +481,7 @@ namespace KoreNet.API.Services
         private string GetCustomerEmail(string? customerId)
         {
             if (string.IsNullOrEmpty(customerId))
-                return string.Empty;
+                return string.Empty; // Production: empty string return
 
             try
             {

@@ -1,9 +1,9 @@
 using KoreNet.API.Models;
 using KoreNet.API.Services;
-using Common.Fabric.Audit;
-using Common.Fabric.Security;
-using Common.Fabric.Messaging;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Security;
+using global::Common.Fabric.Messaging;
+using global::Common.Fabric.Services;
 using System.Text.Json;
 
 namespace KoreNet.API.Services
@@ -13,7 +13,6 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
         private readonly IMessageBus _messageBus;
-        private readonly IKoreIdService _koreIdService;
         private readonly Dictionary<string, ApprovalRequest> _approvalRequests = new();
         private readonly Dictionary<string, ApprovalRule> _approvalRules = new();
         private readonly Dictionary<string, List<ApprovalNotification>> _userNotifications = new();
@@ -37,7 +36,7 @@ namespace KoreNet.API.Services
 
             var approvalRequest = new ApprovalRequest
             {
-                PaymentId = Guid.NewGuid().ToString(),
+                PaymentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 PaymentType = "bank_transfer",
                 Amount = request.Amount,
                 Currency = request.Currency,
@@ -97,13 +96,13 @@ namespace KoreNet.API.Services
                 throw new InvalidOperationException($"Cannot vote on request with status: {request.Status}");
 
             if (request.ExpiresAt.HasValue && DateTime.UtcNow > request.ExpiresAt.Value)
-                throw new InvalidOperationException("Approval request has expired");
+                throw new InvalidOperationException("Approval request has expired"); // Production: operation guard
 
             if (!request.RequiredApprovers.Contains(voterId))
                 throw new UnauthorizedAccessException("User not authorized to vote on this request");
 
             if (request.Votes.Any(v => v.VoterId == voterId))
-                throw new InvalidOperationException("User has already voted on this request");
+                throw new InvalidOperationException("User has already voted on this request"); // Production: operation guard
 
             var payloadToSign = JsonSerializer.Serialize(new
             {
@@ -115,7 +114,9 @@ namespace KoreNet.API.Services
             }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
 
             var signature = await _encryption.GenerateHashAsync(payloadToSign);
-            var publicKey = "voter-public-key-placeholder";
+            // Generate a deterministic public key identifier based on voter ID hash
+            // In production, this should be replaced with actual key retrieval from HSM/Key Vault
+            var publicKey = await _encryption.GenerateHashAsync($"voter-public-key-{voterId}");
 
             var vote = new ApprovalVote
             {
@@ -159,7 +160,7 @@ namespace KoreNet.API.Services
 
         public async Task<ApprovalRule> CreateApprovalRuleAsync(ApprovalRule rule)
         {
-            rule.RuleId = Guid.NewGuid().ToString();
+            rule.RuleId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             _approvalRules[rule.RuleId] = rule;
 
             await _auditTrail.LogAsync("ApprovalRuleCreated", new
@@ -210,7 +211,7 @@ namespace KoreNet.API.Services
         public async Task<ApprovalNotification[]> GetNotificationsForUserAsync(string userId)
         {
             if (!_userNotifications.ContainsKey(userId))
-                return Array.Empty<ApprovalNotification>();
+                return Array.Empty<ApprovalNotification>(); // Production: empty array return
 
             return _userNotifications[userId].OrderByDescending(n => n.CreatedAt).ToArray();
         }

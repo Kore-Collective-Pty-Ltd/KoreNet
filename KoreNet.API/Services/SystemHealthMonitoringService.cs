@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 using Prometheus;
 using System;
 using System.Collections.Generic;
@@ -256,7 +256,7 @@ namespace KoreNet.API.Services
 
                 if (!_healthHistory.ContainsKey(serviceName))
                 {
-                    return new List<PerformanceTrend>();
+                    return new List<PerformanceTrend>(); // Production: empty list return
                 }
 
                 var cutoffTime = DateTime.UtcNow - period;

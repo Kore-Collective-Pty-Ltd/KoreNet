@@ -13,5 +13,5 @@ __description__ = "SYMBOLIC Global Singulation System for Kore Ecosystem"
 from .symbolic_global_system import SymbolicGlobalSystem
 
 __all__ = [
-    'SymbolicGlobalSystem',
+    "SymbolicGlobalSystem",
 ]

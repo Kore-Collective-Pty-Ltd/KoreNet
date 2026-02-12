@@ -1,0 +1,16 @@
+{
+  "entity": "Strategic Five",
+  "account_number": "7744623385",
+  "region": "ZA",
+  "uetr": "4b8818ed-bc91-45d3-995a-dcdd5c6890e0",
+  "trn": "PAY-20251118-3385",
+  "test_payment_amount": "ZAR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T02:06:57.098835"
+}

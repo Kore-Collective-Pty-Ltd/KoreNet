@@ -1,0 +1,89 @@
+# KoreNet Bank Overlay - JPMorgan Chase
+# Version: 7.7.7
+# Region: AMERICAS (United States)
+
+global:
+  bankProfile: JPM
+  region: AMERICAS
+  timezone: America/New_York
+
+bankConfig:
+  bankCode: JPM
+  bankName: "JPMorgan Chase Bank N.A."
+  swiftCode: CHASUS33
+  jurisdiction:
+    country: US
+    regulator: OCC
+    region: AMERICAS
+    timezone: America/New_York
+    complianceFrameworks:
+      - OCC
+      - FDIC
+      - SEC
+      - Basel_III
+      - Dodd_Frank
+  ledgerModel:
+    type: CORRESPONDENT
+    accountingStandard: US_GAAP
+    baseCurrency: USD
+    supportedCurrencies:
+      - USD
+      - EUR
+      - GBP
+      - JPY
+      - CHF
+      - CAD
+      - AUD
+      - CNY
+    reconciliationMode: T+1
+  postingSLA:
+    domesticPayments:
+      standardSLA: PT1H
+      expressSLA: PT15M
+      cutoffTime: "17:00"
+    internationalPayments:
+      standardSLA: P1D
+      expressSLA: PT4H
+  sentinelThresholds:
+    transactionLimits:
+      singleTransaction: 1000000000
+      dailyAggregate: 10000000000
+    alertThresholds:
+      tier1: 25000000
+      tier2: 250000000
+      tier3: 1000000000
+      tier4: 2500000000
+    velocityLimits:
+      maxTransactionsPerHour: 10000
+      maxTransactionsPerDay: 100000
+  paymentRails:
+    - type: FEDWIRE
+      enabled: true
+      priority: 1
+      maxAmount: 999999999
+    - type: ACH
+      enabled: true
+      priority: 2
+      maxAmount: 25000000
+    - type: SWIFT
+      enabled: true
+      priority: 3
+      maxAmount: 999999999
+    - type: CHIPS
+      enabled: true
+      priority: 4
+      maxAmount: 999999999
+
+recognition:
+  packGenerator:
+    enabled: true
+    outputPath: /data/artifacts/jpm
+    templates:
+      letterhead: jpm-letterhead
+      disclaimer: jpm-legal-disclaimer
+
+sentinel:
+  bankSpecificRules:
+    enabled: true
+    occReporting: true
+    doddFrankCompliance: true

@@ -1,0 +1,164 @@
+{
+  "execution_timestamp": "2025-11-13T21:34:23.148726",
+  "execution_time_seconds": 13.88,
+  "total_payments": 2,
+  "successful_payments": 0,
+  "partial_success_payments": 2,
+  "failed_payments": 0,
+  "results": [
+    {
+      "payment": "Wells Fargo 25M USD",
+      "koreId": "KORE-WF-25M-1762981102-FEAC9BC8",
+      "uetr": "60ebd745-44f4-48ea-a996-2ed0f048d71d",
+      "timestamp": "2025-11-13T21:34:09.272580",
+      "workflows": {
+        "mt199_nudge": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "escrow_settlement": {
+          "status_code": 400,
+          "success": false,
+          "data": {
+            "error": "Beneficiary account details are required"
+          },
+          "error": "HTTP 400"
+        },
+        "release_workflow": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "kip_resync": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "ull_broadcast": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "post_settlement_monitoring": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "consolidated_pdf": {
+          "status_code": 200,
+          "success": true,
+          "data": {
+            "success": true,
+            "uetr": "60ebd745-44f4-48ea-a996-2ed0f048d71d",
+            "pid": "PID-KORE-WF-",
+            "generatedAt": "2025-11-13T21:34:23.3449322Z",
+            "reportPath": "/reports/postpayment_60ebd745-44f4-48ea-a996-2ed0f048d71d_20251113213423.pdf",
+            "components": [
+              "PACS008 Message",
+              "MT103 Official Confirmation",
+              "Payment Slip",
+              "Deep Ledger Traces (Levels 3-4)",
+              "Hummingbird Traces (Levels 1-5)",
+              "SniffSniff Traces (Levels 1-5)",
+              "Deep Downstream Trace",
+              "Sender Ledger (Verifiable Debit)",
+              "Receiver Ledger (Verifiable Credit)",
+              "AML Information & Certifications",
+              "Approvals & PID Codes",
+              "Compliance Certificate",
+              "OTT Document",
+              "Remittance Advice",
+              "Release Notes with Digital Notarization"
+            ],
+            "errorMessage": ""
+          },
+          "error": null
+        }
+      },
+      "overall_status": "PARTIAL_SUCCESS"
+    },
+    {
+      "payment": "Emirates 200M USD",
+      "koreId": "72a721a7-9ae5-4304-9f5e-a8e4d857a2b3",
+      "uetr": "3d7370bf-4401-48c2-ac35-c3e87f6e7640",
+      "timestamp": "2025-11-13T21:34:09.274650",
+      "workflows": {
+        "mt199_nudge": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "escrow_settlement": {
+          "status_code": 400,
+          "success": false,
+          "data": {
+            "error": "Beneficiary account details are required"
+          },
+          "error": "HTTP 400"
+        },
+        "release_workflow": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "kip_resync": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "ull_broadcast": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "post_settlement_monitoring": {
+          "status_code": 0,
+          "success": false,
+          "data": {},
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        "consolidated_pdf": {
+          "status_code": 200,
+          "success": true,
+          "data": {
+            "success": true,
+            "uetr": "3d7370bf-4401-48c2-ac35-c3e87f6e7640",
+            "pid": "PID-72a721a7",
+            "generatedAt": "2025-11-13T21:34:23.3713124Z",
+            "reportPath": "/reports/postpayment_3d7370bf-4401-48c2-ac35-c3e87f6e7640_20251113213423.pdf",
+            "components": [
+              "PACS008 Message",
+              "MT103 Official Confirmation",
+              "Payment Slip",
+              "Deep Ledger Traces (Levels 3-4)",
+              "Hummingbird Traces (Levels 1-5)",
+              "SniffSniff Traces (Levels 1-5)",
+              "Deep Downstream Trace",
+              "Sender Ledger (Verifiable Debit)",
+              "Receiver Ledger (Verifiable Credit)",
+              "AML Information & Certifications",
+              "Approvals & PID Codes",
+              "Compliance Certificate",
+              "OTT Document",
+              "Remittance Advice",
+              "Release Notes with Digital Notarization"
+            ],
+            "errorMessage": ""
+          },
+          "error": null
+        }
+      },
+      "overall_status": "PARTIAL_SUCCESS"
+    }
+  ]
+}

@@ -100,8 +100,8 @@ SequelizeConnectionError: no PostgreSQL user name specified in startup packet
 ```
 korenet-api-tls                    ✅ Active
 korenet-wildcard-cloud-tls         ✅ Active  
-korenetcloud-tls                   ✅ Active
-korenetcloud-wildcard-tls          ✅ Active
+wildcardcloudcert-tls                   ✅ Active
+wildcardcloudcert-wildcard-tls          ✅ Active
 korenetvip-tls                     ✅ Active
 paylockx-monitor-tls               ✅ Active
 cryptohost-korenet-tls             ✅ Active

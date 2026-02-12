@@ -1,0 +1,33 @@
+{
+  "operationType": "CREDIT_LINE_BANK_ACTIVATION",
+  "timestamp": "2025-11-20T16:25:01.891301Z",
+  "creditLine": {
+    "id": "CL-b203daa15db8478d87bdfbc11072dc61",
+    "amount": 1000000000.0,
+    "currency": "USD",
+    "status": "ACTIVE_AT_BANK",
+    "callable": true,
+    "visible": true,
+    "usable": true
+  },
+  "account": {
+    "accountNumber": "138135116634",
+    "accountName": "Media Law Group Inc",
+    "koreId": "KORE-ENT-03557B7A-2346",
+    "bank": "Bank of America",
+    "swiftCode": "BOFAUS3N",
+    "abaRouting": "026009593",
+    "achRouting": "125000024"
+  },
+  "authentication": {
+    "universalLick": "VALIDATED",
+    "sovereignLick": "VALIDATED",
+    "jwt": "VALIDATED"
+  },
+  "usability": {
+    "callableByAccountOwner": true,
+    "visibleInBankPortal": true,
+    "drawdownEnabled": true,
+    "realTimeAccess": true
+  }
+}

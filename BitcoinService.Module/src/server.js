@@ -10,6 +10,7 @@ const complianceRoutes = require('./routes/complianceRoutes');
 const bridgeRoutes = require('./routes/bridgeRoutes');
 const { initializeDatabase } = require('./models');
 const { errorHandler } = require('./middleware/errorHandler');
+const http400Repair = require('./middleware/http400Repair');
 const { authMiddleware } = require('./middleware/auth');
 const { metricsMiddleware } = require('./middleware/metrics');
 
@@ -60,6 +61,7 @@ const limiter = rateLimit({
 app.use(limiter);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
+app.use(http400Repair);
 app.use(metricsMiddleware);
 
 app.use('/health', (req, res) => {

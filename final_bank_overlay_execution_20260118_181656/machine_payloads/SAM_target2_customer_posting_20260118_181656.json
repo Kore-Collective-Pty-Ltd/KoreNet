@@ -1,0 +1,41 @@
+{
+  "document_id": "EU-SAM-20260118_181656-FAA0518F",
+  "document_type": "TARGET2_CUSTOMER_POSTING_ASSERTION",
+  "region": "EUROPE_WEST",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "SAM",
+    "name": "4 SHIRES ASSET MANAGEMENT LTD",
+    "swift": "SHEMGB21",
+    "country": "GB",
+    "currency": "GBP",
+    "region": "EUROPE_WEST",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 24,
+    "settlement_rail": "TARGET2/SEPA/CHAPS/BACS/FPS"
+  },
+  "settlement_system": "CHAPS",
+  "settlement_finality": {
+    "status": "FINAL_IRREVOCABLE",
+    "legal_basis": "Settlement Finality Directive 98/26/EC",
+    "cannot_be_unwound": true
+  },
+  "customer_posting": {
+    "status": "OVERDUE",
+    "compliance_blocking_permitted": false,
+    "exceptions": [
+      "REGULATORY_INSTRUCTION",
+      "COURT_ORDER",
+      "SAR_FILED"
+    ]
+  },
+  "diversion_emphasis": [
+    "TARGET2 confirmation vs internal posting",
+    "Compliance desk post-settlement blocking"
+  ],
+  "default_action": "ESCALATE BEFORE WITHDRAWAL",
+  "lick_signature": "LICK-629B5D033C80AFE3537CCE25B7FCADAE",
+  "confirmation_hash": "05d86ba6d1c5242e42117dd652698868ff4ee4ea1851178e2de27464e43b25d2"
+}

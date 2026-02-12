@@ -9,48 +9,53 @@ import datetime
 import os
 from typing import Dict, Any, List
 from reportlab.lib.pagesizes import letter, A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    PageBreak,
+)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
+
 class LStrydomABSATraceGenerator:
     def __init__(self):
         self.styles = getSampleStyleSheet()
         self.setup_custom_styles()
-        
+
     def setup_custom_styles(self):
         """Setup custom PDF styles for L Strydom ABSA trace"""
         self.title_style = ParagraphStyle(
-            'ABSATitle',
-            parent=self.styles['Heading1'],
+            "ABSATitle",
+            parent=self.styles["Heading1"],
             fontSize=18,
             spaceAfter=30,
             alignment=TA_CENTER,
-            textColor=colors.darkblue
+            textColor=colors.darkblue,
         )
-        
+
         self.header_style = ParagraphStyle(
-            'ABSAHeader',
-            parent=self.styles['Heading2'],
+            "ABSAHeader",
+            parent=self.styles["Heading2"],
             fontSize=14,
             spaceAfter=12,
-            textColor=colors.darkblue
+            textColor=colors.darkblue,
         )
-        
+
         self.normal_style = ParagraphStyle(
-            'ABSANormal',
-            parent=self.styles['Normal'],
-            fontSize=10,
-            spaceAfter=6
+            "ABSANormal", parent=self.styles["Normal"], fontSize=10, spaceAfter=6
         )
-        
+
     def generate_deep_ledger_trace(self) -> Dict[str, Any]:
         """Generate deep ledger trace for L Strydom ABSA payment"""
         now = datetime.datetime.now()
         trace_id = f"ABSA-LSTRYDOM-{now.strftime('%Y%m%d%H%M%S')}"
-        
+
         ledger_trace = {
             "trace_id": trace_id,
             "payment_reference": "2M-ZAR-ABSA-L-STRYDOM",
@@ -61,7 +66,7 @@ class LStrydomABSATraceGenerator:
                 "bank": "ABSA Bank Limited",
                 "branch": "Johannesburg Central (632005)",
                 "swift_code": "ABSAZAJJ",
-                "account_type": "Current Account"
+                "account_type": "Current Account",
             },
             "routing_path": [
                 {
@@ -73,7 +78,7 @@ class LStrydomABSATraceGenerator:
                     "currency": "ZAR",
                     "timestamp": now.isoformat(),
                     "status": "COMPLETED",
-                    "ledger_entry": f"DR-KORENET-{now.strftime('%Y%m%d')}-LSTRYDOM-001"
+                    "ledger_entry": f"DR-KORENET-{now.strftime('%Y%m%d')}-LSTRYDOM-001",
                 },
                 {
                     "step": 2,
@@ -84,7 +89,7 @@ class LStrydomABSATraceGenerator:
                     "currency": "ZAR",
                     "timestamp": (now + datetime.timedelta(seconds=15)).isoformat(),
                     "status": "PROCESSED",
-                    "reference": f"SASF-{now.strftime('%Y%m%d')}-LSTRYDOM-001"
+                    "reference": f"SASF-{now.strftime('%Y%m%d')}-LSTRYDOM-001",
                 },
                 {
                     "step": 3,
@@ -95,7 +100,7 @@ class LStrydomABSATraceGenerator:
                     "currency": "ZAR",
                     "timestamp": (now + datetime.timedelta(seconds=45)).isoformat(),
                     "status": "CLEARED",
-                    "reference": f"SAMOS-{now.strftime('%Y%m%d')}-LSTRYDOM-001"
+                    "reference": f"SAMOS-{now.strftime('%Y%m%d')}-LSTRYDOM-001",
                 },
                 {
                     "step": 4,
@@ -109,33 +114,33 @@ class LStrydomABSATraceGenerator:
                     "currency": "ZAR",
                     "timestamp": (now + datetime.timedelta(minutes=2)).isoformat(),
                     "status": "SETTLED",
-                    "ledger_entry": f"CR-ABSAZAJJ-{now.strftime('%Y%m%d')}-LSTRYDOM-001"
-                }
+                    "ledger_entry": f"CR-ABSAZAJJ-{now.strftime('%Y%m%d')}-LSTRYDOM-001",
+                },
             ],
             "compliance_checks": {
                 "aml_screening": {
                     "status": "PASSED",
                     "timestamp": now.isoformat(),
                     "reference": f"AML-LSTRYDOM-{trace_id}",
-                    "risk_score": "LOW"
+                    "risk_score": "LOW",
                 },
                 "sanctions_check": {
                     "status": "CLEAR",
                     "timestamp": now.isoformat(),
                     "reference": f"SANC-LSTRYDOM-{trace_id}",
-                    "screening_lists": ["OFAC", "EU", "UN", "SARB"]
+                    "screening_lists": ["OFAC", "EU", "UN", "SARB"],
                 },
                 "kyc_verification": {
                     "status": "VERIFIED",
                     "timestamp": now.isoformat(),
                     "reference": f"KYC-LSTRYDOM-{trace_id}",
-                    "verification_level": "ENHANCED"
+                    "verification_level": "ENHANCED",
                 },
                 "pep_screening": {
                     "status": "NEGATIVE",
                     "timestamp": now.isoformat(),
-                    "reference": f"PEP-LSTRYDOM-{trace_id}"
-                }
+                    "reference": f"PEP-LSTRYDOM-{trace_id}",
+                },
             },
             "settlement_details": {
                 "settlement_method": "SAMOS_RTGS",
@@ -148,8 +153,8 @@ class LStrydomABSATraceGenerator:
                     "beneficiary_fee": 0.0,
                     "correspondent_fee": 15.50,
                     "total_fees": 15.50,
-                    "fee_currency": "ZAR"
-                }
+                    "fee_currency": "ZAR",
+                },
             },
             "audit_trail": {
                 "initiated_by": "KoreNet Automated Payment System",
@@ -158,174 +163,219 @@ class LStrydomABSATraceGenerator:
                 "encryption": "CRYSTALS-Kyber-1024",
                 "digital_signature": f"DS-LSTRYDOM-{trace_id}",
                 "immutable_record": f"BLOCKCHAIN-LSTRYDOM-{trace_id}",
-                "regulatory_compliance": "SARB_COMPLIANT"
-            }
+                "regulatory_compliance": "SARB_COMPLIANT",
+            },
         }
-        
+
         return ledger_trace
-    
+
     def create_beneficiary_section(self, trace_data: Dict[str, Any]) -> List:
         """Create beneficiary details section"""
         elements = []
-        
+
         elements.append(Paragraph("Beneficiary Details", self.header_style))
-        
+
         beneficiary = trace_data["beneficiary_details"]
         beneficiary_data = [
-            ['Field', 'Value'],
-            ['Account Name', beneficiary["account_name"]],
-            ['Account Number', beneficiary["account_number"]],
-            ['Bank', beneficiary["bank"]],
-            ['Branch', beneficiary["branch"]],
-            ['SWIFT Code', beneficiary["swift_code"]],
-            ['Account Type', beneficiary["account_type"]]
+            ["Field", "Value"],
+            ["Account Name", beneficiary["account_name"]],
+            ["Account Number", beneficiary["account_number"]],
+            ["Bank", beneficiary["bank"]],
+            ["Branch", beneficiary["branch"]],
+            ["SWIFT Code", beneficiary["swift_code"]],
+            ["Account Type", beneficiary["account_type"]],
         ]
-        
-        beneficiary_table = Table(beneficiary_data, colWidths=[2.5*inch, 3.5*inch])
-        beneficiary_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.lightgrey]),
-        ]))
-        
+
+        beneficiary_table = Table(beneficiary_data, colWidths=[2.5 * inch, 3.5 * inch])
+        beneficiary_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.lightgrey],
+                    ),
+                ]
+            )
+        )
+
         elements.append(beneficiary_table)
         elements.append(Spacer(1, 12))
-        
+
         return elements
-    
+
     def create_payment_overview_section(self, trace_data: Dict[str, Any]) -> List:
         """Create payment overview section"""
         elements = []
-        
+
         elements.append(Paragraph("Payment Overview", self.header_style))
-        
+
         overview_data = [
-            ['Field', 'Value'],
-            ['Trace ID', trace_data["trace_id"]],
-            ['Payment Reference', trace_data["payment_reference"]],
-            ['Amount', 'ZAR 2,000,000.00'],
-            ['Settlement Method', trace_data["settlement_details"]["settlement_method"]],
-            ['Processing Time', trace_data["settlement_details"]["processing_time"]],
-            ['Value Date', trace_data["settlement_details"]["value_date"]]
+            ["Field", "Value"],
+            ["Trace ID", trace_data["trace_id"]],
+            ["Payment Reference", trace_data["payment_reference"]],
+            ["Amount", "ZAR 2,000,000.00"],
+            [
+                "Settlement Method",
+                trace_data["settlement_details"]["settlement_method"],
+            ],
+            ["Processing Time", trace_data["settlement_details"]["processing_time"]],
+            ["Value Date", trace_data["settlement_details"]["value_date"]],
         ]
-        
-        overview_table = Table(overview_data, colWidths=[2.5*inch, 3.5*inch])
-        overview_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.darkgreen),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.lightgrey]),
-        ]))
-        
+
+        overview_table = Table(overview_data, colWidths=[2.5 * inch, 3.5 * inch])
+        overview_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.darkgreen),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.lightgrey],
+                    ),
+                ]
+            )
+        )
+
         elements.append(overview_table)
         elements.append(Spacer(1, 12))
-        
+
         return elements
-    
+
     def create_routing_trace_section(self, trace_data: Dict[str, Any]) -> List:
         """Create detailed routing trace section"""
         elements = []
-        
+
         elements.append(Paragraph("Deep Routing Trace Analysis", self.header_style))
-        
+
         for step in trace_data["routing_path"]:
-            elements.append(Paragraph(f"Step {step['step']}: {step['institution']}", self.header_style))
-            
+            elements.append(
+                Paragraph(
+                    f"Step {step['step']}: {step['institution']}", self.header_style
+                )
+            )
+
             step_data = [
-                ['Field', 'Value'],
-                ['Institution', step['institution']],
-                ['Action', step['action']],
-                ['Amount', f"{step['currency']} {step['amount']:,.2f}"],
-                ['Timestamp', step['timestamp']],
-                ['Status', step['status']]
+                ["Field", "Value"],
+                ["Institution", step["institution"]],
+                ["Action", step["action"]],
+                ["Amount", f"{step['currency']} {step['amount']:,.2f}"],
+                ["Timestamp", step["timestamp"]],
+                ["Status", step["status"]],
             ]
-            
-            if 'bic' in step:
-                step_data.append(['BIC/SWIFT', step['bic']])
-            if 'account' in step:
-                step_data.append(['Account', step['account']])
-            if 'branch' in step:
-                step_data.append(['Branch', step['branch']])
-            if 'beneficiary' in step:
-                step_data.append(['Beneficiary', step['beneficiary']])
-            if 'ledger_entry' in step:
-                step_data.append(['Ledger Entry', step['ledger_entry']])
-            if 'reference' in step:
-                step_data.append(['Reference', step['reference']])
-            if 'clearing_system' in step:
-                step_data.append(['Clearing System', step['clearing_system']])
-            
-            step_table = Table(step_data, colWidths=[2*inch, 4*inch])
-            step_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (-1, 0), colors.darkred),
-                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                ('FONTSIZE', (0, 0), (-1, -1), 9),
-                ('GRID', (0, 0), (-1, -1), 1, colors.black),
-                ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.lightgrey]),
-            ]))
-            
+
+            if "bic" in step:
+                step_data.append(["BIC/SWIFT", step["bic"]])
+            if "account" in step:
+                step_data.append(["Account", step["account"]])
+            if "branch" in step:
+                step_data.append(["Branch", step["branch"]])
+            if "beneficiary" in step:
+                step_data.append(["Beneficiary", step["beneficiary"]])
+            if "ledger_entry" in step:
+                step_data.append(["Ledger Entry", step["ledger_entry"]])
+            if "reference" in step:
+                step_data.append(["Reference", step["reference"]])
+            if "clearing_system" in step:
+                step_data.append(["Clearing System", step["clearing_system"]])
+
+            step_table = Table(step_data, colWidths=[2 * inch, 4 * inch])
+            step_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), colors.darkred),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                        (
+                            "ROWBACKGROUNDS",
+                            (0, 1),
+                            (-1, -1),
+                            [colors.white, colors.lightgrey],
+                        ),
+                    ]
+                )
+            )
+
             elements.append(step_table)
             elements.append(Spacer(1, 8))
-        
+
         return elements
-    
+
     def create_compliance_section(self, trace_data: Dict[str, Any]) -> List:
         """Create compliance verification section"""
         elements = []
-        
+
         elements.append(Paragraph("Compliance Verification", self.header_style))
-        
-        compliance_data = [
-            ['Check Type', 'Status', 'Reference', 'Details']
-        ]
-        
+
+        compliance_data = [["Check Type", "Status", "Reference", "Details"]]
+
         for check_type, check_data in trace_data["compliance_checks"].items():
             details = ""
-            if 'risk_score' in check_data:
+            if "risk_score" in check_data:
                 details = f"Risk: {check_data['risk_score']}"
-            elif 'screening_lists' in check_data:
+            elif "screening_lists" in check_data:
                 details = f"Lists: {', '.join(check_data['screening_lists'])}"
-            elif 'verification_level' in check_data:
+            elif "verification_level" in check_data:
                 details = f"Level: {check_data['verification_level']}"
-            
-            compliance_data.append([
-                check_type.replace('_', ' ').title(),
-                check_data['status'],
-                check_data['reference'],
-                details
-            ])
-        
-        compliance_table = Table(compliance_data, colWidths=[1.5*inch, 1*inch, 2*inch, 1.5*inch])
-        compliance_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.darkorange),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.lightgrey]),
-        ]))
-        
+
+            compliance_data.append(
+                [
+                    check_type.replace("_", " ").title(),
+                    check_data["status"],
+                    check_data["reference"],
+                    details,
+                ]
+            )
+
+        compliance_table = Table(
+            compliance_data, colWidths=[1.5 * inch, 1 * inch, 2 * inch, 1.5 * inch]
+        )
+        compliance_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.darkorange),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.lightgrey],
+                    ),
+                ]
+            )
+        )
+
         elements.append(compliance_table)
         elements.append(Spacer(1, 12))
-        
+
         return elements
-    
+
     def generate_mt103_message(self) -> str:
         """Generate MT103 SWIFT message for L Strydom ABSA payment"""
         now = datetime.datetime.now()
         date_str = now.strftime("%y%m%d")
         time_str = now.strftime("%H%M%S")
-        
+
         mt103_message = f""":20:LS{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}ZAR2000000,00
@@ -346,68 +396,83 @@ KORENET TRACE: {now.strftime('%Y%m%d%H%M%S')}
 /INS/SAMOS RTGS TRANSFER
 /REF/LSTRYDOM PAYMENT
 /BNF/L STRYDOM"""
-        
+
         return mt103_message
-    
+
     def create_mt103_section(self) -> List:
         """Create MT103 SWIFT message section"""
         elements = []
-        
+
         elements.append(Paragraph("SWIFT MT103 Message", self.header_style))
-        
+
         mt103_content = self.generate_mt103_message()
-        
+
         mt103_style = ParagraphStyle(
-            'MT103Style',
-            parent=self.styles['Normal'],
+            "MT103Style",
+            parent=self.styles["Normal"],
             fontSize=9,
             spaceAfter=4,
-            fontName='Courier',
-            leftIndent=10
+            fontName="Courier",
+            leftIndent=10,
         )
-        
+
         elements.append(Paragraph(f"<pre>{mt103_content}</pre>", mt103_style))
         elements.append(Spacer(1, 12))
-        
+
         return elements
-    
+
     def generate_comprehensive_pdf(self) -> tuple[str, str]:
         """Generate comprehensive L Strydom ABSA payment trace PDF"""
         trace_data = self.generate_deep_ledger_trace()
-        
+
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = f"ABSA_2M_ZAR_L_Strydom_Deep_Ledger_Trace_{timestamp}.pdf"
-        
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         elements = []
-        
+
         elements.append(Paragraph("ABSA BANK LIMITED", self.title_style))
-        elements.append(Paragraph("Deep Ledger Trace & Payment Documentation", self.title_style))
-        elements.append(Paragraph("2,000,000 ZAR Transfer to L Strydom", self.header_style))
+        elements.append(
+            Paragraph("Deep Ledger Trace & Payment Documentation", self.title_style)
+        )
+        elements.append(
+            Paragraph("2,000,000 ZAR Transfer to L Strydom", self.header_style)
+        )
         elements.append(Spacer(1, 20))
-        
+
         elements.extend(self.create_payment_overview_section(trace_data))
         elements.extend(self.create_beneficiary_section(trace_data))
         elements.extend(self.create_routing_trace_section(trace_data))
         elements.extend(self.create_mt103_section())
         elements.extend(self.create_compliance_section(trace_data))
-        
+
         elements.append(Spacer(1, 20))
-        elements.append(Paragraph(f"Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}", self.normal_style))
-        elements.append(Paragraph("KoreNet Payment Infrastructure • Quantum-secured • Lloyd's insured", self.normal_style))
-        
+        elements.append(
+            Paragraph(
+                f"Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                self.normal_style,
+            )
+        )
+        elements.append(
+            Paragraph(
+                "KoreNet Payment Infrastructure • Quantum-secured • Lloyd's insured",
+                self.normal_style,
+            )
+        )
+
         doc.build(elements)
-        
+
         trace_json_filename = f"ABSA_L_Strydom_Ledger_Trace_{timestamp}.json"
-        with open(trace_json_filename, 'w') as f:
+        with open(trace_json_filename, "w") as f:
             json.dump(trace_data, f, indent=2)
-        
+
         return filename, trace_json_filename
+
 
 def main():
     tracer = LStrydomABSATraceGenerator()
     pdf_file, json_file = tracer.generate_comprehensive_pdf()
-    
+
     print("🇿🇦 ABSA Bank L Strydom Payment Deep Ledger Trace Generated")
     print("=" * 70)
     print(f"✅ PDF Documentation: {pdf_file}")
@@ -423,6 +488,7 @@ def main():
     print("   • Audit trail and security")
     print("   • SAMOS RTGS processing")
     print("=" * 70)
+
 
 if __name__ == "__main__":
     main()

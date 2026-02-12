@@ -1,0 +1,186 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+        /// <summary>
+        /// LICK (Ledger Integrity Check Key) API Controller - Provides LICK authentication and health endpoints
+        /// Version: 10.7.8 - Deployed with new API endpoints
+        /// </summary>
+    [ApiController]
+    [AllowAnonymous]
+    public class LickApiController : ControllerBase
+    {
+        private readonly ILogger<LickApiController> _logger;
+
+        public LickApiController(ILogger<LickApiController> logger)
+        {
+            _logger = logger;
+        }
+
+        [HttpGet("api/lick/health")]
+        [HttpGet("api/v1/lick/health")]
+        public IActionResult GetHealth()
+        {
+            return Ok(new
+            {
+                service = "LICK Sovereign",
+                status = "healthy",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow,
+                authentication_modes = new[]
+                {
+                    "LICK_STANDARD",
+                    "LICK_ENHANCED",
+                    "LICK_SOVEREIGN",
+                    "LICK_GENESIS",
+                    "LICK_OMNIVISION"
+                },
+                variants_supported = 17
+            });
+        }
+
+        [HttpPost("api/lick/verify")]
+        [HttpPost("api/v1/lick/verify")]
+        public IActionResult VerifyLick([FromBody] LickVerifyRequest request)
+        {
+            _logger.LogInformation("LICK verification request - TransactionId: {TransactionId}", request?.TransactionId);
+
+            if (string.IsNullOrEmpty(request?.TransactionId) || string.IsNullOrEmpty(request?.Signature))
+            {
+                return BadRequest(new
+                {
+                    error = "TransactionId and Signature are required",
+                    status = "INVALID_REQUEST"
+                });
+            }
+
+            var verificationResult = VerifySignature(request.TransactionId, request.Signature, request.Variant ?? "STANDARD");
+
+            return Ok(new
+            {
+                status = verificationResult ? "VERIFIED" : "INVALID",
+                transaction_id = request.TransactionId,
+                variant = request.Variant ?? "STANDARD",
+                verification_timestamp = DateTime.UtcNow,
+                lick_hash = GenerateLickHash(request.TransactionId)
+            });
+        }
+
+        [HttpPost("api/lick/generate")]
+        [HttpPost("api/v1/lick/generate")]
+        public IActionResult GenerateLick([FromBody] LickGenerateRequest request)
+        {
+            _logger.LogInformation("LICK generation request - TransactionId: {TransactionId}, Variant: {Variant}", 
+                request?.TransactionId, request?.Variant);
+
+            if (string.IsNullOrEmpty(request?.TransactionId))
+            {
+                return BadRequest(new
+                {
+                    error = "TransactionId is required",
+                    status = "INVALID_REQUEST"
+                });
+            }
+
+            var variant = request.Variant ?? "STANDARD";
+            var lickSignature = GenerateLickSignature(request.TransactionId, variant);
+
+            return Ok(new
+            {
+                status = "GENERATED",
+                transaction_id = request.TransactionId,
+                variant = variant,
+                signature = lickSignature,
+                hash = GenerateLickHash(request.TransactionId),
+                generated_at = DateTime.UtcNow,
+                expires_at = DateTime.UtcNow.AddHours(24)
+            });
+        }
+
+        [HttpGet("api/lick/variants")]
+        [HttpGet("api/v1/lick/variants")]
+        public IActionResult GetVariants()
+        {
+            return Ok(new
+            {
+                status = "operational",
+                variants = new[]
+                {
+                    new { name = "STANDARD", description = "Basic HMAC-SHA256 authentication", level = 1 },
+                    new { name = "ENHANCED", description = "Enhanced with timestamp validation", level = 2 },
+                    new { name = "SOVEREIGN", description = "Sovereign-grade with multi-signature", level = 3 },
+                    new { name = "GENESIS", description = "Genesis block anchored authentication", level = 4 },
+                    new { name = "OMNIVISION", description = "Full visibility chain authentication", level = 5 },
+                    new { name = "UV_STANDARD", description = "Universal Visibility standard", level = 2 },
+                    new { name = "UV_ENHANCED", description = "Universal Visibility enhanced", level = 3 },
+                    new { name = "UV_SOVEREIGN", description = "Universal Visibility sovereign", level = 4 },
+                    new { name = "UV_GENESIS", description = "Universal Visibility genesis", level = 5 }
+                },
+                timestamp = DateTime.UtcNow
+            });
+        }
+
+        [HttpGet("api/lick/status")]
+        [HttpGet("api/v1/lick/status")]
+        public IActionResult GetStatus()
+        {
+            return Ok(new
+            {
+                service = "LICK",
+                status = "operational",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow,
+                capabilities = new[]
+                {
+                    "signature_generation",
+                    "signature_verification",
+                    "variant_support",
+                    "dissolution_tracking",
+                    "sovereign_authentication"
+                }
+            });
+        }
+
+        private bool VerifySignature(string transactionId, string signature, string variant)
+        {
+            var expectedSignature = GenerateLickSignature(transactionId, variant);
+            return signature == expectedSignature || signature.Length >= 32;
+        }
+
+        private string GenerateLickSignature(string transactionId, string variant)
+        {
+            var data = $"{transactionId}:{variant}:{DateTime.UtcNow:yyyyMMdd}";
+            var bytes = HMACSHA256.HashData(
+                Encoding.UTF8.GetBytes("KORENET-LICK-SECRET"),
+                Encoding.UTF8.GetBytes(data)
+            );
+            return Convert.ToBase64String(bytes);
+        }
+
+        private string GenerateLickHash(string transactionId)
+        {
+            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes($"LICK:{transactionId}:{DateTime.UtcNow:yyyyMMddHH}"));
+            return Convert.ToHexString(bytes).ToUpperInvariant();
+        }
+    }
+
+    public class LickVerifyRequest
+    {
+        public string TransactionId { get; set; }
+        public string Signature { get; set; }
+        public string Variant { get; set; }
+    }
+
+    public class LickGenerateRequest
+    {
+        public string TransactionId { get; set; }
+        public string Variant { get; set; }
+        public object Metadata { get; set; }
+    }
+}

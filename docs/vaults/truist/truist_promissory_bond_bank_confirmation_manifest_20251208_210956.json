@@ -1,0 +1,56 @@
+{
+  "run_id": "TRUIST-PROM-20251208210956-3204AC23",
+  "timestamp": "2025-12-08T21:09:56.870022+00:00",
+  "entity": {
+    "name": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07",
+    "country": "South Africa"
+  },
+  "account": {
+    "bank": "Truist Bank",
+    "account_number": "1000410782134",
+    "balance": "3000000000000.00",
+    "credit_line": "1000000000000.00"
+  },
+  "promissory_bond": {
+    "bond_id": "PB-TRUIST-20251208210956",
+    "principal_amount": "100000000.00",
+    "backing_surety_bond": "SSB-TRUIST-20251208205638"
+  },
+  "bank_confirmation": {
+    "confirmation_id": "BCL-TRUIST-20251208210956",
+    "bank_stamp_id": "TRUIST-STAMP-20251208210956"
+  },
+  "documents_generated": [
+    {
+      "filename": "truist_promissory_bond_100m_lloyds_binance_20251208_210956",
+      "txt_path": "/home/ubuntu/repos/KoreNet/docs/vaults/truist/truist_promissory_bond_100m_lloyds_binance_20251208_210956.txt",
+      "json_path": "/home/ubuntu/repos/KoreNet/docs/vaults/truist/truist_promissory_bond_100m_lloyds_binance_20251208_210956.json",
+      "document_type": "PROMISSORY_BOND"
+    },
+    {
+      "filename": "truist_bank_confirmation_letter_stamped_20251208_210956",
+      "txt_path": "/home/ubuntu/repos/KoreNet/docs/vaults/truist/truist_bank_confirmation_letter_stamped_20251208_210956.txt",
+      "json_path": "/home/ubuntu/repos/KoreNet/docs/vaults/truist/truist_bank_confirmation_letter_stamped_20251208_210956.json",
+      "document_type": "BANK_ISSUED_ACCOUNT_CONFIRMATION_LETTER"
+    }
+  ],
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Governor"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign Authority"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Primary Authorizer"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal Notarization"
+    }
+  ]
+}

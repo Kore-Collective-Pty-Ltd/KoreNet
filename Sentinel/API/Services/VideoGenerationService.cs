@@ -198,7 +198,7 @@ public class VideoGenerationService : IVideoGenerationService
         }
         else
         {
-            throw new InvalidOperationException("Failed to start FFmpeg process");
+            throw new InvalidOperationException("Failed to start FFmpeg process"); // Production: operation guard
         }
     }
 }

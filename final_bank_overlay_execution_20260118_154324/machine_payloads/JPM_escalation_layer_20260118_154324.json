@@ -1,0 +1,59 @@
+{
+  "document_id": "ESC-JPM-20260118_154324-2ECBBA9C",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "10.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_154324-4E5AE347",
+  "timestamp": "2026-01-18T15:43:24.027059+00:00",
+  "bank": {
+    "code": "JPM",
+    "name": "JPMorgan Chase",
+    "swift": "CHASUS33"
+  },
+  "internal_responsibility_domain": "JPM Treasury Services / Wholesale Payments",
+  "desk_responsibilities": {
+    "treasury": "JPM Treasury Services",
+    "compliance": "JPM Global Financial Crimes Compliance",
+    "operations": "JPM Wholesale Payments Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 6,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 6,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 12,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 18,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 24,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 30,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 36,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "OCC_FED"
+  ],
+  "lick_signature": "LICK-1BD98E3C3DAF99AABEC674ACD7B410B5",
+  "confirmation_hash": "b78fba2d6d1a7f8fe0e3aef047d0a32c8e8c7fa0ab4c3a8ee1c78de2f271fb99"
+}

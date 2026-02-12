@@ -242,7 +242,7 @@ public class PaymentRoutingController : ControllerBase
             
             var traceResult = new
             {
-                SessionId = Guid.NewGuid().ToString(),
+                SessionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Status = "monitoring_started",
                 Duration = request.DurationMinutes,
                 StartTime = DateTime.UtcNow,

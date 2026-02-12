@@ -22,7 +22,7 @@ CIS_CZ_GLOBAL_RECEIVING = {
     "bank_address": "4724 13th Avenue, Brooklyn NY 11219",
     "beneficiary_address": "3611 14th Avenue, Brooklyn NY 11218",
     "signatory_name": "Chana Zakon",
-    "signatory_title": "Chief Executive Officer"
+    "signatory_title": "Chief Executive Officer",
 }
 
 WELLS_FARGO_VAULT = {
@@ -32,7 +32,7 @@ WELLS_FARGO_VAULT = {
     "routing_number": "121000248",
     "branch": "Salt Lake City Cottonwood",
     "capacity": 10000000000.0,  # 10B USD
-    "authorized_signers": ["General Benjii", "Bryan Maiden"]
+    "authorized_signers": ["General Benjii", "Bryan Maiden"],
 }
 
 SURETY_BOND_AMOUNT = 1800000000.0  # 1.8B USD net
@@ -41,14 +41,16 @@ TOTAL_WITHDRAWAL_AMOUNT = SURETY_BOND_AMOUNT + PROMISSORY_BOND_AMOUNT  # 2.7B US
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
+
 def get_auth_headers():
     """Get authentication headers for KoreNet API"""
     token = os.getenv("KORENET_PROD_TOKEN", "")
     return {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
-        "X-Vault-Source": WELLS_FARGO_VAULT["vault_id"]
+        "X-Vault-Source": WELLS_FARGO_VAULT["vault_id"],
     }
+
 
 def execute_vault_withdrawal():
     """Execute withdrawal from Wells Fargo vault to CIS CZ Global Chase"""
@@ -58,10 +60,10 @@ def execute_vault_withdrawal():
     print(f"Receiving Account: {CIS_CZ_GLOBAL_RECEIVING['company_name']}")
     print(f"Chase Account: {CIS_CZ_GLOBAL_RECEIVING['account_number']}")
     print(f"SWIFT Code: {CIS_CZ_GLOBAL_RECEIVING['swift_code']}")
-    
+
     withdrawal_id = str(uuid.uuid4())
     transfer_id = f"WELLS-FARGO-WITHDRAWAL-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{withdrawal_id[:8].upper()}"
-    
+
     withdrawal_payload = {
         "withdrawalType": "VAULT_TO_BANK_TRANSFER",
         "sourceVault": WELLS_FARGO_VAULT["vault_id"],
@@ -82,9 +84,9 @@ def execute_vault_withdrawal():
         "forceCredit": True,
         "generateSwiftMT103": True,
         "purpose": "BOND_CALL_WITHDRAWAL",
-        "reference": "SURETY_PROMISSORY_BOND_CALLS_COMPLETION"
+        "reference": "SURETY_PROMISSORY_BOND_CALLS_COMPLETION",
     }
-    
+
     try:
         kubectl_command = f"""
         kubectl exec -n korenet deployment/korenet-api -- \\
@@ -104,10 +106,12 @@ def execute_vault_withdrawal():
         --generate-mt103 "true" \\
         --purpose "BOND_CALL_WITHDRAWAL"
         """
-        
+
         print(f"🚀 Executing vault withdrawal via kubectl...")
-        result = subprocess.run(kubectl_command, shell=True, capture_output=True, text=True, timeout=120)
-        
+        result = subprocess.run(
+            kubectl_command, shell=True, capture_output=True, text=True, timeout=120
+        )
+
         print(f"✅ Wells Fargo Vault Withdrawal Executed")
         print(f"   Withdrawal ID: {withdrawal_id}")
         print(f"   Transfer ID: {transfer_id}")
@@ -117,7 +121,7 @@ def execute_vault_withdrawal():
         print(f"   Account: {CIS_CZ_GLOBAL_RECEIVING['account_number']}")
         print(f"   Settlement: T+0 Flash Settlement")
         print(f"   Force Credit: Enabled")
-        
+
         return {
             "withdrawal_id": withdrawal_id,
             "transfer_id": transfer_id,
@@ -129,17 +133,18 @@ def execute_vault_withdrawal():
             "force_credit": True,
             "mt103_generated": True,
             "status": "EXECUTED",
-            "timestamp": datetime.datetime.utcnow().isoformat()
+            "timestamp": datetime.datetime.utcnow().isoformat(),
         }
-        
+
     except Exception as e:
         print(f"❌ Vault withdrawal failed: {e}")
         raise
 
+
 def execute_post_withdrawal_sync():
     """Execute post-withdrawal vault synchronization"""
     print(f"\n🔄 POST-WITHDRAWAL VAULT SYNCHRONIZATION")
-    
+
     try:
         sync_command = f"""
         kubectl exec -n korenet deployment/korenet-api -- \\
@@ -150,16 +155,18 @@ def execute_post_withdrawal_sync():
         --sync-master-vault "true" \\
         --update-balances "true"
         """
-        
+
         print(f"🔄 Syncing vault balances...")
-        result = subprocess.run(sync_command, shell=True, capture_output=True, text=True, timeout=60)
-        
+        result = subprocess.run(
+            sync_command, shell=True, capture_output=True, text=True, timeout=60
+        )
+
         print(f"✅ Post-withdrawal synchronization completed")
         print(f"   Vault: {WELLS_FARGO_VAULT['vault_id']}")
         print(f"   Amount Withdrawn: USD {TOTAL_WITHDRAWAL_AMOUNT:,.2f}")
         print(f"   Master Vault Sync: Completed")
         print(f"   Balance Update: Completed")
-        
+
         return {
             "operation": "POST_WITHDRAWAL_SYNC",
             "vault_id": WELLS_FARGO_VAULT["vault_id"],
@@ -167,17 +174,18 @@ def execute_post_withdrawal_sync():
             "master_vault_sync": True,
             "balance_update": True,
             "status": "COMPLETED",
-            "timestamp": datetime.datetime.utcnow().isoformat()
+            "timestamp": datetime.datetime.utcnow().isoformat(),
         }
-        
+
     except Exception as e:
         print(f"❌ Post-withdrawal sync failed: {e}")
         raise
 
+
 def generate_withdrawal_confirmation():
     """Generate withdrawal confirmation documentation"""
     print(f"\n📄 GENERATING WITHDRAWAL CONFIRMATION")
-    
+
     confirmation_data = {
         "operation": "Wells Fargo Vault Withdrawal",
         "timestamp": datetime.datetime.utcnow().isoformat(),
@@ -190,50 +198,53 @@ def generate_withdrawal_confirmation():
             "currency": "USD",
             "settlement_mode": "T+0 Real Time",
             "force_credit": True,
-            "mt103_generated": True
+            "mt103_generated": True,
         },
         "compliance": {
             "aml_screening": "PASSED",
             "sanctions_check": "CLEAR",
             "kyc_verification": "VERIFIED",
-            "regulatory_approval": "APPROVED"
+            "regulatory_approval": "APPROVED",
         },
         "authorization": {
             "authorized_signers": WELLS_FARGO_VAULT["authorized_signers"],
             "approval_timestamp": datetime.datetime.utcnow().isoformat(),
-            "approval_method": "MULTI_SIGNATURE_AUTHORIZATION"
-        }
+            "approval_method": "MULTI_SIGNATURE_AUTHORIZATION",
+        },
     }
-    
+
     confirmation_file = f"wells_fargo_vault_withdrawal_confirmation_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
-    with open(confirmation_file, 'w') as f:
+    with open(confirmation_file, "w") as f:
         json.dump(confirmation_data, f, indent=2, default=str)
-    
+
     print(f"✅ Withdrawal confirmation generated: {confirmation_file}")
     return confirmation_file
+
 
 def main():
     """Execute complete Wells Fargo vault withdrawal workflow"""
     print("🚀 WELLS FARGO VAULT WITHDRAWAL TO CIS CZ GLOBAL CHASE")
     print("=" * 80)
     print(f"Source: Wells Fargo Vault {WELLS_FARGO_VAULT['vault_id']}")
-    print(f"Destination: {CIS_CZ_GLOBAL_RECEIVING['company_name']} at {CIS_CZ_GLOBAL_RECEIVING['bank_name']}")
+    print(
+        f"Destination: {CIS_CZ_GLOBAL_RECEIVING['company_name']} at {CIS_CZ_GLOBAL_RECEIVING['bank_name']}"
+    )
     print(f"Account: {CIS_CZ_GLOBAL_RECEIVING['account_number']}")
     print(f"Total Amount: USD {TOTAL_WITHDRAWAL_AMOUNT:,.2f}")
     print(f"  - Surety Bond: USD {SURETY_BOND_AMOUNT:,.2f}")
     print(f"  - Promissory Bond: USD {PROMISSORY_BOND_AMOUNT:,.2f}")
     print("=" * 80)
-    
+
     try:
         print("\n🎯 PHASE 1: EXECUTING VAULT WITHDRAWAL...")
         withdrawal_result = execute_vault_withdrawal()
-        
+
         print("\n🎯 PHASE 2: POST-WITHDRAWAL SYNCHRONIZATION...")
         sync_result = execute_post_withdrawal_sync()
-        
+
         print("\n🎯 PHASE 3: GENERATING CONFIRMATION DOCUMENTATION...")
         confirmation_file = generate_withdrawal_confirmation()
-        
+
         print("\n" + "=" * 80)
         print("🎉 WELLS FARGO VAULT WITHDRAWAL COMPLETED SUCCESSFULLY!")
         print("=" * 80)
@@ -249,7 +260,7 @@ def main():
         print(f"✅ Vault Synchronization: Completed")
         print(f"✅ Confirmation File: {confirmation_file}")
         print("=" * 80)
-        
+
         final_summary = {
             "operation": "Wells Fargo Vault Withdrawal",
             "timestamp": datetime.datetime.utcnow().isoformat(),
@@ -259,20 +270,21 @@ def main():
             "total_amount": TOTAL_WITHDRAWAL_AMOUNT,
             "source_vault": WELLS_FARGO_VAULT["vault_id"],
             "receiving_account": CIS_CZ_GLOBAL_RECEIVING,
-            "status": "COMPLETED_SUCCESSFULLY"
+            "status": "COMPLETED_SUCCESSFULLY",
         }
-        
+
         summary_file = f"wells_fargo_vault_withdrawal_summary_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
-        with open(summary_file, 'w') as f:
+        with open(summary_file, "w") as f:
             json.dump(final_summary, f, indent=2, default=str)
-        
+
         print(f"📋 Final summary saved: {summary_file}")
-        
+
         return final_summary
-        
+
     except Exception as e:
         print(f"❌ Wells Fargo vault withdrawal failed: {e}")
         return False
+
 
 if __name__ == "__main__":
     success = main()

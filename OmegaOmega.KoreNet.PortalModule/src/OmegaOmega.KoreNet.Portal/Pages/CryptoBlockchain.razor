@@ -1,0 +1,412 @@
+@page "/crypto-blockchain"
+@using OmegaOmega.KoreNet.Infrastructure.Services.Integration
+@inject ICryptoHostClient CryptoClient
+
+<h1>CryptoHost & Blockchain Operations</h1>
+<p class="subtitle">Multi-Chain Transaction Management</p>
+
+<div class="dashboard-grid">
+    <section class="crypto-overview-panel">
+        <h2>CryptoHost Overview</h2>
+        @if (_dashboard is null)
+        {
+            <p>Loading crypto data...</p>
+        }
+        else
+        {
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <span class="stat-value">@_dashboard.ActiveNetworks</span>
+                    <span class="stat-label">Networks</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">@_dashboard.TotalWallets</span>
+                    <span class="stat-label">Wallets</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">@_dashboard.TransactionsToday</span>
+                    <span class="stat-label">Txns Today</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">@_dashboard.TotalValueManaged.ToString("C0")</span>
+                    <span class="stat-label">TVL</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">@_dashboard.Metrics.BridgeOperationsToday</span>
+                    <span class="stat-label">Bridges Today</span>
+                </div>
+            </div>
+        }
+    </section>
+
+    <section class="networks-panel">
+        <h2>Supported Networks</h2>
+        @if (_networks is null)
+        {
+            <p>Loading networks...</p>
+        }
+        else
+        {
+            <div class="networks-grid">
+                @foreach (var network in _networks)
+                {
+                    <div class="network-card @GetNetworkStatusClass(network.Status)">
+                        <div class="network-header">
+                            <span class="network-icon">@GetNetworkIcon(network.NetworkId)</span>
+                            <strong>@network.Name</strong>
+                        </div>
+                        <div class="network-details">
+                            <div>Chain ID: @network.ChainId</div>
+                            <div>Block Height: @network.BlockHeight.ToString("N0")</div>
+                            <div>Gas Price: @network.GasPrice.ToString("F2") Gwei</div>
+                            <div>Status: <span class="status-badge @GetNetworkStatusClass(network.Status)">@network.Status</span></div>
+                        </div>
+                        <div class="network-tokens">
+                            @foreach (var token in network.SupportedTokens.Take(5))
+                            {
+                                <span class="token-badge">@token</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="send-transaction-panel">
+        <h2>Send Transaction</h2>
+        <div class="form-group">
+            <label>Network</label>
+            <select @bind="_txRequest.Network">
+                <option value="">Select Network</option>
+                @if (_networks is not null)
+                {
+                    @foreach (var network in _networks)
+                    {
+                        <option value="@network.NetworkId">@network.Name</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="form-group">
+            <label>From Address</label>
+            <input type="text" @bind="_txRequest.FromAddress" placeholder="0x..." />
+        </div>
+        <div class="form-group">
+            <label>To Address</label>
+            <input type="text" @bind="_txRequest.ToAddress" placeholder="0x..." />
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Amount</label>
+                <input type="number" step="0.000001" @bind="_txRequest.Amount" />
+            </div>
+            <div class="form-group">
+                <label>Token</label>
+                <select @bind="_txRequest.Token">
+                    <option value="NATIVE">Native</option>
+                    <option value="USDT">USDT</option>
+                    <option value="USDC">USDC</option>
+                    <option value="ETH">ETH</option>
+                    <option value="BTC">BTC</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <button class="btn" @onclick="EstimateGas">Estimate Gas</button>
+            <button class="btn btn-primary" @onclick="SendTransaction">Send Transaction</button>
+        </div>
+        @if (_gasEstimate is not null)
+        {
+            <div class="gas-estimate">
+                <span>Gas Limit: @_gasEstimate.GasLimit.ToString("N0")</span>
+                <span>Gas Price: @_gasEstimate.GasPrice.ToString("F2") @_gasEstimate.GasUnit</span>
+                <span>Est. Fee: @_gasEstimate.EstimatedFee.ToString("F6") @_gasEstimate.FeeCurrency</span>
+            </div>
+        }
+    </section>
+
+    <section class="wallets-panel">
+        <h2>Wallets</h2>
+        @if (_wallets is null)
+        {
+            <p>Loading wallets...</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Wallet ID</th>
+                        <th>Network</th>
+                        <th>Address</th>
+                        <th>Balance</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var wallet in _wallets)
+                {
+                    <tr>
+                        <td>@wallet.WalletId</td>
+                        <td>@wallet.Network</td>
+                        <td class="monospace">@TruncateAddress(wallet.Address)</td>
+                        <td>@(wallet.Balances.FirstOrDefault()?.Balance.ToString("F6") ?? "0") @(wallet.Balances.FirstOrDefault()?.Symbol ?? "N/A")</td>
+                        <td><span class="badge @GetWalletStatusBadge(wallet.Status)">@wallet.Status</span></td>
+                        <td>
+                            <button class="btn btn-sm" @onclick="() => RefreshBalance(wallet.WalletId)">Refresh</button>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    <section class="bridge-panel">
+        <h2>Cross-Chain Bridge</h2>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Source Network</label>
+                <select @bind="_bridgeRequest.SourceNetwork">
+                    <option value="">Select Source</option>
+                    @if (_networks is not null)
+                    {
+                        @foreach (var network in _networks)
+                        {
+                            <option value="@network.NetworkId">@network.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Destination Network</label>
+                <select @bind="_bridgeRequest.DestinationNetwork">
+                    <option value="">Select Destination</option>
+                    @if (_networks is not null)
+                    {
+                        @foreach (var network in _networks)
+                        {
+                            <option value="@network.NetworkId">@network.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Amount</label>
+                <input type="number" step="0.000001" @bind="_bridgeRequest.Amount" />
+            </div>
+            <div class="form-group">
+                <label>Token</label>
+                <select @bind="_bridgeRequest.Token">
+                    <option value="USDT">USDT</option>
+                    <option value="USDC">USDC</option>
+                    <option value="ETH">ETH</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn btn-primary" @onclick="BridgeAssets">Bridge Assets</button>
+    </section>
+
+    <section class="transactions-panel">
+        <h2>Recent Transactions</h2>
+        @if (_transactions is null)
+        {
+            <p>Loading transactions...</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Hash</th>
+                        <th>Network</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Confirmations</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var tx in _transactions)
+                {
+                    <tr>
+                        <td class="monospace">@TruncateHash(tx.TransactionHash)</td>
+                        <td>@tx.Network</td>
+                        <td>Transfer</td>
+                        <td>@tx.Amount.ToString("F6") @tx.Token</td>
+                        <td><span class="badge @GetTxStatusBadge(tx.Status)">@tx.Status</span></td>
+                        <td>@tx.Confirmations</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    <section class="validators-panel">
+        <h2>Validator Status</h2>
+        @if (_validatorStatus is null)
+        {
+            <p>Select a network to view validator status</p>
+        }
+        else
+        {
+            <div class="validator-details">
+                <div class="validator-stat">
+                    <span class="stat-label">Network:</span>
+                    <span class="stat-value">@_validatorStatus.Network</span>
+                </div>
+                <div class="validator-stat">
+                    <span class="stat-label">Status:</span>
+                    <span class="stat-value badge @GetValidatorStatusBadge(_validatorStatus.Status)">@_validatorStatus.Status</span>
+                </div>
+                <div class="validator-stat">
+                    <span class="stat-label">Consensus Health:</span>
+                    <span class="stat-value">@_validatorStatus.ConsensusHealth.ToString("P0")</span>
+                </div>
+                <div class="validator-stat">
+                    <span class="stat-label">Block Height:</span>
+                    <span class="stat-value">@_validatorStatus.BlockHeight.ToString("N0")</span>
+                </div>
+                <div class="validator-stat">
+                    <span class="stat-label">Validators:</span>
+                    <span class="stat-value">@_validatorStatus.ActiveValidators / @_validatorStatus.TotalValidators</span>
+                </div>
+            </div>
+        }
+    </section>
+</div>
+
+@if (!string.IsNullOrEmpty(_statusMessage))
+{
+    <div class="status-message @_statusClass">@_statusMessage</div>
+}
+
+@code {
+    private CryptoHostDashboard? _dashboard;
+    private List<BlockchainNetwork>? _networks;
+    private List<WalletInfo>? _wallets;
+    private List<BlockchainTransaction>? _transactions;
+    private ValidatorStatus? _validatorStatus;
+    private GasEstimate? _gasEstimate;
+    private SendTransactionRequest _txRequest = new();
+    private BridgeRequest _bridgeRequest = new();
+    private string _statusMessage = string.Empty;
+    private string _statusClass = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+    }
+
+    private async Task LoadDataAsync()
+    {
+        var dashboardTask = CryptoClient.GetDashboardAsync();
+        var networksTask = CryptoClient.GetSupportedNetworksAsync();
+        var walletsTask = CryptoClient.ListWalletsAsync();
+        var txTask = CryptoClient.GetTransactionHistoryAsync(new TransactionHistoryQuery { PageSize = 10 });
+
+        await Task.WhenAll(dashboardTask, networksTask, walletsTask, txTask);
+
+        _dashboard = await dashboardTask;
+        _networks = await networksTask;
+        _wallets = await walletsTask;
+        _transactions = await txTask;
+    }
+
+    private async Task EstimateGas()
+    {
+        var request = new GasEstimateRequest
+        {
+            Network = _txRequest.Network,
+            FromAddress = _txRequest.FromAddress,
+            ToAddress = _txRequest.ToAddress,
+            Amount = _txRequest.Amount,
+            Token = _txRequest.Token
+        };
+        _gasEstimate = await CryptoClient.EstimateGasAsync(request);
+    }
+
+    private async Task SendTransaction()
+    {
+        var result = await CryptoClient.SendTransactionAsync(_txRequest);
+        ShowStatus(result.Success, result.Success ? $"Transaction {result.TransactionHash} submitted" : result.ErrorMessage);
+        if (result.Success) await LoadDataAsync();
+    }
+
+    private async Task BridgeAssets()
+    {
+        var result = await CryptoClient.BridgeAssetsAsync(_bridgeRequest);
+        ShowStatus(result.Success, result.Success ? $"Bridge operation {result.BridgeId} initiated" : result.ErrorMessage);
+        if (result.Success) await LoadDataAsync();
+    }
+
+    private async Task RefreshBalance(string walletId)
+    {
+        var wallet = await CryptoClient.GetWalletAsync(walletId);
+        var balance = wallet.Balances.FirstOrDefault();
+        ShowStatus(true, $"Wallet {walletId}: {balance?.Balance:F6} {balance?.Symbol ?? "N/A"}");
+        await LoadDataAsync();
+    }
+
+    private void ShowStatus(bool success, string message)
+    {
+        _statusMessage = message;
+        _statusClass = success ? "status-success" : "status-error";
+        StateHasChanged();
+    }
+
+    private static string TruncateAddress(string address) => 
+        address.Length > 12 ? $"{address[..6]}...{address[^4..]}" : address;
+
+    private static string TruncateHash(string hash) => 
+        hash.Length > 16 ? $"{hash[..8]}...{hash[^6..]}" : hash;
+
+    private static string GetNetworkIcon(string networkId) => networkId.ToLower() switch
+    {
+        "ethereum" => "ETH",
+        "bitcoin" => "BTC",
+        "polygon" => "MATIC",
+        "bsc" => "BNB",
+        "tron" => "TRX",
+        "avalanche" => "AVAX",
+        "arbitrum" => "ARB",
+        _ => networkId[..3].ToUpper()
+    };
+
+    private static string GetNetworkStatusClass(string status) => status.ToUpper() switch
+    {
+        "ACTIVE" or "ONLINE" => "status-active",
+        "DEGRADED" => "status-warning",
+        "OFFLINE" or "DOWN" => "status-error",
+        _ => "status-unknown"
+    };
+
+    private static string GetWalletStatusBadge(string status) => status.ToUpper() switch
+    {
+        "ACTIVE" => "badge-success",
+        "LOCKED" => "badge-warning",
+        "DISABLED" => "badge-danger",
+        _ => "badge-default"
+    };
+
+    private static string GetTxStatusBadge(string status) => status.ToUpper() switch
+    {
+        "CONFIRMED" or "SUCCESS" => "badge-success",
+        "PENDING" => "badge-warning",
+        "FAILED" => "badge-danger",
+        _ => "badge-default"
+    };
+
+    private static string GetValidatorStatusBadge(string status) => status.ToUpper() switch
+    {
+        "ACTIVE" or "SYNCED" => "badge-success",
+        "SYNCING" => "badge-warning",
+        "OFFLINE" => "badge-danger",
+        _ => "badge-default"
+    };
+}

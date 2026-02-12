@@ -79,7 +79,7 @@ namespace KoreChain.Validators.Services
 
         public ValidatorCompositor(IEnumerable<IBlockValidator> validators, ILogger<ValidatorCompositor> logger)
         {
-            _validators = validators?.ToList() ?? throw new ArgumentNullException(nameof(validators));
+            _validators = validators?.ToList() ?? throw new ArgumentNullException(nameof(validators)); // Production: null guard
             _logger = logger;
         }
 

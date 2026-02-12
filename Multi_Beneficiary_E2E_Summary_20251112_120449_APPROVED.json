@@ -1,0 +1,100 @@
+{
+  "total_payments": 8,
+  "successful": 8,
+  "failed": 0,
+  "results": [
+    {
+      "status": "SUCCESS",
+      "payment_number": 1,
+      "transaction_id": "TXN-A1-Diamonds-20251112-109FB3A6",
+      "escrow_id": "ESC-A1-Diamonds-20251112-882D1F61",
+      "uetr": "fbface82-15f1-4a3e-81f3-306fc2ec754b",
+      "pdf_filename": "Payment_1_A1_Diamonds_19M_ZAR_E2E_20251112_120433.pdf"
+    },
+    {
+      "status": "SUCCESS",
+      "payment_number": 2,
+      "transaction_id": "TXN-A1-Diamonds-20251112-4EE8ADCA",
+      "escrow_id": "ESC-A1-Diamonds-20251112-3A808CAB",
+      "uetr": "9b38f4ec-9fb2-4f29-9449-e4a8754d908c",
+      "pdf_filename": "Payment_2_A1_Diamonds_19M_ZAR_E2E_20251112_120435.pdf"
+    },
+    {
+      "status": "SUCCESS",
+      "payment_number": 3,
+      "transaction_id": "TXN-ASTRADE-Commodities--20251112-61F82568",
+      "escrow_id": "ESC-ASTRADE-Commodities--20251112-8AEECD68",
+      "uetr": "210b5943-75c6-418a-9012-503b4aebe049",
+      "pdf_filename": "Payment_3_ASTRADE_Commodities_RSA_1700M_ZAR_E2E_20251112_120437.pdf"
+    },
+    {
+      "status": "SUCCESS",
+      "payment_number": 4,
+      "transaction_id": "TXN-SM-ASSAM-20251112-4250E8DB",
+      "escrow_id": "ESC-SM-ASSAM-20251112-44FC0675",
+      "uetr": "5cb88246-f3dd-47d4-8636-54117601d089",
+      "pdf_filename": "Payment_4_SM_ASSAM_170M_ZAR_E2E_20251112_120439.pdf"
+    },
+    {
+      "status": "SUCCESS",
+      "payment_number": 5,
+      "transaction_id": "TXN-FARGO-SRL-20251112-A60647FD",
+      "escrow_id": "ESC-FARGO-SRL-20251112-B3799290",
+      "uetr": "f985b283-975e-472d-96d8-1046b40fc65f",
+      "pdf_filename": "Payment_5_FARGO_SRL_100M_USD_E2E_20251112_120441.pdf"
+    },
+    {
+      "status": "SUCCESS",
+      "payment_number": 6,
+      "transaction_id": "TXN-FARGO-SRL-20251112-2E155DF9",
+      "escrow_id": "ESC-FARGO-SRL-20251112-9E2A211E",
+      "uetr": "55ebcc8a-6cdc-4b4e-838d-25db021b9639",
+      "pdf_filename": "Payment_6_FARGO_SRL_100M_USD_E2E_20251112_120443.pdf"
+    },
+    {
+      "status": "SUCCESS",
+      "payment_number": 7,
+      "transaction_id": "TXN-FARGO-Commodities-Tr-20251112-BD6C94D8",
+      "escrow_id": "ESC-FARGO-Commodities-Tr-20251112-98BCF75E",
+      "uetr": "ceb232a5-9ab0-4aa6-9eaa-1b4cb17ceedf",
+      "pdf_filename": "Payment_7_FARGO_Commodities_Trading_Ugan_100M_USD_E2E_20251112_120445.pdf"
+    },
+    {
+      "status": "SUCCESS",
+      "payment_number": 8,
+      "transaction_id": "TXN-Harishri-Precious-DM-20251112-8523A631",
+      "escrow_id": "ESC-Harishri-Precious-DM-20251112-F9C49559",
+      "uetr": "e867bd9c-bf00-49f8-92af-a6708c9c67f4",
+      "pdf_filename": "Payment_8_Harishri_Precious_DMCC_1000M_USD_E2E_20251112_120447.pdf"
+    }
+  ],
+  "timestamp": "2025-11-12T12:04:49.479535+00:00",
+  "global_visibility_authorization": {
+    "operation_id": "GLOBAL-LICK-AUTH-1763028593",
+    "approval_token_ref": "a85de6d4a3ffc53ec1e305227dc5346c11bb3c569b0b622bfb907f0019d4f02e",
+    "visibility_status": "CUSTOMER_FACING_APPROVED",
+    "approval_granted": true,
+    "verification_completed": true,
+    "authorization_issued": true,
+    "confirmation_signed": true,
+    "approved_by": "Bryan Maiden",
+    "approval_authority": "KoreNet Operations Director",
+    "approval_method": "UNIVERSAL_LICK_SIGNATURE",
+    "approval_timestamp": "2025-11-13T10:09:53.172508+00:00",
+    "approval_signature": "e7aa6fca9a03ef1af4f2659bf58046c7a05ec380714fc85d2d7e97fe8c993b33",
+    "operations_enabled": {
+      "visibility": "CUSTOMER_FACING",
+      "executable": true,
+      "spendable": true,
+      "public_display": true,
+      "approved": true,
+      "verified": true,
+      "authorized": true,
+      "confirmed": true
+    }
+  },
+  "visibility_status": "CUSTOMER_FACING_APPROVED",
+  "customer_facing_approved": true,
+  "public_display_enabled": true,
+  "transaction_state": "ACTIVE_AND_VISIBLE"
+}

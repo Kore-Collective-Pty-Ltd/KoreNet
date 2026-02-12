@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>FDW-20260113-6166</MsgId>
+      <CreDtTm>2026-01-13T19:30:15.000Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <TtlIntrBkSttlmAmt Ccy="USD">49626000.00</TtlIntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-01-13</IntrBkSttlmDt>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+        <ClrSys>
+          <Cd>FDW</Cd>
+        </ClrSys>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>FDW-20260113-6166</InstrId>
+        <EndToEndId>KORE-TXN-65A59C60-566A</EndToEndId>
+        <UETR>051FB755-03B0-49BE-8747-E422FA2E4963</UETR>
+        <TxId>FDW-20260113-6166</TxId>
+      </PmtId>
+      <PmtTpInf>
+        <SvcLvl>
+          <Cd>URGP</Cd>
+        </SvcLvl>
+        <LclInstrm>
+          <Cd>FDWI</Cd>
+        </LclInstrm>
+        <CtgyPurp>
+          <Cd>INTC</Cd>
+        </CtgyPurp>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="USD">49626000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-01-13</IntrBkSttlmDt>
+      <SttlmTmIndctn>
+        <DbtDtTm>2026-01-13T19:30:15.000Z</DbtDtTm>
+      </SttlmTmIndctn>
+      <SttlmTmReq>
+        <CLSTm>17:00:00</CLSTm>
+      </SttlmTmReq>
+      <InstdAmt Ccy="USD">49626000.00</InstdAmt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS6S</BICFI>
+          <ClrSysMmbId>
+            <ClrSysId>
+              <Cd>USABA</Cd>
+            </ClrSysId>
+            <MmbId>111000025</MmbId>
+          </ClrSysMmbId>
+          <Nm>Bank of America N.A.</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS6S</BICFI>
+          <ClrSysMmbId>
+            <ClrSysId>
+              <Cd>USABA</Cd>
+            </ClrSysId>
+            <MmbId>111000025</MmbId>
+          </ClrSysMmbId>
+          <Nm>Bank of America N.A.</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+        <PstlAdr>
+          <AdrLine>Bank of America Plaza, 901 Main Street, Dallas, TX 75202, USA</AdrLine>
+          <Ctry>US</Ctry>
+        </PstlAdr>
+        <Id>
+          <OrgId>
+            <Othr>
+              <Id>2020/118214/07</Id>
+              <SchmeNm>
+                <Cd>CUST</Cd>
+              </SchmeNm>
+            </Othr>
+          </OrgId>
+        </Id>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>488134978028</Id>
+            <SchmeNm>
+              <Cd>BBAN</Cd>
+            </SchmeNm>
+          </Othr>
+        </Id>
+        <Tp>
+          <Cd>CACC</Cd>
+        </Tp>
+        <Ccy>USD</Ccy>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS6S</BICFI>
+          <ClrSysMmbId>
+            <ClrSysId>
+              <Cd>USABA</Cd>
+            </ClrSysId>
+            <MmbId>111000025</MmbId>
+          </ClrSysMmbId>
+          <Nm>Bank of America N.A.</Nm>
+          <PstlAdr>
+            <AdrLine>Bank of America Plaza, 901 Main Street, Dallas, TX 75202, USA</AdrLine>
+            <Ctry>US</Ctry>
+          </PstlAdr>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS6S</BICFI>
+          <ClrSysMmbId>
+            <ClrSysId>
+              <Cd>USABA</Cd>
+            </ClrSysId>
+            <MmbId>111000025</MmbId>
+          </ClrSysMmbId>
+          <Nm>Bank of America N.A.</Nm>
+          <PstlAdr>
+            <AdrLine>Bank of America Plaza, 901 Main Street, Dallas, TX 75202, USA</AdrLine>
+            <Ctry>US</Ctry>
+          </PstlAdr>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>XENNGROUP</Nm>
+        <PstlAdr>
+          <AdrLine>XennGroup Corporate, Dallas, TX, United States</AdrLine>
+          <Ctry>US</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>488134978028</Id>
+            <SchmeNm>
+              <Cd>BBAN</Cd>
+            </SchmeNm>
+          </Othr>
+        </Id>
+        <Tp>
+          <Cd>CACC</Cd>
+        </Tp>
+        <Ccy>USD</Ccy>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>XENNGROUP TREASURY TRANSFER - E2E T+0 SETTLEMENT - KoreID: KORE-TXN-65A59C60-566A</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

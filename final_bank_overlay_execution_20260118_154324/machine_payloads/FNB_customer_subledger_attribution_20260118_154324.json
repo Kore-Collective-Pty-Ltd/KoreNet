@@ -1,0 +1,31 @@
+{
+  "document_id": "SA-FNB-20260118_154324-DD9B0DFA",
+  "document_type": "CUSTOMER_SUBLEDGER_ATTRIBUTION_DIRECTIVE",
+  "region": "SOUTH_AFRICA",
+  "version": "10.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_154324-4E5AE347",
+  "timestamp": "2026-01-18T15:43:24.027059+00:00",
+  "bank": {
+    "code": "FNB",
+    "name": "First National Bank",
+    "swift": "FIRNZAJJ",
+    "country": "ZA",
+    "core_system": "Hogan",
+    "risk_class": "HIGH",
+    "sla_posting_max_hours": 6
+  },
+  "directive": {
+    "force_gl_promotion": true,
+    "override_manual_deferral": true,
+    "sla_breach_notice": true,
+    "visibility_required": true,
+    "spendability_required": true
+  },
+  "diversion_emphasis": [
+    "Hogan suspense vs core ledger mismatch",
+    "Visibility != posting treated as breach"
+  ],
+  "default_action": "IF SLA_BREACH THEN EXECUTE_WITHDRAWAL(LIVE)",
+  "lick_signature": "LICK-FEF99C93B6651D04151A3ECE6E7BDE4A",
+  "confirmation_hash": "33ff35ef55a1190be8fdb1bbc5d1fa74db398ead03f5f9f9477de6c152a9c2e7"
+}

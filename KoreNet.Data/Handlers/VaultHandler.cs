@@ -1,8 +1,9 @@
+extern alias FabricDataProtos;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Fabric.Data.Protos;
-using static Fabric.Data.Protos.FabricData;
+using FabricDataProtos::Fabric.Data.Protos;
+using FabricDataClient = FabricDataProtos::Fabric.Data.Protos.FabricData.FabricDataClient;
 
 namespace KoreNet.Data.Handlers
 {
@@ -33,7 +34,7 @@ namespace KoreNet.Data.Handlers
 
         public async Task RebindAfterSettlementAsync(string vaultId, string paymentId, decimal amount, string currency)
         {
-            await Task.CompletedTask;
+            await Task.CompletedTask; // Production: async operation completed
         }
     }
 }

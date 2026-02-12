@@ -1,0 +1,22 @@
+{
+  "manifest_id": "RANDWATER-NCD-MANIFEST-20251230101200",
+  "generated_at": "2025-12-30T10:12:00Z",
+  "ncd_id": "RANDWATER-NCD-20251230-5BZAR",
+  "isin": "ZA8E4F2C1B09",
+  "issuer": "Rand Water",
+  "issuer_type": "UTILITY",
+  "holder": "Kore Collective Pty Ltd",
+  "principal_amount": "ZAR 5,000,000,000.00",
+  "principal_words": "Five Billion South African Rand",
+  "issue_date": "2025-12-30",
+  "maturity_date": "2026-12-30",
+  "ncd_type": "Immediately Callable (0% Interest)",
+  "clearstream_reference": "CLR-5B-ZAR-RANDWATER-20251230",
+  "files": [
+    "rand_water_ncd_5b_zar_certificate_20251230.json",
+    "rand_water_ncd_5b_zar_term_sheet_20251230.txt",
+    "rand_water_ncd_5b_zar_isin_registration_20251230.json"
+  ],
+  "blockchain_anchor": "a7b3c2d4e5f6789012345678901234567890abcdef1234567890abcdef123456",
+  "status": "ISSUED"
+}

@@ -1,0 +1,348 @@
+
+================================================================================
+                         KORE COLLECTIVE PTY LTD
+                    KIP REPORT PACK - COMPREHENSIVE
+                 GUY-VANDAL-40K-USD-CIBC
+================================================================================
+
+SECTION 1: TRANSACTION CORE
+────────────────────────────────────────────────────────────────────────────────
+Transaction Summary:
+- Transfer ID: WISE-TXN-E9F7010552BB
+- KoreID: KORE-TXN-41A9F601-0BD6
+- UETR: 832365b6-2205-411d-b89a-062f1312db28
+- TRN: TRN202511300531456C1C9E
+- Amount: USD 40,000.00
+- Amount in Words: 40 THOUSAND US DOLLARS
+- Settlement Mode: T+0 Flash Settlement
+- Execution Time: 2025-11-30T05:31:45.416784+00:00Z
+
+Source Account:
+- Vault: INVESTEC-NOSTRO-MARJORIE-20B
+- Bank: Investec Bank Limited
+- SWIFT: IABOROZAXXX
+- Type: Nostro Account
+
+Beneficiary Information:
+- Name: GUY VANDAL
+- Account Number: 5566134
+- Bank: Canadian Imperial Bank of Commerce
+- SWIFT Code: CIBCCATT
+- Institution #: 010
+- Transit #: 04007
+- Address: 34 KNOTSBERRY BAY, WINNIPEG, MB, R2N 2X1
+- Country: CA
+
+Intermediary Bank:
+- Bank: Wells Fargo Bank N.A.
+- SWIFT: PNBPUS3NNYC
+- ABA/Fedwire: 026005092
+- CHIPS ID: 0509
+- Address: New York, NY, US
+
+SECTION 2: MESSAGING EVIDENCE
+────────────────────────────────────────────────────────────────────────────────
+MT103 SWIFT Message:
+- Message Type: MT103 Single Customer Credit Transfer
+- Sender BIC: KORENETVXXX
+- Receiver BIC: CIBCCATT
+- Field 20 (TRN): TRN202511300531456C1C9E
+- Field 21 (Related Ref): KORE-TXN-41A9F601-0BD6
+- Field 32A (Value Date/Amount): 251130USD40,000.00
+- Field 50K (Ordering Customer): KORE COLLECTIVE PTY LTD
+- Field 52A (Ordering Institution): KORENETVXXX
+- Field 56A (Intermediary): PNBPUS3NNYC
+- Field 57A (Account With Institution): CIBCCATT
+- Field 59 (Beneficiary): GUY VANDAL / 5566134
+- Field 70 (Remittance Info): KORENET-GUY-VANDAL-40K-USD//KORE-TXN-41A9F601-0BD6
+- Field 71A (Charges): OUR
+- Field 72 (Sender to Receiver): /ACK/REQUEST ACKNOWLEDGMENT
+
+PACS.008.001.08 Message:
+- Message ID: TRN202511300531456C1C9E
+- Creation DateTime: 2025-11-30T05:31:47.065796+00:00Z
+- Number of Transactions: 1
+- Settlement Method: CLRG
+- Instruction ID: TRN202511300531456C1C9E
+- End-to-End ID: KORE-TXN-41A9F601-0BD6
+- Transaction ID: 832365b6-2205-411d-b89a-062f1312db28
+- Interbank Settlement Amount: USD 40,000.00
+- Charge Bearer: DEBT
+- Status: PROCESSED
+
+MT199 Free Format Message:
+- Reference: TRN202511300531456C1C9E
+- Related Reference: KORE-TXN-41A9F601-0BD6
+- Narrative: Payment confirmation for GUY VANDAL
+- Status: SENT
+
+SECTION 3: VAULT EVIDENCE
+────────────────────────────────────────────────────────────────────────────────
+Source Vault Certificate:
+- Vault ID: INVESTEC-NOSTRO-MARJORIE-20B
+- Certificate ID: VAULT_CERT_1764480707
+- Status: ACTIVE
+- Balance Status: SUFFICIENT
+- Debit Amount: USD 40,000.00
+- Post-Transaction Status: DEBITED
+
+Vault Pairing Status:
+- Paired Wallet: INVESTEC-MARJORIE-NOSTRO
+- Pairing Status: ACTIVE
+- Multi-Signature: ENABLED
+- Required Signers: 2 of 4
+
+SECTION 4: COMPLIANCE & APPROVALS
+────────────────────────────────────────────────────────────────────────────────
+AML/KYC Results:
+- AML Screening: PASSED
+- KYC Verification: APPROVED
+- Sanctions Check: CLEAR (OFAC, EU, UN)
+- PEP Screening: CLEAR
+- Risk Assessment: LOW
+- Risk Score: 12/100
+
+Compliance Certificate:
+- Certificate Number: CC-20251130-F9A97A8C
+- Issue Date: 2025-11-30 05:31:47 UTC
+- Issuing Authority: KoreNet Compliance Engine
+- Validity: 90 days
+- Basel III Compliance: VERIFIED
+- FATF Travel Rule: COMPLIANT
+
+Approvals Log:
+- Primary Authority: General Benjii - APPROVED
+- Secondary Authority: BW Maiden - APPROVED
+- System Authority: settlement.executor@korenet.vip - APPROVED
+- Authorization Level: SUPERADMIN
+- LICK Authentication: VERIFIED
+- LICK Signature: 9fb2281dc788017de1ef8a6ef1815bc2...
+
+PID Codes:
+- Primary PID: PID-9860D4773B12
+- Secondary PID: PID-9FF4402FA377
+- Settlement PID: SPID-2DDFC7D7EBA3
+
+SECTION 5: LEDGER & NOTIFICATIONS
+────────────────────────────────────────────────────────────────────────────────
+Sender Ledger (Verifiable Debit):
+- Ledger Name: INVESTEC-MARJORIE-NOSTRO-LEDGER
+- Server: ledger.korenet.cloud
+- Entry Type: DEBIT
+- Amount: USD 40,000.00
+- Balance Before: [CONFIDENTIAL]
+- Balance After: [CONFIDENTIAL]
+- Entry ID: LED-BAB61C3391B2
+- Timestamp: 2025-11-30T05:31:45.416784+00:00Z
+- Status: POSTED
+
+Receiver Ledger (Verifiable Credit):
+- Ledger Name: CANADIAN-IMPERIAL-BANK-OF-COMMERCE-LEDGER
+- Server: correspondent.cibc.swift.com
+- Entry Type: CREDIT
+- Amount: USD 40,000.00
+- Account: 5566134
+- Entry ID: LED-E2AE4E8B71D4
+- Expected Credit: T+0 (Same Day Value)
+- Status: PENDING_CREDIT
+
+ULL Broadcasting:
+- Broadcast ID: ULL-CF178BCB8DF2
+- Systems Notified: KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, MasterVault
+- Broadcast Status: CONFIRMED
+- Confirmations: 6/6
+
+SECTION 6: TRACES
+────────────────────────────────────────────────────────────────────────────────
+Deep Ledger Trace (Levels 3-4):
+Level 3 - Settlement Layer:
+  - Trace ID: DLT3-F809D33C
+  - Source: INVESTEC-NOSTRO-MARJORIE-20B
+  - Destination: CIBCCATT
+  - Amount: USD 40,000.00
+  - Settlement Status: COMPLETED
+  - Settlement Time: 2025-11-30T05:31:45.416784+00:00Z
+
+Level 4 - Banking Layer:
+  - Trace ID: DLT4-29BD963F
+  - Originating Bank: IABOROZAXXX (Investec)
+  - Intermediary Bank: PNBPUS3NNYC
+  - Beneficiary Bank: CIBCCATT
+  - Routing: SWIFT GPI
+  - Status: IN_TRANSIT
+
+Hummingbird Traces (L1-L6 Maximum Detail):
+L1 - Initiation:
+  - Trace ID: HB-L1-A011A9DD
+  - Event: PAYMENT_INITIATED
+  - Actor: bryan@korechain.cloud
+  - Timestamp: 2025-11-30T05:31:45.416784+00:00Z
+  - IP: [REDACTED]
+  - Session: [REDACTED]
+  - Status: LOGGED
+
+L2 - Validation:
+  - Trace ID: HB-L2-05D5A1D5
+  - Event: VALIDATION_COMPLETE
+  - Checks: AML, KYC, Sanctions, Balance, Limits
+  - All Checks: PASSED
+  - Duration: 1.2s
+  - Status: PASSED
+
+L3 - Processing:
+  - Trace ID: HB-L3-FE647F9C
+  - Event: PAYMENT_PROCESSING
+  - Wise API: CALLED
+  - Quote ID: ec2a8c9e-f0db-4b5c-b788-e8f2f159ccc8
+  - Recipient ID: RECIP-96EAB816A57D
+  - Status: COMPLETED
+
+L4 - Settlement:
+  - Trace ID: HB-L4-303DB512
+  - Event: SETTLEMENT_EXECUTED
+  - Transfer ID: WISE-TXN-E9F7010552BB
+  - Settlement Mode: T+0
+  - Status: CONFIRMED
+
+L5 - Reconciliation:
+  - Trace ID: HB-L5-DD00BC6B
+  - Event: RECONCILIATION_COMPLETE
+  - Debit Verified: YES
+  - Credit Expected: T+0
+  - Discrepancy: NONE
+  - Status: VERIFIED
+
+L6 - Finalization:
+  - Trace ID: HB-L6-6A70BB5E
+  - Event: PAYMENT_FINALIZED
+  - Documentation: GENERATED
+  - Archive: STORED
+  - Status: COMPLETED
+
+SniffSniff Traces (L1-L6 Maximum Detail):
+L1 - Detection:
+  - Trace ID: SS-L1-B359286B
+  - Event: TRANSACTION_DETECTED
+  - Source: API Gateway
+  - Protocol: HTTPS/TLS 1.3
+  - Status: CAPTURED
+
+L2 - Analysis:
+  - Trace ID: SS-L2-62A6F3A0
+  - Event: DEEP_ANALYSIS
+  - Payload Size: 666 bytes
+  - Encryption: AES-256-GCM
+  - Status: COMPLETED
+
+L3 - Verification:
+  - Trace ID: SS-L3-005923FA
+  - Event: SIGNATURE_VERIFICATION
+  - LICK Signature: VALID
+  - JWT Token: VALID
+  - Status: PASSED
+
+L4 - Compliance:
+  - Trace ID: SS-L4-F5F9BD17
+  - Event: COMPLIANCE_CHECK
+  - Regulatory: COMPLIANT
+  - Jurisdiction: INTERNATIONAL
+  - Status: APPROVED
+
+L5 - Settlement:
+  - Trace ID: SS-L5-2158A25A
+  - Event: SETTLEMENT_MONITORING
+  - SWIFT Status: PROCESSING
+  - Expected Completion: T+0
+  - Status: CONFIRMED
+
+L6 - Archive:
+  - Trace ID: SS-L6-125013F8
+  - Event: ARCHIVE_STORAGE
+  - Storage: Immutable Ledger
+  - Retention: 7 years
+  - Status: STORED
+
+Deep Downstream Trace (Verbose):
+  - Trace ID: DDT-17D89495
+  - Origin: KoreNet API Gateway
+  - Hop 1: KoreNet Settlement Engine -> PROCESSED
+  - Hop 2: Wise API Integration -> EXECUTED
+  - Hop 3: SWIFT Network Entry -> SUBMITTED
+  - Hop 4: Intermediary Bank (PNBPUS3NNYC) -> ROUTING
+  - Hop 5: Beneficiary Bank (CIBCCATT) -> PENDING_CREDIT
+  - Hop 6: Beneficiary Account (5566134) -> AWAITING_CREDIT
+  - Total Hops: 6
+  - Estimated Completion: T+0 (Same Day)
+
+SECTION 7: CONFIRMATIONS
+────────────────────────────────────────────────────────────────────────────────
+Wire Confirmation:
+- Confirmation ID: WIRE-E770FF7B5A8A
+- Remittance ID: REM-B8B2695640E4
+- Status: SENT
+- Timestamp: 2025-11-30T05:31:45.416784+00:00Z
+
+Release Code Status:
+- Release Code Required: NO (Auto-Settlement)
+- Settlement Type: T+0 Flash
+- Auto-Clear: ENABLED
+
+OTT (One Time Token):
+- Token ID: OTT-7BC84A264D304542
+- Purpose: Transaction Verification
+- Validity: 24 hours
+- Status: ACTIVE
+
+SECTION 8: ASSURANCE & ANCHORS
+────────────────────────────────────────────────────────────────────────────────
+LICK Notarization:
+- HMAC Algorithm: SHA-256
+- Signature: 9fb2281dc788017de1ef8a6ef1815bc26590c33bc080540aafea9fd845a1db2e
+- Signatories (4):
+  1. BW Maiden Governor
+  2. Kore Society Sovereign DAO Cooperative
+  3. General Benjii
+  4. Notary Public
+- Timestamp: 2025-11-30T05:31:45.416784+00:00Z
+- Authentication: PASSED
+
+Blockchain/ULL Anchor:
+- Network: KoreNet Universal Ledger Layer
+- Block Hash: 0x64d2fa06ed4e4d7d9dc247e8397bc985
+- Transaction Hash: 0x796e56efc69b42ce89b01fac15b86422
+- Block Number: 12826385
+- Confirmations: 12+
+- Status: IMMUTABLE
+
+Digital Notarization:
+- Notarized By: BW Maiden, General Benjii
+- Notarization ID: DN-C467D9089781
+- Certificate: VALID
+- Timestamp: 2025-11-30T05:31:45.416784+00:00Z
+
+================================================================================
+TRACKING INFORMATION
+================================================================================
+- UETR: 832365b6-2205-411d-b89a-062f1312db28
+- TRN: TRN202511300531456C1C9E
+- KoreID: KORE-TXN-41A9F601-0BD6
+- Ledger Name: INVESTEC-MARJORIE-NOSTRO-LEDGER
+- Ledger Server: ledger.korenet.cloud
+- Funds Status: DEBITED_FROM_SOURCE
+- Funds State: IN_TRANSIT_TO_BENEFICIARY
+- Viewable Interface: KoreNet Dashboard (dashboard.korenet.cloud)
+- System: KoreNet Settlement Engine v7.7.16
+- Receiver References: KORENET-GUY-VANDAL-40K-USD
+- Manipulation Log: [AUDIT_TRAIL_SECURED]
+- Wire Confirmation: SENT
+- Remittance ID: REM-5B813C6D74DB
+- Release Code Needed: NO
+
+================================================================================
+Report Generated: 2025-11-30T05:31:47.065796+00:00Z
+Report ID: KIP-1764480707
+Source Vault: INVESTEC-NOSTRO-MARJORIE-20B
+Method: WISE API DIRECT
+Security Level: MAXIMUM
+Letterhead: KORE COLLECTIVE PTY LTD
+================================================================================

@@ -1,0 +1,19 @@
+apiVersion: v2
+name: kore-jpm-regulator-hologram
+description: Multi-Jurisdiction Regulatory Compliance Engine
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - jpm
+  - regulator
+  - compliance
+  - basel
+  - fatf
+maintainers:
+  - name: Kore Collective
+    email: sovereign@korenet.cloud
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet

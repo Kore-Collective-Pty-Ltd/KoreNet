@@ -1,0 +1,48 @@
+# Bank of America - United States
+# Bank Profile Overlay for KoreNet Deployment
+
+bankProfile:
+  code: "BOFA"
+  name: "Bank of America"
+  swiftCode: "BOFAUS3N"
+  country: "US"
+  currency: "USD"
+  regulator: "FED"
+  timezone: "America/New_York"
+
+banks:
+  bofa:
+    enabled: true
+    name: "Bank of America"
+    swiftCode: "BOFAUS3N"
+    country: "US"
+    currency: "USD"
+    rtgsEnabled: true
+    achEnabled: true
+    config:
+      apiEndpoint: "https://api.bankofamerica.com"
+      ledgerModel: "CORRESPONDENT"
+      accountingStandard: "US_GAAP"
+      settlementWindow: "T+0"
+
+sentinelThresholds:
+  singleTransaction: 150000000
+  dailyAggregate: 750000000
+  tier1Alert: 15000000
+  tier2Alert: 75000000
+  tier3Alert: 150000000
+  tier4Alert: 750000000
+
+paymentRails:
+  - type: "FEDWIRE"
+    enabled: true
+    priority: 1
+  - type: "ACH"
+    enabled: true
+    priority: 2
+  - type: "CHIPS"
+    enabled: true
+    priority: 3
+  - type: "SWIFT"
+    enabled: true
+    priority: 4

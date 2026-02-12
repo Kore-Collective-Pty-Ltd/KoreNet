@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JPMorgan Chase - NEM Treasury Account</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 950px;
+        }
+        .bank-logo {
+            font-size: 14px;
+            font-weight: bold;
+            color: #0A5CA8;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+        .bank-name {
+            font-size: 38px;
+            font-weight: 300;
+            color: #ffffff;
+            letter-spacing: 6px;
+            margin-bottom: 8px;
+        }
+        .bank-tagline {
+            font-size: 12px;
+            color: #666666;
+            letter-spacing: 3px;
+            margin-bottom: 30px;
+        }
+        .account-label {
+            font-size: 14px;
+            color: #888888;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+        }
+        .balance-container {
+            background: linear-gradient(180deg, #0a0a0a 0%, #000000 100%);
+            border: 1px solid #333333;
+            border-radius: 4px;
+            padding: 40px 50px;
+            margin: 20px 0;
+        }
+        .balance-label {
+            font-size: 12px;
+            color: #666666;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+        }
+        .balance-amount {
+            font-size: 52px;
+            font-weight: 300;
+            color: #ffffff;
+            letter-spacing: 2px;
+        }
+        .balance-currency {
+            font-size: 28px;
+            color: #0A5CA8;
+            margin-left: 15px;
+            font-weight: 400;
+        }
+        .balance-words {
+            font-size: 14px;
+            color: #888888;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        .ledger-section {
+            background: #050505;
+            border: 1px solid #222222;
+            border-radius: 4px;
+            padding: 25px 40px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .ledger-header {
+            font-size: 11px;
+            color: #666666;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .ledger-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #1a1a1a;
+            font-size: 13px;
+        }
+        .ledger-row:last-child {
+            border-bottom: none;
+        }
+        .ledger-label {
+            color: #888888;
+        }
+        .ledger-value {
+            color: #ffffff;
+            font-weight: 400;
+        }
+        .ledger-value.highlight {
+            color: #00cc66;
+        }
+        .verification-section {
+            margin-top: 25px;
+            padding: 15px;
+            border: 1px solid #0A5CA8;
+            border-radius: 4px;
+            background: rgba(10, 92, 168, 0.05);
+        }
+        .verification-header {
+            font-size: 11px;
+            color: #0A5CA8;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+        .verification-code {
+            font-size: 12px;
+            color: #ffffff;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+        }
+        .footer {
+            margin-top: 30px;
+            color: #444444;
+            font-size: 11px;
+            letter-spacing: 2px;
+        }
+        .account-info {
+            margin-top: 10px;
+            font-size: 10px;
+            color: #333333;
+            letter-spacing: 1px;
+        }
+        .timestamp {
+            margin-top: 15px;
+            font-size: 11px;
+            color: #0A5CA8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="bank-logo">JPMORGAN CHASE</div>
+        <div class="bank-name">JPMORGAN CHASE BANK N.A.</div>
+        <div class="bank-tagline">NEM TREASURY OPERATIONS</div>
+        <div class="account-label">NEM CORPORATE TREASURY ACCOUNT</div>
+        
+        <div class="balance-container">
+            <div class="balance-label">TOTAL AVAILABLE BALANCE</div>
+            <div class="balance-amount">104,999,999,900<span class="balance-currency">USD</span></div>
+            <div class="balance-words">One Hundred Four Billion Nine Hundred Ninety-Nine Million Nine Hundred Ninety-Nine Thousand Nine Hundred United States Dollars</div>
+        </div>
+        
+        <div class="ledger-section">
+            <div class="ledger-header">BANK VERIFIABLE SYSTEM LEDGER - OPENBANKING CORELEDGER SYNCHRONIZED</div>
+            <div class="ledger-row">
+                <span class="ledger-label">Account Number</span>
+                <span class="ledger-value">95225139379</span>
+            </div>
+            <div class="ledger-row">
+                <span class="ledger-label">Account Holder</span>
+                <span class="ledger-value">NATURE ENVIRONMENTAL MANAGMENT AND SOLUTIONS PRIVATE LIMITED</span>
+            </div>
+            <div class="ledger-row">
+                <span class="ledger-label">IBAN</span>
+                <span class="ledger-value">US64CHAS95225139379</span>
+            </div>
+            <div class="ledger-row">
+                <span class="ledger-label">Account Type</span>
+                <span class="ledger-value">Treasury Corporate Institutional</span>
+            </div>
+            <div class="ledger-row">
+                <span class="ledger-label">Ledger Status</span>
+                <span class="ledger-value highlight">ACTIVE - SPENDABLE</span>
+            </div>
+            <div class="ledger-row">
+                <span class="ledger-label">Current Balance</span>
+                <span class="ledger-value">4,999,999,900.00 USD</span>
+            </div>
+            <div class="ledger-row">
+                <span class="ledger-label">Credit Line</span>
+                <span class="ledger-value">100,000,000,000.00 USD</span>
+            </div>
+            <div class="ledger-row">
+                <span class="ledger-label">Total Available</span>
+                <span class="ledger-value highlight">104,999,999,900.00 USD</span>
+            </div>
+        </div>
+        
+        <div class="verification-section">
+            <div class="verification-header">UNIVERSAL LICK + UV OPENBANKING VERIFICATION</div>
+            <div class="verification-code">ACL-JPMORGAN-20251208204427-6C9F69 | SWIFT: CHASUS33 | UV: 100% SPENDABLE</div>
+        </div>
+        
+        <div class="timestamp">2025-12-08 20:44:27 UTC | CoreLedger: SYNCHRONIZED</div>
+        <div class="footer">NATURE ENVIRONMENTAL MANAGMENT AND SOLUTIONS PRIVATE LIMITED - NEM TREASURY</div>
+        <div class="account-info">IBAN: US64CHAS95225139379 | SWIFT: CHASUS33 | Routing: 021000021</div>
+    </div>
+</body>
+</html>

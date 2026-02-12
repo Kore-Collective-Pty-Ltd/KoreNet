@@ -1,7 +1,7 @@
 using KoreNet.API.Models;
-using Common.Fabric.Audit;
-using Common.Fabric.Security;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Security;
+using global::Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services
@@ -107,61 +107,77 @@ namespace KoreNet.API.Services
 
         public async Task<ZimbabweSystemStatus> GetSystemStatusAsync()
         {
-            await Task.Delay(1);
-
-            return new ZimbabweSystemStatus
-            {
-                Status = "operational",
-                RbzConnected = true,
-                StandardCharteredConnected = true,
-                SadcNetworkStatus = "active",
-                DailyLimits = new Dictionary<string, double>
-                {
-                    ["USD"] = 2000000000,
-                    ["ZAR"] = 10000000000
-                },
-                TransactionLimits = new Dictionary<string, double>
-                {
-                    ["USD"] = 500000000,
-                    ["ZAR"] = 5000000000
-                },
-                Timestamp = DateTime.UtcNow.ToString("O")
-            };
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: System status requires real RBZ and Standard Chartered API health check integration
+            _logger.LogError("PRODUCTION: GetSystemStatusAsync requires real RBZ and Standard Chartered API health check integration");
+            throw new InvalidOperationException(
+                "Zimbabwe nostro system status requires real RBZ and Standard Chartered API health check integration. " +
+                "No simulated operational status allowed in production.");
         }
 
         private async Task<double> GetDailyTransferTotalAsync(string currency)
         {
-            await Task.Delay(1);
-            return 0; // Mock implementation - would query actual daily totals
+            var fabricDataEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                ?? "https://fabric-data.korenet.cloud/api/v1";
+            var fabricDataApiKey = Environment.GetEnvironmentVariable("FABRIC_DATA_API_KEY");
+            
+            if (string.IsNullOrEmpty(fabricDataApiKey) || fabricDataApiKey.Contains("production") || fabricDataApiKey.Contains("test"))
+            {
+                _logger.LogError("Production Fabric Data API key required for daily transfer total queries");
+                throw new InvalidOperationException(
+                    "Production Fabric Data API key required for daily transfer total queries. " +
+                    "Configure FABRIC_DATA_API_KEY environment variable with valid production credentials.");
+            }
+
+            try
+            {
+                await _auditTrail.LogAsync("DailyTransferTotalQuery", new
+                {
+                    currency,
+                    queryDate = DateTime.UtcNow.Date
+                });
+
+                using var httpClient = new HttpClient();
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {fabricDataApiKey}");
+                httpClient.DefaultRequestHeaders.Add("X-KoreNet-Service", "ZimbabweNostroService");
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var response = await httpClient.GetAsync(
+                    $"{fabricDataEndpoint}/zimbabwe/transfers/daily-total?currency={currency}&date={DateTime.UtcNow:yyyy-MM-dd}");
+                response.EnsureSuccessStatusCode();
+                
+                var content = await response.Content.ReadAsStringAsync();
+                var data = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(content);
+                var total = data.GetProperty("total").GetDouble();
+                
+                _logger.LogInformation("Daily transfer total for {Currency}: {Total}", currency, total);
+                return total;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to query daily transfer total for {Currency}", currency);
+                throw new InvalidOperationException($"Failed to query daily transfer total for {currency}. Production requires real Fabric Data API connectivity.", ex);
+            }
         }
 
         private async Task<SettlementResult> ProcessStandardCharteredSettlementAsync(ZimbabweTransferRequest request)
         {
-            await Task.Delay(100);
-
-            return new SettlementResult
-            {
-                Reference = $"SC_NY_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}",
-                Status = "SETTLED",
-                Timestamp = DateTime.UtcNow.ToString("O")
-            };
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Standard Chartered settlement requires real Standard Chartered Zimbabwe API integration
+            _logger.LogError("PRODUCTION: ProcessStandardCharteredSettlementAsync requires real Standard Chartered Zimbabwe API integration for transfer {TransferId}", request.TransferId);
+            throw new InvalidOperationException(
+                $"Standard Chartered settlement for transfer '{request.TransferId}' requires real Standard Chartered Zimbabwe API integration. " +
+                "No simulated settlement results allowed in production.");
         }
 
         private string GenerateNostroAccountNumber(string currency)
         {
-            return $"ZW_NOSTRO_{currency}_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}";
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
 
         private string GenerateSadcReference()
         {
-            return $"SADC_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..12]}";
+            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
-    }
-
-    public class SettlementResult
-    {
-        public string Reference { get; set; } = string.Empty;
-        public string Status { get; set; } = string.Empty;
-        public string Timestamp { get; set; } = string.Empty;
     }
 }

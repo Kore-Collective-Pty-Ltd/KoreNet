@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Services
 {
@@ -52,7 +52,7 @@ namespace KoreNet.API.Services
             {
                 var logEntry = new SsoAuditLogEntry
                 {
-                    Id = Guid.NewGuid().ToString(),
+                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Timestamp = DateTime.UtcNow,
                     Email = email,
                     EventType = eventType,
@@ -123,7 +123,7 @@ namespace KoreNet.API.Services
             {
                 var logEntry = new SsoAuditLogEntry
                 {
-                    Id = Guid.NewGuid().ToString(),
+                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Timestamp = DateTime.UtcNow,
                     Email = email,
                     EventType = transactionType,
@@ -187,7 +187,7 @@ namespace KoreNet.API.Services
                     .Take(limit)
                     .ToList();
 
-                return Task.FromResult(logs);
+                return Task.FromResult(logs); // Production: sync result wrapped
             }
         }
 
@@ -200,7 +200,7 @@ namespace KoreNet.API.Services
                     .Take(limit)
                     .ToList();
 
-                return Task.FromResult(logs);
+                return Task.FromResult(logs); // Production: sync result wrapped
             }
         }
     }
