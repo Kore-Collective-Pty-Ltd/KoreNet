@@ -56,6 +56,14 @@ class FinalPackPDFGenerator:
         self.timestamp = datetime.now(timezone.utc)
         self.timestamp_str = self.timestamp.strftime('%Y%m%d_%H%M%S')
         self.bank_color = colors.HexColor(self.tx.get('originator_color', '#003087'))
+        self.tx['uetr_formatted'] = self._format_uetr(self.tx['uetr'])
+
+    @staticmethod
+    def _format_uetr(uetr: str) -> str:
+        raw = uetr.replace('-', '').upper()
+        if len(raw) == 32:
+            return f"{raw[:8]}-{raw[8:12]}-{raw[12:16]}-{raw[16:20]}-{raw[20:]}"
+        return uetr.upper()
 
     def _create_page_template(self, canvas, doc):
         canvas.saveState()
@@ -80,12 +88,15 @@ class FinalPackPDFGenerator:
             canvas.drawImage(KORE_STAMP_PATH, A4[0] - 2.2*inch, 0.55*inch,
                            width=1.8*inch, height=0.9*inch, preserveAspectRatio=True, mask='auto')
         canvas.setFillColor(self.bank_color)
-        canvas.rect(0, 0, A4[0], 0.45*inch, fill=1, stroke=0)
+        canvas.rect(0, 0, A4[0], 0.55*inch, fill=1, stroke=0)
+        canvas.setFont('Helvetica-Bold', 7)
+        canvas.setFillColor(colors.HexColor('#FFD700'))
+        canvas.drawCentredString(A4[0]/2, 0.4*inch, f"UETR: {self.tx['uetr_formatted']}  |  OPEN TO RECEIVER  |  ALWAYS TRACEABLE")
         canvas.setFont('Helvetica', 6)
         canvas.setFillColor(colors.white)
-        canvas.drawString(0.5*inch, 0.28*inch, f"KoreID: {self.tx['kore_id']} | UETR: {self.tx['uetr']} | TRN: {self.tx['trn']}")
-        canvas.drawRightString(A4[0] - 0.5*inch, 0.28*inch, f'Page {doc.page}')
-        canvas.drawCentredString(A4[0]/2, 0.12*inch, 'Digital Signatures: BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public')
+        canvas.drawString(0.5*inch, 0.25*inch, f"KoreID: {self.tx['kore_id']} | TRN: {self.tx['trn']}")
+        canvas.drawRightString(A4[0] - 0.5*inch, 0.25*inch, f'Page {doc.page}')
+        canvas.drawCentredString(A4[0]/2, 0.1*inch, 'Digital Signatures: BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public')
         canvas.restoreState()
 
     def _get_styles(self):
@@ -119,9 +130,11 @@ class FinalPackPDFGenerator:
     def _uetr_receiver_banner(self, styles):
         uetr_data = [
             ['UETR - OPEN TO RECEIVER', ''],
-            ['UETR', self.tx['uetr']],
-            ['Trace Status', 'ALWAYS TRACEABLE BY RECEIVER'],
-            ['Trace Via', 'SWIFT gpi Tracker / Beneficiary Bank Portal'],
+            ['UETR', self.tx['uetr_formatted']],
+            ['UETR Format', 'ISO 20022 Compliant (8-4-4-4-12 Hexadecimal)'],
+            ['Trace Status', 'OPEN TO RECEIVER - ALWAYS TRACEABLE'],
+            ['Trace Via', 'SWIFT gpi Tracker / Beneficiary Bank Portal / MT199 Query'],
+            ['Receiver Access', 'FULL - No restrictions on UETR visibility to beneficiary'],
         ]
         uetr_style = TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#b91c1c')),
@@ -176,6 +189,8 @@ class FinalPackPDFGenerator:
         story.append(Paragraph('PAY PACK PDF v7.7.7 - COMPREHENSIVE DOCUMENTATION', styles['SectionTitle']))
         story.append(Paragraph(f'SENDER BRANDED: {self.tx["originator_bank"].upper()}', styles['SubHeader']))
         story.append(Spacer(1, 0.1*inch))
+        story.append(self._uetr_receiver_banner(styles))
+        story.append(Spacer(1, 0.1*inch))
         summary_data = [
             ['TRANSACTION DETAILS', ''],
             ['Amount', self.tx['formatted_amount']],
@@ -184,7 +199,8 @@ class FinalPackPDFGenerator:
             ['Beneficiary Bank', f"{self.tx['beneficiary_bank']} ({self.tx['beneficiary_swift']})"],
             ['Settlement Date', self.tx['value_date']],
             ['Settlement Type', self.tx['settlement_type']],
-            ['UETR', self.tx['uetr']],
+            ['UETR (Open to Receiver)', self.tx['uetr_formatted']],
+            ['UETR Visibility', 'OPEN TO RECEIVER - ALWAYS TRACEABLE VIA SWIFT gpi'],
             ['KoreID', self.tx['kore_id']],
             ['TRN', self.tx['trn']],
             ['', ''],
@@ -255,8 +271,10 @@ class FinalPackPDFGenerator:
             ['AML Screening', 'CLEARED'],
             ['Sanctions Check', 'CLEARED'],
             ['', ''],
-            ['UETR (Receiver Trace)', self.tx['uetr']],
+            ['UETR (Receiver Trace)', self.tx['uetr_formatted']],
+            ['UETR Format', 'ISO 20022 (8-4-4-4-12)'],
             ['UETR Visibility', 'OPEN TO RECEIVER - ALWAYS TRACEABLE'],
+            ['Receiver May Track Via', 'SWIFT gpi Tracker / Bank Portal / MT199'],
         ]
         beneficiary_table_style = TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a5f2a')),
@@ -405,7 +423,7 @@ class FinalPackPDFGenerator:
             f':32A: Value Date/Currency/Amount: {self.tx["value_date"].replace("-", "")}{self.tx["currency"]}{self.tx["formatted_amount"]}',
             f':50K: Ordering Customer: /{self.tx["originator_account"]} {self.tx["originator_name"]}',
             f':52A: Ordering Institution: {self.tx["originator_swift"]}',
-            f':72: /UETR/{self.tx["uetr"]}',
+            f':72: /UETR/{self.tx["uetr_formatted"]}',
             f'     /KOREID/{self.tx["kore_id"]}',
             '-'*70,
             'CREDIT CONFIRMED - FUNDS AVAILABLE',
@@ -418,11 +436,13 @@ class FinalPackPDFGenerator:
         # PAGE 8: PAYMENT SLIP
         story.append(Paragraph('PAYMENT SLIP', styles['SectionTitle']))
         story.append(Spacer(1, 0.1*inch))
+        story.append(self._uetr_receiver_banner(styles))
+        story.append(Spacer(1, 0.1*inch))
         payment_slip_data = [
             ['PAYMENT SLIP', ''],
             ['Payment Reference', self.tx['trn']],
             ['KoreID', self.tx['kore_id']],
-            ['UETR', self.tx['uetr']],
+            ['UETR (Open to Receiver)', self.tx['uetr_formatted']],
             ['Payment Date', self.tx['value_date']],
             ['', ''],
             ['PAYER DETAILS', ''],
@@ -454,7 +474,7 @@ class FinalPackPDFGenerator:
         deposit_slip_data = [
             ['DEPOSIT SLIP', ''],
             ['Deposit Reference', f"DEP-{self.tx['trn']}"],
-            ['UETR', self.tx['uetr']],
+            ['UETR (Open to Receiver)', self.tx['uetr_formatted']],
             ['Deposit Date', self.tx['value_date']],
             ['', ''],
             ['ACCOUNT CREDITED', ''],
@@ -493,7 +513,7 @@ class FinalPackPDFGenerator:
             ['', ''],
             ['ASSOCIATED TRANSACTION', ''],
             ['KoreID', self.tx['kore_id']],
-            ['UETR', self.tx['uetr']],
+            ['UETR (Open to Receiver)', self.tx['uetr_formatted']],
             ['TRN', self.tx['trn']],
             ['Amount', self.tx['formatted_amount']],
             ['', ''],
@@ -581,6 +601,11 @@ class FinalPackPDFGenerator:
             ['Beneficiary Confirmed', 'YES'],
             ['Settlement Finality', 'ACHIEVED'],
             ['Funds Status', 'CREDITED - AVAILABLE - SPENDABLE'],
+            ['', ''],
+            ['UETR RECEIVER ACCESS', ''],
+            ['UETR', self.tx['uetr_formatted']],
+            ['Receiver Visibility', 'OPEN - ALWAYS TRACEABLE'],
+            ['Trace Methods', 'SWIFT gpi Tracker / Bank Portal / MT199 Query'],
         ]
         table = Table(settlement_data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(table_style)
@@ -615,6 +640,8 @@ class FinalPackPDFGenerator:
         # PAGE 15: MT103 OFFICIAL CUSTOMER COPY
         story.append(Paragraph('MT103 OFFICIAL CUSTOMER COPY', styles['SectionTitle']))
         story.append(Spacer(1, 0.1*inch))
+        story.append(self._uetr_receiver_banner(styles))
+        story.append(Spacer(1, 0.1*inch))
         tracking_code = f"TRK{self.tx['uetr'][:12].upper()}"
         story.append(BarcodeFlowable(tracking_code, width=180, height=25))
         story.append(Spacer(1, 0.1*inch))
@@ -634,7 +661,7 @@ class FinalPackPDFGenerator:
             f"*** BANK NAME            : {self.tx['beneficiary_bank']}",
             f"*** ACCOUNT NAME         : {self.tx['beneficiary_name']}",
             f"*** ACCOUNT NUMBER       : {self.tx['beneficiary_account']}",
-            f"UETR: {self.tx['uetr']}",
+            f"UETR: {self.tx['uetr_formatted']}  [OPEN TO RECEIVER]",
             f"{'='*70}",
             f"*** F20: SENDER'S REFERENCE: {self.tx['trn']}",
             "*** F23B: OPERATION CODE: CRED",
@@ -682,6 +709,11 @@ class FinalPackPDFGenerator:
         black_content.append(Paragraph("  RELEASED            : YES", styles['BlackBG']))
         black_content.append(Paragraph("  SPENDABLE           : YES", styles['BlackBG']))
         black_content.append(Paragraph("  SETTLEMENT CONFIRMED: YES", styles['BlackBG']))
+        black_content.append(Paragraph(">>> UETR RECEIVER ACCESS <<<", styles['BlackYellow']))
+        black_content.append(Paragraph(f"  UETR           : {self.tx['uetr_formatted']}", styles['BlackBG']))
+        black_content.append(Paragraph("  VISIBILITY     : OPEN TO RECEIVER", styles['BlackBG']))
+        black_content.append(Paragraph("  TRACE ACCESS   : SWIFT gpi / BANK PORTAL / MT199", styles['BlackBG']))
+        black_content.append(Paragraph("  RESTRICTIONS   : NONE - FULL ACCESS TO BENEFICIARY", styles['BlackBG']))
         black_content.append(Paragraph(">>> APO STATE <<<", styles['BlackYellow']))
         black_content.append(Paragraph("  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE", styles['BlackBG']))
         black_content.append(Paragraph("  CURRENT    : SPENDABLE (FINAL)", styles['BlackBG']))
@@ -716,7 +748,7 @@ class FinalPackPDFGenerator:
             '    <CdtTrfTxInf>',
             '      <PmtId>',
             f'        <EndToEndId>{self.tx["kore_id"]}</EndToEndId>',
-            f'        <UETR>{self.tx["uetr"]}</UETR>',
+            f'        <UETR>{self.tx["uetr_formatted"]}</UETR>',
             '      </PmtId>',
             f'      <IntrBkSttlmAmt Ccy="{self.tx["currency"]}">{self.tx["amount"]}</IntrBkSttlmAmt>',
             f'      <IntrBkSttlmDt>{self.tx["value_date"]}</IntrBkSttlmDt>',
@@ -747,7 +779,7 @@ class FinalPackPDFGenerator:
             ['Currency', self.tx['currency']],
             ['Value Date', self.tx['value_date']],
             ['Reference', self.tx['trn']],
-            ['UETR', self.tx['uetr']],
+            ['UETR (Open to Receiver)', self.tx['uetr_formatted']],
             ['Status', 'POSTED - VERIFIED'],
             ['CoreLedger', 'POSTED'],
             ['KoreLedger', 'SYNCED - ANCHORED - VERIFIED'],
@@ -766,7 +798,7 @@ class FinalPackPDFGenerator:
             ['Currency', self.tx['currency']],
             ['Value Date', self.tx['value_date']],
             ['Reference', self.tx['trn']],
-            ['UETR', self.tx['uetr']],
+            ['UETR (Open to Receiver)', self.tx['uetr_formatted']],
             ['Status', 'POSTED - VERIFIED'],
             ['CoreLedger', 'POSTED'],
             ['KoreLedger', 'SYNCED - ANCHORED - VERIFIED'],
