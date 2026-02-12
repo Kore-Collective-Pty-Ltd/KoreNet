@@ -46,7 +46,7 @@ korenet-api:
       nginx.ingress.kubernetes.io/enable-http2: "true"
       nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     tls:
-      - secretName: korenet-api-tls
+      - secretName: korenetcloud
         hosts:
           - api.korenet.cloud
           - hooks.korenet.cloud
@@ -135,7 +135,7 @@ treasury:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: korenetcloud
         hosts:
           - koretreasury.korenet.cloud
 
@@ -170,7 +170,7 @@ licksovereign:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: korenetcloud
         hosts:
           - sovereign.korenet.cloud
   env:
@@ -390,7 +390,7 @@ bitcoin-service:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: korenetcloud
         hosts:
           - bitcoin.korenet.cloud
 
@@ -419,7 +419,7 @@ cryptohost-service:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: korenetcloud
         hosts:
           - btc.korenet.cloud
   resources:
@@ -481,7 +481,7 @@ kores2siban:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: korenetcloud
         hosts:
           - s2siban.korenet.cloud
   env:
