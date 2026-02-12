@@ -1,0 +1,40 @@
+bank:
+  name: "HSBC Holdings plc"
+  swiftCode: "HSBCHKHH"
+  branchCode: "400001"
+  country: "GB"
+  currency: "GBP"
+  jurisdiction: "FCA"
+  riskClass: "MEDIUM_LOW"
+  slaPostingMaxHours: 24
+  earlyEscalationEnabled: false
+  
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_GLOBAL"
+  weeklyLimit: 10000000000.00
+  dailyLimit: 3000000000.00
+  singleTransactionLimit: 1000000000.00
+  multiSigThreshold: 3
+  
+paymentRails:
+  - type: "CHAPS"
+    enabled: true
+  - type: "BACS"
+    enabled: true
+  - type: "FPS"
+    enabled: true
+  - type: "SWIFT"
+    enabled: true
+  - type: "RTGS_HK"
+    enabled: true
+
+regulators:
+  - "FCA"
+  - "PRA"
+  - "HKMA"
+
+branding:
+  primaryColorHex: "#DB0011"
+  secondaryColorHex: "#FFFFFF"

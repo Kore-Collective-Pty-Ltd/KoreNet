@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:KoreNetMobileApp.ViewModels"
+             x:Class="KoreNetMobileApp.Views.ModuleHealthDashboardPage"
+             Title="Module Health"
+             BackgroundColor="{StaticResource PageBackgroundColor}">
+
+    <ContentPage.BindingContext>
+        <viewmodels:ModuleHealthDashboardViewModel />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+            
+            <!-- Header -->
+            <Frame BackgroundColor="#1a1a2e" CornerRadius="12" Padding="16" HasShadow="True">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Ecosystem Health Monitor" 
+                           FontSize="24" 
+                           FontAttributes="Bold" 
+                           TextColor="White" />
+                    <Label Text="Real-time status of all KoreNet modules" 
+                           FontSize="14" 
+                           TextColor="#888" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Overall Health -->
+            <Frame BackgroundColor="#16213e" CornerRadius="12" Padding="16" HasShadow="True">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <VerticalStackLayout Grid.Row="0" Grid.Column="0">
+                        <Label Text="Overall Health" FontSize="16" TextColor="#888" />
+                        <Label Text="{Binding OverallHealthPercentage, StringFormat='{0:F1}%'}" 
+                               FontSize="48" 
+                               FontAttributes="Bold" 
+                               TextColor="{Binding OverallHealthColor}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Row="0" Grid.Column="1" VerticalOptions="Center">
+                        <Label Text="{Binding TotalModules, StringFormat='{0} Total'}" FontSize="14" TextColor="#888" />
+                        <Label Text="{Binding HealthyModules, StringFormat='{0} Healthy'}" FontSize="14" TextColor="#4CAF50" />
+                        <Label Text="{Binding UnhealthyModules, StringFormat='{0} Unhealthy'}" FontSize="14" TextColor="#F44336" />
+                    </VerticalStackLayout>
+                    <ProgressBar Progress="{Binding OverallHealthProgress}" 
+                                 ProgressColor="{Binding OverallHealthColor}" 
+                                 Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" 
+                                 Margin="0,16,0,0" />
+                </Grid>
+            </Frame>
+
+            <!-- Category Filter -->
+            <Frame BackgroundColor="#16213e" CornerRadius="12" Padding="12" HasShadow="True">
+                <ScrollView Orientation="Horizontal">
+                    <HorizontalStackLayout Spacing="8">
+                        <Button Text="All" 
+                                Command="{Binding FilterCommand}" 
+                                CommandParameter="All"
+                                BackgroundColor="{Binding AllFilterColor}" 
+                                TextColor="White" 
+                                CornerRadius="16"
+                                HeightRequest="36"
+                                Padding="16,0" />
+                        <Button Text="Core" 
+                                Command="{Binding FilterCommand}" 
+                                CommandParameter="Core"
+                                BackgroundColor="{Binding CoreFilterColor}" 
+                                TextColor="White" 
+                                CornerRadius="16"
+                                HeightRequest="36"
+                                Padding="16,0" />
+                        <Button Text="Financial" 
+                                Command="{Binding FilterCommand}" 
+                                CommandParameter="Financial"
+                                BackgroundColor="{Binding FinancialFilterColor}" 
+                                TextColor="White" 
+                                CornerRadius="16"
+                                HeightRequest="36"
+                                Padding="16,0" />
+                        <Button Text="Ledger" 
+                                Command="{Binding FilterCommand}" 
+                                CommandParameter="Ledger"
+                                BackgroundColor="{Binding LedgerFilterColor}" 
+                                TextColor="White" 
+                                CornerRadius="16"
+                                HeightRequest="36"
+                                Padding="16,0" />
+                        <Button Text="Blockchain" 
+                                Command="{Binding FilterCommand}" 
+                                CommandParameter="Blockchain"
+                                BackgroundColor="{Binding BlockchainFilterColor}" 
+                                TextColor="White" 
+                                CornerRadius="16"
+                                HeightRequest="36"
+                                Padding="16,0" />
+                        <Button Text="Quantum" 
+                                Command="{Binding FilterCommand}" 
+                                CommandParameter="Quantum"
+                                BackgroundColor="{Binding QuantumFilterColor}" 
+                                TextColor="White" 
+                                CornerRadius="16"
+                                HeightRequest="36"
+                                Padding="16,0" />
+                        <Button Text="AI/ML" 
+                                Command="{Binding FilterCommand}" 
+                                CommandParameter="AI"
+                                BackgroundColor="{Binding AIFilterColor}" 
+                                TextColor="White" 
+                                CornerRadius="16"
+                                HeightRequest="36"
+                                Padding="16,0" />
+                        <Button Text="Sentinel" 
+                                Command="{Binding FilterCommand}" 
+                                CommandParameter="Sentinel"
+                                BackgroundColor="{Binding SentinelFilterColor}" 
+                                TextColor="White" 
+                                CornerRadius="16"
+                                HeightRequest="36"
+                                Padding="16,0" />
+                    </HorizontalStackLayout>
+                </ScrollView>
+            </Frame>
+
+            <!-- Module List -->
+            <Frame BackgroundColor="#16213e" CornerRadius="12" Padding="16" HasShadow="True">
+                <VerticalStackLayout Spacing="12">
+                    <HorizontalStackLayout>
+                        <Label Text="Modules" FontSize="18" FontAttributes="Bold" TextColor="White" HorizontalOptions="StartAndExpand" />
+                        <Button Text="Refresh" 
+                                Command="{Binding RefreshCommand}" 
+                                BackgroundColor="Transparent" 
+                                TextColor="#4CAF50" 
+                                FontSize="14" />
+                    </HorizontalStackLayout>
+                    
+                    <CollectionView ItemsSource="{Binding FilteredModules}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Frame BackgroundColor="#0f3460" CornerRadius="8" Padding="12" Margin="0,4">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+                                        <!-- Status Indicator -->
+                                        <BoxView WidthRequest="12" HeightRequest="12" 
+                                                 CornerRadius="6" 
+                                                 BackgroundColor="{Binding StatusColor}" 
+                                                 VerticalOptions="Center" 
+                                                 Grid.Row="0" Grid.Column="0" 
+                                                 Margin="0,0,12,0" />
+                                        
+                                        <!-- Module Info -->
+                                        <VerticalStackLayout Grid.Row="0" Grid.Column="1">
+                                            <Label Text="{Binding ModuleName}" 
+                                                   FontSize="16" 
+                                                   FontAttributes="Bold" 
+                                                   TextColor="White" />
+                                            <Label Text="{Binding Category}" 
+                                                   FontSize="12" 
+                                                   TextColor="#888" />
+                                        </VerticalStackLayout>
+                                        
+                                        <!-- Status Text -->
+                                        <Label Text="{Binding StatusText}" 
+                                               FontSize="14" 
+                                               TextColor="{Binding StatusColor}" 
+                                               VerticalOptions="Center"
+                                               Grid.Row="0" Grid.Column="2" />
+                                        
+                                        <!-- URL and Response Time -->
+                                        <HorizontalStackLayout Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="24,4,0,0">
+                                            <Label Text="{Binding BaseUrl}" FontSize="11" TextColor="#666" />
+                                            <Label Text=" | " TextColor="#444" />
+                                            <Label Text="{Binding ResponseTime, StringFormat='{0}ms'}" FontSize="11" TextColor="#666" />
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Frame>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Last Updated -->
+            <Label Text="{Binding LastUpdated, StringFormat='Last updated: {0:HH:mm:ss}'}" 
+                   FontSize="12" 
+                   TextColor="#666" 
+                   HorizontalOptions="Center" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,92 @@
+global:
+  namespace: "korenet"
+
+certManager:
+  enabled: true
+
+ca:
+  issuerName: "korenet-mtls-ca"
+  rootCertName: "korenet-mtls-root-ca"
+  secretName: "korenet-mtls-root-ca-secret"
+  duration: "87600h"
+  renewBefore: "720h"
+  commonName: "korenet-mtls-root-ca"
+  algorithm: "ECDSA"
+  size: 256
+
+internalIssuer:
+  name: "korenet-mtls-internal"
+
+services:
+  - name: "korenet-api"
+    secretName: "korenet-api-mtls-secret"
+    commonName: "korenet-api"
+    dnsNames:
+      - "korenet-api"
+      - "korenet-api.korenet"
+      - "korenet-api.korenet.svc"
+      - "korenet-api.korenet.svc.cluster.local"
+      - "api.korenet.cloud"
+    duration: "8760h"
+    renewBefore: "720h"
+
+  - name: "fabric-data"
+    secretName: "fabric-data-mtls-secret"
+    commonName: "fabric-data"
+    dnsNames:
+      - "fabric-data"
+      - "fabric-data.korenet"
+      - "fabric-data.korenet.svc"
+      - "fabric-data.korenet.svc.cluster.local"
+      - "fabric.korenet.cloud"
+    duration: "8760h"
+    renewBefore: "720h"
+
+  - name: "treasury"
+    secretName: "treasury-mtls-secret"
+    commonName: "treasury"
+    dnsNames:
+      - "treasury"
+      - "treasury.korenet"
+      - "treasury.korenet.svc"
+      - "treasury.korenet.svc.cluster.local"
+      - "koretreasury.korenet.cloud"
+    duration: "8760h"
+    renewBefore: "720h"
+
+  - name: "sentinel"
+    secretName: "sentinel-mtls-secret"
+    commonName: "sentinel"
+    dnsNames:
+      - "sentinel"
+      - "sentinel.korenet"
+      - "sentinel.korenet.svc"
+      - "sentinel.korenet.svc.cluster.local"
+      - "sentinel.korenet.cloud"
+      - "sentinelapi.korenet.cloud"
+    duration: "8760h"
+    renewBefore: "720h"
+
+  - name: "governance"
+    secretName: "governance-mtls-secret"
+    commonName: "governance"
+    dnsNames:
+      - "governance"
+      - "governance.korenet"
+      - "governance.korenet.svc"
+      - "governance.korenet.svc.cluster.local"
+      - "governance.korenet.cloud"
+    duration: "8760h"
+    renewBefore: "720h"
+
+  - name: "compliance"
+    secretName: "compliance-mtls-secret"
+    commonName: "compliance"
+    dnsNames:
+      - "compliance"
+      - "compliance.korenet"
+      - "compliance.korenet.svc"
+      - "compliance.korenet.svc.cluster.local"
+      - "compliance.korenet.cloud"
+    duration: "8760h"
+    renewBefore: "720h"

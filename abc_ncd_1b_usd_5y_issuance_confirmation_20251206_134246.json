@@ -1,0 +1,26 @@
+{
+  "document_type": "NCD_ISSUANCE_CONFIRMATION",
+  "document_id": "NCD-CONF-69AF9E28A1DA",
+  "ncd_id": "ABC-NCD-1BUSD-5Y-20251206-375A0C30",
+  "run_id": "ABC-NCD-ISSUANCE-20251206134246-6A29535E",
+  "status": "ISSUED",
+  "issuance_details": {
+    "principal": 1000000000.0,
+    "currency": "USD",
+    "term_years": 5,
+    "interest_rate_percent": 5.25,
+    "issue_date": "2025-12-06T13:42:46.669513+00:00",
+    "maturity_date": "2030-12-05T13:42:46.669513+00:00"
+  },
+  "issuer": "African Banking Corporation",
+  "holder": "Kore Collective Pty Ltd",
+  "treasury_account": "ABC-EABDADF9B6BD",
+  "vault_id": "ABC-SOVEREIGN-VAULT-F7AD13A7",
+  "documents_generated": [
+    "abc_ncd_1b_usd_5y_certificate_20251206_134246.json"
+  ],
+  "lick_signatures_count": 5,
+  "uv_events_count": 5,
+  "confirmation_timestamp": "2025-12-06T13:42:46.674821+00:00",
+  "blockchain_anchor": "01f44826e873a6ede6e7e52a5f70cb358543e321c6346a1f55d264daf075da8a"
+}

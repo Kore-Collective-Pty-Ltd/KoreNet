@@ -1,0 +1,35 @@
+{
+  "transaction_id": "OKX_50BTC_1761687853",
+  "timestamp": "2025-10-28T21:44:13.511660Z",
+  "kore_id": "KORE-1761687854529-4ead694464935020",
+  "source": {
+    "vault_id": "sohar-bank-vault",
+    "vault_name": "Sohar Bank Vault",
+    "institution": "Sohar Bank"
+  },
+  "destination": {
+    "address": "3QJmV3qfvL9SuYo34YihAf3sRCW3qSinyC",
+    "name": "OKX Exchange",
+    "type": "Exchange"
+  },
+  "transfer": {
+    "cryptocurrency": "BTC",
+    "amount": 50,
+    "amount_satoshi": 5000000000,
+    "priority": "high"
+  },
+  "execution": {
+    "mode": "PRODUCTION",
+    "method": "unknown",
+    "success": false,
+    "txid": "PENDING",
+    "status": "failed",
+    "blockchain_network": "Bitcoin Mainnet"
+  },
+  "metadata": {
+    "operator": "bryan@korechain.cloud",
+    "memo": "OKX Exchange Transfer - Production",
+    "compliance": "APPROVED",
+    "risk_level": "LOW"
+  }
+}

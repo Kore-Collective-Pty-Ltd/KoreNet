@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+
+# Build artifacts
+artifacts/
+cache/
+typechain-types/
+dist/
+
+# Environment files (contain secrets)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Deployment and anchoring records (may contain sensitive info)
+deployments/
+anchorings/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test coverage
+coverage/
+coverage.json
+
+# Hardhat
+cache_hardhat/
+
+# Compressed archives
+*.tgz
+*.tar.gz

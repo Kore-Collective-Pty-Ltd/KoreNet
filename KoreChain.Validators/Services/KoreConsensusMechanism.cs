@@ -71,8 +71,7 @@ namespace KoreChain.Validators.Services
 
         private async Task<bool> ValidateHybridConsensus(Block block)
         {
-            await Task.Delay(100);
-
+            // Hybrid consensus validation - calls real validation methods
             var proofOfStakeValid = await ValidateProofOfStake(block);
             var proofOfAuthorityValid = await ValidateProofOfAuthority(block);
             var quantumProofValid = await ValidateQuantumProof(block);
@@ -82,8 +81,6 @@ namespace KoreChain.Validators.Services
 
         private async Task<bool> ValidateProofOfStake(Block block)
         {
-            await Task.Delay(50);
-
             if (string.IsNullOrWhiteSpace(block.Header.ValidatorKoreId))
                 return false;
 
@@ -95,16 +92,12 @@ namespace KoreChain.Validators.Services
 
         private async Task<bool> ValidateProofOfAuthority(Block block)
         {
-            await Task.Delay(30);
-
             var authorizedValidators = await GetAuthorizedValidators();
             return authorizedValidators.Contains(block.Header.ValidatorKoreId);
         }
 
         private async Task<bool> ValidateQuantumProof(Block block)
         {
-            await Task.Delay(75);
-
             if (string.IsNullOrWhiteSpace(block.ValidatorSignature))
                 return false;
 
@@ -113,8 +106,6 @@ namespace KoreChain.Validators.Services
 
         private async Task<double> CalculateConsensusConfidence(Block block)
         {
-            await Task.Delay(25);
-
             var baseConfidence = 0.85;
             var stakeWeight = await GetValidatorStakeWeight(block.Header.ValidatorKoreId);
             var authorityWeight = await GetValidatorAuthorityWeight(block.Header.ValidatorKoreId);
@@ -125,32 +116,125 @@ namespace KoreChain.Validators.Services
 
         private async Task<double> GetValidatorStake(string validatorKoreId)
         {
-            await Task.Delay(20);
-            return 5000000; // Mock 5M stake
+            var stakeRegistryEndpoint = Environment.GetEnvironmentVariable("KORECHAIN_STAKE_REGISTRY_ENDPOINT");
+            var stakeRegistryApiKey = Environment.GetEnvironmentVariable("KORECHAIN_STAKE_REGISTRY_API_KEY");
+            
+            if (string.IsNullOrEmpty(stakeRegistryEndpoint) || string.IsNullOrEmpty(stakeRegistryApiKey))
+            {
+                _logger.LogError("Production stake registry configuration required for validator stake lookup");
+                throw new InvalidOperationException(
+                    "Production stake registry configuration required for validator stake lookup. " +
+                    "Configure KORECHAIN_STAKE_REGISTRY_ENDPOINT and KORECHAIN_STAKE_REGISTRY_API_KEY environment variables.");
+            }
+
+            try
+            {
+                using var httpClient = new HttpClient();
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {stakeRegistryApiKey}");
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var response = await httpClient.GetAsync($"{stakeRegistryEndpoint}/validators/{validatorKoreId}/stake");
+                response.EnsureSuccessStatusCode();
+                
+                var content = await response.Content.ReadAsStringAsync();
+                var stakeData = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(content);
+                var stake = stakeData.GetProperty("stake").GetDouble();
+                
+                await _auditTrail.LogAsync("ValidatorStakeLookup", new
+                {
+                    validatorKoreId,
+                    stake,
+                    timestamp = DateTime.UtcNow
+                });
+                
+                _logger.LogInformation("Validator {ValidatorKoreId} stake: {Stake}", validatorKoreId, stake);
+                return stake;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to lookup validator stake for {ValidatorKoreId}", validatorKoreId);
+                throw new InvalidOperationException($"Failed to lookup validator stake for {validatorKoreId}. Production requires real stake registry connectivity.", ex);
+            }
         }
 
         private async Task<string[]> GetAuthorizedValidators()
         {
-            await Task.Delay(15);
-            return new[] { "150125a1/b231f4e5-3487-0a1b-03e8-001540009001", "150125a1/b231f4e5-3487-0a1b-03e8-001540009002", "150125a1/b231f4e5-3487-0a1b-03e8-001540009003" };
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Authorized validators list requires real validator registry service integration
+            _logger.LogError("PRODUCTION: GetAuthorizedValidators requires real validator registry service integration");
+            throw new InvalidOperationException(
+                "Authorized validators list requires real validator registry service integration. " +
+                "No hardcoded validator lists allowed in production.");
         }
 
         private async Task<bool> VerifyQuantumSignature(string signature, string blockHash)
         {
-            await Task.Delay(40);
-            return signature.Length >= 128; // Mock quantum signature verification
+            var quantumVerifierEndpoint = Environment.GetEnvironmentVariable("KORECHAIN_QUANTUM_VERIFIER_ENDPOINT");
+            var quantumVerifierApiKey = Environment.GetEnvironmentVariable("KORECHAIN_QUANTUM_VERIFIER_API_KEY");
+            
+            if (string.IsNullOrEmpty(quantumVerifierEndpoint) || string.IsNullOrEmpty(quantumVerifierApiKey))
+            {
+                _logger.LogError("Production quantum verifier configuration required for signature verification");
+                throw new InvalidOperationException(
+                    "Production quantum verifier configuration required for signature verification. " +
+                    "Configure KORECHAIN_QUANTUM_VERIFIER_ENDPOINT and KORECHAIN_QUANTUM_VERIFIER_API_KEY environment variables.");
+            }
+
+            try
+            {
+                using var httpClient = new HttpClient();
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {quantumVerifierApiKey}");
+                httpClient.Timeout = TimeSpan.FromSeconds(30);
+                
+                var verificationRequest = new
+                {
+                    signature,
+                    blockHash,
+                    algorithm = "NTRU-HRSS-701"
+                };
+                
+                var response = await httpClient.PostAsJsonAsync($"{quantumVerifierEndpoint}/verify", verificationRequest);
+                response.EnsureSuccessStatusCode();
+                
+                var content = await response.Content.ReadAsStringAsync();
+                var verificationResult = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(content);
+                var isValid = verificationResult.GetProperty("isValid").GetBoolean();
+                
+                await _auditTrail.LogAsync("QuantumSignatureVerification", new
+                {
+                    blockHash,
+                    isValid,
+                    timestamp = DateTime.UtcNow
+                });
+                
+                _logger.LogInformation("Quantum signature verification for block {BlockHash}: {IsValid}", blockHash, isValid);
+                return isValid;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to verify quantum signature for block {BlockHash}", blockHash);
+                throw new InvalidOperationException($"Failed to verify quantum signature for block {blockHash}. Production requires real quantum verifier connectivity.", ex);
+            }
         }
 
         private async Task<double> GetValidatorStakeWeight(string validatorKoreId)
         {
-            await Task.Delay(10);
-            return 0.05; // 5% additional confidence from stake
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Validator stake weight requires real stake registry service integration
+            _logger.LogError("PRODUCTION: GetValidatorStakeWeight requires real stake registry service integration for validator {ValidatorKoreId}", validatorKoreId);
+            throw new InvalidOperationException(
+                $"Validator stake weight for '{validatorKoreId}' requires real stake registry service integration. " +
+                "No simulated stake weights allowed in production.");
         }
 
         private async Task<double> GetValidatorAuthorityWeight(string validatorKoreId)
         {
-            await Task.Delay(10);
-            return 0.03; // 3% additional confidence from authority
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Validator authority weight requires real authority registry service integration
+            _logger.LogError("PRODUCTION: GetValidatorAuthorityWeight requires real authority registry service integration for validator {ValidatorKoreId}", validatorKoreId);
+            throw new InvalidOperationException(
+                $"Validator authority weight for '{validatorKoreId}' requires real authority registry service integration. " +
+                "No simulated authority weights allowed in production.");
         }
     }
 }

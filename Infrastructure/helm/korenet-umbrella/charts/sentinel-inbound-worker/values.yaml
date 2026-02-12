@@ -1,0 +1,129 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/sentinel-inbound-worker
+  pullPolicy: IfNotPresent
+  tag: "7.7.7"
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: false
+  name: "korenet-deploy"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - sentinel-inbound-worker
+          topologyKey: kubernetes.io/hostname
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: DOTNET_RUNNING_IN_CONTAINER
+    value: "true"
+  - name: ServiceBus__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: servicebus-connection-string
+  - name: SqlConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
+  - name: KeyVault__Name
+    value: "koreconfigsa"
+  - name: KeyVault__TenantId
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-tenant-id
+  - name: KeyVault__ClientId
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-id
+  - name: KeyVault__ClientSecret
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-secret
+  - name: Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
+  - name: ApplicationInsights__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: appinsights-connection-string
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 30
+  timeoutSeconds: 10
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+global:
+  env: Production
+  blockchainMode: PRODUCTION

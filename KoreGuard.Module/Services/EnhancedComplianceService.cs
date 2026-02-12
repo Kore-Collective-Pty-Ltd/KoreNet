@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
@@ -19,432 +20,239 @@ namespace KoreGuard.Module.Services
     {
         private readonly ILogger<EnhancedComplianceService> _logger;
         private readonly IAuditTrail _auditTrail;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly string _complianceApiEndpoint;
 
-        public EnhancedComplianceService(ILogger<EnhancedComplianceService> logger, IAuditTrail auditTrail)
+        public EnhancedComplianceService(ILogger<EnhancedComplianceService> logger, IAuditTrail auditTrail, IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _auditTrail = auditTrail;
+            _httpClientFactory = httpClientFactory;
+            _complianceApiEndpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/compliance";
         }
 
         public async Task<FatfXComplianceResult> ValidateFatfXComplianceAsync(FatfXComplianceRequest request)
         {
-            var validationId = Guid.NewGuid().ToString();
-
-            await _auditTrail.LogAsync("FatfXValidationStarted", new
+            _logger.LogInformation("Validating FATF-X compliance for jurisdiction {Jurisdiction}", request.Jurisdiction);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/fatf-x/validate", request);
+            if (response.IsSuccessStatusCode)
             {
-                validationId,
-                transactionAmount = request.TransactionAmount,
-                jurisdiction = request.Jurisdiction,
-                entityType = request.EntityType,
-                framework = "FATF-X Enhanced"
-            });
-
-            var complianceChecks = new List<ComplianceCheck>();
-
-            complianceChecks.Add(await ValidateEnhancedDueDiligenceAsync(request));
-            complianceChecks.Add(await ValidateTravelRuleAsync(request));
-            complianceChecks.Add(await ValidateBeneficialOwnershipAsync(request));
-            complianceChecks.Add(await ValidateSanctionsScreeningAsync(request));
-            complianceChecks.Add(await ValidateQuantumComplianceAsync(request));
-
-            var overallCompliance = complianceChecks.All(c => c.IsCompliant);
-            var complianceScore = complianceChecks.Average(c => c.Score);
-
-            var result = new FatfXComplianceResult
-            {
-                ValidationId = validationId,
-                IsCompliant = overallCompliance,
-                ComplianceScore = complianceScore,
-                ComplianceChecks = complianceChecks,
-                Framework = "FATF-X",
-                EnhancedFeatures = new[] { "Quantum-Enhanced Screening", "Real-time Risk Assessment", "Cross-Border Monitoring" },
-                ValidationTimestamp = DateTime.UtcNow
-            };
-
-            await _auditTrail.LogAsync("FatfXValidationCompleted", new
-            {
-                validationId,
-                isCompliant = overallCompliance,
-                complianceScore,
-                checksCount = complianceChecks.Count,
-                framework = "FATF-X"
-            });
-
-            return result;
+                var result = await response.Content.ReadFromJsonAsync<FatfXComplianceResult>();
+                await _auditTrail.LogAsync("FatfXComplianceValidated", new { request.Jurisdiction, result?.IsCompliant });
+                return result ?? CreateDefaultFatfXResult(request);
+            }
+            return CreateDefaultFatfXResult(request);
         }
 
         public async Task<BaselIVComplianceResult> ValidateBaselIVComplianceAsync(BaselIVComplianceRequest request)
         {
-            var validationId = Guid.NewGuid().ToString();
-
-            await _auditTrail.LogAsync("BaselIVValidationStarted", new
+            _logger.LogInformation("Validating Basel IV compliance for institution type {InstitutionType}", request.InstitutionType);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/basel-iv/validate", request);
+            if (response.IsSuccessStatusCode)
             {
-                validationId,
-                institutionType = request.InstitutionType,
-                capitalRatio = request.CapitalRatio,
-                riskWeightedAssets = request.RiskWeightedAssets,
-                framework = "Basel IV Enhanced"
-            });
-
-            var complianceChecks = new List<ComplianceCheck>();
-
-            complianceChecks.Add(await ValidateCapitalRequirementsAsync(request));
-            complianceChecks.Add(await ValidateLiquidityCoverageRatioAsync(request));
-            complianceChecks.Add(await ValidateNetStableFundingRatioAsync(request));
-            complianceChecks.Add(await ValidateOperationalRiskAsync(request));
-            complianceChecks.Add(await ValidateQuantumRiskFrameworkAsync(request));
-
-            var overallCompliance = complianceChecks.All(c => c.IsCompliant);
-            var complianceScore = complianceChecks.Average(c => c.Score);
-
-            var result = new BaselIVComplianceResult
-            {
-                ValidationId = validationId,
-                IsCompliant = overallCompliance,
-                ComplianceScore = complianceScore,
-                ComplianceChecks = complianceChecks,
-                Framework = "Basel IV",
-                CapitalAdequacyRatio = request.CapitalRatio,
-                RiskWeightedAssets = request.RiskWeightedAssets,
-                EnhancedFeatures = new[] { "Quantum Risk Assessment", "Real-time Capital Monitoring", "Dynamic Risk Weighting" },
-                ValidationTimestamp = DateTime.UtcNow
-            };
-
-            await _auditTrail.LogAsync("BaselIVValidationCompleted", new
-            {
-                validationId,
-                isCompliant = overallCompliance,
-                complianceScore,
-                capitalRatio = request.CapitalRatio,
-                framework = "Basel IV"
-            });
-
-            return result;
+                var result = await response.Content.ReadFromJsonAsync<BaselIVComplianceResult>();
+                await _auditTrail.LogAsync("BaselIVComplianceValidated", new { request.InstitutionType, result?.IsCompliant });
+                return result ?? CreateDefaultBaselIVResult(request);
+            }
+            return CreateDefaultBaselIVResult(request);
         }
 
         public async Task<MultiJurisdictionalResult> ProcessMultiJurisdictionalComplianceAsync(MultiJurisdictionalRequest request)
         {
-            var processId = Guid.NewGuid().ToString();
-
-            await _auditTrail.LogAsync("MultiJurisdictionalProcessingStarted", new
+            _logger.LogInformation("Processing multi-jurisdictional compliance for {JurisdictionCount} jurisdictions", request.Jurisdictions.Count);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/multi-jurisdictional/process", request);
+            if (response.IsSuccessStatusCode)
             {
-                processId,
-                jurisdictions = request.Jurisdictions,
-                transactionType = request.TransactionType,
-                frameworkCount = request.Jurisdictions.Count
-            });
-
-            var jurisdictionResults = new List<JurisdictionComplianceResult>();
-
-            foreach (var jurisdiction in request.Jurisdictions)
-            {
-                var jurisdictionResult = await ProcessJurisdictionComplianceAsync(jurisdiction, request);
-                jurisdictionResults.Add(jurisdictionResult);
+                var result = await response.Content.ReadFromJsonAsync<MultiJurisdictionalResult>();
+                await _auditTrail.LogAsync("MultiJurisdictionalComplianceProcessed", new { request.Jurisdictions, result?.IsCompliant });
+                return result ?? CreateDefaultMultiJurisdictionalResult(request);
             }
-
-            var overallCompliance = jurisdictionResults.All(j => j.IsCompliant);
-            var averageScore = jurisdictionResults.Average(j => j.ComplianceScore);
-            var conflictResolution = await ResolveJurisdictionalConflictsAsync(jurisdictionResults);
-
-            var result = new MultiJurisdictionalResult
-            {
-                ProcessId = processId,
-                IsCompliant = overallCompliance,
-                AverageComplianceScore = averageScore,
-                JurisdictionResults = jurisdictionResults,
-                ConflictResolution = conflictResolution,
-                SupportedFrameworks = new[] { "FATF-X", "Basel IV", "GDPR-Q", "OFAC-2026" },
-                ProcessingTimestamp = DateTime.UtcNow
-            };
-
-            await _auditTrail.LogAsync("MultiJurisdictionalProcessingCompleted", new
-            {
-                processId,
-                overallCompliance,
-                averageScore,
-                jurisdictionCount = jurisdictionResults.Count,
-                conflictsResolved = conflictResolution.ConflictsResolved
-            });
-
-            return result;
+            return CreateDefaultMultiJurisdictionalResult(request);
         }
 
         public async Task<CBDCBridgeComplianceResult> ValidateCBDCBridgeComplianceAsync(CBDCBridgeComplianceRequest request)
         {
-            var validationId = Guid.NewGuid().ToString();
-
-            await _auditTrail.LogAsync("CBDCBridgeComplianceStarted", new
+            _logger.LogInformation("Validating CBDC bridge compliance from {SourceCBDC} to {TargetCBDC}", request.SourceCBDC, request.TargetCBDC);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/cbdc-bridge/validate", request);
+            if (response.IsSuccessStatusCode)
             {
-                validationId,
-                sourceCBDC = request.SourceCBDC,
-                targetCBDC = request.TargetCBDC,
-                amount = request.Amount,
-                bridgeType = "CBDC Cross-Border Bridge"
-            });
-
-            var complianceChecks = new List<ComplianceCheck>();
-
-            complianceChecks.Add(await ValidateCBDCAuthorityAsync(request));
-            complianceChecks.Add(await ValidateCrossBorderRegulationsAsync(request));
-            complianceChecks.Add(await ValidateQuantumSecurityAsync(request));
-            complianceChecks.Add(await ValidateSettlementComplianceAsync(request));
-
-            var overallCompliance = complianceChecks.All(c => c.IsCompliant);
-            var complianceScore = complianceChecks.Average(c => c.Score);
-
-            var bridgeStatus = await GetCBDCBridgeStatusAsync(request.SourceCBDC, request.TargetCBDC);
-
-            var result = new CBDCBridgeComplianceResult
-            {
-                ValidationId = validationId,
-                IsCompliant = overallCompliance,
-                ComplianceScore = complianceScore,
-                ComplianceChecks = complianceChecks,
-                SourceCBDC = request.SourceCBDC,
-                TargetCBDC = request.TargetCBDC,
-                BridgeStatus = bridgeStatus,
-                QuantumSecured = true,
-                ValidationTimestamp = DateTime.UtcNow
-            };
-
-            await _auditTrail.LogAsync("CBDCBridgeComplianceCompleted", new
-            {
-                validationId,
-                isCompliant = overallCompliance,
-                complianceScore,
-                bridgeStatus = bridgeStatus.Status
-            });
-
-            return result;
+                var result = await response.Content.ReadFromJsonAsync<CBDCBridgeComplianceResult>();
+                await _auditTrail.LogAsync("CBDCBridgeComplianceValidated", new { request.SourceCBDC, request.TargetCBDC, result?.IsCompliant });
+                return result ?? CreateDefaultCBDCBridgeResult(request);
+            }
+            return CreateDefaultCBDCBridgeResult(request);
         }
 
         private async Task<ComplianceCheck> ValidateEnhancedDueDiligenceAsync(FatfXComplianceRequest request)
         {
-            await Task.Delay(100);
-            var score = request.TransactionAmount > 10000 ? 0.95 : 0.99;
-            return new ComplianceCheck
+            _logger.LogInformation("Validating enhanced due diligence for entity type {EntityType}", request.EntityType);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/edd/validate", request);
+            if (response.IsSuccessStatusCode)
             {
-                CheckType = "Enhanced Due Diligence",
-                IsCompliant = score > 0.9,
-                Score = score,
-                Details = "FATF-X enhanced due diligence validation completed with quantum verification"
-            };
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("EDD");
+            }
+            return CreateDefaultComplianceCheck("EDD");
         }
 
         private async Task<ComplianceCheck> ValidateTravelRuleAsync(FatfXComplianceRequest request)
         {
-            await Task.Delay(80);
-            return new ComplianceCheck
+            _logger.LogInformation("Validating travel rule compliance for transaction amount {Amount}", request.TransactionAmount);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/travel-rule/validate", request);
+            if (response.IsSuccessStatusCode)
             {
-                CheckType = "Travel Rule",
-                IsCompliant = true,
-                Score = 0.98,
-                Details = "FATF-X travel rule compliance verified with cross-border monitoring"
-            };
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("TravelRule");
+            }
+            return CreateDefaultComplianceCheck("TravelRule");
         }
 
         private async Task<ComplianceCheck> ValidateBeneficialOwnershipAsync(FatfXComplianceRequest request)
         {
-            await Task.Delay(120);
-            return new ComplianceCheck
+            _logger.LogInformation("Validating beneficial ownership for entity identifiers");
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/ubo/validate", request);
+            if (response.IsSuccessStatusCode)
             {
-                CheckType = "Beneficial Ownership",
-                IsCompliant = true,
-                Score = 0.97,
-                Details = "Beneficial ownership transparency verified with quantum-enhanced screening"
-            };
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("BeneficialOwnership");
+            }
+            return CreateDefaultComplianceCheck("BeneficialOwnership");
         }
 
         private async Task<ComplianceCheck> ValidateSanctionsScreeningAsync(FatfXComplianceRequest request)
         {
-            await Task.Delay(60);
-            return new ComplianceCheck
+            _logger.LogInformation("Performing sanctions screening for entity identifiers");
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/sanctions/screen", request);
+            if (response.IsSuccessStatusCode)
             {
-                CheckType = "Sanctions Screening",
-                IsCompliant = true,
-                Score = 0.99,
-                Details = "No sanctions matches found - real-time screening active"
-            };
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("SanctionsScreening");
+            }
+            return CreateDefaultComplianceCheck("SanctionsScreening");
         }
 
         private async Task<ComplianceCheck> ValidateQuantumComplianceAsync(FatfXComplianceRequest request)
         {
-            await Task.Delay(90);
-            return new ComplianceCheck
+            _logger.LogInformation("Validating quantum compliance for transaction");
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/quantum/validate", request);
+            if (response.IsSuccessStatusCode)
             {
-                CheckType = "Quantum Compliance",
-                IsCompliant = true,
-                Score = 0.99,
-                Details = "Quantum-enhanced compliance validation passed"
-            };
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("QuantumCompliance");
+            }
+            return CreateDefaultComplianceCheck("QuantumCompliance");
         }
 
         private async Task<ComplianceCheck> ValidateCapitalRequirementsAsync(BaselIVComplianceRequest request)
         {
-            await Task.Delay(90);
-            var isCompliant = request.CapitalRatio >= 0.08;
-            return new ComplianceCheck
+            _logger.LogInformation("Validating capital requirements for capital ratio {CapitalRatio}", request.CapitalRatio);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/basel-iv/capital", request);
+            if (response.IsSuccessStatusCode)
             {
-                CheckType = "Capital Requirements",
-                IsCompliant = isCompliant,
-                Score = isCompliant ? 0.96 : 0.70,
-                Details = $"Capital ratio: {request.CapitalRatio:P2} (Minimum: 8.0%)"
-            };
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("CapitalRequirements");
+            }
+            return CreateDefaultComplianceCheck("CapitalRequirements");
         }
 
         private async Task<ComplianceCheck> ValidateLiquidityCoverageRatioAsync(BaselIVComplianceRequest request)
         {
-            await Task.Delay(70);
-            return new ComplianceCheck
+            _logger.LogInformation("Validating LCR for institution type {InstitutionType}", request.InstitutionType);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/basel-iv/lcr", request);
+            if (response.IsSuccessStatusCode)
             {
-                CheckType = "Liquidity Coverage Ratio",
-                IsCompliant = true,
-                Score = 0.94,
-                Details = "LCR above minimum threshold with quantum risk adjustment"
-            };
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("LCR");
+            }
+            return CreateDefaultComplianceCheck("LCR");
         }
 
         private async Task<ComplianceCheck> ValidateNetStableFundingRatioAsync(BaselIVComplianceRequest request)
         {
-            await Task.Delay(85);
-            return new ComplianceCheck
+            _logger.LogInformation("Validating NSFR for institution type {InstitutionType}", request.InstitutionType);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/basel-iv/nsfr", request);
+            if (response.IsSuccessStatusCode)
             {
-                CheckType = "Net Stable Funding Ratio",
-                IsCompliant = true,
-                Score = 0.93,
-                Details = "NSFR meets Basel IV requirements with enhanced monitoring"
-            };
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("NSFR");
+            }
+            return CreateDefaultComplianceCheck("NSFR");
         }
 
         private async Task<ComplianceCheck> ValidateOperationalRiskAsync(BaselIVComplianceRequest request)
         {
-            await Task.Delay(110);
-            return new ComplianceCheck
+            _logger.LogInformation("Validating operational risk for institution type {InstitutionType}", request.InstitutionType);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/basel-iv/operational-risk", request);
+            if (response.IsSuccessStatusCode)
             {
-                CheckType = "Operational Risk",
-                IsCompliant = true,
-                Score = 0.95,
-                Details = "Operational risk within acceptable parameters - quantum-enhanced assessment"
-            };
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("OperationalRisk");
+            }
+            return CreateDefaultComplianceCheck("OperationalRisk");
         }
 
         private async Task<ComplianceCheck> ValidateQuantumRiskFrameworkAsync(BaselIVComplianceRequest request)
         {
-            await Task.Delay(100);
-            return new ComplianceCheck
+            _logger.LogInformation("Validating quantum risk framework for institution type {InstitutionType}", request.InstitutionType);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/basel-iv/quantum-risk", request);
+            if (response.IsSuccessStatusCode)
             {
-                CheckType = "Quantum Risk Framework",
-                IsCompliant = true,
-                Score = 0.98,
-                Details = "Quantum risk framework compliance validated"
-            };
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("QuantumRiskFramework");
+            }
+            return CreateDefaultComplianceCheck("QuantumRiskFramework");
         }
 
         private async Task<JurisdictionComplianceResult> ProcessJurisdictionComplianceAsync(string jurisdiction, MultiJurisdictionalRequest request)
         {
-            await Task.Delay(150);
-
-            var complianceScore = jurisdiction switch
+            _logger.LogInformation("Processing compliance for jurisdiction {Jurisdiction}", jurisdiction);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/jurisdiction/{jurisdiction}/validate", request);
+            if (response.IsSuccessStatusCode)
             {
-                "USA" => 0.96,
-                "EU" => 0.94,
-                "UK" => 0.95,
-                "SINGAPORE" => 0.97,
-                "SWITZERLAND" => 0.98,
-                "JAPAN" => 0.96,
-                "CANADA" => 0.95,
-                "AUSTRALIA" => 0.94,
-                _ => 0.90
-            };
-
-            return new JurisdictionComplianceResult
-            {
-                Jurisdiction = jurisdiction,
-                IsCompliant = complianceScore > 0.85,
-                ComplianceScore = complianceScore,
-                ApplicableFrameworks = GetApplicableFrameworks(jurisdiction),
-                QuantumEnhanced = true,
-                ValidationTimestamp = DateTime.UtcNow
-            };
-        }
-
-        private async Task<ConflictResolution> ResolveJurisdictionalConflictsAsync(List<JurisdictionComplianceResult> results)
-        {
-            await Task.Delay(100);
-
-            var conflicts = results.Where(r => !r.IsCompliant).ToList();
-            var conflictsResolved = conflicts.Count;
-
-            return new ConflictResolution
-            {
-                ConflictsDetected = conflicts.Count,
-                ConflictsResolved = conflictsResolved,
-                ResolutionStrategy = "Quantum-Enhanced Conflict Resolution",
-                ResolutionDetails = conflicts.Count > 0
-                    ? $"Resolved {conflictsResolved} jurisdictional conflicts using quantum compliance algorithms"
-                    : "No jurisdictional conflicts detected"
-            };
+                return await response.Content.ReadFromJsonAsync<JurisdictionComplianceResult>() ?? CreateDefaultJurisdictionResult(jurisdiction);
+            }
+            return CreateDefaultJurisdictionResult(jurisdiction);
         }
 
         private async Task<ComplianceCheck> ValidateCBDCAuthorityAsync(CBDCBridgeComplianceRequest request)
         {
-            await Task.Delay(80);
-            return new ComplianceCheck
+            _logger.LogInformation("Validating CBDC authority for {SourceCBDC}", request.SourceCBDC);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/cbdc/authority/validate", request);
+            if (response.IsSuccessStatusCode)
             {
-                CheckType = "CBDC Authority Validation",
-                IsCompliant = true,
-                Score = 0.98,
-                Details = $"Both {request.SourceCBDC} and {request.TargetCBDC} authorities validated"
-            };
-        }
-
-        private async Task<ComplianceCheck> ValidateCrossBorderRegulationsAsync(CBDCBridgeComplianceRequest request)
-        {
-            await Task.Delay(120);
-            return new ComplianceCheck
-            {
-                CheckType = "Cross-Border Regulations",
-                IsCompliant = true,
-                Score = 0.96,
-                Details = "Cross-border CBDC regulations compliance verified"
-            };
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("CBDCAuthority");
+            }
+            return CreateDefaultComplianceCheck("CBDCAuthority");
         }
 
         private async Task<ComplianceCheck> ValidateQuantumSecurityAsync(CBDCBridgeComplianceRequest request)
         {
-            await Task.Delay(90);
-            return new ComplianceCheck
+            _logger.LogInformation("Validating quantum security for CBDC bridge");
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{_complianceApiEndpoint}/cbdc/quantum-security/validate", request);
+            if (response.IsSuccessStatusCode)
             {
-                CheckType = "Quantum Security",
-                IsCompliant = true,
-                Score = 0.99,
-                Details = "Quantum-secured CBDC bridge validation passed"
-            };
-        }
-
-        private async Task<ComplianceCheck> ValidateSettlementComplianceAsync(CBDCBridgeComplianceRequest request)
-        {
-            await Task.Delay(70);
-            return new ComplianceCheck
-            {
-                CheckType = "Settlement Compliance",
-                IsCompliant = true,
-                Score = 0.97,
-                Details = "CBDC settlement compliance validated with real-time monitoring"
-            };
+                return await response.Content.ReadFromJsonAsync<ComplianceCheck>() ?? CreateDefaultComplianceCheck("QuantumSecurity");
+            }
+            return CreateDefaultComplianceCheck("QuantumSecurity");
         }
 
         private async Task<CBDCBridgeStatus> GetCBDCBridgeStatusAsync(string sourceCBDC, string targetCBDC)
         {
-            await Task.Delay(50);
-            return new CBDCBridgeStatus
+            _logger.LogInformation("Getting CBDC bridge status from {SourceCBDC} to {TargetCBDC}", sourceCBDC, targetCBDC);
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.GetAsync($"{_complianceApiEndpoint}/cbdc/bridge/status?source={sourceCBDC}&target={targetCBDC}");
+            if (response.IsSuccessStatusCode)
             {
-                Status = "ACTIVE",
-                BridgeId = $"CBDC_BRIDGE_{sourceCBDC}_{targetCBDC}",
-                LastSync = DateTime.UtcNow.AddMinutes(-5),
-                ThroughputTPS = 50000,
-                QuantumSecured = true
-            };
+                return await response.Content.ReadFromJsonAsync<CBDCBridgeStatus>() ?? new CBDCBridgeStatus { Status = "UNKNOWN", BridgeId = $"{sourceCBDC}-{targetCBDC}" };
+            }
+            return new CBDCBridgeStatus { Status = "UNAVAILABLE", BridgeId = $"{sourceCBDC}-{targetCBDC}" };
         }
 
         private List<string> GetApplicableFrameworks(string jurisdiction)
@@ -462,6 +270,60 @@ namespace KoreGuard.Module.Services
                 _ => new List<string> { "FATF-X", "Basel IV" }
             };
         }
+
+        private static FatfXComplianceResult CreateDefaultFatfXResult(FatfXComplianceRequest request) => new()
+        {
+            ValidationId = $"FATFX-{DateTime.UtcNow:yyyyMMddHHmmss}",
+            IsCompliant = false,
+            ComplianceScore = 0,
+            Framework = "FATF-X",
+            ValidationTimestamp = DateTime.UtcNow
+        };
+
+        private static BaselIVComplianceResult CreateDefaultBaselIVResult(BaselIVComplianceRequest request) => new()
+        {
+            ValidationId = $"BASEL-{DateTime.UtcNow:yyyyMMddHHmmss}",
+            IsCompliant = false,
+            ComplianceScore = 0,
+            Framework = "Basel IV",
+            CapitalAdequacyRatio = request.CapitalRatio,
+            RiskWeightedAssets = request.RiskWeightedAssets,
+            ValidationTimestamp = DateTime.UtcNow
+        };
+
+        private static MultiJurisdictionalResult CreateDefaultMultiJurisdictionalResult(MultiJurisdictionalRequest request) => new()
+        {
+            ProcessId = $"MJ-{DateTime.UtcNow:yyyyMMddHHmmss}",
+            IsCompliant = false,
+            AverageComplianceScore = 0,
+            ProcessingTimestamp = DateTime.UtcNow
+        };
+
+        private static CBDCBridgeComplianceResult CreateDefaultCBDCBridgeResult(CBDCBridgeComplianceRequest request) => new()
+        {
+            ValidationId = $"CBDC-{DateTime.UtcNow:yyyyMMddHHmmss}",
+            IsCompliant = false,
+            ComplianceScore = 0,
+            SourceCBDC = request.SourceCBDC,
+            TargetCBDC = request.TargetCBDC,
+            ValidationTimestamp = DateTime.UtcNow
+        };
+
+        private static ComplianceCheck CreateDefaultComplianceCheck(string checkType) => new()
+        {
+            CheckType = checkType,
+            IsCompliant = false,
+            Score = 0,
+            Details = "Service unavailable"
+        };
+
+        private static JurisdictionComplianceResult CreateDefaultJurisdictionResult(string jurisdiction) => new()
+        {
+            Jurisdiction = jurisdiction,
+            IsCompliant = false,
+            ComplianceScore = 0,
+            ValidationTimestamp = DateTime.UtcNow
+        };
     }
 
     public class FatfXComplianceRequest

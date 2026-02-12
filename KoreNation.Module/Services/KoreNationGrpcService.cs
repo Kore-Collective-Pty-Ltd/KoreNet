@@ -1,8 +1,9 @@
 using Grpc.Core;
+using KoreNation.Module;
 
 namespace KoreNation.Module.Services;
 
-public class KoreNationGrpcService : KoreNationService.KoreNationServiceBase
+public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService.KoreNationServiceBase
 {
     private readonly IKoreNationService _service;
 

@@ -1,0 +1,16 @@
+{
+  "entity": "Luke Anthony Maiden",
+  "account_number": "1060598878",
+  "region": "NL",
+  "uetr": "749b2cd1-328b-4544-a2ab-419df32c5849",
+  "trn": "PAY-20251118-8878",
+  "test_payment_amount": "EUR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T04:30:29.503556"
+}

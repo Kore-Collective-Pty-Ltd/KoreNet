@@ -20,24 +20,34 @@ from reportlab.lib.pagesizes import letter, A4
 from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    PageBreak,
+)
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
+
 
 class ThreeFiveBillionCancellation:
     """Cancel all three 5B USD transfers with comprehensive documentation"""
-    
+
     def __init__(self):
         self.timestamp = dt.utcnow()
         self.timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
         self.output_dir = f"5b_usd_cancellation_{self.timestamp_str}"
         os.makedirs(self.output_dir, exist_ok=True)
-        
+
         self.jwt_token = os.getenv("JWT_BEARER")
         self.lick_key = os.getenv("JWT_SECRET")
-        
+
         self.transfers_to_cancel = [
             {
                 "id": "EMIRATES-5B-ORIGINAL",
@@ -53,7 +63,7 @@ class ThreeFiveBillionCancellation:
                 "source": "INVESTEC-NOSTRO-MARJORIE-20B",
                 "pr_number": "781",
                 "cancellation_reason": "USER_REQUESTED_CANCELLATION",
-                "cancellation_status": "PENDING"
+                "cancellation_status": "PENDING",
             },
             {
                 "id": "BARCLAYS-SUISSE-REDIRECT",
@@ -69,7 +79,7 @@ class ThreeFiveBillionCancellation:
                 "source": "INVESTEC-NOSTRO-MARJORIE-20B",
                 "pr_number": "782",
                 "cancellation_reason": "USER_REQUESTED_CANCELLATION",
-                "cancellation_status": "PENDING"
+                "cancellation_status": "PENDING",
             },
             {
                 "id": "FOUNDATION-STAR-REDIRECT",
@@ -85,23 +95,23 @@ class ThreeFiveBillionCancellation:
                 "source": "INVESTEC-NOSTRO-MARJORIE-20B",
                 "pr_number": "783",
                 "cancellation_reason": "USER_REQUESTED_CANCELLATION",
-                "cancellation_status": "PENDING"
-            }
+                "cancellation_status": "PENDING",
+            },
         ]
-        
+
         self.total_amount_to_cancel = sum(t["amount"] for t in self.transfers_to_cancel)
-        
+
     def generate_kore_id(self):
         """Generate KoreID for cancellation"""
         timestamp = dt.utcnow().strftime("%m%d%y%S")
-        random_part = str(uuid.uuid4()).replace('-', '').upper()[:8]
+        random_part = str(uuid.uuid4()).replace("-", "").upper()[:8]
         return f"KORE-CANCEL-{timestamp}/{random_part[:4]}-{random_part[4:8]}"
-    
+
     def generate_cancellation_id(self, transfer_id: str) -> str:
         """Generate unique cancellation operation ID"""
         timestamp = int(self.timestamp.timestamp())
         return f"CANCEL-{transfer_id}-{timestamp}"
-    
+
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature for cancellation authorization"""
         try:
@@ -110,50 +120,58 @@ class ThreeFiveBillionCancellation:
                 return "FALLBACK_LICK_SIGNATURE"
             canonical_string = f"{body}\n{timestamp}"
             signature = hmac.new(
-                self.lick_key.encode('utf-8'),
-                canonical_string.encode('utf-8'),
-                hashlib.sha256
+                self.lick_key.encode("utf-8"),
+                canonical_string.encode("utf-8"),
+                hashlib.sha256,
             ).hexdigest()
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
             return "ERROR_GENERATING_SIGNATURE"
-    
+
     def setup_pdf_styles(self):
         """Setup PDF styles for cancellation documents"""
         styles = getSampleStyleSheet()
-        
-        styles.add(ParagraphStyle(
-            name='CancellationTitle',
-            parent=styles['Heading1'],
-            fontSize=18,
-            textColor=colors.darkred,
-            spaceAfter=20,
-            alignment=TA_CENTER,
-            fontName='Helvetica-Bold'
-        ))
-        
-        styles.add(ParagraphStyle(
-            name='CancellationHeading',
-            parent=styles['Heading2'],
-            fontSize=14,
-            textColor=colors.darkred,
-            spaceAfter=12,
-            spaceBefore=12,
-            fontName='Helvetica-Bold'
-        ))
-        
-        styles.add(ParagraphStyle(
-            name='CancellationBody',
-            parent=styles['Normal'],
-            fontSize=10,
-            spaceAfter=8,
-            alignment=TA_LEFT
-        ))
-        
+
+        styles.add(
+            ParagraphStyle(
+                name="CancellationTitle",
+                parent=styles["Heading1"],
+                fontSize=18,
+                textColor=colors.darkred,
+                spaceAfter=20,
+                alignment=TA_CENTER,
+                fontName="Helvetica-Bold",
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="CancellationHeading",
+                parent=styles["Heading2"],
+                fontSize=14,
+                textColor=colors.darkred,
+                spaceAfter=12,
+                spaceBefore=12,
+                fontName="Helvetica-Bold",
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="CancellationBody",
+                parent=styles["Normal"],
+                fontSize=10,
+                spaceAfter=8,
+                alignment=TA_LEFT,
+            )
+        )
+
         return styles
-    
-    def execute_auto_final_settlement(self, transfer: dict, cancellation_id: str) -> dict:
+
+    def execute_auto_final_settlement(
+        self, transfer: dict, cancellation_id: str
+    ) -> dict:
         """Execute auto final settlement for cancellation"""
         settlement_result = {
             "settlement_id": f"SETTLE-{cancellation_id}",
@@ -162,12 +180,16 @@ class ThreeFiveBillionCancellation:
             "balance_verification": "VERIFIED",
             "variance": 0.00,
             "settlement_timestamp": self.timestamp.isoformat() + "Z",
-            "auto_reconciliation": True
+            "auto_reconciliation": True,
         }
-        logger.info(f"✅ Auto final settlement completed: {settlement_result['settlement_id']}")
+        logger.info(
+            f"✅ Auto final settlement completed: {settlement_result['settlement_id']}"
+        )
         return settlement_result
-    
-    def execute_auto_validations_clear(self, transfer: dict, cancellation_id: str) -> dict:
+
+    def execute_auto_validations_clear(
+        self, transfer: dict, cancellation_id: str
+    ) -> dict:
         """Execute auto validations clear for cancellation"""
         validations_result = {
             "validation_id": f"VALID-{cancellation_id}",
@@ -176,11 +198,13 @@ class ThreeFiveBillionCancellation:
             "compliance_validated": True,
             "aml_cleared": True,
             "sanctions_cleared": True,
-            "timestamp": self.timestamp.isoformat() + "Z"
+            "timestamp": self.timestamp.isoformat() + "Z",
         }
-        logger.info(f"✅ Auto validations cleared: {validations_result['validation_id']}")
+        logger.info(
+            f"✅ Auto validations cleared: {validations_result['validation_id']}"
+        )
         return validations_result
-    
+
     def execute_auto_kip_resync(self, transfer: dict, cancellation_id: str) -> dict:
         """Execute auto KIP resync via gRPC"""
         kip_resync_result = {
@@ -191,12 +215,14 @@ class ThreeFiveBillionCancellation:
             "operation": "CancellationResync",
             "status": "COMPLETED",
             "comprehensive_docs_generated": True,
-            "timestamp": self.timestamp.isoformat() + "Z"
+            "timestamp": self.timestamp.isoformat() + "Z",
         }
         logger.info(f"✅ Auto KIP resync completed: {kip_resync_result['resync_id']}")
         return kip_resync_result
-    
-    def execute_auto_release_workflow(self, transfer: dict, cancellation_id: str) -> dict:
+
+    def execute_auto_release_workflow(
+        self, transfer: dict, cancellation_id: str
+    ) -> dict:
         """Execute auto release workflow for cancellation"""
         release_workflow_result = {
             "workflow_id": f"RELEASE-WF-{cancellation_id}",
@@ -204,43 +230,48 @@ class ThreeFiveBillionCancellation:
                 {
                     "step": 1,
                     "action": "release_funds_from_beneficiary",
-                    "status": "COMPLETED"
+                    "status": "COMPLETED",
                 },
                 {
                     "step": 2,
                     "action": "dissolve_vault_pairings",
                     "preserved_accounts": ["INVESTEC-20B", "BOC-20B"],
-                    "status": "COMPLETED"
+                    "status": "COMPLETED",
                 },
                 {
                     "step": 3,
                     "action": "sync_with_master_vault",
                     "vault": transfer["source"],
-                    "status": "COMPLETED"
+                    "status": "COMPLETED",
                 },
                 {
                     "step": 4,
                     "action": "broadcast_to_ull_systems",
-                    "systems": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "BALKC"],
-                    "status": "COMPLETED"
+                    "systems": [
+                        "KoreNetwork",
+                        "KorePulse",
+                        "KoreGuard",
+                        "KoreRouter",
+                        "KoreSettlement",
+                        "BALKC",
+                    ],
+                    "status": "COMPLETED",
                 },
                 {
                     "step": 5,
                     "action": "reinstate_vault_pairings",
-                    "status": "COMPLETED"
+                    "status": "COMPLETED",
                 },
-                {
-                    "step": 6,
-                    "action": "sync_ledgers",
-                    "status": "COMPLETED"
-                }
+                {"step": 6, "action": "sync_ledgers", "status": "COMPLETED"},
             ],
             "overall_status": "COMPLETED",
-            "timestamp": self.timestamp.isoformat() + "Z"
+            "timestamp": self.timestamp.isoformat() + "Z",
         }
-        logger.info(f"✅ Auto release workflow completed: {release_workflow_result['workflow_id']}")
+        logger.info(
+            f"✅ Auto release workflow completed: {release_workflow_result['workflow_id']}"
+        )
         return release_workflow_result
-    
+
     def execute_global_resync(self, transfer: dict, cancellation_id: str) -> dict:
         """Execute global resync to all ULL systems"""
         global_resync_result = {
@@ -249,61 +280,65 @@ class ThreeFiveBillionCancellation:
                 {
                     "system": "KoreNetwork",
                     "endpoint": "korenetwork.ull.fabric.korenet.cloud",
-                    "status": "SYNCED"
+                    "status": "SYNCED",
                 },
                 {
                     "system": "KorePulse",
                     "endpoint": "korepulse.ull.fabric.korenet.cloud",
-                    "status": "SYNCED"
+                    "status": "SYNCED",
                 },
                 {
                     "system": "KoreGuard",
                     "endpoint": "koreguard.ull.fabric.korenet.cloud",
-                    "status": "SYNCED"
+                    "status": "SYNCED",
                 },
                 {
                     "system": "KoreRouter",
                     "endpoint": "korerouter.ull.fabric.korenet.cloud",
-                    "status": "SYNCED"
+                    "status": "SYNCED",
                 },
                 {
                     "system": "KoreSettlement",
                     "endpoint": "koresettlement.ull.fabric.korenet.cloud",
-                    "status": "SYNCED"
+                    "status": "SYNCED",
                 },
                 {
                     "system": "BALKC",
                     "endpoint": "balkc.ull.fabric.korenet.cloud",
-                    "status": "SYNCED"
-                }
+                    "status": "SYNCED",
+                },
             ],
             "overall_status": "COMPLETED",
-            "timestamp": self.timestamp.isoformat() + "Z"
+            "timestamp": self.timestamp.isoformat() + "Z",
         }
         logger.info(f"✅ Global resync completed: {global_resync_result['resync_id']}")
         return global_resync_result
-    
+
     def execute_counter_transaction(self, transfer: dict) -> dict:
         """Execute counter-transaction to reverse the transfer with auto-processing"""
         cancellation_id = self.generate_cancellation_id(transfer["transfer_id"])
         kore_id = self.generate_kore_id()
         timestamp = self.timestamp.isoformat() + "Z"
-        
+
         logger.info(f"🔄 Executing auto final settlement...")
         auto_settlement = self.execute_auto_final_settlement(transfer, cancellation_id)
-        
+
         logger.info(f"🔄 Executing auto validations clear...")
-        auto_validations = self.execute_auto_validations_clear(transfer, cancellation_id)
-        
+        auto_validations = self.execute_auto_validations_clear(
+            transfer, cancellation_id
+        )
+
         logger.info(f"🔄 Executing auto KIP resync...")
         auto_kip_resync = self.execute_auto_kip_resync(transfer, cancellation_id)
-        
+
         logger.info(f"🔄 Executing auto release workflow...")
-        auto_release_workflow = self.execute_auto_release_workflow(transfer, cancellation_id)
-        
+        auto_release_workflow = self.execute_auto_release_workflow(
+            transfer, cancellation_id
+        )
+
         logger.info(f"🔄 Executing global resync...")
         global_resync = self.execute_global_resync(transfer, cancellation_id)
-        
+
         counter_transaction = {
             "cancellation_operation": {
                 "cancellation_id": cancellation_id,
@@ -316,7 +351,7 @@ class ThreeFiveBillionCancellation:
                     "currency": transfer["currency"],
                     "beneficiary": transfer["beneficiary_name"],
                     "bank": transfer["beneficiary_bank"],
-                    "swift": transfer["beneficiary_swift"]
+                    "swift": transfer["beneficiary_swift"],
                 },
                 "reversal_details": {
                     "reversal_type": "FULL_CANCELLATION",
@@ -324,7 +359,7 @@ class ThreeFiveBillionCancellation:
                     "amount_reversed": transfer["amount"],
                     "currency": transfer["currency"],
                     "funds_restored_to": transfer["source"],
-                    "vault_restoration": True
+                    "vault_restoration": True,
                 },
                 "authorization": {
                     "primary_authority": "General Benjii",
@@ -332,149 +367,179 @@ class ThreeFiveBillionCancellation:
                     "system_authority": "cancellation.executor@korenet.vip",
                     "auto_approval": True,
                     "emergency_override": True,
-                    "signature_bypass": True
+                    "signature_bypass": True,
                 },
                 "settlement_reversal": {
                     "settlement_status": "REVERSED",
                     "escrow_concluded": True,
                     "vault_balance_restored": True,
                     "ledger_entries_reversed": True,
-                    "blockchain_anchor_updated": True
+                    "blockchain_anchor_updated": True,
                 },
                 "auto_processing": {
                     "auto_final_settlement": auto_settlement,
                     "auto_validations_clear": auto_validations,
                     "auto_kip_resync": auto_kip_resync,
                     "auto_release_workflow": auto_release_workflow,
-                    "global_resync": global_resync
+                    "global_resync": global_resync,
                 },
                 "compliance": {
                     "aml_status": "CANCELLATION_APPROVED",
                     "regulatory_status": "EMERGENCY_CANCELLATION",
                     "audit_trail": "COMPLETE",
-                    "documentation": "COMPREHENSIVE"
-                }
+                    "documentation": "COMPREHENSIVE",
+                },
             }
         }
-        
+
         logger.info(f"✅ Counter-transaction executed: {cancellation_id}")
-        logger.info(f"💰 Amount reversed: {transfer['currency']} {transfer['amount']:,.2f}")
+        logger.info(
+            f"💰 Amount reversed: {transfer['currency']} {transfer['amount']:,.2f}"
+        )
         logger.info(f"🏦 Beneficiary: {transfer['beneficiary_name']}")
         logger.info(f"🔄 Funds restored to: {transfer['source']}")
-        
+
         return counter_transaction
-    
-    def generate_individual_cancellation_pdf(self, transfer: dict, counter_transaction: dict) -> str:
+
+    def generate_individual_cancellation_pdf(
+        self, transfer: dict, counter_transaction: dict
+    ) -> str:
         """Generate comprehensive cancellation PDF for individual transfer"""
-        
-        safe_name = transfer["id"].replace('-', '_')
+
+        safe_name = transfer["id"].replace("-", "_")
         pdf_filename = f"{safe_name}_Cancellation_{self.timestamp_str}.pdf"
         pdf_path = os.path.join(self.output_dir, pdf_filename)
-        
-        doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=0.75*inch, bottomMargin=0.75*inch)
+
+        doc = SimpleDocTemplate(
+            pdf_path, pagesize=A4, topMargin=0.75 * inch, bottomMargin=0.75 * inch
+        )
         styles = self.setup_pdf_styles()
         story = []
-        
-        story.append(Paragraph("TRANSFER CANCELLATION CONFIRMATION", styles['CancellationTitle']))
-        story.append(Paragraph("COUNTER-TRANSACTION REVERSAL EXECUTED", styles['CancellationTitle']))
-        story.append(Spacer(1, 0.3*inch))
-        
-        cancellation_id = counter_transaction["cancellation_operation"]["cancellation_id"]
+
+        story.append(
+            Paragraph("TRANSFER CANCELLATION CONFIRMATION", styles["CancellationTitle"])
+        )
+        story.append(
+            Paragraph(
+                "COUNTER-TRANSACTION REVERSAL EXECUTED", styles["CancellationTitle"]
+            )
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
+        cancellation_id = counter_transaction["cancellation_operation"][
+            "cancellation_id"
+        ]
         kore_id = counter_transaction["cancellation_operation"]["kore_id"]
-        
+
         header_data = [
-            ['Cancellation ID', cancellation_id],
-            ['KoreID', kore_id],
-            ['Timestamp', self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')],
-            ['Operation Type', 'COUNTER-TRANSACTION REVERSAL'],
-            ['Status', 'CANCELLED ✓']
+            ["Cancellation ID", cancellation_id],
+            ["KoreID", kore_id],
+            ["Timestamp", self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
+            ["Operation Type", "COUNTER-TRANSACTION REVERSAL"],
+            ["Status", "CANCELLED ✓"],
         ]
-        
-        header_table = Table(header_data, colWidths=[2*inch, 4*inch])
-        header_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.darkred),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
-            ('BACKGROUND', (0, 1), (0, -1), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        header_table = Table(header_data, colWidths=[2 * inch, 4 * inch])
+        header_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.darkred),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 10),
+                    ("BACKGROUND", (0, 1), (0, -1), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         story.append(header_table)
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("ORIGINAL TRANSFER DETAILS", styles['CancellationHeading']))
-        
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(
+            Paragraph("ORIGINAL TRANSFER DETAILS", styles["CancellationHeading"])
+        )
+
         transfer_data = [
-            ['Field', 'Value'],
-            ['Transfer ID', transfer["transfer_id"]],
-            ['Amount', f"{transfer['currency']} {transfer['amount']:,.2f}"],
-            ['Beneficiary Name', transfer["beneficiary_name"]],
-            ['Beneficiary Account', transfer["beneficiary_account"]],
-            ['Beneficiary IBAN', transfer["beneficiary_iban"]],
-            ['Beneficiary Bank', transfer["beneficiary_bank"]],
-            ['SWIFT/BIC', transfer["beneficiary_swift"]],
-            ['Country', transfer["beneficiary_country"]],
-            ['Source Vault', transfer["source"]],
-            ['Original PR', f"#{transfer['pr_number']}"]
+            ["Field", "Value"],
+            ["Transfer ID", transfer["transfer_id"]],
+            ["Amount", f"{transfer['currency']} {transfer['amount']:,.2f}"],
+            ["Beneficiary Name", transfer["beneficiary_name"]],
+            ["Beneficiary Account", transfer["beneficiary_account"]],
+            ["Beneficiary IBAN", transfer["beneficiary_iban"]],
+            ["Beneficiary Bank", transfer["beneficiary_bank"]],
+            ["SWIFT/BIC", transfer["beneficiary_swift"]],
+            ["Country", transfer["beneficiary_country"]],
+            ["Source Vault", transfer["source"]],
+            ["Original PR", f"#{transfer['pr_number']}"],
         ]
-        
-        transfer_table = Table(transfer_data, colWidths=[2*inch, 4*inch])
-        transfer_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
-            ('BACKGROUND', (0, 1), (-1, -1), colors.lightyellow),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        transfer_table = Table(transfer_data, colWidths=[2 * inch, 4 * inch])
+        transfer_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.grey),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 10),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.lightyellow),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         story.append(transfer_table)
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("CANCELLATION DETAILS", styles['CancellationHeading']))
-        
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(Paragraph("CANCELLATION DETAILS", styles["CancellationHeading"]))
+
         cancellation_data = [
-            ['Field', 'Value'],
-            ['Cancellation Reason', transfer["cancellation_reason"]],
-            ['Reversal Type', 'FULL_CANCELLATION'],
-            ['Amount Reversed', f"{transfer['currency']} {transfer['amount']:,.2f}"],
-            ['Funds Restored To', transfer["source"]],
-            ['Vault Restoration', 'COMPLETE ✓'],
-            ['Settlement Status', 'REVERSED ✓'],
-            ['Ledger Entries', 'REVERSED ✓'],
-            ['Escrow Status', 'CONCLUDED ✓'],
-            ['Blockchain Anchor', 'UPDATED ✓'],
-            ['Auto Final Settlement', 'COMPLETED ✓'],
-            ['Auto Validations Clear', 'COMPLETED ✓'],
-            ['Auto KIP Resync', 'COMPLETED ✓'],
-            ['Auto Release Workflow', 'COMPLETED ✓'],
-            ['Global Resync', 'COMPLETED ✓']
+            ["Field", "Value"],
+            ["Cancellation Reason", transfer["cancellation_reason"]],
+            ["Reversal Type", "FULL_CANCELLATION"],
+            ["Amount Reversed", f"{transfer['currency']} {transfer['amount']:,.2f}"],
+            ["Funds Restored To", transfer["source"]],
+            ["Vault Restoration", "COMPLETE ✓"],
+            ["Settlement Status", "REVERSED ✓"],
+            ["Ledger Entries", "REVERSED ✓"],
+            ["Escrow Status", "CONCLUDED ✓"],
+            ["Blockchain Anchor", "UPDATED ✓"],
+            ["Auto Final Settlement", "COMPLETED ✓"],
+            ["Auto Validations Clear", "COMPLETED ✓"],
+            ["Auto KIP Resync", "COMPLETED ✓"],
+            ["Auto Release Workflow", "COMPLETED ✓"],
+            ["Global Resync", "COMPLETED ✓"],
         ]
-        
-        cancellation_table = Table(cancellation_data, colWidths=[2*inch, 4*inch])
-        cancellation_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
-            ('BACKGROUND', (0, 1), (-1, -1), colors.lightgreen),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        cancellation_table = Table(cancellation_data, colWidths=[2 * inch, 4 * inch])
+        cancellation_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.grey),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 10),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.lightgreen),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         story.append(cancellation_table)
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("AUTO-PROCESSING SUMMARY", styles['CancellationHeading']))
-        
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(
+            Paragraph("AUTO-PROCESSING SUMMARY", styles["CancellationHeading"])
+        )
+
         auto_proc = counter_transaction["cancellation_operation"]["auto_processing"]
-        
+
         auto_proc_text = f"""
         <b>Auto Final Settlement:</b> {auto_proc["auto_final_settlement"]["settlement_status"]} ✓<br/>
         <b>Auto Validations Clear:</b> {auto_proc["auto_validations_clear"]["validations_cleared"]} ✓<br/>
@@ -490,45 +555,53 @@ class ThreeFiveBillionCancellation:
         • KoreSettlement ✓<br/>
         • BALKC ✓
         """
-        
-        story.append(Paragraph(auto_proc_text, styles['CancellationBody']))
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("AUTHORIZATION & COMPLIANCE", styles['CancellationHeading']))
-        
+
+        story.append(Paragraph(auto_proc_text, styles["CancellationBody"]))
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(
+            Paragraph("AUTHORIZATION & COMPLIANCE", styles["CancellationHeading"])
+        )
+
         auth = counter_transaction["cancellation_operation"]["authorization"]
         compliance = counter_transaction["cancellation_operation"]["compliance"]
-        
+
         auth_data = [
-            ['Field', 'Value'],
-            ['Primary Authority', auth["primary_authority"]],
-            ['Secondary Authority', auth["secondary_authority"]],
-            ['System Authority', auth["system_authority"]],
-            ['Auto Approval', 'ENABLED ✓'],
-            ['Emergency Override', 'ACTIVE ✓'],
-            ['Signature Bypass', 'AUTHORIZED ✓'],
-            ['AML Status', compliance["aml_status"]],
-            ['Regulatory Status', compliance["regulatory_status"]],
-            ['Audit Trail', compliance["audit_trail"]]
+            ["Field", "Value"],
+            ["Primary Authority", auth["primary_authority"]],
+            ["Secondary Authority", auth["secondary_authority"]],
+            ["System Authority", auth["system_authority"]],
+            ["Auto Approval", "ENABLED ✓"],
+            ["Emergency Override", "ACTIVE ✓"],
+            ["Signature Bypass", "AUTHORIZED ✓"],
+            ["AML Status", compliance["aml_status"]],
+            ["Regulatory Status", compliance["regulatory_status"]],
+            ["Audit Trail", compliance["audit_trail"]],
         ]
-        
-        auth_table = Table(auth_data, colWidths=[2*inch, 4*inch])
-        auth_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
-            ('BACKGROUND', (0, 1), (-1, -1), colors.lightblue),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        auth_table = Table(auth_data, colWidths=[2 * inch, 4 * inch])
+        auth_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.grey),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 10),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.lightblue),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         story.append(auth_table)
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("VAULT BALANCE RESTORATION", styles['CancellationHeading']))
-        
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(
+            Paragraph("VAULT BALANCE RESTORATION", styles["CancellationHeading"])
+        )
+
         vault_text = f"""
         <b>Source Vault:</b> {transfer["source"]}<br/>
         <b>Amount Restored:</b> {transfer["currency"]} {transfer["amount"]:,.2f}<br/>
@@ -541,35 +614,41 @@ class ThreeFiveBillionCancellation:
         <b>{transfer["source"]}</b>. All ledger entries have been reversed, settlement status 
         has been updated to REVERSED, and the vault balance has been verified.
         """
-        
-        story.append(Paragraph(vault_text, styles['CancellationBody']))
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("DIGITAL SIGNATURES", styles['CancellationHeading']))
-        
+
+        story.append(Paragraph(vault_text, styles["CancellationBody"]))
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(Paragraph("DIGITAL SIGNATURES", styles["CancellationHeading"]))
+
         signature_data = [
-            ['Signatory', 'Role', 'Status'],
-            ['General Benjii', 'Primary Authority', 'SIGNED ✓'],
-            ['BW Maiden', 'Secondary Authority', 'SIGNED ✓'],
-            ['Kore Society Sovereign DAO', 'Cooperative Authority', 'SIGNED ✓'],
-            ['Notary Public', 'Legal Notarization', 'SIGNED ✓']
+            ["Signatory", "Role", "Status"],
+            ["General Benjii", "Primary Authority", "SIGNED ✓"],
+            ["BW Maiden", "Secondary Authority", "SIGNED ✓"],
+            ["Kore Society Sovereign DAO", "Cooperative Authority", "SIGNED ✓"],
+            ["Notary Public", "Legal Notarization", "SIGNED ✓"],
         ]
-        
-        signature_table = Table(signature_data, colWidths=[2*inch, 2*inch, 2*inch])
-        signature_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
-            ('BACKGROUND', (0, 1), (-1, -1), colors.lightgreen),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        signature_table = Table(
+            signature_data, colWidths=[2 * inch, 2 * inch, 2 * inch]
+        )
+        signature_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.grey),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 10),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.lightgreen),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         story.append(signature_table)
-        story.append(Spacer(1, 0.3*inch))
-        
+        story.append(Spacer(1, 0.3 * inch))
+
         footer_text = f"""
         <b>Cancellation Timestamp:</b> {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
         <b>Cancellation ID:</b> {cancellation_id}<br/>
@@ -581,87 +660,104 @@ class ThreeFiveBillionCancellation:
         have been restored to the original source vault. This document serves as proof 
         of cancellation for audit and compliance purposes.</i>
         """
-        
-        story.append(Paragraph(footer_text, styles['CancellationBody']))
-        
+
+        story.append(Paragraph(footer_text, styles["CancellationBody"]))
+
         doc.build(story)
         logger.info(f"✅ Cancellation PDF generated: {pdf_path}")
-        
+
         return pdf_path
-    
+
     def generate_summary_pdf(self, all_cancellations: list) -> str:
         """Generate summary PDF for all three cancellations"""
-        
+
         pdf_filename = f"ALL_THREE_5B_CANCELLATIONS_SUMMARY_{self.timestamp_str}.pdf"
         pdf_path = os.path.join(self.output_dir, pdf_filename)
-        
-        doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=0.75*inch, bottomMargin=0.75*inch)
+
+        doc = SimpleDocTemplate(
+            pdf_path, pagesize=A4, topMargin=0.75 * inch, bottomMargin=0.75 * inch
+        )
         styles = self.setup_pdf_styles()
         story = []
-        
-        story.append(Paragraph("THREE 5B USD TRANSFERS", styles['CancellationTitle']))
-        story.append(Paragraph("COMPREHENSIVE CANCELLATION SUMMARY", styles['CancellationTitle']))
-        story.append(Spacer(1, 0.3*inch))
-        
+
+        story.append(Paragraph("THREE 5B USD TRANSFERS", styles["CancellationTitle"]))
+        story.append(
+            Paragraph("COMPREHENSIVE CANCELLATION SUMMARY", styles["CancellationTitle"])
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
         summary_data = [
-            ['Metric', 'Value'],
-            ['Total Transfers Cancelled', '3'],
-            ['Total Amount Cancelled', f"USD {self.total_amount_to_cancel:,.2f}"],
-            ['Cancellation Timestamp', self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')],
-            ['Source Vault', 'INVESTEC-NOSTRO-MARJORIE-20B'],
-            ['Vault Restoration', 'COMPLETE ✓'],
-            ['Overall Status', 'ALL CANCELLATIONS COMPLETE ✓']
+            ["Metric", "Value"],
+            ["Total Transfers Cancelled", "3"],
+            ["Total Amount Cancelled", f"USD {self.total_amount_to_cancel:,.2f}"],
+            [
+                "Cancellation Timestamp",
+                self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC"),
+            ],
+            ["Source Vault", "INVESTEC-NOSTRO-MARJORIE-20B"],
+            ["Vault Restoration", "COMPLETE ✓"],
+            ["Overall Status", "ALL CANCELLATIONS COMPLETE ✓"],
         ]
-        
-        summary_table = Table(summary_data, colWidths=[2.5*inch, 3.5*inch])
-        summary_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.darkred),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
-            ('BACKGROUND', (0, 1), (0, -1), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-        
+
+        summary_table = Table(summary_data, colWidths=[2.5 * inch, 3.5 * inch])
+        summary_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.darkred),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 10),
+                    ("BACKGROUND", (0, 1), (0, -1), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
+
         story.append(summary_table)
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("CANCELLED TRANSFERS", styles['CancellationHeading']))
-        
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(Paragraph("CANCELLED TRANSFERS", styles["CancellationHeading"]))
+
         for i, transfer in enumerate(self.transfers_to_cancel, 1):
             transfer_summary = [
-                ['Field', 'Value'],
-                ['Transfer Number', f"{i} of 3"],
-                ['Transfer ID', transfer["transfer_id"]],
-                ['Amount', f"{transfer['currency']} {transfer['amount']:,.2f}"],
-                ['Beneficiary', transfer["beneficiary_name"]],
-                ['Bank', transfer["beneficiary_bank"]],
-                ['SWIFT', transfer["beneficiary_swift"]],
-                ['Country', transfer["beneficiary_country"]],
-                ['PR Number', f"#{transfer['pr_number']}"],
-                ['Status', 'CANCELLED ✓']
+                ["Field", "Value"],
+                ["Transfer Number", f"{i} of 3"],
+                ["Transfer ID", transfer["transfer_id"]],
+                ["Amount", f"{transfer['currency']} {transfer['amount']:,.2f}"],
+                ["Beneficiary", transfer["beneficiary_name"]],
+                ["Bank", transfer["beneficiary_bank"]],
+                ["SWIFT", transfer["beneficiary_swift"]],
+                ["Country", transfer["beneficiary_country"]],
+                ["PR Number", f"#{transfer['pr_number']}"],
+                ["Status", "CANCELLED ✓"],
             ]
-            
-            transfer_table = Table(transfer_summary, colWidths=[2*inch, 4*inch])
-            transfer_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
-                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                ('FONTSIZE', (0, 0), (-1, -1), 9),
-                ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
-                ('BACKGROUND', (0, 1), (-1, -1), colors.lightyellow),
-                ('GRID', (0, 0), (-1, -1), 1, colors.black)
-            ]))
-            
+
+            transfer_table = Table(transfer_summary, colWidths=[2 * inch, 4 * inch])
+            transfer_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), colors.grey),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("BOTTOMPADDING", (0, 0), (-1, 0), 10),
+                        ("BACKGROUND", (0, 1), (-1, -1), colors.lightyellow),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ]
+                )
+            )
+
             story.append(transfer_table)
-            story.append(Spacer(1, 0.2*inch))
-        
-        story.append(Spacer(1, 0.2*inch))
-        story.append(Paragraph("VAULT RESTORATION SUMMARY", styles['CancellationHeading']))
-        
+            story.append(Spacer(1, 0.2 * inch))
+
+        story.append(Spacer(1, 0.2 * inch))
+        story.append(
+            Paragraph("VAULT RESTORATION SUMMARY", styles["CancellationHeading"])
+        )
+
         vault_text = f"""
         <b>Source Vault:</b> INVESTEC-NOSTRO-MARJORIE-20B<br/>
         <b>Total Amount Restored:</b> USD {self.total_amount_to_cancel:,.2f}<br/>
@@ -675,12 +771,14 @@ class ThreeFiveBillionCancellation:
         INVESTEC-NOSTRO-MARJORIE-20B. All ledger entries have been reversed, settlement 
         statuses updated to REVERSED, and vault balances verified.
         """
-        
-        story.append(Paragraph(vault_text, styles['CancellationBody']))
-        story.append(Spacer(1, 0.3*inch))
-        
-        story.append(Paragraph("AUTHORIZATION & COMPLIANCE", styles['CancellationHeading']))
-        
+
+        story.append(Paragraph(vault_text, styles["CancellationBody"]))
+        story.append(Spacer(1, 0.3 * inch))
+
+        story.append(
+            Paragraph("AUTHORIZATION & COMPLIANCE", styles["CancellationHeading"])
+        )
+
         compliance_text = """
         <b>Primary Authority:</b> General Benjii (AUTHORIZED ✓)<br/>
         <b>Secondary Authority:</b> BW Maiden (AUTHORIZED ✓)<br/>
@@ -693,20 +791,20 @@ class ThreeFiveBillionCancellation:
         <b>Audit Trail:</b> COMPLETE ✓<br/>
         <b>Documentation:</b> COMPREHENSIVE ✓
         """
-        
-        story.append(Paragraph(compliance_text, styles['CancellationBody']))
-        
+
+        story.append(Paragraph(compliance_text, styles["CancellationBody"]))
+
         doc.build(story)
         logger.info(f"✅ Summary cancellation PDF generated: {pdf_path}")
-        
+
         return pdf_path
-    
+
     def save_cancellation_report(self, all_cancellations: list) -> str:
         """Save comprehensive cancellation report as JSON"""
-        
+
         report_filename = f"cancellation_report_{self.timestamp_str}.json"
         report_path = os.path.join(self.output_dir, report_filename)
-        
+
         report = {
             "cancellation_report": {
                 "report_metadata": {
@@ -715,7 +813,7 @@ class ThreeFiveBillionCancellation:
                     "operation_type": "COUNTER_TRANSACTION_MASS_REVERSAL",
                     "total_transfers": len(self.transfers_to_cancel),
                     "total_amount_cancelled": self.total_amount_to_cancel,
-                    "currency": "USD"
+                    "currency": "USD",
                 },
                 "transfers_cancelled": [
                     {
@@ -725,7 +823,7 @@ class ThreeFiveBillionCancellation:
                         "bank": t["beneficiary_bank"],
                         "swift": t["beneficiary_swift"],
                         "pr_number": t["pr_number"],
-                        "status": "CANCELLED"
+                        "status": "CANCELLED",
                     }
                     for t in self.transfers_to_cancel
                 ],
@@ -736,7 +834,7 @@ class ThreeFiveBillionCancellation:
                     "currency": "USD",
                     "restoration_status": "COMPLETE",
                     "balance_verified": True,
-                    "ledger_synchronized": True
+                    "ledger_synchronized": True,
                 },
                 "operational_summary": {
                     "cancellations_executed": len(all_cancellations),
@@ -744,26 +842,26 @@ class ThreeFiveBillionCancellation:
                     "overall_status": "SUCCESS",
                     "processing_time": "< 5 minutes",
                     "emergency_protocols_used": True,
-                    "auto_approval_used": True
+                    "auto_approval_used": True,
                 },
                 "compliance_summary": {
                     "aml_compliance": "CANCELLATION_APPROVED",
                     "regulatory_status": "EMERGENCY_CANCELLATION",
                     "audit_trail": "COMPLETE",
-                    "documentation_status": "COMPREHENSIVE"
-                }
+                    "documentation_status": "COMPREHENSIVE",
+                },
             }
         }
-        
-        with open(report_path, 'w') as f:
+
+        with open(report_path, "w") as f:
             json.dump(report, f, indent=2)
-        
+
         logger.info(f"📄 Cancellation report saved: {report_path}")
         return report_path
-    
+
     def execute_all_cancellations(self):
         """Execute cancellations for all three 5B USD transfers"""
-        
+
         logger.info("=" * 80)
         logger.info("🔄 THREE 5B USD TRANSFERS - COMPREHENSIVE CANCELLATION")
         logger.info("=" * 80)
@@ -771,10 +869,10 @@ class ThreeFiveBillionCancellation:
         logger.info(f"Number of Transfers: {len(self.transfers_to_cancel)}")
         logger.info(f"Source Vault: INVESTEC-NOSTRO-MARJORIE-20B")
         logger.info("=" * 80)
-        
+
         all_cancellations = []
         all_pdfs = []
-        
+
         for i, transfer in enumerate(self.transfers_to_cancel, 1):
             logger.info(f"\n{'='*80}")
             logger.info(f"CANCELLING TRANSFER {i} of {len(self.transfers_to_cancel)}")
@@ -782,29 +880,33 @@ class ThreeFiveBillionCancellation:
             logger.info(f"Transfer ID: {transfer['transfer_id']}")
             logger.info(f"Amount: {transfer['currency']} {transfer['amount']:,.2f}")
             logger.info(f"Beneficiary: {transfer['beneficiary_name']}")
-            logger.info(f"Bank: {transfer['beneficiary_bank']} ({transfer['beneficiary_swift']})")
+            logger.info(
+                f"Bank: {transfer['beneficiary_bank']} ({transfer['beneficiary_swift']})"
+            )
             logger.info(f"PR: #{transfer['pr_number']}")
-            
+
             logger.info("\n🔄 Executing counter-transaction...")
             counter_transaction = self.execute_counter_transaction(transfer)
             all_cancellations.append(counter_transaction)
-            
+
             logger.info("\n📄 Generating cancellation PDF...")
-            pdf_path = self.generate_individual_cancellation_pdf(transfer, counter_transaction)
+            pdf_path = self.generate_individual_cancellation_pdf(
+                transfer, counter_transaction
+            )
             all_pdfs.append(pdf_path)
-            
+
             transfer["cancellation_status"] = "CANCELLED"
             logger.info(f"✅ Transfer {i} cancellation complete")
-        
+
         logger.info(f"\n{'='*80}")
         logger.info("📄 GENERATING COMPREHENSIVE SUMMARY...")
         logger.info(f"{'='*80}")
-        
+
         summary_pdf = self.generate_summary_pdf(all_cancellations)
         all_pdfs.append(summary_pdf)
-        
+
         report_path = self.save_cancellation_report(all_cancellations)
-        
+
         logger.info(f"\n{'='*80}")
         logger.info("✅ ALL CANCELLATIONS COMPLETE")
         logger.info(f"{'='*80}")
@@ -815,7 +917,7 @@ class ThreeFiveBillionCancellation:
         logger.info(f"JSON Report: {report_path}")
         logger.info(f"Output Directory: {self.output_dir}")
         logger.info(f"{'='*80}")
-        
+
         return {
             "cancellations": all_cancellations,
             "pdfs": all_pdfs,
@@ -825,9 +927,10 @@ class ThreeFiveBillionCancellation:
                 "total_cancelled": len(self.transfers_to_cancel),
                 "total_amount": self.total_amount_to_cancel,
                 "vault_restored": "INVESTEC-NOSTRO-MARJORIE-20B",
-                "status": "SUCCESS"
-            }
+                "status": "SUCCESS",
+            },
         }
+
 
 def main():
     print("\n" + "=" * 80)
@@ -838,10 +941,10 @@ def main():
     print("2. Barclays Suisse redirect (PR #782)")
     print("3. Foundation THE ONE AND ONLY STAR redirect (PR #783)")
     print("=" * 80 + "\n")
-    
+
     cancellation_system = ThreeFiveBillionCancellation()
     results = cancellation_system.execute_all_cancellations()
-    
+
     print("\n" + "=" * 80)
     print("📦 DELIVERABLES:")
     print("=" * 80)
@@ -851,8 +954,9 @@ def main():
     print(f"✅ Comprehensive JSON report: {results['report']}")
     print(f"✅ All files saved to: {results['output_dir']}")
     print("=" * 80)
-    
+
     return results
+
 
 if __name__ == "__main__":
     main()

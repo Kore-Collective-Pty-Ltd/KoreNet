@@ -1,0 +1,48 @@
+
+================================================================================
+                            ACCOUNT STATEMENT
+                         Erica Swart
+================================================================================
+
+Statement Period: 2025-11-01 to 2025-11-18
+Generated: 2025-11-18T01:51:36.076910
+
+================================================================================
+ACCOUNT INFORMATION
+================================================================================
+
+Account Holder:     Erica Swart
+Account Number:     1091327456
+KoreID:             KORE-ENT-03C474FC-12B6
+Vault ID:           KORE-VLT-01C546AB-1180
+Currency:           ZAR
+Account Status:     ACTIVE
+
+================================================================================
+BALANCE SUMMARY
+================================================================================
+
+Opening Balance:    ZAR 0.00
+Closing Balance:    ZAR 0.00
+
+================================================================================
+TRANSACTIONS
+================================================================================
+
+0 transaction(s) during this period.
+
+No transactions recorded.
+
+================================================================================
+NOTES
+================================================================================
+
+This is a newly opened account. Transaction history will appear in future
+statements as you begin using your account.
+
+For questions about your statement, please contact customer support.
+
+================================================================================
+This document is digitally signed and verified by KoreNet
+Generated: 2025-11-18T01:51:36.076910
+================================================================================

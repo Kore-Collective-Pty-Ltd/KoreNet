@@ -1,0 +1,23 @@
+════════════════════════════════════════════════════════════════════════════════
+CAPITEC BUSINESS CREDIT LINE ACTIVATION CONFIRMATION
+════════════════════════════════════════════════════════════════════════════════
+
+Date: 2025-11-23 14:32:59 UTC
+Session ID: 1763908375
+KoreID: 23112502/01140001-710c-0a1b-03e8-00010dac7027b
+UETR: e5dfd25b-af8c-4ab3-87c0-ef2d0692291b
+
+Account Number: 1053597150
+Bank: Capitec Bank Limited
+Credit Line Amount: 1,000,000,000 ZAR
+
+Credit Line Features:
+  ✓ Active
+  ✓ Usable
+  ✓ Spendable
+  ✓ Monetizable
+  ✓ Transferable
+  ✓ Callable
+  ✓ Transactable
+
+════════════════════════════════════════════════════════════════════════════════

@@ -1,0 +1,33 @@
+{
+  "document_id": "SA-ABS1-20260118_181656-60D31AAB",
+  "document_type": "CUSTOMER_SUBLEDGER_ATTRIBUTION_DIRECTIVE",
+  "region": "AFRICA_SOUTH",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ABS1",
+    "name": "ABAY BANK S.C.",
+    "swift": "ABAYETAA",
+    "country": "ET",
+    "currency": "USD",
+    "region": "AFRICA_SOUTH",
+    "risk_class": "HIGH",
+    "sla_posting_max_hours": 24,
+    "settlement_rail": "RTGS/SAMOS/SASWITCH"
+  },
+  "directive": {
+    "force_gl_promotion": true,
+    "override_manual_deferral": true,
+    "sla_breach_notice": true,
+    "visibility_required": true,
+    "spendability_required": true
+  },
+  "diversion_emphasis": [
+    "Core ledger vs suspense mismatch",
+    "Visibility != posting treated as breach"
+  ],
+  "default_action": "IF SLA_BREACH THEN EXECUTE_WITHDRAWAL(LIVE)",
+  "lick_signature": "LICK-910CD7E46328EE9AF7D2C24D72C1CAE9",
+  "confirmation_hash": "c28cdb2ffeec6402d9c61b9dfb6d75c0b4aed447e277993fc71504b8705a346c"
+}

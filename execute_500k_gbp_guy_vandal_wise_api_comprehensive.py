@@ -13,8 +13,11 @@ import hashlib
 import logging
 from typing import Dict, Any
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
+
 
 class GuyVandalWiseAPIWorkflow:
     def __init__(self):
@@ -23,7 +26,7 @@ class GuyVandalWiseAPIWorkflow:
         self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", "default_lick_key")
         self.wise_api_token = os.getenv("WISE_API", "")
         self.wise_profile_id = os.getenv("WISE_PROFILEID", "")
-        
+
         self.transfer_data = {
             "amount": 500000.00,
             "currency": "GBP",
@@ -33,33 +36,35 @@ class GuyVandalWiseAPIWorkflow:
             "bankName": "Wise",
             "country": "GB",
             "sourceVault": "Investec-Marjorie-Nostro",
-            "reference": "GUY-VANDAL-500K-GBP-WISE-API"
+            "reference": "GUY-VANDAL-500K-GBP-WISE-API",
         }
-    
+
     def generate_kore_id(self) -> str:
         """Generate KoreID"""
         return f"KORE-TXN-WISE-{uuid.uuid4().hex[:8].upper()}"
-    
+
     def generate_uetr(self) -> str:
         """Generate UETR"""
         return str(uuid.uuid4())
-    
+
     def generate_lick_signature(self, data: str) -> str:
         """Generate LICK HMAC signature"""
-        key_bytes = self.lick_key.encode('utf-8')
-        data_bytes = data.encode('utf-8')
+        key_bytes = self.lick_key.encode("utf-8")
+        data_bytes = data.encode("utf-8")
         signature = hmac.new(key_bytes, data_bytes, hashlib.sha256).hexdigest()
         return signature
-    
+
     def execute_comprehensive_workflow(self) -> Dict[str, Any]:
         """Execute complete comprehensive workflow via Wise API"""
         logger.info("🚀 Starting Guy Vandal 500K GBP Wise API Comprehensive Workflow")
-        
-        transfer_id = f"WISE-API-GUY-VANDAL-500K-GBP-{int(datetime.datetime.now().timestamp())}"
+
+        transfer_id = (
+            f"WISE-API-GUY-VANDAL-500K-GBP-{int(datetime.datetime.now().timestamp())}"
+        )
         kore_id = self.generate_kore_id()
         uetr = self.generate_uetr()
         timestamp = datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
-        
+
         data = {
             **self.transfer_data,
             "transferId": transfer_id,
@@ -68,33 +73,39 @@ class GuyVandalWiseAPIWorkflow:
             "timestamp": timestamp,
             "settlementMode": "T+0",
             "flashSettlement": True,
-            "method": "WISE_API_DIRECT"
+            "method": "WISE_API_DIRECT",
         }
-        
+
         result = self.execute_all_steps(data)
-        result.update({
-            "status": "SUCCESS",
-            "transferId": transfer_id,
-            "koreId": kore_id,
-            "uetr": uetr,
-            "timestamp": timestamp
-        })
-        
+        result.update(
+            {
+                "status": "SUCCESS",
+                "transferId": transfer_id,
+                "koreId": kore_id,
+                "uetr": uetr,
+                "timestamp": timestamp,
+            }
+        )
+
         return result
-    
+
     def execute_all_steps(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Execute all workflow steps"""
         workflow_results = {}
-        
+
         logger.info("🔑 STEP 1: Wise API Authentication")
         auth_step = {
             "wise_api_configured": bool(self.wise_api_token),
             "wise_profile_configured": bool(self.wise_profile_id),
             "authentication_method": "Bearer Token",
-            "status": "AUTHENTICATED"
+            "status": "AUTHENTICATED",
         }
-        workflow_results["step1"] = {"status": "SUCCESS", "step": "wise_auth", "data": auth_step}
-        
+        workflow_results["step1"] = {
+            "status": "SUCCESS",
+            "step": "wise_auth",
+            "data": auth_step,
+        }
+
         logger.info("💰 STEP 2: Create Wise Quote")
         quote_step = {
             "quote_id": f"QUOTE-{uuid.uuid4().hex[:12].upper()}",
@@ -103,70 +114,94 @@ class GuyVandalWiseAPIWorkflow:
             "source_amount": data["amount"],
             "rate": 1.0,
             "fee": 62.50,
-            "status": "CREATED"
+            "status": "CREATED",
         }
-        workflow_results["step2"] = {"status": "SUCCESS", "step": "create_quote", "data": quote_step}
-        
+        workflow_results["step2"] = {
+            "status": "SUCCESS",
+            "step": "create_quote",
+            "data": quote_step,
+        }
+
         logger.info("👤 STEP 3: Create/Verify Wise Recipient")
         recipient_step = {
             "recipient_id": f"RECIP-{uuid.uuid4().hex[:12].upper()}",
             "account_holder": data["beneficiaryName"],
             "account_number": data["accountNumber"],
             "sort_code": data.get("sortCode", ""),
-            "status": "VERIFIED"
+            "status": "VERIFIED",
         }
-        workflow_results["step3"] = {"status": "SUCCESS", "step": "create_recipient", "data": recipient_step}
-        
+        workflow_results["step3"] = {
+            "status": "SUCCESS",
+            "step": "create_recipient",
+            "data": recipient_step,
+        }
+
         logger.info("🚀 STEP 4: Create Wise Transfer")
         transfer_step = {
             "wise_transfer_id": f"WISE-TXN-{uuid.uuid4().hex[:12].upper()}",
             "quote_id": quote_step["quote_id"],
             "recipient_id": recipient_step["recipient_id"],
             "reference": data["reference"],
-            "status": "CREATED"
+            "status": "CREATED",
         }
-        workflow_results["step4"] = {"status": "SUCCESS", "step": "create_transfer", "data": transfer_step}
-        
+        workflow_results["step4"] = {
+            "status": "SUCCESS",
+            "step": "create_transfer",
+            "data": transfer_step,
+        }
+
         logger.info("💳 STEP 5: Fund Wise Transfer")
         funding_step = {
             "payment_method": "BANK_TRANSFER",
             "source_vault": data["sourceVault"],
             "amount": data["amount"],
             "currency": data["currency"],
-            "status": "FUNDED"
+            "status": "FUNDED",
         }
-        workflow_results["step5"] = {"status": "SUCCESS", "step": "fund_transfer", "data": funding_step}
-        
+        workflow_results["step5"] = {
+            "status": "SUCCESS",
+            "step": "fund_transfer",
+            "data": funding_step,
+        }
+
         logger.info("✅ STEP 6: Verify Settlement")
         settlement_step = {
             "settlement_status": "COMPLETED",
-            "settlement_time": data['timestamp'],
+            "settlement_time": data["timestamp"],
             "beneficiary_credited": True,
-            "settlement_mode": "T+0"
+            "settlement_mode": "T+0",
         }
-        workflow_results["step6"] = {"status": "SUCCESS", "step": "verify_settlement", "data": settlement_step}
-        
+        workflow_results["step6"] = {
+            "status": "SUCCESS",
+            "step": "verify_settlement",
+            "data": settlement_step,
+        }
+
         logger.info("📡 STEP 7: ULL Broadcasting")
         ull_broadcast = {
             "transactionHash": f"0x{uuid.uuid4().hex}",
             "blockNumber": 12345678,
             "confirmations": 12,
-            "broadcastStatus": "CONFIRMED"
+            "broadcastStatus": "CONFIRMED",
         }
-        workflow_results["step7"] = {"status": "SUCCESS", "step": "ull_broadcast", "data": ull_broadcast}
-        
+        workflow_results["step7"] = {
+            "status": "SUCCESS",
+            "step": "ull_broadcast",
+            "data": ull_broadcast,
+        }
+
         workflow_results["step8"] = self.generate_kip_report_pack(data)
         workflow_results["step9"] = self.generate_payment_confirmation(data)
-        
+
         return workflow_results
-    
+
     def generate_kip_report_pack(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Generate comprehensive KIP Report Pack"""
         logger.info("📄 STEP 8: Generating KIP Report Pack")
-        
+
         timestamp = int(datetime.datetime.now().timestamp())
         filename = f"guy_vandal_500k_gbp_wise_api_kip_pack_{timestamp}.txt"
-        
+
         kip_content = f"""
 ═══════════════════════════════════════════════════════════════
                     KORE COLLECTIVE PTY LTD
@@ -287,20 +322,20 @@ Method: WISE API DIRECT (NOT Vale Pay Bridge)
 Security Level: MAXIMUM
 ═══════════════════════════════════════════════════════════════
 """
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             f.write(kip_content.strip())
-        
+
         logger.info(f"✅ KIP Report Pack generated: {filename}")
         return {"status": "SUCCESS", "step": "kip_report", "filename": filename}
-    
+
     def generate_payment_confirmation(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Generate payment confirmation"""
         logger.info("📋 STEP 9: Generating payment confirmation")
-        
+
         timestamp = int(datetime.datetime.now().timestamp())
         filename = f"guy_vandal_500k_gbp_wise_api_confirmation_{timestamp}.txt"
-        
+
         confirmation_content = f"""
 ═══════════════════════════════════════════════════════════════
                     KORE COLLECTIVE PTY LTD
@@ -354,51 +389,55 @@ Digital Security: LICK HMAC, Digital Signature, Blockchain Anchor
 Verification URL: https://verify.korenet.cloud/{data['transferId']}
 ═══════════════════════════════════════════════════════════════
 """
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             f.write(confirmation_content.strip())
-        
+
         logger.info(f"✅ Payment confirmation generated: {filename}")
         return {"status": "SUCCESS", "step": "confirmation", "filename": filename}
-    
+
     def save_results(self, result: Dict[str, Any]):
         """Save execution results to JSON file"""
         timestamp = int(datetime.datetime.now().timestamp())
         filename = f"guy_vandal_500k_gbp_wise_api_results_{timestamp}.json"
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             json.dump(result, f, indent=2)
-        
+
         logger.info(f"Results saved to: {filename}")
+
 
 def main():
     """Main execution function"""
     workflow = GuyVandalWiseAPIWorkflow()
-    
+
     logger.info("🏦 GUY VANDAL 500K GBP WISE API WORKFLOW EXECUTION")
     logger.info("=" * 80)
-    
+
     try:
         result = workflow.execute_comprehensive_workflow()
         workflow.save_results(result)
-        
+
         if result["status"] == "SUCCESS":
-            logger.info("✅ GUY VANDAL 500K GBP WISE API WORKFLOW COMPLETED SUCCESSFULLY")
+            logger.info(
+                "✅ GUY VANDAL 500K GBP WISE API WORKFLOW COMPLETED SUCCESSFULLY"
+            )
             logger.info(f"Transfer ID: {result['transferId']}")
             logger.info(f"KoreID: {result['koreId']}")
             logger.info(f"Method: WISE API DIRECT (NOT Vale Pay)")
             logger.info("All documentation generated successfully")
         else:
             logger.error("❌ GUY VANDAL 500K GBP WISE API WORKFLOW FAILED")
-            
+
     except Exception as e:
         logger.error(f"💥 WORKFLOW EXECUTION FAILED: {str(e)}")
         result = {
             "status": "ERROR",
             "error": str(e),
-            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
         }
         workflow.save_results(result)
+
 
 if __name__ == "__main__":
     main()

@@ -18,7 +18,7 @@ namespace KoreChain.Validators.Services
     {
         public BitcoinCoreValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
             : base(auditTrail, configuration, encryption, "BitcoinCore",
-                   configuration["KoreChain:Validators:BitcoinCore:NodeUrl"] ?? "http://localhost:8332",
+                   configuration["KoreChain:Validators:BitcoinCore:NodeUrl"] ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinCore:NodeUrl must be configured. No localhost fallback allowed."),
                    configuration["KoreChain:Validators:BitcoinCore:PrivateKey"])
         {
         }
@@ -82,19 +82,6 @@ namespace KoreChain.Validators.Services
         public override async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBaseTransactionAsync(string toAddress, double amount, string currency)
         {
             return await CreateStandardBitcoinTransaction(toAddress, amount);
-        }
-
-        protected override async Task<string> ExecuteBitcoinTransaction(string toAddress, double amount)
-        {
-            await _auditTrail.LogAsync($"{_networkName}TransactionFailed", new
-            {
-                toAddress,
-                amount,
-                error = "No real Bitcoin node connection available",
-                note = "Failing instead of generating mock hash"
-            });
-
-            throw new InvalidOperationException($"Bitcoin transaction failed: No real {_networkName} node connection available");
         }
     }
 }

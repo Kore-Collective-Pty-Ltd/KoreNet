@@ -1,0 +1,112 @@
+{
+  "koreId": "KORE-TXN-D99C79FD-2259",
+  "uetr": "0de5518d-6d19-42e4-987d-2722d59dd23e",
+  "timestamp": "2025-11-29T22:59:22.868041Z",
+  "lickTimestamp": "1764457162",
+  "source": {
+    "type": "VALE_LIQUIDITY_BRIDGE",
+    "vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "banks": [
+      "Citibank",
+      "Capitec",
+      "JP Morgan",
+      "Bank of China"
+    ],
+    "payoutBank": "Bank of China"
+  },
+  "destination": {
+    "iban": "GB25TRWI23080147428158",
+    "bic": "TRWIGB2LXXX",
+    "accountHolder": "Infinite Power Systems, LLC"
+  },
+  "amount": 500000,
+  "currency": "EUR",
+  "status": "success",
+  "successfulEndpoint": "Comprehensive Settlement",
+  "apiResponse": {
+    "settlementId": "",
+    "status": "completed",
+    "success": true,
+    "startedAt": "2025-11-29T22:59:23.0137303Z",
+    "completedAt": "2025-11-29T22:59:23.0414891Z",
+    "ledgerResults": [
+      {
+        "ledgerName": "KoreLedger",
+        "status": "completed",
+        "postingIds": [
+          "KORELEDGER-20251129225923-8b653bba73d14dae9205eab5c7508df7"
+        ],
+        "totalPosted": 0,
+        "errorMessage": null
+      },
+      {
+        "ledgerName": "VaultLedger",
+        "status": "completed",
+        "postingIds": [
+          "VAULTLEDGER-20251129225923-dd7eefd1fc614075a1adb49289943cce"
+        ],
+        "totalPosted": 0,
+        "errorMessage": null
+      },
+      {
+        "ledgerName": "SettlementLedger",
+        "status": "completed",
+        "postingIds": [
+          "SETTLEMENTLEDGER-20251129225923-cbcba60fe64f4c218ee15c14ed3c8a1c"
+        ],
+        "totalPosted": 0,
+        "errorMessage": null
+      },
+      {
+        "ledgerName": "BankLedger",
+        "status": "completed",
+        "postingIds": [
+          "BANKLEDGER-20251129225923-529f1dbf02eb4654976f2edf3cc3d088"
+        ],
+        "totalPosted": 0,
+        "errorMessage": null
+      },
+      {
+        "ledgerName": "RegulatoryLedger",
+        "status": "completed",
+        "postingIds": [
+          "REGULATORYLEDGER-20251129225923-6940a0bf16474b1b9436c86ddd7ed864"
+        ],
+        "totalPosted": 0,
+        "errorMessage": null
+      },
+      {
+        "ledgerName": "BALKC",
+        "status": "not_configured",
+        "postingIds": [],
+        "totalPosted": 0,
+        "errorMessage": "BALKC integration not configured"
+      }
+    ],
+    "reconciliation": {
+      "reconciled": true,
+      "expectedTotal": 0,
+      "actualTotal": 0,
+      "variance": 0,
+      "discrepancies": []
+    },
+    "reportsGenerated": [
+      "SETTLEMENT_REPORT-20251129225923-db61934a44f44dbe8b45b29a267cdc23",
+      "RECONCILIATION_REPORT-20251129225923-cd107b3f3fa24e8d92cf45547e9aacb0"
+    ],
+    "certificatesGenerated": [
+      "SETTLEMENT_CERT-20251129225923-91aea428e1ce4ee3a74178990e412fa8",
+      "COMPLIANCE_CERT-20251129225923-febf37f09fab43b6b7aa78dcbde9f1bb",
+      "PROOF_OF_RESERVES-20251129225923-03110d19dbe143aba85f67a3de30e561"
+    ],
+    "errors": []
+  },
+  "lickAuthentication": {
+    "format": "FIXED - Unix epoch seconds",
+    "timestamp": "1764457162",
+    "standardLick": "187d6762a558665caf4016a2b253e7b8108d39f2d668fab259d1cf39305e78b6",
+    "universalLick": "95eaf28d6f053112a98af5287225eb19d5da1f0e78b0589e44f045991dd1d6f7",
+    "sovereignLick": "cd060323e54680815fe4c96de3e7e856237ab8903ef9175fa7c4efc9df1ef328",
+    "omegaOmegaPrimeInfinityPlusPlusLick": "b31ad12985ab5ad1e1e8349c86b10c2afc5a715157f17da44bb3ab823e32ceb8"
+  }
+}

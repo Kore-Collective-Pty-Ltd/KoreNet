@@ -1,0 +1,60 @@
+# Omniversal Escrow Smart Contract Container
+# Universal escrow supporting all 109 mainnets + fiat + CBDCs
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install dependencies
+RUN apt-get update && apt-get install -y \
+    wget curl ca-certificates gnupg jq \
+    python3 python3-pip nodejs npm \
+    build-essential libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Solidity compiler
+RUN curl -o /usr/local/bin/solc -fsSL https://github.com/ethereum/solidity/releases/download/v0.8.23/solc-static-linux \
+    && chmod +x /usr/local/bin/solc
+
+# Install Python libraries
+RUN pip3 install \
+    web3==6.11.3 \
+    eth-account==0.10.0 \
+    py-solc-x==2.0.2 \
+    fastapi==0.104.1 \
+    uvicorn==0.24.0 \
+    redis==5.0.1 \
+    psycopg2-binary==2.9.9 \
+    cryptography==41.0.7
+
+# Install Hardhat for smart contract deployment
+RUN npm install -g hardhat @nomiclabs/hardhat-ethers ethers
+
+# Create escrow user
+RUN useradd -r -m -s /bin/bash escrow
+
+# Create directories
+RUN mkdir -p /etc/escrow /var/lib/escrow /var/log/escrow /contracts \
+    && chown -R escrow:escrow /etc/escrow /var/lib/escrow /var/log/escrow /contracts
+
+# Copy escrow files
+COPY omniversal-escrow-contract.sol /contracts/OmniversalEscrow.sol
+COPY omniversal-escrow-config.yaml /etc/escrow/config.yaml
+COPY omniversal-escrow-api.py /usr/local/bin/escrow-api.py
+COPY omniversal-escrow-deployer.py /usr/local/bin/escrow-deployer.py
+COPY omniversal-escrow-entrypoint.sh /usr/local/bin/entrypoint.sh
+
+RUN chmod +x /usr/local/bin/entrypoint.sh \
+    /usr/local/bin/escrow-api.py \
+    /usr/local/bin/escrow-deployer.py
+
+# Expose ports (API: 8089, Metrics: 9095)
+EXPOSE 8089 9095
+
+WORKDIR /etc/escrow
+USER escrow
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:8089/health || exit 1
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["start"]

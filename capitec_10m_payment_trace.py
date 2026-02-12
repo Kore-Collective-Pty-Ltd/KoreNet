@@ -11,9 +11,11 @@ from datetime import datetime, timezone
 from dataclasses import dataclass
 from typing import Dict, Any, List
 
+
 @dataclass
 class CapitecTraceDetails:
     """Capitec payment trace details"""
+
     amount: str
     currency: str
     trace_id: str
@@ -25,30 +27,33 @@ class CapitecTraceDetails:
     routing_bank: str
     routing_swift: str
 
+
 class CapitecPaymentTraceGenerator:
     """Generates Capitec Bank payment trace analysis with KoreNet integration"""
-    
+
     def __init__(self, amount: str = "10000000.00", currency: str = "USD"):
         self.amount = amount
         self.currency = currency
-        self.trace_id = f"CAPITEC_TRACE_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
+        self.trace_id = (
+            f"CAPITEC_TRACE_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
+        )
         self.koreid = self.generate_korenet_koreid()
-        
+
     def generate_korenet_koreid(self) -> str:
         """Generate KoreID following PDF specification format"""
         date_part = datetime.now(timezone.utc).strftime("%d%m%y") + "02"
-        
+
         parent_part = "01140001"
-        
+
         currency_part = "840k"
-        
+
         network_part1 = "0a25"
         network_part2 = "03f2"
-        
+
         sequence_part = f"00010f{uuid.uuid4().hex[:6]}"
-        
+
         return f"{date_part}/{parent_part}-{currency_part}-{network_part1}-{network_part2}-{sequence_part}"
-    
+
     def generate_trace_details(self) -> CapitecTraceDetails:
         """Generate comprehensive Capitec trace details"""
         return CapitecTraceDetails(
@@ -61,9 +66,9 @@ class CapitecPaymentTraceGenerator:
             beneficiary_name="BW MAIDEN",
             beneficiary_account="1560706447",
             routing_bank="FIRSTRAND BANK LTD",
-            routing_swift="FIRNZAJJ"
+            routing_swift="FIRNZAJJ",
         )
-    
+
     def generate_routing_hops(self) -> List[Dict[str, Any]]:
         """Generate detailed routing path analysis"""
         return [
@@ -75,8 +80,12 @@ class CapitecPaymentTraceGenerator:
                 "role": "Originating Institution",
                 "processing_time": "0.5 minutes",
                 "fees": "USD 0.00",
-                "compliance_checks": ["AML/KYC", "SARB Approval", "Vault Authorization"],
-                "status": "INITIATED"
+                "compliance_checks": [
+                    "AML/KYC",
+                    "SARB Approval",
+                    "Vault Authorization",
+                ],
+                "status": "INITIATED",
             },
             {
                 "hop": 2,
@@ -86,8 +95,12 @@ class CapitecPaymentTraceGenerator:
                 "role": "Correspondent Bank",
                 "processing_time": "2.5 minutes",
                 "fees": "USD 185.00",
-                "compliance_checks": ["SWIFT Screening", "FIC Compliance", "SARB Reporting"],
-                "status": "PROCESSING"
+                "compliance_checks": [
+                    "SWIFT Screening",
+                    "FIC Compliance",
+                    "SARB Reporting",
+                ],
+                "status": "PROCESSING",
             },
             {
                 "hop": 3,
@@ -98,7 +111,7 @@ class CapitecPaymentTraceGenerator:
                 "processing_time": "1.5 minutes",
                 "fees": "USD 125.00",
                 "compliance_checks": ["SADC Clearing", "Cross-Border Validation"],
-                "status": "CLEARING"
+                "status": "CLEARING",
             },
             {
                 "hop": 4,
@@ -108,11 +121,15 @@ class CapitecPaymentTraceGenerator:
                 "role": "Beneficiary Bank",
                 "processing_time": "1.0 minutes",
                 "fees": "USD 65.00",
-                "compliance_checks": ["Account Validation", "Beneficiary Verification", "Multi-Signature Check"],
-                "status": "CREDITED"
-            }
+                "compliance_checks": [
+                    "Account Validation",
+                    "Beneficiary Verification",
+                    "Multi-Signature Check",
+                ],
+                "status": "CREDITED",
+            },
         ]
-    
+
     def generate_compliance_analysis(self) -> Dict[str, Any]:
         """Generate comprehensive compliance analysis"""
         return {
@@ -121,66 +138,57 @@ class CapitecPaymentTraceGenerator:
                 "risk_score": "LOW",
                 "sanctions_check": "CLEARED",
                 "pep_screening": "NEGATIVE",
-                "adverse_media": "CLEAR"
+                "adverse_media": "CLEAR",
             },
             "regulatory_compliance": {
                 "sarb_approval": "GRANTED",
                 "fic_compliance": "VERIFIED",
                 "sadc_clearing": "APPROVED",
-                "capitec_validation": "CONFIRMED"
+                "capitec_validation": "CONFIRMED",
             },
             "transaction_monitoring": {
                 "velocity_check": "PASSED",
                 "pattern_analysis": "NORMAL",
                 "threshold_monitoring": "WITHIN_LIMITS",
-                "suspicious_activity": "NONE_DETECTED"
+                "suspicious_activity": "NONE_DETECTED",
             },
             "multi_signature_validation": {
                 "required_signatures": 2,
                 "obtained_signatures": ["General Benjii", "BW Maiden"],
                 "authorization_status": "FULLY_AUTHORIZED",
-                "vault_approval": "CONFIRMED"
-            }
+                "vault_approval": "CONFIRMED",
+            },
         }
-    
+
     def generate_settlement_mechanics(self) -> Dict[str, Any]:
         """Generate detailed settlement mechanics"""
         return {
             "settlement_method": "Real-Time Gross Settlement (RTGS)",
             "clearing_system": "SADC-RTGS",
             "settlement_currency": self.currency,
-            "value_date": datetime.now(timezone.utc).strftime('%Y-%m-%d'),
+            "value_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "cut_off_time": "15:00 SAST",
             "processing_window": "5.5 minutes",
             "finality": "IRREVOCABLE",
             "settlement_status": "COMPLETED",
-            "confirmation_method": "MT900/MT910"
+            "confirmation_method": "MT900/MT910",
         }
-    
+
     def generate_fee_breakdown(self) -> Dict[str, Any]:
         """Generate comprehensive fee analysis"""
         return {
-            "originating_fees": {
-                "korenet_vault": 0.00,
-                "authorization": 0.00
-            },
+            "originating_fees": {"korenet_vault": 0.00, "authorization": 0.00},
             "correspondent_fees": {
                 "firstrand_processing": 185.00,
-                "swift_messaging": 25.00
+                "swift_messaging": 25.00,
             },
-            "clearing_fees": {
-                "standard_bank_clearing": 125.00,
-                "sadc_rtgs": 45.00
-            },
-            "receiving_fees": {
-                "capitec_credit": 65.00,
-                "account_maintenance": 15.00
-            },
+            "clearing_fees": {"standard_bank_clearing": 125.00, "sadc_rtgs": 45.00},
+            "receiving_fees": {"capitec_credit": 65.00, "account_maintenance": 15.00},
             "total_fees": 460.00,
             "fee_currency": "USD",
-            "charge_bearer": "OUR"
+            "charge_bearer": "OUR",
         }
-    
+
     def generate_risk_assessment(self) -> Dict[str, Any]:
         """Generate comprehensive risk assessment"""
         return {
@@ -196,10 +204,10 @@ class CapitecPaymentTraceGenerator:
                 "Multi-signature authorization",
                 "Real-time monitoring",
                 "SARB oversight",
-                "Capitec account validation"
-            ]
+                "Capitec account validation",
+            ],
         }
-    
+
     def generate_trace_document(self) -> str:
         """Generate comprehensive trace analysis document"""
         trace = self.generate_trace_details()
@@ -208,7 +216,7 @@ class CapitecPaymentTraceGenerator:
         settlement = self.generate_settlement_mechanics()
         fees = self.generate_fee_breakdown()
         risk = self.generate_risk_assessment()
-        
+
         return f"""
 KORENET CAPITEC BANK USD 10M PAYMENT DEEP TRACE ANALYSIS
 
@@ -365,18 +373,18 @@ Document Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} U
 Generated by: KoreNet Capitec Payment Trace System
 Trace Classification: DOMESTIC SOUTH AFRICAN TRANSFER
 """
-    
+
     def generate_json_data(self) -> Dict[str, Any]:
         """Generate machine-readable JSON trace data"""
         trace = self.generate_trace_details()
-        
+
         return {
             "trace_identification": {
                 "trace_id": trace.trace_id,
                 "koreid": trace.koreid,
                 "generated_timestamp": datetime.now(timezone.utc).isoformat(),
                 "analysis_type": "PACS.008 Deep Trace",
-                "classification": "DOMESTIC TRANSFER"
+                "classification": "DOMESTIC TRANSFER",
             },
             "transfer_details": {
                 "amount": float(trace.amount),
@@ -386,7 +394,7 @@ Trace Classification: DOMESTIC SOUTH AFRICAN TRANSFER
                 "beneficiary_name": trace.beneficiary_name,
                 "account_number": trace.beneficiary_account,
                 "swift_code": trace.beneficiary_swift,
-                "purpose": "Institutional Vault Transfer"
+                "purpose": "Institutional Vault Transfer",
             },
             "routing_path": self.generate_routing_hops(),
             "compliance_analysis": self.generate_compliance_analysis(),
@@ -399,29 +407,30 @@ Trace Classification: DOMESTIC SOUTH AFRICAN TRANSFER
                 "immutable_record": "VERIFIED",
                 "compliance_officer": "BRYAN MAIDEN",
                 "multi_signature_approval": "CONFIRMED",
-                "sarb_notification": "FILED"
-            }
+                "sarb_notification": "FILED",
+            },
         }
+
 
 def main():
     """Generate Capitec Bank payment trace analysis"""
     print("Generating Capitec Bank USD 10M Payment Deep Trace Analysis...")
-    
+
     generator = CapitecPaymentTraceGenerator("10000000.00", "USD")
-    
+
     trace_doc = generator.generate_trace_document()
     json_data = generator.generate_json_data()
-    
-    timestamp = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
-    
+
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+
     txt_filename = f"capitec_10m_payment_trace_{timestamp}.txt"
-    with open(txt_filename, 'w') as f:
+    with open(txt_filename, "w") as f:
         f.write(trace_doc)
-    
+
     json_filename = f"capitec_10m_payment_trace_{timestamp}.json"
-    with open(json_filename, 'w') as f:
+    with open(json_filename, "w") as f:
         json.dump(json_data, f, indent=2)
-    
+
     print(f"✅ Capitec USD 10M Payment Deep Trace Analysis Complete!")
     print(f"📄 Trace Document: {txt_filename}")
     print(f"📊 JSON Data: {json_filename}")
@@ -432,6 +441,7 @@ def main():
     print(f"⏱️  Settlement Time: 5.5 minutes")
     print(f"💸 Total Fees: USD 460.00")
     print(f"✅ Compliance Status: ALL CHECKS PASSED (SA DOMESTIC)")
+
 
 if __name__ == "__main__":
     main()

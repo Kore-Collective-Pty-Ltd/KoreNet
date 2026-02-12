@@ -1,0 +1,41 @@
+{
+  "document_id": "EU-ASC1-20260118_181656-18C84C6B",
+  "document_type": "TARGET2_CUSTOMER_POSTING_ASSERTION",
+  "region": "ASIA_EAST",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ASC1",
+    "name": "ABCI SECURITIES COMPANY LIMITED",
+    "swift": "ABSYHKH1",
+    "country": "HK",
+    "currency": "USD",
+    "region": "ASIA_EAST",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 12,
+    "settlement_rail": "CNAPS/CIPS/RTGS"
+  },
+  "settlement_system": "SEPA",
+  "settlement_finality": {
+    "status": "FINAL_IRREVOCABLE",
+    "legal_basis": "Settlement Finality Directive 98/26/EC",
+    "cannot_be_unwound": true
+  },
+  "customer_posting": {
+    "status": "OVERDUE",
+    "compliance_blocking_permitted": false,
+    "exceptions": [
+      "REGULATORY_INSTRUCTION",
+      "COURT_ORDER",
+      "SAR_FILED"
+    ]
+  },
+  "diversion_emphasis": [
+    "CNAPS finality vs customer posting",
+    "Cross-border settlement complexity"
+  ],
+  "default_action": "ESCALATE BEFORE WITHDRAWAL",
+  "lick_signature": "LICK-2A678FCDD3FAF13AC165EFD7FDCDD50A",
+  "confirmation_hash": "11fe8e644c5d3aad00394c9213b6e487ef3e50695d1dde3076c1f231dcd994a5"
+}

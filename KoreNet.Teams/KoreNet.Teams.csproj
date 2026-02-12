@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Version>10.7.7</Version>
+    <Authors>KoreNet</Authors>
+    <Company>Kore Collective Pty Ltd</Company>
+    <Product>KoreNet Teams Integration</Product>
+    <Description>Microsoft Teams integration library for KoreNet operations, approvals, and escalations</Description>
+    <Copyright>Copyright (c) 2024-2026 Kore Collective Pty Ltd</Copyright>
+    <PackageTags>korenet;teams;integration;microsoft-graph;adaptive-cards</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Microsoft Graph SDK for Teams messaging -->
+    <PackageReference Include="Microsoft.Graph" Version="5.56.0" />
+    <PackageReference Include="Azure.Identity" Version="1.14.1" />
+    
+    <!-- Azure Service Bus for event processing -->
+    <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.1" />
+    
+    <!-- Azure Blob Storage for escalation packs -->
+    <PackageReference Include="Azure.Storage.Blobs" Version="12.21.2" />
+    
+    <!-- Azure Key Vault for secrets -->
+    <PackageReference Include="Azure.Security.KeyVault.Secrets" Version="4.8.0" />
+    <PackageReference Include="Azure.Security.KeyVault.Certificates" Version="4.8.0" />
+    
+    <!-- JSON handling -->
+    <PackageReference Include="System.Text.Json" Version="9.0.0" />
+    
+    <!-- HTTP client factory -->
+    <PackageReference Include="Microsoft.Extensions.Http" Version="9.0.0" />
+    
+    <!-- Dependency injection -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="9.0.0" />
+    
+    <!-- Logging -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.0" />
+    
+    <!-- Caching for nonce storage -->
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="9.0.0" />
+    
+    <!-- Compression for ZIP packs -->
+    <PackageReference Include="System.IO.Compression" Version="4.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Project references -->
+    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
+    <ProjectReference Include="..\KoreNet.Shared\KoreNet.Shared.csproj" />
+    <ProjectReference Include="..\KoreNet.Config\KoreNet.Config.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Embedded resources for Adaptive Card templates -->
+    <EmbeddedResource Include="Templates\*.json" />
+  </ItemGroup>
+
+</Project>

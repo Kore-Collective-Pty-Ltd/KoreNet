@@ -3,6 +3,7 @@ import os
 from datetime import datetime
 from .pack_builder import PaymentContext, build_kip_pack
 
+
 def _ctx_from_args(args) -> PaymentContext:
     return PaymentContext(
         pid=args.pid,
@@ -10,7 +11,10 @@ def _ctx_from_args(args) -> PaymentContext:
         trn=getattr(args, "trn", "TRN" + datetime.utcnow().strftime("%Y%m%d%H%M%S")),
         amount=float(args.amount),
         ccy=args.ccy,
-        value_date=datetime.strptime(getattr(args, "value_date", datetime.utcnow().strftime("%Y-%m-%d")), "%Y-%m-%d"),
+        value_date=datetime.strptime(
+            getattr(args, "value_date", datetime.utcnow().strftime("%Y-%m-%d")),
+            "%Y-%m-%d",
+        ),
         sender_bank_bic=args.sender_bic,
         receiver_bank_bic=args.receiver_bic,
         ordering_customer=args.ordering,
@@ -21,6 +25,7 @@ def _ctx_from_args(args) -> PaymentContext:
         beneficiary_country=args.beneficiary_country,
         bank_style=getattr(args, "bank_style", None),
     )
+
 
 def main():
     root = argparse.ArgumentParser(prog="kip_pack")
@@ -41,22 +46,35 @@ def main():
     common.add_argument("--beneficiary-country", required=True)
     common.add_argument("--bank-style", default=None)
     common.add_argument("--layout", choices=["full", "slip"], default="full")
-    common.add_argument("--append-pdf", action="append", default=[], help="Additional PDF paths to append into final PDF pack")
+    common.add_argument(
+        "--append-pdf",
+        action="append",
+        default=[],
+        help="Additional PDF paths to append into final PDF pack",
+    )
     common.add_argument("--out-dir", default="kip_out")
 
     p_gen = sub.add_parser("generate", parents=[common])
-    p_gen.add_argument("--trn", default="TRN" + datetime.utcnow().strftime("%Y%m%d%H%M%S"))
+    p_gen.add_argument(
+        "--trn", default="TRN" + datetime.utcnow().strftime("%Y%m%d%H%M%S")
+    )
     p_gen.add_argument("--value-date", default=datetime.utcnow().strftime("%Y-%m-%d"))
 
     p_ppr = sub.add_parser("postpaymentreport", parents=[common])
-    p_ppr.add_argument("--trn", default="TRN" + datetime.utcnow().strftime("%Y%m%d%H%M%S"))
+    p_ppr.add_argument(
+        "--trn", default="TRN" + datetime.utcnow().strftime("%Y%m%d%H%M%S")
+    )
     p_ppr.add_argument("--value-date", default=datetime.utcnow().strftime("%Y-%m-%d"))
 
     args = root.parse_args()
     if not args.cmd:
         args.cmd = "generate"
-        args.trn = getattr(args, "trn", "TRN" + datetime.utcnow().strftime("%Y%m%d%H%M%S"))
-        args.value_date = getattr(args, "value_date", datetime.utcnow().strftime("%Y-%m-%d"))
+        args.trn = getattr(
+            args, "trn", "TRN" + datetime.utcnow().strftime("%Y%m%d%H%M%S")
+        )
+        args.value_date = getattr(
+            args, "value_date", datetime.utcnow().strftime("%Y-%m-%d")
+        )
 
     ctx = _ctx_from_args(args)
     out_dir = args.out_dir
@@ -66,6 +84,7 @@ def main():
 
     res = build_kip_pack(ctx, out_dir, layout=args.layout, append_pdfs=args.append_pdf)
     print(res)
+
 
 if __name__ == "__main__":
     main()

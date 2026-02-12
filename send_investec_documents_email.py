@@ -23,10 +23,11 @@ FROM_EMAIL = "noreply@investec.com"
 CC_EMAIL = "bryan@korenet.cloud"
 TO_EMAIL = os.getenv("RECIPIENT_EMAIL", "")
 
+
 def create_email_body():
     """Create professional email body"""
-    timestamp = datetime.now().strftime('%d %B %Y at %H:%M:%S UTC')
-    
+    timestamp = datetime.now().strftime("%d %B %Y at %H:%M:%S UTC")
+
     body = f"""
 Dear Recipient,
 
@@ -103,9 +104,10 @@ Generated: {timestamp}
 """
     return body
 
+
 def send_investec_documents():
     """Send Investec documents via email"""
-    
+
     if not SMTP_HOST or not SMTP_PASSWORD or not TO_EMAIL:
         print("❌ ERROR: Missing required email configuration!")
         print("   Required environment variables:")
@@ -113,78 +115,85 @@ def send_investec_documents():
         print("   - INVESTEC_SMTP_PASSWORD: SMTP password for noreply@investec.com")
         print("   - RECIPIENT_EMAIL: Primary recipient email address")
         return False
-    
+
     print("\n📧 SENDING INVESTEC DOCUMENTS VIA EMAIL")
     print("=" * 70)
     print(f"From: {FROM_EMAIL}")
     print(f"To: {TO_EMAIL}")
     print(f"CC: {CC_EMAIL}")
     print(f"SMTP Server: {SMTP_HOST}:{SMTP_PORT}")
-    
+
     msg = MIMEMultipart()
-    msg['From'] = FROM_EMAIL
-    msg['To'] = TO_EMAIL
-    msg['Cc'] = CC_EMAIL
-    msg['Subject'] = f"Investec Nostro Payment Documents - HSBC HK Transfers - {datetime.now().strftime('%Y-%m-%d')}"
-    
-    msg.attach(MIMEText(create_email_body(), 'plain'))
-    
+    msg["From"] = FROM_EMAIL
+    msg["To"] = TO_EMAIL
+    msg["Cc"] = CC_EMAIL
+    msg["Subject"] = (
+        f"Investec Nostro Payment Documents - HSBC HK Transfers - {datetime.now().strftime('%Y-%m-%d')}"
+    )
+
+    msg.attach(MIMEText(create_email_body(), "plain"))
+
     pdf_patterns = [
-        'investec_nostro_debit_note_*.pdf',
-        'investec_nostro_remittance_advice_*.pdf',
-        'investec_nostro_vault_statement_*.pdf',
-        'investec_statement_HSBC_HK_99M_USD_PAYMENT_*.pdf',
-        'investec_statement_HSBC_HK_3B_USD_PAYMENT_*.pdf',
-        'investec_statement_HSBC_HK_16B_USD_PAYMENT_*.pdf'
+        "investec_nostro_debit_note_*.pdf",
+        "investec_nostro_remittance_advice_*.pdf",
+        "investec_nostro_vault_statement_*.pdf",
+        "investec_statement_HSBC_HK_99M_USD_PAYMENT_*.pdf",
+        "investec_statement_HSBC_HK_3B_USD_PAYMENT_*.pdf",
+        "investec_statement_HSBC_HK_16B_USD_PAYMENT_*.pdf",
     ]
-    
+
     attached_files = []
     for pattern in pdf_patterns:
         files = sorted(glob.glob(pattern), key=os.path.getmtime, reverse=True)
         if files:
             filepath = files[0]
             filename = os.path.basename(filepath)
-            
-            with open(filepath, 'rb') as f:
-                part = MIMEBase('application', 'pdf')
+
+            with open(filepath, "rb") as f:
+                part = MIMEBase("application", "pdf")
                 part.set_payload(f.read())
                 encoders.encode_base64(part)
-                part.add_header('Content-Disposition', f'attachment; filename={filename}')
+                part.add_header(
+                    "Content-Disposition", f"attachment; filename={filename}"
+                )
                 msg.attach(part)
                 attached_files.append(filename)
                 print(f"   ✓ Attached: {filename}")
-    
+
     if not attached_files:
         print("❌ ERROR: No PDF files found to attach!")
-        print("   Please run merge_investec_vault_nostro_marjorie_comprehensive.py first")
+        print(
+            "   Please run merge_investec_vault_nostro_marjorie_comprehensive.py first"
+        )
         return False
-    
+
     try:
         print(f"\n📤 Connecting to {SMTP_HOST}...")
-        
+
         if SMTP_PORT == 465:
             server = smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT)
         else:
             server = smtplib.SMTP(SMTP_HOST, SMTP_PORT)
             server.starttls()
-        
+
         print("🔐 Authenticating...")
         server.login(SMTP_USER, SMTP_PASSWORD)
-        
+
         print("📨 Sending email...")
         recipients = [TO_EMAIL, CC_EMAIL]
         server.sendmail(FROM_EMAIL, recipients, msg.as_string())
         server.quit()
-        
+
         print("\n✅ EMAIL SENT SUCCESSFULLY!")
         print(f"   {len(attached_files)} PDF documents attached")
         print(f"   Sent to: {TO_EMAIL}")
         print(f"   CC: {CC_EMAIL}")
         return True
-        
+
     except Exception as e:
         print(f"\n❌ ERROR sending email: {str(e)}")
         return False
+
 
 if __name__ == "__main__":
     success = send_investec_documents()

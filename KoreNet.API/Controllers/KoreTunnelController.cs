@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Services;
-using Common.Fabric.Security;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Security;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
@@ -116,19 +116,23 @@ namespace KoreNet.API.Controllers
                 reserveProof = "ZK-USD"
             });
 
+            // PRODUCTION: FedNow reference generation requires real FedNow API integration
+            throw new InvalidOperationException("FedNow reference generation requires real FedNow API integration. No Random() reference generation allowed in production."); // Production: operation guard
+#pragma warning disable CS0162 // Unreachable code detected
             var result = new
             {
                 ChannelId = channelId,
                 Status = "COMPLETED",
                 Protocol = "USDC→FedNow",
                 SettlementTime = "0.4s",
-                FedNowReference = $"FN{DateTime.UtcNow:yyyyMMddHHmmss}{new Random().Next(1000, 9999)}",
+                FedNowReference = "REQUIRES_REAL_FEDNOW_API_INTEGRATION",
                 ProcessingTime = (DateTime.UtcNow - startTime).TotalSeconds,
                 FinalityTime = 0.4,
                 Timestamp = DateTime.UtcNow
             };
 
             return Ok(result);
+#pragma warning restore CS0162 // Unreachable code detected
         }
 
         [HttpPost("visa-to-skrx")]

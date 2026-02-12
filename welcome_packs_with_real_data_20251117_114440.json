@@ -1,0 +1,754 @@
+[
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Thabo Mthembu",
+      "title": "Senior Relationship Manager",
+      "email": "thabo.mthembu@investec.co.za",
+      "phone": "+27 11 286 7000",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Nomsa Dlamini",
+      "title": "Senior Account Administrator",
+      "email": "nomsa.dlamini@investec.co.za",
+      "phone": "+27 11 286 8200",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-05585C2E-0B26/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Thabo Mthembu",
+      "title": "Senior Relationship Manager",
+      "email": "thabo.mthembu@investec.co.za",
+      "phone": "+27 11 286 7000",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Zanele Khumalo",
+      "title": "Senior Bank Officer",
+      "email": "zanele.khumalo@investec.co.za",
+      "phone": "+27 11 286 8000",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-02A4FD89-1300/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Michael Naidoo",
+      "title": "Relationship Manager",
+      "email": "michael.naidoo@investec.co.za",
+      "phone": "+27 11 286 7200",
+      "department": "Corporate Banking"
+    },
+    "bank_officer": {
+      "fullName": "Zanele Khumalo",
+      "title": "Senior Bank Officer",
+      "email": "zanele.khumalo@investec.co.za",
+      "phone": "+27 11 286 8000",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-0313972D-2202/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Michael Naidoo",
+      "title": "Relationship Manager",
+      "email": "michael.naidoo@investec.co.za",
+      "phone": "+27 11 286 7200",
+      "department": "Corporate Banking"
+    },
+    "bank_officer": {
+      "fullName": "Johan Pretorius",
+      "title": "Bank Officer",
+      "email": "johan.pretorius@investec.co.za",
+      "phone": "+27 11 286 8100",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-04F8F818-1C90/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Thabo Mthembu",
+      "title": "Senior Relationship Manager",
+      "email": "thabo.mthembu@investec.co.za",
+      "phone": "+27 11 286 7000",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Zanele Khumalo",
+      "title": "Senior Bank Officer",
+      "email": "zanele.khumalo@investec.co.za",
+      "phone": "+27 11 286 8000",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-052EE012-25F3/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Michael Naidoo",
+      "title": "Relationship Manager",
+      "email": "michael.naidoo@investec.co.za",
+      "phone": "+27 11 286 7200",
+      "department": "Corporate Banking"
+    },
+    "bank_officer": {
+      "fullName": "Zanele Khumalo",
+      "title": "Senior Bank Officer",
+      "email": "zanele.khumalo@investec.co.za",
+      "phone": "+27 11 286 8000",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-01C3F9A4-2673/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Sarah van der Merwe",
+      "title": "Executive Relationship Manager",
+      "email": "sarah.vandermerwe@investec.co.za",
+      "phone": "+27 11 286 7100",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Nomsa Dlamini",
+      "title": "Senior Account Administrator",
+      "email": "nomsa.dlamini@investec.co.za",
+      "phone": "+27 11 286 8200",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-05A3D9EB-1357/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Michael Naidoo",
+      "title": "Relationship Manager",
+      "email": "michael.naidoo@investec.co.za",
+      "phone": "+27 11 286 7200",
+      "department": "Corporate Banking"
+    },
+    "bank_officer": {
+      "fullName": "Nomsa Dlamini",
+      "title": "Senior Account Administrator",
+      "email": "nomsa.dlamini@investec.co.za",
+      "phone": "+27 11 286 8200",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-0319E4D7-0E97/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Thabo Mthembu",
+      "title": "Senior Relationship Manager",
+      "email": "thabo.mthembu@investec.co.za",
+      "phone": "+27 11 286 7000",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Johan Pretorius",
+      "title": "Bank Officer",
+      "email": "johan.pretorius@investec.co.za",
+      "phone": "+27 11 286 8100",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-028C8DAA-1860/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Michael Naidoo",
+      "title": "Relationship Manager",
+      "email": "michael.naidoo@investec.co.za",
+      "phone": "+27 11 286 7200",
+      "department": "Corporate Banking"
+    },
+    "bank_officer": {
+      "fullName": "Nomsa Dlamini",
+      "title": "Senior Account Administrator",
+      "email": "nomsa.dlamini@investec.co.za",
+      "phone": "+27 11 286 8200",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-038ACDDA-1080/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Michael Naidoo",
+      "title": "Relationship Manager",
+      "email": "michael.naidoo@investec.co.za",
+      "phone": "+27 11 286 7200",
+      "department": "Corporate Banking"
+    },
+    "bank_officer": {
+      "fullName": "Zanele Khumalo",
+      "title": "Senior Bank Officer",
+      "email": "zanele.khumalo@investec.co.za",
+      "phone": "+27 11 286 8000",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-04444014-1080/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Thabo Mthembu",
+      "title": "Senior Relationship Manager",
+      "email": "thabo.mthembu@investec.co.za",
+      "phone": "+27 11 286 7000",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Nomsa Dlamini",
+      "title": "Senior Account Administrator",
+      "email": "nomsa.dlamini@investec.co.za",
+      "phone": "+27 11 286 8200",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-0372A5DF-0E32/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Sarah van der Merwe",
+      "title": "Executive Relationship Manager",
+      "email": "sarah.vandermerwe@investec.co.za",
+      "phone": "+27 11 286 7100",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Nomsa Dlamini",
+      "title": "Senior Account Administrator",
+      "email": "nomsa.dlamini@investec.co.za",
+      "phone": "+27 11 286 8200",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-028F7CB3-0DCE/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Michael Naidoo",
+      "title": "Relationship Manager",
+      "email": "michael.naidoo@investec.co.za",
+      "phone": "+27 11 286 7200",
+      "department": "Corporate Banking"
+    },
+    "bank_officer": {
+      "fullName": "Zanele Khumalo",
+      "title": "Senior Bank Officer",
+      "email": "zanele.khumalo@investec.co.za",
+      "phone": "+27 11 286 8000",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-0534EF0B-21AD/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Sarah van der Merwe",
+      "title": "Executive Relationship Manager",
+      "email": "sarah.vandermerwe@investec.co.za",
+      "phone": "+27 11 286 7100",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Nomsa Dlamini",
+      "title": "Senior Account Administrator",
+      "email": "nomsa.dlamini@investec.co.za",
+      "phone": "+27 11 286 8200",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-05CC489D-240D/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Thabo Mthembu",
+      "title": "Senior Relationship Manager",
+      "email": "thabo.mthembu@investec.co.za",
+      "phone": "+27 11 286 7000",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Johan Pretorius",
+      "title": "Bank Officer",
+      "email": "johan.pretorius@investec.co.za",
+      "phone": "+27 11 286 8100",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-0437F5FB-0F8D/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Sarah van der Merwe",
+      "title": "Executive Relationship Manager",
+      "email": "sarah.vandermerwe@investec.co.za",
+      "phone": "+27 11 286 7100",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Johan Pretorius",
+      "title": "Bank Officer",
+      "email": "johan.pretorius@investec.co.za",
+      "phone": "+27 11 286 8100",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-04D619E3-0B57/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Thabo Mthembu",
+      "title": "Senior Relationship Manager",
+      "email": "thabo.mthembu@investec.co.za",
+      "phone": "+27 11 286 7000",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Zanele Khumalo",
+      "title": "Senior Bank Officer",
+      "email": "zanele.khumalo@investec.co.za",
+      "phone": "+27 11 286 8000",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-05941018-2672/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Michael Naidoo",
+      "title": "Relationship Manager",
+      "email": "michael.naidoo@investec.co.za",
+      "phone": "+27 11 286 7200",
+      "department": "Corporate Banking"
+    },
+    "bank_officer": {
+      "fullName": "Zanele Khumalo",
+      "title": "Senior Bank Officer",
+      "email": "zanele.khumalo@investec.co.za",
+      "phone": "+27 11 286 8000",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-0377C547-1C29/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Thabo Mthembu",
+      "title": "Senior Relationship Manager",
+      "email": "thabo.mthembu@investec.co.za",
+      "phone": "+27 11 286 7000",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Nomsa Dlamini",
+      "title": "Senior Account Administrator",
+      "email": "nomsa.dlamini@investec.co.za",
+      "phone": "+27 11 286 8200",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-05ABD9E0-19CF/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Thabo Mthembu",
+      "title": "Senior Relationship Manager",
+      "email": "thabo.mthembu@investec.co.za",
+      "phone": "+27 11 286 7000",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Zanele Khumalo",
+      "title": "Senior Bank Officer",
+      "email": "zanele.khumalo@investec.co.za",
+      "phone": "+27 11 286 8000",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-046C07E6-2558/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Thabo Mthembu",
+      "title": "Senior Relationship Manager",
+      "email": "thabo.mthembu@investec.co.za",
+      "phone": "+27 11 286 7000",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Zanele Khumalo",
+      "title": "Senior Bank Officer",
+      "email": "zanele.khumalo@investec.co.za",
+      "phone": "+27 11 286 8000",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-0479C894-1D26/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Thabo Mthembu",
+      "title": "Senior Relationship Manager",
+      "email": "thabo.mthembu@investec.co.za",
+      "phone": "+27 11 286 7000",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Nomsa Dlamini",
+      "title": "Senior Account Administrator",
+      "email": "nomsa.dlamini@investec.co.za",
+      "phone": "+27 11 286 8200",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-058002CD-21A4/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Michael Naidoo",
+      "title": "Relationship Manager",
+      "email": "michael.naidoo@investec.co.za",
+      "phone": "+27 11 286 7200",
+      "department": "Corporate Banking"
+    },
+    "bank_officer": {
+      "fullName": "Johan Pretorius",
+      "title": "Bank Officer",
+      "email": "johan.pretorius@investec.co.za",
+      "phone": "+27 11 286 8100",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-014A8AB0-2579/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Michael Naidoo",
+      "title": "Relationship Manager",
+      "email": "michael.naidoo@investec.co.za",
+      "phone": "+27 11 286 7200",
+      "department": "Corporate Banking"
+    },
+    "bank_officer": {
+      "fullName": "Johan Pretorius",
+      "title": "Bank Officer",
+      "email": "johan.pretorius@investec.co.za",
+      "phone": "+27 11 286 8100",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-0242A1FC-05E8/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Unknown",
+    "account_number": "N/A",
+    "kore_id": "N/A",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Thabo Mthembu",
+      "title": "Senior Relationship Manager",
+      "email": "thabo.mthembu@investec.co.za",
+      "phone": "+27 11 286 7000",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Nomsa Dlamini",
+      "title": "Senior Account Administrator",
+      "email": "nomsa.dlamini@investec.co.za",
+      "phone": "+27 11 286 8200",
+      "department": "Account Services"
+    },
+    "status_code": 500,
+    "response": "{\"error\":\"Could not find a part of the path '/app/welcome_packs/KORE-ENT-00E85E7F-1996/account_confirmation_letter_N/A.txt'.\"}"
+  },
+  {
+    "name": "Etienne Dundee Walters Du Plooy",
+    "account_number": "1021494352",
+    "kore_id": "KORE-ENT-0266E8C1-0D26",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Sarah van der Merwe",
+      "title": "Executive Relationship Manager",
+      "email": "sarah.vandermerwe@investec.co.za",
+      "phone": "+27 11 286 7100",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Zanele Khumalo",
+      "title": "Senior Bank Officer",
+      "email": "zanele.khumalo@investec.co.za",
+      "phone": "+27 11 286 8000",
+      "department": "Account Services"
+    },
+    "status_code": 200,
+    "response": "{\"success\":true,\"welcomePackId\":\"KORE-ENT-0279D504-0D68\",\"documents\":[{\"documentType\":\"AccountConfirmationLetter\",\"documentName\":\"Account Confirmation Letter\",\"filePath\":\"/app/welcome_packs/KORE-ENT-0279D504-0D68/account_confirmation_letter_1021494352.txt\",\"fileSizeBytes\":2538,\"generatedAt\":\"2025-11-17T11:44:40.1313848Z\"},{\"documentType\":\"RelationshipManagerCard\",\"documentName\":\"Relationship Manager Business Card\",\"filePath\":\"/app/welcome_packs/KORE-ENT-0279D504-0D68/relationship_manager_card_10",
+    "welcome_pack_id": "KORE-ENT-0279D504-0D68",
+    "documents": [
+      {
+        "documentType": "AccountConfirmationLetter",
+        "documentName": "Account Confirmation Letter",
+        "filePath": "/app/welcome_packs/KORE-ENT-0279D504-0D68/account_confirmation_letter_1021494352.txt",
+        "fileSizeBytes": 2538,
+        "generatedAt": "2025-11-17T11:44:40.1313848Z"
+      },
+      {
+        "documentType": "RelationshipManagerCard",
+        "documentName": "Relationship Manager Business Card",
+        "filePath": "/app/welcome_packs/KORE-ENT-0279D504-0D68/relationship_manager_card_1021494352.txt",
+        "fileSizeBytes": 1191,
+        "generatedAt": "2025-11-17T11:44:40.1340115Z"
+      },
+      {
+        "documentType": "BankOfficerProfile",
+        "documentName": "Bank Officer Profile",
+        "filePath": "/app/welcome_packs/KORE-ENT-0279D504-0D68/bank_officer_profile_1021494352.txt",
+        "fileSizeBytes": 1126,
+        "generatedAt": "2025-11-17T11:44:40.1360122Z"
+      },
+      {
+        "documentType": "RequirementsChecklist",
+        "documentName": "Requirements Checklist",
+        "filePath": "/app/welcome_packs/KORE-ENT-0279D504-0D68/requirements_checklist_1021494352.txt",
+        "fileSizeBytes": 1825,
+        "generatedAt": "2025-11-17T11:44:40.138703Z"
+      },
+      {
+        "documentType": "TodoList",
+        "documentName": "Todo List",
+        "filePath": "/app/welcome_packs/KORE-ENT-0279D504-0D68/todo_list_1021494352.txt",
+        "fileSizeBytes": 1801,
+        "generatedAt": "2025-11-17T11:44:40.1419172Z"
+      }
+    ]
+  },
+  {
+    "name": "Rian van Der Walt",
+    "account_number": "1080296271",
+    "kore_id": "KORE-ENT-02CCFAB1-1961",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Sarah van der Merwe",
+      "title": "Executive Relationship Manager",
+      "email": "sarah.vandermerwe@investec.co.za",
+      "phone": "+27 11 286 7100",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Zanele Khumalo",
+      "title": "Senior Bank Officer",
+      "email": "zanele.khumalo@investec.co.za",
+      "phone": "+27 11 286 8000",
+      "department": "Account Services"
+    },
+    "status_code": 200,
+    "response": "{\"success\":true,\"welcomePackId\":\"KORE-ENT-03CC8955-1B4F\",\"documents\":[{\"documentType\":\"AccountConfirmationLetter\",\"documentName\":\"Account Confirmation Letter\",\"filePath\":\"/app/welcome_packs/KORE-ENT-03CC8955-1B4F/account_confirmation_letter_1080296271.txt\",\"fileSizeBytes\":2524,\"generatedAt\":\"2025-11-17T11:44:40.1709618Z\"},{\"documentType\":\"RelationshipManagerCard\",\"documentName\":\"Relationship Manager Business Card\",\"filePath\":\"/app/welcome_packs/KORE-ENT-03CC8955-1B4F/relationship_manager_card_10",
+    "welcome_pack_id": "KORE-ENT-03CC8955-1B4F",
+    "documents": [
+      {
+        "documentType": "AccountConfirmationLetter",
+        "documentName": "Account Confirmation Letter",
+        "filePath": "/app/welcome_packs/KORE-ENT-03CC8955-1B4F/account_confirmation_letter_1080296271.txt",
+        "fileSizeBytes": 2524,
+        "generatedAt": "2025-11-17T11:44:40.1709618Z"
+      },
+      {
+        "documentType": "RelationshipManagerCard",
+        "documentName": "Relationship Manager Business Card",
+        "filePath": "/app/welcome_packs/KORE-ENT-03CC8955-1B4F/relationship_manager_card_1080296271.txt",
+        "fileSizeBytes": 1191,
+        "generatedAt": "2025-11-17T11:44:40.1732563Z"
+      },
+      {
+        "documentType": "BankOfficerProfile",
+        "documentName": "Bank Officer Profile",
+        "filePath": "/app/welcome_packs/KORE-ENT-03CC8955-1B4F/bank_officer_profile_1080296271.txt",
+        "fileSizeBytes": 1126,
+        "generatedAt": "2025-11-17T11:44:40.175038Z"
+      },
+      {
+        "documentType": "RequirementsChecklist",
+        "documentName": "Requirements Checklist",
+        "filePath": "/app/welcome_packs/KORE-ENT-03CC8955-1B4F/requirements_checklist_1080296271.txt",
+        "fileSizeBytes": 1811,
+        "generatedAt": "2025-11-17T11:44:40.1770144Z"
+      },
+      {
+        "documentType": "TodoList",
+        "documentName": "Todo List",
+        "filePath": "/app/welcome_packs/KORE-ENT-03CC8955-1B4F/todo_list_1080296271.txt",
+        "fileSizeBytes": 1787,
+        "generatedAt": "2025-11-17T11:44:40.1791211Z"
+      }
+    ]
+  },
+  {
+    "name": "Dr Agrippa Damba",
+    "account_number": "1069067494",
+    "kore_id": "KORE-ENT-038C483D-1341",
+    "region": "SA",
+    "relationship_manager": {
+      "fullName": "Thabo Mthembu",
+      "title": "Senior Relationship Manager",
+      "email": "thabo.mthembu@investec.co.za",
+      "phone": "+27 11 286 7000",
+      "department": "Private Banking"
+    },
+    "bank_officer": {
+      "fullName": "Nomsa Dlamini",
+      "title": "Senior Account Administrator",
+      "email": "nomsa.dlamini@investec.co.za",
+      "phone": "+27 11 286 8200",
+      "department": "Account Services"
+    },
+    "status_code": 200,
+    "response": "{\"success\":true,\"welcomePackId\":\"KORE-ENT-04840F13-0F4F\",\"documents\":[{\"documentType\":\"AccountConfirmationLetter\",\"documentName\":\"Account Confirmation Letter\",\"filePath\":\"/app/welcome_packs/KORE-ENT-04840F13-0F4F/account_confirmation_letter_1069067494.txt\",\"fileSizeBytes\":2523,\"generatedAt\":\"2025-11-17T11:44:40.1691698Z\"},{\"documentType\":\"RelationshipManagerCard\",\"documentName\":\"Relationship Manager Business Card\",\"filePath\":\"/app/welcome_packs/KORE-ENT-04840F13-0F4F/relationship_manager_card_10",
+    "welcome_pack_id": "KORE-ENT-04840F13-0F4F",
+    "documents": [
+      {
+        "documentType": "AccountConfirmationLetter",
+        "documentName": "Account Confirmation Letter",
+        "filePath": "/app/welcome_packs/KORE-ENT-04840F13-0F4F/account_confirmation_letter_1069067494.txt",
+        "fileSizeBytes": 2523,
+        "generatedAt": "2025-11-17T11:44:40.1691698Z"
+      },
+      {
+        "documentType": "RelationshipManagerCard",
+        "documentName": "Relationship Manager Business Card",
+        "filePath": "/app/welcome_packs/KORE-ENT-04840F13-0F4F/relationship_manager_card_1069067494.txt",
+        "fileSizeBytes": 1178,
+        "generatedAt": "2025-11-17T11:44:40.1707658Z"
+      },
+      {
+        "documentType": "BankOfficerProfile",
+        "documentName": "Bank Officer Profile",
+        "filePath": "/app/welcome_packs/KORE-ENT-04840F13-0F4F/bank_officer_profile_1069067494.txt",
+        "fileSizeBytes": 1133,
+        "generatedAt": "2025-11-17T11:44:40.1719317Z"
+      },
+      {
+        "documentType": "RequirementsChecklist",
+        "documentName": "Requirements Checklist",
+        "filePath": "/app/welcome_packs/KORE-ENT-04840F13-0F4F/requirements_checklist_1069067494.txt",
+        "fileSizeBytes": 1810,
+        "generatedAt": "2025-11-17T11:44:40.1735017Z"
+      },
+      {
+        "documentType": "TodoList",
+        "documentName": "Todo List",
+        "filePath": "/app/welcome_packs/KORE-ENT-04840F13-0F4F/todo_list_1069067494.txt",
+        "fileSizeBytes": 1786,
+        "generatedAt": "2025-11-17T11:44:40.1749448Z"
+      }
+    ]
+  }
+]

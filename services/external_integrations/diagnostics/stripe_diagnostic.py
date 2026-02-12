@@ -13,12 +13,16 @@ from datetime import datetime
 from pathlib import Path
 import asyncio
 
+
 class StripeEnvironmentDiagnostic:
     """Comprehensive Stripe environment diagnostic and auto-repair system"""
-    
-    def __init__(self, secret_key: Optional[str] = None,
-                 publishable_key: Optional[str] = None,
-                 output_dir: str = "/tmp/stripe_diagnostics"):
+
+    def __init__(
+        self,
+        secret_key: Optional[str] = None,
+        publishable_key: Optional[str] = None,
+        output_dir: str = "/tmp/stripe_diagnostics",
+    ):
         self.logger = logging.getLogger(__name__)
         self.secret_key = secret_key or os.getenv("STRIPE_SECRET_KEY")
         self.publishable_key = publishable_key or os.getenv("STRIPE_PUBLISHABLE_KEY")
@@ -30,9 +34,9 @@ class StripeEnvironmentDiagnostic:
             "account": {},
             "webhooks": [],
             "recommendations": [],
-            "errors": []
+            "errors": [],
         }
-    
+
     def run_diagnostic(self) -> Dict[str, Any]:
         """Execute complete diagnostic workflow"""
         self.logger.info("Starting Stripe environment diagnostic...")
@@ -56,7 +60,7 @@ class StripeEnvironmentDiagnostic:
             self.report["status"]["success"] = False
             self.report["errors"].append(str(e))
             return self.report
-    
+
     def _check_configuration(self) -> Dict[str, Any]:
         """Check API key configuration"""
         config_status = {}
@@ -68,23 +72,34 @@ class StripeEnvironmentDiagnostic:
             return config_status
         config_status["keys_present"] = True
         config_status["mode"] = "test" if "test" in self.secret_key.lower() else "live"
-        config_status["secret_key_format"] = self._validate_key_format(self.secret_key, "secret")
-        config_status["publishable_key_format"] = self._validate_key_format(self.publishable_key, "publishable")
+        config_status["secret_key_format"] = self._validate_key_format(
+            self.secret_key, "secret"
+        )
+        config_status["publishable_key_format"] = self._validate_key_format(
+            self.publishable_key, "publishable"
+        )
         return config_status
-    
+
     def _validate_key_format(self, key: str, key_type: str) -> str:
         """Validate Stripe key format"""
         if key_type == "secret":
-            if key.startswith("sk_test_"): return "valid_test"
-            elif key.startswith("sk_live_"): return "valid_live"
-            elif key.startswith("rk_"): return "restricted_key"
-            else: return "invalid_format"
+            if key.startswith("sk_test_"):
+                return "valid_test"
+            elif key.startswith("sk_live_"):
+                return "valid_live"
+            elif key.startswith("rk_"):
+                return "restricted_key"
+            else:
+                return "invalid_format"
         elif key_type == "publishable":
-            if key.startswith("pk_test_"): return "valid_test"
-            elif key.startswith("pk_live_"): return "valid_live"
-            else: return "invalid_format"
+            if key.startswith("pk_test_"):
+                return "valid_test"
+            elif key.startswith("pk_live_"):
+                return "valid_live"
+            else:
+                return "invalid_format"
         return "unknown"
-    
+
     def _test_api_connectivity(self) -> Dict[str, Any]:
         """Test Stripe API connectivity"""
         result = {"status": {}, "account": {}}
@@ -97,7 +112,7 @@ class StripeEnvironmentDiagnostic:
                 "type": account.get("type"),
                 "country": account.get("country"),
                 "charges_enabled": account.get("charges_enabled"),
-                "payouts_enabled": account.get("payouts_enabled")
+                "payouts_enabled": account.get("payouts_enabled"),
             }
             if account.get("type") != "standard":
                 result["status"]["platform_linked"] = True
@@ -108,7 +123,7 @@ class StripeEnvironmentDiagnostic:
             self.report["errors"].append(f"API error: {str(e)}")
             result["status"]["api_connected"] = False
         return result
-    
+
     def _check_webhooks(self) -> Dict[str, Any]:
         """Check webhook endpoint configuration"""
         result = {"webhooks": []}
@@ -116,41 +131,57 @@ class StripeEnvironmentDiagnostic:
             stripe.api_key = self.secret_key
             endpoints = stripe.WebhookEndpoint.list(limit=100)
             for endpoint in endpoints.get("data", []):
-                result["webhooks"].append({
-                    "url": endpoint.get("url"),
-                    "enabled_events": endpoint.get("enabled_events", [])
-                })
+                result["webhooks"].append(
+                    {
+                        "url": endpoint.get("url"),
+                        "enabled_events": endpoint.get("enabled_events", []),
+                    }
+                )
             if not result["webhooks"]:
-                self.report["recommendations"].append("No webhook endpoints configured.")
+                self.report["recommendations"].append(
+                    "No webhook endpoints configured."
+                )
         except Exception as e:
             self.logger.warning(f"Webhook check failed: {e}")
         return result
-    
+
     def _generate_recommendations(self):
         """Generate recommendations based on diagnostic results"""
         if self.report["status"].get("mode") == "live":
-            self.report["recommendations"].append("Using live mode keys. Ensure secure storage.")
-    
+            self.report["recommendations"].append(
+                "Using live mode keys. Ensure secure storage."
+            )
+
     def save_json_report(self) -> str:
         """Save diagnostic report as JSON"""
-        report_path = self.output_dir / f"stripe_diagnostic_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-        with open(report_path, 'w') as f:
+        report_path = (
+            self.output_dir
+            / f"stripe_diagnostic_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        )
+        with open(report_path, "w") as f:
             json.dump(self.report, f, indent=4)
         return str(report_path)
 
-async def run_full_diagnostic_workflow(auto_repair: bool = False, save_pdf: bool = False) -> Dict[str, Any]:
+
+async def run_full_diagnostic_workflow(
+    auto_repair: bool = False, save_pdf: bool = False
+) -> Dict[str, Any]:
     """Run complete diagnostic workflow"""
     diagnostic = StripeEnvironmentDiagnostic()
     report = diagnostic.run_diagnostic()
     report["json_report_path"] = diagnostic.save_json_report()
     return report
 
+
 def main():
     """CLI entry point"""
     diagnostic = StripeEnvironmentDiagnostic()
     result = diagnostic.run_diagnostic()
-    print(f"\nStripe Diagnostic: {'SUCCESS' if result['status'].get('success') else 'FAILED'}")
+    print(
+        f"\nStripe Diagnostic: {'SUCCESS' if result['status'].get('success') else 'FAILED'}"
+    )
     print(f"JSON Report: {diagnostic.save_json_report()}")
+
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)

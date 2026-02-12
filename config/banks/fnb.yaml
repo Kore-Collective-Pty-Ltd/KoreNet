@@ -1,0 +1,180 @@
+# First National Bank (FNB) - South Africa
+# KoreNet Bank Profile Configuration
+# Config-Only Architecture - No code changes required to add this bank
+
+bankCode: FNB
+bankName: "First National Bank Limited"
+swiftCode: "FIRNZAJJ"
+
+jurisdiction:
+  country: "ZA"
+  regulator: "SARB"
+  region: "AFRICA"
+  timezone: "Africa/Johannesburg"
+  complianceFrameworks:
+    - "FATF"
+    - "Basel III"
+    - "FICA"
+    - "POPIA"
+    - "NCA"
+
+ledgerModel:
+  type: "NOSTRO_VOSTRO"
+  accountingStandard: "IFRS"
+  baseCurrency: "ZAR"
+  supportedCurrencies:
+    - "ZAR"
+    - "USD"
+    - "EUR"
+    - "GBP"
+    - "BWP"
+    - "NAD"
+    - "SZL"
+    - "LSL"
+  reconciliationMode: "REAL_TIME"
+  ledgerSyncTargets:
+    - "ULL"
+    - "UBL"
+    - "CoreLedger"
+    - "KoreLedger"
+    - "TreasuryLedger"
+
+debitSource:
+  primarySource: "VAULT"
+  fallbackSource: "NOSTRO"
+  prefundingRequired: false
+  minimumBalance: 10000
+  overdraftAllowed: true
+  overdraftLimit: 50000000
+
+creditGLGuidance:
+  defaultCreditGL: "GL-FNB-CR-001"
+  glMappings:
+    SWIFT_INCOMING: "GL-FNB-CR-SWIFT"
+    EFT_INCOMING: "GL-FNB-CR-EFT"
+    RTGS_INCOMING: "GL-FNB-CR-RTGS"
+    INTERNAL_TRANSFER: "GL-FNB-CR-INT"
+  postingRules:
+    - transactionType: "SWIFT_INCOMING"
+      glCode: "GL-FNB-CR-SWIFT"
+      requiresApproval: true
+      approvalThreshold: 10000000
+    - transactionType: "EFT_INCOMING"
+      glCode: "GL-FNB-CR-EFT"
+      requiresApproval: false
+      approvalThreshold: 0
+    - transactionType: "RTGS_INCOMING"
+      glCode: "GL-FNB-CR-RTGS"
+      requiresApproval: true
+      approvalThreshold: 5000000
+
+prohibitedRoutes:
+  blockedCountries:
+    - "KP"
+    - "IR"
+    - "SY"
+    - "CU"
+    - "VE"
+  blockedBanks: []
+  blockedTransactionTypes:
+    - "CRYPTO_DIRECT"
+  sanctionsLists:
+    - "OFAC_SDN"
+    - "UN_CONSOLIDATED"
+    - "EU_SANCTIONS"
+    - "SARB_SANCTIONS"
+  highRiskJurisdictions:
+    - "AF"
+    - "MM"
+    - "YE"
+    - "LY"
+
+postingSLA:
+  domesticPayments:
+    standardSLA: "PT2H"
+    expressSLA: "PT30M"
+    cutoffTime: "16:00"
+  internationalPayments:
+    standardSLA: "P1D"
+    expressSLA: "PT4H"
+    cutoffTime: "14:00"
+  settlementWindows:
+    - name: "SARB_SAMOS"
+      startTime: "07:00"
+      endTime: "17:00"
+      daysOfWeek: [1, 2, 3, 4, 5]
+    - name: "REAL_TIME_CLEARING"
+      startTime: "00:00"
+      endTime: "23:59"
+      daysOfWeek: [1, 2, 3, 4, 5, 6, 7]
+
+sentinelThresholds:
+  transactionLimits:
+    singleTransaction: 500000000
+    dailyAggregate: 2000000000
+    weeklyAggregate: 10000000000
+    monthlyAggregate: 40000000000
+  alertThresholds:
+    tier1: 1000000
+    tier2: 10000000
+    tier3: 50000000
+    tier4: 150000000
+  velocityLimits:
+    maxTransactionsPerHour: 100
+    maxTransactionsPerDay: 500
+    maxUniqueRecipients: 50
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+
+artefactWording:
+  bankLetterhead: "/templates/letterheads/fnb_letterhead.html"
+  legalDisclaimer: "First National Bank Limited is a registered bank in South Africa (Reg. No. 1929/001225/06). This document is confidential and intended solely for the addressee."
+  paymentConfirmationTemplate: "/templates/confirmations/fnb_payment_confirmation.html"
+  mt103Template: "/templates/swift/fnb_mt103.html"
+  complianceCertificateTemplate: "/templates/compliance/fnb_compliance_cert.html"
+  brandingGuidelines:
+    primaryColor: "#009639"
+    secondaryColor: "#FFFFFF"
+    logoPath: "/assets/logos/fnb_logo.svg"
+    fontFamily: "FNB Sans, Arial, sans-serif"
+
+paymentRails:
+  - type: "REAL_TIME"
+    enabled: true
+    priority: 1
+    maxAmount: 5000000
+    fees:
+      fixed: 0
+      percentage: 0
+  - type: "EFT"
+    enabled: true
+    priority: 2
+    maxAmount: 50000000
+    fees:
+      fixed: 15
+      percentage: 0
+  - type: "RTGS"
+    enabled: true
+    priority: 3
+    maxAmount: 999999999999
+    fees:
+      fixed: 500
+      percentage: 0.001
+  - type: "SWIFT"
+    enabled: true
+    priority: 4
+    maxAmount: 999999999999
+    fees:
+      fixed: 350
+      percentage: 0.0015
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_INSTITUTIONAL"
+  multiSigThreshold: 2
+  lickVariant: "sovereign"

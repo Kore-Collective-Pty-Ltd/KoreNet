@@ -17,6 +17,7 @@ spec:
           objectName: korenetvip
           objectType: secret
   secretObjects:
+<<<<<<< HEAD
     - secretName: korenet-api-tls
       type: kubernetes.io/tls
       data:
@@ -31,3 +32,34 @@ spec:
           key: tls.crt
         - objectName: korenetvip
           key: tls.key
+||||||| 060b56cd9
+  - secretName: wildcard-korenet-tls
+    type: kubernetes.io/tls
+    data:
+      - objectName: wildcardcloudcert
+        key: tls.crt
+      - objectName: wildcardcloudcert
+        key: tls.key
+  - secretName: wildcard-vip-tls
+    type: kubernetes.io/tls
+    data:
+      - objectName: wildcardvipcert
+        key: tls.crt
+      - objectName: wildcardvipcert
+        key: tls.key
+=======
+  - secretName: wildcard-korenet-tls
+    type: kubernetes.io/tls
+    data:
+      - objectName: korenetcloud
+        key: tls.crt
+      - objectName: korenetcloud
+        key: tls.key
+  - secretName: wildcard-vip-tls
+    type: kubernetes.io/tls
+    data:
+      - objectName: wildcardvipcert
+        key: tls.crt
+      - objectName: wildcardvipcert
+        key: tls.key
+>>>>>>> origin/main

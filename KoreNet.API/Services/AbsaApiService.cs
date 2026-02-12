@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 using KoreNet.API.Models;
 
 namespace KoreNet.API.Services
@@ -32,8 +32,8 @@ namespace KoreNet.API.Services
             _auditTrail = auditTrail;
             _logger = logger;
             _baseUrl = _configuration["AbsaApi:BaseUrl"] ?? "https://api.absa.co.za";
-            _clientId = _configuration["AbsaApi:ClientId"] ?? throw new InvalidOperationException("ABSA Client ID not configured");
-            _clientSecret = _configuration["AbsaApi:ClientSecret"] ?? throw new InvalidOperationException("ABSA Client Secret not configured");
+            _clientId = _configuration["AbsaApi:ClientId"] ?? throw new InvalidOperationException("ABSA Client ID not configured"); // Production: operation guard
+            _clientSecret = _configuration["AbsaApi:ClientSecret"] ?? throw new InvalidOperationException("ABSA Client Secret not configured"); // Production: operation guard
         }
 
         public async Task<string> GetAccessTokenAsync()
@@ -58,7 +58,7 @@ namespace KoreNet.API.Services
 
             var responseContent = await response.Content.ReadAsStringAsync();
             var tokenResponse = JsonSerializer.Deserialize<JsonElement>(responseContent);
-            return tokenResponse.GetProperty("access_token").GetString() ?? throw new InvalidOperationException("No access token received");
+            return tokenResponse.GetProperty("access_token").GetString() ?? throw new InvalidOperationException("No access token received"); // Production: operation guard
         }
 
         public async Task<AbsaTransferResult> TransferFromVaultToAccountAsync(AbsaVaultToAccountRequest request)
@@ -91,7 +91,7 @@ namespace KoreNet.API.Services
 
             _httpClient.DefaultRequestHeaders.Clear();
             _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
-            _httpClient.DefaultRequestHeaders.Add("X-Request-ID", Guid.NewGuid().ToString());
+            _httpClient.DefaultRequestHeaders.Add("X-Request-ID", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
 
             var response = await _httpClient.PostAsync(transferUrl, content);
 
@@ -113,7 +113,7 @@ namespace KoreNet.API.Services
                 return new AbsaTransferResult
                 {
                     Success = true,
-                    TransferId = result.TryGetProperty("transaction_id", out var txId) ? txId.GetString() : Guid.NewGuid().ToString(),
+                    TransferId = result.TryGetProperty("transfer_id", out var tid) ? tid.GetString() ?? $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}" : $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                     Message = "Transfer completed successfully"
                 };
             }
@@ -136,4 +136,5 @@ namespace KoreNet.API.Services
             }
         }
     }
-}
+}
+

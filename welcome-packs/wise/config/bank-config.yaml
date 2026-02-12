@@ -1,0 +1,37 @@
+bank:
+  name: "Wise Payments Limited"
+  swiftCode: "TRWIBEB1"
+  branchCode: "WISE"
+  country: "GB"
+  currency: "GBP"
+  jurisdiction: "FCA"
+  riskClass: "LOW"
+  slaPostingMaxHours: 1
+  earlyEscalationEnabled: true
+  
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "PAYMENT_PROVIDER"
+  complianceLevel: "TIER_1_FINTECH"
+  weeklyLimit: 500000000.00
+  dailyLimit: 150000000.00
+  singleTransactionLimit: 50000000.00
+  multiSigThreshold: 2
+  
+paymentRails:
+  - type: "WISE_INSTANT"
+    enabled: true
+  - type: "FPS"
+    enabled: true
+  - type: "SEPA"
+    enabled: true
+  - type: "SWIFT"
+    enabled: true
+
+regulators:
+  - "FCA"
+  - "FSCA"
+
+branding:
+  primaryColorHex: "#00B9FF"
+  secondaryColorHex: "#163300"

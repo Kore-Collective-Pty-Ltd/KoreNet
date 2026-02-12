@@ -1,0 +1,104 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: omniversal-integration-config
+  namespace: {{ .Values.global.namespace | default "default" }}
+  labels:
+    app: korenet
+    component: omniversal-integration
+    version: {{ .Values.global.version | default "7.7.7" }}
+data:
+  omniversal-config.json: |
+    {
+      "EnableHttp2": true,
+      "EnableGrpc": true,
+      "EnableTls": true,
+      "EnableMtls": true,
+      "EnableZeroTrust": true,
+      "EnableLickAuth": true,
+      "EnableUniversalLick": true,
+      "EnableJwtAuth": true,
+      "EnableKoreId": true,
+      "EnableAiMl": true,
+      "EnableNvidiaAiFoundry": true,
+      "EnableEscrowSmartContracts": true,
+      "EnableOrchestration": true,
+      "EnableCrossModuleIntegration": true,
+      "EnableUniversalVisibility": true,
+      "EnableSentinelPersonas": true,
+      "EnableWatchdog": true,
+      "PersonaLevels": [
+        "standard",
+        "advanced",
+        "expert",
+        "master",
+        "enterprise",
+        "world-expert",
+        "military"
+      ],
+      "ToolboxItems": [
+        "curl",
+        "grpccurl",
+        "korectl",
+        "sentinelcli",
+        "lick-cli",
+        "wget",
+        "jq",
+        "yq"
+      ],
+      "Http2": {
+        "Enabled": true,
+        "MaxConcurrentStreams": 100,
+        "InitialWindowSize": 65535,
+        "MaxFrameSize": 16384,
+        "MaxHeaderListSize": 8192
+      },
+      "Grpc": {
+        "Enabled": true,
+        "MaxReceiveMessageSize": 52428800,
+        "MaxSendMessageSize": 52428800,
+        "KeepAliveTime": 30,
+        "KeepAliveTimeout": 10,
+        "PermitKeepAliveWithoutCalls": true
+      },
+      "Tls": {
+        "Enabled": true,
+        "RequireMutualTls": true,
+        "CertificatePath": "/etc/certs/tls.crt",
+        "KeyPath": "/etc/certs/tls.key",
+        "CaCertPath": "/etc/certs/ca.crt",
+        "TlsSecretName": "korenetcloud",
+        "AllowedProtocols": ["TLSv1.2", "TLSv1.3"]
+      },
+      "ZeroTrust": {
+        "Enabled": true,
+        "RequireCertificateValidation": true,
+        "RequireIdentityVerification": true,
+        "RequireRequestSigning": true,
+        "CertificateRotationDays": 90
+      },
+      "LickAuth": {
+        "Enabled": true,
+        "EnableUniversalLick": true,
+        "HmacAlgorithm": "HMACSHA256",
+        "TimestampToleranceSeconds": 300,
+        "RequireBothLickTypes": true
+      },
+      "JwtAuth": {
+        "Enabled": true,
+        "Issuer": "korenet.cloud",
+        "Audience": "api.korenet.cloud",
+        "ExpirationMinutes": 60,
+        "ValidateIssuer": true,
+        "ValidateAudience": true,
+        "ValidateLifetime": true,
+        "ValidateIssuerSigningKey": true
+      },
+      "AiMl": {
+        "Enabled": true,
+        "EnableNvidiaAiFoundry": true,
+        "EnableUniversalAiOrchestration": true,
+        "MaxParallelModules": 60,
+        "OrchestrationTimeoutSeconds": 300
+      }
+    }

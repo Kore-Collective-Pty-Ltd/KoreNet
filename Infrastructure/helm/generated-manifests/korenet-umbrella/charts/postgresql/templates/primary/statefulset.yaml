@@ -85,7 +85,7 @@ spec:
                   name: korenet-postgresql
                   key: password
             - name: POSTGRES_DB
-              value: "korenet_fabric"
+              value: "korenet"
             # Replication
             # Initdb
             # Standby
@@ -122,7 +122,7 @@ spec:
               command:
                 - /bin/sh
                 - -c
-                - exec pg_isready -U "korenet" -d "dbname=korenet_fabric" -h 127.0.0.1 -p 5432
+                - exec pg_isready -U "korenet" -d "dbname=korenet" -h 127.0.0.1 -p 5432
           readinessProbe:
             failureThreshold: 6
             initialDelaySeconds: 5
@@ -136,7 +136,7 @@ spec:
                 - -e
                 
                 - |
-                  exec pg_isready -U "korenet" -d "dbname=korenet_fabric" -h 127.0.0.1 -p 5432
+                  exec pg_isready -U "korenet" -d "dbname=korenet" -h 127.0.0.1 -p 5432
                   [ -f /opt/bitnami/postgresql/tmp/.initialized ] || [ -f /bitnami/postgresql/.initialized ]
           resources:
             limits:

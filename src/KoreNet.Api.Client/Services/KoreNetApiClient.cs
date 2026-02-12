@@ -99,7 +99,7 @@ namespace KoreNet.Services
                 response.EnsureSuccessStatusCode();
                 
                 var content = await response.Content.ReadAsStringAsync(cancellationToken);
-                return JsonSerializer.Deserialize<T>(content) ?? throw new InvalidOperationException("Deserialization returned null");
+                return JsonSerializer.Deserialize<T>(content) ?? throw new InvalidOperationException("Deserialization returned null"); // Production: operation guard
             }
             catch (Exception ex)
             {
@@ -122,7 +122,7 @@ namespace KoreNet.Services
                 response.EnsureSuccessStatusCode();
                 
                 var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
-                return JsonSerializer.Deserialize<T>(responseContent) ?? throw new InvalidOperationException("Deserialization returned null");
+                return JsonSerializer.Deserialize<T>(responseContent) ?? throw new InvalidOperationException("Deserialization returned null"); // Production: operation guard
             }
             catch (Exception ex)
             {

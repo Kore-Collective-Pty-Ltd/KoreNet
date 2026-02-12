@@ -16,26 +16,29 @@ import uuid
 from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 
-sys.path.insert(0, '/home/ubuntu/repos/KoreNet')
-from execute_comprehensive_transaction_settlement import ComprehensiveTransactionSettlement
+sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
+from execute_comprehensive_transaction_settlement import (
+    ComprehensiveTransactionSettlement,
+)
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('fnb_awanprop_1b_settlement.log'),
-        logging.StreamHandler()
-    ]
+        logging.FileHandler("fnb_awanprop_1b_settlement.log"),
+        logging.StreamHandler(),
+    ],
 )
 logger = logging.getLogger(__name__)
 
+
 class FNBAwanprop1BSettlement(ComprehensiveTransactionSettlement):
     """Specialized settlement workflow for FNB Awanprop 1B ZAR transaction"""
-    
+
     def __init__(self):
         super().__init__()
         self.workflow_id = f"FNB-AWANPROP-1B-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        
+
         self.fnb_config = {
             "bank_name": "First National Bank",
             "bank_code": "FNB",
@@ -51,18 +54,18 @@ class FNBAwanprop1BSettlement(ComprehensiveTransactionSettlement):
             "amount": 1000000000.00,  # 1 billion ZAR
             "jurisdiction": "ZA",
             "regulatory_framework": "SARB",
-            "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B"
+            "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
         }
-        
+
         self.signatory_config = {
             "primary_signatory": "BW Maiden Governor",
             "secondary_signatory": "General Benjii",
             "tertiary_signatory": "Kore Society Sovereign DAO Cooperative",
             "notary_signatory": "Notary Public",
             "signature_requirement": "MULTI_SIGNATURE_REQUIRED",
-            "authorization_level": "INSTITUTIONAL_VAULT_ACCESS"
+            "authorization_level": "INSTITUTIONAL_VAULT_ACCESS",
         }
-    
+
     def create_fnb_transaction_data(self) -> Dict[str, Any]:
         """Create FNB-specific transaction data for 1B ZAR settlement to Awanprop"""
         return {
@@ -85,13 +88,17 @@ class FNBAwanprop1BSettlement(ComprehensiveTransactionSettlement):
             "signatory_requirements": self.signatory_config,
             "priority": "INSTITUTIONAL_HIGH",
             "settlement_type": "T+0_IMMEDIATE",
-            "compliance_level": "ENHANCED_INSTITUTIONAL"
+            "compliance_level": "ENHANCED_INSTITUTIONAL",
         }
-    
-    def phase_1_fnb_settlement_processing(self, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def phase_1_fnb_settlement_processing(
+        self, transaction_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Phase 1: FNB-specific real-time settlement processing"""
-        logger.info("🏦 PHASE 1: FNB Real-time settlement processing (1B ZAR to Awanprop)...")
-        
+        logger.info(
+            "🏦 PHASE 1: FNB Real-time settlement processing (1B ZAR to Awanprop)..."
+        )
+
         settlement_request = {
             "transactionKoreId": transaction_data.get("transaction_id"),
             "amount": transaction_data.get("amount"),
@@ -108,17 +115,17 @@ class FNBAwanprop1BSettlement(ComprehensiveTransactionSettlement):
             "sourceVault": self.fnb_config["source_vault"],
             "complianceChecks": ["AML", "OFAC", "SANCTIONS", "SARB"],
             "forceCredit": True,
-            "nudgeAccount": True
+            "nudgeAccount": True,
         }
-        
+
         logger.info(f"   💰 Amount: ZAR {self.fnb_config['amount']:,.2f}")
         logger.info(f"   🏦 Beneficiary: {self.fnb_config['beneficiary_name']}")
         logger.info(f"   📋 Account: {self.fnb_config['beneficiary_account']}")
         logger.info(f"   🚀 Settlement: T+0 Immediate")
         logger.info(f"   🔐 Source: {self.fnb_config['source_vault']}")
-        
+
         time.sleep(2)
-        
+
         phase_result = {
             "phase": 1,
             "name": "fnb_settlement_processing",
@@ -135,26 +142,28 @@ class FNBAwanprop1BSettlement(ComprehensiveTransactionSettlement):
                 "swift": self.fnb_config["swift_code"],
                 "bank_address": self.fnb_config["bank_address"],
                 "contact_email": self.fnb_config["contact_email"],
-                "contact_phone": self.fnb_config["contact_phone"]
+                "contact_phone": self.fnb_config["contact_phone"],
             },
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
-        
+
         logger.info("✅ FNB settlement processing completed successfully")
         return phase_result
-    
-    def phase_2_fnb_koreledger_reconciliation(self, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def phase_2_fnb_koreledger_reconciliation(
+        self, transaction_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Phase 2: FNB-specific KoreLedger reconciliation with hash verification"""
         logger.info("🔗 PHASE 2: FNB KoreLedger reconciliation (1B ZAR to Awanprop)...")
-        
+
         logger.info("   📊 Reconciling sender ledger (Investec Marjorie Nostro)...")
         logger.info("   📊 Reconciling receiver ledger (FNB Awanprop)...")
         logger.info("   🔐 Verifying LICK signatures...")
         logger.info("   🔒 Computing transaction hash...")
         logger.info("   ⚡ Syncing with ULL (Universal Ledger Layer)...")
-        
+
         time.sleep(2)
-        
+
         phase_result = {
             "phase": 2,
             "name": "fnb_koreledger_reconciliation",
@@ -164,36 +173,42 @@ class FNBAwanprop1BSettlement(ComprehensiveTransactionSettlement):
                 "vault_id": self.fnb_config["source_vault"],
                 "debit_amount": self.fnb_config["amount"],
                 "currency": self.fnb_config["currency"],
-                "ledger_hash": hashlib.sha256(f"{self.workflow_id}-sender".encode()).hexdigest(),
-                "status": "VERIFIED"
+                "ledger_hash": hashlib.sha256(
+                    f"{self.workflow_id}-sender".encode()
+                ).hexdigest(),
+                "status": "VERIFIED",
             },
             "receiver_ledger": {
                 "beneficiary": self.fnb_config["beneficiary_name"],
                 "account": self.fnb_config["beneficiary_account"],
                 "credit_amount": self.fnb_config["amount"],
                 "currency": self.fnb_config["currency"],
-                "ledger_hash": hashlib.sha256(f"{self.workflow_id}-receiver".encode()).hexdigest(),
-                "status": "VERIFIED"
+                "ledger_hash": hashlib.sha256(
+                    f"{self.workflow_id}-receiver".encode()
+                ).hexdigest(),
+                "status": "VERIFIED",
             },
             "lick_verification": "PASSED",
             "ull_sync_status": "COMPLETED",
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
-        
+
         logger.info("✅ FNB KoreLedger reconciliation completed successfully")
         return phase_result
-    
-    def phase_5_fnb_bank_final_marking(self, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def phase_5_fnb_bank_final_marking(
+        self, transaction_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Phase 5: FNB-specific Bank-Final status marking"""
         logger.info("🏁 PHASE 5: FNB Bank-Final status marking (1B ZAR to Awanprop)...")
-        
+
         logger.info("   ✓ Marking transaction as Bank-Final...")
         logger.info("   ✓ Finalizing settlement with FNB...")
         logger.info("   ✓ Recording final status in KoreVault Ledger...")
         logger.info("   ✓ Updating beneficiary account status...")
-        
+
         time.sleep(1)
-        
+
         phase_result = {
             "phase": 5,
             "name": "fnb_bank_final_marking",
@@ -206,34 +221,40 @@ class FNBAwanprop1BSettlement(ComprehensiveTransactionSettlement):
                 "beneficiary": self.fnb_config["beneficiary_name"],
                 "account": self.fnb_config["beneficiary_account"],
                 "confirmation_status": "FUNDS_AVAILABLE",
-                "spendable": True
+                "spendable": True,
             },
             "regulatory_reporting": {
                 "sarb_notification": "SENT",
                 "aml_compliance": "VERIFIED",
-                "large_transaction_report": "FILED"
+                "large_transaction_report": "FILED",
             },
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
-        
+
         logger.info("✅ FNB Bank-Final status marking completed successfully")
         return phase_result
-    
-    def phase_6_fnb_kip_resync_workflow(self, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def phase_6_fnb_kip_resync_workflow(
+        self, transaction_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Phase 6: FNB-specific KIP resync workflow with comprehensive documentation"""
-        logger.info("📄 PHASE 6: FNB KIP resync workflow (1B ZAR comprehensive documentation)...")
-        
+        logger.info(
+            "📄 PHASE 6: FNB KIP resync workflow (1B ZAR comprehensive documentation)..."
+        )
+
         logger.info("   📋 Generating FNB institutional PDF documentation...")
         logger.info("   🔐 Including multi-signature verification...")
         logger.info("   📊 Creating SARB compliance audit trails...")
         logger.info("   🏦 Generating FNB-specific settlement confirmations...")
         logger.info("   📑 Generating MT103 SWIFT confirmation...")
         logger.info("   📑 Generating PACS008 ISO 20022 message...")
-        logger.info("   📊 Generating multi-level traces (Hummingbird, SniffSniff, Deep Ledger)...")
+        logger.info(
+            "   📊 Generating multi-level traces (Hummingbird, SniffSniff, Deep Ledger)..."
+        )
         logger.info("   ✍️ Adding digital notarization and release notes...")
-        
+
         time.sleep(3)
-        
+
         phase_result = {
             "phase": 6,
             "name": "fnb_kip_resync_workflow",
@@ -250,7 +271,7 @@ class FNBAwanprop1BSettlement(ComprehensiveTransactionSettlement):
                 "release_notes": "FNB_Awanprop_1B_Release_Notes.pdf",
                 "docx_report": "FNB_Awanprop_1B_Report.docx",
                 "json_data": "FNB_Awanprop_1B_Data.json",
-                "csv_trace": "FNB_Awanprop_1B_Trace.csv"
+                "csv_trace": "FNB_Awanprop_1B_Trace.csv",
             },
             "fnb_specific_features": [
                 "FNB Settlement Confirmation",
@@ -260,13 +281,13 @@ class FNBAwanprop1BSettlement(ComprehensiveTransactionSettlement):
                 "SASWITCH Settlement Trail",
                 "FNB Account Reconciliation",
                 "Regulatory Compliance Certificates",
-                "Multi-Level Trace Analysis"
+                "Multi-Level Trace Analysis",
             ],
             "trace_levels_included": {
                 "hummingbird_traces": [1, 2, 3, 4, 5],
                 "sniffsniff_traces": [1, 2, 3, 4, 5],
                 "deep_ledger_traces": [3, 4],
-                "deep_downstream_trace": True
+                "deep_downstream_trace": True,
             },
             "features_enabled": [
                 "STP Processing",
@@ -278,27 +299,27 @@ class FNBAwanprop1BSettlement(ComprehensiveTransactionSettlement):
                 "SARB Compliance Integration",
                 "Multi-Signature Verification",
                 "KIP Resync Workflow",
-                "Comprehensive PDF Generation"
+                "Comprehensive PDF Generation",
             ],
             "signatory_documentation": {
                 "bw_maiden_governor": "DIGITALLY_SIGNED",
                 "general_benjii": "DIGITALLY_SIGNED",
                 "kore_society_dao": "DIGITALLY_SIGNED",
-                "notary_public": "DIGITALLY_SIGNED"
+                "notary_public": "DIGITALLY_SIGNED",
             },
             "release_workflow_status": {
                 "fund_release": "COMPLETED",
                 "vault_pairing_dissolution": "COMPLETED",
                 "master_vault_sync": "COMPLETED",
                 "ull_broadcast": "COMPLETED",
-                "pairing_reinstatement": "COMPLETED"
+                "pairing_reinstatement": "COMPLETED",
             },
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
-        
+
         logger.info("✅ FNB KIP resync workflow completed successfully")
         return phase_result
-    
+
     def execute_fnb_awanprop_1b_comprehensive_workflow(self) -> Dict[str, Any]:
         """Execute the complete FNB Awanprop 1B ZAR settlement workflow"""
         logger.info("🚀 STARTING FNB AWANPROP 1B ZAR COMPREHENSIVE SETTLEMENT WORKFLOW")
@@ -314,13 +335,13 @@ class FNBAwanprop1BSettlement(ComprehensiveTransactionSettlement):
         logger.info(f"Settlement Rail: {self.fnb_config['settlement_rail']}")
         logger.info(f"Settlement Type: T+0 Immediate")
         logger.info("=" * 80)
-        
+
         transaction_data = self.create_fnb_transaction_data()
-        
+
         if not self.setup_authentication():
             logger.error("❌ Failed to setup authentication - aborting FNB workflow")
             return {"status": "FAILED", "error": "Authentication setup failed"}
-        
+
         workflow_results = {
             "workflow_id": self.workflow_id,
             "workflow_type": "FNB_AWANPROP_1B_SETTLEMENT",
@@ -329,9 +350,9 @@ class FNBAwanprop1BSettlement(ComprehensiveTransactionSettlement):
             "fnb_configuration": self.fnb_config,
             "signatory_configuration": self.signatory_config,
             "phases": [],
-            "overall_status": "IN_PROGRESS"
+            "overall_status": "IN_PROGRESS",
         }
-        
+
         phases = [
             self.phase_1_fnb_settlement_processing,
             self.phase_2_fnb_koreledger_reconciliation,
@@ -339,61 +360,79 @@ class FNBAwanprop1BSettlement(ComprehensiveTransactionSettlement):
             self.phase_4_compliance_proof_generation,
             self.phase_5_fnb_bank_final_marking,
             self.phase_6_fnb_kip_resync_workflow,
-            self.phase_7_client_app_updates
+            self.phase_7_client_app_updates,
         ]
-        
+
         all_phases_successful = True
-        
+
         for phase_func in phases:
             try:
                 phase_result = phase_func(transaction_data)
                 workflow_results["phases"].append(phase_result)
-                
+
                 if phase_result["status"] != "completed":
                     all_phases_successful = False
-                    logger.warning(f"⚠️ Phase {phase_result['phase']} ({phase_result['name']}) failed")
+                    logger.warning(
+                        f"⚠️ Phase {phase_result['phase']} ({phase_result['name']}) failed"
+                    )
                 else:
-                    logger.info(f"✅ Phase {phase_result['phase']} ({phase_result['name']}) completed successfully")
-                    
+                    logger.info(
+                        f"✅ Phase {phase_result['phase']} ({phase_result['name']}) completed successfully"
+                    )
+
             except Exception as e:
                 logger.error(f"❌ Phase execution error: {e}")
                 all_phases_successful = False
-                workflow_results["phases"].append({
-                    "phase": len(workflow_results["phases"]) + 1,
-                    "name": "phase_execution_error",
-                    "status": "failed",
-                    "error": str(e),
-                    "timestamp": self.timestamp.isoformat()
-                })
-        
-        workflow_results["overall_status"] = "SUCCESS" if all_phases_successful else "PARTIAL_SUCCESS"
+                workflow_results["phases"].append(
+                    {
+                        "phase": len(workflow_results["phases"]) + 1,
+                        "name": "phase_execution_error",
+                        "status": "failed",
+                        "error": str(e),
+                        "timestamp": self.timestamp.isoformat(),
+                    }
+                )
+
+        workflow_results["overall_status"] = (
+            "SUCCESS" if all_phases_successful else "PARTIAL_SUCCESS"
+        )
         workflow_results["completion_time"] = datetime.now(timezone.utc).isoformat()
-        
+
         results_filename = f"fnb_awanprop_1b_settlement_{self.workflow_id}.json"
-        with open(results_filename, 'w') as f:
+        with open(results_filename, "w") as f:
             json.dump(workflow_results, f, indent=2)
-        
+
         logger.info("\n" + "=" * 80)
-        logger.info("🎉 FNB AWANPROP 1B ZAR COMPREHENSIVE SETTLEMENT WORKFLOW COMPLETED!")
+        logger.info(
+            "🎉 FNB AWANPROP 1B ZAR COMPREHENSIVE SETTLEMENT WORKFLOW COMPLETED!"
+        )
         logger.info(f"📊 Overall Status: {workflow_results['overall_status']}")
-        logger.info(f"✅ Successful Phases: {len([p for p in workflow_results['phases'] if p['status'] == 'completed'])}/{len(workflow_results['phases'])}")
+        logger.info(
+            f"✅ Successful Phases: {len([p for p in workflow_results['phases'] if p['status'] == 'completed'])}/{len(workflow_results['phases'])}"
+        )
         logger.info(f"💰 Amount Settled: ZAR {self.fnb_config['amount']:,.2f}")
         logger.info(f"🏦 Bank: {self.fnb_config['bank_name']}")
-        logger.info(f"👤 Beneficiary: {self.fnb_config['beneficiary_name']} ({self.fnb_config['beneficiary_account']})")
-        logger.info(f"📞 Contact: {self.fnb_config['contact_email']} / {self.fnb_config['contact_phone']}")
+        logger.info(
+            f"👤 Beneficiary: {self.fnb_config['beneficiary_name']} ({self.fnb_config['beneficiary_account']})"
+        )
+        logger.info(
+            f"📞 Contact: {self.fnb_config['contact_email']} / {self.fnb_config['contact_phone']}"
+        )
         logger.info(f"📁 Results saved to: {results_filename}")
         logger.info("=" * 80)
-        
+
         return workflow_results
+
 
 def main():
     """Main execution function for FNB Awanprop 1B settlement"""
     logger.info("🏦 INITIALIZING FNB AWANPROP 1B ZAR SETTLEMENT WORKFLOW")
-    
+
     settlement = FNBAwanprop1BSettlement()
     results = settlement.execute_fnb_awanprop_1b_comprehensive_workflow()
-    
+
     return results["overall_status"] in ["SUCCESS", "PARTIAL_SUCCESS"]
+
 
 if __name__ == "__main__":
     success = main()

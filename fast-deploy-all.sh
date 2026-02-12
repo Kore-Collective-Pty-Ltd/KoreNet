@@ -112,7 +112,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenetcloud
+    - secretName: wildcardcloudcert
       hosts:
         - ${NAME}.korenet.cloud
 VALUESEOF

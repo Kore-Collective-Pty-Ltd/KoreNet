@@ -1,0 +1,256 @@
+# KoreOne Card Issuance Service
+# Supports multiple card networks (MASTERCARD, VISA) and product tiers (WORLD_ELITE, INFINITE, etc.)
+# Production configuration for akskoreneet cluster
+
+replicaCount: 3
+
+image:
+  repository: korenetsacr.azurecr.io/koreone-card-issuance
+  tag: "7.7.7"
+  pullPolicy: Always
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: "koreone-card-issuance"
+
+serviceAccount:
+  create: false
+  name: "korenet-deploy"
+  annotations: {}
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+
+service:
+  type: ClusterIP
+  httpPort: 80
+  grpcPort: 50051
+  annotations:
+    service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: card-issuance.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - card-issuance.korenet.cloud
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 500m
+    memory: 1Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 20
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - koreone-card-issuance
+          topologyKey: kubernetes.io/hostname
+
+livenessProbe:
+  httpGet:
+    path: /health/live
+    port: http
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: http
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+# Environment configuration
+env:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  ASPNETCORE_URLS: "http://+:8080;http://+:50051"
+  # Default program code - dynamically generated based on scheme and tier at issuance time
+  DEFAULT_PROGRAM_CODE: "KOREONE_MASTERCARD_WORLD_ELITE"
+  # Supported schemes: MASTERCARD, VISA
+  SUPPORTED_SCHEMES: "MASTERCARD,VISA"
+  # Supported product tiers: WORLD_ELITE, INFINITE, BLACK, PLATINUM, SIGNATURE
+  SUPPORTED_PRODUCT_TIERS: "WORLD_ELITE,INFINITE,BLACK,PLATINUM,SIGNATURE"
+  # Default scheme for backward compatibility
+  DEFAULT_SCHEME: "MASTERCARD"
+  # Default product tier for backward compatibility
+  DEFAULT_PRODUCT_TIER: "WORLD_ELITE"
+  DAMPENING_WINDOW_HOURS: "72"
+  BLOCKCHAIN_MODE: "PRODUCTION"
+
+# Secrets from Azure Key Vault
+secrets:
+  enabled: true
+  keyVaultName: koreconfigsa
+  secretProviderClass: koreone-card-issuance-secrets
+  secrets:
+    - secretName: JWT__SecretKey
+      keyVaultSecretName: jwt-secret
+    - secretName: LICK__HmacKey
+      keyVaultSecretName: KORE-LICK-HMAC-KEY
+    - secretName: ConnectionStrings__FabricDb
+      keyVaultSecretName: FabricDb-ConnectionString
+    - secretName: ConnectionStrings__Redis
+      keyVaultSecretName: Redis-ConnectionString
+    - secretName: ConnectionStrings__ServiceBus
+      keyVaultSecretName: ServiceBus-ConnectionString
+    - secretName: ConnectionStrings__CosmosDb
+      keyVaultSecretName: CosmosDb-ConnectionString
+
+# Database configuration
+database:
+  host: korenetprog.postgres.database.azure.com
+  port: 5432
+  name: korenet_fabric
+  schema: card_issuance
+  sslMode: require
+
+# Redis configuration
+redis:
+  host: korenet-redis.redis.cache.windows.net
+  port: 6380
+  ssl: true
+
+# Service Bus configuration
+serviceBus:
+  namespace: korenet-servicebus.servicebus.windows.net
+  topicName: korenet-events
+  subscriptionName: card-issuance-worker
+
+# Cosmos DB configuration
+cosmosDb:
+  endpoint: https://korenet-cosmos.documents.azure.com:443/
+  databaseName: korenet-events
+  containerName: card-issuance-events
+
+# gRPC configuration
+grpc:
+  enabled: true
+  reflection: true
+  maxReceiveMessageSize: 16777216
+  maxSendMessageSize: 16777216
+
+# Sentinel configuration
+sentinel:
+  enabled: true
+  humanGateActor: bryan@korenet.cloud
+  escalationMode: LIVE
+  dampeningWindowHours: 72
+
+# Card processor integration
+processor:
+  enabled: true
+  endpoint: https://processor.korenet.cloud
+  timeout: 30
+
+# Wallet provisioning integration
+walletProvisioning:
+  enabled: true
+  applePay:
+    enabled: true
+  googlePay:
+    enabled: true
+  samsungPay:
+    enabled: true
+
+# Monitoring and observability
+monitoring:
+  enabled: true
+  prometheus:
+    enabled: true
+    port: 8080
+    path: /metrics
+  tracing:
+    enabled: true
+    jaegerEndpoint: http://jaeger-collector.monitoring:14268/api/traces
+  logging:
+    level: Information
+    format: json
+
+# PodDisruptionBudget
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# NetworkPolicy
+networkPolicy:
+  enabled: true
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: ingress-nginx
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: korenet-api
+      ports:
+        - protocol: TCP
+          port: 8080
+        - protocol: TCP
+          port: 50051
+  egress:
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 5432
+        - protocol: TCP
+          port: 6380
+        - protocol: TCP
+          port: 443

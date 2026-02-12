@@ -1,0 +1,96 @@
+{
+  "demonstrationId": "demo-1764449313",
+  "samplePayload": {
+    "operationId": "demo-1764449313",
+    "operationType": "Demonstration",
+    "amount": 1000000.0,
+    "currency": "EUR",
+    "timestamp": 1764449313
+  },
+  "lickForms": {
+    "classic": {
+      "signature": "c2f20f5de7f68e7a4695f2d87fda6afa55b181ae1870f282b9aaff1b9bd5c7d5",
+      "timestamp": "1764449313",
+      "algorithm": "HMAC-SHA256",
+      "lick_type": "Classic"
+    },
+    "universal": {
+      "signature": "IiXFzQSerOzqvYfYzQ6Bd4j+78ieV15vrgByVAdgcTY=",
+      "timestamp": "1764449313",
+      "nonce": "3cce29eebb084cd2bb0842496fcfc48e",
+      "signer_id": "korenet-revolut",
+      "algorithm": "HMAC-SHA256",
+      "lick_type": "Universal"
+    },
+    "dualSign": {
+      "bwm_signature": "7IcxeHWOo0v89yKS5B13n5L/s2WHxeH+zC/MSiCI1Go5jI0BMKRWxTKxE9UeTJ6zu5YikSoatbUHpfs7TalUmQ==",
+      "benjii_signature": "eVwaUwjWJOM879GOv2MGVJs6SN9xc/7vO/SisJSYG4WdosgaAucr9B9bb7ZIDyX0yqrrgUW7KhHxunAJO53kOg==",
+      "timestamp": "1764449313",
+      "algorithm": "HMAC-SHA512",
+      "lick_type": "DualSign",
+      "signers": [
+        "B.W. Maiden",
+        "General Benjii"
+      ]
+    },
+    "sovereign": {
+      "sovereign_signature": "ad1bda0915aac05d96a82169cd5c5cca451d3b41ce6e0283c162c90304339066",
+      "universal_signature": "dfb1a1ebf84a615024080aba75a97e762fe0bce3810d3cb0a7a90c6cd6679c86",
+      "standard_signature": "59f6d4b2bc1e9a75b9696126a2938e658e64ab2baaeb9dcc0b9787d3821f6a4d",
+      "timestamp": "1764449313",
+      "nonce": "163d70225a4944f5b91ce61cbe5d91da",
+      "signer_id": "korenet-sovereign",
+      "algorithm": "HMAC-SHA256",
+      "lick_type": "Sovereign"
+    },
+    "envelope": {
+      "operationId": "revolut-envelope-1764449313",
+      "operationType": "Demonstration",
+      "security": {
+        "required_headers": [
+          "x-lick-ts",
+          "x-lick-sig",
+          "X-LICK-SIGNATURE-BWM",
+          "X-LICK-SIGNATURE-BENJII"
+        ],
+        "signatures": [
+          {
+            "signer": "KoreNet-Classic",
+            "algorithm": "HMACSHA256",
+            "signature": "c2f20f5de7f68e7a4695f2d87fda6afa55b181ae1870f282b9aaff1b9bd5c7d5"
+          },
+          {
+            "signer": "B.W. Maiden",
+            "algorithm": "HMACSHA512",
+            "signature": "7IcxeHWOo0v89yKS5B13n5L/s2WHxeH+zC/MSiCI1Go5jI0BMKRWxTKxE9UeTJ6zu5YikSoatbUHpfs7TalUmQ=="
+          },
+          {
+            "signer": "General Benjii",
+            "algorithm": "HMACSHA512",
+            "signature": "eVwaUwjWJOM879GOv2MGVJs6SN9xc/7vO/SisJSYG4WdosgaAucr9B9bb7ZIDyX0yqrrgUW7KhHxunAJO53kOg=="
+          }
+        ]
+      },
+      "timestamp": 1764449313,
+      "createdAt": "2025-11-29T20:48:33.220683+00:00"
+    },
+    "dissolution": {
+      "payload": {
+        "transactionIds": [
+          "TX-001",
+          "TX-002",
+          "TX-003"
+        ],
+        "authorizedBy": "B.W. Maiden",
+        "reason": "Demonstration rollback"
+      },
+      "signature": {
+        "signature": "1ed9ea73458394c677bdcf9a4f80df835bffe6c9aaf8ee4122177f542c7dd60c",
+        "timestamp": "1764449313",
+        "algorithm": "HMAC-SHA256",
+        "lick_type": "Classic"
+      }
+    }
+  },
+  "timestamp": "2025-11-29T20:48:33.220948+00:00"
+}

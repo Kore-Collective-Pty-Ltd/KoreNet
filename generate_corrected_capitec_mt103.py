@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 import datetime
 
+
 def generate_corrected_capitec_mt103():
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
-    
+
     mt103_message = f""":20:FT{date_str}{time_str}
 :23B:CRED
 :32A:{date_str}ZAR15000000.00
@@ -27,8 +28,9 @@ KORE COLLECTIVE TO BW MAIDEN
 /BANK/CAPITEC BANK LIMITED
 /BRANCH/250655
 /ACK/REQUEST ACKNOWLEDGMENT"""
-    
+
     return mt103_message
+
 
 print("CORRECTED CAPITEC 15M MT103:")
 print(generate_corrected_capitec_mt103())

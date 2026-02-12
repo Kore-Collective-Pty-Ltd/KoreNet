@@ -51,7 +51,7 @@ for module in "${MODULES[@]}"; do
     helm template ${module} ${CHART_PATH} \
       --namespace ${NAMESPACE} \
       --set image.tag=${VERSION} \
-      --set ingress.tls[0].secretName=korenetcloud > /tmp/${module}_manifest.yaml
+      --set ingress.tls[0].secretName=wildcardcloudcert > /tmp/${module}_manifest.yaml
     
     # Apply using kubectl
     kubectl apply -f /tmp/${module}_manifest.yaml -n ${NAMESPACE}

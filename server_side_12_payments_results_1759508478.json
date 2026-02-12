@@ -1,8 +1,0 @@
-{
-  "execution_id": "SERVER-SIDE-12-PAYMENTS-1759508478",
-  "timestamp": "2025-10-03T16:21:18.254927+00:00",
-  "total_payments": 12,
-  "payment_results": [],
-  "overall_status": "ERROR",
-  "error": "Failed to get AKS credentials"
-}

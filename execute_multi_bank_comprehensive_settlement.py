@@ -14,24 +14,27 @@ from azure.keyvault.secrets import SecretClient
 from azure.identity import DefaultAzureCredential
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-from execute_comprehensive_transaction_settlement import ComprehensiveTransactionSettlement
+from execute_comprehensive_transaction_settlement import (
+    ComprehensiveTransactionSettlement,
+)
+
 
 class MultiBankComprehensiveSettlement(ComprehensiveTransactionSettlement):
     """
     Multi-Bank Comprehensive Settlement Workflow
-    
+
     Handles settlement for multiple high-value transactions across:
     - ABSA Ghana: 10.1B USD
-    - Wells Fargo: 80M USD  
+    - Wells Fargo: 80M USD
     - JPM: 30M USD
     - FNB: All payments
     """
-    
+
     def __init__(self):
         super().__init__()
         self.logger = logging.getLogger(__name__)
         self.setup_logging()
-        
+
         self.bank_configs = {
             "ABSA_GHANA": {
                 "bank_name": "ABSA Bank Ghana Limited",
@@ -45,7 +48,7 @@ class MultiBankComprehensiveSettlement(ComprehensiveTransactionSettlement):
                 "regulatory_framework": "BANK_OF_GHANA",
                 "settlement_rail": "RTGS_GHANA",
                 "institution_code": "030100",
-                "branch_code": "030100"
+                "branch_code": "030100",
             },
             "WELLS_FARGO": {
                 "bank_name": "Wells Fargo Bank N.A.",
@@ -59,7 +62,7 @@ class MultiBankComprehensiveSettlement(ComprehensiveTransactionSettlement):
                 "regulatory_framework": "FEDERAL_RESERVE",
                 "settlement_rail": "FEDWIRE",
                 "institution_code": "121000248",
-                "branch_code": "121000248"
+                "branch_code": "121000248",
             },
             "JPM": {
                 "bank_name": "JPMorgan Chase Bank N.A.",
@@ -73,7 +76,7 @@ class MultiBankComprehensiveSettlement(ComprehensiveTransactionSettlement):
                 "regulatory_framework": "FEDERAL_RESERVE",
                 "settlement_rail": "FEDWIRE",
                 "institution_code": "021000021",
-                "branch_code": "021000021"
+                "branch_code": "021000021",
             },
             "FNB": {
                 "bank_name": "First National Bank",
@@ -87,33 +90,35 @@ class MultiBankComprehensiveSettlement(ComprehensiveTransactionSettlement):
                 "regulatory_framework": "SARB",
                 "settlement_rail": "SASWITCH",
                 "institution_code": "250655",
-                "branch_code": "250655"
-            }
+                "branch_code": "250655",
+            },
         }
-        
+
         self.signatory_requirements = {
             "BW_MAIDEN_GOVERNOR": "BW Maiden Governor",
             "GENERAL_BENJII": "General Benjii",
             "KORE_SOCIETY_SOVEREIGN_DAO": "Kore Society Sovereign DAO Cooperative",
-            "NOTARY_PUBLIC": "Notary Public"
+            "NOTARY_PUBLIC": "Notary Public",
         }
-        
+
     def setup_logging(self):
         """Setup comprehensive logging for multi-bank settlement"""
         logging.basicConfig(
             level=logging.INFO,
-            format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+            format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
             handlers=[
-                logging.FileHandler(f'multi_bank_settlement_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log'),
-                logging.StreamHandler()
-            ]
+                logging.FileHandler(
+                    f'multi_bank_settlement_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log'
+                ),
+                logging.StreamHandler(),
+            ],
         )
-        
+
     def create_bank_transaction_data(self, bank_key: str) -> Dict[str, Any]:
         """Create bank-specific transaction data"""
         config = self.bank_configs[bank_key]
         transaction_id = f"MULTI-BANK-{bank_key}-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        
+
         return {
             "transaction_id": transaction_id,
             "bank_configuration": config,
@@ -125,34 +130,34 @@ class MultiBankComprehensiveSettlement(ComprehensiveTransactionSettlement):
             "regulatory_reporting": True,
             "blockchain_anchoring": True,
             "quantum_compliance": True,
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
     def execute_bank_settlement(self, bank_key: str) -> Dict[str, Any]:
         """Execute comprehensive settlement for specific bank"""
         self.logger.info(f"Starting settlement for {bank_key}")
-        
+
         transaction_data = self.create_bank_transaction_data(bank_key)
         config = self.bank_configs[bank_key]
-        
+
         phase1_result = self.execute_lick_authentication_setup(transaction_data)
-        
+
         phase2_result = self.execute_real_time_settlement_processing(transaction_data)
-        
+
         phase3_result = self.execute_kore_ledger_reconciliation(transaction_data)
-        
+
         phase4_result = self.execute_ull_broadcasting(transaction_data)
-        
+
         phase5_result = self.execute_compliance_proof_generation(transaction_data)
-        
+
         phase6_result = self.execute_bank_final_status_marking(transaction_data)
-        
+
         phase7_result = self.execute_kip_resync_workflow(transaction_data)
-        
+
         phase8_result = self.execute_client_application_updates(transaction_data)
-        
+
         phase9_result = self.execute_post_settlement_archival(transaction_data)
-        
+
         return {
             "bank": bank_key,
             "transaction_id": transaction_data["transaction_id"],
@@ -167,16 +172,18 @@ class MultiBankComprehensiveSettlement(ComprehensiveTransactionSettlement):
                 "phase_6_bank_final": phase6_result,
                 "phase_7_kip_resync": phase7_result,
                 "phase_8_client_updates": phase8_result,
-                "phase_9_archival": phase9_result
+                "phase_9_archival": phase9_result,
             },
             "overall_status": "SUCCESS",
-            "completion_time": datetime.now(timezone.utc).isoformat()
+            "completion_time": datetime.now(timezone.utc).isoformat(),
         }
-        
-    def execute_post_settlement_archival(self, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def execute_post_settlement_archival(
+        self, transaction_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute post-settlement archival workflow"""
         self.logger.info("Executing post-settlement archival workflow")
-        
+
         try:
             archival_result = self.make_authenticated_api_call(
                 "POST",
@@ -187,10 +194,10 @@ class MultiBankComprehensiveSettlement(ComprehensiveTransactionSettlement):
                     "retention_period_years": 7,
                     "encryption_standard": "AES-256-GCM",
                     "blockchain_anchoring": True,
-                    "quantum_resistant": True
-                }
+                    "quantum_resistant": True,
+                },
             )
-            
+
             reconciliation_result = self.make_authenticated_api_call(
                 "POST",
                 f"{self.base_url}/api/v1/reconciliation/comprehensive-balance",
@@ -198,18 +205,18 @@ class MultiBankComprehensiveSettlement(ComprehensiveTransactionSettlement):
                     "transaction_id": transaction_data["transaction_id"],
                     "systems": [
                         "VAULT_LEDGER",
-                        "CORE_BANKING", 
+                        "CORE_BANKING",
                         "ULL_UNIVERSAL_LEDGER",
                         "KORE_NETWORK",
                         "KORE_PULSE",
                         "KORE_GUARD",
                         "KORE_ROUTER",
                         "KORE_SETTLEMENT",
-                        "BALKC_LEDGER"
-                    ]
-                }
+                        "BALKC_LEDGER",
+                    ],
+                },
             )
-            
+
             notification_result = self.make_authenticated_api_call(
                 "POST",
                 f"{self.base_url}/api/v1/notifications/client-apps",
@@ -218,20 +225,20 @@ class MultiBankComprehensiveSettlement(ComprehensiveTransactionSettlement):
                     "notification_type": "SETTLEMENT_COMPLETE",
                     "apps": [
                         "KORE_MOBILE_APP",
-                        "KORE_WEB_PORTAL", 
+                        "KORE_WEB_PORTAL",
                         "KORE_BUSINESS_DASHBOARD",
                         "KORE_TREASURY_CONSOLE",
-                        "THIRD_PARTY_INTEGRATIONS"
+                        "THIRD_PARTY_INTEGRATIONS",
                     ],
                     "balance_updates": {
                         "available_balance_updated": True,
                         "spendable_balance_updated": True,
                         "transaction_visible": True,
-                        "funds_accessible": True
-                    }
-                }
+                        "funds_accessible": True,
+                    },
+                },
             )
-            
+
             compliance_result = self.make_authenticated_api_call(
                 "POST",
                 f"{self.base_url}/api/v1/compliance/aml-kyc-overlay",
@@ -243,11 +250,11 @@ class MultiBankComprehensiveSettlement(ComprehensiveTransactionSettlement):
                         "PEP_SCREENING",
                         "ADVERSE_MEDIA_SCREENING",
                         "TRANSACTION_MONITORING",
-                        "BEHAVIORAL_ANALYSIS"
-                    ]
-                }
+                        "BEHAVIORAL_ANALYSIS",
+                    ],
+                },
             )
-            
+
             governance_result = self.make_authenticated_api_call(
                 "POST",
                 f"{self.base_url}/api/v1/governance/dao-records",
@@ -255,20 +262,20 @@ class MultiBankComprehensiveSettlement(ComprehensiveTransactionSettlement):
                     "transaction_id": transaction_data["transaction_id"],
                     "signatories": transaction_data["signatory_requirements"],
                     "governance_type": "MULTI_SIGNATURE_VERIFICATION",
-                    "blockchain_anchoring": True
-                }
+                    "blockchain_anchoring": True,
+                },
             )
-            
+
             sentinel_result = self.make_authenticated_api_call(
                 "POST",
                 f"{self.base_url}/api/v1/sentinel/close-transaction",
                 {
                     "transaction_id": transaction_data["transaction_id"],
                     "closure_type": "COMPREHENSIVE_ARCHIVAL",
-                    "final_status": "CLOSED_AND_ARCHIVED"
-                }
+                    "final_status": "CLOSED_AND_ARCHIVED",
+                },
             )
-            
+
             return {
                 "status": "completed",
                 "archival_id": f"ARCH-{uuid.uuid4().hex[:8].upper()}",
@@ -277,51 +284,57 @@ class MultiBankComprehensiveSettlement(ComprehensiveTransactionSettlement):
                 "compliance_screening": "All checks passed",
                 "governance_records": "DAO records updated",
                 "sentinel_closure": "Transaction closed and archived",
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
         except Exception as e:
             self.logger.error(f"Post-settlement archival failed: {str(e)}")
             return {
                 "status": "failed",
                 "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
     def execute_all_bank_settlements(self) -> Dict[str, Any]:
         """Execute comprehensive settlement for all banks"""
         self.logger.info("Starting multi-bank comprehensive settlement workflow")
-        
+
         results = {}
         overall_status = "SUCCESS"
-        
+
         for bank_key in self.bank_configs.keys():
             try:
                 bank_result = self.execute_bank_settlement(bank_key)
                 results[bank_key] = bank_result
-                self.logger.info(f"Completed settlement for {bank_key}: {bank_result['overall_status']}")
-                
-                if bank_result['overall_status'] != "SUCCESS":
+                self.logger.info(
+                    f"Completed settlement for {bank_key}: {bank_result['overall_status']}"
+                )
+
+                if bank_result["overall_status"] != "SUCCESS":
                     overall_status = "PARTIAL_SUCCESS"
-                    
+
             except Exception as e:
                 self.logger.error(f"Failed settlement for {bank_key}: {str(e)}")
                 results[bank_key] = {
                     "status": "FAILED",
                     "error": str(e),
-                    "timestamp": datetime.now(timezone.utc).isoformat()
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
                 overall_status = "PARTIAL_SUCCESS"
-                
-        total_amount_usd = sum([
-            config["amount"] if config["currency"] == "USD" else 0
-            for config in self.bank_configs.values()
-        ])
-        total_amount_zar = sum([
-            config["amount"] if config["currency"] == "ZAR" else 0
-            for config in self.bank_configs.values()
-        ])
-        
+
+        total_amount_usd = sum(
+            [
+                config["amount"] if config["currency"] == "USD" else 0
+                for config in self.bank_configs.values()
+            ]
+        )
+        total_amount_zar = sum(
+            [
+                config["amount"] if config["currency"] == "ZAR" else 0
+                for config in self.bank_configs.values()
+            ]
+        )
+
         summary = {
             "workflow_type": "MULTI_BANK_COMPREHENSIVE_SETTLEMENT",
             "execution_timestamp": datetime.now(timezone.utc).isoformat(),
@@ -331,22 +344,23 @@ class MultiBankComprehensiveSettlement(ComprehensiveTransactionSettlement):
             "total_amount_zar": total_amount_zar,
             "overall_status": overall_status,
             "bank_results": results,
-            "completion_time": datetime.now(timezone.utc).isoformat()
+            "completion_time": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         return summary
+
 
 def main():
     """Main execution function"""
     settlement = MultiBankComprehensiveSettlement()
-    
+
     try:
         results = settlement.execute_all_bank_settlements()
-        
+
         output_filename = f"multi_bank_settlement_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-        with open(output_filename, 'w') as f:
+        with open(output_filename, "w") as f:
             json.dump(results, f, indent=2)
-            
+
         print(f"\n{'='*80}")
         print("MULTI-BANK COMPREHENSIVE SETTLEMENT WORKFLOW COMPLETED")
         print(f"{'='*80}")
@@ -356,18 +370,21 @@ def main():
         print(f"Total ZAR Amount: R{results['total_amount_zar']:,.2f}")
         print(f"Results saved to: {output_filename}")
         print(f"{'='*80}")
-        
-        for bank, result in results['bank_results'].items():
-            if isinstance(result, dict) and 'overall_status' in result:
-                print(f"{bank}: {result['overall_status']} - {result.get('currency', 'N/A')} {result.get('amount', 0):,.2f}")
+
+        for bank, result in results["bank_results"].items():
+            if isinstance(result, dict) and "overall_status" in result:
+                print(
+                    f"{bank}: {result['overall_status']} - {result.get('currency', 'N/A')} {result.get('amount', 0):,.2f}"
+                )
             else:
                 print(f"{bank}: FAILED")
-                
+
         return results
-        
+
     except Exception as e:
         print(f"Multi-bank settlement workflow failed: {str(e)}")
         return None
+
 
 if __name__ == "__main__":
     main()

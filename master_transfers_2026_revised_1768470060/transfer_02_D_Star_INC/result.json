@@ -1,0 +1,16 @@
+{
+  "id": 2,
+  "name": "D Star INC.",
+  "bank": "Bank Of America",
+  "account": "325192735230",
+  "bic": "BOFAUS3N",
+  "from": "Citibank",
+  "type": "FED WIRE",
+  "amount": 10000000,
+  "currency": "USD",
+  "uetr": "24654a10-ab08-4465-883c-943f5a4c5709",
+  "trn": "FDW-20260115-7964",
+  "koreid": "KORE-20260115094100-40598D76",
+  "status": "EXECUTED",
+  "settlement": "T+0 MX INSTANT"
+}

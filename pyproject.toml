@@ -26,6 +26,15 @@ korenet-process = "korenet_transaction_processor:cli"
 
 [tool.setuptools]
 packages = ["scripts"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+filterwarnings = [
+    "ignore:PyPDF2 is deprecated:DeprecationWarning",
+    "ignore:datetime.datetime.utcnow\\(\\) is deprecated:DeprecationWarning",
+]
+
 [tool.black]
 line-length = 88
 target-version = ['py310']

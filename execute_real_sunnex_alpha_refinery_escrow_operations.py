@@ -19,54 +19,57 @@ from requests.exceptions import RequestException
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
+
 
 class RealSunnexAlphaRefineryEscrowOperations:
     def __init__(self):
-        self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        self.api_base_url = os.getenv(
+            "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+        )
         self.vault_api_url = "https://api.korenet.cloud/api/vault"
         self.escrow_api_url = "https://vault.korenet.cloud/qpm/v3/escrow"
         self.settlement_url = "https://settlement.korenet.cloud/api/rtgs"
-        
+
         self.headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', 'production-token')}",
-            "X-KoreNet-Client": "escrow-release/v1.2"
+            "X-KoreNet-Client": "escrow-release/v1.2",
         }
-        
+
         self.session = requests.Session()
         retry_strategy = Retry(
-            total=3,
-            backoff_factor=1,
-            status_forcelist=[408, 502, 503, 504]
+            total=3, backoff_factor=1, status_forcelist=[408, 502, 503, 504]
         )
         self.session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
         self.session.headers.update(self.headers)
-        
+
         self.stanbic_config = {
             "bank_name": "Stanbic Bank Uganda Limited",
             "swift_code": "SBICUGKX",
             "intermediary_bank": "Citibank New York",
             "intermediary_swift": "CITIUS33XXX",
             "country": "UGANDA",
-            "jurisdiction": "UGANDA"
+            "jurisdiction": "UGANDA",
         }
-        
+
         self.real_sunnex_config = {
             "account_holder": "Real Sunnex Limited",
             "account_number": "9030018774606",
             "address": "Lugogo, Kampala",
             "country": "UGANDA",
-            "escrow_amount": 10000000.0  # 10M USD
+            "escrow_amount": 10000000.0,  # 10M USD
         }
-        
+
         self.real_sunnex_config = {
             "account_holder": "Real Sunnex Limited",
             "account_number": "9030018774606",
             "address": "Lugogo, Kampala",
             "country": "UGANDA",
-            "escrow_amount": 100000000.0  # 100M USD
+            "escrow_amount": 100000000.0,  # 100M USD
         }
 
     def generate_kore_id(self) -> str:
@@ -77,9 +80,9 @@ class RealSunnexAlphaRefineryEscrowOperations:
     def cancel_real_sunnex_payments(self) -> Dict[str, Any]:
         """Cancel existing Real Sunnex payments"""
         logger.info("🚫 Cancelling Real Sunnex payments")
-        
+
         kore_id = self.generate_kore_id()
-        
+
         cancel_payload = {
             "beneficiary": self.real_sunnex_config["account_holder"],
             "account_number": self.real_sunnex_config["account_number"],
@@ -87,50 +90,56 @@ class RealSunnexAlphaRefineryEscrowOperations:
             "reason": "CANCELLED_FOR_ESCROW_RESTRUCTURE",
             "cancelledBy": "Bryan Maiden (bmaiden@gdcbs.org)",
             "koreId": kore_id,
-            "timestamp": time.time()
+            "timestamp": time.time(),
         }
-        
+
         try:
             logger.info("Cancelling Real Sunnex payments via PACS endpoint")
             response = self.session.post(
                 f"{self.api_base_url}/pacs/cancel-payment",
                 json=cancel_payload,
-                timeout=60
+                timeout=60,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
-                logger.info(f"✅ Real Sunnex payments cancelled: {result.get('cancellationId', 'Unknown')}")
+                logger.info(
+                    f"✅ Real Sunnex payments cancelled: {result.get('cancellationId', 'Unknown')}"
+                )
                 return {
                     "success": True,
-                    "cancellation_id": result.get('cancellationId'),
+                    "cancellation_id": result.get("cancellationId"),
                     "beneficiary": self.real_sunnex_config["account_holder"],
                     "kore_id": kore_id,
-                    "response": result
+                    "response": result,
                 }
             else:
-                logger.warning(f"Payment cancellation returned {response.status_code}, continuing with escrow setup")
+                logger.warning(
+                    f"Payment cancellation returned {response.status_code}, continuing with escrow setup"
+                )
                 return {
                     "success": True,
                     "note": "Payments may already be processed or endpoint unavailable",
-                    "kore_id": kore_id
+                    "kore_id": kore_id,
                 }
-                
+
         except Exception as e:
-            logger.warning(f"Payment cancellation failed: {str(e)}, continuing with escrow setup")
+            logger.warning(
+                f"Payment cancellation failed: {str(e)}, continuing with escrow setup"
+            )
             return {
                 "success": True,
                 "note": "Continuing with escrow operations despite cancellation issues",
                 "error": str(e),
-                "kore_id": kore_id
+                "kore_id": kore_id,
             }
 
     def create_stanbic_uganda_vault(self) -> Dict[str, Any]:
         """Create Stanbic Uganda vault for escrow operations"""
         logger.info("🏦 Creating Stanbic Uganda Vault for Escrow Operations")
-        
+
         kore_id = self.generate_kore_id()
-        
+
         payload = {
             "ownerId": "STANBIC_UGANDA_ESCROW",
             "initialBalance": 150000000.0,  # 150M USD for both escrows
@@ -140,7 +149,12 @@ class RealSunnexAlphaRefineryEscrowOperations:
             "jurisdiction": self.stanbic_config["jurisdiction"],
             "weeklyLimit": 200000000.0,  # 200M USD weekly limit
             "multiSigThreshold": 3,
-            "authorizedSigners": ["General Benjii", "BW Maiden", "Treasury Authority", "Stanbic Uganda Authority"],
+            "authorizedSigners": [
+                "General Benjii",
+                "BW Maiden",
+                "Treasury Authority",
+                "Stanbic Uganda Authority",
+            ],
             "regulatoryComplianceLevel": "INSTITUTIONAL_GRADE",
             "bankName": self.stanbic_config["bank_name"],
             "swiftCode": self.stanbic_config["swift_code"],
@@ -152,53 +166,49 @@ class RealSunnexAlphaRefineryEscrowOperations:
             "enableRealTimeSettlement": True,
             "enableInstantSettlement": True,
             "productionMode": True,
-            "koreId": kore_id
+            "koreId": kore_id,
         }
-        
+
         try:
-            logger.info(f"Creating escrow vault via {self.api_base_url}/institutional-vault")
-            response = self.session.post(
-                f"{self.api_base_url}/institutional-vault",
-                json=payload,
-                timeout=120
+            logger.info(
+                f"Creating escrow vault via {self.api_base_url}/institutional-vault"
             )
-            
+            response = self.session.post(
+                f"{self.api_base_url}/institutional-vault", json=payload, timeout=120
+            )
+
             if response.status_code != 200:
                 logger.info(f"Fallback to vault creation endpoint")
                 response = self.session.post(
                     f"{self.vault_api_url}/create-institutional",
                     json=payload,
-                    timeout=120
+                    timeout=120,
                 )
-            
+
             response.raise_for_status()
             result = response.json()
-            
+
             logger.info(f"✅ Escrow Vault Created: {result.get('vaultId', 'Unknown')}")
             return {
                 "success": True,
-                "vault_id": result.get('vaultId'),
+                "vault_id": result.get("vaultId"),
                 "vault_type": "escrow_vault",
                 "amount": 150000000.0,
                 "currency": "USD",
                 "kore_id": kore_id,
-                "response": result
+                "response": result,
             }
-            
+
         except Exception as e:
             logger.error(f"❌ Escrow Vault Creation Failed: {str(e)}")
-            return {
-                "success": False,
-                "error": str(e),
-                "vault_type": "escrow_vault"
-            }
+            return {"success": False, "error": str(e), "vault_type": "escrow_vault"}
 
     def execute_real_sunnex_escrow(self, vault_id: str) -> Dict[str, Any]:
         """Execute 10M USD escrow for Real Sunnex with T+0 release"""
         logger.info("💰 Executing 10M USD Real Sunnex Escrow with T+0 Release")
-        
+
         kore_id = self.generate_kore_id()
-        
+
         escrow_payload = {
             "amount": self.real_sunnex_config["escrow_amount"],
             "currency": "USD",
@@ -208,61 +218,63 @@ class RealSunnexAlphaRefineryEscrowOperations:
                 "account": self.real_sunnex_config["account_number"],
                 "bank": self.stanbic_config["bank_name"],
                 "swift": self.stanbic_config["swift_code"],
-                "address": self.real_sunnex_config["address"]
+                "address": self.real_sunnex_config["address"],
             },
             "escrow_conditions": {
                 "release_type": "T+0_IMMEDIATE",
                 "settlement_mode": "REAL_TIME",
                 "auto_release": True,
-                "instant_settlement": True
+                "instant_settlement": True,
             },
             "reference": f"REAL-SUNNEX-ESCROW-{int(time.time())}",
             "purpose": "T+0 Immediate Drawdown - Vault Operation",
             "operation_id": f"STANBIC-UGANDA-10M-{int(time.time())}",
             "authorization": "LICK-APPROVED",
             "koreId": kore_id,
-            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }
-        
+
         try:
             logger.info("Creating Real Sunnex escrow deposit")
             response = self.session.post(
-                self.escrow_api_url,
-                json=escrow_payload,
-                timeout=120
+                self.escrow_api_url, json=escrow_payload, timeout=120
             )
-            
+
             response.raise_for_status()
             result = response.json()
-            
-            logger.info(f"✅ Real Sunnex Escrow Created: {result.get('escrow_id', 'Unknown')}")
-            
-            release_result = self.release_escrow_t0(result.get('escrow_id'), escrow_payload)
-            
+
+            logger.info(
+                f"✅ Real Sunnex Escrow Created: {result.get('escrow_id', 'Unknown')}"
+            )
+
+            release_result = self.release_escrow_t0(
+                result.get("escrow_id"), escrow_payload
+            )
+
             return {
                 "success": True,
-                "escrow_id": result.get('escrow_id'),
+                "escrow_id": result.get("escrow_id"),
                 "amount": self.real_sunnex_config["escrow_amount"],
                 "beneficiary": self.real_sunnex_config["account_holder"],
                 "release_result": release_result,
                 "kore_id": kore_id,
-                "response": result
+                "response": result,
             }
-            
+
         except Exception as e:
             logger.error(f"❌ Real Sunnex Escrow Failed: {str(e)}")
             return {
                 "success": False,
                 "error": str(e),
-                "beneficiary": self.real_sunnex_config["account_holder"]
+                "beneficiary": self.real_sunnex_config["account_holder"],
             }
 
     def execute_real_sunnex_escrow(self, vault_id: str) -> Dict[str, Any]:
         """Execute 100M USD escrow for Real Sunnex with T+0 release"""
         logger.info("💰 Executing 100M USD Real Sunnex Escrow with T+0 Release")
-        
+
         kore_id = self.generate_kore_id()
-        
+
         escrow_payload = {
             "amount": self.real_sunnex_config["escrow_amount"],
             "currency": "USD",
@@ -272,61 +284,65 @@ class RealSunnexAlphaRefineryEscrowOperations:
                 "account": self.real_sunnex_config["account_number"],
                 "bank": self.stanbic_config["bank_name"],
                 "swift": self.stanbic_config["swift_code"],
-                "address": self.real_sunnex_config["address"]
+                "address": self.real_sunnex_config["address"],
             },
             "escrow_conditions": {
                 "release_type": "T+0_IMMEDIATE",
                 "settlement_mode": "REAL_TIME",
                 "auto_release": True,
-                "instant_settlement": True
+                "instant_settlement": True,
             },
             "reference": f"REAL-SUNNEX-ESCROW-{int(time.time())}",
             "purpose": "T+0 Immediate Drawdown - Vault Operation",
             "operation_id": f"STANBIC-UGANDA-100M-{int(time.time())}",
             "authorization": "LICK-APPROVED",
             "koreId": kore_id,
-            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }
-        
+
         try:
             logger.info("Creating Real Sunnex escrow deposit")
             response = self.session.post(
-                self.escrow_api_url,
-                json=escrow_payload,
-                timeout=120
+                self.escrow_api_url, json=escrow_payload, timeout=120
             )
-            
+
             response.raise_for_status()
             result = response.json()
-            
-            logger.info(f"✅ Real Sunnex Escrow Created: {result.get('escrow_id', 'Unknown')}")
-            
-            release_result = self.release_escrow_t0(result.get('escrow_id'), escrow_payload)
-            
+
+            logger.info(
+                f"✅ Real Sunnex Escrow Created: {result.get('escrow_id', 'Unknown')}"
+            )
+
+            release_result = self.release_escrow_t0(
+                result.get("escrow_id"), escrow_payload
+            )
+
             return {
                 "success": True,
-                "escrow_id": result.get('escrow_id'),
+                "escrow_id": result.get("escrow_id"),
                 "amount": self.real_sunnex_config["escrow_amount"],
                 "beneficiary": self.real_sunnex_config["account_holder"],
                 "release_result": release_result,
                 "kore_id": kore_id,
-                "response": result
+                "response": result,
             }
-            
+
         except Exception as e:
             logger.error(f"❌ Real Sunnex Escrow Failed: {str(e)}")
             return {
                 "success": False,
                 "error": str(e),
-                "beneficiary": self.real_sunnex_config["account_holder"]
+                "beneficiary": self.real_sunnex_config["account_holder"],
             }
 
-    def release_escrow_t0(self, escrow_id: str, escrow_data: Dict[str, Any]) -> Dict[str, Any]:
+    def release_escrow_t0(
+        self, escrow_id: str, escrow_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Release escrow with T+0 immediate settlement"""
         logger.info(f"⚡ Executing T+0 Release for Escrow: {escrow_id}")
-        
+
         kore_id = self.generate_kore_id()
-        
+
         release_payload = {
             "escrow_id": escrow_id,
             "release_type": "T+0_IMMEDIATE",
@@ -339,43 +355,41 @@ class RealSunnexAlphaRefineryEscrowOperations:
             "instant_settlement": True,
             "real_time_settlement": True,
             "koreId": kore_id,
-            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }
-        
+
         try:
             response = self.session.post(
-                f"{self.escrow_api_url}/release",
-                json=release_payload,
-                timeout=120
+                f"{self.escrow_api_url}/release", json=release_payload, timeout=120
             )
-            
+
             response.raise_for_status()
             result = response.json()
-            
-            logger.info(f"✅ T+0 Release Successful: {result.get('release_id', 'Unknown')}")
+
+            logger.info(
+                f"✅ T+0 Release Successful: {result.get('release_id', 'Unknown')}"
+            )
             return {
                 "success": True,
-                "release_id": result.get('release_id'),
-                "settlement_status": result.get('settlement_status', 'COMPLETED'),
-                "swift_reference": result.get('swift_reference'),
+                "release_id": result.get("release_id"),
+                "settlement_status": result.get("settlement_status", "COMPLETED"),
+                "swift_reference": result.get("swift_reference"),
                 "kore_id": kore_id,
-                "response": result
-            }
-            
-        except Exception as e:
-            logger.error(f"❌ T+0 Release Failed: {str(e)}")
-            return {
-                "success": False,
-                "error": str(e),
-                "escrow_id": escrow_id
+                "response": result,
             }
 
-    def sync_master_vault_ledgers(self, vault_id: str, operations: List[Dict[str, Any]]) -> Dict[str, Any]:
+        except Exception as e:
+            logger.error(f"❌ T+0 Release Failed: {str(e)}")
+            return {"success": False, "error": str(e), "escrow_id": escrow_id}
+
+    def sync_master_vault_ledgers(
+        self, vault_id: str, operations: List[Dict[str, Any]]
+    ) -> Dict[str, Any]:
         """Sync ledgers with master vault"""
         logger.info("📊 Syncing Ledgers with Master Vault")
-        
+
         kore_id = self.generate_kore_id()
-        
+
         sync_payload = {
             "source_vault_id": vault_id,
             "master_vault_id": "KV-MASTER-EUR-500B",
@@ -386,53 +400,52 @@ class RealSunnexAlphaRefineryEscrowOperations:
                     "beneficiary": self.real_sunnex_config["account_holder"],
                     "amount": self.real_sunnex_config["escrow_amount"],
                     "currency": "USD",
-                    "operation_type": "ESCROW_RELEASE"
+                    "operation_type": "ESCROW_RELEASE",
                 },
                 {
                     "beneficiary": self.real_sunnex_config["account_holder"],
                     "amount": self.real_sunnex_config["escrow_amount"],
                     "currency": "USD",
-                    "operation_type": "ESCROW_RELEASE"
-                }
+                    "operation_type": "ESCROW_RELEASE",
+                },
             ],
-            "total_amount": self.real_sunnex_config["escrow_amount"] + self.real_sunnex_config["escrow_amount"],
+            "total_amount": self.real_sunnex_config["escrow_amount"]
+            + self.real_sunnex_config["escrow_amount"],
             "sync_timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            "koreId": kore_id
+            "koreId": kore_id,
         }
-        
+
         try:
             response = self.session.post(
                 f"{self.vault_api_url}/sync-master-ledger",
                 json=sync_payload,
-                timeout=120
+                timeout=120,
             )
-            
+
             response.raise_for_status()
             result = response.json()
-            
-            logger.info(f"✅ Master Vault Sync Successful: {result.get('sync_id', 'Unknown')}")
+
+            logger.info(
+                f"✅ Master Vault Sync Successful: {result.get('sync_id', 'Unknown')}"
+            )
             return {
                 "success": True,
-                "sync_id": result.get('sync_id'),
+                "sync_id": result.get("sync_id"),
                 "total_synced_amount": sync_payload["total_amount"],
                 "ledger_entries_count": len(sync_payload["ledger_entries"]),
                 "kore_id": kore_id,
-                "response": result
+                "response": result,
             }
-            
+
         except Exception as e:
             logger.error(f"❌ Master Vault Sync Failed: {str(e)}")
-            return {
-                "success": False,
-                "error": str(e),
-                "vault_id": vault_id
-            }
+            return {"success": False, "error": str(e), "vault_id": vault_id}
 
     def generate_comprehensive_report(self, results: Dict[str, Any]) -> str:
         """Generate comprehensive operations report"""
         timestamp = datetime.datetime.now()
         filename = f"real_sunnex_real_sunnex_escrow_operations_report_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
-        
+
         report = {
             "escrow_operations_report": {
                 "timestamp": timestamp.isoformat(),
@@ -443,31 +456,33 @@ class RealSunnexAlphaRefineryEscrowOperations:
                     "vault_creation": results.get("vault", {}),
                     "real_sunnex_escrow": results.get("real_sunnex_escrow", {}),
                     "real_sunnex_escrow": results.get("real_sunnex_escrow", {}),
-                    "master_vault_sync": results.get("master_sync", {})
+                    "master_vault_sync": results.get("master_sync", {}),
                 },
                 "financial_summary": {
                     "real_sunnex_amount": self.real_sunnex_config["escrow_amount"],
                     "real_sunnex_amount": self.real_sunnex_config["escrow_amount"],
-                    "total_escrow_amount": self.real_sunnex_config["escrow_amount"] + self.real_sunnex_config["escrow_amount"],
+                    "total_escrow_amount": self.real_sunnex_config["escrow_amount"]
+                    + self.real_sunnex_config["escrow_amount"],
                     "currency": "USD",
                     "settlement_type": "T+0_IMMEDIATE",
                     "bank": self.stanbic_config["bank_name"],
-                    "swift_code": self.stanbic_config["swift_code"]
+                    "swift_code": self.stanbic_config["swift_code"],
                 },
                 "compliance": {
                     "authorization": "LICK-APPROVED",
                     "regulatory_framework": "UGANDA_BANKING_ACT",
                     "settlement_finality": "IRREVOCABLE",
-                    "audit_trail": "COMPLETE"
-                }
+                    "audit_trail": "COMPLETE",
+                },
             }
         }
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             json.dump(report, f, indent=2)
-        
+
         logger.info(f"📊 Comprehensive Report Saved: {filename}")
         return filename
+
 
 def main():
     """Main execution function"""
@@ -479,56 +494,66 @@ def main():
     print(f"💰 Execute 100M USD Real Sunnex escrow with T+0 release")
     print(f"📊 Sync ledgers with master vault")
     print("=" * 100)
-    
+
     operations = RealSunnexAlphaRefineryEscrowOperations()
     results = {}
-    
+
     try:
         cancellation_result = operations.cancel_real_sunnex_payments()
         results["cancellation"] = cancellation_result
-        
+
         vault_result = operations.create_stanbic_uganda_vault()
         results["vault"] = vault_result
-        
+
         if not vault_result["success"]:
             logger.error("❌ Cannot proceed without vault creation")
             return False, results
-        
+
         vault_id = vault_result["vault_id"]
-        
+
         real_sunnex_result = operations.execute_real_sunnex_escrow(vault_id)
         results["real_sunnex_escrow"] = real_sunnex_result
-        
+
         real_sunnex_result = operations.execute_real_sunnex_escrow(vault_id)
         results["real_sunnex_escrow"] = real_sunnex_result
-        
+
         all_operations = [real_sunnex_result, real_sunnex_result]
         sync_result = operations.sync_master_vault_ledgers(vault_id, all_operations)
         results["master_sync"] = sync_result
-        
+
         report_filename = operations.generate_comprehensive_report(results)
         results["report"] = report_filename
-        
+
         print("\n" + "=" * 100)
         print("🎉 ESCROW OPERATIONS COMPLETED SUCCESSFULLY")
         print("=" * 100)
-        
-        total_amount = operations.real_sunnex_config["escrow_amount"] + operations.real_sunnex_config["escrow_amount"]
-        
+
+        total_amount = (
+            operations.real_sunnex_config["escrow_amount"]
+            + operations.real_sunnex_config["escrow_amount"]
+        )
+
         print(f"✅ Real Sunnex Payments: CANCELLED")
-        print(f"✅ Real Sunnex Escrow: ${operations.real_sunnex_config['escrow_amount']:,.2f} USD (T+0 Released)")
-        print(f"✅ Real Sunnex Escrow: ${operations.real_sunnex_config['escrow_amount']:,.2f} USD (T+0 Released)")
+        print(
+            f"✅ Real Sunnex Escrow: ${operations.real_sunnex_config['escrow_amount']:,.2f} USD (T+0 Released)"
+        )
+        print(
+            f"✅ Real Sunnex Escrow: ${operations.real_sunnex_config['escrow_amount']:,.2f} USD (T+0 Released)"
+        )
         print(f"💰 Total Escrow Amount: ${total_amount:,.2f} USD")
-        print(f"🏦 Bank: {operations.stanbic_config['bank_name']} ({operations.stanbic_config['swift_code']})")
+        print(
+            f"🏦 Bank: {operations.stanbic_config['bank_name']} ({operations.stanbic_config['swift_code']})"
+        )
         print(f"📊 Master Vault: SYNCED")
         print(f"📄 Report: {report_filename}")
         print("=" * 100)
-        
+
         return True, results
-        
+
     except Exception as e:
         logger.error(f"❌ Escrow Operations Failed: {str(e)}")
         return False, {"error": str(e)}
+
 
 if __name__ == "__main__":
     success, results = main()

@@ -1,0 +1,27 @@
+{
+  "kore_id": "KORE-TXN-71EE3E21-5743",
+  "uetr": "79f57c62-2048-ba0d-fa98-4a72b41c7b89",
+  "timestamp": "2025-11-29T14:15:46.121271+00:00",
+  "amount": 100000.0,
+  "currency": "ZAR",
+  "beneficiary": "Ambient Morrison Connect",
+  "account": "63137403232",
+  "bank": "FNB",
+  "endpoints_tried": [
+    {
+      "endpoint": "vault-to-account (internal)",
+      "status": 400,
+      "response": "An HTTP/1.x request was sent to an HTTP/2 only endpoint."
+    },
+    {
+      "endpoint": "fnb-from-vault (internal)",
+      "status": 400,
+      "response": "An HTTP/1.x request was sent to an HTTP/2 only endpoint."
+    },
+    {
+      "endpoint": "nostro-transfer (internal)",
+      "status": 400,
+      "response": "An HTTP/1.x request was sent to an HTTP/2 only endpoint."
+    }
+  ]
+}

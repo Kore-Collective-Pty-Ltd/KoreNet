@@ -1,0 +1,48 @@
+
+================================================================================
+                            ACCOUNT STATEMENT
+                         Kate Lily Maiden
+================================================================================
+
+Statement Period: 2025-11-01 to 2025-11-18
+Generated: 2025-11-18T01:51:36.187177
+
+================================================================================
+ACCOUNT INFORMATION
+================================================================================
+
+Account Holder:     Kate Lily Maiden
+Account Number:     1045938133
+KoreID:             KORE-ENT-00C523F1-11CB
+Vault ID:           KORE-VLT-020B7AC5-0BDC
+Currency:           ZAR
+Account Status:     ACTIVE
+
+================================================================================
+BALANCE SUMMARY
+================================================================================
+
+Opening Balance:    ZAR 0.00
+Closing Balance:    ZAR 0.00
+
+================================================================================
+TRANSACTIONS
+================================================================================
+
+0 transaction(s) during this period.
+
+No transactions recorded.
+
+================================================================================
+NOTES
+================================================================================
+
+This is a newly opened account. Transaction history will appear in future
+statements as you begin using your account.
+
+For questions about your statement, please contact customer support.
+
+================================================================================
+This document is digitally signed and verified by KoreNet
+Generated: 2025-11-18T01:51:36.187177
+================================================================================

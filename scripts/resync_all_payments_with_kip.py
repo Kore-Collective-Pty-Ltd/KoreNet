@@ -16,7 +16,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
-API_BASE_URL = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_URL") or "https://api.korenet.cloud/api/v1"
+API_BASE_URL = (
+    os.getenv("KORE_VAULT_ENDPOINT")
+    or os.getenv("KORENET_API_URL")
+    or "https://api.korenet.cloud/api/v1"
+)
 OUT_DIR = os.getenv("KIP_OUT_DIR", "kip_out_resync")
 DEFAULT_BANK_STYLE = os.getenv("KIP_BANK_STYLE", "hsbc_hk")
 DEFAULT_LAYOUT = os.getenv("KIP_LAYOUT", "full")
@@ -39,6 +43,7 @@ DEFAULT_LAYOUT = os.getenv("KIP_LAYOUT", "full")
 
 _LAST_PAYMENTS: List[Dict[str, Any]] = []
 
+
 def _hmac_secret_bytes() -> Optional[bytes]:
     lick_secret = os.getenv("LICK_SECRET")
     lick_hmac_secret_env = os.getenv("LICK_HMAC_SECRET")
@@ -49,6 +54,7 @@ def _hmac_secret_bytes() -> Optional[bytes]:
         return base64.b64decode(secret)
     except Exception:
         return secret.encode("utf-8")
+
 
 def _lick_hmac_headers(body_json: str) -> Dict[str, str]:
     secret = _hmac_secret_bytes()
@@ -65,7 +71,10 @@ def _lick_hmac_headers(body_json: str) -> Dict[str, str]:
         "idempotency_key": str(uuid.uuid4()),
     }
 
-def _auth_headers(method: str, url: str, body_dict: Optional[Dict[str, Any]]) -> Dict[str, str]:
+
+def _auth_headers(
+    method: str, url: str, body_dict: Optional[Dict[str, Any]]
+) -> Dict[str, str]:
     auth_mode = os.getenv("LICK_AUTH_MODE", "auto")
     lick_bearer = os.getenv("LICK_BEARER") or os.getenv("LICK_TOKEN")
     if auth_mode in ("hmac", "auto") and _hmac_secret_bytes():
@@ -75,12 +84,18 @@ def _auth_headers(method: str, url: str, body_dict: Optional[Dict[str, Any]]) ->
         return {"Authorization": f"Bearer {lick_bearer}"}
     return {}
 
+
 def _grpc_metadata_from_auth(body: Dict[str, Any]) -> List[Tuple[str, str]]:
     h = _auth_headers("GET", "grpc://payments.history", body)
     return [(k.lower(), v) for k, v in h.items()]
 
 
-def _fetch_all_payments_grpc(grpc_url: str, page_size: int = 100, since: Optional[str] = None, until: Optional[str] = None) -> List[Dict[str, Any]]:
+def _fetch_all_payments_grpc(
+    grpc_url: str,
+    page_size: int = 100,
+    since: Optional[str] = None,
+    until: Optional[str] = None,
+) -> List[Dict[str, Any]]:
     try:
         import grpc
     except Exception as e:
@@ -92,6 +107,7 @@ def _fetch_all_payments_grpc(grpc_url: str, page_size: int = 100, since: Optiona
     creds = None
     try:
         import grpc
+
         creds = grpc.ssl_channel_credentials()
     except Exception:
         creds = None
@@ -101,12 +117,20 @@ def _fetch_all_payments_grpc(grpc_url: str, page_size: int = 100, since: Optiona
     except Exception as e:
         raise RuntimeError(f"gRPC stubs not available: {e}")
 
-    channel = grpc.secure_channel(grpc_url, creds) if creds else grpc.insecure_channel(grpc_url)
+    channel = (
+        grpc.secure_channel(grpc_url, creds)
+        if creds
+        else grpc.insecure_channel(grpc_url)
+    )
     stub = payments_pb2_grpc.PaymentsStub(channel)
     while True:
-        req = payments_pb2.ListPaymentsRequest(page=page, page_size=page_size, since=since or "", until=until or "")
+        req = payments_pb2.ListPaymentsRequest(
+            page=page, page_size=page_size, since=since or "", until=until or ""
+        )
         try:
-            md = _grpc_metadata_from_auth({"page": page, "pageSize": page_size, "since": since, "until": until})
+            md = _grpc_metadata_from_auth(
+                {"page": page, "pageSize": page_size, "since": since, "until": until}
+            )
             resp = stub.ListPayments(req, timeout=30, metadata=md)
         except Exception:
             if backoff > 16:
@@ -122,22 +146,27 @@ def _fetch_all_payments_grpc(grpc_url: str, page_size: int = 100, since: Optiona
                     continue
             except Exception:
                 pass
-            page_items.append({
-                "pid": getattr(p, "pid", ""),
-                "uetr": getattr(p, "uetr", ""),
-                "trn": getattr(p, "trn", ""),
-                "amount": getattr(p, "amount", 0),
-                "currency": getattr(p, "currency", ""),
-                "senderBic": getattr(p, "sender_bic", "") or getattr(p, "senderBic", ""),
-                "receiverBic": getattr(p, "receiver_bic", "") or getattr(p, "receiverBic", ""),
-                "orderingCustomer": getattr(p, "ordering_customer", ""),
-                "beneficiaryName": getattr(p, "beneficiary_name", ""),
-                "beneficiaryAccount": getattr(p, "beneficiary_account", ""),
-                "koreId": getattr(p, "kore_id", ""),
-                "message_format": getattr(p, "message_format", "") or getattr(p, "messageFormat", ""),
-                "beneficiaryCountry": getattr(p, "beneficiary_country", ""),
-                "valueDate": getattr(p, "value_date", ""),
-            })
+            page_items.append(
+                {
+                    "pid": getattr(p, "pid", ""),
+                    "uetr": getattr(p, "uetr", ""),
+                    "trn": getattr(p, "trn", ""),
+                    "amount": getattr(p, "amount", 0),
+                    "currency": getattr(p, "currency", ""),
+                    "senderBic": getattr(p, "sender_bic", "")
+                    or getattr(p, "senderBic", ""),
+                    "receiverBic": getattr(p, "receiver_bic", "")
+                    or getattr(p, "receiverBic", ""),
+                    "orderingCustomer": getattr(p, "ordering_customer", ""),
+                    "beneficiaryName": getattr(p, "beneficiary_name", ""),
+                    "beneficiaryAccount": getattr(p, "beneficiary_account", ""),
+                    "koreId": getattr(p, "kore_id", ""),
+                    "message_format": getattr(p, "message_format", "")
+                    or getattr(p, "messageFormat", ""),
+                    "beneficiaryCountry": getattr(p, "beneficiary_country", ""),
+                    "valueDate": getattr(p, "value_date", ""),
+                }
+            )
         items.extend(page_items)
         if not page_items or len(page_items) < page_size:
             break
@@ -145,31 +174,51 @@ def _fetch_all_payments_grpc(grpc_url: str, page_size: int = 100, since: Optiona
     return items
 
 
-def _fetch_all_payments_rest_wrapper(page_size: int, since: Optional[str], until: Optional[str]) -> List[Dict[str, Any]]:
+def _fetch_all_payments_rest_wrapper(
+    page_size: int, since: Optional[str], until: Optional[str]
+) -> List[Dict[str, Any]]:
     session = Session()
     return _fetch_all_payments(session, page_size=page_size, since=since, until=until)
 
 
-def _fetch_all_payments_transport(transport: str, grpc_url: str, page_size: int, since: Optional[str], until: Optional[str]) -> List[Dict[str, Any]]:
+def _fetch_all_payments_transport(
+    transport: str,
+    grpc_url: str,
+    page_size: int,
+    since: Optional[str],
+    until: Optional[str],
+) -> List[Dict[str, Any]]:
     force_offline = os.getenv("KIP_FORCE_OFFLINE", "0") == "1"
     offline = os.getenv("KIP_OFFLINE_PAYMENTS_JSON")
     if force_offline and offline and os.path.exists(offline):
         session = Session()
-        return _fetch_all_payments(session, page_size=page_size, since=since, until=until)
+        return _fetch_all_payments(
+            session, page_size=page_size, since=since, until=until
+        )
     transport = (transport or "grpc").lower()
     if transport == "rest":
         return _fetch_all_payments_rest_wrapper(page_size, since, until)
     if transport == "grpc":
         try:
-            return _fetch_all_payments_grpc(grpc_url, page_size=page_size, since=since, until=until)
+            return _fetch_all_payments_grpc(
+                grpc_url, page_size=page_size, since=since, until=until
+            )
         except Exception:
             return _fetch_all_payments_rest_wrapper(page_size, since, until)
     try:
-        return _fetch_all_payments_grpc(grpc_url, page_size=page_size, since=since, until=until)
+        return _fetch_all_payments_grpc(
+            grpc_url, page_size=page_size, since=since, until=until
+        )
     except Exception:
         return _fetch_all_payments_rest_wrapper(page_size, since, until)
 
-def _fetch_all_payments(session: Session, page_size: int = 1000, since: Optional[str] = None, until: Optional[str] = None) -> List[Dict[str, Any]]:
+
+def _fetch_all_payments(
+    session: Session,
+    page_size: int = 1000,
+    since: Optional[str] = None,
+    until: Optional[str] = None,
+) -> List[Dict[str, Any]]:
     global _LAST_PAYMENTS
     offline = os.getenv("KIP_OFFLINE_PAYMENTS_JSON")
     force_offline = os.getenv("KIP_FORCE_OFFLINE", "0") == "1"
@@ -235,8 +284,10 @@ def _fetch_all_payments(session: Session, page_size: int = 1000, since: Optional
         _LAST_PAYMENTS = items
     return items or _LAST_PAYMENTS
 
+
 def _coerce_str(v: Any, default: str = "") -> str:
     return str(v) if v is not None else default
+
 
 def _parse_value_date(v: Any) -> datetime:
     if isinstance(v, datetime):
@@ -246,30 +297,74 @@ def _parse_value_date(v: Any) -> datetime:
     except Exception:
         return datetime.utcnow()
 
+
 def _is_numeric_account(val: str) -> bool:
     return val.isdigit() if val else False
 
+
 def _payment_to_ctx(p: Dict[str, Any]) -> PaymentContext:
-    pid = _coerce_str(p.get("pid") or p.get("paymentId") or p.get("id"), f"PID-{int(time.time())}")
-    uetr = _coerce_str(p.get("uetr") or p.get("UETR") or p.get("uetr_id"), f"UETR-{int(time.time())}")
-    trn = _coerce_str(p.get("trn") or p.get("reference") or p.get("txRef") or f"TRN{datetime.utcnow().strftime('%Y%m%d%H%M%S')}")
+    pid = _coerce_str(
+        p.get("pid") or p.get("paymentId") or p.get("id"), f"PID-{int(time.time())}"
+    )
+    uetr = _coerce_str(
+        p.get("uetr") or p.get("UETR") or p.get("uetr_id"), f"UETR-{int(time.time())}"
+    )
+    trn = _coerce_str(
+        p.get("trn")
+        or p.get("reference")
+        or p.get("txRef")
+        or f"TRN{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+    )
     amount_raw = p.get("amount") or p.get("value") or 0
     try:
         amount = float(amount_raw)
     except Exception:
         amount = 0.0
     ccy = _coerce_str(p.get("currency") or p.get("ccy") or "USD")
-    sender_bic = _coerce_str(p.get("senderBic") or p.get("sender_bic") or p.get("debtor_bic") or "INVEZAJJ")
-    receiver_bic = _coerce_str(p.get("receiverBic") or p.get("receiver_bic") or p.get("creditor_bic") or "KORENETVXXX")
-    ordering = _coerce_str(p.get("orderingCustomer") or p.get("debtor_name") or p.get("fromName") or "MARJORIE BINGHAM - INVESTEC NOSTRO")
-    beneficiary_name = _coerce_str(p.get("beneficiaryName") or p.get("creditor_name") or p.get("toName") or "Unknown Beneficiary")
-    beneficiary_account = _coerce_str(p.get("beneficiaryAccount") or p.get("creditor_account") or p.get("toAccount") or "0000000000")
-    kore_id = _coerce_str(p.get("koreId") or p.get("kore_id") or os.getenv("DEFAULT_KORE_ID", "KORE-TXN-AAAA1111-BBBB"))
+    sender_bic = _coerce_str(
+        p.get("senderBic") or p.get("sender_bic") or p.get("debtor_bic") or "INVEZAJJ"
+    )
+    receiver_bic = _coerce_str(
+        p.get("receiverBic")
+        or p.get("receiver_bic")
+        or p.get("creditor_bic")
+        or "KORENETVXXX"
+    )
+    ordering = _coerce_str(
+        p.get("orderingCustomer")
+        or p.get("debtor_name")
+        or p.get("fromName")
+        or "MARJORIE BINGHAM - INVESTEC NOSTRO"
+    )
+    beneficiary_name = _coerce_str(
+        p.get("beneficiaryName")
+        or p.get("creditor_name")
+        or p.get("toName")
+        or "Unknown Beneficiary"
+    )
+    beneficiary_account = _coerce_str(
+        p.get("beneficiaryAccount")
+        or p.get("creditor_account")
+        or p.get("toAccount")
+        or "0000000000"
+    )
+    kore_id = _coerce_str(
+        p.get("koreId")
+        or p.get("kore_id")
+        or os.getenv("DEFAULT_KORE_ID", "KORE-TXN-AAAA1111-BBBB")
+    )
     mode = _coerce_str(p.get("message_format") or p.get("format") or "swift").lower()
     if mode not in ("swift", "iso"):
         mode = "swift"
-    beneficiary_country = _coerce_str(p.get("beneficiaryCountry") or p.get("country") or p.get("creditor_country") or "ZA")
-    value_date = _parse_value_date(p.get("valueDate") or p.get("value_date") or p.get("date"))
+    beneficiary_country = _coerce_str(
+        p.get("beneficiaryCountry")
+        or p.get("country")
+        or p.get("creditor_country")
+        or "ZA"
+    )
+    value_date = _parse_value_date(
+        p.get("valueDate") or p.get("value_date") or p.get("date")
+    )
 
     if not _is_numeric_account(beneficiary_account):
         beneficiary_account = "0000000000"
@@ -292,41 +387,76 @@ def _payment_to_ctx(p: Dict[str, Any]) -> PaymentContext:
         bank_style=os.getenv("KIP_BANK_STYLE", DEFAULT_BANK_STYLE),
     )
 
+
 def _pack_exists(out_dir: str, ctx: PaymentContext) -> bool:
     try:
         for name in os.listdir(out_dir):
             if ctx.pid and ctx.pid in name:
-                if name.endswith(".pdf") or name.endswith(".docx") or name.endswith(".json"):
+                if (
+                    name.endswith(".pdf")
+                    or name.endswith(".docx")
+                    or name.endswith(".json")
+                ):
                     return True
             if ctx.uetr and ctx.uetr in name:
-                if name.endswith(".pdf") or name.endswith(".docx") or name.endswith(".json"):
+                if (
+                    name.endswith(".pdf")
+                    or name.endswith(".docx")
+                    or name.endswith(".json")
+                ):
                     return True
     except FileNotFoundError:
         return False
     return False
 
-def resync_all(out_dir: str = OUT_DIR, layout: str = DEFAULT_LAYOUT, page_size: int = 1000, since: Optional[str] = None, until: Optional[str] = None, force: bool = False, append_pdfs: Optional[List[str]] = None, transport: Optional[str] = None, grpc_url: Optional[str] = None) -> Dict[str, Any]:
+
+def resync_all(
+    out_dir: str = OUT_DIR,
+    layout: str = DEFAULT_LAYOUT,
+    page_size: int = 1000,
+    since: Optional[str] = None,
+    until: Optional[str] = None,
+    force: bool = False,
+    append_pdfs: Optional[List[str]] = None,
+    transport: Optional[str] = None,
+    grpc_url: Optional[str] = None,
+) -> Dict[str, Any]:
     os.makedirs(out_dir, exist_ok=True)
     if transport is None:
         transport = os.getenv("RESYNC_TRANSPORT", "grpc")
     if grpc_url is None:
-        grpc_url = os.getenv("FABRIC_GRPC_URL") or os.getenv("SENTINEL_GRPC_URL") or os.getenv("FABRIC_KORE_GRPC_URL") or os.getenv("SENTINEL_GRPC_URL", "fabric.korenet.cloud:443")
-    payments = _fetch_all_payments_transport(transport, grpc_url, page_size=page_size, since=since, until=until)
+        grpc_url = (
+            os.getenv("FABRIC_GRPC_URL")
+            or os.getenv("SENTINEL_GRPC_URL")
+            or os.getenv("FABRIC_KORE_GRPC_URL")
+            or os.getenv("SENTINEL_GRPC_URL", "fabric.korenet.cloud:443")
+        )
+    payments = _fetch_all_payments_transport(
+        transport, grpc_url, page_size=page_size, since=since, until=until
+    )
     results: Dict[str, Any] = {"count": 0, "skipped": 0, "packs": []}
     for p in payments:
         try:
             ctx = _payment_to_ctx(p)
             if not force and _pack_exists(out_dir, ctx):
                 results["skipped"] += 1
-                results["packs"].append({"pid": ctx.pid, "uetr": ctx.uetr, "skipped": True})
+                results["packs"].append(
+                    {"pid": ctx.pid, "uetr": ctx.uetr, "skipped": True}
+                )
                 continue
-            pack = build_kip_pack(ctx, out_dir, layout=layout, append_pdfs=append_pdfs or [])
+            pack = build_kip_pack(
+                ctx, out_dir, layout=layout, append_pdfs=append_pdfs or []
+            )
             results["packs"].append({"pid": ctx.pid, "uetr": ctx.uetr, "paths": pack})
             results["count"] += 1
         except Exception as e:
-            results["packs"].append({"pid": p.get("pid") or p.get("id"), "error": str(e)})
+            results["packs"].append(
+                {"pid": p.get("pid") or p.get("id"), "error": str(e)}
+            )
             continue
-    index_path = os.path.join(out_dir, f"resync_index_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json")
+    index_path = os.path.join(
+        out_dir, f"resync_index_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    )
     try:
         with open(index_path, "w") as f:
             json.dump(results, f, indent=2)
@@ -334,18 +464,52 @@ def resync_all(out_dir: str = OUT_DIR, layout: str = DEFAULT_LAYOUT, page_size: 
         pass
     return results
 
+
 def _parse_cli_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Resync all historical payments and generate KIP packs")
+    parser = argparse.ArgumentParser(
+        description="Resync all historical payments and generate KIP packs"
+    )
     parser.add_argument("--out-dir", default=OUT_DIR)
     parser.add_argument("--layout", default=DEFAULT_LAYOUT, choices=["full", "slip"])
-    parser.add_argument("--page-size", type=int, default=int(os.getenv("KIP_PAGE_SIZE", "1000")))
-    parser.add_argument("--since", default=os.getenv("KIP_SINCE") or None, help="ISO date e.g. 2025-01-01")
-    parser.add_argument("--until", default=os.getenv("KIP_UNTIL") or None, help="ISO date e.g. 2025-12-31")
-    parser.add_argument("--force", action="store_true", default=os.getenv("KIP_FORCE", "0") == "1", help="Regenerate even if outputs exist")
-    parser.add_argument("--append-pdf", action="append", default=[], help="Path to additional PDF(s) to append")
-    parser.add_argument("--transport", choices=["grpc", "rest", "auto"], default=os.getenv("RESYNC_TRANSPORT", "grpc"), help="Transport for history retrieval")
-    parser.add_argument("--grpc-url", default=os.getenv("FABRIC_GRPC_URL") or os.getenv("SENTINEL_GRPC_URL", "fabric.korenet.cloud:443"), help="Fabric gRPC endpoint host:port")
+    parser.add_argument(
+        "--page-size", type=int, default=int(os.getenv("KIP_PAGE_SIZE", "1000"))
+    )
+    parser.add_argument(
+        "--since",
+        default=os.getenv("KIP_SINCE") or None,
+        help="ISO date e.g. 2025-01-01",
+    )
+    parser.add_argument(
+        "--until",
+        default=os.getenv("KIP_UNTIL") or None,
+        help="ISO date e.g. 2025-12-31",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        default=os.getenv("KIP_FORCE", "0") == "1",
+        help="Regenerate even if outputs exist",
+    )
+    parser.add_argument(
+        "--append-pdf",
+        action="append",
+        default=[],
+        help="Path to additional PDF(s) to append",
+    )
+    parser.add_argument(
+        "--transport",
+        choices=["grpc", "rest", "auto"],
+        default=os.getenv("RESYNC_TRANSPORT", "grpc"),
+        help="Transport for history retrieval",
+    )
+    parser.add_argument(
+        "--grpc-url",
+        default=os.getenv("FABRIC_GRPC_URL")
+        or os.getenv("SENTINEL_GRPC_URL", "fabric.korenet.cloud:443"),
+        help="Fabric gRPC endpoint host:port",
+    )
     return parser.parse_args()
+
 
 if __name__ == "__main__":
     args = _parse_cli_args()

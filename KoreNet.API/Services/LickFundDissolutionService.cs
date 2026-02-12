@@ -150,7 +150,7 @@ namespace KoreNet.API.Services
                     Success = true,
                     MessageId = message.Field20,
                     Status = "TRANSMITTED",
-                    UllBroadcastId = Guid.NewGuid().ToString()
+                    UllBroadcastId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                 };
             }
             catch (Exception ex)

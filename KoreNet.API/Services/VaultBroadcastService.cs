@@ -15,19 +15,24 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation($"Broadcasting transaction to {network} network");
 
-            await Task.Delay(100);
-
-            _logger.LogInformation("Transaction broadcast completed successfully");
-            return true;
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Transaction broadcast requires real blockchain network integration
+            _logger.LogError("PRODUCTION: BroadcastTransactionAsync requires real blockchain network integration for network {Network}", network);
+            throw new InvalidOperationException(
+                $"Transaction broadcast to network '{network}' requires real blockchain network integration. " +
+                "No simulated broadcasts allowed in production.");
         }
 
         public async Task<string> GetTransactionStatusAsync(string transactionId, string network)
         {
             _logger.LogInformation($"Getting transaction status for {transactionId} on {network}");
 
-            await Task.Delay(50);
-
-            return "confirmed";
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Transaction status requires real blockchain network integration
+            _logger.LogError("PRODUCTION: GetTransactionStatusAsync requires real blockchain network integration for transaction {TransactionId} on network {Network}", transactionId, network);
+            throw new InvalidOperationException(
+                $"Transaction status for '{transactionId}' on network '{network}' requires real blockchain network integration. " +
+                "No hardcoded 'confirmed' status allowed in production.");
         }
     }
 }

@@ -2,7 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Common.Fabric.Payments;
+using global::Common.Fabric.Payments;
 using System;
 
 namespace KoreNet.API.Controllers
@@ -38,7 +38,7 @@ namespace KoreNet.API.Controllers
                     success = true,
                     message = "Post-payment report generated successfully",
                     transferId = request.TransferId,
-                    reportId = Guid.NewGuid().ToString(),
+                    reportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     timestamp = DateTime.UtcNow,
                     reportType = "COMPREHENSIVE_PDF",
                     authentication = new

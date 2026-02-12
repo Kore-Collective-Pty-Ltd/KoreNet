@@ -24,15 +24,18 @@ import postpaymentreport_pb2_grpc
 
 from kip_pack.pack_builder import build_kip_pack, PaymentContext
 
+
 class ABSASettlementViaGRPC:
     """Execute ABSA settlements using gRPC to internal cluster services"""
-    
+
     def __init__(self):
-        self.workflow_id = f"ABSA-GRPC-SETTLEMENT-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        self.workflow_id = (
+            f"ABSA-GRPC-SETTLEMENT-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        )
         self.timestamp = datetime.now(timezone.utc)
         self.port_forward_process = None
         self.grpc_port = 50052  # Local port for port-forwarding
-        
+
         self.payments = [
             {
                 "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
@@ -45,7 +48,7 @@ class ABSASettlementViaGRPC:
                 "swift_code": "ABSAZAJJ",
                 "vault_id": "VAULT-ABSA-133M",
                 "settlement_rail": "SWIFT",
-                "priority": "HIGH"
+                "priority": "HIGH",
             },
             {
                 "payment_id": "ABSA-30M-MARJORIE-BINGHAM",
@@ -58,7 +61,7 @@ class ABSASettlementViaGRPC:
                 "swift_code": "ABSAZAJJ",
                 "vault_id": "VAULT-ABSA-30M",
                 "settlement_rail": "SWIFT",
-                "priority": "HIGH"
+                "priority": "HIGH",
             },
             {
                 "payment_id": "ABSA-2_5M-DR-STRYDOM",
@@ -71,30 +74,32 @@ class ABSASettlementViaGRPC:
                 "swift_code": "ABSAZAJJ",
                 "vault_id": "VAULT-ABSA-2_5M",
                 "settlement_rail": "SWIFT",
-                "priority": "STANDARD"
-            }
+                "priority": "STANDARD",
+            },
         ]
-    
+
     def start_port_forward(self):
         """Start kubectl port-forward to koresettlement service"""
-        print(f"🔌 Starting kubectl port-forward to koresettlement service on port {self.grpc_port}...")
-        
-        cmd = [
-            "kubectl", "port-forward",
-            "-n", "korenet-prod",
-            "svc/koresettlement",
-            f"{self.grpc_port}:50051"
-        ]
-        
-        self.port_forward_process = subprocess.Popen(
-            cmd,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE
+        print(
+            f"🔌 Starting kubectl port-forward to koresettlement service on port {self.grpc_port}..."
         )
-        
+
+        cmd = [
+            "kubectl",
+            "port-forward",
+            "-n",
+            "korenet-prod",
+            "svc/koresettlement",
+            f"{self.grpc_port}:50051",
+        ]
+
+        self.port_forward_process = subprocess.Popen(
+            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+        )
+
         time.sleep(3)
         print(f"✅ Port-forward established on localhost:{self.grpc_port}")
-    
+
     def stop_port_forward(self):
         """Stop kubectl port-forward"""
         if self.port_forward_process:
@@ -102,18 +107,20 @@ class ABSASettlementViaGRPC:
             self.port_forward_process.terminate()
             self.port_forward_process.wait()
             print("✅ Port-forward stopped")
-    
-    def execute_settlement_via_grpc(self, payment_data: Dict[str, Any]) -> Dict[str, Any]:
+
+    def execute_settlement_via_grpc(
+        self, payment_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute settlement using gRPC ProcessSettlement RPC"""
         print(f"📡 Executing settlement via gRPC for {payment_data['payment_id']}...")
-        
+
         try:
-            channel = grpc.insecure_channel(f'localhost:{self.grpc_port}')
+            channel = grpc.insecure_channel(f"localhost:{self.grpc_port}")
             stub = koresettlement_pb2_grpc.KoreSettlementServiceStub(channel)
-            
+
             kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
             route_id = f"KORE-ROUTE-{uuid.uuid4().hex[:8].upper()}"
-            
+
             request = koresettlement_pb2.SettlementRequest(
                 transaction_kore_id=kore_id,
                 route_kore_id=route_id,
@@ -124,18 +131,18 @@ class ABSASettlementViaGRPC:
                 target_account_kore_id=f"KORE-ACCT-{payment_data['account_number']}",
                 settlement_rail=payment_data["settlement_rail"],
                 priority=payment_data["priority"],
-                compliance_checks=["AML", "OFAC", "KYC", "ZK_PROOF"]
+                compliance_checks=["AML", "OFAC", "KYC", "ZK_PROOF"],
             )
-            
+
             response = stub.ProcessSettlement(request, timeout=30)
-            
+
             print(f"✅ Settlement processed via gRPC:")
             print(f"   Settlement ID: {response.settlement_kore_id}")
             print(f"   Status: {response.status}")
             print(f"   Finality Time: {response.finality_time_seconds}s")
-            
+
             channel.close()
-            
+
             return {
                 "status": "SUCCESS",
                 "settlement_kore_id": response.settlement_kore_id,
@@ -143,37 +150,37 @@ class ABSASettlementViaGRPC:
                 "settlement_status": response.status,
                 "finality_time_seconds": response.finality_time_seconds,
                 "swift_reference": response.swift_reference,
-                "settlement_timestamp": response.settlement_timestamp
+                "settlement_timestamp": response.settlement_timestamp,
             }
-            
+
         except grpc.RpcError as e:
             print(f"❌ gRPC error: {e.code()} - {e.details()}")
             return {
                 "status": "FAILED",
-                "error": f"gRPC error: {e.code()} - {e.details()}"
+                "error": f"gRPC error: {e.code()} - {e.details()}",
             }
         except Exception as e:
             print(f"❌ Settlement error: {e}")
             import traceback
+
             traceback.print_exc()
-            return {
-                "status": "FAILED",
-                "error": str(e)
-            }
-    
-    def generate_kip_documentation(self, payment_data: Dict[str, Any]) -> Dict[str, Any]:
+            return {"status": "FAILED", "error": str(e)}
+
+    def generate_kip_documentation(
+        self, payment_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate comprehensive KIP documentation pack"""
         print(f"📄 Generating KIP documentation for {payment_data['payment_id']}...")
-        
+
         try:
             kip_out_dir = f"kip_grpc_settlement_{payment_data['payment_id']}"
             os.makedirs(kip_out_dir, exist_ok=True)
-            
+
             pid = f"PID-{payment_data['payment_id']}-{uuid.uuid4().hex[:8].upper()}"
             uetr = str(uuid.uuid4())
             trn = f"TRN-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
             kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
-            
+
             payment_ctx = PaymentContext(
                 pid=pid,
                 uetr=uetr,
@@ -189,19 +196,17 @@ class ABSASettlementViaGRPC:
                 kore_id=kore_id,
                 mode="swift",
                 beneficiary_country="ZA",
-                bank_style="korecollective"
+                bank_style="korecollective",
             )
-            
+
             pack_files = build_kip_pack(
-                ctx=payment_ctx,
-                out_dir=kip_out_dir,
-                layout="full"
+                ctx=payment_ctx, out_dir=kip_out_dir, layout="full"
             )
-            
+
             print(f"✅ KIP documentation generated:")
             print(f"   Directory: {kip_out_dir}")
             print(f"   PDF: {pack_files['pdf']}")
-            
+
             return {
                 "status": "SUCCESS",
                 "output_directory": kip_out_dir,
@@ -209,16 +214,13 @@ class ABSASettlementViaGRPC:
                 "pid": pid,
                 "uetr": uetr,
                 "trn": trn,
-                "kore_id": kore_id
+                "kore_id": kore_id,
             }
-            
+
         except Exception as e:
             print(f"❌ KIP generation error: {e}")
-            return {
-                "status": "FAILED",
-                "error": str(e)
-            }
-    
+            return {"status": "FAILED", "error": str(e)}
+
     def execute_payment_workflow(self, payment_data: Dict[str, Any]) -> Dict[str, Any]:
         """Execute complete workflow for a single payment"""
         print(f"\n{'=' * 80}")
@@ -227,50 +229,52 @@ class ABSASettlementViaGRPC:
         print(f"   Beneficiary: {payment_data['beneficiary_name']}")
         print(f"   Account: {payment_data['account_number']}")
         print(f"{'=' * 80}\n")
-        
+
         workflow_result = {
             "payment_id": payment_data["payment_id"],
             "timestamp": self.timestamp.isoformat(),
-            "phases": []
+            "phases": [],
         }
-        
+
         print("🔄 Phase 1-5: Executing settlement via gRPC...")
         settlement_result = self.execute_settlement_via_grpc(payment_data)
-        workflow_result["phases"].append({
-            "name": "settlement_via_grpc",
-            "result": settlement_result
-        })
-        
+        workflow_result["phases"].append(
+            {"name": "settlement_via_grpc", "result": settlement_result}
+        )
+
         settlement_success = settlement_result.get("status") == "SUCCESS"
-        
+
         if settlement_success:
             print("🔄 Phase 6: Generating KIP documentation...")
             kip_result = self.generate_kip_documentation(payment_data)
-            workflow_result["phases"].append({
-                "name": "kip_documentation",
-                "result": kip_result
-            })
-            
+            workflow_result["phases"].append(
+                {"name": "kip_documentation", "result": kip_result}
+            )
+
             all_success = all(
-                phase["result"].get("status") == "SUCCESS" 
+                phase["result"].get("status") == "SUCCESS"
                 for phase in workflow_result["phases"]
             )
-            
-            workflow_result["overall_status"] = "SUCCESS" if all_success else "PARTIAL_SUCCESS"
+
+            workflow_result["overall_status"] = (
+                "SUCCESS" if all_success else "PARTIAL_SUCCESS"
+            )
         else:
             print("⚠️ Skipping Phase 6 (KIP documentation) because settlement failed")
-            workflow_result["phases"].append({
-                "name": "kip_documentation",
-                "status": "skipped",
-                "reason": "Settlement via gRPC failed - no documentation generated for failed settlements"
-            })
+            workflow_result["phases"].append(
+                {
+                    "name": "kip_documentation",
+                    "status": "skipped",
+                    "reason": "Settlement via gRPC failed - no documentation generated for failed settlements",
+                }
+            )
             workflow_result["overall_status"] = "SETTLEMENT_FAILED"
             print(f"❌ SETTLEMENT FAILED: Funds not transferred to beneficiary account")
-        
+
         print(f"\n✅ Payment workflow completed: {workflow_result['overall_status']}\n")
-        
+
         return workflow_result
-    
+
     def execute_all_payments(self) -> Dict[str, Any]:
         """Execute workflow for all three payments"""
         print("\n" + "=" * 80)
@@ -279,51 +283,57 @@ class ABSASettlementViaGRPC:
         print(f"Workflow ID: {self.workflow_id}")
         print(f"Total Payments: {len(self.payments)}")
         print("=" * 80 + "\n")
-        
+
         all_results = {
             "workflow_id": self.workflow_id,
             "timestamp": self.timestamp.isoformat(),
-            "payments": []
+            "payments": [],
         }
-        
+
         try:
             self.start_port_forward()
-            
+
             for payment in self.payments:
                 payment_result = self.execute_payment_workflow(payment)
                 all_results["payments"].append(payment_result)
-                
+
                 result_file = f"absa_grpc_settlement_{payment['payment_id']}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-                with open(result_file, 'w') as f:
+                with open(result_file, "w") as f:
                     json.dump(payment_result, f, indent=2)
                 print(f"📁 Saved: {result_file}")
-            
+
         finally:
             self.stop_port_forward()
-        
-        all_results["overall_status"] = "SUCCESS" if all(
-            p["overall_status"] == "SUCCESS" for p in all_results["payments"]
-        ) else "PARTIAL_SUCCESS"
-        
+
+        all_results["overall_status"] = (
+            "SUCCESS"
+            if all(p["overall_status"] == "SUCCESS" for p in all_results["payments"])
+            else "PARTIAL_SUCCESS"
+        )
+
         summary_file = f"absa_grpc_settlements_summary_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-        with open(summary_file, 'w') as f:
+        with open(summary_file, "w") as f:
             json.dump(all_results, f, indent=2)
-        
+
         print("\n" + "=" * 80)
         print("🎉 ALL PAYMENTS PROCESSED")
         print("=" * 80)
         print(f"📊 Overall Status: {all_results['overall_status']}")
-        print(f"✅ Successful: {len([p for p in all_results['payments'] if p['overall_status'] == 'SUCCESS'])}/{len(all_results['payments'])}")
+        print(
+            f"✅ Successful: {len([p for p in all_results['payments'] if p['overall_status'] == 'SUCCESS'])}/{len(all_results['payments'])}"
+        )
         print(f"📁 Summary: {summary_file}")
         print("=" * 80 + "\n")
-        
+
         return all_results
+
 
 def main():
     """Main execution"""
     workflow = ABSASettlementViaGRPC()
     results = workflow.execute_all_payments()
     return results["overall_status"] in ["SUCCESS", "PARTIAL_SUCCESS"]
+
 
 if __name__ == "__main__":
     success = main()

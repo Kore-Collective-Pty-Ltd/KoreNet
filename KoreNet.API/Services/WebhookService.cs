@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Services
 {
@@ -62,7 +62,7 @@ namespace KoreNet.API.Services
 
         public async Task RegisterWebhookEndpointAsync(string url, string[] events, string secret, CancellationToken ct = default)
         {
-            var endpointId = Guid.NewGuid().ToString();
+            var endpointId = $"EP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             
             _webhookEndpoints[endpointId] = new WebhookEndpoint
             {
@@ -93,7 +93,7 @@ namespace KoreNet.API.Services
 
             var payload = new
             {
-                id = Guid.NewGuid().ToString(),
+                id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 eventType = webhookEvent.EventType,
                 timestamp = webhookEvent.Timestamp,
                 data = webhookEvent.Data

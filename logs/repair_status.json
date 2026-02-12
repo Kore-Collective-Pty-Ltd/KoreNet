@@ -1,0 +1,71 @@
+{
+  "patch_version": "2.3.8",
+  "started_at": "2025-10-13T08:24:35.418322Z",
+  "steps": [
+    {
+      "step": "CheckExistence",
+      "status": "success",
+      "timestamp": "2025-10-13T08:24:35.418476Z",
+      "details": {
+        "path": "/home/ubuntu/repos/KoreOps/bin/controlcenter.dll",
+        "size": "1870 bytes"
+      }
+    },
+    {
+      "step": "VerifyIntegrity",
+      "status": "success",
+      "timestamp": "2025-10-13T08:24:35.418643Z",
+      "details": {
+        "hash": "cf1cb23a1aa95f38171c71a9ce4326fe7f3e09d33d5a29942b870463d280afd7",
+        "status": "Integrity verified"
+      }
+    },
+    {
+      "step": "RegisterDLL",
+      "status": "success",
+      "timestamp": "2025-10-13T08:24:35.454741Z",
+      "details": {
+        "module": "controlcenter",
+        "path": "/home/ubuntu/repos/KoreOps/bin/controlcenter.dll"
+      }
+    },
+    {
+      "step": "HashVerification",
+      "status": "success",
+      "timestamp": "2025-10-13T08:24:35.455548Z",
+      "details": {
+        "hash": "cf1cb23a1aa95f38171c71a9ce4326fe7f3e09d33d5a29942b870463d280afd7",
+        "verified": true
+      }
+    },
+    {
+      "step": "SyncToVault",
+      "status": "success",
+      "timestamp": "2025-10-13T08:24:35.458216Z",
+      "details": {
+        "source": "/home/ubuntu/repos/KoreOps/bin/controlcenter.dll",
+        "destination": "/home/ubuntu/repos/KoreVault/modules/controlcenter.dll"
+      }
+    },
+    {
+      "step": "RestartServices",
+      "status": "success",
+      "timestamp": "2025-10-13T08:24:35.495441Z",
+      "details": {
+        "services": "koreops-core, koreops-api"
+      }
+    },
+    {
+      "step": "AuditLog",
+      "status": "success",
+      "timestamp": "2025-10-13T08:24:35.496701Z",
+      "details": {
+        "audit_id": "KOPS-AUTO-CCDLL-238",
+        "log_file": "/home/ubuntu/repos/KoreOps/logs/repair.log"
+      }
+    }
+  ],
+  "errors": [],
+  "completed": true,
+  "completed_at": "2025-10-13T08:24:35.496724Z"
+}

@@ -1,0 +1,21 @@
+{
+  "operation_id": "vault-ovex-btc-1762437031",
+  "timestamp": "2025-11-06T13:51:01.361552",
+  "operation_type": "VAULT_TO_OVEX_BTC_PURCHASE",
+  "blockchain_mode": "PRODUCTION",
+  "summary": {
+    "purchase_amount": "1 BTC",
+    "payment_method": "KoreNet Vault Funds (Standard Bank Infinity)",
+    "exchange": "OVEX",
+    "vault_balance_check": false,
+    "transfer_execution": false
+  },
+  "details": {
+    "vault_balance": {
+      "success": false,
+      "error": "HTTPConnectionPool(host='4.236.240.87', port=80): Max retries exceeded with url: /api/vault/balance?vaultId=standard-bank-infinity-vault (Caused by ConnectTimeoutError(<urllib3.connection.HTTPConnection object at 0x7f719e05f230>, 'Connection to 4.236.240.87 timed out. (connect timeout=30)'))"
+    },
+    "transfer_result": {}
+  },
+  "status": "FAILED"
+}

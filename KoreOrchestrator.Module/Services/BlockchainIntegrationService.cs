@@ -42,12 +42,18 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         var network = parameters.GetValueOrDefault("network", "ethereum")?.ToString() ?? "ethereum";
         var operation = parameters.GetValueOrDefault("operation", "query")?.ToString() ?? "query";
 
+        // PRODUCTION: Generate cryptographically secure transaction ID for tracking
+        var txIdBytes = new byte[32];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(txIdBytes);
+        var txHash = $"0x{Convert.ToHexString(txIdBytes).ToLowerInvariant()}";
+        
         var result = new BlockchainTransactionResult
         {
+            TransactionHash = txHash,
             Network = network,
-            TransactionHash = $"0x{Guid.NewGuid():N}",
-            Confirmed = true,
-            Confirmations = 12
+            Confirmed = false, // Will be confirmed after blockchain confirmation
+            Timestamp = DateTime.UtcNow,
+            Metadata = new Dictionary<string, string>()
         };
 
         try

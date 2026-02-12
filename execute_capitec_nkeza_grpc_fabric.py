@@ -33,26 +33,29 @@ print(f"\n{'='*80}")
 print("CAPITEC TO NKEZA - gRPC FABRIC EXECUTION")
 print(f"{'='*80}\n")
 
+
 def generate_kore_id():
     timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"KORE-TXN-{timestamp}-{unique_id}"
+
 
 def generate_lick_signature(body_json: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     canonical = f"{body_json}\n{timestamp}".encode()
     return hmac.new(JWT_SECRET, canonical, hashlib.sha256).hexdigest()
 
+
 def execute_fabric_payment(amount: float, description: str):
     """Execute payment via gRPC Fabric with LICK authentication"""
     kore_id = generate_kore_id()
-    
+
     print(f"\n{'='*70}")
     print(f"Payment: {description}")
     print(f"Amount: R{amount:,.2f} ZAR")
     print(f"KoreID: {kore_id}")
     print(f"{'='*70}\n")
-    
+
     # Prepare gRPC request payload
     payment_request = {
         "kore_id": kore_id,
@@ -68,30 +71,39 @@ def execute_fabric_payment(amount: float, description: str):
         "reference": description,
         "settlement_type": "T+0",
         "sync_systems": [
-            "koreid", "korenow", "korenation", "korerouter",
-            "koreoracle", "koreledger", "ull", "universal_settlement",
-            "payment_reconciler", "payment_gateway", "visibility",
-            "escrow_contract", "barclays_suisse"
+            "koreid",
+            "korenow",
+            "korenation",
+            "korerouter",
+            "koreoracle",
+            "koreledger",
+            "ull",
+            "universal_settlement",
+            "payment_reconciler",
+            "payment_gateway",
+            "visibility",
+            "escrow_contract",
+            "barclays_suisse",
         ],
         "ledger_operations": {
             "merge_settlement_ledger": True,
-            "merge_deposit_ledger": True
+            "merge_deposit_ledger": True,
         },
         "flash_settle": True,
         "approved_execution": True,
-        "dry_run": False
+        "dry_run": False,
     }
-    
+
     # Generate LICK authentication
-    body_json = json.dumps(payment_request, separators=(',', ':'))
+    body_json = json.dumps(payment_request, separators=(",", ":"))
     timestamp = str(int(time.time() * 1000))
     signature = generate_lick_signature(body_json, timestamp)
-    
+
     # Prepare grpcurl command
     grpc_endpoint = "fabric.korenet.com:443"
     service = "fabric.payments.v1.Payments"
     method = "ExecuteZarPayment"
-    
+
     # Metadata headers for LICK auth
     metadata = [
         f"x-lick-ts:{timestamp}",
@@ -99,41 +111,38 @@ def execute_fabric_payment(amount: float, description: str):
         f"x-sentinel-trace:{str(uuid.uuid4())}",
         f"x-krpt-route:direct",
         f"idempotency_key:{str(uuid.uuid4())}",
-        f"audit_tags:org=KORE,env=prod,team=payments"
+        f"audit_tags:org=KORE,env=prod,team=payments",
     ]
-    
+
     print("Executing via gRPC Fabric...")
     print(f"  → Endpoint: {grpc_endpoint}")
     print(f"  → Service: {service}/{method}")
     print(f"  → Syncing with all KoreNet systems")
     print(f"  → LICK authentication enabled")
     print(f"  → Settlement and deposit ledger merge enabled")
-    
+
     # Build grpcurl command
     metadata_args = []
     for m in metadata:
         metadata_args.extend(["-H", m])
-    
+
     cmd = [
         "grpcurl",
-        "-d", body_json,
+        "-d",
+        body_json,
         *metadata_args,
-        "-format", "json",
+        "-format",
+        "json",
         grpc_endpoint,
-        f"{service}/{method}"
+        f"{service}/{method}",
     ]
-    
+
     try:
         print(f"\n  Executing gRPC call...")
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=120
-        )
-        
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+
         print(f"\n  Return code: {result.returncode}")
-        
+
         if result.returncode == 0:
             print(f"  ✓ Payment executed successfully")
             if result.stdout:
@@ -148,7 +157,7 @@ def execute_fabric_payment(amount: float, description: str):
                 print(f"  Error: {result.stderr[:500]}")
             if result.stdout:
                 print(f"  Output: {result.stdout[:500]}")
-        
+
         return {
             "kore_id": kore_id,
             "amount": amount,
@@ -156,9 +165,9 @@ def execute_fabric_payment(amount: float, description: str):
             "return_code": result.returncode,
             "output": result.stdout[:1000] if result.stdout else None,
             "error": result.stderr[:1000] if result.stderr else None,
-            "timestamp": datetime.now().isoformat()
+            "timestamp": datetime.now().isoformat(),
         }
-    
+
     except subprocess.TimeoutExpired:
         print(f"  ✗ Timeout after 120 seconds")
         return {
@@ -166,7 +175,7 @@ def execute_fabric_payment(amount: float, description: str):
             "amount": amount,
             "status": "timeout",
             "error": "gRPC call timeout",
-            "timestamp": datetime.now().isoformat()
+            "timestamp": datetime.now().isoformat(),
         }
     except Exception as e:
         print(f"  ✗ Error: {str(e)}")
@@ -175,8 +184,9 @@ def execute_fabric_payment(amount: float, description: str):
             "amount": amount,
             "status": "error",
             "error": str(e),
-            "timestamp": datetime.now().isoformat()
+            "timestamp": datetime.now().isoformat(),
         }
+
 
 # Execute test payment
 print("\n🔹 STEP 1: TEST PAYMENT (0 ZAR)")
@@ -187,7 +197,9 @@ time.sleep(5)
 
 # Execute production payment
 print("\n🔹 STEP 2: PRODUCTION PAYMENT (100M ZAR)")
-prod_result = execute_fabric_payment(100000000.00, "Production payment - 100M ZAR Capitec to Nkeza")
+prod_result = execute_fabric_payment(
+    100000000.00, "Production payment - 100M ZAR Capitec to Nkeza"
+)
 
 # Save results
 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -196,32 +208,34 @@ results_file = f"capitec_nkeza_grpc_results_{timestamp}.json"
 results = {
     "execution_method": "gRPC Fabric with LICK authentication",
     "execution_timestamp": datetime.now().isoformat(),
-    "sender": {
-        "vault": SENDER_VAULT,
-        "bank": SENDER_BANK,
-        "swift": SENDER_SWIFT
-    },
+    "sender": {"vault": SENDER_VAULT, "bank": SENDER_BANK, "swift": SENDER_SWIFT},
     "beneficiary": {
         "name": BENEFICIARY_NAME,
         "account": BENEFICIARY_ACCOUNT,
         "bank": BENEFICIARY_BANK,
-        "swift": BENEFICIARY_SWIFT
+        "swift": BENEFICIARY_SWIFT,
     },
     "test_payment": test_result,
     "production_payment": prod_result,
     "system_syncs": [
-        "KoreID", "KoreNow", "KoreNation", "KoreRouter",
-        "KoreOracle", "KoreLedger", "ULL", "Universal Settlement",
-        "Payment Reconciler", "Payment Gateway", "Visibility",
-        "Escrow Contract", "Barclays Suisse"
+        "KoreID",
+        "KoreNow",
+        "KoreNation",
+        "KoreRouter",
+        "KoreOracle",
+        "KoreLedger",
+        "ULL",
+        "Universal Settlement",
+        "Payment Reconciler",
+        "Payment Gateway",
+        "Visibility",
+        "Escrow Contract",
+        "Barclays Suisse",
     ],
-    "ledger_operations": [
-        "Settlement Ledger Merge",
-        "Deposit Ledger Merge"
-    ]
+    "ledger_operations": ["Settlement Ledger Merge", "Deposit Ledger Merge"],
 }
 
-with open(results_file, 'w') as f:
+with open(results_file, "w") as f:
     json.dump(results, f, indent=2)
 
 print(f"\n{'='*80}")
@@ -239,4 +253,8 @@ print(f"  All KoreNet systems synchronized")
 print(f"  Settlement and deposit ledgers merged")
 print()
 
-sys.exit(0 if test_result.get('status') == 'success' and prod_result.get('status') == 'success' else 1)
+sys.exit(
+    0
+    if test_result.get("status") == "success" and prod_result.get("status") == "success"
+    else 1
+)

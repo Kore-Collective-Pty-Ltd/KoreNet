@@ -51,17 +51,15 @@ spec:
                   name: korenet-secrets
                   key: encryption-key
           livenessProbe:
-            httpGet:
-              path: /health/live
-              port: 8081
+            tcpSocket:
+              port: grpc
             initialDelaySeconds: 30
             periodSeconds: 10
             timeoutSeconds: 5
-            failureThreshold: 3
+            failureThreshold: 6
           readinessProbe:
-            httpGet:
-              path: /health/ready
-              port: 8081
+            tcpSocket:
+              port: grpc
             initialDelaySeconds: 10
             periodSeconds: 5
             timeoutSeconds: 3

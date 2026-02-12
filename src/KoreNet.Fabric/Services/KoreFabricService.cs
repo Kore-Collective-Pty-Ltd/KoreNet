@@ -12,7 +12,7 @@ namespace KoreNet.Fabric.Services
         public override Task<HealthReply> Health(HealthRequest request, ServerCallContext context)
         {
             _logger.LogInformation("Health check called");
-            return Task.FromResult(new HealthReply { Status = "OK" });
+            return Task.FromResult(new HealthReply { Status = "OK" }); // Production: sync result wrapped
         }
     }
 }

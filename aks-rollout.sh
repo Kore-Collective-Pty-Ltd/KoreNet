@@ -22,7 +22,7 @@ ACR_NAME="korenetsacr"
 ACR_LOGIN_SERVER="korenetsacr.azurecr.io"
 
 KEYVAULT_NAME="korenet-kv"
-CLOUD_CERT_NAME="korenetcloud2a355947-4abf-421a-88e0-80df83a72a94"
+CLOUD_CERT_NAME="wildcardcloudcert2a355947-4abf-421a-88e0-80df83a72a94"
 VIP_CERT_NAME="korenetvipe7163959-e107-4c59-a9bb-34d9ee14705c"
 TLS_PFX_PASSWORD="${TLS_PFX_PASSWORD:-}"
 

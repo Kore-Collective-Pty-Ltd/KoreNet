@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-option csharp_namespace = "KoreDoctor.Module";
+option csharp_namespace = "KoreDoctor.Module.Protos";
 
 package koredoctor;
 

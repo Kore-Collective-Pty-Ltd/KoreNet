@@ -1,0 +1,165 @@
+# KoreNet Bank Overlay - Elite External Development (HSBC UK)
+# Version: 7.7.7
+# Region: EMEA (United Kingdom)
+# Vault: HSBC UK - 100B USD - Elite
+
+global:
+  bankProfile: ELITE_HSBC_UK
+  region: EMEA
+  timezone: Europe/London
+
+bankConfig:
+  bankCode: ELITE_HSBC_UK
+  bankName: "HSBC UK Bank plc"
+  swiftCode: MIDLGB2L
+  jurisdiction:
+    country: GB
+    regulator: FCA
+    region: EMEA
+    timezone: Europe/London
+    complianceFrameworks:
+      - FCA
+      - PRA
+      - Basel_III
+      - FATF
+      - GDPR
+      - UK_AML
+  ledgerModel:
+    type: CORRESPONDENT
+    accountingStandard: IFRS
+    baseCurrency: USD
+    supportedCurrencies:
+      - USD
+      - GBP
+      - EUR
+      - CHF
+      - JPY
+      - ZAR
+      - USDT
+      - USDC
+      - BTC
+      - ETH
+      - BNB
+      - SOL
+    reconciliationMode: REAL_TIME
+  postingSLA:
+    domesticPayments:
+      standardSLA: PT2H
+      expressSLA: PT30M
+      cutoffTime: "16:00"
+    internationalPayments:
+      standardSLA: P1D
+      expressSLA: PT4H
+
+eliteVault:
+  enabled: true
+  vaultName: "Elite"
+  vaultOwner: "Elite"
+  vaultEmail: "elite@korenet.vip"
+  custodianBank: "HSBC UK Bank plc"
+  custodianBIC: MIDLGB2L
+  custodianCountry: GB
+  vaultType: "sovereign_perpetual"
+  initialBalance: 100000000000
+  currency: USD
+  status: ACTIVE
+  apoState: SPENDABLE
+  insurancePolicy:
+    enabled: true
+    coverageAmount: 200000000000
+    policyType: "sovereign_vault_comprehensive"
+    underwriter: "KoreNet-Insurance-Authority"
+    validYears: 10
+  suretyBond:
+    enabled: true
+    bondAmount: 110000000000
+    bondType: "callable_vault_surety"
+    notarisedBy: "KoreNet-Sovereign-Authority"
+    validYears: 5
+  escrows: []
+  pairedAccounts:
+    - type: "bank_account"
+      bank: "HSBC UK Bank plc"
+      bic: MIDLGB2L
+      currency: USD
+      status: ACTIVE
+  pairedWallets: []
+  pairedCards: []
+  accessControl:
+    owner: "elite@korenet.vip"
+    subdomain: "elite.korenet.cloud"
+    mtlsCertRequired: true
+    jwtRequired: true
+    apiKeyRequired: true
+    permissions:
+      - "vault.read"
+      - "vault.write"
+      - "transfer.initiate"
+      - "transfer.approve"
+      - "cards.read"
+      - "cards.manage"
+      - "rail.integration"
+      - "external.dev"
+
+sentinelThresholds:
+  transactionLimits:
+    singleTransaction: 50000000000
+    dailyAggregate: 100000000000
+  alertThresholds:
+    tier1: 100000000
+    tier2: 1000000000
+    tier3: 10000000000
+    tier4: 50000000000
+  velocityLimits:
+    maxTransactionsPerHour: 5000
+    maxTransactionsPerDay: 50000
+
+paymentRails:
+  - type: SWIFT
+    enabled: true
+    priority: 1
+    maxAmount: 999999999999
+  - type: CHAPS
+    enabled: true
+    priority: 2
+    maxAmount: 999999999999
+  - type: BACS
+    enabled: true
+    priority: 3
+    maxAmount: 250000
+  - type: FPS
+    enabled: true
+    priority: 4
+    maxAmount: 1000000
+  - type: SEPA
+    enabled: true
+    priority: 5
+    maxAmount: 999999999
+
+recognition:
+  packGenerator:
+    enabled: true
+    outputPath: /data/artifacts/elite_hsbc_uk
+    templates:
+      letterhead: hsbc-uk-letterhead
+      disclaimer: hsbc-uk-legal-disclaimer
+
+sentinel:
+  bankSpecificRules:
+    enabled: true
+    fcaReporting: true
+    praCompliance: true
+    amlCompliance: true
+    fatfCompliance: true
+
+ingress:
+  subdomain: elite.korenet.cloud
+  tlsSecret: korenetcloud
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet/korenet-client-mtls"

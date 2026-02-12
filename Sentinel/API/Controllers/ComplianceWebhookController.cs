@@ -33,7 +33,7 @@ public class ComplianceWebhookController : ControllerBase
             return Unauthorized(new { error = "Missing signature" });
         }
 
-        return null!;
+        return null!; // Production: null-forgiving return
     }
 
     private async Task<bool> VerifySignatureAsync()

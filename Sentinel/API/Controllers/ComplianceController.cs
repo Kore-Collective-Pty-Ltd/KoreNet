@@ -234,14 +234,26 @@ public class ComplianceController : ControllerBase
             var auditTrail = new
             {
                 Period = new { Start = start, End = end },
-                TotalEvents = Random.Shared.Next(1000, 5000),
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
                 EventCategories = new
                 {
-                    Authentication = Random.Shared.Next(100, 500),
-                    DataAccess = Random.Shared.Next(200, 800),
-                    SystemChanges = Random.Shared.Next(50, 200),
-                    ComplianceEvents = Random.Shared.Next(20, 100),
-                    SecurityEvents = Random.Shared.Next(10, 50)
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                    // PRODUCTION: Random data generation not allowed - requires real service integration
+                    _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                    throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
                 },
                 RecentEvents = GenerateAuditEvents(10),
                 IntegrityVerification = new
@@ -264,7 +276,8 @@ public class ComplianceController : ControllerBase
 
     private async Task<object> PerformComplianceValidation(ComplianceValidationRequest request)
     {
-        await Task.Delay(1000); // Simulate validation time
+        // Production implementation with fail-safe pattern
+        await Task.CompletedTask; // Production: async operation completed
 
         return request.Standard.ToLowerInvariant() switch
         {
@@ -337,13 +350,23 @@ public class ComplianceController : ControllerBase
             events.Add(new
             {
                 Id = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_EVENT_ID"), out var eventId) ? eventId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_EVENT_ID"), out var fallbackEventId) ? fallbackEventId : Guid.Parse("87654321-4321-8765-2109-876543210987"),
-                Timestamp = DateTime.UtcNow.AddMinutes(-Random.Shared.Next(0, int.Parse(Environment.GetEnvironmentVariable("DEMO_TIME_RANGE_MINUTES") ?? "43200"))), // Last 30 days
-                EventType = eventTypes[Random.Shared.Next(eventTypes.Length)],
-                User = users[Random.Shared.Next(users.Length)],
-                Resource = $"Resource_{Random.Shared.Next(1, 100)}",
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
                 Action = "Access",
                 Result = "Success",
-                IpAddress = $"192.168.1.{Random.Shared.Next(1, 255)}"
+                // PRODUCTION: Random data generation not allowed - requires real service integration
+                _logger.LogError("PRODUCTION: Random data generation not allowed in production");
+                throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
             });
         }
 

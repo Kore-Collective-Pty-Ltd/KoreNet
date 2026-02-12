@@ -1,0 +1,10 @@
+{
+  "status": "FAILED",
+  "error": "<_InactiveRpcError of RPC that terminated with:\n\tstatus = StatusCode.UNKNOWN\n\tdetails = \"Received http2 header with status: 405\"\n\tdebug_error_string = \"UNKNOWN:Error received from peer  {grpc_message:\"Received http2 header with status: 405\", grpc_status:2}\"\n>",
+  "error_code": "StatusCode.UNKNOWN",
+  "error_details": "Received http2 header with status: 405",
+  "escrow_id": "ESC-HIREONEVET-20251027-C6EF0D5D",
+  "settlement_id": "SETTLE-2B-USD-20251027-C3D119D1",
+  "kore_id": "KORE-TXN-68ff8580-F315210E",
+  "uetr": "2f4c3c64-e1d3-450e-9854-2dc650923fe7"
+}

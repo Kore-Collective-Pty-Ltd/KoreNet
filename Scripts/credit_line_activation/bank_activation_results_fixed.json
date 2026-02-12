@@ -1,0 +1,48 @@
+{
+  "bankRegistration": {
+    "success": false,
+    "error": "LICK authentication failed: invalid signature",
+    "status": 401
+  },
+  "settlement": {
+    "success": true,
+    "data": {
+      "success": true,
+      "accountNumber": "138135116634",
+      "accountHolder": "",
+      "bankName": "",
+      "koreId": "KORE-ENT-03557B7A-2346",
+      "uetr": "",
+      "expectedAmount": 0,
+      "currency": "USD",
+      "verified": true,
+      "availableBalance": 0,
+      "timestamp": "2025-11-20T16:25:01.8749726Z",
+      "status": "verified",
+      "message": "Settlement verified successfully"
+    },
+    "settlementId": "SETTLE-CL-1763655901"
+  },
+  "ullBroadcast": {
+    "success": true,
+    "data": {
+      "success": true,
+      "transactionId": "",
+      "uetr": "",
+      "broadcastType": "TRANSACTION_COMPLETION",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BankOfAmerica"
+      ],
+      "completionStatus": "SETTLED",
+      "timestamp": "2025-11-20T16:25:02.1296962Z",
+      "status": "broadcasted",
+      "message": "Transaction broadcasted to ULL successfully"
+    }
+  }
+}

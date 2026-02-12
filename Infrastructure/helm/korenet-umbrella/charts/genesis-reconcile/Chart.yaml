@@ -1,0 +1,15 @@
+apiVersion: v2
+name: genesis-reconcile
+description: Sentinel Genesis Reconcile Trigger - Reconciliation of CoreLedger and KoreLedger transactions
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - korenet
+  - genesis
+  - reconcile
+  - sentinel
+  - krpt
+maintainers:
+  - name: KoreNet Team
+    email: ops@korenet.cloud

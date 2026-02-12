@@ -22,7 +22,7 @@ public class KoreIDService : IKoreIDService
 
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
-        await _structuredLogger.LogAsync("KoreID.ProcessAsync", new { request.Operation }, LogLevel.Information);
+        await _structuredLogger.LogInformationAsync("KoreID.ProcessAsync", new { request.Operation });
         
         try
         {
@@ -49,5 +49,17 @@ public class KoreIDService : IKoreIDService
     public Task<HealthCheckResult> GetHealthAsync()
     {
         return Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow));
+    }
+
+    public async Task<bool> ValidateKoreIDAsync(string koreId, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(koreId))
+            return false;
+
+        if (koreId.Length != 34)
+            return false;
+
+        await _structuredLogger.LogInformationAsync("KoreID.ValidateKoreIDAsync", new { koreId });
+        return true;
     }
 }

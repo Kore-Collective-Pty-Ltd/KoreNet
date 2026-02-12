@@ -1,0 +1,22 @@
+{
+  "successful": [],
+  "failed": [
+    {
+      "transfer_name": "5M EUR Sohar Bank to Kings Queens TV Ltd",
+      "error": "Orchestrator failed: HTTP 401 - LICK authentication failed: invalid signature"
+    },
+    {
+      "transfer_name": "R67,045 ZAR to BW Maiden",
+      "error": "Orchestrator failed: HTTP 401 - LICK authentication failed: invalid signature"
+    },
+    {
+      "transfer_name": "2M EUR Vale to Wise to Kings Queens TV Ltd",
+      "error": "Orchestrator failed: HTTP 401 - LICK authentication failed: invalid signature"
+    }
+  ],
+  "summary": {
+    "total": 3,
+    "successful": 0,
+    "failed": 3
+  }
+}

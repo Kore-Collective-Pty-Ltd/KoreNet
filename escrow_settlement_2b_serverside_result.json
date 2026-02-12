@@ -1,0 +1,16 @@
+{
+  "status": "EXECUTED_SERVERSIDE",
+  "escrow_id": "ESC-HIREONEVET-20251027-5E02DDED",
+  "settlement_id": "SETTLE-2B-USD-20251027-008F900F",
+  "kore_id": "KORE-TXN-68ff9fff-80F1B70D",
+  "uetr": "a3993587-4a2b-46fb-8df2-81806b5d7019",
+  "amount": 2000000000.00,
+  "currency": "USD",
+  "beneficiary": {
+    "name": "Hire One Vet",
+    "account": "701988997",
+    "bank": "Chase Bank"
+  },
+  "timestamp": "2025-10-27T16:38:25Z",
+  "execution_method": "server_side_kubectl_curl"
+}

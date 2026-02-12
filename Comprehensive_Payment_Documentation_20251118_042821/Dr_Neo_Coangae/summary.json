@@ -1,0 +1,16 @@
+{
+  "entity": "Dr Neo Coangae",
+  "account_number": "1070309384",
+  "region": "ZA",
+  "uetr": "c643ca36-ad01-4b4a-80d5-6766b0805ddf",
+  "trn": "PAY-20251118-9384",
+  "test_payment_amount": "ZAR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T04:28:21.087311"
+}

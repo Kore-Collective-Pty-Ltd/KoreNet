@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-01-22T23:04:22.199855Z",
+  "deposits": [
+    {
+      "type": "JPM Treasury Ledger Deposit",
+      "amount": "USD 50,000,000,000.00",
+      "receiver": "Kore Collective Pty Ltd",
+      "reference": "JPMLD1D7EE346C9D64A39",
+      "uetr": "C6C2C317-4676-41D1-AE95-2F12F6B5628B",
+      "trn": "JPMLD-20260122-4CE6515F",
+      "status": "COMPLETED",
+      "pdf": "/home/ubuntu/repos/KoreNet/ledger_deposits_20260122_230422/jpm_treasury_50b_usd_ledger_deposit.pdf"
+    },
+    {
+      "type": "Wise Ledger Deposit",
+      "amount": "EUR 50,000,000.00",
+      "receiver": "Kings and Queens TV Ltd",
+      "reference": "WISELD83686AE8C62645",
+      "uetr": "AA65DFAB-CC2D-485F-BFA6-120329009F95",
+      "trn": "WISELD-20260122-3EE8270C",
+      "status": "COMPLETED",
+      "pdf": "/home/ubuntu/repos/KoreNet/ledger_deposits_20260122_230422/wise_50m_eur_kings_queens_tv_ledger_deposit.pdf"
+    }
+  ]
+}
