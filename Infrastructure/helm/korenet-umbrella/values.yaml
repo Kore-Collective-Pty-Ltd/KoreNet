@@ -2233,3 +2233,27 @@ global-restriction-revocation:
     ASPNETCORE_ENVIRONMENT: Production
     REVOCATION_MODE: PRODUCTION
     MASTER_PROMPT_REV: "7.7.7"
+
+# TLS Certificate Sync from Azure Key Vault
+# Permanently syncs wildcard certificates from korenet-kv to Kubernetes TLS secrets
+# used by all ingresses. Runs on schedule and on Helm deploy.
+tlsSync:
+  enabled: true
+  keyVaultName: "korenet-kv"
+  azureCredentialsSecret: "azure-credentials"
+  pfxPasswordSecret: "tls-pfx-credentials"
+  schedule: "0 */6 * * *"
+  certificates:
+    - keyVaultCertName: "wildcardcloudcert"
+      secretName: "korenetcloud"
+      domains:
+        - "*.korenet.cloud"
+    - keyVaultCertName: "wildcardvipcert"
+      secretName: "korenetvip"
+      domains:
+        - "*.korenet.vip"
+  csiDriver:
+    enabled: true
+    useManagedIdentity: true
+    managedIdentityClientId: ""
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
