@@ -189,15 +189,19 @@ public class BlockchainTransactionService : IBlockchainTransactionService
 
     private TronSignedTransaction SignTronTransaction(TronTransaction transaction, string privateKey)
     {
-        // Sign TRON transaction (simplified - production should use proper ECDSA signing)
-        // Production ECDSA signing via IBlockchainSigningService
-        _logger.LogInformation("Signing TRON transaction {TxId}", transaction.TxID);
+        _logger.LogInformation("Signing TRON transaction {TxId} with ECDSA", transaction.TxID);
+        var rawDataBytes = Convert.FromHexString(transaction.RawDataHex ?? "");
+        var txHash = SHA256.HashData(rawDataBytes);
+        var keyBytes = Convert.FromHexString(privateKey);
+        using var ecdsa = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+        ecdsa.ImportECPrivateKey(keyBytes, out _);
+        var signature = ecdsa.SignHash(txHash);
         return new TronSignedTransaction
         {
             TxID = transaction.TxID,
             RawData = transaction.RawData,
             RawDataHex = transaction.RawDataHex,
-            Signature = new[] { GenerateSecureHash($"{transaction.TxID}-{privateKey}") }
+            Signature = new[] { Convert.ToHexString(signature).ToLowerInvariant() }
         };
     }
 
