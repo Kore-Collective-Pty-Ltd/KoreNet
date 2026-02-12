@@ -3,16 +3,19 @@
 KoreNet Customer Portal - Enhanced with AI Chat, Payments, and Comprehensive Features
 Displays settlements, payments, proof of reserves, and provides payment creation functionality
 """
-from flask import Flask, render_template_string, jsonify, request
+from flask import Flask, render_template_string, jsonify, request, redirect, make_response
 from flask_cors import CORS
+from functools import wraps
 import json
 import os
 import requests
 from requests.exceptions import RequestException
-from datetime import datetime
+from datetime import datetime, timedelta
 import uuid
 import hmac
 import hashlib
+import base64
+import jwt as pyjwt
 
 ORCHESTRATOR_ENABLED = False
 try:
@@ -37,10 +40,102 @@ CORS(
                 "https://portal.korenet.cloud",
                 "https://verify.korenet.cloud",
                 "https://api.korenet.cloud",
+                "https://www.korenet.vip",
+                "https://korenet.vip",
             ]
         }
     },
 )
+
+AUTHORIZED_EMAILS = [
+    "elite@korenet.vip",
+    "bryan@korenet.cloud",
+    "superadmin@korenet.cloud",
+    "ops@korenet.cloud",
+]
+
+JWT_SECRET = os.getenv("JWT_SECRET_KEY", os.getenv("JWT__SecretKey", "korenet-JWT-Secret-Key-2024-Production-Grade"))
+JWT_ISSUER = os.getenv("JWT_ISSUER", "korenet.cloud")
+JWT_AUDIENCE = os.getenv("JWT_AUDIENCE", "portal.korenet.cloud")
+
+
+def get_jwt_key():
+    secret = JWT_SECRET
+    try:
+        decoded = base64.b64decode(secret)
+        secret_str = decoded.decode("utf-8")
+        key_bytes = base64.b64decode(secret_str)
+    except Exception:
+        try:
+            key_bytes = base64.b64decode(secret)
+        except Exception:
+            key_bytes = secret.encode("utf-8")
+    if len(key_bytes) not in (16, 24, 32):
+        key_bytes = hashlib.sha256(key_bytes).digest()
+    return key_bytes
+
+
+def generate_portal_token(email):
+    key = get_jwt_key()
+    payload = {
+        "sub": email,
+        "email": email,
+        "iss": JWT_ISSUER,
+        "aud": JWT_AUDIENCE,
+        "iat": datetime.utcnow(),
+        "exp": datetime.utcnow() + timedelta(hours=24),
+        "role": "portal_user",
+    }
+    return pyjwt.encode(payload, key, algorithm="HS256")
+
+
+def validate_portal_token(token):
+    key = get_jwt_key()
+    try:
+        payload = pyjwt.decode(
+            token,
+            key,
+            algorithms=["HS256"],
+            audience=JWT_AUDIENCE,
+            issuer=JWT_ISSUER,
+        )
+        return payload
+    except pyjwt.ExpiredSignatureError:
+        return None
+    except pyjwt.InvalidTokenError:
+        try:
+            payload = pyjwt.decode(
+                token,
+                key,
+                algorithms=["HS256"],
+                options={"verify_aud": False},
+                issuer=JWT_ISSUER,
+            )
+            return payload
+        except Exception:
+            return None
+
+
+def require_auth(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        token = request.cookies.get("portal_token")
+        if not token:
+            auth_header = request.headers.get("Authorization", "")
+            if auth_header.startswith("Bearer "):
+                token = auth_header[7:]
+        if not token:
+            return redirect("/login")
+        payload = validate_portal_token(token)
+        if not payload:
+            return redirect("/login")
+        email = payload.get("email", payload.get("sub", ""))
+        if email not in AUTHORIZED_EMAILS:
+            return redirect("/login?error=unauthorized")
+        request.user_email = email
+        return f(*args, **kwargs)
+    return decorated
+
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 PROOF_OF_RESERVES_URL = os.getenv(
@@ -978,7 +1073,88 @@ PAYMENTS_TEMPLATE = """
 """
 
 
+LOGIN_TEMPLATE = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Portal - Login</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0a0e17; color: #e0e0e0; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .login-container { background: #141b2d; border: 1px solid #1e3a5f; border-radius: 12px; padding: 48px; width: 100%; max-width: 420px; }
+        .logo { text-align: center; margin-bottom: 32px; }
+        .logo h1 { font-size: 28px; color: #00d4ff; letter-spacing: 2px; }
+        .logo p { color: #7a8ba8; font-size: 14px; margin-top: 8px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 13px; color: #7a8ba8; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+        .form-group input { width: 100%; padding: 12px 16px; background: #0a0e17; border: 1px solid #1e3a5f; border-radius: 8px; color: #e0e0e0; font-size: 16px; outline: none; transition: border-color 0.2s; }
+        .form-group input:focus { border-color: #00d4ff; }
+        .login-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #00d4ff, #0066ff); border: none; border-radius: 8px; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; letter-spacing: 1px; }
+        .login-btn:hover { opacity: 0.9; }
+        .error-msg { background: #2d1b1b; border: 1px solid #ff4444; color: #ff6b6b; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; text-align: center; }
+        .security-note { text-align: center; margin-top: 24px; font-size: 12px; color: #4a5568; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <h1>KORENET</h1>
+            <p>Customer Portal</p>
+        </div>
+        {% if error %}
+        <div class="error-msg">
+            {% if error == 'unauthorized' %}Access denied. Your email is not authorized.{% elif error == 'invalid' %}Invalid email address.{% else %}Please log in to continue.{% endif %}
+        </div>
+        {% endif %}
+        <form method="POST" action="/login">
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="email" placeholder="you@korenet.vip" required autofocus>
+            </div>
+            <button type="submit" class="login-btn">ACCESS PORTAL</button>
+        </form>
+        <div class="security-note">Secured with JWT &bull; TLS &bull; LICK HMAC</div>
+    </div>
+</body>
+</html>
+"""
+
+
+@app.route("/login", methods=["GET"])
+def login_page():
+    error = request.args.get("error")
+    return render_template_string(LOGIN_TEMPLATE, error=error)
+
+
+@app.route("/login", methods=["POST"])
+def login_submit():
+    email = request.form.get("email", "").strip().lower()
+    if email not in AUTHORIZED_EMAILS:
+        return redirect("/login?error=unauthorized")
+    token = generate_portal_token(email)
+    response = make_response(redirect("/"))
+    response.set_cookie(
+        "portal_token",
+        token,
+        httponly=True,
+        secure=True,
+        samesite="Lax",
+        max_age=86400,
+    )
+    return response
+
+
+@app.route("/logout")
+def logout():
+    response = make_response(redirect("/login"))
+    response.delete_cookie("portal_token")
+    return response
+
+
 @app.route("/")
+@require_auth
 def index():
     settlements_data = fetch_live_settlements()
     return render_template_string(
@@ -987,6 +1163,7 @@ def index():
 
 
 @app.route("/payments")
+@require_auth
 def payments():
     settlements_data = fetch_live_settlements()
     por_data = fetch_proof_of_reserves()
@@ -998,12 +1175,14 @@ def payments():
 
 
 @app.route("/proof-of-reserves")
+@require_auth
 def proof_of_reserves():
     por_data = fetch_proof_of_reserves()
     return jsonify(por_data)
 
 
 @app.route("/api/ai/persona/<persona>", methods=["POST"])
+@require_auth
 def get_persona_insights(persona):
     if not ORCHESTRATOR_ENABLED:
         return jsonify({"success": False, "error": "Orchestrator not available"}), 503
@@ -1038,6 +1217,7 @@ def get_persona_insights(persona):
 
 
 @app.route("/api/payments/bank", methods=["POST"])
+@require_auth
 def create_bank_payment():
     try:
         data = request.json
@@ -1067,6 +1247,7 @@ def create_bank_payment():
 
 
 @app.route("/api/payments/bonds", methods=["POST"])
+@require_auth
 def create_bond_operation():
     try:
         data = request.json
@@ -1084,6 +1265,7 @@ def create_bond_operation():
 
 
 @app.route("/api/payments/cards", methods=["POST"])
+@require_auth
 def create_card_operation():
     try:
         data = request.json
@@ -1101,6 +1283,7 @@ def create_card_operation():
 
 
 @app.route("/api/payments/crypto", methods=["POST"])
+@require_auth
 def create_crypto_payment():
     try:
         data = request.json
