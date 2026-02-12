@@ -304,7 +304,7 @@ namespace KoreNet.API.Services
                     }
                 }
                 
-                throw new Exception($"Bitcoin Core RPC failed: {content}");
+                throw new InvalidOperationException($"Bitcoin Core RPC failed: {content}");
             }
             catch (Exception ex)
             {

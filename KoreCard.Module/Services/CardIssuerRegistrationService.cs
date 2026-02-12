@@ -59,7 +59,7 @@ namespace KoreCard.Module.Services
 
                 var cardRecord = await _dbContext.CardRecords.FindAsync(request.CardId);
                 if (cardRecord == null)
-                    throw new Exception($"Card {request.CardId} not found");
+                    throw new KeyNotFoundException($"Card {request.CardId} not found");
 
                 var registrationPayload = new
                 {
@@ -123,7 +123,7 @@ namespace KoreCard.Module.Services
 
                 var cardRecord = await _dbContext.CardRecords.FindAsync(request.CardId);
                 if (cardRecord == null)
-                    throw new Exception($"Card {request.CardId} not found");
+                    throw new KeyNotFoundException($"Card {request.CardId} not found");
 
                 var broadcastData = new Dictionary<string, object>
                 {
@@ -179,7 +179,7 @@ namespace KoreCard.Module.Services
 
                 var cardRecord = await _dbContext.CardRecords.FindAsync(request.CardId);
                 if (cardRecord == null)
-                    throw new Exception($"Card {request.CardId} not found");
+                    throw new KeyNotFoundException($"Card {request.CardId} not found");
 
                 cardRecord.LedgerSyncEnabled = true;
                 cardRecord.BalanceSyncEnabled = true;
