@@ -30,7 +30,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenetcloud
+    - secretName: korenet-api-tls
       hosts:
         - fiatbridge.korenet.cloud
 
