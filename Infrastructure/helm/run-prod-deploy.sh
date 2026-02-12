@@ -61,13 +61,13 @@ echo "Using existing nginx ingress controller (webApplicationRouting addon not n
 
 if [ -n "$TLS_PFX_PASSWORD" ]; then
   echo "Creating TLS secrets from Azure Key Vault..."
-  bash "$TLS_SCRIPT" "$VAULT_NAME" "$CLOUD_CERT_NAME" "$VIP_CERT_NAME" "$TLS_PFX_PASSWORD" "korenet" "korenet-api-tls" "paylockx-monitor-tls" || true
+  bash "$TLS_SCRIPT" "$VAULT_NAME" "$CLOUD_CERT_NAME" "$VIP_CERT_NAME" "$TLS_PFX_PASSWORD" "korenet" "korenetcloud" "korenetvip" || true
 else
-  if ! kubectl -n "korenet" get secret korenet-api-tls >/dev/null 2>&1; then
-    echo "TLS_PFX_PASSWORD not provided and korenet-api-tls secret not found"
+  if ! kubectl -n "korenet" get secret korenetcloud >/dev/null 2>&1; then
+    echo "TLS_PFX_PASSWORD not provided and korenetcloud secret not found"
     echo "Warning: SSL certificates may need manual deployment"
   else
-    echo "TLS_PFX_PASSWORD not provided but korenet-api-tls secret exists"
+    echo "TLS_PFX_PASSWORD not provided but korenetcloud secret exists"
     echo "Using existing manual certificates for SSL functionality"
   fi
 fi
