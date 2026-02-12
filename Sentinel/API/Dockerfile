@@ -1,7 +1,7 @@
-FROM mcr.microsoft.com/dotnet/aspnet:9.0.9 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+LABEL version="7.7.7"
 WORKDIR /app
-EXPOSE 80
-EXPOSE 443
+EXPOSE 8080
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
@@ -36,9 +36,10 @@ COPY --from=publish /app/publish .
 RUN chown -R sentinel:sentinel /app
 USER sentinel
 
-# Set environment variables for Azure App Service
-ENV PORT=80
+# Set environment variables for Kubernetes
+ENV PORT=8080
 ENV ASPNETCORE_ENVIRONMENT=Production
-ENV ASPNETCORE_URLS=http://+:80
+ENV ASPNETCORE_URLS=http://+:8080
+ENV ASPNETCORE_HTTP_PORTS=8080
 
 ENTRYPOINT ["dotnet", "SentinelWebApi.dll"]

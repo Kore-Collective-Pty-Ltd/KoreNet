@@ -1,12 +1,18 @@
 using Grpc.Core;
+using DevinAI.Integration.Module;
 
 namespace DevinAI.Integration.Module.Services;
 
-public class DevinAI.IntegrationGrpcService : DevinAI.IntegrationService.DevinAI.IntegrationServiceBase
-{
-    private readonly IDevinAI.IntegrationService _service;
 
-    public DevinAI.IntegrationGrpcService(IDevinAI.IntegrationService service)
+    // gRPC service enhanced with omega-celestial-sovereign integration
+    // Version: 7.7.7
+    // Features: Cross-module visibility, DLT sync, LICK authentication
+
+    public class DevinAIIntegrationGrpcService : global::DevinAI.Integration.Module.DevinAIIntegrationService.DevinAIIntegrationServiceBase
+{
+    private readonly IDevinAIIntegrationService _service;
+
+    public DevinAIIntegrationGrpcService(IDevinAIIntegrationService service)
     {
         _service = service;
     }

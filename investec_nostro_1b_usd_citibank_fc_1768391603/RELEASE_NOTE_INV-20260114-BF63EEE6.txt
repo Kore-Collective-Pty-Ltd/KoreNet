@@ -1,0 +1,119 @@
+
+================================================================================
+                    DIGITALLY NOTARIZED RELEASE NOTE
+                    INVESTEC NOSTRO SETTLEMENT WITH FURTHER CREDIT
+================================================================================
+
+DOCUMENT REFERENCE: REL-20260114115323-87156E73
+GENERATION TIMESTAMP: 2026-01-14T11:53:23.572253+00:00
+
+--------------------------------------------------------------------------------
+                           TRANSACTION SUMMARY
+--------------------------------------------------------------------------------
+
+Transfer Reference:     INV-20260114-BF63EEE6
+KoreID:                 KORE-TXN-F2EB448D-26011411
+UETR:                   84bb8aea-7461-4da5-b728-ded1dc157780
+Amount:                 USD 1,000,000,000.00
+Settlement Type:        T+0 (Same-Day Value)
+Transfer Type:          Nostro Settlement with Further Credit
+
+--------------------------------------------------------------------------------
+                           ROUTING DETAILS
+--------------------------------------------------------------------------------
+
+ORIGINATOR:
+  Entity:               Kore Collective Pty Ltd
+  Registration:         2020/118214/07
+  Source Account:       INVESTEC-NOSTRO-MARJORIE-20B
+  Bank:                 Investec Bank Limited
+  SWIFT:                ABORNETVXXX
+
+INTERMEDIARY (NOSTRO):
+  Bank:                 Investec Bank Limited
+  SWIFT:                IVESZAJJXXX
+  Account:              50023258486
+  Address:              100 Grayston Drive, Sandown, Sandton, 2196, South Africa
+
+FINAL BENEFICIARY:
+  Account Holder:       Elaine D. Papas, Attorney at Law, Escrow Account for the benefit of US Energy Group Inc.
+  Account Number:       6877035346
+  Bank:                 CITIBANK N.A.
+  SWIFT:                CITIUS33
+  ABA Routing:          21000089
+  Address:              1748, Broadway New York NY 10019 USA
+  Bank Officer:         Kin C. Yip (Citibank Business Relationship Manager)
+  Contact:              kin.c.yip@citi.com
+
+--------------------------------------------------------------------------------
+                           ESCROW CONTRACT
+--------------------------------------------------------------------------------
+
+Escrow ID:              ESC-INV-20260114-BF63EEE6-F802E34A7196
+Escrow Address:         0xc21ab9661ed246c795d7ab28ec5191fc
+Contract Hash:          db57fe291cb46577d63a893d16d70b9e66ae9b97181aeafd5a867e48941f4850
+Platform:               KoreNet Escrow Framework
+Contract Type:          Multisig Escrow with on-chain anchor + off-chain bank settlement
+Settlement Policy:      T+0 subject to bank confirmation
+Required Signers:       2
+Dispute Window:         24 hours
+
+--------------------------------------------------------------------------------
+                           RELEASE CODES
+--------------------------------------------------------------------------------
+
+Certificate Hash:           CERT-3DAD7A34618A4B09
+Settlement Transaction ID:  KESF-20260114115323-b94fa414-fef1-4db5-a65d-ff5c0b44a8e7
+Release ID:                 REL-20260114115323-87156E73
+Compliance Certificate:     CC-20260114115323-3014c648-e3ae-4f2e-bbde-cd40d0985db9
+Primary PID:                PID-P-7C1925015BAB
+Secondary PID:              PID-S-FCC2FEA1416C
+Verification Hash:          d6c2727032441d00f59edb1b13252b769a5a6de2b9d03e86eebad3446ef8c8ac
+Blockchain Anchor:          0x146d75377487effb9bb539e2c8281faa5ff0f08848a131159edf3a8cf40786d9
+Treasury Auth Code:         TREAS-AUTH-5CEE51B2
+
+--------------------------------------------------------------------------------
+                           DIGITAL SIGNATURES
+--------------------------------------------------------------------------------
+
+Signatory: BW Maiden - Governor
+Digital Signature: 8a91aead5086687ca3b589c5a93423dafc35aa269f563b6158856d8107a3560e
+
+Signatory: Kore Society Sovereign DAO Cooperative - Authorized Representative
+Digital Signature: eacac9adedc583705701eb78837e5fd45cad289b19db33cf6b2a125e6a51b93c
+
+Signatory: General Benjii - Chief Operations Officer
+Digital Signature: 22fcba44e56da75d51b6add76e10748c509a2ee7f6b1cfd4d8a4b72c15e3628e
+
+Signatory: Notary Public - Certified Notary
+Digital Signature: 6c091d416d43f83433f8c9cb3bb56b5ff7786883b6abee24f250d324502efc77
+
+--------------------------------------------------------------------------------
+                           COMPLIANCE CERTIFICATION
+--------------------------------------------------------------------------------
+
+This release has been processed in accordance with:
+- Anti-Money Laundering (AML) Regulations
+- Know Your Customer (KYC) Requirements
+- OFAC Sanctions Screening
+- Basel III Capital Requirements
+- FATF Travel Rule Compliance
+- UCC-1 Filing Verification
+
+All compliance checks: PASSED
+
+--------------------------------------------------------------------------------
+                           NOSTRO RECONCILIATION
+--------------------------------------------------------------------------------
+
+Nostro Account:         50023258486
+Nostro Bank:            Investec Bank Limited
+Reconciliation Status:  COMPLETE
+Debit Posted:           YES
+Credit Forwarded:       YES
+Balance Updated:        YES
+
+--------------------------------------------------------------------------------
+                    KORE COLLECTIVE PTY LTD (2020/118214/07)
+                         "Shaping the Character of Africa"
+================================================================================

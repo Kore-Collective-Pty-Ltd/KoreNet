@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "logicAppName": {
+      "value": "treasury-genesis-enforcer"
+    },
+    "location": {
+      "value": "southafricanorth"
+    },
+    "resourceGroupName": {
+      "value": "korenetprod"
+    },
+    "subscriptionId": {
+      "value": ""
+    },
+    "tenantId": {
+      "value": ""
+    },
+    "lickValidationEndpoint": {
+      "value": "https://lick.korenet.cloud"
+    },
+    "serviceBusNamespace": {
+      "value": "korenet"
+    },
+    "keyVaultName": {
+      "value": "koreconfigsa"
+    },
+    "testAmount": {
+      "value": 5,
+      "metadata": {
+        "description": "Test amount in ZAR for GENESIS mode controlled test transactions"
+      }
+    },
+    "serviceBusQueues": {
+      "value": [
+        "treasury-journals",
+        "treasury-settlement-tests",
+        "treasury-confirmations"
+      ]
+    },
+    "tags": {
+      "value": {
+        "environment": "production",
+        "application": "korenet",
+        "module": "treasury-genesis",
+        "version": "7.7.7"
+      }
+    }
+  }
+}

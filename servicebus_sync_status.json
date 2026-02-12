@@ -1,0 +1,19 @@
+{
+  "timestamp": "2025-12-25T21:36:28.134537+00:00",
+  "migration_id": "4ddd1657-d57c-4a6e-9752-c204678746be",
+  "service_bus_namespace": "korenet-servicebus.servicebus.windows.net",
+  "queues": [
+    "settlements",
+    "transactions",
+    "audit",
+    "notifications"
+  ],
+  "messages_prepared": {
+    "settlements": 130,
+    "transactions": 130,
+    "audit": 130,
+    "notifications": 0
+  },
+  "total_transactions": 498,
+  "status": "READY_FOR_SYNC"
+}

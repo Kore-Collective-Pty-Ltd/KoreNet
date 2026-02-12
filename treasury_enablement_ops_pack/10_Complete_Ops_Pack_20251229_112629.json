@@ -1,0 +1,176 @@
+{
+  "reference": "TREAS-EN-INVESTEC-20251229_112629",
+  "status": "OPS_PACK_PREPARED",
+  "generatedAt": "2025-12-29T11:26:29.465621+00:00",
+  "entity": {
+    "legalEntityName": "Kore Collective Pty Ltd",
+    "registrationNumber": "2020/118214/07",
+    "soleSignatory": {
+      "fullName": "Bryan Wayne Maiden",
+      "title": "Governor",
+      "idNumber": "On file with bank",
+      "email": "bryan@korecollective.co.za",
+      "phone": "+27 73 855 5959"
+    },
+    "country": "South Africa",
+    "countryCode": "ZA",
+    "currencies": [
+      "ZAR",
+      "USD",
+      "EUR",
+      "GBP"
+    ],
+    "fundClassification": "Sovereign Funds",
+    "opsRoutingPreference": "Email",
+    "physicalAddress": "169 Truchards Street, Parkrand, Boksburg, 1459, South Africa",
+    "postalAddress": "PO Box 12345, Boksburg, 1459, South Africa"
+  },
+  "bank": {
+    "bankName": "Investec Bank Limited",
+    "bankShortName": "Investec",
+    "swiftCode": "IVESZAJJ",
+    "branchCode": "580105",
+    "bankAddress": "100 Grayston Drive, Sandown, Sandton, 2196, South Africa",
+    "treasuryOpsEmail": "treasury.ops@investec.co.za",
+    "treasuryOpsPhone": "+27 11 286 7000",
+    "headOfOpsEmail": "head.treasury@investec.co.za",
+    "treasuryDirectorEmail": "treasury.director@investec.co.za",
+    "relationshipManager": {
+      "name": "Jarret Geldenhuys",
+      "email": "jarrett.geldenhuys@investec.com",
+      "phone": "+27 11 286 9481",
+      "title": "Vice President - Business Banking Central District"
+    },
+    "existingAccount": {
+      "accountNumber": "7778979940",
+      "accountType": "Treasury",
+      "koreId": "KORE-ENT-058F062B-0E5A"
+    }
+  },
+  "cards": {
+    "cards": [
+      {
+        "cardType": "Investec Business Debit Card",
+        "cardNetwork": "VISA",
+        "cardholderName": "BRYAN WAYNE MAIDEN",
+        "features": [
+          "POS",
+          "Online",
+          "Contactless"
+        ],
+        "atmEnabled": false,
+        "atmNote": "ATM disabled unless expressly approved"
+      },
+      {
+        "cardType": "KoreOne Global Black Works Elite",
+        "cardNetwork": "Mastercard World Elite",
+        "cardholderName": "BRYAN WAYNE MAIDEN",
+        "features": [
+          "Global POS",
+          "Online",
+          "Contactless",
+          "Lounge Access",
+          "Concierge"
+        ],
+        "atmEnabled": true,
+        "spendLimit": "Unlimited (subject to available balance)"
+      }
+    ],
+    "cardRequired": true
+  },
+  "krptTriggers": [
+    {
+      "triggerId": "KRPT_TREASURY_ENABLEMENT_REQUESTED",
+      "name": "Treasury Enablement Requested",
+      "owner": "Bank Ops",
+      "evidenceRequired": "Ops Pack received confirmation",
+      "slaHours": 4,
+      "escalationRule": "If no ACK within 4 hours, escalate to Head of Ops"
+    },
+    {
+      "triggerId": "KRPT_OPS_ACK_RECEIVED",
+      "name": "Ops Acknowledgement Received",
+      "owner": "Bank Ops",
+      "evidenceRequired": "Written acknowledgement from Ops team",
+      "slaHours": 24,
+      "escalationRule": "If no progress within 24 hours, escalate to Treasury Director"
+    },
+    {
+      "triggerId": "KRPT_FUNDS_RECLASSIFIED",
+      "name": "Funds Reclassified",
+      "owner": "Bank Ops / Treasury",
+      "evidenceRequired": "Statement showing correct classification, value date confirmation",
+      "slaHours": 48,
+      "escalationRule": "If funds not reclassified within 48 hours, escalate with operational impact notice"
+    },
+    {
+      "triggerId": "KRPT_DIGITAL_BANKING_ENABLED",
+      "name": "Digital Banking Enabled",
+      "owner": "Digital Banking / IT",
+      "evidenceRequired": "Login credentials issued, admin access confirmed",
+      "slaHours": 24,
+      "escalationRule": "If not enabled within 24 hours, escalate to Digital Banking Head"
+    },
+    {
+      "triggerId": "KRPT_CARD_ISSUED",
+      "name": "Card Issued",
+      "owner": "Card Operations",
+      "evidenceRequired": "Virtual card details provided, physical card dispatch confirmation",
+      "slaHours": 48,
+      "escalationRule": "If virtual card not issued within 48 hours, escalate to Card Ops Manager"
+    },
+    {
+      "triggerId": "KRPT_TREASURY_OPERATIONAL",
+      "name": "Treasury Operational",
+      "owner": "Bank Ops",
+      "evidenceRequired": "Written confirmation of full operational status, test transaction completed",
+      "slaHours": 72,
+      "escalationRule": "Final confirmation required within 72 hours of initial request"
+    }
+  ],
+  "documentsGenerated": [
+    "01_Treasury_Account_Setup_Letter_20251229_112629.pdf",
+    "02_Sole_Signatory_Declaration_20251229_112629.pdf",
+    "03_Make_Funds_Usable_Annex_20251229_112629.pdf",
+    "04_Bank_Execution_Checklist_20251229_112629.pdf",
+    "05_Ops_Action_Email_20251229_112629.txt",
+    "06_Ops_Task_Description_20251229_112629.txt",
+    "07_KRPT_Sentinel_Triggers_20251229_112629.yaml",
+    "08_Escalation_Email_Template_20251229_112629.txt",
+    "09_Human_Gate_Send_Summary_20251229_112629.txt"
+  ],
+  "opsRoutingPreference": "Email",
+  "humanGate": {
+    "required": true,
+    "status": "AWAITING_AUTHORIZATION",
+    "authorizationRequest": "AUTHORISE SEND TO OPS - YES / NO"
+  },
+  "sla": {
+    "acknowledgement": "4 business hours",
+    "fullEnablement": "48 business hours"
+  },
+  "escalationPath": [
+    {
+      "level": 1,
+      "contact": "head.treasury@investec.co.za",
+      "triggerAfterHours": 4
+    },
+    {
+      "level": 2,
+      "contact": "treasury.director@investec.co.za",
+      "triggerAfterHours": 24
+    }
+  ],
+  "digitalSignaturesRequired": [
+    "BW Maiden, Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "finalStates": [
+    "PREPARED",
+    "OPS_ROUTED",
+    "AWAITING_CONFIRMATION",
+    "TREASURY_OPERATIONAL"
+  ]
+}

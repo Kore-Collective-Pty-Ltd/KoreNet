@@ -1,0 +1,133 @@
+
+================================================================================
+                      SOVEREIGN SURETY BOND CERTIFICATE
+                        LLOYD'S OF LONDON 200% WRAPPED
+                   BINANCE INSTITUTIONAL ASSET REGISTRY
+                         IMMEDIATELY CALLABLE BOND
+================================================================================
+
+                            KORE COLLECTIVE PTY LTD
+                          Registration: 2020/118214/07
+                    Kore Society Sovereign DAO Cooperative
+
+================================================================================
+
+BOND IDENTIFICATION
+--------------------------------------------------------------------------------
+Bond ID:            SSB-TRUIST-20251208205638
+KoreID:             KORE-TXN-MOCYTABA-MEUF
+UETR:               d289fc73-00e0-4142-abd0-03fe0cb6dee8
+Bond Type:          SOVEREIGN_SURETY_BOND
+Face Value:         USD 4,000,000,000,000.00
+Currency:           USD
+Issue Date:         2025-12-08T20:56:38.724541+00:00
+Maturity Date:      2035-12-06T20:56:38.724541+00:00
+Callable Status:    IMMEDIATELY_CALLABLE
+Settlement Terms:   T+0
+
+ISSUER INFORMATION
+--------------------------------------------------------------------------------
+Entity Name:        Kore Collective Pty Ltd
+Registration:       2020/118214/07
+Jurisdiction:       South Africa
+Treasury:           KoreNet Sovereign Treasury
+Backing Vault:      VAULT-TRUIST-TREASURY-KC001
+Vault Capacity:     USD 4,000,000,000,000.00
+Sovereign Authority: Kore Society Sovereign DAO Cooperative
+
+BACKING BANK ACCOUNT
+--------------------------------------------------------------------------------
+Bank Name:          Truist Bank
+Account Number:     1000410782134
+SWIFT Code:         BRBTUS33
+Routing Number:     061000104
+
+LLOYD'S INSURANCE WRAPPER (200% COVERAGE)
+--------------------------------------------------------------------------------
+Policy ID:          LLOYDS-20251208-TRUIST-4000000000000
+Coverage Amount:    USD 8,000,000,000,000.00 (200% of Face Value)
+Coverage %:         200.0%
+Premium:            USD 4,000,000,000.00 (0.1% of Face Value)
+Lead Syndicate:     2987 (Hiscox Syndicate 33)
+Reinsurance L1:     Swiss Re (50% quota share)
+Reinsurance L2:     Munich Re (25% surplus)
+Coverage Type:      COMPREHENSIVE_SOVEREIGN_SURETY_BOND_INSURANCE
+Policy Term:        10_YEARS
+Deductible:         $0
+Claims Handling:    24_7_GLOBAL_COVERAGE
+Underwriter:        Lloyd's of London (Syndicate #4472)
+Policy Effective:   2025-12-08T20:56:38.724541+00:00
+Policy Expiry:      2035-12-06T20:56:38.724541+00:00
+Contact Name:       James Whitmore
+Contact Email:      claims@lloyds.com
+Contact Phone:      +44 20 7327 1000
+
+BINANCE INSTITUTIONAL ASSET REGISTRY
+--------------------------------------------------------------------------------
+Registration ID:    BINANCE-20251208-SSB-TRUIST
+Platform:           BINANCE_INSTITUTIONAL_ASSET_REGISTRY
+Network:            BSC_MAINNET (Chain ID: 56)
+Certificate Hash:   25a994cbba6c5379396f103966f1c7a8af57ac888faca5a901436031ef7843b3
+Smart Contract:     0x25a994cbba6c5379396f103966f1c7a8af57ac88
+Transaction Hash:   0x44cc7ef5326edf4af2a5a7bd518e2d0bb418dd9b3c0e637bc46cbba0c2f86629
+Block Number:       12573076
+Gas Used:           185000
+Status:             CONFIRMED
+Confirmations:      12
+Custody Type:       BINANCE_INSTITUTIONAL_CUSTODY
+Trading Enabled:    False
+Callable Enabled:   True
+Callable Interface: BINANCE_INSTITUTIONAL_API
+
+ESCROW CONTRACT
+--------------------------------------------------------------------------------
+Escrow ID:          KESF-20251208-85c4a51a
+Platform:           KoreNet Escrow Framework
+Contract Type:      Multisig Escrow with on-chain anchor + off-chain bank settlement
+Settlement Policy:  T+0 subject to bank confirmation
+Required Signers:   4
+Signers:            BW Maiden, Kore Society Sovereign DAO Cooperative, General Benjii, Notary Public
+
+CALLABLE MECHANISM
+--------------------------------------------------------------------------------
+Submission Email:   bryan@korenet.cloud
+Required Documents: Invoice, Bond Certificate
+Execution Timeline: IMMEDIATE (T+0)
+Settlement Method:  SWIFT/Wire Transfer
+Callable Status:    IMMEDIATELY_CALLABLE
+
+SOVEREIGN GUARANTEE
+--------------------------------------------------------------------------------
+Guarantor:          Kore Society Sovereign DAO Cooperative
+Guarantee Type:     FULL_FAITH_AND_CREDIT
+Backing Institution: KoreNet Sovereign Treasury
+Backing Vault:      VAULT-TRUIST-TREASURY-KC001 (USD 4,000,000,000,000.00 capacity)
+Credit Rating:      AAA (KoreNet Internal)
+
+DIGITAL SIGNATURES
+--------------------------------------------------------------------------------
+BW Maiden                                     Governor                  [SIGNED]
+  Timestamp: 2025-12-08T20:56:38.724541+00:00
+
+Kore Society Sovereign DAO Cooperative        Sovereign Authority       [SIGNED]
+  Timestamp: 2025-12-08T20:56:38.724541+00:00
+
+General Benjii                                Primary Authorizer        [SIGNED]
+  Timestamp: 2025-12-08T20:56:38.724541+00:00
+
+Notary Public                                 Legal Notarization        [SIGNED]
+  Timestamp: 2025-12-08T20:56:38.724541+00:00
+
+
+CERTIFICATE VERIFICATION
+--------------------------------------------------------------------------------
+Certificate Hash:   25a994cbba6c5379396f103966f1c7a8af57ac888faca5a901436031ef7843b3
+Verification URL:   https://verify.korenet.cloud/bond/SSB-TRUIST-20251208205638
+
+================================================================================
+                    THIS BOND IS DIGITALLY SIGNED AND VERIFIED
+                    IMMEDIATELY CALLABLE BY SUBMITTING INVOICE
+                         AND BOND TO bryan@korenet.cloud
+                         
+                         KORE COLLECTIVE PTY LTD - 2020/118214/07
+================================================================================

@@ -6,11 +6,25 @@ from typing import Dict, Any, List, Optional
 from .letterhead import get_letterhead
 from .messages.swift_mt103 import MT103Data, build_mt103_text, build_mt103_fields
 from .messages.iso_pacs008 import build_pacs008_xml
-from .validators import assert_non_blank_swift, assert_koreid_in_remittance, assert_ack_in_field72, validate_beneficiary_account_is_numeric, assert_format_continuity, enforce_signers
-from .identifiers import settlement_tx_id, compliance_certificate, release_id, pid_codes, verification_hash
+from .validators import (
+    assert_non_blank_swift,
+    assert_koreid_in_remittance,
+    assert_ack_in_field72,
+    validate_beneficiary_account_is_numeric,
+    assert_format_continuity,
+    enforce_signers,
+)
+from .identifiers import (
+    settlement_tx_id,
+    compliance_certificate,
+    release_id,
+    pid_codes,
+    verification_hash,
+)
 from .traces import fetch_traces
 from .pdf_writer import write_pdf
 from .docx_writer import write_docx
+
 
 @dataclass
 class PaymentContext:
@@ -30,7 +44,13 @@ class PaymentContext:
     beneficiary_country: str
     bank_style: str | None = None
 
-def build_kip_pack(ctx: PaymentContext, out_dir: str, layout: str = "full", append_pdfs: Optional[List[str]] = None) -> Dict[str, Any]:
+
+def build_kip_pack(
+    ctx: PaymentContext,
+    out_dir: str,
+    layout: str = "full",
+    append_pdfs: Optional[List[str]] = None,
+) -> Dict[str, Any]:
     os.makedirs(out_dir, exist_ok=True)
     assert_format_continuity(ctx.mode)
     validate_beneficiary_account_is_numeric(ctx.beneficiary_account)
@@ -58,8 +78,20 @@ def build_kip_pack(ctx: PaymentContext, out_dir: str, layout: str = "full", appe
         assert_koreid_in_remittance(mt_fields["70"])
         assert_ack_in_field72(mt_fields["72"])
     else:
-        pacs_xml = build_pacs008_xml(f"MSG-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}", ctx.amount, ctx.ccy, ctx.beneficiary_name, ctx.beneficiary_account, ctx.kore_id, ctx.uetr)
-    traces = fetch_traces(ctx.uetr, ["hummingbird:3", "sniffsniff:3", "ledger:4"], ["swift" if ctx.mode=="swift" else "iso", ctx.ccy.lower()])
+        pacs_xml = build_pacs008_xml(
+            f"MSG-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            ctx.amount,
+            ctx.ccy,
+            ctx.beneficiary_name,
+            ctx.beneficiary_account,
+            ctx.kore_id,
+            ctx.uetr,
+        )
+    traces = fetch_traces(
+        ctx.uetr,
+        ["hummingbird:3", "sniffsniff:3", "ledger:4"],
+        ["swift" if ctx.mode == "swift" else "iso", ctx.ccy.lower()],
+    )
     ids = {
         "settlement_tx_id": settlement_tx_id(),
         "compliance_certificate": compliance_certificate(),
@@ -79,17 +111,30 @@ def build_kip_pack(ctx: PaymentContext, out_dir: str, layout: str = "full", appe
             "amount": f"{ctx.ccy} {ctx.amount:,.2f}",
             "beneficiary": ctx.beneficiary_name,
             "beneficiary_account": ctx.beneficiary_account,
-            "risk_classification": "domestic" if ctx.beneficiary_country.upper()=="ZA" else "international",
+            "risk_classification": (
+                "domestic"
+                if ctx.beneficiary_country.upper() == "ZA"
+                else "international"
+            ),
         },
         "messaging": {
-            "mt103": mt103_text if ctx.mode=="swift" else "",
-            "pacs008": pacs_xml if ctx.mode!="swift" else "",
+            "mt103": mt103_text if ctx.mode == "swift" else "",
+            "pacs008": pacs_xml if ctx.mode != "swift" else "",
         },
-        "vault_evidence": {"certificate_hash": ids["compliance_certificate"], "settlement_tx_id": ids["settlement_tx_id"]},
-        "compliance": {"certificate": ids["compliance_certificate"], "status": "PASSED"},
+        "vault_evidence": {
+            "certificate_hash": ids["compliance_certificate"],
+            "settlement_tx_id": ids["settlement_tx_id"],
+        },
+        "compliance": {
+            "certificate": ids["compliance_certificate"],
+            "status": "PASSED",
+        },
         "ledgers": {"sender_gl": "debit applied", "receiver_gl": "credit applied"},
         "traces": traces,
-        "confirmations": {"wire_confirmation": "generated", "remittance_id": ctx.kore_id},
+        "confirmations": {
+            "wire_confirmation": "generated",
+            "remittance_id": ctx.kore_id,
+        },
         "assurance": {"release_id": ids["release_id"], "verification_hash": ""},
         "signatures": enforce_signers(),
         "signature_override_applied": (len(enforce_signers()) == 2),
@@ -106,10 +151,18 @@ def build_kip_pack(ctx: PaymentContext, out_dir: str, layout: str = "full", appe
         f.write(payload)
     try:
         import csv
+
         with open(csv_path, "w", newline="") as f:
             w = csv.writer(f)
             w.writerow(["section", "key", "value"])
-            for sec in ["transaction_core", "vault_evidence", "compliance", "ledgers", "confirmations", "assurance"]:
+            for sec in [
+                "transaction_core",
+                "vault_evidence",
+                "compliance",
+                "ledgers",
+                "confirmations",
+                "assurance",
+            ]:
                 for k, v in meta[sec].items():
                     w.writerow([sec, k, v])
     except Exception:
@@ -124,6 +177,7 @@ def build_kip_pack(ctx: PaymentContext, out_dir: str, layout: str = "full", appe
             extras = [p for p in append_pdfs if p and os.path.exists(p)]
             if extras:
                 from PyPDF2 import PdfMerger
+
                 merged_path = pdf_path + ".merged.pdf"
                 merger = PdfMerger()
                 with open(pdf_path, "rb") as f0:

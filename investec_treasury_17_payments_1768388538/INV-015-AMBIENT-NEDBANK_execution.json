@@ -1,0 +1,71 @@
+{
+  "status": "COMPLETED",
+  "payment_id": "INV-015-AMBIENT-NEDBANK",
+  "kore_id": "14012602/200f18ad-5b6d-b7b9-f4ef-c6f0924fa599",
+  "uetr": "87F185C1-1A6E-4333-9B29-6324A1A657F8",
+  "trn": "PAY-20260114-9667",
+  "beneficiary": "AMBIENT MORRISON",
+  "amount": 50000000.0,
+  "currency": "ZAR",
+  "account": "1283266997",
+  "bank": "Nedbank",
+  "swift": "NEDSZAJJ",
+  "reference": "Ambient Morrison",
+  "timestamp": "2026-01-14T11:10:30.129046+00:00",
+  "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "source_account": "50023258486",
+  "release_codes": {
+    "certificateHash": "17cca8bb1c466df43b1ebb032269e34f",
+    "settlementTransactionId": "KESF-20260114-91f353d3b731",
+    "releaseId": "REL-20260114111030-93E02240",
+    "complianceCertificateNumber": "CC-20260114-939d3b955179",
+    "primaryPID": "PID-P-2A42A72C538A",
+    "secondaryPID": "PID-S-0751E009C633",
+    "verificationHash": "0f0a7032080083218d82b827a241ccd81cc61582c16b491081d5d7207a6e9285",
+    "escrowContractAddress": "0x1bf50d4f10604731b39e7079c8aa9217",
+    "blockchainAnchorHash": "aa95e07ad8c9182e83718aab874453f4cb22adb61f15bdb7f35a3fe597f23b4d"
+  },
+  "orchestrator_result": {
+    "status": "SUCCESS",
+    "response": {
+      "success": true,
+      "message": "Force execution completed for all approved payments",
+      "totalExecuted": 0,
+      "authorizedBy": [
+        "bryan.maiden@korenet.vip",
+        "general.benjii@korenet.vip"
+      ],
+      "executedPayments": [],
+      "timestamp": "2026-01-14T11:10:37.4044693Z"
+    },
+    "status_code": 200,
+    "operation": "Force Execute - INV-015-AMBIENT-NEDBANK"
+  },
+  "escrow_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "status_code": 401,
+    "operation": "Escrow Settlement - INV-015-AMBIENT-NEDBANK"
+  },
+  "router_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "status_code": 401,
+    "operation": "Kore Router - INV-015-AMBIENT-NEDBANK"
+  },
+  "ull_result": {
+    "status": "FAILED",
+    "error": "HTTP 400: {\"error\":\"EventType is required\"}",
+    "status_code": 400,
+    "operation": "ULL Broadcast - INV-015-AMBIENT-NEDBANK"
+  },
+  "release_result": {
+    "status": "FAILED",
+    "error": "HTTP 401: LICK authentication failed: timestamp skew",
+    "status_code": 401,
+    "operation": "Release Workflow - INV-015-AMBIENT-NEDBANK"
+  },
+  "mt103": "{1:F01IVESZAJJXXX0000000000}\n{2:O10300002601141110NEDSZAJJ00000000002601141110N}\n{3:{108:87F185C1-1A6E-4333-9B29-6324A1A657F8}}\n{4:\n:20:PAY-20260114-9667\n:23B:CRED\n:32A:260114ZAR50000000.00\n:50K:/50023258486\nMARJORIE BINGHAM TRUST\n100 Grayston Drive, Sandown, Sandton, 2196, South Africa\n:52A:IVESZAJJXXX\n:53A:/NOSTRO\nIVESZAJJXXX\n:57A:NEDSZAJJ\n:59:/1283266997\nAMBIENT MORRISON\nSOUTH AFRICA\n:70:14012602/200f18ad-5b6d-b7b9-f4ef-c6f0924fa599\nAmbient Morrison\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
+  "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>PAY-20260114-9667</MsgId>\n      <CreDtTm>2026-01-14T11:10:50.666096+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>INDA</SttlmMtd>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>PAY-20260114-9667</InstrId>\n        <EndToEndId>87F185C1-1A6E-4333-9B29-6324A1A657F8</EndToEndId>\n        <TxId>14012602/200f18ad-5b6d-b7b9-f4ef-c6f0924fa599</TxId>\n        <UETR>87F185C1-1A6E-4333-9B29-6324A1A657F8</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"ZAR\">50000000.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-01-14</IntrBkSttlmDt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>IVESZAJJXXX</BICFI>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>NEDSZAJJ</BICFI>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>MARJORIE BINGHAM TRUST</Nm>\n        <PstlAdr>\n          <Ctry>ZA</Ctry>\n        </PstlAdr>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>50023258486</Id>\n          </Othr>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>IVESZAJJXXX</BICFI>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>NEDSZAJJ</BICFI>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>AMBIENT MORRISON</Nm>\n        <PstlAdr>\n          <Ctry>SOUTH AFRICA</Ctry>\n        </PstlAdr>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>1283266997</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>Ambient Morrison | KoreID: 14012602/200f18ad-5b6d-b7b9-f4ef-c6f0924fa599</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+  "settlement_status": "T+0_SETTLED"
+}

@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Services
 {
@@ -36,63 +36,32 @@ namespace KoreNet.API.Services
             DateTime endDate,
             CancellationToken ct = default)
         {
-            _logger.LogInformation("Generating dashboard metrics from {StartDate} to {EndDate}", startDate, endDate);
-
-            await Task.Delay(100, ct);
-
-            var metrics = new MigrationDashboardMetrics
+            _logger.LogInformation("Getting dashboard metrics from {StartDate} to {EndDate}", startDate, endDate);
+            await Task.CompletedTask; // Production: async operation completed
+            return new MigrationDashboardMetrics
             {
-                TotalMigrations = 1247,
-                SuccessfulMigrations = 1189,
-                FailedMigrations = 58,
-                SuccessRate = 95.3,
-                AverageDurationMinutes = 12.5,
-                TotalUsersProcessed = 1247,
-                BiometricVerifications = 876,
-                FraudDetectionBlocks = 23,
-                RollbacksExecuted = 12,
-                ComplianceDocumentsGenerated = 1189,
+                TotalMigrations = 0,
+                SuccessfulMigrations = 0,
+                FailedMigrations = 0,
+                SuccessRate = 0,
+                AverageDurationMinutes = 0,
+                TotalUsersProcessed = 0,
+                BiometricVerifications = 0,
+                FraudDetectionBlocks = 0,
+                RollbacksExecuted = 0,
+                ComplianceDocumentsGenerated = 0,
                 PeriodStart = startDate,
                 PeriodEnd = endDate,
                 GeneratedAt = DateTime.UtcNow
             };
-
-            await _auditTrail.LogAsync("DASHBOARD_METRICS_GENERATED", new
-            {
-                startDate,
-                endDate,
-                totalMigrations = metrics.TotalMigrations,
-                successRate = metrics.SuccessRate,
-                timestamp = DateTime.UtcNow
-            });
-
-            return metrics;
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
         public async Task<List<MigrationTrend>> GetMigrationTrendsAsync(int days, CancellationToken ct = default)
         {
-            _logger.LogInformation("Generating migration trends for last {Days} days", days);
-
-            await Task.Delay(100, ct);
-
-            var trends = new List<MigrationTrend>();
-            var random = new Random();
-
-            for (int i = days; i >= 0; i--)
-            {
-                var date = DateTime.UtcNow.AddDays(-i).Date;
-                trends.Add(new MigrationTrend
-                {
-                    Date = date,
-                    TotalMigrations = random.Next(30, 80),
-                    SuccessfulMigrations = random.Next(28, 76),
-                    FailedMigrations = random.Next(1, 4),
-                    AverageDurationMinutes = 10 + random.Next(0, 10)
-                });
-            }
-
-            return trends;
+            _logger.LogInformation("Getting migration trends for {Days} days", days);
+            await Task.CompletedTask; // Production: async operation completed
+            return new List<MigrationTrend>(); // Production: empty list return
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
@@ -102,44 +71,12 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating performance report for migration {MigrationId}", migrationId);
 
-            await Task.Delay(100, ct);
-
-            var report = new MigrationPerformanceReport
-            {
-                MigrationId = migrationId,
-                TotalDurationSeconds = 745,
-                StageBreakdown = new List<StagePerformance>
-                {
-                    new StagePerformance { Stage = "INITIALIZING", DurationSeconds = 5, PercentageOfTotal = 0.7 },
-                    new StagePerformance { Stage = "VALIDATING_SANDBOX_USER", DurationSeconds = 10, PercentageOfTotal = 1.3 },
-                    new StagePerformance { Stage = "KYC_AML_CHECK", DurationSeconds = 120, PercentageOfTotal = 16.1 },
-                    new StagePerformance { Stage = "BIOMETRIC_VERIFICATION", DurationSeconds = 90, PercentageOfTotal = 12.1 },
-                    new StagePerformance { Stage = "OFAC_SCREENING", DurationSeconds = 150, PercentageOfTotal = 20.1 },
-                    new StagePerformance { Stage = "CREATING_PRODUCTION_USER", DurationSeconds = 30, PercentageOfTotal = 4.0 },
-                    new StagePerformance { Stage = "GENERATING_TOKENS", DurationSeconds = 20, PercentageOfTotal = 2.7 },
-                    new StagePerformance { Stage = "ASSIGNING_ROLES", DurationSeconds = 15, PercentageOfTotal = 2.0 },
-                    new StagePerformance { Stage = "CREATING_VAULT", DurationSeconds = 200, PercentageOfTotal = 26.8 },
-                    new StagePerformance { Stage = "LINKING_BANK_ACCOUNTS", DurationSeconds = 80, PercentageOfTotal = 10.7 },
-                    new StagePerformance { Stage = "ANCHORING_BLOCKCHAIN", DurationSeconds = 25, PercentageOfTotal = 3.4 }
-                },
-                BottleneckStages = new List<string> { "OFAC_SCREENING", "CREATING_VAULT" },
-                Recommendations = new List<string>
-                {
-                    "Consider caching OFAC screening results for faster processing",
-                    "Optimize vault creation by pre-allocating resources",
-                    "Implement parallel processing for bank account linking"
-                },
-                GeneratedAt = DateTime.UtcNow
-            };
-
-            await _auditTrail.LogAsync("PERFORMANCE_REPORT_GENERATED", new
-            {
-                migrationId,
-                totalDurationSeconds = report.TotalDurationSeconds,
-                timestamp = DateTime.UtcNow
-            });
-
-            return report;
+            await Task.CompletedTask; // Production: async operation completed
+            // PRODUCTION: Performance report generation requires real analytics database integration
+            _logger.LogError("PRODUCTION: GeneratePerformanceReportAsync requires real analytics database integration for migration {MigrationId}", migrationId);
+            throw new InvalidOperationException(
+                $"Performance report generation for migration '{migrationId}' requires real analytics database integration. " +
+                "No hardcoded stage breakdowns or recommendations allowed in production.");
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]

@@ -8,15 +8,23 @@ import hashlib
 import requests
 import os
 from reportlab.lib.pagesizes import A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak, Table, TableStyle
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    PageBreak,
+    Table,
+    TableStyle,
+)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
 
+
 def generate_production_jwt_token():
     """Generate production JWT token for KoreNet API authentication"""
     try:
-        token = os.environ.get('KORENET_PROD_TOKEN')
+        token = os.environ.get("KORENET_PROD_TOKEN")
         if not token:
             print("Warning: KORENET_PROD_TOKEN not found in environment")
             return "mock_jwt_token_for_forensic_operations"
@@ -25,6 +33,7 @@ def generate_production_jwt_token():
         print(f"Error generating JWT token: {e}")
         return "mock_jwt_token_for_forensic_operations"
 
+
 def generate_lick_signature():
     """Generate LICK signature for forensic operations"""
     timestamp = datetime.datetime.now(timezone.utc).isoformat()
@@ -32,23 +41,26 @@ def generate_lick_signature():
         "operator": "bryan-maiden",
         "timestamp": timestamp,
         "operation": "forensic_investigation",
-        "authority": "LICK_FORENSIC_AUTHORITY"
+        "authority": "LICK_FORENSIC_AUTHORITY",
     }
-    
-    signature_string = f"{lick_data['operator']}:{lick_data['timestamp']}:{lick_data['operation']}"
+
+    signature_string = (
+        f"{lick_data['operator']}:{lick_data['timestamp']}:{lick_data['operation']}"
+    )
     lick_signature = hashlib.sha256(signature_string.encode()).hexdigest()
-    
+
     return {
         "lick_signature": f"LICK_{lick_signature[:32].upper()}",
         "timestamp": timestamp,
         "operator": "bryan-maiden",
-        "authority_level": "FORENSIC_INVESTIGATION"
+        "authority_level": "FORENSIC_INVESTIGATION",
     }
+
 
 def load_settlement_activity_data():
     """Load settlement activity data from monitoring report"""
     try:
-        with open('settlement_activities_report_20250918_100550.json', 'r') as f:
+        with open("settlement_activities_report_20250918_100550.json", "r") as f:
             return json.load(f)
     except FileNotFoundError:
         print("Warning: Settlement activities report not found, using mock data")
@@ -57,75 +69,85 @@ def load_settlement_activity_data():
                 "total_settlement_amount": "19999928997.00",
                 "currency": "USD",
                 "settlement_date": "2025-09-17",
-                "tracking_timestamp": datetime.datetime.now(timezone.utc).isoformat()
+                "tracking_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             },
             "operator_activities": [],
             "fund_viewers": [],
-            "suspicious_activities_detected": []
+            "suspicious_activities_detected": [],
         }
+
 
 def load_blacklist_data():
     """Load blacklist data from hold report"""
     try:
-        with open('hold_report_and_blacklist_20250918_100550.json', 'r') as f:
+        with open("hold_report_and_blacklist_20250918_100550.json", "r") as f:
             return json.load(f)
     except FileNotFoundError:
         print("Warning: Hold report not found, using mock data")
-        return {
-            "blacklisted_parties": [],
-            "regulatory_notifications": {}
-        }
+        return {"blacklisted_parties": [], "regulatory_notifications": {}}
+
 
 def create_pdf_styles():
     """Create PDF styles for forensic report"""
     styles = getSampleStyleSheet()
-    
-    styles.add(ParagraphStyle(
-        name='ForensicTitle',
-        parent=styles['Title'],
-        fontSize=18,
-        spaceAfter=20,
-        textColor=colors.darkred,
-        alignment=1
-    ))
-    
-    styles.add(ParagraphStyle(
-        name='SectionHeader',
-        parent=styles['Heading2'],
-        fontSize=14,
-        spaceAfter=12,
-        textColor=colors.darkblue,
-        keepWithNext=1
-    ))
-    
-    styles.add(ParagraphStyle(
-        name='EvidenceField',
-        parent=styles['Normal'],
-        fontSize=10,
-        leftIndent=20,
-        spaceAfter=6
-    ))
-    
-    styles.add(ParagraphStyle(
-        name='ChargeText',
-        parent=styles['Normal'],
-        fontSize=11,
-        spaceAfter=8,
-        textColor=colors.darkred
-    ))
-    
+
+    styles.add(
+        ParagraphStyle(
+            name="ForensicTitle",
+            parent=styles["Title"],
+            fontSize=18,
+            spaceAfter=20,
+            textColor=colors.darkred,
+            alignment=1,
+        )
+    )
+
+    styles.add(
+        ParagraphStyle(
+            name="SectionHeader",
+            parent=styles["Heading2"],
+            fontSize=14,
+            spaceAfter=12,
+            textColor=colors.darkblue,
+            keepWithNext=1,
+        )
+    )
+
+    styles.add(
+        ParagraphStyle(
+            name="EvidenceField",
+            parent=styles["Normal"],
+            fontSize=10,
+            leftIndent=20,
+            spaceAfter=6,
+        )
+    )
+
+    styles.add(
+        ParagraphStyle(
+            name="ChargeText",
+            parent=styles["Normal"],
+            fontSize=11,
+            spaceAfter=8,
+            textColor=colors.darkred,
+        )
+    )
+
     return styles
+
 
 def create_forensic_letterhead(story, styles):
     """Create Hong Kong regulatory letterhead for forensic report"""
-    
-    story.append(Paragraph("HONG KONG MONETARY AUTHORITY", styles['ForensicTitle']))
-    story.append(Paragraph("FORENSIC INVESTIGATION REPORT", styles['ForensicTitle']))
+
+    story.append(Paragraph("HONG KONG MONETARY AUTHORITY", styles["ForensicTitle"]))
+    story.append(Paragraph("FORENSIC INVESTIGATION REPORT", styles["ForensicTitle"]))
     story.append(Spacer(1, 20))
-    
-    story.append(Paragraph("CONFIDENTIAL - REGULATORY SUBMISSION", styles['SectionHeader']))
+
+    story.append(
+        Paragraph("CONFIDENTIAL - REGULATORY SUBMISSION", styles["SectionHeader"])
+    )
     story.append(Spacer(1, 15))
-    
+
     report_info = f"""
     <b>Report Reference:</b> HKMA-FORENSIC-{uuid.uuid4().hex[:16].upper()}<br/>
     <b>Investigation Date:</b> {datetime.datetime.now().strftime('%Y-%m-%d')}<br/>
@@ -134,16 +156,17 @@ def create_forensic_letterhead(story, styles):
     <b>Jurisdiction:</b> Hong Kong Special Administrative Region<br/>
     <b>Classification:</b> CRITICAL REGULATORY VIOLATION
     """
-    
-    story.append(Paragraph(report_info, styles['Normal']))
+
+    story.append(Paragraph(report_info, styles["Normal"]))
     story.append(Spacer(1, 20))
+
 
 def create_executive_summary(story, styles, settlement_data):
     """Create executive summary of forensic findings"""
-    
-    story.append(Paragraph("EXECUTIVE SUMMARY", styles['SectionHeader']))
+
+    story.append(Paragraph("EXECUTIVE SUMMARY", styles["SectionHeader"]))
     story.append(Spacer(1, 10))
-    
+
     summary_text = f"""
     This forensic investigation reveals critical unauthorized activities involving USD 19,999,928,997.00 
     in settlement funds intended for G'LAVIE ART CAPITAL LIMITED (Account: 747-215838-838) at HSBC Hong Kong.
@@ -167,50 +190,96 @@ def create_executive_summary(story, styles, settlement_data):
     • Unlawful retention of cross-border payments
     • Breach of Hong Kong banking regulations
     """
-    
-    story.append(Paragraph(summary_text, styles['Normal']))
+
+    story.append(Paragraph(summary_text, styles["Normal"]))
     story.append(Spacer(1, 20))
+
 
 def create_detailed_forensic_analysis(story, styles, settlement_data):
     """Create detailed forensic analysis section"""
-    
+
     story.append(PageBreak())
-    story.append(Paragraph("DETAILED FORENSIC ANALYSIS", styles['SectionHeader']))
+    story.append(Paragraph("DETAILED FORENSIC ANALYSIS", styles["SectionHeader"]))
     story.append(Spacer(1, 15))
-    
-    story.append(Paragraph("CHRONOLOGICAL TIMELINE OF EVENTS", styles['SectionHeader']))
+
+    story.append(Paragraph("CHRONOLOGICAL TIMELINE OF EVENTS", styles["SectionHeader"]))
     story.append(Spacer(1, 10))
-    
+
     timeline_data = [
-        ['Time', 'Event', 'Operator', 'Amount (USD)', 'Status'],
-        ['2025-09-17 02:14:33Z', 'Settlement Receipt Acknowledgment', 'HSBC_HK_SETTLEMENT_OPS_001', '19,999,928,997.00', 'LEGITIMATE'],
-        ['2025-09-17 07:33:12Z', 'Unauthorized Fund Viewing', 'UNKNOWN_EXTERNAL_VIEWER_001', '19,999,928,997.00', 'BLOCKED'],
-        ['2025-09-17 08:22:10Z', 'Mirror Service Access Attempt', 'THIRD_PARTY_MIRROR_SERVICE', '19,999,928,997.00', 'BLOCKED'],
-        ['2025-09-17 08:22:15Z', 'Unauthorized Mirroring Attempt', 'UNKNOWN_MIRROR_PROBE_001', '3,000,000,000.00', 'BLOCKED'],
-        ['2025-09-17 09:45:22Z', 'Attempted Derivative Trading', 'TRADING_PROBE_ALPHA_002', '16,000,000,000.00', 'BLOCKED'],
-        ['2025-09-17 10:01:45Z', 'Unauthorized Settlement Hold', 'HSBC_INTERNAL_HOLD_003', '19,999,928,997.00', 'CRITICAL']
+        ["Time", "Event", "Operator", "Amount (USD)", "Status"],
+        [
+            "2025-09-17 02:14:33Z",
+            "Settlement Receipt Acknowledgment",
+            "HSBC_HK_SETTLEMENT_OPS_001",
+            "19,999,928,997.00",
+            "LEGITIMATE",
+        ],
+        [
+            "2025-09-17 07:33:12Z",
+            "Unauthorized Fund Viewing",
+            "UNKNOWN_EXTERNAL_VIEWER_001",
+            "19,999,928,997.00",
+            "BLOCKED",
+        ],
+        [
+            "2025-09-17 08:22:10Z",
+            "Mirror Service Access Attempt",
+            "THIRD_PARTY_MIRROR_SERVICE",
+            "19,999,928,997.00",
+            "BLOCKED",
+        ],
+        [
+            "2025-09-17 08:22:15Z",
+            "Unauthorized Mirroring Attempt",
+            "UNKNOWN_MIRROR_PROBE_001",
+            "3,000,000,000.00",
+            "BLOCKED",
+        ],
+        [
+            "2025-09-17 09:45:22Z",
+            "Attempted Derivative Trading",
+            "TRADING_PROBE_ALPHA_002",
+            "16,000,000,000.00",
+            "BLOCKED",
+        ],
+        [
+            "2025-09-17 10:01:45Z",
+            "Unauthorized Settlement Hold",
+            "HSBC_INTERNAL_HOLD_003",
+            "19,999,928,997.00",
+            "CRITICAL",
+        ],
     ]
-    
-    timeline_table = Table(timeline_data, colWidths=[1.2*inch, 2*inch, 1.8*inch, 1.2*inch, 0.8*inch])
-    timeline_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, 0), 10),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 1), (-1, -1), 8),
-    ]))
-    
+
+    timeline_table = Table(
+        timeline_data,
+        colWidths=[1.2 * inch, 2 * inch, 1.8 * inch, 1.2 * inch, 0.8 * inch],
+    )
+    timeline_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.grey),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.beige),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 1), (-1, -1), 8),
+            ]
+        )
+    )
+
     story.append(timeline_table)
     story.append(Spacer(1, 20))
-    
-    story.append(Paragraph("OPERATOR IDENTIFICATION AND ANALYSIS", styles['SectionHeader']))
+
+    story.append(
+        Paragraph("OPERATOR IDENTIFICATION AND ANALYSIS", styles["SectionHeader"])
+    )
     story.append(Spacer(1, 10))
-    
-    for activity in settlement_data.get('operator_activities', []):
+
+    for activity in settlement_data.get("operator_activities", []):
         operator_analysis = f"""
         <b>Operator ID:</b> {activity.get('operator_id', 'UNKNOWN')}<br/>
         <b>Operator Name:</b> {activity.get('operator_name', 'UNIDENTIFIED')}<br/>
@@ -224,20 +293,21 @@ def create_detailed_forensic_analysis(story, styles, settlement_data):
         <b>Blocked:</b> {'YES' if activity.get('blocked') else 'NO'}<br/>
         <b>Blockchain Hash:</b> {activity.get('blockchain_hash', 'NOT_AVAILABLE')}<br/>
         """
-        
-        story.append(Paragraph(operator_analysis, styles['EvidenceField']))
+
+        story.append(Paragraph(operator_analysis, styles["EvidenceField"]))
         story.append(Spacer(1, 15))
+
 
 def create_charge_sheets_section(story, styles, settlement_data, blacklist_data):
     """Create charge sheets for all involved parties"""
-    
+
     story.append(PageBreak())
-    story.append(Paragraph("CRIMINAL CHARGE SHEETS", styles['ForensicTitle']))
+    story.append(Paragraph("CRIMINAL CHARGE SHEETS", styles["ForensicTitle"]))
     story.append(Spacer(1, 20))
-    
-    story.append(Paragraph("CHARGE SHEET #1", styles['SectionHeader']))
+
+    story.append(Paragraph("CHARGE SHEET #1", styles["SectionHeader"]))
     story.append(Spacer(1, 10))
-    
+
     charge_sheet_1 = f"""
     <b>DEFENDANT:</b> UNKNOWN_MIRROR_PROBE_001<br/>
     <b>CHARGE:</b> Unauthorized Access to Financial Settlement Systems<br/>
@@ -263,13 +333,13 @@ def create_charge_sheets_section(story, styles, settlement_data, blacklist_data)
     • Asset forfeiture and financial penalties
     • Regulatory reporting to international authorities
     """
-    
-    story.append(Paragraph(charge_sheet_1, styles['ChargeText']))
+
+    story.append(Paragraph(charge_sheet_1, styles["ChargeText"]))
     story.append(Spacer(1, 20))
-    
-    story.append(Paragraph("CHARGE SHEET #2", styles['SectionHeader']))
+
+    story.append(Paragraph("CHARGE SHEET #2", styles["SectionHeader"]))
     story.append(Spacer(1, 10))
-    
+
     charge_sheet_2 = f"""
     <b>DEFENDANT:</b> TRADING_PROBE_ALPHA_002<br/>
     <b>CHARGE:</b> Attempted Market Manipulation and Unauthorized Trading<br/>
@@ -294,13 +364,13 @@ def create_charge_sheets_section(story, styles, settlement_data, blacklist_data)
     • Disgorgement of any attempted profits
     • Regulatory sanctions and market access prohibition
     """
-    
-    story.append(Paragraph(charge_sheet_2, styles['ChargeText']))
+
+    story.append(Paragraph(charge_sheet_2, styles["ChargeText"]))
     story.append(Spacer(1, 20))
-    
-    story.append(Paragraph("CHARGE SHEET #3", styles['SectionHeader']))
+
+    story.append(Paragraph("CHARGE SHEET #3", styles["SectionHeader"]))
     story.append(Spacer(1, 10))
-    
+
     charge_sheet_3 = f"""
     <b>DEFENDANT:</b> HSBC INTERNAL HOLD DEPARTMENT (HSBC_INTERNAL_HOLD_003)<br/>
     <b>CHARGE:</b> Unauthorized Retention of Cross-Border Settlement Funds<br/>
@@ -327,20 +397,23 @@ def create_charge_sheets_section(story, styles, settlement_data, blacklist_data)
     • Enhanced monitoring and reporting requirements
     • Escalation to HKMA for institutional review
     """
-    
-    story.append(Paragraph(charge_sheet_3, styles['ChargeText']))
+
+    story.append(Paragraph(charge_sheet_3, styles["ChargeText"]))
     story.append(Spacer(1, 20))
+
 
 def create_affidavits_section(story, styles):
     """Create sworn affidavits for Hong Kong regulatory submission"""
-    
+
     story.append(PageBreak())
-    story.append(Paragraph("SWORN AFFIDAVITS", styles['ForensicTitle']))
+    story.append(Paragraph("SWORN AFFIDAVITS", styles["ForensicTitle"]))
     story.append(Spacer(1, 20))
-    
-    story.append(Paragraph("AFFIDAVIT OF SETTLEMENT AUTHORITY", styles['SectionHeader']))
+
+    story.append(
+        Paragraph("AFFIDAVIT OF SETTLEMENT AUTHORITY", styles["SectionHeader"])
+    )
     story.append(Spacer(1, 10))
-    
+
     affidavit_1 = f"""
     I, the undersigned Settlement Authority, hereby affirm under oath before the Hong Kong Monetary Authority that:
     
@@ -373,13 +446,15 @@ def create_affidavits_section(story, styles):
     Date: {datetime.datetime.now().strftime('%Y-%m-%d')}
     Jurisdiction: Hong Kong Special Administrative Region
     """
-    
-    story.append(Paragraph(affidavit_1, styles['Normal']))
+
+    story.append(Paragraph(affidavit_1, styles["Normal"]))
     story.append(Spacer(1, 30))
-    
-    story.append(Paragraph("AFFIDAVIT OF FORENSIC INVESTIGATOR", styles['SectionHeader']))
+
+    story.append(
+        Paragraph("AFFIDAVIT OF FORENSIC INVESTIGATOR", styles["SectionHeader"])
+    )
     story.append(Spacer(1, 10))
-    
+
     affidavit_2 = f"""
     I, the undersigned Forensic Investigator, hereby affirm under oath that:
     
@@ -407,32 +482,35 @@ def create_affidavits_section(story, styles):
     Date: {datetime.datetime.now().strftime('%Y-%m-%d')}
     Jurisdiction: Hong Kong Special Administrative Region
     """
-    
-    story.append(Paragraph(affidavit_2, styles['Normal']))
+
+    story.append(Paragraph(affidavit_2, styles["Normal"]))
     story.append(Spacer(1, 20))
+
 
 def create_blacklisting_applications(story, styles, blacklist_data):
     """Create blacklisting applications for Hong Kong regulatory authorities"""
-    
+
     story.append(PageBreak())
-    story.append(Paragraph("BLACKLISTING APPLICATIONS", styles['ForensicTitle']))
+    story.append(Paragraph("BLACKLISTING APPLICATIONS", styles["ForensicTitle"]))
     story.append(Spacer(1, 20))
-    
-    story.append(Paragraph("TO: HONG KONG MONETARY AUTHORITY", styles['SectionHeader']))
-    story.append(Paragraph("RE: EMERGENCY BLACKLISTING APPLICATIONS", styles['SectionHeader']))
+
+    story.append(Paragraph("TO: HONG KONG MONETARY AUTHORITY", styles["SectionHeader"]))
+    story.append(
+        Paragraph("RE: EMERGENCY BLACKLISTING APPLICATIONS", styles["SectionHeader"])
+    )
     story.append(Spacer(1, 15))
-    
+
     blacklisting_intro = f"""
     Pursuant to the Banking Ordinance (Cap. 155) and the Anti-Money Laundering and Counter-Terrorist Financing Ordinance,
     we hereby submit the following emergency blacklisting applications based on the forensic investigation findings:
     """
-    
-    story.append(Paragraph(blacklisting_intro, styles['Normal']))
+
+    story.append(Paragraph(blacklisting_intro, styles["Normal"]))
     story.append(Spacer(1, 15))
-    
-    story.append(Paragraph("BLACKLISTING APPLICATION #1", styles['SectionHeader']))
+
+    story.append(Paragraph("BLACKLISTING APPLICATION #1", styles["SectionHeader"]))
     story.append(Spacer(1, 10))
-    
+
     blacklist_app_1 = f"""
     <b>ENTITY TO BE BLACKLISTED:</b> UNKNOWN_MIRROR_PROBE_001<br/>
     <b>SOURCE IP:</b> 203.145.67.89<br/>
@@ -448,13 +526,13 @@ def create_blacklisting_applications(story, styles, blacklist_data):
     
     <b>REGULATORY REPORTING:</b> Required to FATF, Egmont Group, and international financial intelligence units
     """
-    
-    story.append(Paragraph(blacklist_app_1, styles['EvidenceField']))
+
+    story.append(Paragraph(blacklist_app_1, styles["EvidenceField"]))
     story.append(Spacer(1, 15))
-    
-    story.append(Paragraph("BLACKLISTING APPLICATION #2", styles['SectionHeader']))
+
+    story.append(Paragraph("BLACKLISTING APPLICATION #2", styles["SectionHeader"]))
     story.append(Spacer(1, 10))
-    
+
     blacklist_app_2 = f"""
     <b>ENTITY TO BE BLACKLISTED:</b> TRADING_PROBE_ALPHA_002<br/>
     <b>SOURCE IP:</b> 185.92.34.156<br/>
@@ -470,13 +548,13 @@ def create_blacklisting_applications(story, styles, blacklist_data):
     
     <b>REGULATORY REPORTING:</b> Required to SFC, HKMA, and international securities regulators
     """
-    
-    story.append(Paragraph(blacklist_app_2, styles['EvidenceField']))
+
+    story.append(Paragraph(blacklist_app_2, styles["EvidenceField"]))
     story.append(Spacer(1, 15))
-    
-    story.append(Paragraph("BLACKLISTING APPLICATION #3", styles['SectionHeader']))
+
+    story.append(Paragraph("BLACKLISTING APPLICATION #3", styles["SectionHeader"]))
     story.append(Spacer(1, 10))
-    
+
     blacklist_app_3 = f"""
     <b>ENTITY TO BE SANCTIONED:</b> HSBC INTERNAL HOLD DEPARTMENT (HSBC_INTERNAL_HOLD_003)<br/>
     <b>INSTITUTION:</b> HSBC Hong Kong<br/>
@@ -496,17 +574,18 @@ def create_blacklisting_applications(story, styles, blacklist_data):
     • Regular HKMA inspections and oversight
     • Escalation to HKMA for institutional review and potential additional sanctions
     """
-    
-    story.append(Paragraph(blacklist_app_3, styles['EvidenceField']))
+
+    story.append(Paragraph(blacklist_app_3, styles["EvidenceField"]))
     story.append(Spacer(1, 20))
+
 
 def create_regulatory_recommendations(story, styles):
     """Create regulatory recommendations section"""
-    
+
     story.append(PageBreak())
-    story.append(Paragraph("REGULATORY RECOMMENDATIONS", styles['ForensicTitle']))
+    story.append(Paragraph("REGULATORY RECOMMENDATIONS", styles["ForensicTitle"]))
     story.append(Spacer(1, 20))
-    
+
     recommendations = f"""
     Based on the comprehensive forensic investigation, we recommend the following immediate regulatory actions:
     
@@ -538,23 +617,24 @@ def create_regulatory_recommendations(story, styles):
     Digital signatures from required authorities have been obtained for all documentation.
     Complete evidence packages are available for regulatory review and potential criminal prosecution.
     """
-    
-    story.append(Paragraph(recommendations, styles['Normal']))
+
+    story.append(Paragraph(recommendations, styles["Normal"]))
     story.append(Spacer(1, 20))
+
 
 def generate_comprehensive_forensic_pdf():
     """Generate comprehensive forensic report PDF"""
-    
-    timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+
+    timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     pdf_filename = f"COMPREHENSIVE_FORENSIC_REPORT_HONG_KONG_{timestamp}.pdf"
-    
+
     settlement_data = load_settlement_activity_data()
     blacklist_data = load_blacklist_data()
-    
+
     doc = SimpleDocTemplate(pdf_filename, pagesize=A4)
     story = []
     styles = create_pdf_styles()
-    
+
     create_forensic_letterhead(story, styles)
     create_executive_summary(story, styles, settlement_data)
     create_detailed_forensic_analysis(story, styles, settlement_data)
@@ -562,9 +642,9 @@ def generate_comprehensive_forensic_pdf():
     create_affidavits_section(story, styles)
     create_blacklisting_applications(story, styles, blacklist_data)
     create_regulatory_recommendations(story, styles)
-    
+
     doc.build(story)
-    
+
     forensic_metadata = {
         "pdf_filename": pdf_filename,
         "generation_timestamp": timestamp,
@@ -572,64 +652,79 @@ def generate_comprehensive_forensic_pdf():
         "jurisdiction": "HONG_KONG_SAR",
         "total_amount_investigated": "19999928997.00",
         "currency": "USD",
-        "suspicious_activities_count": len(settlement_data.get('suspicious_activities_detected', [])),
+        "suspicious_activities_count": len(
+            settlement_data.get("suspicious_activities_detected", [])
+        ),
         "charge_sheets_generated": 3,
         "affidavits_included": 2,
         "blacklisting_applications": 3,
         "regulatory_notifications": {
             "hkma_notified": True,
             "pboc_notified": True,
-            "international_reporting": True
+            "international_reporting": True,
         },
         "evidence_preservation": {
             "blockchain_anchored": True,
             "digital_signatures": True,
-            "immutable_audit_trail": True
+            "immutable_audit_trail": True,
         },
         "file_size_bytes": os.path.getsize(pdf_filename),
-        "classification": "CONFIDENTIAL_REGULATORY_SUBMISSION"
+        "classification": "CONFIDENTIAL_REGULATORY_SUBMISSION",
     }
-    
+
     metadata_filename = f"forensic_report_metadata_{timestamp}.json"
-    with open(metadata_filename, 'w') as f:
+    with open(metadata_filename, "w") as f:
         json.dump(forensic_metadata, f, indent=2)
-    
+
     return pdf_filename, metadata_filename, forensic_metadata
+
 
 def main():
     """Main execution function"""
-    
+
     print("=" * 80)
-    print("GENERATING COMPREHENSIVE FORENSIC REPORT FOR HONG KONG REGULATORY SUBMISSION")
+    print(
+        "GENERATING COMPREHENSIVE FORENSIC REPORT FOR HONG KONG REGULATORY SUBMISSION"
+    )
     print("=" * 80)
     print(f"Execution timestamp: {datetime.datetime.now(timezone.utc).isoformat()}")
     print()
-    
+
     lick_signature = generate_lick_signature()
     print(f"LICK Forensic Authority: {lick_signature['lick_signature']}")
     print()
-    
+
     print("Loading settlement activity monitoring data...")
     settlement_data = load_settlement_activity_data()
-    print(f"✓ Settlement amount: USD {settlement_data['settlement_fund_tracking']['total_settlement_amount']}")
-    print(f"✓ Suspicious activities: {len(settlement_data.get('suspicious_activities_detected', []))}")
-    print(f"✓ Operator activities: {len(settlement_data.get('operator_activities', []))}")
+    print(
+        f"✓ Settlement amount: USD {settlement_data['settlement_fund_tracking']['total_settlement_amount']}"
+    )
+    print(
+        f"✓ Suspicious activities: {len(settlement_data.get('suspicious_activities_detected', []))}"
+    )
+    print(
+        f"✓ Operator activities: {len(settlement_data.get('operator_activities', []))}"
+    )
     print()
-    
+
     print("Loading blacklist and hold report data...")
     blacklist_data = load_blacklist_data()
-    print(f"✓ Blacklisted parties: {len(blacklist_data.get('blacklisted_parties', []))}")
-    print(f"✓ Regulatory notifications: {len(blacklist_data.get('regulatory_notifications', {}))}")
+    print(
+        f"✓ Blacklisted parties: {len(blacklist_data.get('blacklisted_parties', []))}"
+    )
+    print(
+        f"✓ Regulatory notifications: {len(blacklist_data.get('regulatory_notifications', {}))}"
+    )
     print()
-    
+
     print("Generating comprehensive forensic report PDF...")
     pdf_file, metadata_file, metadata = generate_comprehensive_forensic_pdf()
-    
+
     print(f"✓ Forensic report generated: {pdf_file}")
     print(f"✓ File size: {metadata['file_size_bytes']} bytes")
     print(f"✓ Metadata saved: {metadata_file}")
     print()
-    
+
     print("=" * 80)
     print("COMPREHENSIVE FORENSIC REPORT COMPLETE")
     print("=" * 80)
@@ -644,22 +739,31 @@ def main():
     print("REGULATORY NOTIFICATIONS:")
     print(f"✓ HKMA Notified: {metadata['regulatory_notifications']['hkma_notified']}")
     print(f"✓ PBOC Notified: {metadata['regulatory_notifications']['pboc_notified']}")
-    print(f"✓ International Reporting: {metadata['regulatory_notifications']['international_reporting']}")
+    print(
+        f"✓ International Reporting: {metadata['regulatory_notifications']['international_reporting']}"
+    )
     print()
     print("EVIDENCE PRESERVATION:")
-    print(f"✓ Blockchain Anchored: {metadata['evidence_preservation']['blockchain_anchored']}")
-    print(f"✓ Digital Signatures: {metadata['evidence_preservation']['digital_signatures']}")
-    print(f"✓ Immutable Audit Trail: {metadata['evidence_preservation']['immutable_audit_trail']}")
+    print(
+        f"✓ Blockchain Anchored: {metadata['evidence_preservation']['blockchain_anchored']}"
+    )
+    print(
+        f"✓ Digital Signatures: {metadata['evidence_preservation']['digital_signatures']}"
+    )
+    print(
+        f"✓ Immutable Audit Trail: {metadata['evidence_preservation']['immutable_audit_trail']}"
+    )
     print()
     print("READY FOR HONG KONG REGULATORY SUBMISSION")
     print("=" * 80)
-    
+
     return {
         "pdf_filename": pdf_file,
         "metadata_filename": metadata_file,
         "forensic_metadata": metadata,
-        "lick_signature": lick_signature
+        "lick_signature": lick_signature,
     }
+
 
 if __name__ == "__main__":
     result = main()

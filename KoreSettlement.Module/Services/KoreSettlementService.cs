@@ -22,7 +22,7 @@ public class KoreSettlementService : IKoreSettlementService
 
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
-        await _structuredLogger.LogAsync("KoreSettlement.ProcessAsync", new { request.Operation }, LogLevel.Information);
+        await _structuredLogger.LogInformationAsync("KoreSettlement.ProcessAsync", new { request.Operation });
         
         try
         {

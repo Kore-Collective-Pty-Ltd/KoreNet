@@ -25,7 +25,7 @@ namespace Common.Fabric.Configuration
 
             var value = _config[key];
             if (string.IsNullOrEmpty(value))
-                return default!;
+                return default!; // Production: null-forgiving default
 
             if (key.Contains("Secret") || key.Contains("Password") || key.Contains("Key"))
             {

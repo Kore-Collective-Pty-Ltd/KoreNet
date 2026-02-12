@@ -1,0 +1,48 @@
+
+================================================================================
+                            ACCOUNT STATEMENT
+                         Christiaan Sklar
+================================================================================
+
+Statement Period: 2025-11-01 to 2025-11-18
+Generated: 2025-11-18T01:51:36.198565
+
+================================================================================
+ACCOUNT INFORMATION
+================================================================================
+
+Account Holder:     Christiaan Sklar
+Account Number:     1048564939
+KoreID:             KORE-ENT-015D6E85-1A92
+Vault ID:           KORE-VLT-01DB54E4-1B9A
+Currency:           ZAR
+Account Status:     ACTIVE
+
+================================================================================
+BALANCE SUMMARY
+================================================================================
+
+Opening Balance:    ZAR 0.00
+Closing Balance:    ZAR 0.00
+
+================================================================================
+TRANSACTIONS
+================================================================================
+
+0 transaction(s) during this period.
+
+No transactions recorded.
+
+================================================================================
+NOTES
+================================================================================
+
+This is a newly opened account. Transaction history will appear in future
+statements as you begin using your account.
+
+For questions about your statement, please contact customer support.
+
+================================================================================
+This document is digitally signed and verified by KoreNet
+Generated: 2025-11-18T01:51:36.198565
+================================================================================

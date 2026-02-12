@@ -1,0 +1,154 @@
+# Sentinel Force Clear Helm Chart Values
+# Version: 7.7.7
+
+global:
+  imageRegistry: korenetsacr.azurecr.io
+  imageTag: "7.7.7"
+
+# Sentinel Service (gRPC - internal only)
+service:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenet/sentinel-forceclear-service
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  ports:
+    grpc: 8443
+    health: 8080
+  serviceType: ClusterIP
+  annotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# Sentinel Engine (Worker)
+engine:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenet/sentinel-forceclear-engine
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# Service Account
+serviceAccount:
+  create: true
+  name: sentinel-forceclear
+  annotations:
+    azure.workload.identity/client-id: ""
+
+# ConfigMap for tuning packs
+tuningPacks:
+  enabled: true
+  mountPath: /app/TuningPacks
+
+# Azure Key Vault CSI Driver
+keyVault:
+  enabled: true
+  vaultName: koreconfigsa
+  tenantId: ""
+  clientId: ""
+  secrets:
+    - name: cosmos-connection-string
+      key: CosmosConnectionString
+    - name: servicebus-connection-string
+      key: ServiceBusConnectionString
+    - name: blob-storage-connection-string
+      key: BlobStorageConnectionString
+
+# Azure Service Bus Configuration
+serviceBus:
+  namespace: korenet
+  topics:
+    - name: bank.funds.events
+      subscriptions:
+        - name: sentinel-engine
+    - name: bank.ledger.signals
+      subscriptions:
+        - name: sentinel-engine
+    - name: sentinel.decisions
+    - name: sentinel.clearance.commands
+      subscriptions:
+        - name: fnb-adapter
+          filter: "bankName = 'fnb'"
+        - name: absa-adapter
+          filter: "bankName = 'absa'"
+        - name: capitec-adapter
+          filter: "bankName = 'capitec'"
+        - name: nedbank-adapter
+          filter: "bankName = 'nedbank'"
+        - name: investec-adapter
+          filter: "bankName = 'investec'"
+    - name: sentinel.evidence.events
+
+# Azure Cosmos DB Configuration
+cosmos:
+  databaseName: korenetcosmos
+  containers:
+    - name: Decisions
+      partitionKey: /bankName
+    - name: Evidence
+      partitionKey: /decisionId
+    - name: EvidenceMerkleRoots
+      partitionKey: /partitionKey
+
+# Azure Blob Storage Configuration
+blobStorage:
+  containerName: sentinel-evidence
+
+# Health Checks
+healthCheck:
+  enabled: true
+  path: /health
+  port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 30
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+# Pod Disruption Budget
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# Autoscaling
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+# Network Policy
+networkPolicy:
+  enabled: true
+  allowFromNamespaces:
+    - default
+    - korenet
+
+# Monitoring
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    path: /metrics
+    port: 8080

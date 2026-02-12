@@ -1,0 +1,16 @@
+{
+  "entity": "Bryan Wayne Maiden",
+  "account_number": "9022788817",
+  "region": "SA",
+  "uetr": "09ea859c-6755-4ffc-a105-429b91801277",
+  "trn": "PAY-20251118-8817",
+  "test_payment_amount": "ZAR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T02:06:57.098061"
+}

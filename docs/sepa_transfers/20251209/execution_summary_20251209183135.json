@@ -1,0 +1,23 @@
+{
+  "execution_time": "2025-12-09T18:31:35.629265+00:00",
+  "transfer": {
+    "transfer_id": "SEPA-EUR-20251209183111-D9240313",
+    "kore_id": "KORE-TXN-20251209-80362462",
+    "uetr": "8704cafe-2ea7-4529-8a2d-17afa498fc14",
+    "sepa_reference": "KORE202512091831111B7429",
+    "beneficiary": "Janine Lynn Moulton",
+    "iban": "BE48967090361627",
+    "amount": 40000.0,
+    "currency": "EUR",
+    "settlement_status": "EXECUTED_LOCAL",
+    "success": true
+  },
+  "kip_report": "/home/ubuntu/repos/KoreNet/docs/sepa_transfers/20251209/KIP-SEPA-20251209183135-17D6A142.pdf",
+  "lick_variants": [
+    "any",
+    "uv",
+    "omni-view",
+    "omega-celestial-sovereign0",
+    "omega-ultra-prime-infinity++"
+  ]
+}

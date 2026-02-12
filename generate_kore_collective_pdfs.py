@@ -9,6 +9,7 @@ import os
 from datetime import datetime
 from typing import Dict, Any
 
+
 class KoreCollectivePDFGenerator:
     def __init__(self):
         self.company_name = "Kore Collective (Pty) Ltd"
@@ -17,9 +18,9 @@ class KoreCollectivePDFGenerator:
         self.contact_info = {
             "phone": "+27 73 855 5959 | +27 71 233 7311",
             "email": "bryan@korecollective.co.za",
-            "website": "www.korecollective.co.za"
+            "website": "www.korecollective.co.za",
         }
-        
+
     def generate_kore_collective_letterhead(self) -> str:
         """Generate Kore Collective letterhead for PDFs"""
         return f"""
@@ -45,7 +46,7 @@ Website: {self.contact_info['website']}
     def generate_dixon_1b_kip_report_pack(self) -> str:
         """Generate Dixon 1B ZAR KIP Report Pack with Kore Collective branding"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
+
         content = f"""{self.generate_kore_collective_letterhead()}
 
                            KIP REPORT PACK
@@ -178,18 +179,18 @@ Security Level: QUANTUM-PROTECTED
 
 {self.generate_kore_collective_footer()}
 """
-        
+
         filename = f"dixon_1b_zar_kip_report_pack_kore_collective_{timestamp}.txt"
-        with open(filename, 'w') as f:
+        with open(filename, "w") as f:
             f.write(content)
-        
+
         print(f"✅ Generated Dixon 1B ZAR KIP Report Pack: {filename}")
         return filename
 
     def generate_dixon_1b_deposit_slip(self) -> str:
         """Generate Dixon 1B ZAR Deposit Slip with Kore Collective branding"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
+
         content = f"""{self.generate_kore_collective_letterhead()}
 
                               DEPOSIT SLIP
@@ -243,18 +244,18 @@ QR Code: KORENET-QR-DIXON-DEPOSIT-{timestamp}
 
 {self.generate_kore_collective_footer()}
 """
-        
+
         filename = f"dixon_1b_zar_deposit_slip_kore_collective_{timestamp}.txt"
-        with open(filename, 'w') as f:
+        with open(filename, "w") as f:
             f.write(content)
-        
+
         print(f"✅ Generated Dixon 1B ZAR Deposit Slip: {filename}")
         return filename
 
     def generate_dixon_1b_payment_confirmation(self) -> str:
         """Generate Dixon 1B ZAR Payment Confirmation with Kore Collective branding"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
+
         content = f"""{self.generate_kore_collective_letterhead()}
 
                            PAYMENT CONFIRMATION
@@ -319,18 +320,18 @@ Document Integrity: VERIFIED
 
 {self.generate_kore_collective_footer()}
 """
-        
+
         filename = f"dixon_1b_zar_payment_confirmation_kore_collective_{timestamp}.txt"
-        with open(filename, 'w') as f:
+        with open(filename, "w") as f:
             f.write(content)
-        
+
         print(f"✅ Generated Dixon 1B ZAR Payment Confirmation: {filename}")
         return filename
 
     def generate_emirates_5m_kip_report_pack(self) -> str:
         """Generate Emirates 5M USD KIP Report Pack with Kore Collective branding"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
+
         content = f"""{self.generate_kore_collective_letterhead()}
 
                            KIP REPORT PACK
@@ -474,18 +475,18 @@ Security Level: QUANTUM-PROTECTED
 
 {self.generate_kore_collective_footer()}
 """
-        
+
         filename = f"emirates_5m_usd_kip_report_pack_kore_collective_{timestamp}.txt"
-        with open(filename, 'w') as f:
+        with open(filename, "w") as f:
             f.write(content)
-        
+
         print(f"✅ Generated Emirates 5M USD KIP Report Pack: {filename}")
         return filename
 
     def generate_emirates_5m_deposit_slip(self) -> str:
         """Generate Emirates 5M USD Deposit Slip with Kore Collective branding"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
+
         content = f"""{self.generate_kore_collective_letterhead()}
 
                               DEPOSIT SLIP
@@ -542,18 +543,18 @@ QR Code: KORENET-QR-EMIRATES-DEPOSIT-{timestamp}
 
 {self.generate_kore_collective_footer()}
 """
-        
+
         filename = f"emirates_5m_usd_deposit_slip_kore_collective_{timestamp}.txt"
-        with open(filename, 'w') as f:
+        with open(filename, "w") as f:
             f.write(content)
-        
+
         print(f"✅ Generated Emirates 5M USD Deposit Slip: {filename}")
         return filename
 
     def generate_emirates_5m_payment_confirmation(self) -> str:
         """Generate Emirates 5M USD Payment Confirmation with Kore Collective branding"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
+
         content = f"""{self.generate_kore_collective_letterhead()}
 
                            PAYMENT CONFIRMATION
@@ -620,18 +621,20 @@ Document Integrity: VERIFIED
 
 {self.generate_kore_collective_footer()}
 """
-        
-        filename = f"emirates_5m_usd_payment_confirmation_kore_collective_{timestamp}.txt"
-        with open(filename, 'w') as f:
+
+        filename = (
+            f"emirates_5m_usd_payment_confirmation_kore_collective_{timestamp}.txt"
+        )
+        with open(filename, "w") as f:
             f.write(content)
-        
+
         print(f"✅ Generated Emirates 5M USD Payment Confirmation: {filename}")
         return filename
 
     def generate_emirates_9b_kip_report_pack(self) -> str:
         """Generate Emirates 9B ZAR-to-USD KIP Report Pack with Kore Collective branding"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
+
         content = f"""{self.generate_kore_collective_letterhead()}
 
                            KIP REPORT PACK
@@ -782,18 +785,20 @@ Security Level: QUANTUM-PROTECTED
 
 {self.generate_kore_collective_footer()}
 """
-        
-        filename = f"emirates_9b_zar_usd_kip_report_pack_kore_collective_{timestamp}.txt"
-        with open(filename, 'w') as f:
+
+        filename = (
+            f"emirates_9b_zar_usd_kip_report_pack_kore_collective_{timestamp}.txt"
+        )
+        with open(filename, "w") as f:
             f.write(content)
-        
+
         print(f"✅ Generated Emirates 9B ZAR-to-USD KIP Report Pack: {filename}")
         return filename
 
     def generate_emirates_9b_deposit_slip(self) -> str:
         """Generate Emirates 9B ZAR-to-USD Deposit Slip with Kore Collective branding"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
+
         content = f"""{self.generate_kore_collective_letterhead()}
 
                               DEPOSIT SLIP
@@ -854,18 +859,18 @@ QR Code: KORENET-QR-EMIRATES-9B-DEPOSIT-{timestamp}
 
 {self.generate_kore_collective_footer()}
 """
-        
+
         filename = f"emirates_9b_zar_usd_deposit_slip_kore_collective_{timestamp}.txt"
-        with open(filename, 'w') as f:
+        with open(filename, "w") as f:
             f.write(content)
-        
+
         print(f"✅ Generated Emirates 9B ZAR-to-USD Deposit Slip: {filename}")
         return filename
 
     def generate_emirates_9b_payment_confirmation(self) -> str:
         """Generate Emirates 9B ZAR-to-USD Payment Confirmation with Kore Collective branding"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
+
         content = f"""{self.generate_kore_collective_letterhead()}
 
                            PAYMENT CONFIRMATION
@@ -938,11 +943,13 @@ Document Integrity: VERIFIED
 
 {self.generate_kore_collective_footer()}
 """
-        
-        filename = f"emirates_9b_zar_usd_payment_confirmation_kore_collective_{timestamp}.txt"
-        with open(filename, 'w') as f:
+
+        filename = (
+            f"emirates_9b_zar_usd_payment_confirmation_kore_collective_{timestamp}.txt"
+        )
+        with open(filename, "w") as f:
             f.write(content)
-        
+
         print(f"✅ Generated Emirates 9B ZAR-to-USD Payment Confirmation: {filename}")
         return filename
 
@@ -952,28 +959,46 @@ Document Integrity: VERIFIED
         print("GENERATING KORE COLLECTIVE BRANDED PDFS")
         print("=" * 80)
         print()
-        
+
         generated_files = {
             "dixon_1b_zar": {},
             "emirates_5m_usd": {},
-            "emirates_9b_zar_usd": {}
+            "emirates_9b_zar_usd": {},
         }
-        
+
         print("🔄 Generating Dixon 1B ZAR documents...")
-        generated_files["dixon_1b_zar"]["kip_report_pack"] = self.generate_dixon_1b_kip_report_pack()
-        generated_files["dixon_1b_zar"]["deposit_slip"] = self.generate_dixon_1b_deposit_slip()
-        generated_files["dixon_1b_zar"]["payment_confirmation"] = self.generate_dixon_1b_payment_confirmation()
-        
+        generated_files["dixon_1b_zar"][
+            "kip_report_pack"
+        ] = self.generate_dixon_1b_kip_report_pack()
+        generated_files["dixon_1b_zar"][
+            "deposit_slip"
+        ] = self.generate_dixon_1b_deposit_slip()
+        generated_files["dixon_1b_zar"][
+            "payment_confirmation"
+        ] = self.generate_dixon_1b_payment_confirmation()
+
         print("\n🔄 Generating Emirates 5M USD documents...")
-        generated_files["emirates_5m_usd"]["kip_report_pack"] = self.generate_emirates_5m_kip_report_pack()
-        generated_files["emirates_5m_usd"]["deposit_slip"] = self.generate_emirates_5m_deposit_slip()
-        generated_files["emirates_5m_usd"]["payment_confirmation"] = self.generate_emirates_5m_payment_confirmation()
-        
+        generated_files["emirates_5m_usd"][
+            "kip_report_pack"
+        ] = self.generate_emirates_5m_kip_report_pack()
+        generated_files["emirates_5m_usd"][
+            "deposit_slip"
+        ] = self.generate_emirates_5m_deposit_slip()
+        generated_files["emirates_5m_usd"][
+            "payment_confirmation"
+        ] = self.generate_emirates_5m_payment_confirmation()
+
         print("\n🔄 Generating Emirates 9B ZAR-to-USD documents...")
-        generated_files["emirates_9b_zar_usd"]["kip_report_pack"] = self.generate_emirates_9b_kip_report_pack()
-        generated_files["emirates_9b_zar_usd"]["deposit_slip"] = self.generate_emirates_9b_deposit_slip()
-        generated_files["emirates_9b_zar_usd"]["payment_confirmation"] = self.generate_emirates_9b_payment_confirmation()
-        
+        generated_files["emirates_9b_zar_usd"][
+            "kip_report_pack"
+        ] = self.generate_emirates_9b_kip_report_pack()
+        generated_files["emirates_9b_zar_usd"][
+            "deposit_slip"
+        ] = self.generate_emirates_9b_deposit_slip()
+        generated_files["emirates_9b_zar_usd"][
+            "payment_confirmation"
+        ] = self.generate_emirates_9b_payment_confirmation()
+
         print("\n" + "=" * 80)
         print("✅ ALL KORE COLLECTIVE BRANDED PDFS GENERATED SUCCESSFULLY")
         print("=" * 80)
@@ -983,25 +1008,30 @@ Document Integrity: VERIFIED
             print(f"\n{transfer_type.upper().replace('_', ' ')}:")
             for doc_type, filename in docs.items():
                 print(f"  • {doc_type.replace('_', ' ').title()}: {filename}")
-        
+
         summary = {
             "generation_timestamp": datetime.now().isoformat(),
             "company": self.company_name,
             "registration": self.registration_number,
             "generated_files": generated_files,
-            "total_documents": sum(len(docs) for docs in generated_files.values())
+            "total_documents": sum(len(docs) for docs in generated_files.values()),
         }
-        
-        with open('kore_collective_pdf_generation_summary.json', 'w') as f:
+
+        with open("kore_collective_pdf_generation_summary.json", "w") as f:
             json.dump(summary, f, indent=2)
-        
-        print(f"\n📊 Generation summary saved to: kore_collective_pdf_generation_summary.json")
-        
+
+        print(
+            f"\n📊 Generation summary saved to: kore_collective_pdf_generation_summary.json"
+        )
+
         return generated_files
+
 
 if __name__ == "__main__":
     generator = KoreCollectivePDFGenerator()
     generated_files = generator.generate_all_kore_collective_pdfs()
-    
+
     print("\n🎉 Kore Collective PDF generation complete!")
-    print(f"Total documents generated: {sum(len(docs) for docs in generated_files.values())}")
+    print(
+        f"Total documents generated: {sum(len(docs) for docs in generated_files.values())}"
+    )

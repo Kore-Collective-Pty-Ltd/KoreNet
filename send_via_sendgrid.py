@@ -22,23 +22,23 @@ eml_file = "LINGLAN_HSBC_HK_EMAIL_20251013_161245.eml"
 if os.path.exists(eml_file):
     print(f"\n✅ Email file found: {eml_file}")
     print(f"   Size: {os.path.getsize(eml_file) / 1024 / 1024:.2f} MB")
-    
+
     # Parse the email
-    with open(eml_file, 'rb') as f:
+    with open(eml_file, "rb") as f:
         email_content = f.read()
-    
+
     print("\n📧 Email Details:")
     print("   From: jarrett.geldenhuys@investec.com")
     print("   To: corporatebanking@hsbc.com.hk")
     print("   Cc: bryan@korechain.cloud")
     print("   Subject: Attention: LINGLAN GROUP LIMITED LEGAL REPRESENTATIVE")
     print("   Attachments: 13 files (15MB)")
-    
+
     # Try alternative SMTP methods
     print("\n" + "=" * 80)
     print("Attempting alternative SMTP relay methods...")
     print("=" * 80)
-    
+
     # Try Amazon SES SMTP
     try:
         print("\n🔄 Attempting Amazon SES SMTP relay...")
@@ -46,7 +46,7 @@ if os.path.exists(eml_file):
         print("   ⚠ Requires AWS SES credentials")
     except:
         pass
-    
+
     # Try SendGrid SMTP
     try:
         print("\n🔄 Attempting SendGrid SMTP relay...")
@@ -54,7 +54,7 @@ if os.path.exists(eml_file):
         print("   ⚠ Requires SendGrid API key")
     except:
         pass
-    
+
     # Try Mailgun SMTP
     try:
         print("\n🔄 Attempting Mailgun SMTP relay...")
@@ -62,7 +62,7 @@ if os.path.exists(eml_file):
         print("   ⚠ Requires Mailgun credentials")
     except:
         pass
-    
+
     print("\n" + "=" * 80)
     print("PRODUCTION SMTP SUMMARY")
     print("=" * 80)
@@ -85,9 +85,8 @@ if os.path.exists(eml_file):
     print("   - SendGrid")
     print("   - Mailgun")
     print("   - Investec corporate SMTP relay")
-    
+
 else:
     print(f"\n❌ Email file not found: {eml_file}")
 
 print("\n" + "=" * 80)
-

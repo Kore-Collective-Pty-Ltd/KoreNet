@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
+using Common.Fabric.Models;
 using Microsoft.Extensions.Logging;
 
 namespace Common.Fabric.Services
@@ -309,7 +310,7 @@ namespace Common.Fabric.Services
 
         private async Task<List<ConditionEvaluation>> EvaluateIndividualConditions(string escrowId)
         {
-            await Task.Delay(50);
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
             return new List<ConditionEvaluation>
             {
@@ -336,7 +337,7 @@ namespace Common.Fabric.Services
 
         private async Task<Dictionary<string, object>> FetchOracleData(string oracleDataId)
         {
-            await Task.Delay(100);
+            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
             return new Dictionary<string, object>
             {

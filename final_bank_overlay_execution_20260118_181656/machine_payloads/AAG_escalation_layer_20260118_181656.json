@@ -1,0 +1,64 @@
+{
+  "document_id": "ESC-AAG-20260118_181656-E353BF01",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "AAG",
+    "name": "A AND G BANCO, S.A.U.",
+    "swift": "AYGBESMM",
+    "region": "EUROPE_WEST",
+    "currency": "EUR"
+  },
+  "internal_responsibility_domain": "A AND G BANCO, S.A.U. Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "A AND G BANCO, S.A.U. Treasury",
+    "compliance": "A AND G BANCO, S.A.U. Compliance",
+    "operations": "A AND G BANCO, S.A.U. Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 24,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 24,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 48,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 72,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 96,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 120,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 144,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "ECB",
+    "FCA",
+    "BaFin",
+    "DNB"
+  ],
+  "lick_signature": "LICK-F5F134F8831E24F99CC3F76229547EC8",
+  "confirmation_hash": "6945a90cb3de8fc007d693d810d71de8fe80a5430ab97f675cf89a8ff4224d62"
+}

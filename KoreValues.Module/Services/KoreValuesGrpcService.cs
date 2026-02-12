@@ -1,8 +1,10 @@
 using Grpc.Core;
+using KoreValues.Module.Protos;
+using static KoreValues.Module.Protos.KoreValuesService;
 
 namespace KoreValues.Module.Services;
 
-public class KoreValuesGrpcService : KoreValuesService.KoreValuesServiceBase
+public class KoreValuesGrpcService : KoreValuesServiceBase
 {
     private readonly IKoreValuesService _service;
 

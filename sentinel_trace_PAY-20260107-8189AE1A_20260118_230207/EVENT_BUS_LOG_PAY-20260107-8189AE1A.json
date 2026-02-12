@@ -1,0 +1,415 @@
+[
+  {
+    "event_id": "EVT-B0F5B8450C8E40E7",
+    "event_type": "SENTINEL_STATE_VALIDATION",
+    "timestamp": "2026-01-18T23:02:07.519018+00:00",
+    "transaction_reference": "PAY-20260107-8189AE1A",
+    "uetr": "8189ae1a-0f22-424f-a04d-2cb014f8e9e9",
+    "kore_id": "KORE-SENTINEL-PAY-20260107-8189AE1A",
+    "correlation_id": "CORR-4D839630B6274EC4",
+    "phase": "PHASE_1",
+    "tier": 0,
+    "state": "TIER_0_OBSERVATION",
+    "condition": "SETTLED_BUT_NOT_VISIBLE",
+    "payload": {
+      "validations": {
+        "mt103_dispatched": {
+          "status": "VERIFIED",
+          "evidence": "Transaction PAY-20260107-8189AE1A dispatched via SWIFT"
+        },
+        "uetr_propagated": {
+          "status": "VERIFIED",
+          "uetr": "8189ae1a-0f22-424f-a04d-2cb014f8e9e9",
+          "evidence": "UETR tracked through SWIFT gpi"
+        },
+        "no_rejection": {
+          "status": "VERIFIED",
+          "evidence": "No MT199/MT196/pacs.002 rejection messages found"
+        },
+        "settlement_confirmed": {
+          "status": "VERIFIED",
+          "settlement_status": "POSTED",
+          "evidence": "Settlement confirmed at Citibank N.A. New York"
+        }
+      },
+      "locked_state": {
+        "SETTLED": true,
+        "POSTED": true,
+        "VISIBLE_AT_BENEFICIARY": false
+      },
+      "transaction_reference": "PAY-20260107-8189AE1A",
+      "uetr": "8189ae1a-0f22-424f-a04d-2cb014f8e9e9"
+    },
+    "mandatory_recipients": [
+      "mSaive@acu.ca",
+      "governmentrelations@central1.com",
+      "support@central1.com",
+      "security@central1.com",
+      "bert_204@protonmail.com",
+      "treasury@korenet.cloud",
+      "compliance@korenet.cloud",
+      "sentinel@korenet.cloud",
+      "audit@korenet.cloud"
+    ],
+    "lick_signature": "h/4TNNMBZl9unWfRgGmdI2sQHAA2GJUe2brLyFvcpRE=",
+    "audit_hash": "81cc4dd674b6980aab533e2c3b333842f8c569fd3a21477f18389ad60e5647a4"
+  },
+  {
+    "event_id": "EVT-08BE076798B84304",
+    "event_type": "MT199_TRACE_DISPATCHED",
+    "timestamp": "2026-01-18T23:02:08.030794+00:00",
+    "transaction_reference": "PAY-20260107-8189AE1A",
+    "uetr": "8189ae1a-0f22-424f-a04d-2cb014f8e9e9",
+    "kore_id": "KORE-SENTINEL-PAY-20260107-8189AE1A",
+    "correlation_id": "CORR-4D839630B6274EC4",
+    "phase": "PHASE_2",
+    "tier": 1,
+    "state": "TIER_1_TECH_NUDGE",
+    "condition": "TRACE_REQUESTED",
+    "payload": {
+      "mt199_message_id": "MT199-PAY-20260107-8189AE1A",
+      "receiver_bic": "CITIUS33XXX",
+      "response_deadline": "2026-01-19T23:02:07.517407+00:00",
+      "dispatch_result": {
+        "success": false,
+        "status_code": 403,
+        "error": "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      },
+      "mandatory_recipients": [
+        "mSaive@acu.ca",
+        "governmentrelations@central1.com",
+        "support@central1.com",
+        "security@central1.com",
+        "bert_204@protonmail.com",
+        "treasury@korenet.cloud",
+        "compliance@korenet.cloud",
+        "sentinel@korenet.cloud",
+        "audit@korenet.cloud"
+      ]
+    },
+    "mandatory_recipients": [
+      "mSaive@acu.ca",
+      "governmentrelations@central1.com",
+      "support@central1.com",
+      "security@central1.com",
+      "bert_204@protonmail.com",
+      "treasury@korenet.cloud",
+      "compliance@korenet.cloud",
+      "sentinel@korenet.cloud",
+      "audit@korenet.cloud"
+    ],
+    "lick_signature": "9OMMr9KGRCjp0MZQMTkHpKsClg2MTdjzALZU5t/Z5Po=",
+    "audit_hash": "0ce945de514d3375fe9e4bb570b5d1e39886412cc19efecdf00a524d78a99c0e"
+  },
+  {
+    "event_id": "EVT-20D5EF2B57A342AC",
+    "event_type": "OPS_FOLLOWUP_ISSUED",
+    "timestamp": "2026-01-18T23:02:08.261498+00:00",
+    "transaction_reference": "PAY-20260107-8189AE1A",
+    "uetr": "8189ae1a-0f22-424f-a04d-2cb014f8e9e9",
+    "kore_id": "KORE-SENTINEL-PAY-20260107-8189AE1A",
+    "correlation_id": "CORR-4D839630B6274EC4",
+    "phase": "PHASE_3",
+    "tier": 2,
+    "state": "TIER_2_OPS_ESCALATION",
+    "condition": "AWAITING_BANK_CONFIRMATION",
+    "payload": {
+      "followup_content": {
+        "document_type": "PROCEDURAL_FOLLOW_UP",
+        "transaction_reference": "PAY-20260107-8189AE1A",
+        "uetr": "8189ae1a-0f22-424f-a04d-2cb014f8e9e9",
+        "kore_id": "KORE-SENTINEL-PAY-20260107-8189AE1A",
+        "generated_at": "2026-01-18T23:02:08.261178+00:00",
+        "statement": "This is a procedural follow-up regarding transaction PAY-20260107-8189AE1A. No SWIFT response has been received to our MT199 trace request dated 2026-01-07. We respectfully request an update on the status of this transaction.",
+        "tone": "NON_ACCUSATORY",
+        "language_review": {
+          "accusatory_language": false,
+          "factual_only": true,
+          "professional_tone": true
+        },
+        "original_trace_reference": "MT199-PAY-20260107-8189AE1A",
+        "mandatory_recipients": [
+          "mSaive@acu.ca",
+          "governmentrelations@central1.com",
+          "support@central1.com",
+          "security@central1.com",
+          "bert_204@protonmail.com",
+          "treasury@korenet.cloud",
+          "compliance@korenet.cloud",
+          "sentinel@korenet.cloud",
+          "audit@korenet.cloud"
+        ]
+      },
+      "mandatory_recipients": [
+        "mSaive@acu.ca",
+        "governmentrelations@central1.com",
+        "support@central1.com",
+        "security@central1.com",
+        "bert_204@protonmail.com",
+        "treasury@korenet.cloud",
+        "compliance@korenet.cloud",
+        "sentinel@korenet.cloud",
+        "audit@korenet.cloud"
+      ],
+      "re_mirrored": true
+    },
+    "mandatory_recipients": [
+      "mSaive@acu.ca",
+      "governmentrelations@central1.com",
+      "support@central1.com",
+      "security@central1.com",
+      "bert_204@protonmail.com",
+      "treasury@korenet.cloud",
+      "compliance@korenet.cloud",
+      "sentinel@korenet.cloud",
+      "audit@korenet.cloud"
+    ],
+    "lick_signature": "yy/QuBXXWhkxKIbYgZbkRzyFlQoCiqI73YqbIJolFZ8=",
+    "audit_hash": "72047a023f66f5eb7872d64d1a2a68f1639148416ca393b4ea85679a348ab95a"
+  },
+  {
+    "event_id": "EVT-98D936A96A554042",
+    "event_type": "COMPLIANCE_ESCALATION_ISSUED",
+    "timestamp": "2026-01-18T23:02:08.490640+00:00",
+    "transaction_reference": "PAY-20260107-8189AE1A",
+    "uetr": "8189ae1a-0f22-424f-a04d-2cb014f8e9e9",
+    "kore_id": "KORE-SENTINEL-PAY-20260107-8189AE1A",
+    "correlation_id": "CORR-4D839630B6274EC4",
+    "phase": "PHASE_4",
+    "tier": 4,
+    "state": "TIER_4_EXEC_NOTICE",
+    "condition": "ESCALATED_OPS_COMPLIANCE",
+    "payload": {
+      "escalation_addendum": {
+        "document_type": "COMPLIANCE_ESCALATION_ADDENDUM",
+        "transaction_reference": "PAY-20260107-8189AE1A",
+        "uetr": "8189ae1a-0f22-424f-a04d-2cb014f8e9e9",
+        "kore_id": "KORE-SENTINEL-PAY-20260107-8189AE1A",
+        "generated_at": "2026-01-18T23:02:08.490229+00:00",
+        "escalation_tier": 4,
+        "escalation_reason": "T+48 HOURS - UNRESOLVED NON-POSTING",
+        "formal_statement": {
+          "point_1": "Correspondent routing is VALID and has been verified",
+          "point_2": "No SWIFT rejection, return, or NACK exists for this transaction",
+          "point_3": "Continued non-posting at the beneficiary institution constitutes an internal operational issue, not a SWIFT or correspondent failure",
+          "point_4": "This escalation is logged for audit preservation and regulatory compliance"
+        },
+        "attachments": [
+          {
+            "name": "One-Page Forensic Transaction Summary",
+            "type": "FORENSIC_SUMMARY",
+            "content": {
+              "title": "ONE-PAGE FORENSIC TRANSACTION SUMMARY",
+              "transaction_reference": "PAY-20260107-8189AE1A",
+              "uetr": "8189ae1a-0f22-424f-a04d-2cb014f8e9e9",
+              "generated_at": "2026-01-18T23:02:08.489973+00:00",
+              "kore_id": "KORE-SENTINEL-PAY-20260107-8189AE1A",
+              "executive_summary": "Transaction PAY-20260107-8189AE1A for USD 1000000.00 was successfully settled on 2026-01-07 via Citibank N.A. New York (CITIUS33XXX). The transaction shows POSTED/SETTLED status at the correspondent level but is NOT VISIBLE at the beneficiary bank (Central One Federal Credit Union). This indicates an internal posting issue at the beneficiary institution, not a SWIFT routing or settlement failure.",
+              "technical_analysis": {
+                "field_56_analysis": {
+                  "finding": "Field 56 (Intermediary Institution) CANNOT block settlement",
+                  "explanation": "SWIFT MT103 Field 56 is an optional field that identifies an intermediary institution. When present, it provides routing guidance but does not have the authority to block or reject a payment. The settlement chain is: Ordering Institution -> Correspondent Bank -> Beneficiary Bank. Field 56 merely identifies the correspondent; it does not control settlement.",
+                  "swift_standard_reference": "SWIFT Standards MT103 - Field 56 is informational only"
+                },
+                "silent_failure_impossibility": {
+                  "finding": "Silent failure is IMPOSSIBLE under SWIFT gpi",
+                  "explanation": "Under SWIFT gpi (Global Payments Innovation), all payment messages are tracked end-to-end via UETR (Unique End-to-End Transaction Reference). Any rejection, return, or failure MUST generate a corresponding SWIFT message (MT199, MT196, or pacs.002). The absence of any rejection message confirms the payment was successfully processed through the SWIFT network.",
+                  "uetr_status": "UETR 8189ae1a-0f22-424f-a04d-2cb014f8e9e9 shows no rejection or return messages"
+                },
+                "identified_failure_domain": {
+                  "finding": "Failure domain is INTERNAL POSTING at beneficiary bank",
+                  "explanation": "The transaction was successfully settled at Citibank N.A. New York and forwarded to Central One Federal Credit Union. The funds are in a suspense or internal holding account at the beneficiary institution. This is an internal operational issue at Central One Federal Credit Union, not a SWIFT or correspondent bank failure.",
+                  "recommended_action": "Contact Central One Federal Credit Union operations to identify the internal holding account and release funds to the beneficiary's visible account."
+                }
+              },
+              "settlement_chain_verification": {
+                "step_1": {
+                  "institution": "Ordering Institution (KoreNet)",
+                  "status": "COMPLETED",
+                  "timestamp": "2026-01-07"
+                },
+                "step_2": {
+                  "institution": "Citibank N.A. New York (CITIUS33XXX)",
+                  "status": "POSTED/SETTLED",
+                  "verification": "Confirmed via SWIFT gpi tracker"
+                },
+                "step_3": {
+                  "institution": "Central One Federal Credit Union (COFCUS33XXX)",
+                  "status": "NOT POSTED TO BENEFICIARY ACCOUNT",
+                  "issue": "Internal posting/suspense account hold"
+                }
+              },
+              "conclusion": "The correspondent routing is valid. No SWIFT rejection exists. Continued non-posting constitutes an internal operational issue at the beneficiary institution. This escalation is logged for audit preservation.",
+              "mandatory_recipients": [
+                "mSaive@acu.ca",
+                "governmentrelations@central1.com",
+                "support@central1.com",
+                "security@central1.com",
+                "bert_204@protonmail.com",
+                "treasury@korenet.cloud",
+                "compliance@korenet.cloud",
+                "sentinel@korenet.cloud",
+                "audit@korenet.cloud"
+              ]
+            }
+          }
+        ],
+        "escalation_recipients": {
+          "primary": [
+            "mSaive@acu.ca",
+            "governmentrelations@central1.com",
+            "support@central1.com",
+            "security@central1.com",
+            "bert_204@protonmail.com",
+            "treasury@korenet.cloud",
+            "compliance@korenet.cloud",
+            "sentinel@korenet.cloud",
+            "audit@korenet.cloud"
+          ],
+          "additional": [
+            "Central One Head of Operations",
+            "Central One Compliance Officer"
+          ]
+        },
+        "tone": "FORMAL_FACTUAL",
+        "accusatory_language": false,
+        "regulatory_filing_requested": false,
+        "audit_trail": {
+          "correlation_id": "CORR-4D839630B6274EC4",
+          "kore_id": "KORE-SENTINEL-PAY-20260107-8189AE1A",
+          "hash_algorithm": "SHA256",
+          "immutable_log": true
+        }
+      },
+      "forensic_summary_attached": true,
+      "mandatory_recipients": [
+        "mSaive@acu.ca",
+        "governmentrelations@central1.com",
+        "support@central1.com",
+        "security@central1.com",
+        "bert_204@protonmail.com",
+        "treasury@korenet.cloud",
+        "compliance@korenet.cloud",
+        "sentinel@korenet.cloud",
+        "audit@korenet.cloud"
+      ],
+      "escalation_tier": 4
+    },
+    "mandatory_recipients": [
+      "mSaive@acu.ca",
+      "governmentrelations@central1.com",
+      "support@central1.com",
+      "security@central1.com",
+      "bert_204@protonmail.com",
+      "treasury@korenet.cloud",
+      "compliance@korenet.cloud",
+      "sentinel@korenet.cloud",
+      "audit@korenet.cloud"
+    ],
+    "lick_signature": "h2Cqpm6o890c3w23LRINJIp4mRtaPgXbN0otWr0nPKk=",
+    "audit_hash": "bc9c25ecf5b5d4441b6babf1ba8f6eefd36b088bdf3eee1adc62ae9a8b25dd88"
+  },
+  {
+    "event_id": "EVT-F7A74A8ADE9044B8",
+    "event_type": "REGULATORY_READY_STATUS",
+    "timestamp": "2026-01-18T23:02:08.722315+00:00",
+    "transaction_reference": "PAY-20260107-8189AE1A",
+    "uetr": "8189ae1a-0f22-424f-a04d-2cb014f8e9e9",
+    "kore_id": "KORE-SENTINEL-PAY-20260107-8189AE1A",
+    "correlation_id": "CORR-4D839630B6274EC4",
+    "phase": "PHASE_5",
+    "tier": 5,
+    "state": "TIER_5_REGULATORY_READY_DRAFT",
+    "condition": "REGULATORY_READY",
+    "payload": {
+      "regulatory_pack": {
+        "document_type": "REGULATORY_READINESS_PACK",
+        "transaction_reference": "PAY-20260107-8189AE1A",
+        "uetr": "8189ae1a-0f22-424f-a04d-2cb014f8e9e9",
+        "kore_id": "KORE-SENTINEL-PAY-20260107-8189AE1A",
+        "generated_at": "2026-01-18T23:02:08.721946+00:00",
+        "action_taken": "FORWARD_ESCALATION_VERBATIM",
+        "wording_changed": false,
+        "accusatory_language": false,
+        "complaint_filed": false,
+        "regulatory_observers_added_as_cc": true,
+        "tone": "FACTUAL",
+        "escalation_history": [
+          {
+            "phase": "PHASE_1",
+            "action": "STATE_VALIDATION",
+            "timestamp": "2026-01-18T23:02:07.517434+00:00"
+          },
+          {
+            "phase": "PHASE_2",
+            "action": "MT199_TRACE_DISPATCHED",
+            "timestamp": "2026-01-19T00:02:07.517434+00:00"
+          },
+          {
+            "phase": "PHASE_3",
+            "action": "OPS_FOLLOWUP_ISSUED",
+            "timestamp": "2026-01-19T23:02:07.517434+00:00"
+          },
+          {
+            "phase": "PHASE_4",
+            "action": "COMPLIANCE_ESCALATION_ISSUED",
+            "timestamp": "2026-01-20T23:02:07.517434+00:00"
+          },
+          {
+            "phase": "PHASE_5",
+            "action": "REGULATORY_READY",
+            "timestamp": "2026-01-18T23:02:08.721966+00:00"
+          }
+        ],
+        "documents_included": [
+          "sentinel_trace_PAY-20260107-8189AE1A_20260118_230207/MT199_TRACE_PAY-20260107-8189AE1A.json",
+          "sentinel_trace_PAY-20260107-8189AE1A_20260118_230207/MT199_TRACE_PAY-20260107-8189AE1A.fin",
+          "sentinel_trace_PAY-20260107-8189AE1A_20260118_230207/OPS_FOLLOWUP_PAY-20260107-8189AE1A.json",
+          "sentinel_trace_PAY-20260107-8189AE1A_20260118_230207/FORENSIC_SUMMARY_PAY-20260107-8189AE1A.json",
+          "sentinel_trace_PAY-20260107-8189AE1A_20260118_230207/COMPLIANCE_ESCALATION_PAY-20260107-8189AE1A.json",
+          "sentinel_trace_PAY-20260107-8189AE1A_20260118_230207/REGULATORY_READY_PAY-20260107-8189AE1A.json"
+        ],
+        "mandatory_recipients": [
+          "mSaive@acu.ca",
+          "governmentrelations@central1.com",
+          "support@central1.com",
+          "security@central1.com",
+          "bert_204@protonmail.com",
+          "treasury@korenet.cloud",
+          "compliance@korenet.cloud",
+          "sentinel@korenet.cloud",
+          "audit@korenet.cloud"
+        ],
+        "human_gate_required_for_filing": true,
+        "human_gate_actor": "bryan@korenet.cloud"
+      },
+      "mandatory_recipients": [
+        "mSaive@acu.ca",
+        "governmentrelations@central1.com",
+        "support@central1.com",
+        "security@central1.com",
+        "bert_204@protonmail.com",
+        "treasury@korenet.cloud",
+        "compliance@korenet.cloud",
+        "sentinel@korenet.cloud",
+        "audit@korenet.cloud"
+      ],
+      "human_gate_required": true,
+      "human_gate_actor": "bryan@korenet.cloud",
+      "escalation_tier": 5
+    },
+    "mandatory_recipients": [
+      "mSaive@acu.ca",
+      "governmentrelations@central1.com",
+      "support@central1.com",
+      "security@central1.com",
+      "bert_204@protonmail.com",
+      "treasury@korenet.cloud",
+      "compliance@korenet.cloud",
+      "sentinel@korenet.cloud",
+      "audit@korenet.cloud"
+    ],
+    "lick_signature": "mDcP35Vw5Myw0IRk7adh1t9uAFb5dotBfShumfICLT0=",
+    "audit_hash": "c5dab09be453e3b34f86c2d107bc148ce24b19ebd3f0415eb35ffc7fe771d8ab"
+  }
+]

@@ -14,29 +14,34 @@ import base64
 import subprocess
 from datetime import datetime, timezone
 
+
 def generate_lick_signature(body, timestamp, hmac_key):
     """Generate LICK HMAC-SHA256 signature"""
     message = f"{body}{timestamp}"
     signature = hmac.new(
-        hmac_key.encode('utf-8'),
-        message.encode('utf-8'),
-        hashlib.sha256
+        hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
     ).digest()
-    return base64.b64encode(signature).decode('utf-8')
+    return base64.b64encode(signature).decode("utf-8")
+
 
 def execute_blackstone_transfer():
     """Execute 250k GBP transfer to Blackstone UK Investments"""
-    
-    KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJleHAiOjE3NTY5NzQwNzQsImlhdCI6MTc1NjgwMTI3NCwic3ViIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwidXNlcm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJyb2xlcyI6InRyYW5zZmVycy5yZWFkLHRyYW5zZmVycy53cml0ZSxrb3JldmF1bHQud3JpdGUiLCJwZXJtaXNzaW9ucyI6InZhdWx0OmNyZWF0ZSx2YXVsdDpyZWFkLHZhdWx0OnVwZGF0ZSx2YXVsdDpkZWxldGUsdHJhbnNmZXI6ZXhlY3V0ZSx0cmFuc2ZlcjpyZWFkLHRyYW5zZmVyOmFwcHJvdmUsYmxvY2tjaGFpbjphY2Nlc3MsYmxvY2tjaGFpbjptYWlubmV0LGJsb2NrY2hhaW46cHJvZHVjdGlvbixhZG1pbjphY2Nlc3MsdmF1bHRfYWRtaW46YWNjZXNzIiwidmF1bHRfYWNjZXNzIjpbIioiXSwiYmxvY2tjaGFpbl9tb2RlIjoiUFJPRFVDVElPTiJ9.M1PS-1Qb4K9GbW4aHwb4XbiklLuDYS3gGajdY8ciLYg')
-    
-    KORE_LICK_HMAC_KEY = "KORE-LICK-HMAC-KEY-2024-PRODUCTION-GRADE-256-BIT-MINIMUM-LENGTH-REQUIRED"
-    
+
+    KORENET_PROD_TOKEN = os.getenv(
+        "KORENET_PROD_TOKEN",
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJleHAiOjE3NTY5NzQwNzQsImlhdCI6MTc1NjgwMTI3NCwic3ViIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwidXNlcm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJyb2xlcyI6InRyYW5zZmVycy5yZWFkLHRyYW5zZmVycy53cml0ZSxrb3JldmF1bHQud3JpdGUiLCJwZXJtaXNzaW9ucyI6InZhdWx0OmNyZWF0ZSx2YXVsdDpyZWFkLHZhdWx0OnVwZGF0ZSx2YXVsdDpkZWxldGUsdHJhbnNmZXI6ZXhlY3V0ZSx0cmFuc2ZlcjpyZWFkLHRyYW5zZmVyOmFwcHJvdmUsYmxvY2tjaGFpbjphY2Nlc3MsYmxvY2tjaGFpbjptYWlubmV0LGJsb2NrY2hhaW46cHJvZHVjdGlvbixhZG1pbjphY2Nlc3MsdmF1bHRfYWRtaW46YWNjZXNzIiwidmF1bHRfYWNjZXNzIjpbIioiXSwiYmxvY2tjaGFpbl9tb2RlIjoiUFJPRFVDVElPTiJ9.M1PS-1Qb4K9GbW4aHwb4XbiklLuDYS3gGajdY8ciLYg",
+    )
+
+    KORE_LICK_HMAC_KEY = (
+        "KORE-LICK-HMAC-KEY-2024-PRODUCTION-GRADE-256-BIT-MINIMUM-LENGTH-REQUIRED"
+    )
+
     FQDN = "fabric.korenet.com"  # Correct domain from infrastructure notes
-    DIRECT_IP = "4.236.240.87"   # Direct IP for DNS resolution issues
+    DIRECT_IP = "4.236.240.87"  # Direct IP for DNS resolution issues
     SERVICE = "fabric.payments.v1.Payments"
     METHOD = "ExecuteWiseGbpTransfer"
     GRPC_PORT = "443"
-    
+
     transfer_payload = {
         "account_holder": "BLACKSTONE UK INVESTMENTS LIMITED",
         "iban": "GB13TRWI23080192461400",
@@ -52,13 +57,17 @@ def execute_blackstone_transfer():
         "anchoring": True,
         "source_bridge": "vale",
         "payout_route": "boc->wise-gbp",
-        "signers": ["General Benjii", "bryan-maiden", "settlement.executor@korenet.vip"],
+        "signers": [
+            "General Benjii",
+            "bryan-maiden",
+            "settlement.executor@korenet.vip",
+        ],
         "approved_execution": True,
         "dry_run": False,
         "idempotency_key": "KORE-GBP-20250902-Blackstone-250k-001",
-        "audit_tags": ["sentinel", "krpt", "wise", "fps", "blackstone"]
+        "audit_tags": ["sentinel", "krpt", "wise", "fps", "blackstone"],
     }
-    
+
     print("🏦 EXECUTING 250K GBP TRANSFER TO BLACKSTONE UK INVESTMENTS")
     print("=" * 70)
     print(f"💰 Amount: £{transfer_payload['amount']:,}")
@@ -69,98 +78,120 @@ def execute_blackstone_transfer():
     print(f"🌉 Source Bridge: {transfer_payload['source_bridge']}")
     print(f"📋 Idempotency Key: {transfer_payload['idempotency_key']}")
     print("=" * 70)
-    
+
     try:
         payload_file = "/tmp/blackstone_transfer_payload.json"
-        with open(payload_file, 'w') as f:
+        with open(payload_file, "w") as f:
             json.dump(transfer_payload, f, indent=2)
-        
+
         print(f"📄 Created payload file: {payload_file}")
-        
+
         timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        body_compact = json.dumps(transfer_payload, separators=(',', ':'))
+        body_compact = json.dumps(transfer_payload, separators=(",", ":"))
         signature = generate_lick_signature(body_compact, timestamp, KORE_LICK_HMAC_KEY)
-        
+
         print(f"🔐 Generated LICK signature for timestamp: {timestamp}")
-        
-        grpcurl_check = subprocess.run(['which', 'grpcurl'], capture_output=True, text=True)
+
+        grpcurl_check = subprocess.run(
+            ["which", "grpcurl"], capture_output=True, text=True
+        )
         if grpcurl_check.returncode != 0:
             print("⚠️  grpcurl not found. Installing grpcurl...")
             install_cmd = [
-                'bash', '-c',
-                'curl -sSL https://github.com/fullstorydev/grpcurl/releases/download/v1.8.9/grpcurl_1.8.9_linux_x86_64.tar.gz | tar -xz -C /tmp && sudo mv /tmp/grpcurl /usr/local/bin/'
+                "bash",
+                "-c",
+                "curl -sSL https://github.com/fullstorydev/grpcurl/releases/download/v1.8.9/grpcurl_1.8.9_linux_x86_64.tar.gz | tar -xz -C /tmp && sudo mv /tmp/grpcurl /usr/local/bin/",
             ]
             subprocess.run(install_cmd, check=True)
             print("✅ grpcurl installed successfully")
-        
+
         grpc_command = [
-            'grpcurl', '-vv',
-            '-authority', FQDN,  # Keep original hostname for SNI
-            '-servername', FQDN,  # Explicit SNI
-            '-d', f'@{payload_file}',
-            '-H', f'Authorization: Bearer {KORENET_PROD_TOKEN}',
-            '-H', f'x-lick-ts: {timestamp}',
-            '-H', f'x-lick-sig: {signature}',
-            '-H', f'idempotency-key: {transfer_payload["idempotency_key"]}',
-            '-H', 'x-sentinel-trace: hummingbird:3,ledger:deep',
-            '-H', 'x-krpt-route: wise_fps_t0',
-            f'{DIRECT_IP}:{GRPC_PORT}',  # Use IP address for connection
-            f'{SERVICE}.{METHOD}'
+            "grpcurl",
+            "-vv",
+            "-authority",
+            FQDN,  # Keep original hostname for SNI
+            "-servername",
+            FQDN,  # Explicit SNI
+            "-d",
+            f"@{payload_file}",
+            "-H",
+            f"Authorization: Bearer {KORENET_PROD_TOKEN}",
+            "-H",
+            f"x-lick-ts: {timestamp}",
+            "-H",
+            f"x-lick-sig: {signature}",
+            "-H",
+            f'idempotency-key: {transfer_payload["idempotency_key"]}',
+            "-H",
+            "x-sentinel-trace: hummingbird:3,ledger:deep",
+            "-H",
+            "x-krpt-route: wise_fps_t0",
+            f"{DIRECT_IP}:{GRPC_PORT}",  # Use IP address for connection
+            f"{SERVICE}.{METHOD}",
         ]
-        
+
         print("🚀 Executing gRPC transfer request...")
         print(f"📡 Endpoint: {DIRECT_IP}:{GRPC_PORT} (SNI: {FQDN})")
         print(f"🔧 Service: {SERVICE}.{METHOD}")
         print(f"🌐 Using direct IP due to DNS resolution failure")
-        
-        result = subprocess.run(grpc_command, capture_output=True, text=True, timeout=60)
-        
+
+        result = subprocess.run(
+            grpc_command, capture_output=True, text=True, timeout=60
+        )
+
         print("\n📤 TRANSFER EXECUTION RESULT")
         print("=" * 50)
         print(f"Return Code: {result.returncode}")
-        
+
         if result.stdout:
             print("✅ STDOUT:")
             print(result.stdout)
-        
+
         if result.stderr:
             print("⚠️  STDERR:")
             print(result.stderr)
-        
+
         if result.returncode == 0:
             print("\n🎉 TRANSFER EXECUTED SUCCESSFULLY!")
             print("✅ 250k GBP transfer to Blackstone UK Investments initiated")
             print("📋 Transaction will be processed via Wise Payments")
             print("🔍 Check audit logs for transaction confirmation")
-            
+
             try:
-                if result.stdout and '{' in result.stdout:
-                    response_data = json.loads(result.stdout.split('{', 1)[1].rsplit('}', 1)[0] + '}')
-                    if 'transaction_id' in response_data:
+                if result.stdout and "{" in result.stdout:
+                    response_data = json.loads(
+                        result.stdout.split("{", 1)[1].rsplit("}", 1)[0] + "}"
+                    )
+                    if "transaction_id" in response_data:
                         print(f"🆔 Transaction ID: {response_data['transaction_id']}")
-                    if 'status' in response_data:
+                    if "status" in response_data:
                         print(f"📊 Status: {response_data['status']}")
             except:
                 pass
-                
+
         else:
             print("\n❌ TRANSFER EXECUTION FAILED")
             print("🔍 Check error details above for troubleshooting")
-            
+
             if "connection refused" in result.stderr.lower():
                 print("🌐 Network connectivity issue - check Fabric service status")
-            elif "authentication" in result.stderr.lower() or "unauthorized" in result.stderr.lower():
+            elif (
+                "authentication" in result.stderr.lower()
+                or "unauthorized" in result.stderr.lower()
+            ):
                 print("🔐 Authentication issue - verify JWT token and LICK signature")
             elif "not found" in result.stderr.lower():
                 print("🔍 Service/method not found - verify gRPC service definition")
             elif "no such host" in result.stderr.lower():
-                print("🌐 DNS resolution failed - trying alternative connectivity methods")
-        
+                print(
+                    "🌐 DNS resolution failed - trying alternative connectivity methods"
+                )
+
         if os.path.exists(payload_file):
             os.remove(payload_file)
-            
+
         return result.returncode == 0
-        
+
     except subprocess.TimeoutExpired:
         print("⏰ Transfer request timed out after 60 seconds")
         return False
@@ -168,13 +199,14 @@ def execute_blackstone_transfer():
         print(f"💥 Unexpected error during transfer execution: {e}")
         return False
 
+
 def main():
     """Main execution function"""
     print("🏦 KoreNet Fabric Payments Service - Blackstone UK Transfer")
     print("=" * 70)
-    
+
     success = execute_blackstone_transfer()
-    
+
     print("\n" + "=" * 70)
     if success:
         print("✅ BLACKSTONE TRANSFER EXECUTION COMPLETED SUCCESSFULLY")
@@ -183,8 +215,9 @@ def main():
     else:
         print("❌ BLACKSTONE TRANSFER EXECUTION FAILED")
         print("🔧 Review error details and retry if necessary")
-    
+
     return 0 if success else 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

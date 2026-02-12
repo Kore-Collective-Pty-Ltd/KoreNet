@@ -1,12 +1,13 @@
 using Grpc.Core;
+using SignalR.Integration.Module;
 
 namespace SignalR.Integration.Module.Services;
 
-public class SignalR.IntegrationGrpcService : SignalR.IntegrationService.SignalR.IntegrationServiceBase
+public class SignalRIntegrationGrpcService : global::SignalR.Integration.Module.SignalRIntegrationService.SignalRIntegrationServiceBase
 {
-    private readonly ISignalR.IntegrationService _service;
+    private readonly ISignalRIntegrationService _service;
 
-    public SignalR.IntegrationGrpcService(ISignalR.IntegrationService service)
+    public SignalRIntegrationGrpcService(ISignalRIntegrationService service)
     {
         _service = service;
     }

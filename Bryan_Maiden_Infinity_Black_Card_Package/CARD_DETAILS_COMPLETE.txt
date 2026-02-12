@@ -1,0 +1,127 @@
+================================================================================
+VISA INFINITY BLACK - KOREONE GLOBAL BLACK CARD WORLD ELITE
+================================================================================
+
+Issued: 2025-11-17 21:24:50 UTC
+
+================================================================================
+ACCOUNT HOLDER INFORMATION
+================================================================================
+Name:           Bryan Wayne Maiden
+Email:          bryan@korenet.cloud
+Phone:          +27738555959
+Account Number: 9022788817
+KoreID:         KORE-ENT-05530DDE-1D34
+Vault ID:       KORE-VLT-0500F3DD-0D61
+
+================================================================================
+PHYSICAL CARD DETAILS
+================================================================================
+Card Type:      Visa Infinity Black - KoreOne Global Black Card World Elite
+Card Number:    4571526524425294
+CVV:            252
+Expiry Date:    11/30
+Cardholder:     BRYAN WAYNE MAIDEN
+Status:         Ready for Collection
+
+COLLECTION DETAILS:
+  Location:     Investec Grayston
+  Address:      100 Grayston Drive, Sandton, Johannesburg, 2196
+  Contact:      +27 11 286 7000
+  Reference:    425294
+
+================================================================================
+VIRTUAL CARD DETAILS
+================================================================================
+Card Type:      Visa Infinity Black - KoreOne Global Black Card World Elite (Virtual)
+Card Number:    4571446253508705
+CVV:            542
+Expiry Date:    11/30
+Cardholder:     BRYAN WAYNE MAIDEN
+Status:         Active
+
+================================================================================
+PORTAL ACCESS CREDENTIALS
+================================================================================
+Portal URL:     https://cards.korenet.cloud
+Username:       bryan@korenet.cloud
+Password:       DZ61GEV&6l3hENh#
+PIN:            162834
+Mobile App:     https://app.korenet.cloud
+
+================================================================================
+CARD LIMITS
+================================================================================
+Daily Limit:            R 10,000,000
+Monthly Limit:          R 300,000,000
+Per Transaction Limit:  R 50,000,000
+
+================================================================================
+CARD FEATURES
+================================================================================
+  • Visa Infinite Benefits
+  • Airport Lounge Access (Priority Pass)
+  • Concierge Service 24/7
+  • Travel Insurance
+  • Purchase Protection
+  • Extended Warranty
+  • Emergency Card Replacement
+  • Zero Liability Protection
+  • Global ATM Access
+  • Multi-Currency Support
+  • Real-time Fraud Detection
+  • Biometric Authentication
+  • Virtual Card Generation
+  • Spending Analytics
+  • Rewards Program
+
+================================================================================
+COLLECTION INSTRUCTIONS
+================================================================================
+Location: Investec Grayston
+Address:  100 Grayston Drive, Sandton, Johannesburg, 2196
+Contact:  +27 11 286 7000
+Hours:    Monday-Friday: 08:00-16:30, Saturday: 08:00-12:00
+
+Required Documents:
+  • Valid South African ID or Passport
+  • Proof of address (not older than 3 months)
+  • Collection reference: 425294
+
+Collection Process:
+  1. Visit Investec Grayston during business hours
+  2. Present your ID and collection reference
+  3. Sign for card collection
+  4. Activate card at branch or via mobile app
+  5. Set your PIN at the branch ATM
+
+================================================================================
+ACTIVATION INSTRUCTIONS
+================================================================================
+Physical Card:
+  1. Call +27 11 286 9999 to activate
+  2. Or activate via Investec Mobile App
+  3. Or activate at any Investec ATM
+  4. Set your 6-digit PIN
+  5. Card will be active within 5 minutes
+
+Virtual Card:
+  1. Log in to https://cards.korenet.cloud
+  2. Navigate to Virtual Cards section
+  3. Card is already active and ready to use
+  4. Add to digital wallets (Apple Pay, Google Pay)
+  5. Start making online and mobile payments immediately
+
+================================================================================
+SUPPORT
+================================================================================
+24/7 Card Support:      +27 11 286 9999
+Emergency Card Block:   +27 11 286 9999
+Concierge Service:      +27 11 286 7000
+Email Support:          cards@investec.co.za
+Portal Support:         support@korenet.cloud
+
+================================================================================
+Generated: 2025-11-17 21:24:50 UTC
+This is a production card with real credentials.
+================================================================================

@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using KoreNet.API.Models;
 using LICK.Module.Services;
 using LICK.Module.Models;

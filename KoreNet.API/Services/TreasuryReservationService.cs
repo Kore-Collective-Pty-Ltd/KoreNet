@@ -1,6 +1,7 @@
+using KoreNet.API.Utilities;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Audit;
 using KoreNet.API.Handlers;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -39,7 +40,7 @@ namespace KoreNet.API.Services
 
             var reservation = new TreasuryReservation
             {
-                ReservationId = Guid.NewGuid().ToString(),
+                ReservationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 VaultId = vaultId,
                 Amount = amount,
                 Currency = currency,

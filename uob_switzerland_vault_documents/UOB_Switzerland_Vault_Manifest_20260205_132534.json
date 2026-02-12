@@ -1,0 +1,28 @@
+{
+  "generation_timestamp": "2026-02-05T13:25:34.082090",
+  "entity": {
+    "legal_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa",
+    "address": "Johannesburg, South Africa"
+  },
+  "bank": {
+    "name": "United Overseas Bank (Switzerland) AG",
+    "swift": "UOVSCHWZ",
+    "branch": "UOB Switzerland Private Banking"
+  },
+  "total_holdings_usd": 95000000000.0,
+  "treasury_accounts": 4,
+  "credit_lines": 2,
+  "liquidity_pools": 2,
+  "lick_variants": 31,
+  "uv_variants": 22,
+  "generated_files": [
+    "UOB_Switzerland_System_Ledger_Proof_of_Funds_20260205_132533.pdf",
+    "UOB_Switzerland_Black_Screen_Proof_of_Funds_20260205_132533.png",
+    "UOB_Switzerland_Account_Confirmation_Letter_OpenBanking_20260205_132533.pdf",
+    "UOB_Switzerland_Vault_Certificate_20260205_132533.pdf",
+    "UOB_Switzerland_Bank_Issued_Vault_Certificate_20260205_132533.pdf",
+    "UOB_Switzerland_Bank_Statement_OpenBanking_20260205_132534.pdf"
+  ]
+}

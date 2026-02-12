@@ -1,0 +1,194 @@
+{
+  "document_type": "CORELEDGER_UV_LICK_VISIBILITY_PROOF",
+  "version": "7.7.7",
+  "run_id": "CORELEDGER-UV-LICK-20251218134450-83E62577",
+  "generated_at": "2025-12-18T13:44:52.297192+00:00",
+  "contract_reference": "KORE-ZAH-JPM-001",
+  "authentication": {
+    "method": "UV LICK",
+    "lick_variants_enabled": [
+      "any",
+      "uv",
+      "omni-view",
+      "omega-celestial",
+      "omega-ultra-prime-infinity++",
+      "omega-celestial-sovereign0",
+      "universal",
+      "sovereign"
+    ],
+    "uv_variants_enabled": [
+      "UV-Core",
+      "UV-Settlement",
+      "UV-Compliance",
+      "UV-Audit",
+      "UV-Treasury",
+      "UV-Nostro",
+      "UV-Vostro",
+      "UV-Escrow"
+    ],
+    "signature_algorithm": "HMAC-SHA256",
+    "key_source": "koreconfigsa"
+  },
+  "visibility_status": {
+    "coreledger_integrated": true,
+    "apo_pipeline_complete": true,
+    "ull_broadcast_complete": true,
+    "korechain_anchored": true
+  },
+  "transactions": [
+    {
+      "transfer_id": "TXN-09D421B1DB8D4411",
+      "uetr": "4d6adf8e-10b4-476f-9e78-889c3bc2d799",
+      "trn": "TRN-JPM-20251216120647-DDD621AB",
+      "kore_id": "16122502/01140001-840c-0a1b-03e8-00010dade9e30",
+      "amount": 100000000.0,
+      "currency": "USD",
+      "beneficiary_name": "Allegiance Wealth Management LLC",
+      "beneficiary_account": "953738536",
+      "coreledger_visibility": {
+        "registered": true,
+        "sync_id": "SYNC-LOCAL-C0E5C98BB9ED",
+        "apo_state": "SPENDABLE",
+        "apo_state_history": [
+          "VISIBLE",
+          "DEPENDABLE",
+          "AVAILABLE",
+          "SPENDABLE"
+        ],
+        "elevation_timestamp": "2025-12-18T13:44:51.377824+00:00"
+      },
+      "lick_authentication": {
+        "authenticated": true,
+        "variants_used": [
+          "any",
+          "uv",
+          "omni-view",
+          "omega-celestial",
+          "omega-ultra-prime-infinity++",
+          "omega-celestial-sovereign0",
+          "universal",
+          "sovereign"
+        ],
+        "signature_timestamp": 1766065490,
+        "signature_nonce": "0522ef03cf8c49c7a6587549a39ec679",
+        "classic_signature": "b8de9c05c970f1b8119ae42cc8f6c7b8...",
+        "uv_signature": "525a30cee9b09087eb84f5726ae4ce08..."
+      },
+      "uv_integration": {
+        "variants_enabled": [
+          "UV-Core",
+          "UV-Settlement",
+          "UV-Compliance",
+          "UV-Audit",
+          "UV-Treasury",
+          "UV-Nostro",
+          "UV-Vostro",
+          "UV-Escrow"
+        ],
+        "sync_status": "SYNCED"
+      },
+      "ull_broadcast": {
+        "status": {
+          "KoreNetwork": "SYNCED",
+          "KorePulse": "SYNCED",
+          "KoreGuard": "SYNCED",
+          "KoreRouter": "SYNCED",
+          "KoreSettlement": "SYNCED",
+          "MasterVault": "SYNCED",
+          "BALKC": "SYNCED",
+          "ULL-GLOBAL-NETWORK": "SYNCED"
+        },
+        "timestamp": "2025-12-18T13:44:51.464125+00:00"
+      },
+      "korechain_anchor": {
+        "anchor_hash": "382e414c2b87a37a5f0bd7bab77102a2f1fb541ad28cd5cae1467492e2cf5fbc",
+        "block_height": 1,
+        "tx_id": "korechain-382e414c2b87a37a"
+      },
+      "registration_timestamp": "2025-12-18T13:44:50.774432+00:00"
+    },
+    {
+      "transfer_id": "TXN-D9F5299B66E64E35",
+      "uetr": "N/A-INTERNAL-BOOK-TRANSFER",
+      "trn": "TRN-JPM-20251216134818-5DE82E72",
+      "kore_id": "16122502/01140001-840c-0a1b-03e8-00010da8a0de7",
+      "amount": 500000000.0,
+      "currency": "USD",
+      "beneficiary_name": "Timothy J. Galligan, Esq.",
+      "beneficiary_account": "000000818205962",
+      "coreledger_visibility": {
+        "registered": true,
+        "sync_id": "SYNC-LOCAL-96C7D19676A5",
+        "apo_state": "SPENDABLE",
+        "apo_state_history": [
+          "VISIBLE",
+          "DEPENDABLE",
+          "AVAILABLE",
+          "SPENDABLE"
+        ],
+        "elevation_timestamp": "2025-12-18T13:44:52.142090+00:00"
+      },
+      "lick_authentication": {
+        "authenticated": true,
+        "variants_used": [
+          "any",
+          "uv",
+          "omni-view",
+          "omega-celestial",
+          "omega-ultra-prime-infinity++",
+          "omega-celestial-sovereign0",
+          "universal",
+          "sovereign"
+        ],
+        "signature_timestamp": 1766065491,
+        "signature_nonce": "de202884b9a441668b65eda3d209bae1",
+        "classic_signature": "10e296e9d4e799c70ffdac6f77310909...",
+        "uv_signature": "071b0347dff2e69af5e1f3a0dd898a84..."
+      },
+      "uv_integration": {
+        "variants_enabled": [
+          "UV-Core",
+          "UV-Settlement",
+          "UV-Compliance",
+          "UV-Audit",
+          "UV-Treasury",
+          "UV-Nostro",
+          "UV-Vostro",
+          "UV-Escrow"
+        ],
+        "sync_status": "SYNCED"
+      },
+      "ull_broadcast": {
+        "status": {
+          "KoreNetwork": "SYNCED",
+          "KorePulse": "SYNCED",
+          "KoreGuard": "SYNCED",
+          "KoreRouter": "SYNCED",
+          "KoreSettlement": "SYNCED",
+          "MasterVault": "SYNCED",
+          "BALKC": "SYNCED",
+          "ULL-GLOBAL-NETWORK": "SYNCED"
+        },
+        "timestamp": "2025-12-18T13:44:52.219578+00:00"
+      },
+      "korechain_anchor": {
+        "anchor_hash": "6461823c844040d356b9eea101f6214ea980d04e1f47d99cfa249d37fcef832e",
+        "block_height": 1,
+        "tx_id": "korechain-6461823c844040d3"
+      },
+      "registration_timestamp": "2025-12-18T13:44:51.767642+00:00"
+    }
+  ],
+  "summary": {
+    "total_transactions": 2,
+    "total_amount_usd": 600000000.0,
+    "all_visible": true,
+    "all_authenticated": true
+  },
+  "signatories": {
+    "primary": "B.W. Maiden Governor",
+    "secondary": "General Benjii",
+    "dao": "Kore Society Sovereign DAO Cooperative",
+    "notary": "Notary Public"
+  }
+}

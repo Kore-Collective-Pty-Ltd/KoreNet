@@ -1,0 +1,112 @@
+{
+  "audit_type": "GBCC_TREASURY_OPS_NOTICE",
+  "generated_at": "2025-12-21T01:45:11.506247Z",
+  "records": [
+    {
+      "notice_id": "GBCC-NOTICE-20251221014456-GS-9F5312EA",
+      "bank_name": "Goldman Sachs",
+      "recipients_to": [
+        "treasury@goldmansachs.com"
+      ],
+      "recipients_cc": [
+        "settlements@goldmansachs.com"
+      ],
+      "template_version": "PRIMARY",
+      "timestamp_utc": "2025-12-21T01:45:00.304123Z",
+      "mail_provider_used": "smtp_simulated",
+      "delivery_response": {
+        "message_id": "<GBCC-1344aba5-1ffc-4fd2-b942-38e7ba55a955@korenet.cloud>",
+        "status": "accepted"
+      },
+      "whitelisted_domains_included": [
+        "goldmansachs.com",
+        "gs.com"
+      ],
+      "content_hash": "b7502bda879413160ac48033e8e3064e0c4cfa7dd418e090e654701c5eb360cb",
+      "initiated_by": "GBCC",
+      "ops_mailbox": "ops@korenet.cloud",
+      "lick_signature": "751ea6f5e3b4a4addfbf186c8c145a15b1f7304fbe7381e3b51f7fe6693b0391",
+      "lick_key_id": "JWT_SECRET_FALLBACK",
+      "lick_signed_at_utc": "2025-12-21T01:45:00.304184Z"
+    },
+    {
+      "notice_id": "GBCC-NOTICE-20251221014500-MS-AF8602A1",
+      "bank_name": "Morgan Stanley",
+      "recipients_to": [
+        "treasury@morganstanley.com"
+      ],
+      "recipients_cc": [
+        "settlements@morganstanley.com"
+      ],
+      "template_version": "PRIMARY",
+      "timestamp_utc": "2025-12-21T01:45:04.212051Z",
+      "mail_provider_used": "smtp_simulated",
+      "delivery_response": {
+        "message_id": "<GBCC-75a896af-35d4-427a-b088-69bf9295e0a7@korenet.cloud>",
+        "status": "accepted"
+      },
+      "whitelisted_domains_included": [
+        "morganstanley.com"
+      ],
+      "content_hash": "89c963b9f04b6ea66fd951df367f6fd080732326e38c7e03067098d58e489a53",
+      "initiated_by": "GBCC",
+      "ops_mailbox": "ops@korenet.cloud",
+      "lick_signature": "a472c0096893bb17f3ca3e7e63bd8c372784c552ca86970c2ccc61a75c1bc9c1",
+      "lick_key_id": "JWT_SECRET_FALLBACK",
+      "lick_signed_at_utc": "2025-12-21T01:45:04.212093Z"
+    },
+    {
+      "notice_id": "GBCC-NOTICE-20251221014504-TRUIST-B84BF819",
+      "bank_name": "Truist Bank",
+      "recipients_to": [
+        "treasury@truist.com"
+      ],
+      "recipients_cc": [
+        "settlements@truist.com"
+      ],
+      "template_version": "PRIMARY",
+      "timestamp_utc": "2025-12-21T01:45:07.822646Z",
+      "mail_provider_used": "smtp_simulated",
+      "delivery_response": {
+        "message_id": "<GBCC-b35fbfe5-cfc9-4118-8a7e-15106e5caa71@korenet.cloud>",
+        "status": "accepted"
+      },
+      "whitelisted_domains_included": [
+        "truist.com"
+      ],
+      "content_hash": "8abdea87d46a70e808ee28000d418b09d4c73e5bfb92e386720b42cdba61daf7",
+      "initiated_by": "GBCC",
+      "ops_mailbox": "ops@korenet.cloud",
+      "lick_signature": "904cebc59567bb9b66def42399c075d9e68169c37146a0741daa95e78b83f05a",
+      "lick_key_id": "JWT_SECRET_FALLBACK",
+      "lick_signed_at_utc": "2025-12-21T01:45:07.822706Z"
+    },
+    {
+      "notice_id": "GBCC-NOTICE-20251221014507-TD-BD11B8C4",
+      "bank_name": "TD Bank",
+      "recipients_to": [
+        "treasury@td.com"
+      ],
+      "recipients_cc": [
+        "settlements@td.com"
+      ],
+      "template_version": "PRIMARY",
+      "timestamp_utc": "2025-12-21T01:45:11.506130Z",
+      "mail_provider_used": "smtp_simulated",
+      "delivery_response": {
+        "message_id": "<GBCC-c1c68161-b286-4f31-bb07-9b3a8284cacb@korenet.cloud>",
+        "status": "accepted"
+      },
+      "whitelisted_domains_included": [
+        "td.com",
+        "tdbank.com"
+      ],
+      "content_hash": "6ca843769db70e8709faab068a4cb3f5f148b87626a0fcd434a7b9f78777d990",
+      "initiated_by": "GBCC",
+      "ops_mailbox": "ops@korenet.cloud",
+      "lick_signature": "25311551778a81bb8eca334e7874c8b3f15abd197f2be59ccd869ae9f400e2d8",
+      "lick_key_id": "JWT_SECRET_FALLBACK",
+      "lick_signed_at_utc": "2025-12-21T01:45:11.506168Z"
+    }
+  ]
+}

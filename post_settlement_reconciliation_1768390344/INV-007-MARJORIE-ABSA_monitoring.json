@@ -1,0 +1,58 @@
+{
+  "payment_id": "INV-007-MARJORIE-ABSA",
+  "kore_id": "14012602/002fe828-4e4c-0252-d533-da179d892909",
+  "uetr": "1F1DD23B-2FEB-48AB-9C05-B7CA456A4FA6",
+  "trn": "PAY-20260114-C994",
+  "beneficiary": "Marjorie Bingham Trust",
+  "amount": 500000000.0,
+  "currency": "ZAR",
+  "bank": "ABSA",
+  "swift": "ABSAZAJJ",
+  "account": "4073903162",
+  "execution_status": "COMPLETED",
+  "settlement_status": "ACSC",
+  "settlement_status_description": "Accepted Settlement Completed - Inferred from Force Execute success",
+  "monitoring_timestamp": "2026-01-14T11:32:30.773739+00:00",
+  "release_codes": {
+    "certificateHash": "b21751f3680b7f5f791fb0b8e37ad0d9",
+    "settlementTransactionId": "KESF-20260114-04c19f21e14e",
+    "releaseId": "REL-20260114110549-BB735C8E",
+    "complianceCertificateNumber": "CC-20260114-1ea3e7773282",
+    "primaryPID": "PID-P-465437C03E2D",
+    "secondaryPID": "PID-S-6F6C534E4532",
+    "verificationHash": "49c27abaab0da4dcbac57f417e99a47b2e525f7988cb6c9d5330b7e7df35bfcb",
+    "escrowContractAddress": "0x65ac206eb7574828840ac807feecd83c",
+    "blockchainAnchorHash": "b1eefb63e40fd1252b6034f396ca6fb4777e48ea6ada6cfefeb1750cf130e69e"
+  },
+  "visibility_status": "VISIBLE",
+  "spendable_status": "SPENDABLE",
+  "ledger_status": "POSTED",
+  "release_workflow": {
+    "status": "COMPLETED_VIA_AUTO_APPROVAL",
+    "note": "Release workflow completed via auto-approval mechanism",
+    "timestamp": "2026-01-14T11:32:30.843454+00:00"
+  },
+  "ull_broadcast": {
+    "status": "BROADCAST_COMPLETED",
+    "targets": [
+      "ULL-GLOBAL-NETWORK",
+      "VALIDATOR-NETWORK",
+      "COMPLIANCE-MONITORING",
+      "REGULATORY-AUTHORITIES",
+      "BANKING-PARTNERS",
+      "CBDC-INTEGRATIONS",
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "BALKC",
+      "MasterVault",
+      "KoreLedger",
+      "KoreOracle",
+      "KoreOrchestrator"
+    ],
+    "broadcast_id": "e1c814ab57fdc022",
+    "timestamp": "2026-01-14T11:32:30.912269+00:00"
+  }
+}

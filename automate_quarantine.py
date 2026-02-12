@@ -8,11 +8,18 @@ import re
 
 # Keywords to flag
 KEYWORDS = [
-    'breach', 'leak', 'compromised', 'unauthorized', 'malware', 'infected', 'exfil', 'ransom'
+    "breach",
+    "leak",
+    "compromised",
+    "unauthorized",
+    "malware",
+    "infected",
+    "exfil",
+    "ransom",
 ]
 
 WORKSPACE = os.path.dirname(os.path.abspath(__file__))
-QUARANTINE_DIR = os.path.join(WORKSPACE, 'Quarantine')
+QUARANTINE_DIR = os.path.join(WORKSPACE, "Quarantine")
 if not os.path.exists(QUARANTINE_DIR):
     os.makedirs(QUARANTINE_DIR)
 
@@ -31,9 +38,11 @@ for root, dirs, files in os.walk(WORKSPACE):
             report.append(f"Quarantined by name: {file}")
             continue
         # Check file content (text files only)
-        if file.endswith(('.txt', '.md', '.json', '.csv', '.log')):
+        if file.endswith((".txt", ".md", ".json", ".csv", ".log")):
             try:
-                with open(os.path.join(root, file), 'r', encoding='utf-8', errors='ignore') as f:
+                with open(
+                    os.path.join(root, file), "r", encoding="utf-8", errors="ignore"
+                ) as f:
                     content = f.read(4096)
                     if any(re.search(kw, content, re.IGNORECASE) for kw in KEYWORDS):
                         src = os.path.join(root, file)
@@ -43,7 +52,9 @@ for root, dirs, files in os.walk(WORKSPACE):
             except Exception:
                 pass
 
-with open(os.path.join(QUARANTINE_DIR, 'quarantine_report.txt'), 'w', encoding='utf-8') as rep:
-    rep.write('\n'.join(report))
+with open(
+    os.path.join(QUARANTINE_DIR, "quarantine_report.txt"), "w", encoding="utf-8"
+) as rep:
+    rep.write("\n".join(report))
 
 print(f"Quarantine complete. {len(report)} files moved.")

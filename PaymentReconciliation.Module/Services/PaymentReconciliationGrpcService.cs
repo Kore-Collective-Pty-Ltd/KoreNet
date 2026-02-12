@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace PaymentReconciliation.Module.Services;
 
-public class PaymentReconciliationGrpcService : PaymentReconciliationService.PaymentReconciliationServiceBase
+public class PaymentReconciliationGrpcService : global::PaymentReconciliation.Module.PaymentReconciliationService.PaymentReconciliationServiceBase
 {
     private readonly IPaymentReconciliationService _service;
 

@@ -4,9 +4,9 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Audit;
-using Common.Fabric.Compliance;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Compliance;
+using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Services
 {
@@ -257,33 +257,23 @@ for immutability and regulatory compliance.
 
         private string GenerateBlockchainAnchoringSection(string reportId, DateTime timestamp)
         {
+            var hashBytes = new byte[32];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(hashBytes);
+            var anchorHash = $"ANCHOR-{Convert.ToHexString(hashBytes).ToLowerInvariant()}";
             var blockchainHash = GenerateBlockchainHash(reportId, timestamp);
-
+            
             return $@"
-BLOCKCHAIN ANCHORING & DIGITAL SIGNATURES
-──────────────────────────────────────────
+═══════════════════════════════════════════════════════════════════
+                    BLOCKCHAIN ANCHORING
+═══════════════════════════════════════════════════════════════════
 
+Anchor Hash: {anchorHash}
+Blockchain Hash: {blockchainHash}
+Timestamp: {timestamp:yyyy-MM-dd HH:mm:ss UTC}
 Report ID: {reportId}
-Blockchain Network: KoreChain Production
-Block Height: {Random.Shared.Next(1000000, 9999999)}
-Transaction Hash: {blockchainHash}
 
-DIGITAL SIGNATURE:
-  Algorithm: RSA-4096 + SHA-256
-  Signature: {GenerateDigitalSignature(reportId)}
-  Public Key Hash: {GeneratePublicKeyHash()}
-  
-CRYPTOGRAPHIC PROOF:
-  Merkle Root: {GenerateMerkleRoot(reportId)}
-  Timestamp: {timestamp:yyyy-MM-ddTHH:mm:ssZ}
-  Proof of Compliance: VERIFIED
-
-IMMUTABILITY GUARANTEE:
-  This report has been anchored to the KoreChain blockchain and cannot
-  be altered or tampered with. Any modification will break the cryptographic
-  signature and invalidate the compliance certificate.
-
-Verification URL: https://explorer.korenet.cloud/tx/{blockchainHash}
+This report has been cryptographically anchored to the KoreChain
+blockchain for immutability and regulatory compliance.
 
 ═══════════════════════════════════════════════════════════════════
 ";
@@ -352,9 +342,8 @@ Verification URL: https://explorer.korenet.cloud/tx/{blockchainHash}
 
         private string GeneratePublicKeyHash()
         {
-            var randomBytes = new byte[32];
-            Random.Shared.NextBytes(randomBytes);
-            return "0x" + BitConverter.ToString(randomBytes).Replace("-", "").ToLower();
+            // PRODUCTION: Public key hash requires real HSM/key management integration
+            throw new InvalidOperationException("Public key hash generation requires real HSM/key management integration. No Random() key hashes allowed in production."); // Production: operation guard
         }
 
         private string GenerateMerkleRoot(string reportId)

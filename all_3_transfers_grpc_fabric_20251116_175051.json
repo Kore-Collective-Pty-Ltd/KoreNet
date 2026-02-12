@@ -1,0 +1,22 @@
+{
+  "successful": [],
+  "failed": [
+    {
+      "transfer_name": "5M EUR Sohar Bank to Kings Queens TV Ltd",
+      "error": "gRPC failed: StatusCode.UNIMPLEMENTED - Service is unimplemented."
+    },
+    {
+      "transfer_name": "R67,045 ZAR to BW Maiden",
+      "error": "gRPC failed: StatusCode.UNIMPLEMENTED - Service is unimplemented."
+    },
+    {
+      "transfer_name": "2M EUR Vale to Wise to Kings Queens TV Ltd",
+      "error": "gRPC failed: StatusCode.UNIMPLEMENTED - Service is unimplemented."
+    }
+  ],
+  "summary": {
+    "total": 3,
+    "successful": 0,
+    "failed": 3
+  }
+}

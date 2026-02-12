@@ -1,0 +1,53 @@
+{
+  "ncd_id": "NCD-WARNER-BROTHERS-20260119",
+  "isin": "US82E3E0DE27",
+  "coreledger_isin": "CLBK20260119ADCB4C",
+  "instrument_type": "NCD",
+  "ncd_type": "IMMEDIATELY_CALLABLE",
+  "issuer": {
+    "legal_name": "Warner Bros. Discovery, Inc.",
+    "registration_number": "CORP-US-WBDISC01",
+    "address": "230 Park Avenue South, New York, NY 10003, USA",
+    "swift_bic": "WBDUSUSX",
+    "lei": "5493006ZCRFWKF6B1K26",
+    "sector": "Entertainment/Media",
+    "country": "US",
+    "issuer_type": "CORPORATE"
+  },
+  "holder": {
+    "name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+  },
+  "principal": {
+    "amount": 30000000000,
+    "currency": "USD",
+    "amount_in_words": "30,000,000,000 USD (Thirty Billion USD)"
+  },
+  "dates": {
+    "issue_date": "2026-01-19",
+    "maturity_date": "2027-01-19",
+    "term_days": 365,
+    "term_years": 1
+  },
+  "interest": {
+    "rate": 0.0,
+    "type": "ZERO_COUPON",
+    "day_count_convention": "ACT/365"
+  },
+  "call_provisions": {
+    "immediately_callable": true,
+    "call_notice_period_days": 0,
+    "call_premium": 0.0
+  },
+  "clearstream": {
+    "registration": true,
+    "depository": "Clearstream Banking S.A.",
+    "depository_code": "CEDELULLXXX",
+    "deposit_reference": "CLR-WARNER-BROTHERS-20260119"
+  },
+  "governing_law": "England and Wales",
+  "status": "ISSUED",
+  "created_at": "2026-01-19T03:42:20.261851+00:00",
+  "blockchain_anchor": "a0809dfe09c7aefc43cc4fe7a6a726833dd56df3e1da7d04c93056b4e5616819"
+}

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unified Dashboard - KoreNet</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0a0e27; color: #fff; }
+        .nav-header { background: linear-gradient(135deg, #1e2a4a 0%, #0f1729 100%); padding: 15px 30px; border-bottom: 2px solid #00d4ff; position: sticky; top: 0; z-index: 1000; }
+        .nav-header h1 { color: #00d4ff; font-size: 1.8em; margin-bottom: 10px; }
+        .container { max-width: 1800px; margin: 0 auto; padding: 20px; }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 20px; }
+        .dashboard-card { background: linear-gradient(135deg, #1e2a4a 0%, #0f1729 100%); border-radius: 12px; padding: 25px; box-shadow: 0 8px 32px rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.2); transition: all 0.3s; cursor: pointer; text-decoration: none; display: block; color: #fff; }
+        .dashboard-card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(0, 212, 255, 0.3); border-color: #00d4ff; }
+        .dashboard-card h2 { color: #00d4ff; margin-bottom: 10px; font-size: 1.3em; }
+        .dashboard-card p { color: #8b9dc3; font-size: 0.9em; }
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 0.8em; margin-top: 10px; background: rgba(0, 255, 136, 0.2); color: #00ff88; }
+    </style>
+</head>
+<body>
+    <div class="nav-header">
+        <h1>🌐 Unified Dashboard - KoreNet Ecosystem</h1>
+    </div>
+    <div class="container">
+        <div class="dashboard-grid">
+            <a href="/treasury-dashboard.html" class="dashboard-card">
+                <h2>💰 Treasury</h2>
+                <p>Manage vaults, payments, and treasury operations</p>
+                <span class="status-badge">✅ Active</span>
+            </a>
+            <a href="/security-dashboard.html" class="dashboard-card">
+                <h2>🔐 Security</h2>
+                <p>Monitor security, threats, and compliance</p>
+                <span class="status-badge">✅ Active</span>
+            </a>
+            <a href="/koreops-dashboard.html" class="dashboard-card">
+                <h2>⚙️ KoreOps</h2>
+                <p>Operations and system management</p>
+                <span class="status-badge">✅ Active</span>
+            </a>
+            <a href="/payments-dashboard.html" class="dashboard-card">
+                <h2>💸 Payments</h2>
+                <p>Payment processing and transactions</p>
+                <span class="status-badge">✅ Active</span>
+            </a>
+            <a href="/crypto-dashboard.html" class="dashboard-card">
+                <h2>₿ Crypto</h2>
+                <p>Cryptocurrency operations and trading</p>
+                <span class="status-badge">✅ Active</span>
+            </a>
+            <a href="/monitoring-dashboard.html" class="dashboard-card">
+                <h2>📊 Monitoring</h2>
+                <p>System monitoring and analytics</p>
+                <span class="status-badge">✅ Active</span>
+            </a>
+            <a href="/korehq-dashboard.html" class="dashboard-card">
+                <h2>🏢 KoreHQ</h2>
+                <p>Headquarters operations and management</p>
+                <span class="status-badge">✅ Active</span>
+            </a>
+            <a href="/vaults-dashboard.html" class="dashboard-card">
+                <h2>🏦 Vaults</h2>
+                <p>Vault management and operations</p>
+                <span class="status-badge">✅ Active</span>
+            </a>
+            <a href="/remember-dashboard.html" class="dashboard-card">
+                <h2>🧠 Remember</h2>
+                <p>Memory and data retention systems</p>
+                <span class="status-badge">✅ Active</span>
+            </a>
+            <a href="/keymanagement-dashboard.html" class="dashboard-card">
+                <h2>🔑 Key Management</h2>
+                <p>Cryptographic key management</p>
+                <span class="status-badge">✅ Active</span>
+            </a>
+            <a href="/bonds-dashboard.html" class="dashboard-card">
+                <h2>📜 Bonds</h2>
+                <p>Bond management and issuance</p>
+                <span class="status-badge">✅ Active</span>
+            </a>
+            <a href="/configurations-dashboard.html" class="dashboard-card">
+                <h2>⚙️ Configurations</h2>
+                <p>System configuration management</p>
+                <span class="status-badge">✅ Active</span>
+            </a>
+            <a href="/paylockx-dashboard.html" class="dashboard-card">
+                <h2>🔒 PayLockX</h2>
+                <p>Secure payment locking system</p>
+                <span class="status-badge">✅ Active</span>
+            </a>
+            <a href="/payblockx-dashboard.html" class="dashboard-card">
+                <h2>⛓️ PayBlockX</h2>
+                <p>Blockchain payment processing</p>
+                <span class="status-badge">✅ Active</span>
+            </a>
+            <a href="/korepayx-dashboard.html" class="dashboard-card">
+                <h2>💳 KorePayX</h2>
+                <p>Unified payment gateway</p>
+                <span class="status-badge">✅ Active</span>
+            </a>
+            <a href="/rrr-dashboard.html" class="dashboard-card">
+                <h2>🔄 RRR</h2>
+                <p>Routing, redundancy, and resilience</p>
+                <span class="status-badge">✅ Active</span>
+            </a>
+            <a href="/saharasands-dashboard.html" class="dashboard-card">
+                <h2>🏜️ Sahara Sands</h2>
+                <p>Sahara Sands operations</p>
+                <span class="status-badge">✅ Active</span>
+            </a>
+            <a href="https://admin.korenet.cloud" class="dashboard-card">
+                <h2>👤 Admin Portal</h2>
+                <p>User management and administration</p>
+                <span class="status-badge">✅ Active</span>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

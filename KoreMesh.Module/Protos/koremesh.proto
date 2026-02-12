@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-option csharp_namespace = "KoreMesh.Module";
+option csharp_namespace = "KoreMesh.Module.Protos";
 
 package koremesh;
 

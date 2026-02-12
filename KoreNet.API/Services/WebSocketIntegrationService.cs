@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Messaging;
-using Common.Fabric.Audit;
+using global::Common.Fabric.Messaging;
+using global::Common.Fabric.Audit;
 using Prometheus;
 using System;
 using System.Collections.Concurrent;
@@ -141,7 +141,7 @@ namespace KoreNet.API.Services
                     EventType = eventType,
                     Data = eventData,
                     Timestamp = DateTime.UtcNow,
-                    MessageId = Guid.NewGuid().ToString()
+                    MessageId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                 };
 
                 var subscribedClients = _clients.Values

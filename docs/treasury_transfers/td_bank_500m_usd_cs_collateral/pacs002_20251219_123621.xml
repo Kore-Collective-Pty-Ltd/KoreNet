@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10">
+  <FIToFIPmtStsRpt>
+    <GrpHdr>
+      <MsgId>PACS002-20251219123621-1C7C9F</MsgId>
+      <CreDtTm>2025-12-19T12:36:21.480441+00:00</CreDtTm>
+    </GrpHdr>
+    <OrgnlGrpInfAndSts>
+      <OrgnlMsgId>PAIN001-20251219123621-BB94A8</OrgnlMsgId>
+      <OrgnlMsgNmId>pain.001.001.09</OrgnlMsgNmId>
+      <OrgnlCreDtTm>2025-12-19T12:36:21.478461+00:00</OrgnlCreDtTm>
+      <GrpSts>ACCC</GrpSts>
+    </OrgnlGrpInfAndSts>
+    <TxInfAndSts>
+      <OrgnlInstrId>INSTR-7D884D9125</OrgnlInstrId>
+      <OrgnlEndToEndId>024dade8-e7d7-457d-a050-db9286543bef</OrgnlEndToEndId>
+      <OrgnlTxId>TXN-F5093132AB4E</OrgnlTxId>
+      <OrgnlUETR>024dade8-e7d7-457d-a050-db9286543bef</OrgnlUETR>
+      <TxSts>ACCC</TxSts>
+      <StsRsnInf>
+        <Rsn>
+          <Cd>AC01</Cd>
+        </Rsn>
+        <AddtlInf>Payment accepted and credited to beneficiary account</AddtlInf>
+      </StsRsnInf>
+      <AccptncDtTm>2025-12-19T12:36:21.480441+00:00</AccptncDtTm>
+      <AcctSvcrRef>CHIPS-ED745C47</AcctSvcrRef>
+      <ClrSysRef>CHIPS-ED745C47</ClrSysRef>
+      <OrgnlTxRef>
+        <IntrBkSttlmAmt Ccy="USD">500000000.00</IntrBkSttlmAmt>
+        <IntrBkSttlmDt>2025-12-19</IntrBkSttlmDt>
+        <SttlmInf>
+          <SttlmMtd>INDA</SttlmMtd>
+        </SttlmInf>
+        <PmtTpInf>
+          <SvcLvl>
+            <Cd>G001</Cd>
+          </SvcLvl>
+        </PmtTpInf>
+        <Dbtr>
+          <Nm>Kore Collective Treasury</Nm>
+        </Dbtr>
+        <DbtrAgt>
+          <FinInstnId>
+            <BICFI>SBZAZAJJ</BICFI>
+          </FinInstnId>
+        </DbtrAgt>
+        <CdtrAgt>
+          <FinInstnId>
+            <BICFI>TDOMCATTTOR</BICFI>
+          </FinInstnId>
+        </CdtrAgt>
+        <Cdtr>
+          <Nm>CS Collateral SPV LLC</Nm>
+        </Cdtr>
+      </OrgnlTxRef>
+    </TxInfAndSts>
+  </FIToFIPmtStsRpt>
+</Document>

@@ -1,0 +1,41 @@
+# Sentinel SLA Overrides Configuration
+# Bank-specific SLA timers and policies
+# Version: 1.0
+
+sentinel:
+  sla_overrides:
+    default:
+      tier_0_hours: 24
+      tier_1_hours: 48
+      tier_2_hours: 72
+      tier_3_hours: 120
+      tier_4_hours: 168
+      materiality_thresholds:
+        high_value_usd: 1000000
+        medium_value_usd: 100000
+      business_hours_only: false
+
+    banks:
+      Wise:
+        match:
+          swift_bic: ["TRWIGB2L"]
+        sla:
+          tier_0_hours: 6
+          tier_1_hours: 12
+          tier_2_hours: 24
+          tier_3_hours: 48
+          tier_4_hours: 72
+        policies:
+          fast_track_if_callback_missing: true
+
+      JPMorgan:
+        match:
+          swift_bic_prefix: ["CHAS"]
+        sla:
+          tier_0_hours: 24
+          tier_1_hours: 48
+          tier_2_hours: 72
+          tier_3_hours: 120
+          tier_4_hours: 168
+        policies:
+          executive_notice_requires_materiality: true

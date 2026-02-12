@@ -1,12 +1,13 @@
 using Grpc.Core;
+using MicrosoftFabric.Integration.Module;
 
 namespace MicrosoftFabric.Integration.Module.Services;
 
-public class MicrosoftFabric.IntegrationGrpcService : MicrosoftFabric.IntegrationService.MicrosoftFabric.IntegrationServiceBase
+public class MicrosoftFabricIntegrationGrpcService : global::MicrosoftFabric.Integration.Module.MicrosoftFabricIntegrationService.MicrosoftFabricIntegrationServiceBase
 {
-    private readonly IMicrosoftFabric.IntegrationService _service;
+    private readonly IMicrosoftFabricIntegrationService _service;
 
-    public MicrosoftFabric.IntegrationGrpcService(IMicrosoftFabric.IntegrationService service)
+    public MicrosoftFabricIntegrationGrpcService(IMicrosoftFabricIntegrationService service)
     {
         _service = service;
     }

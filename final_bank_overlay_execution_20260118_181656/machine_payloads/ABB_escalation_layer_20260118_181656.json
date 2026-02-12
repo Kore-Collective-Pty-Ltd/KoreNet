@@ -1,0 +1,64 @@
+{
+  "document_id": "ESC-ABB-20260118_181656-CD57BF4C",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ABB",
+    "name": "AFFIN BANK BERHAD",
+    "swift": "ACFBMYK1",
+    "region": "ASIA_EAST",
+    "currency": "USD"
+  },
+  "internal_responsibility_domain": "AFFIN BANK BERHAD Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "AFFIN BANK BERHAD Treasury",
+    "compliance": "AFFIN BANK BERHAD Compliance",
+    "operations": "AFFIN BANK BERHAD Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 12,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 12,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 24,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 36,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 48,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 60,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 72,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "PBOC",
+    "CBIRC",
+    "MAS",
+    "HKMA"
+  ],
+  "lick_signature": "LICK-4563D5E91BC219385E9CE9EFFFBB4970",
+  "confirmation_hash": "7ba8e695fc44bc9dab3a979faaa5caf4ea50b90126751d90352e2f2964769a0f"
+}

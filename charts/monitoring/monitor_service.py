@@ -14,6 +14,7 @@ app = FastAPI(title="Monitoring Dashboard Service")
 metrics_app = make_asgi_app()
 app.mount("/metrics", metrics_app)
 
+
 @app.get("/health")
 async def health_check():
     return {
@@ -21,12 +22,14 @@ async def health_check():
         "service": "monitoring",
         "version": "7.7.7",
         "alert_admin": os.getenv("ALERT_ADMIN", "true"),
-        "dashboard": os.getenv("DASHBOARD", "true")
+        "dashboard": os.getenv("DASHBOARD", "true"),
     }
+
 
 @app.get("/")
 async def root():
     return {"message": "Monitoring Dashboard Service", "version": "7.7.7"}
+
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "3000"))

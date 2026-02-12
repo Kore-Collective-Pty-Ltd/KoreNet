@@ -8,6 +8,7 @@ TAGLINE = "Shaping the Character of Africa"
 COLOR_PRIMARY = colors.HexColor("#003366")
 COLOR_SECONDARY = colors.HexColor("#00A676")
 
+
 def _draw_header(c: canvas.Canvas, title: str = ""):
     w, h = c._pagesize
     c.setFillColor(COLOR_PRIMARY)
@@ -21,6 +22,7 @@ def _draw_header(c: canvas.Canvas, title: str = ""):
         c.setFont("Helvetica", 9)
         c.drawString(15 * mm, h - 13.5 * mm, title)
 
+
 def _draw_footer(c: canvas.Canvas):
     w, _ = c._pagesize
     c.setFillColor(COLOR_SECONDARY)
@@ -30,9 +32,11 @@ def _draw_footer(c: canvas.Canvas):
     c.drawString(15 * mm, 4 * mm, f"Registration No: {REG_NO}")
     c.drawRightString(w - 15 * mm, 4 * mm, "Confidential • KoreNet")
 
+
 def on_first_page(c: canvas.Canvas, doc):
     _draw_header(c)
     _draw_footer(c)
+
 
 def on_later_pages(c: canvas.Canvas, doc):
     _draw_header(c)

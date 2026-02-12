@@ -1,0 +1,190 @@
+enabled: true
+replicaCount: 2
+image:
+  repository: korenetsacr.azurecr.io/ledger-core
+  pullPolicy: Always
+  tag: 7.7.7
+nameOverride: ''
+fullnameOverride: ''
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ''
+podAnnotations: {}
+podSecurityContext:
+  fsGroup: 2000
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+  seccompProfile:
+    type: RuntimeDefault
+service:
+  type: ClusterIP
+  http:
+    port: 8080
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+ingress:
+  enabled: true
+  className: nginx
+  host: ledger.korenet.cloud
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+  hosts:
+  - host: ledger.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: ledger-core.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: korenetcloud
+    hosts:
+    - ledger.korenet.cloud
+    - ledger-core.korenet.cloud
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 20
+  targetCPUUtilizationPercentage: 70
+nodeSelector: {}
+tolerations: []
+affinity: {}
+env:
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: ASPNETCORE_URLS
+  value: http://0.0.0.0:8080;http://0.0.0.0:50051
+- name: GrpcServices__FabricData
+  value: http://fabric-data.default.svc.cluster.local:50051
+- name: ConnectionStrings__LedgerDb
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: LEDGER_DB_CONNECTION_STRING
+- name: MessageBus__Type
+  value: 'AzureServiceBus'
+- name: MessageBus__Namespace
+  value: 'korenet-servicebus.servicebus.windows.net'
+- name: MessageBus__Port
+  value: '5671'
+- name: Redis__Host
+  value: 'korenet-redis.redis.cache.windows.net'
+- name: Redis__Port
+  value: '6380'
+- name: Redis__Ssl
+  value: 'true'
+- name: Ledger__PromotionEngine__Enabled
+  value: 'true'
+- name: Ledger__PromotionEngine__StrictStateTransitions
+  value: 'true'
+- name: Ledger__CapitalImpact__Enabled
+  value: 'true'
+- name: Ledger__CapitalImpact__BaselVersion
+  value: 'BASEL_IV'
+- name: Ledger__LiquidityFacilities__Enabled
+  value: 'true'
+- name: Ledger__LiquidityFacilities__InfinityEnabled
+  value: 'true'
+- name: Ledger__LiquidityFacilities__OmegaEnabled
+  value: 'true'
+- name: Sentinel__Enabled
+  value: 'true'
+- name: Sentinel__Mode
+  value: 'LIVE'
+- name: Sentinel__EscalationEnabled
+  value: 'true'
+- name: Sentinel__SoarEnabled
+  value: 'true'
+- name: Sentinel__DetectionRules__IllegalPromotion
+  value: 'true'
+- name: Sentinel__DetectionRules__RecognitionBypass
+  value: 'true'
+- name: Sentinel__DetectionRules__StuckBacklog
+  value: 'true'
+- name: Sentinel__DetectionRules__PrivilegedOverride
+  value: 'true'
+- name: Sentinel__DetectionRules__CapitalShock
+  value: 'true'
+- name: Sentinel__DetectionRules__HashBreak
+  value: 'true'
+- name: Audit__HashChain__Enabled
+  value: 'true'
+- name: Audit__HashChain__Algorithm
+  value: 'SHA256'
+- name: Audit__SovereignRepository__Enabled
+  value: 'true'
+- name: Audit__LegalReplay__Enabled
+  value: 'true'
+- name: Identity__DualControl__Enabled
+  value: 'true'
+- name: Identity__SigningThresholds__Enabled
+  value: 'true'
+- name: Monitoring__PrometheusEnabled
+  value: 'true'
+- name: Monitoring__MetricsPath
+  value: /metrics
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 60
+  periodSeconds: 30
+  failureThreshold: 5
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3
+metrics:
+  enabled: true
+  path: /metrics
+  port: 9090
+
+omniversalIntegration:
+  enabled: true
+  aiMl:
+    enabled: true
+    sniffSniff: true
+    hummingbird: true
+    koreAI: true
+  monitoring:
+    enabled: true
+    korePulse: true
+    structuredLogging: true
+    auditTrail: true
+  orchestration:
+    enabled: true
+    messageBus: true
+    eventDriven: true
+  validation:
+    enabled: true
+    koreId: true
+    compliance: true
+    policy: true
+  crossModule:
+    enabled: true
+    grpc: true
+    rabbitmq: true
+    redis: true

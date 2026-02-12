@@ -13,6 +13,7 @@ import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
 class DixonKIPReportGenerator:
     def __init__(self):
         self.transfer_data = {
@@ -28,16 +29,16 @@ class DixonKIPReportGenerator:
             "reference": "BLC-001",
             "purpose": "Legal Services Payment",
             "sourceAccount": "63172234460",
-            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
         }
-    
+
     def generate_kip_report_pack(self) -> str:
         """Generate comprehensive KIP Report Pack"""
         logger.info("📄 Generating Dixon KIP Report Pack")
-        
+
         timestamp = int(datetime.datetime.now().timestamp())
         filename = f"dixon_1b_zar_kip_report_pack_{timestamp}.txt"
-        
+
         kip_content = f"""
 ═══════════════════════════════════════════════════════════════
                     KORE COLLECTIVE PTY LTD
@@ -248,20 +249,20 @@ Verification: COMPLETE
 Legal Services: CONFIRMED
 ═══════════════════════════════════════════════════════════════
 """
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             f.write(kip_content.strip())
-        
+
         logger.info(f"✅ Dixon KIP Report Pack generated: {filename}")
         return filename
-    
+
     def generate_deposit_slip(self) -> str:
         """Generate deposit slip PDF"""
         logger.info("🧾 Generating Dixon deposit slip")
-        
+
         timestamp = int(datetime.datetime.now().timestamp())
         filename = f"dixon_1b_zar_deposit_slip_{timestamp}.txt"
-        
+
         deposit_content = f"""
 ═══════════════════════════════════════════════════════════════
                     KORE COLLECTIVE PTY LTD
@@ -318,20 +319,20 @@ Verification: https://verify.korenet.cloud/{self.transfer_data['transferId']}
 Support: bryan@korenet.cloud
 ═══════════════════════════════════════════════════════════════
 """
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             f.write(deposit_content.strip())
-        
+
         logger.info(f"✅ Dixon deposit slip generated: {filename}")
         return filename
-    
+
     def generate_payment_confirmation(self) -> str:
         """Generate payment confirmation PDF"""
         logger.info("📋 Generating Dixon payment confirmation")
-        
+
         timestamp = int(datetime.datetime.now().timestamp())
         filename = f"dixon_1b_zar_payment_confirmation_{timestamp}.txt"
-        
+
         confirmation_content = f"""
 ═══════════════════════════════════════════════════════════════
                     KORE COLLECTIVE PTY LTD
@@ -412,21 +413,21 @@ Legal Services: Confirmed and Completed
 Support: bryan@korenet.cloud
 ═══════════════════════════════════════════════════════════════
 """
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             f.write(confirmation_content.strip())
-        
+
         logger.info(f"✅ Dixon payment confirmation generated: {filename}")
         return filename
-    
+
     def generate_all_documentation(self) -> dict:
         """Generate all Dixon documentation"""
         logger.info("📚 Generating all Dixon documentation")
-        
+
         kip_report = self.generate_kip_report_pack()
         deposit_slip = self.generate_deposit_slip()
         payment_confirmation = self.generate_payment_confirmation()
-        
+
         result = {
             "status": "SUCCESS",
             "transferId": self.transfer_data["transferId"],
@@ -437,31 +438,35 @@ Support: bryan@korenet.cloud
             "documentation": {
                 "kipReportPack": kip_report,
                 "depositSlip": deposit_slip,
-                "paymentConfirmation": payment_confirmation
+                "paymentConfirmation": payment_confirmation,
             },
-            "timestamp": self.transfer_data["timestamp"]
+            "timestamp": self.transfer_data["timestamp"],
         }
-        
+
         timestamp = int(datetime.datetime.now().timestamp())
         results_filename = f"dixon_1b_zar_documentation_results_{timestamp}.json"
-        with open(results_filename, 'w') as f:
+        with open(results_filename, "w") as f:
             json.dump(result, f, indent=2)
-        
+
         logger.info("✅ All Dixon documentation generated successfully")
         return result
+
 
 def main():
     """Main execution function"""
     generator = DixonKIPReportGenerator()
     result = generator.generate_all_documentation()
-    
+
     logger.info("🎉 DIXON ATTORNEYS KIP REPORT PACK GENERATION COMPLETE")
     logger.info(f"Transfer ID: {result['transferId']}")
     logger.info(f"KoreID: {result['koreId']}")
     logger.info(f"Amount: {result['currency']} {result['amount']:,.2f}")
     logger.info(f"KIP Report Pack: {result['documentation']['kipReportPack']}")
     logger.info(f"Deposit Slip: {result['documentation']['depositSlip']}")
-    logger.info(f"Payment Confirmation: {result['documentation']['paymentConfirmation']}")
+    logger.info(
+        f"Payment Confirmation: {result['documentation']['paymentConfirmation']}"
+    )
+
 
 if __name__ == "__main__":
     main()

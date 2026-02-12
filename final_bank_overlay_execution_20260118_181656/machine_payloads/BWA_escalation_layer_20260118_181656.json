@@ -1,0 +1,64 @@
+{
+  "document_id": "ESC-BWA-20260118_181656-901636F8",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "BWA",
+    "name": "3-BANKEN WOHNBAUBANK AG",
+    "swift": "WOHAAT21",
+    "region": "EUROPE_WEST",
+    "currency": "EUR"
+  },
+  "internal_responsibility_domain": "3-BANKEN WOHNBAUBANK AG Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "3-BANKEN WOHNBAUBANK AG Treasury",
+    "compliance": "3-BANKEN WOHNBAUBANK AG Compliance",
+    "operations": "3-BANKEN WOHNBAUBANK AG Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 24,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 24,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 48,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 72,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 96,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 120,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 144,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "ECB",
+    "FCA",
+    "BaFin",
+    "DNB"
+  ],
+  "lick_signature": "LICK-A6AADFDAA6250B43801E41316DBF6CC8",
+  "confirmation_hash": "352f47c1f5b4a4d0198a15ccaf73262137d4c762b9f27ebfcecb9df434201bfd"
+}

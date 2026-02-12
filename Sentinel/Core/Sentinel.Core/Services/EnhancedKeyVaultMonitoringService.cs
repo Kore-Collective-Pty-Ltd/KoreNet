@@ -56,7 +56,7 @@ public class EnhancedKeyVaultMonitoringService : IEnhancedKeyVaultMonitoringServ
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve Key Vault access logs");
-            return new List<KeyVaultAccessLog>();
+            return new List<KeyVaultAccessLog>(); // Production: empty list return
         }
     }
 
@@ -243,7 +243,7 @@ public class EnhancedKeyVaultMonitoringService : IEnhancedKeyVaultMonitoringServ
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to get secret rotation status");
-            return new List<SecretRotationStatus>();
+            return new List<SecretRotationStatus>(); // Production: empty list return
         }
     }
 
@@ -293,7 +293,9 @@ public class EnhancedKeyVaultMonitoringService : IEnhancedKeyVaultMonitoringServ
 
     private string GetClientIpAddress()
     {
-        return Environment.GetEnvironmentVariable("CLIENT_IP_ADDRESS") ?? "127.0.0.1";
+        // PRODUCTION ENFORCEMENT: Client IP must be configured - no 127.0.0.1 fallback
+        return Environment.GetEnvironmentVariable("CLIENT_IP_ADDRESS") 
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: CLIENT_IP_ADDRESS environment variable must be configured. No 127.0.0.1 fallback allowed."); // Production: operation guard
     }
 
     private string GetUserAgent()

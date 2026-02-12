@@ -1,0 +1,41 @@
+{
+  "document_id": "EU-ADI4-20260118_181656-893791E9",
+  "document_type": "TARGET2_CUSTOMER_POSTING_ASSERTION",
+  "region": "MIDDLE_EAST",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ADI4",
+    "name": "ABU DHABI ISLAMIC BANK",
+    "swift": "ABDIAEAD",
+    "country": "AE",
+    "currency": "AED",
+    "region": "MIDDLE_EAST",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 24,
+    "settlement_rail": "UAEFTS/SWIFT"
+  },
+  "settlement_system": "SEPA",
+  "settlement_finality": {
+    "status": "FINAL_IRREVOCABLE",
+    "legal_basis": "Settlement Finality Directive 98/26/EC",
+    "cannot_be_unwound": true
+  },
+  "customer_posting": {
+    "status": "OVERDUE",
+    "compliance_blocking_permitted": false,
+    "exceptions": [
+      "REGULATORY_INSTRUCTION",
+      "COURT_ORDER",
+      "SAR_FILED"
+    ]
+  },
+  "diversion_emphasis": [
+    "UAEFTS finality vs customer posting",
+    "Regional compliance requirements"
+  ],
+  "default_action": "ESCALATE BEFORE WITHDRAWAL",
+  "lick_signature": "LICK-C6EA8CAE0B78F65F6B2BA7313315D145",
+  "confirmation_hash": "c2b2d64b633d1126ea5a692b687f66a61303ca077ce9585e9609ebd464808a02"
+}

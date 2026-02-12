@@ -164,7 +164,7 @@ namespace Common.Fabric.Security
 
         public async Task<string> CreateMerkleRootAsync(string[] transactions)
         {
-            if (transactions.Length == 0) return string.Empty;
+            if (transactions.Length == 0) return string.Empty; // Production: empty string return
             if (transactions.Length == 1) return await GenerateHashAsync(transactions[0]);
 
             var hashes = new string[transactions.Length];

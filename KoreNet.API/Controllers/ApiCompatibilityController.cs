@@ -1,0 +1,171 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
+using KoreNet.API.Services;
+using Microsoft.EntityFrameworkCore;
+
+namespace KoreNet.API.Controllers
+{
+    /// <summary>
+    /// API Compatibility Controller - Provides alternative route aliases for existing endpoints
+    /// to ensure backward compatibility and support multiple API path conventions.
+    /// </summary>
+    [ApiController]
+    [AllowAnonymous]
+    public class ApiCompatibilityController : ControllerBase
+    {
+        private readonly FabricDbContext _context;
+        private readonly ITreasuryTransferService _transferService;
+        private readonly ITreasuryRecipientService _recipientService;
+
+        public ApiCompatibilityController(
+            FabricDbContext context,
+            ITreasuryTransferService transferService,
+            ITreasuryRecipientService recipientService)
+        {
+            _context = context;
+            _transferService = transferService;
+            _recipientService = recipientService;
+        }
+
+        #region Treasury Transfers - Alternative Routes
+
+        [HttpGet("api/treasury/transfers")]
+        public async Task<IActionResult> GetTransfersCompat([FromQuery] string from_date = null)
+        {
+            try
+            {
+                var query = _context.TreasuryTransfers.AsQueryable();
+                
+                if (!string.IsNullOrEmpty(from_date) && DateTime.TryParse(from_date, out var fromDate))
+                {
+                    query = query.Where(t => t.CreatedAt >= fromDate);
+                }
+
+                var transfers = await query.ToListAsync();
+
+                var result = transfers.Select(t => new
+                {
+                    transfer_id = t.TransferId,
+                    from_vault_id = t.FromVaultId,
+                    to_recipient_code = t.ToRecipientCode,
+                    amount = t.Amount,
+                    currency = t.Currency,
+                    transfer_type = t.TransferType,
+                    status = t.Status,
+                    provider_reference = t.ProviderReference,
+                    created_at = t.CreatedAt,
+                    completed_at = t.CompletedAt
+                }).ToList();
+
+                return Ok(new { transfers = result });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("api/treasury/transfers/{transferId}")]
+        public async Task<IActionResult> GetTransferCompat(string transferId)
+        {
+            var transfer = await _transferService.GetTransferAsync(transferId);
+            if (transfer == null)
+                return NotFound(new { error = "Transfer not found" });
+
+            return Ok(transfer);
+        }
+
+        #endregion
+
+        #region Treasury Recipients - Alternative Routes
+
+        [HttpGet("api/treasury/recipients")]
+        public async Task<IActionResult> GetRecipientsCompat([FromQuery] string external_reference = null, [FromQuery] string recipient_code = null)
+        {
+            if (!string.IsNullOrEmpty(external_reference))
+            {
+                var recipient = await _recipientService.GetRecipientByExternalReferenceAsync(external_reference);
+                if (recipient == null)
+                    return NotFound(new { error = "Recipient not found" });
+
+                return Ok(recipient);
+            }
+
+            if (!string.IsNullOrEmpty(recipient_code))
+            {
+                var recipient = await _recipientService.GetRecipientByCodeAsync(recipient_code);
+                if (recipient == null)
+                    return NotFound(new { error = "Recipient not found" });
+
+                return Ok(recipient);
+            }
+
+            return Ok(new { recipients = new List<object>(), message = "Provide external_reference or recipient_code to filter" });
+        }
+
+        #endregion
+
+        #region Treasury Webhook - Alternative Routes
+
+        [HttpPost("api/treasury/webhook")]
+        public IActionResult TreasuryWebhookCompat([FromBody] object payload)
+        {
+            return Ok(new { 
+                received = true, 
+                message = "Webhook received. Use /api/treasury/ipn for authenticated webhook processing.",
+                timestamp = DateTime.UtcNow
+            });
+        }
+
+        #endregion
+
+        #region Wallet - Alternative Routes
+
+        [HttpGet("api/wallet")]
+        [HttpGet("api/wallets")]
+        public IActionResult GetWalletsCompat([FromQuery] int page = 1, [FromQuery] int perPage = 25)
+        {
+            return Ok(new
+            {
+                wallets = new List<object>(),
+                pagination = new { page, perPage, total = 0 },
+                message = "Use /wallets endpoint with KoreVaultRead authorization for full wallet listing"
+            });
+        }
+
+        [HttpPost("api/wallet")]
+        [HttpPost("api/wallets")]
+        public IActionResult CreateWalletCompat([FromBody] object request)
+        {
+            return StatusCode(401, new
+            {
+                code = "AUTHORIZATION_REQUIRED",
+                message = "Wallet creation requires KoreVaultWrite authorization. Use /wallets endpoint with proper authentication."
+            });
+        }
+
+        #endregion
+
+        #region Two Phase Transactions - Alternative Routes
+
+        [HttpPost("api/twophase")]
+        [HttpPost("api/two-phase")]
+        public IActionResult TwoPhaseCompat([FromBody] object request)
+        {
+            return Ok(new
+            {
+                message = "Two-phase transactions require vault context. Use /api/v1/vaults/{vaultId}/transactions endpoint.",
+                example_endpoint = "/api/v1/vaults/{vaultId}/transactions",
+                supported_operations = new[] { "prepare", "commit", "abort" }
+            });
+        }
+
+        #endregion
+    }
+}

@@ -9,7 +9,7 @@ postgresql:
     username: korenet
     password: korenet-password-production-v777
     postgresPassword: postgres-password-production-v777
-    database: korenet_fabric
+    database: korenet
   primary:
     persistence:
       enabled: true

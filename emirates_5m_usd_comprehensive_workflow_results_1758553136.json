@@ -1,5 +1,0 @@
-{
-  "status": "ERROR",
-  "error": "'charmap' codec can't encode characters in position 0-62: character maps to <undefined>",
-  "timestamp": "2025-09-22T14:58:56.799058+00:00Z"
-}

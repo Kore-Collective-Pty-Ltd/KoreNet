@@ -64,7 +64,7 @@ For each module:
 2. Configure with:
    - Image: `korenetsacr.azurecr.io/{name}:7.7.7`
    - Ingress: `{name}.korenet.cloud`
-   - TLS secret: `korenetcloud` from korenet-kv
+   - TLS secret: `wildcardcloudcert` from korenet-kv
    - gRPC/HTTP2 enabled
    - SignalR support
    - Auto-scaling 2-10 replicas
@@ -73,7 +73,7 @@ For each module:
 For each ingress:
 ```bash
 # Check if cert exists in korenet-kv
-az keyvault certificate show --vault-name korenet-kv --name korenetcloud
+az keyvault certificate show --vault-name korenet-kv --name wildcardcloudcert
 
 # If DNS needs updating, create A record pointing to ingress IP
 # (Done via Azure DNS or external provider)
@@ -250,7 +250,7 @@ kubectl delete namespace korenet
 ## Notes
 
 - All modules use version 7.7.7
-- All ingresses use korenetcloud wildcard certificate
+- All ingresses use wildcardcloudcert wildcard certificate
 - All services support gRPC, HTTP/2, SignalR
 - All deployments have auto-scaling enabled
 - Production mode: NO mocks, stubs, or simulations

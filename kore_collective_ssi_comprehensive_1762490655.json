@@ -1,0 +1,1678 @@
+{
+  "workflow_id": "SSI-GENERATION-KORE-COLLECTIVE-1762490655",
+  "entity": "Kore Collective Pty Ltd",
+  "registration_number": "2020/118214/07",
+  "alternative_beneficiaries": [
+    "Francis van Heerden",
+    "Bryan Maiden",
+    "BFJ Consulting",
+    "Ambient Morrison Connect",
+    "Brett Riley",
+    "David Ford",
+    "Deon Strydom"
+  ],
+  "approved_limits": {
+    "eur": "8,400,000,000,000.00 EUR (8.4 Trillion)",
+    "zar": "160,000,000,000,000.00 ZAR (160 Trillion)"
+  },
+  "total_banks": 12,
+  "ssi_instructions": [
+    {
+      "bank": {
+        "name": "ABSA Bank Limited",
+        "swift_code": "ABSAZAJJ",
+        "branch_code": "632005",
+        "branch_name": "ABSA Corporate Banking Centre",
+        "branch_address": "15 Troye Street, Johannesburg, 2001, South Africa",
+        "account_type": "CORPORATE_TREASURY",
+        "clearing_system": "SADC-RTGS"
+      },
+      "ssi_instruction": {
+        "ssi_number": "SSI-ABSA-KORE-COLLECTIVE-1762490656",
+        "ssi_type": "STANDING_SETTLEMENT_INSTRUCTION",
+        "entity_details": {
+          "entity_name": "Kore Collective Pty Ltd",
+          "registration_number": "2020/118214/07",
+          "entity_type": "PROPRIETARY_LIMITED",
+          "jurisdiction": "SOUTH_AFRICA"
+        },
+        "primary_beneficiary": {
+          "name": "Kore Collective Pty Ltd",
+          "account_number": "6320050762490656",
+          "bank_name": "ABSA Bank Limited",
+          "swift_bic": "ABSAZAJJ",
+          "branch_code": "632005",
+          "branch_name": "ABSA Corporate Banking Centre",
+          "bank_address": "15 Troye Street, Johannesburg, 2001, South Africa",
+          "account_type": "CORPORATE_TREASURY"
+        },
+        "alternative_beneficiaries": [
+          {
+            "name": "Francis van Heerden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Bryan Maiden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "BFJ Consulting",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Ambient Morrison Connect",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Brett Riley",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "David Ford",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Deon Strydom",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          }
+        ],
+        "approved_limits": {
+          "eur": {
+            "amount": 8400000000000.0,
+            "currency": "EUR",
+            "formatted": "8,400,000,000,000.00 EUR",
+            "description": "8.4 Trillion EUR"
+          },
+          "zar": {
+            "amount": 160000000000000.0,
+            "currency": "ZAR",
+            "formatted": "160,000,000,000,000.00 ZAR",
+            "description": "160 Trillion ZAR"
+          }
+        },
+        "settlement_instructions": {
+          "settlement_method": "RTGS",
+          "settlement_currency": [
+            "ZAR",
+            "EUR",
+            "USD"
+          ],
+          "correspondent_bank": "South African Reserve Bank",
+          "correspondent_swift": "SARBZAJJ",
+          "clearing_system": "SADC-RTGS",
+          "settlement_account": "ABSAZAJJ-SARB-SETTLEMENT"
+        },
+        "routing_instructions": {
+          "intermediary_bank_1": {
+            "name": "ABSA Bank Limited",
+            "swift_bic": "ABSAZAJJ",
+            "account": "NOSTRO-ABSA-MAIN"
+          },
+          "intermediary_bank_2": {
+            "name": "South African Reserve Bank",
+            "swift_bic": "SARBZAJJ",
+            "account": "RTGS-SETTLEMENT-MAIN"
+          }
+        },
+        "compliance_codes": {
+          "purpose_code": "1000",
+          "regulatory_code": "B01",
+          "transaction_type": "CORPORATE_TREASURY",
+          "aml_classification": "ULTRA_HIGH_VALUE_CORPORATE",
+          "kyc_status": "VERIFIED",
+          "sanctions_screening": "CLEAR"
+        },
+        "authorization": {
+          "authorized_signatories": [
+            "Francis van Heerden",
+            "Bryan Maiden",
+            "General Benjii",
+            "Governor"
+          ],
+          "signature_requirement": "DUAL_SIGNATURE",
+          "approval_level": "BOARD_APPROVED",
+          "approval_date": "2025-11-07T04:44:15.665601+00:00"
+        },
+        "validity": {
+          "effective_date": "2025-11-07T04:44:15.665601+00:00",
+          "expiry_date": null,
+          "status": "ACTIVE",
+          "review_frequency": "ANNUAL"
+        },
+        "generation_timestamp": "2025-11-07T04:44:15.665601+00:00",
+        "workflow_id": "SSI-GENERATION-KORE-COLLECTIVE-1762490655"
+      },
+      "api_result": {
+        "status": "local_generation",
+        "ssi_number": "SSI-ABSA-KORE-COLLECTIVE-1762490656"
+      },
+      "status": "SUCCESS"
+    },
+    {
+      "bank": {
+        "name": "First National Bank",
+        "swift_code": "FIRNZAJJ",
+        "branch_code": "250655",
+        "branch_name": "FNB Corporate Banking",
+        "branch_address": "FNB Towers, Johannesburg, South Africa",
+        "account_type": "GOLD_BUSINESS",
+        "clearing_system": "SADC-RTGS"
+      },
+      "ssi_instruction": {
+        "ssi_number": "SSI-FIRN-KORE-COLLECTIVE-1762490658",
+        "ssi_type": "STANDING_SETTLEMENT_INSTRUCTION",
+        "entity_details": {
+          "entity_name": "Kore Collective Pty Ltd",
+          "registration_number": "2020/118214/07",
+          "entity_type": "PROPRIETARY_LIMITED",
+          "jurisdiction": "SOUTH_AFRICA"
+        },
+        "primary_beneficiary": {
+          "name": "Kore Collective Pty Ltd",
+          "account_number": "2506550762490658",
+          "bank_name": "First National Bank",
+          "swift_bic": "FIRNZAJJ",
+          "branch_code": "250655",
+          "branch_name": "FNB Corporate Banking",
+          "bank_address": "FNB Towers, Johannesburg, South Africa",
+          "account_type": "GOLD_BUSINESS"
+        },
+        "alternative_beneficiaries": [
+          {
+            "name": "Francis van Heerden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Bryan Maiden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "BFJ Consulting",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Ambient Morrison Connect",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Brett Riley",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "David Ford",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Deon Strydom",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          }
+        ],
+        "approved_limits": {
+          "eur": {
+            "amount": 8400000000000.0,
+            "currency": "EUR",
+            "formatted": "8,400,000,000,000.00 EUR",
+            "description": "8.4 Trillion EUR"
+          },
+          "zar": {
+            "amount": 160000000000000.0,
+            "currency": "ZAR",
+            "formatted": "160,000,000,000,000.00 ZAR",
+            "description": "160 Trillion ZAR"
+          }
+        },
+        "settlement_instructions": {
+          "settlement_method": "RTGS",
+          "settlement_currency": [
+            "ZAR",
+            "EUR",
+            "USD"
+          ],
+          "correspondent_bank": "South African Reserve Bank",
+          "correspondent_swift": "SARBZAJJ",
+          "clearing_system": "SADC-RTGS",
+          "settlement_account": "FIRNZAJJ-SARB-SETTLEMENT"
+        },
+        "routing_instructions": {
+          "intermediary_bank_1": {
+            "name": "First National Bank",
+            "swift_bic": "FIRNZAJJ",
+            "account": "NOSTRO-FIRN-MAIN"
+          },
+          "intermediary_bank_2": {
+            "name": "South African Reserve Bank",
+            "swift_bic": "SARBZAJJ",
+            "account": "RTGS-SETTLEMENT-MAIN"
+          }
+        },
+        "compliance_codes": {
+          "purpose_code": "1000",
+          "regulatory_code": "B01",
+          "transaction_type": "CORPORATE_TREASURY",
+          "aml_classification": "ULTRA_HIGH_VALUE_CORPORATE",
+          "kyc_status": "VERIFIED",
+          "sanctions_screening": "CLEAR"
+        },
+        "authorization": {
+          "authorized_signatories": [
+            "Francis van Heerden",
+            "Bryan Maiden",
+            "General Benjii",
+            "Governor"
+          ],
+          "signature_requirement": "DUAL_SIGNATURE",
+          "approval_level": "BOARD_APPROVED",
+          "approval_date": "2025-11-07T04:44:15.665601+00:00"
+        },
+        "validity": {
+          "effective_date": "2025-11-07T04:44:15.665601+00:00",
+          "expiry_date": null,
+          "status": "ACTIVE",
+          "review_frequency": "ANNUAL"
+        },
+        "generation_timestamp": "2025-11-07T04:44:15.665601+00:00",
+        "workflow_id": "SSI-GENERATION-KORE-COLLECTIVE-1762490655"
+      },
+      "api_result": {
+        "status": "local_generation",
+        "ssi_number": "SSI-FIRN-KORE-COLLECTIVE-1762490658"
+      },
+      "status": "SUCCESS"
+    },
+    {
+      "bank": {
+        "name": "Capitec Bank Limited",
+        "swift_code": "CABLZAJJ",
+        "branch_code": "470010",
+        "branch_name": "Capitec Business Bank",
+        "branch_address": "Stellenbosch, South Africa",
+        "account_type": "BUSINESS_BANK",
+        "clearing_system": "SADC-RTGS"
+      },
+      "ssi_instruction": {
+        "ssi_number": "SSI-CABL-KORE-COLLECTIVE-1762490659",
+        "ssi_type": "STANDING_SETTLEMENT_INSTRUCTION",
+        "entity_details": {
+          "entity_name": "Kore Collective Pty Ltd",
+          "registration_number": "2020/118214/07",
+          "entity_type": "PROPRIETARY_LIMITED",
+          "jurisdiction": "SOUTH_AFRICA"
+        },
+        "primary_beneficiary": {
+          "name": "Kore Collective Pty Ltd",
+          "account_number": "4700100762490659",
+          "bank_name": "Capitec Bank Limited",
+          "swift_bic": "CABLZAJJ",
+          "branch_code": "470010",
+          "branch_name": "Capitec Business Bank",
+          "bank_address": "Stellenbosch, South Africa",
+          "account_type": "BUSINESS_BANK"
+        },
+        "alternative_beneficiaries": [
+          {
+            "name": "Francis van Heerden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Bryan Maiden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "BFJ Consulting",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Ambient Morrison Connect",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Brett Riley",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "David Ford",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Deon Strydom",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          }
+        ],
+        "approved_limits": {
+          "eur": {
+            "amount": 8400000000000.0,
+            "currency": "EUR",
+            "formatted": "8,400,000,000,000.00 EUR",
+            "description": "8.4 Trillion EUR"
+          },
+          "zar": {
+            "amount": 160000000000000.0,
+            "currency": "ZAR",
+            "formatted": "160,000,000,000,000.00 ZAR",
+            "description": "160 Trillion ZAR"
+          }
+        },
+        "settlement_instructions": {
+          "settlement_method": "RTGS",
+          "settlement_currency": [
+            "ZAR",
+            "EUR",
+            "USD"
+          ],
+          "correspondent_bank": "South African Reserve Bank",
+          "correspondent_swift": "SARBZAJJ",
+          "clearing_system": "SADC-RTGS",
+          "settlement_account": "CABLZAJJ-SARB-SETTLEMENT"
+        },
+        "routing_instructions": {
+          "intermediary_bank_1": {
+            "name": "Capitec Bank Limited",
+            "swift_bic": "CABLZAJJ",
+            "account": "NOSTRO-CABL-MAIN"
+          },
+          "intermediary_bank_2": {
+            "name": "South African Reserve Bank",
+            "swift_bic": "SARBZAJJ",
+            "account": "RTGS-SETTLEMENT-MAIN"
+          }
+        },
+        "compliance_codes": {
+          "purpose_code": "1000",
+          "regulatory_code": "B01",
+          "transaction_type": "CORPORATE_TREASURY",
+          "aml_classification": "ULTRA_HIGH_VALUE_CORPORATE",
+          "kyc_status": "VERIFIED",
+          "sanctions_screening": "CLEAR"
+        },
+        "authorization": {
+          "authorized_signatories": [
+            "Francis van Heerden",
+            "Bryan Maiden",
+            "General Benjii",
+            "Governor"
+          ],
+          "signature_requirement": "DUAL_SIGNATURE",
+          "approval_level": "BOARD_APPROVED",
+          "approval_date": "2025-11-07T04:44:15.665601+00:00"
+        },
+        "validity": {
+          "effective_date": "2025-11-07T04:44:15.665601+00:00",
+          "expiry_date": null,
+          "status": "ACTIVE",
+          "review_frequency": "ANNUAL"
+        },
+        "generation_timestamp": "2025-11-07T04:44:15.665601+00:00",
+        "workflow_id": "SSI-GENERATION-KORE-COLLECTIVE-1762490655"
+      },
+      "api_result": {
+        "status": "local_generation",
+        "ssi_number": "SSI-CABL-KORE-COLLECTIVE-1762490659"
+      },
+      "status": "SUCCESS"
+    },
+    {
+      "bank": {
+        "name": "Standard Bank of South Africa",
+        "swift_code": "SBZAZAJJ",
+        "branch_code": "051001",
+        "branch_name": "Standard Bank Corporate",
+        "branch_address": "Johannesburg, South Africa",
+        "account_type": "CORPORATE_ACCOUNT",
+        "clearing_system": "SADC-RTGS"
+      },
+      "ssi_instruction": {
+        "ssi_number": "SSI-SBZA-KORE-COLLECTIVE-1762490660",
+        "ssi_type": "STANDING_SETTLEMENT_INSTRUCTION",
+        "entity_details": {
+          "entity_name": "Kore Collective Pty Ltd",
+          "registration_number": "2020/118214/07",
+          "entity_type": "PROPRIETARY_LIMITED",
+          "jurisdiction": "SOUTH_AFRICA"
+        },
+        "primary_beneficiary": {
+          "name": "Kore Collective Pty Ltd",
+          "account_number": "0510010762490660",
+          "bank_name": "Standard Bank of South Africa",
+          "swift_bic": "SBZAZAJJ",
+          "branch_code": "051001",
+          "branch_name": "Standard Bank Corporate",
+          "bank_address": "Johannesburg, South Africa",
+          "account_type": "CORPORATE_ACCOUNT"
+        },
+        "alternative_beneficiaries": [
+          {
+            "name": "Francis van Heerden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Bryan Maiden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "BFJ Consulting",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Ambient Morrison Connect",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Brett Riley",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "David Ford",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Deon Strydom",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          }
+        ],
+        "approved_limits": {
+          "eur": {
+            "amount": 8400000000000.0,
+            "currency": "EUR",
+            "formatted": "8,400,000,000,000.00 EUR",
+            "description": "8.4 Trillion EUR"
+          },
+          "zar": {
+            "amount": 160000000000000.0,
+            "currency": "ZAR",
+            "formatted": "160,000,000,000,000.00 ZAR",
+            "description": "160 Trillion ZAR"
+          }
+        },
+        "settlement_instructions": {
+          "settlement_method": "RTGS",
+          "settlement_currency": [
+            "ZAR",
+            "EUR",
+            "USD"
+          ],
+          "correspondent_bank": "South African Reserve Bank",
+          "correspondent_swift": "SARBZAJJ",
+          "clearing_system": "SADC-RTGS",
+          "settlement_account": "SBZAZAJJ-SARB-SETTLEMENT"
+        },
+        "routing_instructions": {
+          "intermediary_bank_1": {
+            "name": "Standard Bank of South Africa",
+            "swift_bic": "SBZAZAJJ",
+            "account": "NOSTRO-SBZA-MAIN"
+          },
+          "intermediary_bank_2": {
+            "name": "South African Reserve Bank",
+            "swift_bic": "SARBZAJJ",
+            "account": "RTGS-SETTLEMENT-MAIN"
+          }
+        },
+        "compliance_codes": {
+          "purpose_code": "1000",
+          "regulatory_code": "B01",
+          "transaction_type": "CORPORATE_TREASURY",
+          "aml_classification": "ULTRA_HIGH_VALUE_CORPORATE",
+          "kyc_status": "VERIFIED",
+          "sanctions_screening": "CLEAR"
+        },
+        "authorization": {
+          "authorized_signatories": [
+            "Francis van Heerden",
+            "Bryan Maiden",
+            "General Benjii",
+            "Governor"
+          ],
+          "signature_requirement": "DUAL_SIGNATURE",
+          "approval_level": "BOARD_APPROVED",
+          "approval_date": "2025-11-07T04:44:15.665601+00:00"
+        },
+        "validity": {
+          "effective_date": "2025-11-07T04:44:15.665601+00:00",
+          "expiry_date": null,
+          "status": "ACTIVE",
+          "review_frequency": "ANNUAL"
+        },
+        "generation_timestamp": "2025-11-07T04:44:15.665601+00:00",
+        "workflow_id": "SSI-GENERATION-KORE-COLLECTIVE-1762490655"
+      },
+      "api_result": {
+        "status": "local_generation",
+        "ssi_number": "SSI-SBZA-KORE-COLLECTIVE-1762490660"
+      },
+      "status": "SUCCESS"
+    },
+    {
+      "bank": {
+        "name": "Nedbank Limited",
+        "swift_code": "NEDSZAJJ",
+        "branch_code": "198765",
+        "branch_name": "Nedbank Corporate",
+        "branch_address": "Sandton, Johannesburg, South Africa",
+        "account_type": "CORPORATE_ACCOUNT",
+        "clearing_system": "SADC-RTGS"
+      },
+      "ssi_instruction": {
+        "ssi_number": "SSI-NEDS-KORE-COLLECTIVE-1762490661",
+        "ssi_type": "STANDING_SETTLEMENT_INSTRUCTION",
+        "entity_details": {
+          "entity_name": "Kore Collective Pty Ltd",
+          "registration_number": "2020/118214/07",
+          "entity_type": "PROPRIETARY_LIMITED",
+          "jurisdiction": "SOUTH_AFRICA"
+        },
+        "primary_beneficiary": {
+          "name": "Kore Collective Pty Ltd",
+          "account_number": "1987650762490661",
+          "bank_name": "Nedbank Limited",
+          "swift_bic": "NEDSZAJJ",
+          "branch_code": "198765",
+          "branch_name": "Nedbank Corporate",
+          "bank_address": "Sandton, Johannesburg, South Africa",
+          "account_type": "CORPORATE_ACCOUNT"
+        },
+        "alternative_beneficiaries": [
+          {
+            "name": "Francis van Heerden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Bryan Maiden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "BFJ Consulting",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Ambient Morrison Connect",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Brett Riley",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "David Ford",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Deon Strydom",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          }
+        ],
+        "approved_limits": {
+          "eur": {
+            "amount": 8400000000000.0,
+            "currency": "EUR",
+            "formatted": "8,400,000,000,000.00 EUR",
+            "description": "8.4 Trillion EUR"
+          },
+          "zar": {
+            "amount": 160000000000000.0,
+            "currency": "ZAR",
+            "formatted": "160,000,000,000,000.00 ZAR",
+            "description": "160 Trillion ZAR"
+          }
+        },
+        "settlement_instructions": {
+          "settlement_method": "RTGS",
+          "settlement_currency": [
+            "ZAR",
+            "EUR",
+            "USD"
+          ],
+          "correspondent_bank": "South African Reserve Bank",
+          "correspondent_swift": "SARBZAJJ",
+          "clearing_system": "SADC-RTGS",
+          "settlement_account": "NEDSZAJJ-SARB-SETTLEMENT"
+        },
+        "routing_instructions": {
+          "intermediary_bank_1": {
+            "name": "Nedbank Limited",
+            "swift_bic": "NEDSZAJJ",
+            "account": "NOSTRO-NEDS-MAIN"
+          },
+          "intermediary_bank_2": {
+            "name": "South African Reserve Bank",
+            "swift_bic": "SARBZAJJ",
+            "account": "RTGS-SETTLEMENT-MAIN"
+          }
+        },
+        "compliance_codes": {
+          "purpose_code": "1000",
+          "regulatory_code": "B01",
+          "transaction_type": "CORPORATE_TREASURY",
+          "aml_classification": "ULTRA_HIGH_VALUE_CORPORATE",
+          "kyc_status": "VERIFIED",
+          "sanctions_screening": "CLEAR"
+        },
+        "authorization": {
+          "authorized_signatories": [
+            "Francis van Heerden",
+            "Bryan Maiden",
+            "General Benjii",
+            "Governor"
+          ],
+          "signature_requirement": "DUAL_SIGNATURE",
+          "approval_level": "BOARD_APPROVED",
+          "approval_date": "2025-11-07T04:44:15.665601+00:00"
+        },
+        "validity": {
+          "effective_date": "2025-11-07T04:44:15.665601+00:00",
+          "expiry_date": null,
+          "status": "ACTIVE",
+          "review_frequency": "ANNUAL"
+        },
+        "generation_timestamp": "2025-11-07T04:44:15.665601+00:00",
+        "workflow_id": "SSI-GENERATION-KORE-COLLECTIVE-1762490655"
+      },
+      "api_result": {
+        "status": "local_generation",
+        "ssi_number": "SSI-NEDS-KORE-COLLECTIVE-1762490661"
+      },
+      "status": "SUCCESS"
+    },
+    {
+      "bank": {
+        "name": "Investec Bank Limited",
+        "swift_code": "IVESZAJJ",
+        "branch_code": "580105",
+        "branch_name": "Investec Corporate Banking",
+        "branch_address": "Sandton, Johannesburg, South Africa",
+        "account_type": "CORPORATE_TREASURY",
+        "clearing_system": "SADC-RTGS"
+      },
+      "ssi_instruction": {
+        "ssi_number": "SSI-IVES-KORE-COLLECTIVE-1762490662",
+        "ssi_type": "STANDING_SETTLEMENT_INSTRUCTION",
+        "entity_details": {
+          "entity_name": "Kore Collective Pty Ltd",
+          "registration_number": "2020/118214/07",
+          "entity_type": "PROPRIETARY_LIMITED",
+          "jurisdiction": "SOUTH_AFRICA"
+        },
+        "primary_beneficiary": {
+          "name": "Kore Collective Pty Ltd",
+          "account_number": "5801050762490662",
+          "bank_name": "Investec Bank Limited",
+          "swift_bic": "IVESZAJJ",
+          "branch_code": "580105",
+          "branch_name": "Investec Corporate Banking",
+          "bank_address": "Sandton, Johannesburg, South Africa",
+          "account_type": "CORPORATE_TREASURY"
+        },
+        "alternative_beneficiaries": [
+          {
+            "name": "Francis van Heerden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Bryan Maiden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "BFJ Consulting",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Ambient Morrison Connect",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Brett Riley",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "David Ford",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Deon Strydom",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          }
+        ],
+        "approved_limits": {
+          "eur": {
+            "amount": 8400000000000.0,
+            "currency": "EUR",
+            "formatted": "8,400,000,000,000.00 EUR",
+            "description": "8.4 Trillion EUR"
+          },
+          "zar": {
+            "amount": 160000000000000.0,
+            "currency": "ZAR",
+            "formatted": "160,000,000,000,000.00 ZAR",
+            "description": "160 Trillion ZAR"
+          }
+        },
+        "settlement_instructions": {
+          "settlement_method": "RTGS",
+          "settlement_currency": [
+            "ZAR",
+            "EUR",
+            "USD"
+          ],
+          "correspondent_bank": "South African Reserve Bank",
+          "correspondent_swift": "SARBZAJJ",
+          "clearing_system": "SADC-RTGS",
+          "settlement_account": "IVESZAJJ-SARB-SETTLEMENT"
+        },
+        "routing_instructions": {
+          "intermediary_bank_1": {
+            "name": "Investec Bank Limited",
+            "swift_bic": "IVESZAJJ",
+            "account": "NOSTRO-IVES-MAIN"
+          },
+          "intermediary_bank_2": {
+            "name": "South African Reserve Bank",
+            "swift_bic": "SARBZAJJ",
+            "account": "RTGS-SETTLEMENT-MAIN"
+          }
+        },
+        "compliance_codes": {
+          "purpose_code": "1000",
+          "regulatory_code": "B01",
+          "transaction_type": "CORPORATE_TREASURY",
+          "aml_classification": "ULTRA_HIGH_VALUE_CORPORATE",
+          "kyc_status": "VERIFIED",
+          "sanctions_screening": "CLEAR"
+        },
+        "authorization": {
+          "authorized_signatories": [
+            "Francis van Heerden",
+            "Bryan Maiden",
+            "General Benjii",
+            "Governor"
+          ],
+          "signature_requirement": "DUAL_SIGNATURE",
+          "approval_level": "BOARD_APPROVED",
+          "approval_date": "2025-11-07T04:44:15.665601+00:00"
+        },
+        "validity": {
+          "effective_date": "2025-11-07T04:44:15.665601+00:00",
+          "expiry_date": null,
+          "status": "ACTIVE",
+          "review_frequency": "ANNUAL"
+        },
+        "generation_timestamp": "2025-11-07T04:44:15.665601+00:00",
+        "workflow_id": "SSI-GENERATION-KORE-COLLECTIVE-1762490655"
+      },
+      "api_result": {
+        "status": "local_generation",
+        "ssi_number": "SSI-IVES-KORE-COLLECTIVE-1762490662"
+      },
+      "status": "SUCCESS"
+    },
+    {
+      "bank": {
+        "name": "African Bank",
+        "swift_code": "AFRCZAJJ",
+        "branch_code": "430000",
+        "branch_name": "African Bank Corporate",
+        "branch_address": "Midrand, South Africa",
+        "account_type": "BUSINESS_ACCOUNT",
+        "clearing_system": "SADC-RTGS"
+      },
+      "ssi_instruction": {
+        "ssi_number": "SSI-AFRC-KORE-COLLECTIVE-1762490663",
+        "ssi_type": "STANDING_SETTLEMENT_INSTRUCTION",
+        "entity_details": {
+          "entity_name": "Kore Collective Pty Ltd",
+          "registration_number": "2020/118214/07",
+          "entity_type": "PROPRIETARY_LIMITED",
+          "jurisdiction": "SOUTH_AFRICA"
+        },
+        "primary_beneficiary": {
+          "name": "Kore Collective Pty Ltd",
+          "account_number": "4300000762490663",
+          "bank_name": "African Bank",
+          "swift_bic": "AFRCZAJJ",
+          "branch_code": "430000",
+          "branch_name": "African Bank Corporate",
+          "bank_address": "Midrand, South Africa",
+          "account_type": "BUSINESS_ACCOUNT"
+        },
+        "alternative_beneficiaries": [
+          {
+            "name": "Francis van Heerden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Bryan Maiden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "BFJ Consulting",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Ambient Morrison Connect",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Brett Riley",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "David Ford",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Deon Strydom",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          }
+        ],
+        "approved_limits": {
+          "eur": {
+            "amount": 8400000000000.0,
+            "currency": "EUR",
+            "formatted": "8,400,000,000,000.00 EUR",
+            "description": "8.4 Trillion EUR"
+          },
+          "zar": {
+            "amount": 160000000000000.0,
+            "currency": "ZAR",
+            "formatted": "160,000,000,000,000.00 ZAR",
+            "description": "160 Trillion ZAR"
+          }
+        },
+        "settlement_instructions": {
+          "settlement_method": "RTGS",
+          "settlement_currency": [
+            "ZAR",
+            "EUR",
+            "USD"
+          ],
+          "correspondent_bank": "South African Reserve Bank",
+          "correspondent_swift": "SARBZAJJ",
+          "clearing_system": "SADC-RTGS",
+          "settlement_account": "AFRCZAJJ-SARB-SETTLEMENT"
+        },
+        "routing_instructions": {
+          "intermediary_bank_1": {
+            "name": "African Bank",
+            "swift_bic": "AFRCZAJJ",
+            "account": "NOSTRO-AFRC-MAIN"
+          },
+          "intermediary_bank_2": {
+            "name": "South African Reserve Bank",
+            "swift_bic": "SARBZAJJ",
+            "account": "RTGS-SETTLEMENT-MAIN"
+          }
+        },
+        "compliance_codes": {
+          "purpose_code": "1000",
+          "regulatory_code": "B01",
+          "transaction_type": "CORPORATE_TREASURY",
+          "aml_classification": "ULTRA_HIGH_VALUE_CORPORATE",
+          "kyc_status": "VERIFIED",
+          "sanctions_screening": "CLEAR"
+        },
+        "authorization": {
+          "authorized_signatories": [
+            "Francis van Heerden",
+            "Bryan Maiden",
+            "General Benjii",
+            "Governor"
+          ],
+          "signature_requirement": "DUAL_SIGNATURE",
+          "approval_level": "BOARD_APPROVED",
+          "approval_date": "2025-11-07T04:44:15.665601+00:00"
+        },
+        "validity": {
+          "effective_date": "2025-11-07T04:44:15.665601+00:00",
+          "expiry_date": null,
+          "status": "ACTIVE",
+          "review_frequency": "ANNUAL"
+        },
+        "generation_timestamp": "2025-11-07T04:44:15.665601+00:00",
+        "workflow_id": "SSI-GENERATION-KORE-COLLECTIVE-1762490655"
+      },
+      "api_result": {
+        "status": "local_generation",
+        "ssi_number": "SSI-AFRC-KORE-COLLECTIVE-1762490663"
+      },
+      "status": "SUCCESS"
+    },
+    {
+      "bank": {
+        "name": "Sasfin Bank",
+        "swift_code": "SASFZAJJ",
+        "branch_code": "683000",
+        "branch_name": "Sasfin Corporate Banking",
+        "branch_address": "Johannesburg, South Africa",
+        "account_type": "CORPORATE_ACCOUNT",
+        "clearing_system": "SADC-RTGS"
+      },
+      "ssi_instruction": {
+        "ssi_number": "SSI-SASF-KORE-COLLECTIVE-1762490665",
+        "ssi_type": "STANDING_SETTLEMENT_INSTRUCTION",
+        "entity_details": {
+          "entity_name": "Kore Collective Pty Ltd",
+          "registration_number": "2020/118214/07",
+          "entity_type": "PROPRIETARY_LIMITED",
+          "jurisdiction": "SOUTH_AFRICA"
+        },
+        "primary_beneficiary": {
+          "name": "Kore Collective Pty Ltd",
+          "account_number": "6830000762490665",
+          "bank_name": "Sasfin Bank",
+          "swift_bic": "SASFZAJJ",
+          "branch_code": "683000",
+          "branch_name": "Sasfin Corporate Banking",
+          "bank_address": "Johannesburg, South Africa",
+          "account_type": "CORPORATE_ACCOUNT"
+        },
+        "alternative_beneficiaries": [
+          {
+            "name": "Francis van Heerden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Bryan Maiden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "BFJ Consulting",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Ambient Morrison Connect",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Brett Riley",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "David Ford",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Deon Strydom",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          }
+        ],
+        "approved_limits": {
+          "eur": {
+            "amount": 8400000000000.0,
+            "currency": "EUR",
+            "formatted": "8,400,000,000,000.00 EUR",
+            "description": "8.4 Trillion EUR"
+          },
+          "zar": {
+            "amount": 160000000000000.0,
+            "currency": "ZAR",
+            "formatted": "160,000,000,000,000.00 ZAR",
+            "description": "160 Trillion ZAR"
+          }
+        },
+        "settlement_instructions": {
+          "settlement_method": "RTGS",
+          "settlement_currency": [
+            "ZAR",
+            "EUR",
+            "USD"
+          ],
+          "correspondent_bank": "South African Reserve Bank",
+          "correspondent_swift": "SARBZAJJ",
+          "clearing_system": "SADC-RTGS",
+          "settlement_account": "SASFZAJJ-SARB-SETTLEMENT"
+        },
+        "routing_instructions": {
+          "intermediary_bank_1": {
+            "name": "Sasfin Bank",
+            "swift_bic": "SASFZAJJ",
+            "account": "NOSTRO-SASF-MAIN"
+          },
+          "intermediary_bank_2": {
+            "name": "South African Reserve Bank",
+            "swift_bic": "SARBZAJJ",
+            "account": "RTGS-SETTLEMENT-MAIN"
+          }
+        },
+        "compliance_codes": {
+          "purpose_code": "1000",
+          "regulatory_code": "B01",
+          "transaction_type": "CORPORATE_TREASURY",
+          "aml_classification": "ULTRA_HIGH_VALUE_CORPORATE",
+          "kyc_status": "VERIFIED",
+          "sanctions_screening": "CLEAR"
+        },
+        "authorization": {
+          "authorized_signatories": [
+            "Francis van Heerden",
+            "Bryan Maiden",
+            "General Benjii",
+            "Governor"
+          ],
+          "signature_requirement": "DUAL_SIGNATURE",
+          "approval_level": "BOARD_APPROVED",
+          "approval_date": "2025-11-07T04:44:15.665601+00:00"
+        },
+        "validity": {
+          "effective_date": "2025-11-07T04:44:15.665601+00:00",
+          "expiry_date": null,
+          "status": "ACTIVE",
+          "review_frequency": "ANNUAL"
+        },
+        "generation_timestamp": "2025-11-07T04:44:15.665601+00:00",
+        "workflow_id": "SSI-GENERATION-KORE-COLLECTIVE-1762490655"
+      },
+      "api_result": {
+        "status": "local_generation",
+        "ssi_number": "SSI-SASF-KORE-COLLECTIVE-1762490665"
+      },
+      "status": "SUCCESS"
+    },
+    {
+      "bank": {
+        "name": "Ithala Development Finance Corporation",
+        "swift_code": "ITHLZAJJ",
+        "branch_code": "950000",
+        "branch_name": "Ithala Corporate",
+        "branch_address": "Durban, South Africa",
+        "account_type": "DEVELOPMENT_FINANCE",
+        "clearing_system": "SADC-RTGS"
+      },
+      "ssi_instruction": {
+        "ssi_number": "SSI-ITHL-KORE-COLLECTIVE-1762490666",
+        "ssi_type": "STANDING_SETTLEMENT_INSTRUCTION",
+        "entity_details": {
+          "entity_name": "Kore Collective Pty Ltd",
+          "registration_number": "2020/118214/07",
+          "entity_type": "PROPRIETARY_LIMITED",
+          "jurisdiction": "SOUTH_AFRICA"
+        },
+        "primary_beneficiary": {
+          "name": "Kore Collective Pty Ltd",
+          "account_number": "9500000762490666",
+          "bank_name": "Ithala Development Finance Corporation",
+          "swift_bic": "ITHLZAJJ",
+          "branch_code": "950000",
+          "branch_name": "Ithala Corporate",
+          "bank_address": "Durban, South Africa",
+          "account_type": "DEVELOPMENT_FINANCE"
+        },
+        "alternative_beneficiaries": [
+          {
+            "name": "Francis van Heerden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Bryan Maiden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "BFJ Consulting",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Ambient Morrison Connect",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Brett Riley",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "David Ford",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Deon Strydom",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          }
+        ],
+        "approved_limits": {
+          "eur": {
+            "amount": 8400000000000.0,
+            "currency": "EUR",
+            "formatted": "8,400,000,000,000.00 EUR",
+            "description": "8.4 Trillion EUR"
+          },
+          "zar": {
+            "amount": 160000000000000.0,
+            "currency": "ZAR",
+            "formatted": "160,000,000,000,000.00 ZAR",
+            "description": "160 Trillion ZAR"
+          }
+        },
+        "settlement_instructions": {
+          "settlement_method": "RTGS",
+          "settlement_currency": [
+            "ZAR",
+            "EUR",
+            "USD"
+          ],
+          "correspondent_bank": "South African Reserve Bank",
+          "correspondent_swift": "SARBZAJJ",
+          "clearing_system": "SADC-RTGS",
+          "settlement_account": "ITHLZAJJ-SARB-SETTLEMENT"
+        },
+        "routing_instructions": {
+          "intermediary_bank_1": {
+            "name": "Ithala Development Finance Corporation",
+            "swift_bic": "ITHLZAJJ",
+            "account": "NOSTRO-ITHL-MAIN"
+          },
+          "intermediary_bank_2": {
+            "name": "South African Reserve Bank",
+            "swift_bic": "SARBZAJJ",
+            "account": "RTGS-SETTLEMENT-MAIN"
+          }
+        },
+        "compliance_codes": {
+          "purpose_code": "1000",
+          "regulatory_code": "B01",
+          "transaction_type": "CORPORATE_TREASURY",
+          "aml_classification": "ULTRA_HIGH_VALUE_CORPORATE",
+          "kyc_status": "VERIFIED",
+          "sanctions_screening": "CLEAR"
+        },
+        "authorization": {
+          "authorized_signatories": [
+            "Francis van Heerden",
+            "Bryan Maiden",
+            "General Benjii",
+            "Governor"
+          ],
+          "signature_requirement": "DUAL_SIGNATURE",
+          "approval_level": "BOARD_APPROVED",
+          "approval_date": "2025-11-07T04:44:15.665601+00:00"
+        },
+        "validity": {
+          "effective_date": "2025-11-07T04:44:15.665601+00:00",
+          "expiry_date": null,
+          "status": "ACTIVE",
+          "review_frequency": "ANNUAL"
+        },
+        "generation_timestamp": "2025-11-07T04:44:15.665601+00:00",
+        "workflow_id": "SSI-GENERATION-KORE-COLLECTIVE-1762490655"
+      },
+      "api_result": {
+        "status": "local_generation",
+        "ssi_number": "SSI-ITHL-KORE-COLLECTIVE-1762490666"
+      },
+      "status": "SUCCESS"
+    },
+    {
+      "bank": {
+        "name": "Bidvest Bank",
+        "swift_code": "BIDVZAJJ",
+        "branch_code": "462005",
+        "branch_name": "Bidvest Corporate Banking",
+        "branch_address": "Johannesburg, South Africa",
+        "account_type": "CORPORATE_ACCOUNT",
+        "clearing_system": "SADC-RTGS"
+      },
+      "ssi_instruction": {
+        "ssi_number": "SSI-BIDV-KORE-COLLECTIVE-1762490667",
+        "ssi_type": "STANDING_SETTLEMENT_INSTRUCTION",
+        "entity_details": {
+          "entity_name": "Kore Collective Pty Ltd",
+          "registration_number": "2020/118214/07",
+          "entity_type": "PROPRIETARY_LIMITED",
+          "jurisdiction": "SOUTH_AFRICA"
+        },
+        "primary_beneficiary": {
+          "name": "Kore Collective Pty Ltd",
+          "account_number": "4620050762490667",
+          "bank_name": "Bidvest Bank",
+          "swift_bic": "BIDVZAJJ",
+          "branch_code": "462005",
+          "branch_name": "Bidvest Corporate Banking",
+          "bank_address": "Johannesburg, South Africa",
+          "account_type": "CORPORATE_ACCOUNT"
+        },
+        "alternative_beneficiaries": [
+          {
+            "name": "Francis van Heerden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Bryan Maiden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "BFJ Consulting",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Ambient Morrison Connect",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Brett Riley",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "David Ford",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Deon Strydom",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          }
+        ],
+        "approved_limits": {
+          "eur": {
+            "amount": 8400000000000.0,
+            "currency": "EUR",
+            "formatted": "8,400,000,000,000.00 EUR",
+            "description": "8.4 Trillion EUR"
+          },
+          "zar": {
+            "amount": 160000000000000.0,
+            "currency": "ZAR",
+            "formatted": "160,000,000,000,000.00 ZAR",
+            "description": "160 Trillion ZAR"
+          }
+        },
+        "settlement_instructions": {
+          "settlement_method": "RTGS",
+          "settlement_currency": [
+            "ZAR",
+            "EUR",
+            "USD"
+          ],
+          "correspondent_bank": "South African Reserve Bank",
+          "correspondent_swift": "SARBZAJJ",
+          "clearing_system": "SADC-RTGS",
+          "settlement_account": "BIDVZAJJ-SARB-SETTLEMENT"
+        },
+        "routing_instructions": {
+          "intermediary_bank_1": {
+            "name": "Bidvest Bank",
+            "swift_bic": "BIDVZAJJ",
+            "account": "NOSTRO-BIDV-MAIN"
+          },
+          "intermediary_bank_2": {
+            "name": "South African Reserve Bank",
+            "swift_bic": "SARBZAJJ",
+            "account": "RTGS-SETTLEMENT-MAIN"
+          }
+        },
+        "compliance_codes": {
+          "purpose_code": "1000",
+          "regulatory_code": "B01",
+          "transaction_type": "CORPORATE_TREASURY",
+          "aml_classification": "ULTRA_HIGH_VALUE_CORPORATE",
+          "kyc_status": "VERIFIED",
+          "sanctions_screening": "CLEAR"
+        },
+        "authorization": {
+          "authorized_signatories": [
+            "Francis van Heerden",
+            "Bryan Maiden",
+            "General Benjii",
+            "Governor"
+          ],
+          "signature_requirement": "DUAL_SIGNATURE",
+          "approval_level": "BOARD_APPROVED",
+          "approval_date": "2025-11-07T04:44:15.665601+00:00"
+        },
+        "validity": {
+          "effective_date": "2025-11-07T04:44:15.665601+00:00",
+          "expiry_date": null,
+          "status": "ACTIVE",
+          "review_frequency": "ANNUAL"
+        },
+        "generation_timestamp": "2025-11-07T04:44:15.665601+00:00",
+        "workflow_id": "SSI-GENERATION-KORE-COLLECTIVE-1762490655"
+      },
+      "api_result": {
+        "status": "local_generation",
+        "ssi_number": "SSI-BIDV-KORE-COLLECTIVE-1762490667"
+      },
+      "status": "SUCCESS"
+    },
+    {
+      "bank": {
+        "name": "Access Bank South Africa",
+        "swift_code": "ABNGZAJJ",
+        "branch_code": "410506",
+        "branch_name": "Access Bank Corporate",
+        "branch_address": "Johannesburg, South Africa",
+        "account_type": "CORPORATE_ACCOUNT",
+        "clearing_system": "SADC-RTGS"
+      },
+      "ssi_instruction": {
+        "ssi_number": "SSI-ABNG-KORE-COLLECTIVE-1762490668",
+        "ssi_type": "STANDING_SETTLEMENT_INSTRUCTION",
+        "entity_details": {
+          "entity_name": "Kore Collective Pty Ltd",
+          "registration_number": "2020/118214/07",
+          "entity_type": "PROPRIETARY_LIMITED",
+          "jurisdiction": "SOUTH_AFRICA"
+        },
+        "primary_beneficiary": {
+          "name": "Kore Collective Pty Ltd",
+          "account_number": "4105060762490668",
+          "bank_name": "Access Bank South Africa",
+          "swift_bic": "ABNGZAJJ",
+          "branch_code": "410506",
+          "branch_name": "Access Bank Corporate",
+          "bank_address": "Johannesburg, South Africa",
+          "account_type": "CORPORATE_ACCOUNT"
+        },
+        "alternative_beneficiaries": [
+          {
+            "name": "Francis van Heerden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Bryan Maiden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "BFJ Consulting",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Ambient Morrison Connect",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Brett Riley",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "David Ford",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Deon Strydom",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          }
+        ],
+        "approved_limits": {
+          "eur": {
+            "amount": 8400000000000.0,
+            "currency": "EUR",
+            "formatted": "8,400,000,000,000.00 EUR",
+            "description": "8.4 Trillion EUR"
+          },
+          "zar": {
+            "amount": 160000000000000.0,
+            "currency": "ZAR",
+            "formatted": "160,000,000,000,000.00 ZAR",
+            "description": "160 Trillion ZAR"
+          }
+        },
+        "settlement_instructions": {
+          "settlement_method": "RTGS",
+          "settlement_currency": [
+            "ZAR",
+            "EUR",
+            "USD"
+          ],
+          "correspondent_bank": "South African Reserve Bank",
+          "correspondent_swift": "SARBZAJJ",
+          "clearing_system": "SADC-RTGS",
+          "settlement_account": "ABNGZAJJ-SARB-SETTLEMENT"
+        },
+        "routing_instructions": {
+          "intermediary_bank_1": {
+            "name": "Access Bank South Africa",
+            "swift_bic": "ABNGZAJJ",
+            "account": "NOSTRO-ABNG-MAIN"
+          },
+          "intermediary_bank_2": {
+            "name": "South African Reserve Bank",
+            "swift_bic": "SARBZAJJ",
+            "account": "RTGS-SETTLEMENT-MAIN"
+          }
+        },
+        "compliance_codes": {
+          "purpose_code": "1000",
+          "regulatory_code": "B01",
+          "transaction_type": "CORPORATE_TREASURY",
+          "aml_classification": "ULTRA_HIGH_VALUE_CORPORATE",
+          "kyc_status": "VERIFIED",
+          "sanctions_screening": "CLEAR"
+        },
+        "authorization": {
+          "authorized_signatories": [
+            "Francis van Heerden",
+            "Bryan Maiden",
+            "General Benjii",
+            "Governor"
+          ],
+          "signature_requirement": "DUAL_SIGNATURE",
+          "approval_level": "BOARD_APPROVED",
+          "approval_date": "2025-11-07T04:44:15.665601+00:00"
+        },
+        "validity": {
+          "effective_date": "2025-11-07T04:44:15.665601+00:00",
+          "expiry_date": null,
+          "status": "ACTIVE",
+          "review_frequency": "ANNUAL"
+        },
+        "generation_timestamp": "2025-11-07T04:44:15.665601+00:00",
+        "workflow_id": "SSI-GENERATION-KORE-COLLECTIVE-1762490655"
+      },
+      "api_result": {
+        "status": "local_generation",
+        "ssi_number": "SSI-ABNG-KORE-COLLECTIVE-1762490668"
+      },
+      "status": "SUCCESS"
+    },
+    {
+      "bank": {
+        "name": "Rand Merchant Bank",
+        "swift_code": "FIRNZAJJ",
+        "branch_code": "261251",
+        "branch_name": "RMB Corporate Banking",
+        "branch_address": "Sandton, Johannesburg, South Africa",
+        "account_type": "CORPORATE_TREASURY",
+        "clearing_system": "SADC-RTGS"
+      },
+      "ssi_instruction": {
+        "ssi_number": "SSI-FIRN-KORE-COLLECTIVE-1762490669",
+        "ssi_type": "STANDING_SETTLEMENT_INSTRUCTION",
+        "entity_details": {
+          "entity_name": "Kore Collective Pty Ltd",
+          "registration_number": "2020/118214/07",
+          "entity_type": "PROPRIETARY_LIMITED",
+          "jurisdiction": "SOUTH_AFRICA"
+        },
+        "primary_beneficiary": {
+          "name": "Kore Collective Pty Ltd",
+          "account_number": "2612510762490669",
+          "bank_name": "Rand Merchant Bank",
+          "swift_bic": "FIRNZAJJ",
+          "branch_code": "261251",
+          "branch_name": "RMB Corporate Banking",
+          "bank_address": "Sandton, Johannesburg, South Africa",
+          "account_type": "CORPORATE_TREASURY"
+        },
+        "alternative_beneficiaries": [
+          {
+            "name": "Francis van Heerden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Bryan Maiden",
+            "relationship": "AUTHORIZED_SIGNATORY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "BFJ Consulting",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Ambient Morrison Connect",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Brett Riley",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "David Ford",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          },
+          {
+            "name": "Deon Strydom",
+            "relationship": "AUTHORIZED_ENTITY",
+            "authorization_level": "FULL_AUTHORITY"
+          }
+        ],
+        "approved_limits": {
+          "eur": {
+            "amount": 8400000000000.0,
+            "currency": "EUR",
+            "formatted": "8,400,000,000,000.00 EUR",
+            "description": "8.4 Trillion EUR"
+          },
+          "zar": {
+            "amount": 160000000000000.0,
+            "currency": "ZAR",
+            "formatted": "160,000,000,000,000.00 ZAR",
+            "description": "160 Trillion ZAR"
+          }
+        },
+        "settlement_instructions": {
+          "settlement_method": "RTGS",
+          "settlement_currency": [
+            "ZAR",
+            "EUR",
+            "USD"
+          ],
+          "correspondent_bank": "South African Reserve Bank",
+          "correspondent_swift": "SARBZAJJ",
+          "clearing_system": "SADC-RTGS",
+          "settlement_account": "FIRNZAJJ-SARB-SETTLEMENT"
+        },
+        "routing_instructions": {
+          "intermediary_bank_1": {
+            "name": "Rand Merchant Bank",
+            "swift_bic": "FIRNZAJJ",
+            "account": "NOSTRO-FIRN-MAIN"
+          },
+          "intermediary_bank_2": {
+            "name": "South African Reserve Bank",
+            "swift_bic": "SARBZAJJ",
+            "account": "RTGS-SETTLEMENT-MAIN"
+          }
+        },
+        "compliance_codes": {
+          "purpose_code": "1000",
+          "regulatory_code": "B01",
+          "transaction_type": "CORPORATE_TREASURY",
+          "aml_classification": "ULTRA_HIGH_VALUE_CORPORATE",
+          "kyc_status": "VERIFIED",
+          "sanctions_screening": "CLEAR"
+        },
+        "authorization": {
+          "authorized_signatories": [
+            "Francis van Heerden",
+            "Bryan Maiden",
+            "General Benjii",
+            "Governor"
+          ],
+          "signature_requirement": "DUAL_SIGNATURE",
+          "approval_level": "BOARD_APPROVED",
+          "approval_date": "2025-11-07T04:44:15.665601+00:00"
+        },
+        "validity": {
+          "effective_date": "2025-11-07T04:44:15.665601+00:00",
+          "expiry_date": null,
+          "status": "ACTIVE",
+          "review_frequency": "ANNUAL"
+        },
+        "generation_timestamp": "2025-11-07T04:44:15.665601+00:00",
+        "workflow_id": "SSI-GENERATION-KORE-COLLECTIVE-1762490655"
+      },
+      "api_result": {
+        "status": "local_generation",
+        "ssi_number": "SSI-FIRN-KORE-COLLECTIVE-1762490669"
+      },
+      "status": "SUCCESS"
+    }
+  ],
+  "generation_timestamp": "2025-11-07T04:44:15.665601+00:00"
+}

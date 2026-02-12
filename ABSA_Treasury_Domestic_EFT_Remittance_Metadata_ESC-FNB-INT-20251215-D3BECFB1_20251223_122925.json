@@ -1,0 +1,83 @@
+{
+  "document_type": "DOMESTIC_EFT_REMITTANCE_SLIP",
+  "document_format": "ABSA_TREASURY_POP",
+  "generation_timestamp": "2025-12-23T12:29:25.992477+00:00",
+  "escrow_reference": "ESC-FNB-INT-20251215-D3BECFB1",
+  "kore_id": "23122512/850B4A06-ABSA-TREAS-EFT",
+  "eft_reference": "ABSA-EFT-20251223-77F69F",
+  "transaction_details": {
+    "amount": 950000000.0,
+    "currency": "ZAR",
+    "value_date": "2025-12-15",
+    "settlement_date": "2025-12-15",
+    "settlement_type": "T+0_SAME_DAY",
+    "payment_type": "DOMESTIC_EFT",
+    "status": "SETTLED"
+  },
+  "sender": {
+    "account_name": "ABSA Treasury Operations",
+    "account_number": "4092847561",
+    "bank_name": "ABSA Bank Limited",
+    "swift_code": "ABSAZAJJ",
+    "branch_code": "632005",
+    "branch_name": "ABSA Corporate & Investment Banking",
+    "bank_address": "ABSA Towers West, 15 Troye Street, Johannesburg, 2001, South Africa",
+    "account_type": "Treasury / Institutional",
+    "sort_code": "632005"
+  },
+  "beneficiary": {
+    "account_name": "Mshindi Bingwa Group Holdings",
+    "account_number": "63101835734",
+    "bank_name": "First National Bank",
+    "swift_code": "FIRNZAJJ",
+    "branch_code": "250655",
+    "branch_name": "FNB Corporate Banking",
+    "bank_address": "FNB Bank City, Simmonds Street, Johannesburg, South Africa",
+    "account_type": "CHEQUES",
+    "currency": "ZAR"
+  },
+  "original_escrow_data": {
+    "escrow_id": "ESC-FNB-INT-20251215-D3BECFB1",
+    "internal_tx_id": "FNB-INT-20251215130621-87680F0C",
+    "original_kore_id": "15122501/5DB4AC52-6A84-4AF5-BAB6-FD1A",
+    "uetr": "013b68f1-2cc7-4e75-85d6-3ce122ca3f3f",
+    "trn": "FNB-INT-20251215-FB56",
+    "amount": 950000000.0,
+    "currency": "ZAR",
+    "value_date": "2025-12-15",
+    "settlement_date": "2025-12-15",
+    "status": "SETTLED"
+  },
+  "release_codes": {
+    "certificate_hash": "38966794cedc1bb713d6c6cbd15ed30a",
+    "settlement_tx_id": "KESF-20251223-2e5509d2",
+    "release_id": "REL-20251223_122925-ba1018",
+    "compliance_cert_no": "CC-20251223-0b53ad37",
+    "primary_pid_code": "PID-P-28795D00",
+    "secondary_pid_code": "PID-S-3B84694B",
+    "verification_hash": "ff40773c7456f904dfecf6603b497d8d",
+    "eft_reference": "ABSA-EFT-20251223-77F69F"
+  },
+  "compliance": {
+    "aml_screening": "PASSED",
+    "kyc_verification": "VERIFIED",
+    "sanctions_check": "CLEARED",
+    "pep_screening": "CLEARED",
+    "risk_assessment": "DOMESTIC",
+    "compliance_framework": "SARB_EFT_REGULATIONS"
+  },
+  "authorization": {
+    "primary_signatory": "BW Maiden Governor",
+    "secondary_signatory": "General Benjii",
+    "system_authority": "settlement.executor@korenet.vip",
+    "dao_cooperative": "Kore Society Sovereign DAO Cooperative",
+    "notary_public": "Digital Notarization Applied",
+    "authorization_level": "MULTI_SIGNATURE_APPROVED"
+  },
+  "document_verification": {
+    "document_hash": "ff40773c7456f904dfecf6603b497d8d",
+    "certificate_hash": "38966794cedc1bb713d6c6cbd15ed30a",
+    "integrity_verified": true
+  },
+  "pdf_path": "ABSA_Treasury_Domestic_EFT_Remittance_Slip_ESC-FNB-INT-20251215-D3BECFB1_20251223_122925.pdf"
+}

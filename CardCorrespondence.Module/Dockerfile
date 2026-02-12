@@ -1,0 +1,23 @@
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+LABEL version="7.7.7"
+WORKDIR /app
+EXPOSE 80
+EXPOSE 443
+
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY ["CardCorrespondence.Module/CardCorrespondence.Module.csproj", "CardCorrespondence.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+RUN dotnet restore "CardCorrespondence.Module/CardCorrespondence.Module.csproj"
+COPY . .
+WORKDIR "/src/CardCorrespondence.Module"
+RUN dotnet build "CardCorrespondence.Module.csproj" -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish "CardCorrespondence.Module.csproj" -c Release -o /app/publish
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENTRYPOINT ["dotnet", "CardCorrespondence.Module.dll"]

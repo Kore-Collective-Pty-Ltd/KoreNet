@@ -15,7 +15,7 @@ spec:
   - hosts:
     - sahara.korenet.cloud
     - rrr.korenet.cloud
-    secretName: wildcardcloudcert
+    secretName: korenetcloud
   rules:
   - host: sahara.korenet.cloud
     http:

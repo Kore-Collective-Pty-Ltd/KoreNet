@@ -1,0 +1,90 @@
+{
+  "templateId": "FNB_POSTING_DEMAND_V1",
+  "templateVersion": "7.7.7",
+  "bankCode": "FNB",
+  "bankName": "First National Bank",
+  "bankSwiftCode": "FIABORJX",
+  "jurisdiction": "ZA",
+  "regulator": "SARB",
+  "templateType": "POSTING_DEMAND",
+  "letterhead": {
+    "template": "korecollective",
+    "companyName": "Kore Collective (Pty) Ltd",
+    "registrationNumber": "2020/118214/07",
+    "address": {
+      "line1": "Kore Collective Headquarters",
+      "line2": "Johannesburg, South Africa"
+    },
+    "crest": true,
+    "footer": true,
+    "confidentialityNotice": "CONFIDENTIAL - BANKING OPERATIONS"
+  },
+  "document": {
+    "title": "POSTING DEMAND NOTICE",
+    "subtitle": "Formal Request for Ledger Posting Completion",
+    "sections": [
+      {
+        "id": "reference",
+        "title": "Reference Details",
+        "fields": [
+          { "label": "KoreID", "placeholder": "{{koreId}}" },
+          { "label": "Correlation ID", "placeholder": "{{correlationId}}" },
+          { "label": "UETR", "placeholder": "{{uetr}}" },
+          { "label": "Date of Notice", "placeholder": "{{noticeDate}}" },
+          { "label": "SLA Breach Duration", "placeholder": "{{slaDurationHours}} hours" }
+        ]
+      },
+      {
+        "id": "transaction",
+        "title": "Transaction Details",
+        "fields": [
+          { "label": "Amount", "placeholder": "{{currency}} {{amount}}" },
+          { "label": "Value Date", "placeholder": "{{valueDate}}" },
+          { "label": "Message Type", "placeholder": "{{messageType}}" },
+          { "label": "Sender Reference", "placeholder": "{{senderReference}}" },
+          { "label": "Beneficiary", "placeholder": "{{beneficiaryName}}" }
+        ]
+      },
+      {
+        "id": "acknowledgment",
+        "title": "Acknowledgment Evidence",
+        "content": "We have received confirmation that the above-referenced transaction was acknowledged by First National Bank on {{ackTimestamp}}. The acknowledgment reference is {{ackReference}}. According to our records and the applicable settlement rules, the funds should have been posted to the beneficiary account within the standard settlement window."
+      },
+      {
+        "id": "demand",
+        "title": "Formal Demand",
+        "content": "We hereby formally request that First National Bank:\n\n1. Complete the posting of the above-referenced funds to the beneficiary account immediately;\n2. Provide written confirmation of the posting completion within 24 hours;\n3. Explain any delay in posting if applicable;\n4. Confirm the current status of the funds in your internal ledger systems.\n\nFailure to respond within the specified timeframe may result in escalation to the South African Reserve Bank (SARB) and initiation of formal dispute resolution procedures."
+      },
+      {
+        "id": "contact",
+        "title": "Contact Information",
+        "content": "Please direct all responses to:\nKoreNet Treasury Operations\nEmail: treasury-ops@korenet.cloud\nReference: {{koreId}}"
+      }
+    ]
+  },
+  "signatures": {
+    "required": true,
+    "signatories": [
+      {
+        "name": "BW Maiden",
+        "title": "Governor",
+        "organization": "Kore Collective"
+      }
+    ],
+    "lickSignature": {
+      "enabled": true,
+      "variant": "sovereign"
+    }
+  },
+  "escalationPath": {
+    "tier1": "FNB Treasury Operations",
+    "tier2": "FNB Compliance Department",
+    "tier3": "SARB Payment Systems Division",
+    "tier4": "SARB Governor's Office"
+  },
+  "metadata": {
+    "createdAt": "2026-01-13T00:00:00Z",
+    "createdBy": "KoreNet Ledger Assertion Engine",
+    "version": "7.7.7"
+  }
+}

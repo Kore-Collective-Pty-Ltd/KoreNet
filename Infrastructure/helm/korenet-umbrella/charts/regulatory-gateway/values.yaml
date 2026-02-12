@@ -1,0 +1,92 @@
+replicaCount: 1
+
+image:
+  repository: korenetsacr.azurecr.io/regulatory-gateway
+  tag: "7.7.10"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: acr-secret
+
+service:
+  type: ClusterIP
+  port: 8080
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: sarb.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: ofac.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: ecb.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: fed.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: pboc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: cbuae.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: deutschebank.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: bundesbank.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: boe.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: barclays.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - sarb.korenet.cloud
+        - ofac.korenet.cloud
+        - ecb.korenet.cloud
+        - fed.korenet.cloud
+        - pboc.korenet.cloud
+        - cbuae.korenet.cloud
+        - deutschebank.korenet.cloud
+        - bundesbank.korenet.cloud
+        - boe.korenet.cloud
+        - barclays.korenet.cloud
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: POSTGRESQL_CONNECTION_STRING
+    value: "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;Password=S!exy!@#12345;Ssl Mode=Require;Trust Server Certificate=true;"
+  - name: ConnectionStrings__PostgreSQL
+    value: "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;Password=S!exy!@#12345;Ssl Mode=Require;Trust Server Certificate=true;"

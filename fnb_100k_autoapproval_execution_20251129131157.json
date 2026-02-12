@@ -1,0 +1,28 @@
+{
+  "kore_id": "KORE-TXN-B79C0CF4-1157",
+  "uetr": "4ace97bd-8e02-4e9a-9526-0722c7b76a66",
+  "timestamp": "2025-11-29T13:11:57.765723+00:00",
+  "endpoints_tried": [
+    {
+      "endpoint": "kip/execute",
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    {
+      "endpoint": "AutoApproval/force-execute",
+      "status": 200,
+      "response": "{\"success\":true,\"message\":\"Force execution completed for all approved payments\",\"totalExecuted\":0,\"authorizedBy\":[\"bryan.maiden@korenet.vip\",\"general.benjii@korenet.vip\"],\"executedPayments\":[],\"timestamp\":\"2025-11-29T13:11:58.3791965Z\"}"
+    },
+    {
+      "endpoint": "nostro-transfer",
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    },
+    {
+      "endpoint": "omniversal/execute-transfer",
+      "status": 401,
+      "response": "LICK authentication failed: invalid signature"
+    }
+  ],
+  "success": false
+}

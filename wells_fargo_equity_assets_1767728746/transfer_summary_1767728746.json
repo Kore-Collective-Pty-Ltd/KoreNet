@@ -1,0 +1,16 @@
+{
+  "execution_timestamp": "2026-01-06T19:45:46.480257+00:00",
+  "session_id": "1767728746",
+  "transfer_id": "FDW-20260106-21F4",
+  "kore_id": "KORE-TXN-B47ECB73-26010619",
+  "uetr": "2373E506-AFEF-49A6-A6C2-4A3FBD7C2F73",
+  "amount": 2000000.0,
+  "currency": "USD",
+  "beneficiary": "EQUITY ASSETS INTERNATIONAL",
+  "account": "1301599765",
+  "bank": "Wells Fargo Bank N.A.",
+  "routing": "121000248",
+  "swift": "WFBIUS6SXXX",
+  "post_settlement_monitoring": true,
+  "status": "COMPLETED"
+}

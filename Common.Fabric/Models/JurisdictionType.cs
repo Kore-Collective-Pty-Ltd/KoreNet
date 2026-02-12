@@ -7,6 +7,8 @@ namespace Common.Fabric.Models
         Ithala = 2,
         Oman = 3,
         Philippines = 4,
-        HongKong = 5
+        HongKong = 5,
+        US = 6,
+        JPMorgan = 7
     }
 }

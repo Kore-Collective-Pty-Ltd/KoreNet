@@ -1,0 +1,472 @@
+{
+  "report_metadata": {
+    "report_id": "DEEP-TRACE-REPORT-20260131_184400",
+    "report_type": "COMPREHENSIVE_FUND_LOCATION_INVESTIGATION",
+    "generated_at": "2026-01-31T18:44:00.107011+00:00",
+    "generated_by": "KoreNet Deep Trace System",
+    "output_directory": "/home/ubuntu/repos/KoreNet/jukruti_logistics_4b_100m_deep_trace_20260131_184141"
+  },
+  "executive_summary": {
+    "investigation_subject": "4B ZAR + 100M ZAR transfers to Jukruti Logistics Pty Ltd",
+    "total_amount_investigated": "R4,100,000,000.00",
+    "beneficiary": "JUKRUTI LOGISTICS PTY LTD",
+    "beneficiary_account": "4110362532",
+    "beneficiary_bank": "ABSA Bank (ABSAZAJJ)",
+    "critical_finding": "FUNDS NOT CREDITED TO BENEFICIARY ACCOUNT",
+    "discrepancy_amount": "R4,100,000,000.00",
+    "expected_balance": "R4,100,614,715.00",
+    "actual_balance": "R614,715.00",
+    "fund_status": {
+      "korenet_internal_status": "SUCCESS",
+      "actual_beneficiary_status": "NOT_RECEIVED",
+      "visibility_state": "MISMATCH",
+      "spendable": false
+    },
+    "most_likely_fund_location": "ABSA Internal Suspense Account or Treasury Operations Queue",
+    "recommended_action": "Immediate GBCC escalation to ABSA Treasury Operations"
+  },
+  "detailed_analysis": {
+    "trace_id": "TRACE-JUKRUTI-20260131_184400-90D9CD31",
+    "trace_type": "DEEP_FUND_LOCATION_INVESTIGATION",
+    "generated_at": "2026-01-31T18:44:00.107011+00:00",
+    "investigation_scope": "4B ZAR + 100M ZAR transfers to Jukruti Logistics",
+    "beneficiary_details": {
+      "name": "JUKRUTI LOGISTICS PTY LTD",
+      "account": "4110362532",
+      "bank": "ABSA Bank",
+      "swift": "ABSAZAJJ",
+      "branch_code": "250655",
+      "signatory": "Mr JJ Dumba",
+      "address": "25 Van Riebeeck St, Olifantshoek, 8450",
+      "company_registration": "2014/215965/07"
+    },
+    "transactions_investigated": [
+      {
+        "payment_id": "RESEND-100M-5CC0D3BC",
+        "kore_id": "KORE-TXN-13012615/B330-845F",
+        "uetr": "3f9b8c0f-d3aa-46b2-a4cf-f8b6ea4c4955",
+        "amount": "100000000.00",
+        "currency": "ZAR",
+        "formatted_amount": "R100,000,000.00",
+        "execution_date": "2026-01-13T18:26:15+00:00",
+        "source_vault": "ABSA-SOVEREIGN-PERPETUAL-20251113",
+        "source_account": "KC-ABSA-TREASURY-001",
+        "trace_levels": {
+          "level_1_initiation": {
+            "status": "COMPLETED",
+            "timestamp": "2026-01-13T18:26:15+00:00",
+            "source_vault_debited": true,
+            "korenet_internal_status": "SUCCESS"
+          },
+          "level_2_routing": {
+            "status": "COMPLETED",
+            "route": "ABSA Internal Transfer (Same Bank)",
+            "swift_code": "ABSAZAJJ",
+            "routing_type": "INTRABANK"
+          },
+          "level_3_settlement": {
+            "status": "UNKNOWN",
+            "settlement_network": "SARB RTGS / ABSA Internal",
+            "settlement_confirmation": "NOT_VERIFIED",
+            "pasa_rail_crossing": "UNCONFIRMED",
+            "node_desk_confirmation": "MISSING"
+          },
+          "level_4_posting": {
+            "status": "NOT_POSTED",
+            "beneficiary_account_credited": false,
+            "visibility_state": "NOT_VISIBLE",
+            "apo_state": "UNKNOWN"
+          },
+          "level_5_availability": {
+            "status": "NOT_AVAILABLE",
+            "spendable": false,
+            "funds_accessible": false
+          }
+        },
+        "discrepancy_identified": true,
+        "discrepancy_type": "FUNDS_NOT_CREDITED_TO_BENEFICIARY",
+        "discrepancy_amount": "100000000.00"
+      },
+      {
+        "payment_id": "T0-4B-281B31E0",
+        "kore_id": "KORE-TXN-13012615/5ADC-B31B",
+        "uetr": "cdbebaf2-1419-4786-a94a-4c0faebe9668",
+        "amount": "4000000000.00",
+        "currency": "ZAR",
+        "formatted_amount": "R4,000,000,000.00",
+        "execution_date": "2026-01-13T18:26:15+00:00",
+        "source_vault": "ABSA-SOVEREIGN-PERPETUAL-20251113",
+        "source_account": "KC-ABSA-TREASURY-001",
+        "trace_levels": {
+          "level_1_initiation": {
+            "status": "COMPLETED",
+            "timestamp": "2026-01-13T18:26:15+00:00",
+            "source_vault_debited": true,
+            "korenet_internal_status": "SUCCESS"
+          },
+          "level_2_routing": {
+            "status": "COMPLETED",
+            "route": "ABSA Internal Transfer (Same Bank)",
+            "swift_code": "ABSAZAJJ",
+            "routing_type": "INTRABANK"
+          },
+          "level_3_settlement": {
+            "status": "UNKNOWN",
+            "settlement_network": "SARB RTGS / ABSA Internal",
+            "settlement_confirmation": "NOT_VERIFIED",
+            "pasa_rail_crossing": "UNCONFIRMED",
+            "node_desk_confirmation": "MISSING"
+          },
+          "level_4_posting": {
+            "status": "NOT_POSTED",
+            "beneficiary_account_credited": false,
+            "visibility_state": "NOT_VISIBLE",
+            "apo_state": "UNKNOWN"
+          },
+          "level_5_availability": {
+            "status": "NOT_AVAILABLE",
+            "spendable": false,
+            "funds_accessible": false
+          }
+        },
+        "discrepancy_identified": true,
+        "discrepancy_type": "FUNDS_NOT_CREDITED_TO_BENEFICIARY",
+        "discrepancy_amount": "4000000000.00"
+      }
+    ],
+    "mt950_statement_analysis": {
+      "statement_date": "2026-01-27T14:34:20+00:00",
+      "opening_balance": "85000.00",
+      "closing_balance": "614715.00",
+      "available_balance": "614715.00",
+      "expected_balance_if_settled": "R4,100,614,715.00",
+      "actual_balance": "R614,715.00",
+      "discrepancy": "R4,100,000,000.00",
+      "discrepancy_analysis": "CRITICAL - Funds not visible in beneficiary account"
+    },
+    "fund_location_analysis": {
+      "possible_locations": [
+        {
+          "location": "ABSA Sovereign Perpetual Vault (Source)",
+          "vault_id": "ABSA-SOVEREIGN-PERPETUAL-20251113",
+          "probability": "LOW",
+          "reason": "Execution summary shows SUCCESS status, implying debit occurred"
+        },
+        {
+          "location": "ABSA Internal Suspense Account",
+          "probability": "HIGH",
+          "reason": "Intrabank transfers may be held in suspense pending compliance/AML review"
+        },
+        {
+          "location": "SARB RTGS Settlement Queue",
+          "probability": "MEDIUM",
+          "reason": "High-value transfers may be queued for RTGS settlement confirmation"
+        },
+        {
+          "location": "ABSA Treasury Operations Queue",
+          "probability": "HIGH",
+          "reason": "4.1B ZAR total requires treasury approval and manual processing"
+        },
+        {
+          "location": "Compliance/AML Hold",
+          "probability": "HIGH",
+          "reason": "High-value transfer to business account triggers enhanced due diligence"
+        },
+        {
+          "location": "KoreNet Escrow (Unreleased)",
+          "probability": "MEDIUM",
+          "reason": "Escrow may not have been fully released despite SUCCESS status"
+        }
+      ],
+      "investigation_findings": [
+        {
+          "finding_id": "FIND-001",
+          "severity": "CRITICAL",
+          "finding": "MT950 statement shows closing balance of R614,715 vs expected R4,100,614,715",
+          "implication": "4.1B ZAR has not been credited to beneficiary account"
+        },
+        {
+          "finding_id": "FIND-002",
+          "severity": "HIGH",
+          "finding": "Execution summary shows SUCCESS but no corresponding credit in beneficiary account",
+          "implication": "KoreNet internal status does not reflect actual bank posting status"
+        },
+        {
+          "finding_id": "FIND-003",
+          "severity": "HIGH",
+          "finding": "PASA rail crossing confirmation is missing",
+          "implication": "Settlement may not have completed through SARB RTGS"
+        },
+        {
+          "finding_id": "FIND-004",
+          "severity": "MEDIUM",
+          "finding": "No bank ACK received for either transaction",
+          "implication": "ABSA has not confirmed receipt/posting of funds"
+        },
+        {
+          "finding_id": "FIND-005",
+          "severity": "HIGH",
+          "finding": "APO state shows SUCCESS but funds are not SPENDABLE at beneficiary",
+          "implication": "Visibility state mismatch - internal vs external ledger discrepancy"
+        }
+      ]
+    },
+    "ledger_trace": {
+      "hummingbird_trace": {
+        "trace_type": "HUMMINGBIRD",
+        "levels_traced": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "level_1_source_debit": {
+          "status": "CONFIRMED",
+          "vault": "ABSA-SOVEREIGN-PERPETUAL-20251113",
+          "debit_amount": "R4,100,000,000.00",
+          "debit_timestamp": "2026-01-13T18:26:15+00:00"
+        },
+        "level_2_routing_path": {
+          "status": "CONFIRMED",
+          "route": "ABSA Internal \u2192 ABSAZAJJ Branch 250655",
+          "intermediaries": "None (Intrabank)"
+        },
+        "level_3_settlement_layer": {
+          "status": "UNCONFIRMED",
+          "settlement_network": "SARB RTGS / ABSA Internal",
+          "confirmation_received": false
+        },
+        "level_4_posting_layer": {
+          "status": "NOT_POSTED",
+          "beneficiary_credit": false,
+          "posting_timestamp": null
+        },
+        "level_5_availability_layer": {
+          "status": "NOT_AVAILABLE",
+          "spendable": false,
+          "visible_to_beneficiary": false
+        }
+      },
+      "sniff_sniff_trace": {
+        "trace_type": "SNIFF_SNIFF",
+        "levels_traced": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "anomalies_detected": [
+          {
+            "level": 3,
+            "anomaly": "Settlement confirmation gap",
+            "detail": "No SARB RTGS confirmation or ABSA internal settlement ACK"
+          },
+          {
+            "level": 4,
+            "anomaly": "Posting failure",
+            "detail": "Funds not posted to beneficiary account 4110362532"
+          },
+          {
+            "level": 5,
+            "anomaly": "Visibility mismatch",
+            "detail": "KoreNet shows SUCCESS but beneficiary cannot see/access funds"
+          }
+        ],
+        "trace_conclusion": "Funds appear stuck between Level 2 (Routing) and Level 4 (Posting)"
+      },
+      "deep_downstream_trace": {
+        "trace_type": "DEEP_DOWNSTREAM",
+        "trace_depth": "VERBOSE",
+        "source_ledger": {
+          "ledger_name": "ABSA Sovereign Perpetual Vault Ledger",
+          "ledger_id": "ABSA-SOVEREIGN-PERPETUAL-20251113",
+          "system": "KoreNet / KoreSettlement",
+          "debit_entries": [
+            {
+              "entry_id": "DEBIT-KORE-TXN-13012615/B330-845F",
+              "amount": "-R100,000,000.00",
+              "timestamp": "2026-01-13T18:26:15+00:00",
+              "status": "POSTED"
+            },
+            {
+              "entry_id": "DEBIT-KORE-TXN-13012615/5ADC-B31B",
+              "amount": "-R4,000,000,000.00",
+              "timestamp": "2026-01-13T18:26:15+00:00",
+              "status": "POSTED"
+            }
+          ]
+        },
+        "beneficiary_ledger": {
+          "ledger_name": "ABSA Business Account Ledger",
+          "account_number": "4110362532",
+          "system": "ABSA Core Banking",
+          "credit_entries": [],
+          "status": "NO_MATCHING_CREDITS_FOUND",
+          "last_known_balance": "R614,715.00",
+          "expected_balance": "R4,100,614,715.00"
+        },
+        "intermediate_ledgers_checked": [
+          {
+            "ledger": "ABSA Treasury Operations Ledger",
+            "status": "ACCESS_REQUIRED",
+            "note": "Requires ABSA Treasury Ops confirmation"
+          },
+          {
+            "ledger": "ABSA Suspense Account Ledger",
+            "status": "ACCESS_REQUIRED",
+            "note": "Requires ABSA internal investigation"
+          },
+          {
+            "ledger": "SARB RTGS Settlement Ledger",
+            "status": "ACCESS_REQUIRED",
+            "note": "Requires SARB confirmation"
+          }
+        ]
+      }
+    },
+    "sentinel_escalation_recommendation": {
+      "escalation_required": true,
+      "current_tier": "TIER_0_OBSERVATION",
+      "recommended_tier": "TIER_2_OPERATIONS_ESCALATION",
+      "reason": "Funds posted internally but not credited to beneficiary - visibility mismatch",
+      "trigger_condition": "STATE: POSTED AND spendable = false AND legal_hold = null",
+      "sla_status": {
+        "absa_sla": "24h posting SLA",
+        "time_elapsed": "18+ days since execution (2026-01-13)",
+        "sla_breached": true
+      },
+      "recommended_actions": [
+        "Generate GBCC Operations Evidence Pack",
+        "Request ABSA Treasury Operations confirmation",
+        "Request ABSA Suspense Account investigation",
+        "Escalate to ABSA Compliance if no response within 72h",
+        "Prepare regulatory pack for SARB/FSCA if continued non-response"
+      ],
+      "gbcc_authority": {
+        "bank": "ABSA",
+        "risk_class": "MEDIUM",
+        "sla_posting_max": "24h",
+        "current_status": "SLA_BREACHED",
+        "escalation_timeline": {
+          "T+6h": "Treasury reconciliation",
+          "T+24h": "GBCC_COMPLIANCE_ESCALATION",
+          "T+36h": "GENERATE_REGULATOR_PACK(FSCA)"
+        }
+      }
+    }
+  },
+  "transactions_summary": [
+    {
+      "payment_id": "RESEND-100M-5CC0D3BC",
+      "kore_id": "KORE-TXN-13012615/B330-845F",
+      "uetr": "3f9b8c0f-d3aa-46b2-a4cf-f8b6ea4c4955",
+      "amount": "R100,000,000.00",
+      "execution_date": "2026-01-13T18:26:15+00:00",
+      "korenet_status": "SUCCESS",
+      "actual_status": "NOT_CREDITED"
+    },
+    {
+      "payment_id": "T0-4B-281B31E0",
+      "kore_id": "KORE-TXN-13012615/5ADC-B31B",
+      "uetr": "cdbebaf2-1419-4786-a94a-4c0faebe9668",
+      "amount": "R4,000,000,000.00",
+      "execution_date": "2026-01-13T18:26:15+00:00",
+      "korenet_status": "SUCCESS",
+      "actual_status": "NOT_CREDITED"
+    }
+  ],
+  "ledger_summary": {
+    "source_ledger": {
+      "name": "ABSA Sovereign Perpetual Vault",
+      "vault_id": "ABSA-SOVEREIGN-PERPETUAL-20251113",
+      "system": "KoreNet / KoreSettlement",
+      "debit_confirmed": true,
+      "total_debited": "R4,100,000,000.00"
+    },
+    "beneficiary_ledger": {
+      "name": "ABSA Business Account",
+      "account": "4110362532",
+      "system": "ABSA Core Banking",
+      "credit_confirmed": false,
+      "total_credited": "R0.00",
+      "current_balance": "R614,715.00"
+    },
+    "ull_broadcast_status": {
+      "networks_notified": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "KoreVault",
+        "ULL_Master",
+        "GBCC_LEDGER"
+      ],
+      "broadcast_status": "COMPLETE",
+      "note": "ULL shows SUCCESS but external bank ledger not updated"
+    }
+  },
+  "compliance_status": {
+    "aml_cleared": true,
+    "kyc_verified": true,
+    "sanctions_cleared": true,
+    "compliance_certificate": "CC-JUKRUTI-20260131_184400"
+  },
+  "next_steps": [
+    {
+      "step": 1,
+      "action": "Contact ABSA Treasury Operations",
+      "detail": "Request status of transfers with UETRs provided",
+      "priority": "IMMEDIATE"
+    },
+    {
+      "step": 2,
+      "action": "Request ABSA Suspense Account Investigation",
+      "detail": "Check if funds are held in internal suspense",
+      "priority": "HIGH"
+    },
+    {
+      "step": 3,
+      "action": "Generate GBCC Evidence Pack",
+      "detail": "Compile all documentation for escalation",
+      "priority": "HIGH"
+    },
+    {
+      "step": 4,
+      "action": "Escalate to ABSA Compliance",
+      "detail": "If no response within 72h from Treasury Ops",
+      "priority": "MEDIUM"
+    },
+    {
+      "step": 5,
+      "action": "Prepare FSCA Regulatory Pack",
+      "detail": "If continued non-response after compliance escalation",
+      "priority": "CONTINGENT"
+    }
+  ],
+  "digital_signatures": {
+    "signatories": [
+      {
+        "name": "BW Maiden",
+        "role": "Governor",
+        "signature_timestamp": "2026-01-31T18:44:00.107011+00:00",
+        "signature_valid": true
+      },
+      {
+        "name": "General Benjii",
+        "role": "Security Authority",
+        "signature_timestamp": "2026-01-31T18:44:00.107011+00:00",
+        "signature_valid": true
+      }
+    ],
+    "notarization_status": "DIGITALLY_NOTARIZED"
+  },
+  "audit_trail": {
+    "created_at": "2026-01-31T18:44:00.107011+00:00",
+    "created_by": "KoreNet Deep Trace System",
+    "audit_hash": "ba4c4a4a90d0ba729197d12d3653ed32eaead03b1d28e3f3903c948716ab455b",
+    "immutable": true
+  }
+}

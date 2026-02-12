@@ -1,0 +1,141 @@
+# Helm Values Overlay - Capitec Bank
+# KoreNet Bank Expansion Layer
+# Usage: helm upgrade --install korenet ./korenet-umbrella -f overlays/values-capitec.yaml
+
+global:
+  bankProfile:
+    enabled: true
+    configPath: "/config/banks/capitec.yaml"
+    bankCode: "CAPITEC"
+    bankName: "Capitec Bank Limited"
+    swiftCode: "CABLZAJJ"
+
+  jurisdiction:
+    country: "ZA"
+    regulator: "SARB"
+    region: "AFRICA"
+    timezone: "Africa/Johannesburg"
+
+  ledger:
+    baseCurrency: "ZAR"
+    reconciliationMode: "REAL_TIME"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+
+  sentinel:
+    thresholds:
+      singleTransaction: 250000000
+      dailyAggregate: 1000000000
+      weeklyAggregate: 5000000000
+      monthlyAggregate: 20000000000
+    alerts:
+      tier1: 500000
+      tier2: 5000000
+      tier3: 25000000
+      tier4: 100000000
+    velocity:
+      maxTransactionsPerHour: 150
+      maxTransactionsPerDay: 750
+      maxUniqueRecipients: 75
+
+  posting:
+    domesticSLA: "PT1H"
+    internationalSLA: "P1D"
+    cutoffTime: "17:00"
+
+  compliance:
+    sanctionsLists:
+      - "OFAC_SDN"
+      - "UN_CONSOLIDATED"
+      - "EU_SANCTIONS"
+      - "SARB_SANCTIONS"
+    blockedCountries:
+      - "KP"
+      - "IR"
+      - "SY"
+      - "CU"
+      - "VE"
+
+korenet-api:
+  env:
+    - name: BANK_PROFILE
+      value: "CAPITEC"
+    - name: BANK_SWIFT_CODE
+      value: "CABLZAJJ"
+    - name: BASE_CURRENCY
+      value: "ZAR"
+    - name: JURISDICTION
+      value: "SARB"
+
+fabric-data:
+  env:
+    - name: BANK_PROFILE
+      value: "CAPITEC"
+    - name: LEDGER_SYNC_MODE
+      value: "REAL_TIME"
+
+sentinel:
+  env:
+    - name: BANK_PROFILE
+      value: "CAPITEC"
+    - name: TIER4_THRESHOLD
+      value: "100000000"
+    - name: VELOCITY_LIMIT_HOURLY
+      value: "150"
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+
+treasury:
+  env:
+    - name: BANK_PROFILE
+      value: "CAPITEC"
+    - name: DEBIT_SOURCE
+      value: "VAULT"
+    - name: FALLBACK_SOURCE
+      value: "TREASURY"
+    - name: OVERDRAFT_ALLOWED
+      value: "false"
+    - name: OVERDRAFT_LIMIT
+      value: "0"
+
+compliance:
+  env:
+    - name: BANK_PROFILE
+      value: "CAPITEC"
+    - name: COMPLIANCE_FRAMEWORKS
+      value: "FATF,Basel III,FICA,POPIA,NCA"
+
+koresettlement:
+  env:
+    - name: BANK_PROFILE
+      value: "CAPITEC"
+    - name: SETTLEMENT_WINDOWS
+      value: "SARB_SAMOS,REAL_TIME_CLEARING"
+    - name: DOMESTIC_CUTOFF
+      value: "17:00"
+    - name: INTERNATIONAL_CUTOFF
+      value: "14:00"
+
+paymentRails:
+  realTime:
+    enabled: true
+    maxAmount: 3000000
+  eft:
+    enabled: true
+    maxAmount: 25000000
+    fee: 10
+  rtgs:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 400
+  swift:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 300

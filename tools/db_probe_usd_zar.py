@@ -17,12 +17,16 @@ CANDIDATE_TABLES = [
 Q_STD = "SELECT id, bank, currency, available_balance, account_number FROM {table} WHERE UPPER(currency) IN ('USD','ZAR') ORDER BY available_balance DESC LIMIT 1000"
 Q_ALT = "SELECT id, bank, curr as currency, balance as available_balance, account as account_number FROM {table} WHERE UPPER(curr) IN ('USD','ZAR') ORDER BY balance DESC LIMIT 1000"
 
+
 def connect_via_dsn(dsn: str):
     import psycopg2
+
     return psycopg2.connect(dsn)
+
 
 def connect(host: str, port: int, db: str, user: str, password: str):
     import psycopg2
+
     return psycopg2.connect(
         host=host,
         port=port,
@@ -31,12 +35,14 @@ def connect(host: str, port: int, db: str, user: str, password: str):
         password=password,
     )
 
+
 def run_query(cur, sql: str) -> List[Tuple]:
     try:
         cur.execute(sql)
         return cur.fetchall()
     except Exception:
         return []
+
 
 def normalize_row(r: Tuple, keys: List[str]) -> Dict[str, Any]:
     d = {}
@@ -56,23 +62,57 @@ def normalize_row(r: Tuple, keys: List[str]) -> Dict[str, Any]:
         out["available_balance"] = None
     return out
 
+
 def probe_tables(cur) -> List[Dict[str, Any]]:
     results: List[Dict[str, Any]] = []
     for t in CANDIDATE_TABLES:
         rows = run_query(cur, Q_STD.format(table=t))
         if rows:
             for r in rows:
-                results.append(normalize_row(r, ["id","bank","currency","available_balance","account_number"]))
+                results.append(
+                    normalize_row(
+                        r,
+                        [
+                            "id",
+                            "bank",
+                            "currency",
+                            "available_balance",
+                            "account_number",
+                        ],
+                    )
+                )
             continue
         rows2 = run_query(cur, Q_ALT.format(table=t))
         if rows2:
             for r in rows2:
-                results.append(normalize_row(r, ["id","bank","currency","available_balance","account_number"]))
+                results.append(
+                    normalize_row(
+                        r,
+                        [
+                            "id",
+                            "bank",
+                            "currency",
+                            "available_balance",
+                            "account_number",
+                        ],
+                    )
+                )
     return results
 
+
 def pick_candidates(items: List[Dict[str, Any]]) -> Dict[str, Any]:
-    usd = [x for x in items if x.get("currency") == "USD" and isinstance(x.get("available_balance"), (int,float))]
-    zar = [x for x in items if x.get("currency") == "ZAR" and isinstance(x.get("available_balance"), (int,float))]
+    usd = [
+        x
+        for x in items
+        if x.get("currency") == "USD"
+        and isinstance(x.get("available_balance"), (int, float))
+    ]
+    zar = [
+        x
+        for x in items
+        if x.get("currency") == "ZAR"
+        and isinstance(x.get("available_balance"), (int, float))
+    ]
     usd_49 = [x for x in usd if 4.8e7 <= x["available_balance"] <= 5.2e7]
     zar_90 = [x for x in zar if 8.5e7 <= x["available_balance"] <= 9.5e7]
     usd_top = sorted(usd, key=lambda x: x["available_balance"], reverse=True)[:10]
@@ -85,11 +125,15 @@ def pick_candidates(items: List[Dict[str, Any]]) -> Dict[str, Any]:
         "total_rows": len(items),
     }
 
+
 def main():
     try:
         import psycopg2  # noqa: F401
     except Exception:
-        print("psycopg2 is required. Install with: pip install psycopg2-binary", file=sys.stderr)
+        print(
+            "psycopg2 is required. Install with: pip install psycopg2-binary",
+            file=sys.stderr,
+        )
         sys.exit(3)
     args = sys.argv[1:]
     conn = None
@@ -106,11 +150,11 @@ def main():
         else:
             dsn = os.environ.get("PG_DSN", "")
             if not dsn:
-                host = os.environ.get("PGHOST","127.0.0.1")
-                port = int(os.environ.get("PGPORT","15432"))
-                db = os.environ.get("PGDATABASE","korenet_fabric")
-                user = os.environ.get("PGUSER","korenet")
-                password = os.environ.get("PGPASSWORD","")
+                host = os.environ.get("PGHOST", "127.0.0.1")
+                port = int(os.environ.get("PGPORT", "15432"))
+                db = os.environ.get("PGDATABASE", "korenet_fabric")
+                user = os.environ.get("PGUSER", "korenet")
+                password = os.environ.get("PGPASSWORD", "")
                 conn = connect(host, port, db, user, password)
             else:
                 conn = connect_via_dsn(dsn)
@@ -124,6 +168,7 @@ def main():
                 conn.close()
         except Exception:
             pass
+
 
 if __name__ == "__main__":
     main()

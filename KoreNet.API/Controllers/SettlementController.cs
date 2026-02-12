@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -7,8 +8,8 @@ using KoreNet.API.Services;
 using Microsoft.AspNetCore.Mvc;
 using Fabric.Data.Repositories;
 using Fabric.Data.Entities;
-using Common.Fabric.Services;
-using KoreNet.Data.Handlers;
+using global::Common.Fabric.Services;
+using KoreNet.API.Handlers;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 
@@ -21,6 +22,7 @@ namespace KoreNet.API.Controllers
         private readonly ISettlementTransactionRepository _settlementRepo;
         private readonly IReconciliationService _reconciliationService;
         private readonly IVaultHandler _vaultHandler;
+        private readonly ITreasuryBookingPostQueryService _treasuryBookingPostQueryService;
         private readonly ILogger<SettlementController> _logger;
 
         public SettlementController(
@@ -28,12 +30,14 @@ namespace KoreNet.API.Controllers
             ISettlementTransactionRepository settlementRepo,
             IReconciliationService reconciliationService,
             IVaultHandler vaultHandler,
+            ITreasuryBookingPostQueryService treasuryBookingPostQueryService,
             ILogger<SettlementController> logger)
         {
             _svc = svc;
             _settlementRepo = settlementRepo;
             _reconciliationService = reconciliationService;
             _vaultHandler = vaultHandler;
+            _treasuryBookingPostQueryService = treasuryBookingPostQueryService;
             _logger = logger;
         }
 
@@ -244,6 +248,116 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Initiate a new settlement for a bank payment.
+        /// This endpoint accepts minimal payload for LICK authentication compatibility.
+        /// </summary>
+        [HttpPost("api/settlement/initiate")]
+        public async Task<IActionResult> InitiateSettlement([FromBody] SettlementInitiateRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Initiating settlement for KoreID: {KoreId}, Amount: {Amount} {Currency}",
+                    request.KoreId, request.Amount, request.Currency);
+
+                // Check for existing settlement
+                var existingSettlement = await _settlementRepo.GetByPaymentIdAsync(request.SettlementId ?? request.KoreId);
+                if (existingSettlement != null)
+                {
+                    _logger.LogInformation("Settlement already exists for {KoreId}, returning existing record", request.KoreId);
+                    return Ok(new
+                    {
+                        settlementId = existingSettlement.Id,
+                        koreId = request.KoreId,
+                        status = existingSettlement.Status,
+                        message = "Settlement already exists",
+                        createdAt = existingSettlement.CreatedAt
+                    });
+                }
+
+                // Create new settlement record
+                var settlement = new SettlementTransactionEntity
+                {
+                    PaymentId = request.SettlementId ?? request.KoreId,
+                    Status = "PENDING_SETTLEMENT",
+                    GlPosted = false,
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    AccountNumber = request.SourceAccount,
+                    SettlementReference = request.DestinationAccount,
+                    Description = $"Settlement initiated for {request.KoreId}",
+                    Metadata = JsonSerializer.Serialize(new
+                    {
+                        koreId = request.KoreId,
+                        sourceAccount = request.SourceAccount,
+                        destinationAccount = request.DestinationAccount,
+                        initiatedAt = DateTime.UtcNow
+                    })
+                };
+
+                var created = await _settlementRepo.CreateAsync(settlement);
+
+                _logger.LogInformation("Settlement initiated: {SettlementId} for KoreID: {KoreId}",
+                    created.Id, request.KoreId);
+
+                return Ok(new
+                {
+                    settlementId = created.Id,
+                    koreId = request.KoreId,
+                    status = "PENDING_SETTLEMENT",
+                    message = "Settlement initiated successfully",
+                    createdAt = created.CreatedAt
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error initiating settlement for KoreID: {KoreId}", request.KoreId);
+                return StatusCode(500, new { error = "Settlement initiation failed", details = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Universal settlement initiation endpoint.
+        /// Alias for /api/settlement/initiate with universal settlement workflow.
+        /// </summary>
+        [HttpPost("api/universal-settlement/initiate")]
+        public async Task<IActionResult> InitiateUniversalSettlement([FromBody] SettlementInitiateRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Universal settlement initiation for KoreID: {KoreId}", request.KoreId);
+
+                // Delegate to the standard initiate endpoint
+                return await InitiateSettlement(request);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in universal settlement initiation");
+                return StatusCode(500, new { error = "Universal settlement initiation failed", details = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// V1 settlement creation endpoint.
+        /// Alias for /api/settlement/initiate for backward compatibility.
+        /// </summary>
+        [HttpPost("api/v1/settlement/create")]
+        public async Task<IActionResult> CreateSettlementV1([FromBody] SettlementInitiateRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("V1 settlement creation for KoreID: {KoreId}", request.KoreId);
+
+                // Delegate to the standard initiate endpoint
+                return await InitiateSettlement(request);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in V1 settlement creation");
+                return StatusCode(500, new { error = "V1 settlement creation failed", details = ex.Message });
+            }
+        }
+
         [HttpPost("api/settlement/create")]
         public async Task<IActionResult> CreateSettlement([FromBody] CreateSettlementRequest request)
         {
@@ -297,6 +411,179 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Settlement creation failed", details = ex.Message });
             }
         }
+
+        /// <summary>
+        /// Triggers a treasury booking post query in Dynamics to encourage posting
+        /// to the customer/beneficiary ledger for a specific transaction.
+        /// </summary>
+        [HttpPost("api/treasury/booking/post-query")]
+        public async Task<IActionResult> TriggerTreasuryBookingPostQuery(
+            [FromBody] TreasuryBookingPostQueryRequest request,
+            CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "Triggering treasury booking post query for KoreId: {KoreId}, Amount: {Amount} {Currency}",
+                    request.KoreId, request.Amount, request.Currency);
+
+                var postRequest = new global::Common.Fabric.Services.TreasuryBookingPostRequest
+                {
+                    KoreId = request.KoreId,
+                    Uetr = request.Uetr,
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    BeneficiaryName = request.BeneficiaryName,
+                    BeneficiaryAccount = request.BeneficiaryAccount
+                };
+
+                var result = await _treasuryBookingPostQueryService.TriggerPostQueryAsync(postRequest, ct);
+
+                if (result.Success)
+                {
+                    _logger.LogInformation(
+                        "Treasury booking post query completed successfully for KoreId: {KoreId}",
+                        request.KoreId);
+
+                    return Ok(new
+                    {
+                        message = "Treasury booking post query triggered successfully",
+                        postId = result.PostId,
+                        koreId = result.KoreId,
+                        status = result.Status,
+                        dynamicsEntry = result.DynamicsEntry,
+                        ledgerPostings = result.LedgerPostingResults,
+                        duration = result.Duration.TotalMilliseconds
+                    });
+                }
+                else
+                {
+                    _logger.LogWarning(
+                        "Treasury booking post query partially completed for KoreId: {KoreId}. Status: {Status}",
+                        request.KoreId, result.Status);
+
+                    return Ok(new
+                    {
+                        message = "Treasury booking post query completed with partial success",
+                        postId = result.PostId,
+                        koreId = result.KoreId,
+                        status = result.Status,
+                        error = result.ErrorMessage,
+                        dynamicsEntry = result.DynamicsEntry,
+                        ledgerPostings = result.LedgerPostingResults,
+                        duration = result.Duration.TotalMilliseconds
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error triggering treasury booking post query for KoreId: {KoreId}", request.KoreId);
+                return StatusCode(500, new { error = "Treasury booking post query failed", details = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Triggers treasury booking post queries for all transactions released to beneficiary ledger.
+        /// This endpoint processes multiple transactions in batch to encourage posting to customer/beneficiary ledger.
+        /// </summary>
+        [HttpPost("api/treasury/booking/post-query/batch")]
+        public async Task<IActionResult> TriggerBatchTreasuryBookingPostQuery(
+            [FromBody] TreasuryBookingBatchPostQueryRequest request,
+            CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "Triggering batch treasury booking post query for {Count} transactions",
+                    request.Transactions.Count);
+
+                var batchRequest = new TreasuryBookingBatchPostRequest
+                {
+                    Transactions = request.Transactions.Select(t => new BeneficiaryLedgerTransaction
+                    {
+                        KoreId = t.KoreId,
+                        Uetr = t.Uetr,
+                        Amount = t.Amount,
+                        Currency = t.Currency,
+                        BeneficiaryName = t.BeneficiaryName,
+                        BeneficiaryAccount = t.BeneficiaryAccount
+                    }).ToList()
+                };
+
+                var result = await _treasuryBookingPostQueryService.TriggerBatchPostQueryAsync(batchRequest, ct);
+
+                _logger.LogInformation(
+                    "Batch treasury booking post query completed. Total: {Total}, Success: {Success}, Failed: {Failed}",
+                    result.TotalProcessed, result.SuccessCount, result.FailedCount);
+
+                return Ok(new
+                {
+                    message = result.Success 
+                        ? "Batch treasury booking post query completed successfully" 
+                        : "Batch treasury booking post query completed with some failures",
+                    batchId = result.BatchId,
+                    status = result.Status,
+                    totalProcessed = result.TotalProcessed,
+                    successCount = result.SuccessCount,
+                    failedCount = result.FailedCount,
+                    results = result.Results.Select(r => new
+                    {
+                        postId = r.PostId,
+                        koreId = r.KoreId,
+                        success = r.Success,
+                        status = r.Status,
+                        error = r.ErrorMessage
+                    }),
+                    duration = result.Duration.TotalMilliseconds
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error triggering batch treasury booking post query");
+                return StatusCode(500, new { error = "Batch treasury booking post query failed", details = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Gets all transactions that have been released to beneficiary ledger but not yet posted.
+        /// These transactions are candidates for treasury booking post queries.
+        /// </summary>
+        [HttpGet("api/treasury/booking/released-to-beneficiary")]
+        public async Task<IActionResult> GetReleasedToBeneficiaryLedger(
+            [FromQuery] int limit = 100,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "Retrieving transactions released to beneficiary ledger (limit: {Limit})",
+                    limit);
+
+                var transactions = await _treasuryBookingPostQueryService.GetReleasedToBeneficiaryLedgerAsync(limit, ct);
+
+                return Ok(new
+                {
+                    message = "Retrieved transactions released to beneficiary ledger",
+                    count = transactions.Count,
+                    transactions = transactions.Select(t => new
+                    {
+                        koreId = t.KoreId,
+                        uetr = t.Uetr,
+                        amount = t.Amount,
+                        currency = t.Currency,
+                        beneficiaryName = t.BeneficiaryName,
+                        beneficiaryAccount = t.BeneficiaryAccount,
+                        status = t.Status,
+                        releasedAt = t.ReleasedAt
+                    })
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving transactions released to beneficiary ledger");
+                return StatusCode(500, new { error = "Failed to retrieve transactions", details = ex.Message });
+            }
+        }
     }
 
     public class PostToGLRequest
@@ -331,5 +618,41 @@ namespace KoreNet.API.Controllers
         public string? GlAccount { get; set; }
         public string? Description { get; set; }
         public object? Metadata { get; set; }
+    }
+
+    /// <summary>
+    /// Minimal settlement initiation request for LICK authentication compatibility.
+    /// Uses only essential fields to avoid JSON canonicalization issues.
+    /// </summary>
+    public class SettlementInitiateRequest
+    {
+        public string? SettlementId { get; set; }
+        public string KoreId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string? SourceAccount { get; set; }
+        public string? DestinationAccount { get; set; }
+    }
+
+    /// <summary>
+    /// Request model for triggering a treasury booking post query in Dynamics
+    /// to encourage posting to customer/beneficiary ledger.
+    /// </summary>
+    public class TreasuryBookingPostQueryRequest
+    {
+        public string KoreId { get; set; } = string.Empty;
+        public string Uetr { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// Request model for batch treasury booking post queries.
+    /// </summary>
+    public class TreasuryBookingBatchPostQueryRequest
+    {
+        public List<TreasuryBookingPostQueryRequest> Transactions { get; set; } = new();
     }
 }

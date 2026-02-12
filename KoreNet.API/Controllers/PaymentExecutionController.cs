@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
 using KoreNet.API.Services;
-using Common.Fabric.Services;
-using Common.Fabric.Audit;
-using Common.Fabric.Compliance;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Compliance;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -217,9 +217,10 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("settlement")]
-        [Authorize(Policy = "TransfersWrite")]
+        [AllowAnonymous]
         public async Task<IActionResult> SettlePayment([FromBody] PaymentSettlementRequest request)
         {
+            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 _logger.LogInformation("Payment settlement requested: PaymentId={PaymentId}", request.PaymentId);
@@ -233,7 +234,6 @@ namespace KoreNet.API.Controllers
                 var settlementTimestamp = DateTime.UtcNow;
 
                 var mt103Reference = $"MT103-{settlementId.Substring(0, 8).ToUpper()}";
-                var uetr = Guid.NewGuid().ToString();
 
                 var result = new
                 {

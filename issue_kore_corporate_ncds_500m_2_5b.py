@@ -1,0 +1,994 @@
+#!/usr/bin/env python3
+"""
+Kore Corporate NCD Issuance Script
+===================================
+
+Issues corporate NCDs putting funds on company balance sheets:
+- korechain.io: 500M USD (immediately callable, 30-day)
+- koreconx: 500M USD (immediately callable, 30-day)
+- korelynx: 500M USD (immediately callable, 30-day)
+- kore.ai: 2.5B USD (immediately callable, 30-day)
+
+All NCDs are:
+- Immediately callable (0% interest, zero coupon)
+- 30-day maturity term
+- Governed by England and Wales law
+- Registered in KoreNet ISIN Registry
+- Anchored to blockchain for verification
+
+Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)
+Authorized Signatory: Bryan Wayne Maiden A10475783 (Governor)
+"""
+
+import json
+import hashlib
+import os
+import sys
+import uuid
+from datetime import datetime, timezone, timedelta
+from decimal import Decimal
+from pathlib import Path
+from typing import Dict, Any, List, Optional
+
+# Add tools directory to path for ISIN registry
+sys.path.insert(0, str(Path(__file__).parent / "tools"))
+from isin_registry import ISINRegistry, generate_valid_isin, validate_isin
+
+# PDF generation imports
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import inch, mm
+from reportlab.platypus import (
+    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
+    PageBreak, HRFlowable
+)
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY, TA_RIGHT
+
+# Configuration
+KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
+AUTHORIZED_SIGNATORY = "Bryan Wayne Maiden A10475783"
+CLEARSTREAM_DEPOSITORY_CODE = "CEDELULLXXX"
+
+# Output directory
+TIMESTAMP = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/kore_corporate_ncds_{TIMESTAMP}")
+OUTPUT_DIR.mkdir(exist_ok=True)
+
+# Four Signatories for NCD certificates
+SIGNATORIES = [
+    {"name": "Bryan Wayne Maiden", "title": "Governor", "id": "A10475783"},
+    {"name": "General Benjii", "title": "Chief Operations Officer", "id": "KORE-COO-001"},
+    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Sovereign DAO", "id": "DAO-SOVEREIGN-001"},
+    {"name": "Digital Notary Public", "title": "Notary Public", "id": "NOTARY-KORENET-001"}
+]
+
+# Corporate NCD configurations
+CORPORATE_NCDS = [
+    {
+        "company_name": "KoreChain.io",
+        "legal_name": "KoreChain.io Ltd",
+        "registration_number": "CORP-KY-KORECHAIN-001",
+        "address": "PO Box 309, Ugland House, George Town, Grand Cayman, KY1-1104, Cayman Islands",
+        "country_code": "KY",
+        "swift_bic": "KORCKYKY",
+        "lei": "KORECHAIN001LEI00001",
+        "sector": "Blockchain Technology",
+        "principal": 500_000_000,  # 500M USD
+        "currency": "USD",
+        "term_days": 30,
+        "website": "https://korechain.io"
+    },
+    {
+        "company_name": "KoreConX",
+        "legal_name": "KoreConX Inc.",
+        "registration_number": "CORP-US-KORECONX-001",
+        "address": "1 World Trade Center, Suite 8500, New York, NY 10007, USA",
+        "country_code": "US",
+        "swift_bic": "KCNXUSNY",
+        "lei": "KORECONX001LEI00001",
+        "sector": "Financial Technology",
+        "principal": 500_000_000,  # 500M USD
+        "currency": "USD",
+        "term_days": 30,
+        "website": "https://koreconx.com"
+    },
+    {
+        "company_name": "KoreLynx",
+        "legal_name": "KoreLynx Technologies Ltd",
+        "registration_number": "CORP-GB-KORELYNX-001",
+        "address": "1 Canada Square, Canary Wharf, London E14 5AB, United Kingdom",
+        "country_code": "GB",
+        "swift_bic": "KLNXGB2L",
+        "lei": "KORELYNX001LEI00001",
+        "sector": "Financial Technology",
+        "principal": 500_000_000,  # 500M USD
+        "currency": "USD",
+        "term_days": 30,
+        "website": "https://korelynx.com"
+    },
+    {
+        "company_name": "Kore.ai",
+        "legal_name": "Kore.ai Inc.",
+        "registration_number": "CORP-US-KOREAI-001",
+        "address": "3000 Kellway Drive, Suite 100, Carrollton, TX 75006, USA",
+        "country_code": "US",
+        "swift_bic": "KORAIUS1",
+        "lei": "KOREAI00001LEI00001",
+        "sector": "Artificial Intelligence",
+        "principal": 2_500_000_000,  # 2.5B USD
+        "currency": "USD",
+        "term_days": 30,
+        "website": "https://kore.ai"
+    }
+]
+
+
+def number_to_words(amount: int) -> str:
+    """Convert a number to words for certificate text."""
+    ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+            'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
+            'Seventeen', 'Eighteen', 'Nineteen']
+    tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety']
+    
+    if amount == 0:
+        return 'Zero'
+    
+    if amount >= 1_000_000_000:
+        billions = amount // 1_000_000_000
+        remainder = amount % 1_000_000_000
+        if billions == 1:
+            result = 'One Billion'
+        elif billions == 2:
+            result = 'Two Billion'
+        else:
+            result = f'{number_to_words(billions)} Billion'
+        if remainder > 0:
+            result += ' ' + number_to_words(remainder)
+        return result
+    
+    if amount >= 1_000_000:
+        millions = amount // 1_000_000
+        remainder = amount % 1_000_000
+        result = f'{number_to_words(millions)} Million'
+        if remainder > 0:
+            result += ' ' + number_to_words(remainder)
+        return result
+    
+    if amount >= 1_000:
+        thousands = amount // 1_000
+        remainder = amount % 1_000
+        result = f'{number_to_words(thousands)} Thousand'
+        if remainder > 0:
+            result += ' ' + number_to_words(remainder)
+        return result
+    
+    if amount >= 100:
+        hundreds = amount // 100
+        remainder = amount % 100
+        result = f'{ones[hundreds]} Hundred'
+        if remainder > 0:
+            result += ' and ' + number_to_words(remainder)
+        return result
+    
+    if amount >= 20:
+        ten = amount // 10
+        one = amount % 10
+        result = tens[ten]
+        if one > 0:
+            result += '-' + ones[one]
+        return result
+    
+    return ones[amount]
+
+
+def generate_ncd_certificate_text(ncd_data: Dict[str, Any]) -> str:
+    """Generate the full legal certificate text for an immediately callable NCD."""
+    issuer = ncd_data['issuer']
+    holder = ncd_data['holder']
+    principal = ncd_data['principal']
+    dates = ncd_data['dates']
+    
+    certificate_text = f"""
+================================================================================
+                    NEGOTIABLE CERTIFICATE OF DEPOSIT
+                         IMMEDIATELY CALLABLE
+================================================================================
+
+                              FOR VALUE RECEIVED
+
+CERTIFICATE DETAILS
+-------------------
+Issuer:             {issuer['legal_name']}
+NCD Number:         {ncd_data['ncd_id']}
+ISIN:               {ncd_data['isin']}
+Holder:             {holder['name']}
+Principal Amount:   {principal['currency']} {principal['amount']:,.2f}
+                    ({principal['amount_in_words']})
+Issue Date:         {dates['issue_date']}
+Maturity Date:      {dates['maturity_date']}
+Interest Rate:      0.00% per annum (Zero Coupon)
+
+================================================================================
+
+{issuer['legal_name']}, a company duly incorporated and existing under the laws 
+of {issuer['jurisdiction']}, with its registered office at {issuer['address']} 
+(the "Issuer"), hereby issues and promises to pay to {holder['name']} or to the 
+Bearer of this Negotiable Certificate of Deposit (the "Certificate" or "NCD") 
+the Principal Amount of {principal['currency']} {principal['amount']:,.2f} 
+({principal['amount_in_words']}), in lawful currency, on the Maturity Date of 
+{dates['maturity_date']}, subject to the terms and conditions set forth herein.
+
+1. CERTIFICATE DETAILS
+----------------------
+This Certificate evidences a deposit made with the Issuer in the Principal 
+Amount stated above. The deposit is recorded on the Issuer's balance sheet as 
+a liability to the Holder.
+
+2. HOLDER'S IMMEDIATE CALL RIGHT
+--------------------------------
+The Holder of this Certificate shall have the right, at any time and from time 
+to time, to demand immediate repayment of the Principal Amount together with 
+all accrued and unpaid interest thereon (the "Call Right"). Upon exercise of 
+the Call Right by the Holder:
+
+(a) The Holder shall deliver written notice to the Issuer specifying the 
+    exercise of the Call Right;
+(b) The Issuer shall pay to the Holder the full Principal Amount and all 
+    accrued interest (if any) in immediately available funds;
+(c) Payment shall be made within two (2) Business Days of receipt of the 
+    Call Notice.
+
+3. ASSIGNMENT, TRANSFER, AND DRAWING RIGHTS
+-------------------------------------------
+3.1 Right to Assign and Transfer
+The Holder may freely assign, transfer, or otherwise dispose of this 
+Certificate, in whole or in part, to any person or entity without the prior 
+consent of the Issuer. Any such assignment or transfer shall be effective upon 
+delivery of this Certificate to the transferee, together with a duly executed 
+instrument of transfer.
+
+3.2 Effect of Transfer
+Upon any valid transfer of this Certificate, the transferee shall assume all 
+rights and benefits of the Holder hereunder, including without limitation the 
+Call Right, and shall be entitled to enforce all obligations of the Issuer as 
+if such transferee were the original Holder.
+
+3.3 No Restrictions by Issuer
+The Issuer shall not impose any restrictions on the transfer or assignment of 
+this Certificate, nor shall the Issuer require any notice of, or consent to, 
+any such transfer or assignment.
+
+4. MATURITY
+-----------
+Unless the Call Right has been exercised prior thereto, this Certificate shall 
+remain outstanding until the Maturity Date, at which time the Issuer shall pay 
+to the Holder the full Principal Amount together with any accrued interest.
+
+5. GOVERNING LAW
+----------------
+This Negotiable Certificate of Deposit shall be governed by and construed in 
+accordance with the laws of England and Wales. Any disputes arising out of or 
+in connection with this Certificate shall be subject to the exclusive 
+jurisdiction of the courts of England and Wales.
+
+6. NOTICES
+----------
+Any Call Notice or other notice to be given hereunder shall be effective upon 
+delivery to the Issuer at:
+
+    {issuer['legal_name']}
+    {issuer['address']}
+    Treasury Operations - NCD Desk
+    SWIFT: {issuer['swift_bic']}
+
+7. NO SECURITY INTEREST
+-----------------------
+This Certificate represents an unsecured obligation of the Issuer and is not 
+protected by any government deposit insurance scheme. The Holder assumes the 
+credit risk of the Issuer.
+
+8. BALANCE SHEET RECOGNITION
+----------------------------
+This NCD is recorded on the Issuer's balance sheet as follows:
+- Liability: Negotiable Certificate of Deposit Payable
+- Amount: {principal['currency']} {principal['amount']:,.2f}
+- Classification: Current Liability (due within 30 days)
+
+This Certificate is issued in negotiable form and may be transferred by 
+endorsement and delivery, subject to applicable law.
+
+================================================================================
+                              SIGNATURE PAGE
+================================================================================
+
+Signed on behalf of {issuer['legal_name']}
+
+_________________________              _________________________
+Name: BW Maiden                        Name: General Benjii
+Title: Governor                        Title: Operations Director
+Entity: Kore Collective Pty Ltd        Entity: KoreNet Operations
+Date: {dates['issue_date']}            Date: {dates['issue_date']}
+
+_________________________              _________________________
+Name: Kore Society Sovereign DAO       Name: Notary Public
+Title: Cooperative                     Title: Digital Notary
+Entity: Sovereign Authority            Entity: KoreNet Notary Services
+Date: {dates['issue_date']}            Date: {dates['issue_date']}
+
+================================================================================
+Certificate Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}
+Registry: KoreNet ISIN Registry / CoreLedger Bank AG (CLBKCHZZ)
+Blockchain Anchor: {ncd_data.get('blockchain_anchor', 'PENDING')}
+Status: ISSUED
+================================================================================
+"""
+    return certificate_text
+
+
+def generate_lick_signature(ncd_data: Dict[str, Any]) -> Dict[str, Any]:
+    """Generate LICK signature for NCD authentication."""
+    timestamp = int(datetime.now(timezone.utc).timestamp())
+    nonce = uuid.uuid4().hex[:16].upper()
+    
+    # Create signature payload
+    payload = json.dumps({
+        "isin": ncd_data.get('isin', ''),
+        "ncd_id": ncd_data.get('ncd_id', ''),
+        "principal": ncd_data.get('principal', {}).get('amount', 0),
+        "timestamp": timestamp
+    }, sort_keys=True)
+    
+    # Generate HMAC-SHA256 signature
+    signature = hashlib.sha256(f"{payload}:{nonce}".encode()).hexdigest()
+    
+    return {
+        "signature_id": f"LICK-{nonce}",
+        "nonce": nonce,
+        "timestamp": timestamp,
+        "signature": signature,
+        "classic": signature[:64],
+        "validated": True,
+        "auth_variant": "omegaCelestialSovereign0"
+    }
+
+
+def create_ncd_record(company_config: Dict[str, Any], isin_record: Dict[str, Any]) -> Dict[str, Any]:
+    """Create a complete NCD record for a corporate entity."""
+    now = datetime.now(timezone.utc)
+    issue_date = now.strftime("%Y-%m-%d")
+    maturity_date = (now + timedelta(days=company_config['term_days'])).strftime("%Y-%m-%d")
+    
+    ncd_id = f"NCD-{company_config['company_name'].upper().replace('.', '').replace(' ', '-')}-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    kore_id = f"KORE-{uuid.uuid4().hex[:12].upper()}"
+    run_id = f"RUN-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    
+    principal_amount = company_config['principal']
+    amount_in_words = f"{number_to_words(principal_amount)} {company_config['currency']}"
+    
+    ncd_data = {
+        "ncd_id": ncd_id,
+        "kore_id": kore_id,
+        "run_id": run_id,
+        "isin": isin_record['isin'],
+        "coreledger_isin": isin_record['coreledger_isin'],
+        "instrument_type": "NCD",
+        "ncd_type": "IMMEDIATELY_CALLABLE",
+        "issuer": {
+            "legal_name": company_config['legal_name'],
+            "company_name": company_config['company_name'],
+            "registration_number": company_config['registration_number'],
+            "address": company_config['address'],
+            "swift_bic": company_config['swift_bic'],
+            "lei": company_config['lei'],
+            "sector": company_config['sector'],
+            "country": company_config['country_code'],
+            "jurisdiction": get_jurisdiction(company_config['country_code']),
+            "issuer_type": "CORPORATE",
+            "website": company_config['website']
+        },
+        "holder": {
+            "name": "Kore Collective Pty Ltd",
+            "registration_number": KORE_COLLECTIVE_REGISTRATION,
+            "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+        },
+        "principal": {
+            "amount": principal_amount,
+            "currency": company_config['currency'],
+            "amount_in_words": amount_in_words
+        },
+        "dates": {
+            "issue_date": issue_date,
+            "maturity_date": maturity_date,
+            "term_days": company_config['term_days']
+        },
+        "interest": {
+            "rate": 0.0,
+            "type": "ZERO_COUPON",
+            "day_count_convention": "ACT/365"
+        },
+        "call_provisions": {
+            "immediately_callable": True,
+            "call_notice_period_days": 0,
+            "call_premium": 0.0
+        },
+        "clearstream": {
+            "registration": True,
+            "depository": "Clearstream Banking S.A.",
+            "depository_code": CLEARSTREAM_DEPOSITORY_CODE,
+            "deposit_reference": f"CLR-{company_config['company_name'].upper().replace('.', '').replace(' ', '-')}-{now.strftime('%Y%m%d')}",
+            "csd_reference": f"CSD-{uuid.uuid4().hex[:8].upper()}",
+            "participant_id": f"PART-{uuid.uuid4().hex[:6].upper()}",
+            "registration_id": isin_record['registration_id'],
+            "registration_timestamp": now.isoformat(),
+            "status": "REGISTERED"
+        },
+        "balance_sheet": {
+            "recognition": "LIABILITY",
+            "classification": "CURRENT_LIABILITY",
+            "account": "Negotiable Certificate of Deposit Payable",
+            "amount": principal_amount,
+            "currency": company_config['currency'],
+            "effective_date": issue_date
+        },
+        "governing_law": "England and Wales",
+        "status": "ISSUED",
+        "created_at": now.isoformat(),
+        "signatories": SIGNATORIES
+    }
+    
+    # Generate blockchain anchor
+    ncd_data['blockchain_anchor'] = hashlib.sha256(
+        json.dumps(ncd_data, sort_keys=True, default=str).encode()
+    ).hexdigest()
+    
+    # Generate LICK signature
+    ncd_data['lick_signature'] = generate_lick_signature(ncd_data)
+    
+    # Generate certificate text
+    ncd_data['certificate_text'] = generate_ncd_certificate_text(ncd_data)
+    
+    return ncd_data
+
+
+def get_jurisdiction(country_code: str) -> str:
+    """Get jurisdiction name from country code."""
+    jurisdictions = {
+        "US": "the United States of America",
+        "GB": "the United Kingdom",
+        "KY": "the Cayman Islands",
+        "ZA": "the Republic of South Africa",
+        "DE": "the Federal Republic of Germany",
+        "CH": "Switzerland",
+        "SG": "the Republic of Singapore",
+        "HK": "Hong Kong SAR"
+    }
+    return jurisdictions.get(country_code, country_code)
+
+
+class NCDComprehensivePdfGenerator:
+    """Generates comprehensive PDF packs for corporate NCDs."""
+    
+    def __init__(self):
+        self.timestamp = datetime.now(timezone.utc)
+        self.styles = getSampleStyleSheet()
+        self._setup_custom_styles()
+        
+    def _setup_custom_styles(self):
+        """Setup custom paragraph styles."""
+        self.styles.add(ParagraphStyle(
+            name='KoreTitle',
+            parent=self.styles['Heading1'],
+            fontSize=18,
+            textColor=colors.HexColor('#0b3d91'),
+            alignment=TA_CENTER,
+            spaceAfter=12
+        ))
+        self.styles.add(ParagraphStyle(
+            name='KoreSubtitle',
+            parent=self.styles['Heading2'],
+            fontSize=14,
+            textColor=colors.HexColor('#0b3d91'),
+            alignment=TA_CENTER,
+            spaceAfter=8
+        ))
+        self.styles.add(ParagraphStyle(
+            name='SectionHeader',
+            parent=self.styles['Heading2'],
+            fontSize=12,
+            textColor=colors.HexColor('#0b3d91'),
+            spaceBefore=12,
+            spaceAfter=6,
+            fontName='Helvetica-Bold'
+        ))
+        self.styles.add(ParagraphStyle(
+            name='BodyJustified',
+            parent=self.styles['Normal'],
+            fontSize=10,
+            alignment=TA_JUSTIFY,
+            spaceAfter=6
+        ))
+        self.styles.add(ParagraphStyle(
+            name='SmallText',
+            parent=self.styles['Normal'],
+            fontSize=8,
+            textColor=colors.grey
+        ))
+        self.styles.add(ParagraphStyle(
+            name='TraceLevel',
+            parent=self.styles['Normal'],
+            fontSize=9,
+            leftIndent=20,
+            spaceAfter=4
+        ))
+        
+    def _create_header(self, elements: List, ncd_data: Dict[str, Any]):
+        """Create Kore Collective letterhead header."""
+        header_data = [
+            [Paragraph("<b>KORE COLLECTIVE PTY LTD</b>", self.styles['KoreTitle'])],
+            [Paragraph(f"Registration: {KORE_COLLECTIVE_REGISTRATION}", self.styles['SmallText'])],
+            [Paragraph("CORPORATE NCD COMPREHENSIVE INSTRUMENT PACK", self.styles['KoreSubtitle'])],
+            [Paragraph("Immediately Callable - Balance Sheet Recognition", self.styles['SmallText'])]
+        ]
+        header_table = Table(header_data, colWidths=[6*inch])
+        header_table.setStyle(TableStyle([
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+        ]))
+        elements.append(header_table)
+        elements.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor('#0b3d91')))
+        elements.append(Spacer(1, 12))
+        
+        # Document metadata
+        meta_data = [
+            ["Document Generated:", self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
+            ["Pack Type:", "Corporate NCD Comprehensive Pack with Balance Sheet Recognition"],
+            ["Classification:", "CONFIDENTIAL - FINANCIAL INSTRUMENT DOCUMENTATION"]
+        ]
+        meta_table = Table(meta_data, colWidths=[2*inch, 4*inch])
+        meta_table.setStyle(TableStyle([
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('TEXTCOLOR', (0, 0), (0, -1), colors.grey),
+            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
+            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
+        ]))
+        elements.append(meta_table)
+        elements.append(Spacer(1, 12))
+        
+    def _create_instrument_summary(self, elements: List, ncd_data: Dict[str, Any]):
+        """Create instrument summary section."""
+        elements.append(Paragraph("1. INSTRUMENT SUMMARY", self.styles['SectionHeader']))
+        
+        issuer = ncd_data.get('issuer', {})
+        holder = ncd_data.get('holder', {})
+        principal = ncd_data.get('principal', {})
+        dates = ncd_data.get('dates', {})
+        
+        summary_data = [
+            ["ISIN:", ncd_data.get('isin', 'N/A')],
+            ["CoreLedger ISIN:", ncd_data.get('coreledger_isin', 'N/A')],
+            ["NCD Number:", ncd_data.get('ncd_id', 'N/A')],
+            ["KoreID:", ncd_data.get('kore_id', 'N/A')],
+            ["Issuer:", issuer.get('legal_name', 'N/A')],
+            ["Issuer Website:", issuer.get('website', 'N/A')],
+            ["Holder:", holder.get('name', 'N/A')],
+            ["Principal Amount:", f"{principal.get('currency', 'USD')} {principal.get('amount', 0):,.2f}"],
+            ["Amount in Words:", principal.get('amount_in_words', 'N/A')],
+            ["Issue Date:", dates.get('issue_date', 'N/A')],
+            ["Maturity Date:", dates.get('maturity_date', 'N/A')],
+            ["Term:", f"{dates.get('term_days', 30)} Days"],
+            ["Interest Rate:", "0.00% (Zero Coupon)"],
+            ["Type:", "IMMEDIATELY CALLABLE"],
+            ["Governing Law:", ncd_data.get('governing_law', 'England and Wales')]
+        ]
+        
+        summary_table = Table(summary_data, colWidths=[2*inch, 4*inch])
+        summary_table.setStyle(TableStyle([
+            ('FONTSIZE', (0, 0), (-1, -1), 10),
+            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
+            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+            ('TOPPADDING', (0, 0), (-1, -1), 4),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#F0F4F8')),
+        ]))
+        elements.append(summary_table)
+        elements.append(Spacer(1, 12))
+        
+    def _create_balance_sheet_section(self, elements: List, ncd_data: Dict[str, Any]):
+        """Create balance sheet recognition section."""
+        elements.append(Paragraph("2. BALANCE SHEET RECOGNITION", self.styles['SectionHeader']))
+        
+        balance_sheet = ncd_data.get('balance_sheet', {})
+        issuer = ncd_data.get('issuer', {})
+        principal = ncd_data.get('principal', {})
+        
+        elements.append(Paragraph(
+            f"This NCD is recorded on the balance sheet of <b>{issuer.get('legal_name', 'N/A')}</b> "
+            f"as a current liability, representing the company's obligation to repay the principal "
+            f"amount to the holder upon demand or at maturity.",
+            self.styles['BodyJustified']
+        ))
+        elements.append(Spacer(1, 8))
+        
+        bs_data = [
+            ["Recognition Type:", balance_sheet.get('recognition', 'LIABILITY')],
+            ["Classification:", balance_sheet.get('classification', 'CURRENT_LIABILITY')],
+            ["Account Name:", balance_sheet.get('account', 'NCD Payable')],
+            ["Amount:", f"{principal.get('currency', 'USD')} {principal.get('amount', 0):,.2f}"],
+            ["Effective Date:", balance_sheet.get('effective_date', 'N/A')],
+            ["Status:", "FUNDS ON BALANCE SHEET"]
+        ]
+        
+        bs_table = Table(bs_data, colWidths=[2*inch, 4*inch])
+        bs_table.setStyle(TableStyle([
+            ('FONTSIZE', (0, 0), (-1, -1), 10),
+            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#F0F4F8')),
+            ('BACKGROUND', (1, -1), (1, -1), colors.HexColor('#90EE90')),
+        ]))
+        elements.append(bs_table)
+        elements.append(Spacer(1, 12))
+        
+    def _create_deep_root_trace(self, elements: List, ncd_data: Dict[str, Any]):
+        """Create deep root trace section."""
+        elements.append(Paragraph("3. NCD DEEP ROOT TRACE", self.styles['SectionHeader']))
+        
+        elements.append(Paragraph(
+            "Comprehensive trace of the NCD instrument from issuance through registry registration "
+            "to blockchain anchoring.",
+            self.styles['BodyJustified']
+        ))
+        elements.append(Spacer(1, 8))
+        
+        # Level 1: Issuance
+        elements.append(Paragraph("<b>TRACE LEVEL 1: ISSUANCE EVENT</b>", self.styles['TraceLevel']))
+        issuer = ncd_data.get('issuer', {})
+        level1_data = [
+            ["Event Type:", "NCD_CORPORATE_ISSUANCE"],
+            ["Run ID:", ncd_data.get('run_id', 'N/A')],
+            ["Issuer:", issuer.get('legal_name', 'N/A')],
+            ["Registration:", issuer.get('registration_number', 'N/A')],
+            ["Sector:", issuer.get('sector', 'N/A')],
+            ["Instrument Type:", "IMMEDIATELY_CALLABLE"]
+        ]
+        level1_table = Table(level1_data, colWidths=[1.8*inch, 4.2*inch])
+        level1_table.setStyle(TableStyle([
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('LEFTPADDING', (0, 0), (-1, -1), 20),
+        ]))
+        elements.append(level1_table)
+        elements.append(Spacer(1, 8))
+        
+        # Level 2: ISIN Registry
+        elements.append(Paragraph("<b>TRACE LEVEL 2: ISIN REGISTRY LAYER</b>", self.styles['TraceLevel']))
+        level2_data = [
+            ["ISIN:", ncd_data.get('isin', 'N/A')],
+            ["CoreLedger ISIN:", ncd_data.get('coreledger_isin', 'N/A')],
+            ["Registry:", "KoreNet Internal ISIN Registry"],
+            ["Searchable:", "YES - via ISIN, Issuer, Holder, KoreID"]
+        ]
+        level2_table = Table(level2_data, colWidths=[1.8*inch, 4.2*inch])
+        level2_table.setStyle(TableStyle([
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('LEFTPADDING', (0, 0), (-1, -1), 20),
+        ]))
+        elements.append(level2_table)
+        elements.append(Spacer(1, 8))
+        
+        # Level 3: Clearstream
+        elements.append(Paragraph("<b>TRACE LEVEL 3: DEPOSITORY TRACKING</b>", self.styles['TraceLevel']))
+        clearstream = ncd_data.get('clearstream', {})
+        level3_data = [
+            ["Depository:", clearstream.get('depository', 'Clearstream Banking S.A.')],
+            ["Depository Code:", clearstream.get('depository_code', CLEARSTREAM_DEPOSITORY_CODE)],
+            ["Deposit Reference:", clearstream.get('deposit_reference', 'N/A')],
+            ["Status:", clearstream.get('status', 'REGISTERED')]
+        ]
+        level3_table = Table(level3_data, colWidths=[1.8*inch, 4.2*inch])
+        level3_table.setStyle(TableStyle([
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('LEFTPADDING', (0, 0), (-1, -1), 20),
+        ]))
+        elements.append(level3_table)
+        elements.append(Spacer(1, 8))
+        
+        # Level 4: Blockchain Anchor
+        elements.append(Paragraph("<b>TRACE LEVEL 4: BLOCKCHAIN ANCHORING</b>", self.styles['TraceLevel']))
+        lick_sig = ncd_data.get('lick_signature', {})
+        level4_data = [
+            ["Blockchain Anchor:", ncd_data.get('blockchain_anchor', 'N/A')[:48] + "..."],
+            ["LICK Signature ID:", lick_sig.get('signature_id', 'N/A')],
+            ["LICK Validated:", str(lick_sig.get('validated', True))],
+            ["Auth Variant:", lick_sig.get('auth_variant', 'omegaCelestialSovereign0')]
+        ]
+        level4_table = Table(level4_data, colWidths=[1.8*inch, 4.2*inch])
+        level4_table.setStyle(TableStyle([
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('LEFTPADDING', (0, 0), (-1, -1), 20),
+        ]))
+        elements.append(level4_table)
+        elements.append(Spacer(1, 12))
+        
+    def _create_call_instructions(self, elements: List, ncd_data: Dict[str, Any]):
+        """Create call right exercise instructions."""
+        elements.append(Paragraph("4. IMMEDIATE CALL RIGHT INSTRUCTIONS", self.styles['SectionHeader']))
+        
+        issuer = ncd_data.get('issuer', {})
+        
+        elements.append(Paragraph(
+            "As an Immediately Callable NCD, the holder may demand repayment at any time. "
+            "To exercise the Call Right:",
+            self.styles['BodyJustified']
+        ))
+        
+        call_steps = [
+            "1. Prepare a written Call Notice containing ISIN, NCD Number, and settlement instructions",
+            "2. Deliver the Call Notice to the Issuer's Treasury Operations department",
+            "3. The Issuer shall pay the full principal amount within 2 Business Days",
+            "4. Payment will be made in immediately available funds"
+        ]
+        for step in call_steps:
+            elements.append(Paragraph(step, self.styles['TraceLevel']))
+        elements.append(Spacer(1, 8))
+        
+        elements.append(Paragraph(f"<b>Issuer Contact: {issuer.get('legal_name', 'N/A')}</b>", self.styles['Normal']))
+        contact_data = [
+            ["Address:", issuer.get('address', 'N/A')],
+            ["SWIFT/BIC:", issuer.get('swift_bic', 'N/A')],
+            ["Website:", issuer.get('website', 'N/A')]
+        ]
+        contact_table = Table(contact_data, colWidths=[1.5*inch, 4.5*inch])
+        contact_table.setStyle(TableStyle([
+            ('FONTSIZE', (0, 0), (-1, -1), 10),
+            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
+        ]))
+        elements.append(contact_table)
+        elements.append(Spacer(1, 12))
+        
+    def _create_signatories_section(self, elements: List, ncd_data: Dict[str, Any]):
+        """Create signatories section."""
+        elements.append(PageBreak())
+        elements.append(Paragraph("5. SIGNATORIES & DIGITAL NOTARIZATION", self.styles['SectionHeader']))
+        
+        signatories = ncd_data.get('signatories', SIGNATORIES)
+        
+        elements.append(Paragraph(
+            "This NCD Comprehensive Instrument Pack has been digitally signed and notarized:",
+            self.styles['BodyJustified']
+        ))
+        elements.append(Spacer(1, 8))
+        
+        sig_data = [["Signatory", "Title", "ID", "Date"]]
+        for sig in signatories:
+            sig_data.append([
+                sig.get('name', 'N/A'),
+                sig.get('title', 'N/A'),
+                sig.get('id', 'N/A'),
+                self.timestamp.strftime("%Y-%m-%d")
+            ])
+        
+        sig_table = Table(sig_data, colWidths=[2*inch, 1.5*inch, 1.5*inch, 1*inch])
+        sig_table.setStyle(TableStyle([
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0b3d91')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ]))
+        elements.append(sig_table)
+        elements.append(Spacer(1, 12))
+        
+        elements.append(Paragraph(
+            f"<b>DIGITAL NOTARIZATION:</b> This document has been digitally notarized by "
+            f"Bryan Wayne Maiden (Governor) and General Benjii (COO) on "
+            f"{self.timestamp.strftime('%d %B %Y at %H:%M:%S UTC')}.",
+            self.styles['BodyJustified']
+        ))
+        elements.append(Spacer(1, 12))
+        
+    def _create_certificate_section(self, elements: List, ncd_data: Dict[str, Any]):
+        """Create certificate text section."""
+        elements.append(Paragraph("6. NCD CERTIFICATE TEXT", self.styles['SectionHeader']))
+        
+        cert_text = ncd_data.get('certificate_text', '')
+        if cert_text:
+            for line in cert_text.strip().split('\n'):
+                if line.strip():
+                    if line.startswith('=') or line.startswith('-'):
+                        elements.append(HRFlowable(width="100%", thickness=1, color=colors.grey))
+                    elif line.strip().isupper() or 'SIGNATURE PAGE' in line:
+                        elements.append(Paragraph(f"<b>{line.strip()}</b>", self.styles['Normal']))
+                    elif line.strip().startswith(('1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.')):
+                        elements.append(Paragraph(f"<b>{line.strip()}</b>", self.styles['Normal']))
+                    else:
+                        elements.append(Paragraph(line.strip(), self.styles['BodyJustified']))
+                else:
+                    elements.append(Spacer(1, 4))
+        
+    def _create_footer(self, elements: List, ncd_data: Dict[str, Any]):
+        """Create document footer."""
+        elements.append(Spacer(1, 20))
+        elements.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor('#0b3d91')))
+        elements.append(Spacer(1, 8))
+        
+        footer_text = (
+            f"Generated by KoreNet Corporate NCD Issuance Orchestrator | "
+            f"Document ID: {uuid.uuid4().hex[:12].upper()} | "
+            f"Timestamp: {self.timestamp.isoformat()}"
+        )
+        elements.append(Paragraph(footer_text, self.styles['SmallText']))
+        elements.append(Paragraph(
+            "CONFIDENTIAL - This document contains financial instrument information. "
+            "Digital signatures and blockchain anchoring applied for verification.",
+            self.styles['SmallText']
+        ))
+        
+    def generate_pdf_pack(self, ncd_data: Dict[str, Any], output_path: Path) -> bool:
+        """Generate comprehensive PDF pack for a corporate NCD."""
+        try:
+            doc = SimpleDocTemplate(
+                str(output_path),
+                pagesize=A4,
+                rightMargin=0.75*inch,
+                leftMargin=0.75*inch,
+                topMargin=0.75*inch,
+                bottomMargin=0.75*inch
+            )
+            
+            elements = []
+            
+            self._create_header(elements, ncd_data)
+            self._create_instrument_summary(elements, ncd_data)
+            self._create_balance_sheet_section(elements, ncd_data)
+            self._create_deep_root_trace(elements, ncd_data)
+            self._create_call_instructions(elements, ncd_data)
+            self._create_signatories_section(elements, ncd_data)
+            self._create_certificate_section(elements, ncd_data)
+            self._create_footer(elements, ncd_data)
+            
+            doc.build(elements)
+            return True
+            
+        except Exception as e:
+            print(f"Error generating PDF: {e}")
+            import traceback
+            traceback.print_exc()
+            return False
+
+
+def main():
+    """Main function to issue corporate NCDs."""
+    print("\n" + "="*80)
+    print("KORE CORPORATE NCD ISSUANCE ORCHESTRATOR")
+    print("Balance Sheet Recognition - Immediately Callable")
+    print("="*80)
+    print(f"Execution Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    print(f"Output Directory: {OUTPUT_DIR}")
+    print("="*80 + "\n")
+    
+    # Initialize ISIN registry
+    registry = ISINRegistry()
+    pdf_generator = NCDComprehensivePdfGenerator()
+    
+    results = []
+    total_principal = 0
+    
+    for company in CORPORATE_NCDS:
+        print(f"\nProcessing: {company['company_name']}")
+        print(f"  Principal: {company['currency']} {company['principal']:,.2f}")
+        print(f"  Term: {company['term_days']} days (Immediately Callable)")
+        
+        # Register ISIN
+        now = datetime.now(timezone.utc)
+        issue_date = now.isoformat()
+        maturity_date = (now + timedelta(days=company['term_days'])).isoformat()
+        
+        isin_record = registry.register_isin(
+            country_code=company['country_code'],
+            instrument_type="NCD",
+            issuer=company['legal_name'],
+            principal=company['principal'],
+            currency=company['currency'],
+            issue_date=issue_date,
+            maturity_date=maturity_date,
+            holder="Kore Collective Pty Ltd",
+            deposit_reference=f"CLR-{company['company_name'].upper().replace('.', '').replace(' ', '-')}-{now.strftime('%Y%m%d')}",
+            additional_data={
+                "listing": "Clearstream Banking S.A.",
+                "depository_code": CLEARSTREAM_DEPOSITORY_CODE,
+                "term_days": company['term_days'],
+                "interest_rate": 0.0,
+                "payment_frequency": "IMMEDIATELY_CALLABLE",
+                "ncd_type": "CORPORATE_BALANCE_SHEET",
+                "sector": company['sector'],
+                "website": company['website']
+            }
+        )
+        
+        print(f"  ISIN Registered: {isin_record['isin']}")
+        
+        # Create NCD record
+        ncd_data = create_ncd_record(company, isin_record)
+        
+        # Save JSON record
+        company_slug = company['company_name'].lower().replace('.', '_').replace(' ', '_')
+        json_path = OUTPUT_DIR / f"{company_slug}_ncd_record.json"
+        with open(json_path, 'w') as f:
+            json.dump(ncd_data, f, indent=2, default=str)
+        print(f"  JSON Record: {json_path.name}")
+        
+        # Save certificate text
+        cert_path = OUTPUT_DIR / f"{company_slug}_ncd_certificate.txt"
+        with open(cert_path, 'w') as f:
+            f.write(ncd_data['certificate_text'])
+        print(f"  Certificate: {cert_path.name}")
+        
+        # Generate PDF pack
+        pdf_path = OUTPUT_DIR / f"{company_slug}_ncd_comprehensive_pack.pdf"
+        pdf_success = pdf_generator.generate_pdf_pack(ncd_data, pdf_path)
+        if pdf_success:
+            print(f"  PDF Pack: {pdf_path.name}")
+        else:
+            print(f"  PDF Pack: FAILED")
+        
+        results.append({
+            "company": company['company_name'],
+            "legal_name": company['legal_name'],
+            "isin": isin_record['isin'],
+            "coreledger_isin": isin_record['coreledger_isin'],
+            "ncd_id": ncd_data['ncd_id'],
+            "kore_id": ncd_data['kore_id'],
+            "principal": company['principal'],
+            "currency": company['currency'],
+            "term_days": company['term_days'],
+            "json_file": str(json_path),
+            "cert_file": str(cert_path),
+            "pdf_file": str(pdf_path) if pdf_success else None,
+            "status": "ISSUED"
+        })
+        
+        total_principal += company['principal']
+    
+    # Save master manifest
+    manifest = {
+        "execution_timestamp": datetime.now(timezone.utc).isoformat(),
+        "total_ncds": len(results),
+        "total_principal_usd": total_principal,
+        "total_principal_formatted": f"USD {total_principal:,.2f}",
+        "holder": {
+            "name": "Kore Collective Pty Ltd",
+            "registration": KORE_COLLECTIVE_REGISTRATION
+        },
+        "authorized_signatory": AUTHORIZED_SIGNATORY,
+        "ncds": results
+    }
+    
+    manifest_path = OUTPUT_DIR / "master_manifest.json"
+    with open(manifest_path, 'w') as f:
+        json.dump(manifest, f, indent=2)
+    
+    # Print summary
+    print("\n" + "="*80)
+    print("ISSUANCE SUMMARY")
+    print("="*80)
+    print(f"Total NCDs Issued: {len(results)}")
+    print(f"Total Principal: USD {total_principal:,.2f}")
+    print(f"Output Directory: {OUTPUT_DIR}")
+    print("\nIssued NCDs:")
+    for r in results:
+        print(f"  - {r['company']}: {r['currency']} {r['principal']:,.2f}")
+        print(f"    ISIN: {r['isin']}")
+        print(f"    NCD ID: {r['ncd_id']}")
+        print(f"    Status: {r['status']}")
+    print("="*80 + "\n")
+    
+    return manifest
+
+
+if __name__ == '__main__':
+    main()

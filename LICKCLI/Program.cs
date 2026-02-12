@@ -248,8 +248,15 @@ namespace LICKCLI
         {
             Console.WriteLine("🔐 Generating dual LICK signatures (BWM + BENJII)...");
             
-            var actualBwmKey = bwmKey ?? Environment.GetEnvironmentVariable("LICK_KEY_BWM") ?? "default-bwm-key";
-            var actualBenjiiKey = benjiiKey ?? Environment.GetEnvironmentVariable("LICK_KEY_BENJII") ?? "default-benjii-key";
+            // PRODUCTION ENFORCEMENT: LICK signing keys must be configured
+            var actualBwmKey = bwmKey ?? Environment.GetEnvironmentVariable("LICK_KEY_BWM");
+            var actualBenjiiKey = benjiiKey ?? Environment.GetEnvironmentVariable("LICK_KEY_BENJII");
+            
+            if (string.IsNullOrEmpty(actualBwmKey) || string.IsNullOrEmpty(actualBenjiiKey))
+            {
+                Console.WriteLine("❌ PRODUCTION ENFORCEMENT: LICK_KEY_BWM and LICK_KEY_BENJII must be configured via --bwm-key/--benjii-key options or environment variables.");
+                return;
+            }
             
             try
             {
@@ -274,8 +281,15 @@ namespace LICKCLI
         {
             Console.WriteLine("📦 Creating LICK authentication envelope...");
             
-            var actualBwmKey = bwmKey ?? Environment.GetEnvironmentVariable("LICK_KEY_BWM") ?? "default-bwm-key";
-            var actualBenjiiKey = benjiiKey ?? Environment.GetEnvironmentVariable("LICK_KEY_BENJII") ?? "default-benjii-key";
+            // PRODUCTION ENFORCEMENT: LICK signing keys must be configured
+            var actualBwmKey = bwmKey ?? Environment.GetEnvironmentVariable("LICK_KEY_BWM");
+            var actualBenjiiKey = benjiiKey ?? Environment.GetEnvironmentVariable("LICK_KEY_BENJII");
+            
+            if (string.IsNullOrEmpty(actualBwmKey) || string.IsNullOrEmpty(actualBenjiiKey))
+            {
+                Console.WriteLine("❌ PRODUCTION ENFORCEMENT: LICK_KEY_BWM and LICK_KEY_BENJII must be configured via --bwm-key/--benjii-key options or environment variables.");
+                return;
+            }
             
             try
             {

@@ -1,6 +1,6 @@
 param (
     [string]$KeyVaultName = "korenet-kv",
-    [string]$CloudCertName = "korenetcloud",
+    [string]$CloudCertName = "wildcardcloudcert",
     [string]$VipCertName = "korenetvip",
     [string]$Namespace = "korenet",
     [string]$ApiTlsSecret = "korenet-api-tls",
