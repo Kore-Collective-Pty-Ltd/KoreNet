@@ -1,12 +1,13 @@
 using System;
-using System.Collections.Concurrent;
 using System.Security.Cryptography;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.FinancialTruthEnforcement.Interfaces;
 using Common.Fabric.FinancialTruthEnforcement.Models;
 using Microsoft.Extensions.Logging;
+using StackExchange.Redis;
 
 namespace Common.Fabric.FinancialTruthEnforcement.Services
 {
@@ -15,18 +16,23 @@ namespace Common.Fabric.FinancialTruthEnforcement.Services
         private readonly ILogger<DoubleCreditGuard> _logger;
         private readonly ITripleAuditService _tripleAudit;
         private readonly Common.Fabric.Security.ILickSigner _lickSigner;
+        private readonly IConnectionMultiplexer _redis;
 
-        private static readonly ConcurrentDictionary<string, TransitionLock> _transitionLocks = new();
-        private static readonly ConcurrentDictionary<string, CompletedTransition> _completedTransitions = new();
+        private const string LockPrefix = "apo:lock:";
+        private const string CompletedPrefix = "apo:completed:";
+        private static readonly TimeSpan LockTtl = TimeSpan.FromMinutes(5);
+        private const int RetentionDays = 2555;
 
         public DoubleCreditGuard(
             ILogger<DoubleCreditGuard> logger,
             ITripleAuditService tripleAudit,
-            Common.Fabric.Security.ILickSigner lickSigner)
+            Common.Fabric.Security.ILickSigner lickSigner,
+            IConnectionMultiplexer redis)
         {
             _logger = logger;
             _tripleAudit = tripleAudit;
             _lickSigner = lickSigner;
+            _redis = redis;
         }
 
         public async Task<DoubleCreditCheckResult> CheckAndReserveTransitionAsync(
@@ -35,12 +41,16 @@ namespace Common.Fabric.FinancialTruthEnforcement.Services
             CancellationToken ct = default)
         {
             var idempotencyKey = $"{transactionId}:{targetState}";
+            var db = _redis.GetDatabase();
 
-            if (_completedTransitions.TryGetValue(idempotencyKey, out var completed))
+            var completedJson = await db.StringGetAsync($"{CompletedPrefix}{idempotencyKey}");
+            if (completedJson.HasValue)
             {
+                var completed = JsonSerializer.Deserialize<CompletedTransition>(completedJson!);
+
                 _logger.LogWarning(
                     "DOUBLE_CREDIT_BLOCKED: Transaction {TransactionId} already transitioned to {State} at {CompletedAt} (TransitionId={TransitionId})",
-                    transactionId, targetState, completed.CompletedAt, completed.TransitionId);
+                    transactionId, targetState, completed?.CompletedAt, completed?.TransitionId);
 
                 var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var body = $"DOUBLE_CREDIT_BLOCKED:{transactionId}:{targetState}";
@@ -53,8 +63,8 @@ namespace Common.Fabric.FinancialTruthEnforcement.Services
                     {
                         TransactionId = transactionId,
                         TargetState = targetState.ToString(),
-                        OriginalTransitionId = completed.TransitionId,
-                        OriginalCompletedAt = completed.CompletedAt,
+                        OriginalTransitionId = completed?.TransitionId ?? "UNKNOWN",
+                        OriginalCompletedAt = completed?.CompletedAt,
                         BlockedAt = DateTime.UtcNow
                     },
                     sig,
@@ -64,36 +74,40 @@ namespace Common.Fabric.FinancialTruthEnforcement.Services
                 return new DoubleCreditCheckResult
                 {
                     IsAllowed = false,
-                    Reason = $"Transaction {transactionId} has already been transitioned to {targetState}. Original transition: {completed.TransitionId} at {completed.CompletedAt:O}",
-                    ExistingTransitionId = completed.TransitionId
+                    Reason = $"Transaction {transactionId} has already been transitioned to {targetState}. Original transition: {completed?.TransitionId} at {completed?.CompletedAt:O}",
+                    ExistingTransitionId = completed?.TransitionId ?? "UNKNOWN"
                 };
             }
 
             var transitionId = $"APO-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..20].ToUpperInvariant();
 
-            var lockEntry = new TransitionLock
+            var lockKey = $"{LockPrefix}{idempotencyKey}";
+            var lockValue = JsonSerializer.Serialize(new TransitionLock
             {
                 TransitionId = transitionId,
                 TransactionId = transactionId,
                 TargetState = targetState,
                 ReservedAt = DateTime.UtcNow
-            };
+            });
 
-            if (!_transitionLocks.TryAdd(idempotencyKey, lockEntry))
+            var acquired = await db.StringSetAsync(lockKey, lockValue, LockTtl, When.NotExists);
+            if (!acquired)
             {
-                if (_transitionLocks.TryGetValue(idempotencyKey, out var existingLock))
-                {
-                    _logger.LogWarning(
-                        "DOUBLE_CREDIT_CONCURRENT: Transaction {TransactionId} transition to {State} already in progress (TransitionId={TransitionId})",
-                        transactionId, targetState, existingLock.TransitionId);
+                var existingLockJson = await db.StringGetAsync(lockKey);
+                var existingLock = existingLockJson.HasValue
+                    ? JsonSerializer.Deserialize<TransitionLock>(existingLockJson!)
+                    : null;
 
-                    return new DoubleCreditCheckResult
-                    {
-                        IsAllowed = false,
-                        Reason = $"Concurrent transition already in progress for {transactionId} to {targetState}. In-progress transition: {existingLock.TransitionId}",
-                        ExistingTransitionId = existingLock.TransitionId
-                    };
-                }
+                _logger.LogWarning(
+                    "DOUBLE_CREDIT_CONCURRENT: Transaction {TransactionId} transition to {State} already in progress (TransitionId={TransitionId})",
+                    transactionId, targetState, existingLock?.TransitionId);
+
+                return new DoubleCreditCheckResult
+                {
+                    IsAllowed = false,
+                    Reason = $"Concurrent transition already in progress for {transactionId} to {targetState}. In-progress transition: {existingLock?.TransitionId}",
+                    ExistingTransitionId = existingLock?.TransitionId ?? "UNKNOWN"
+                };
             }
 
             _logger.LogInformation(
@@ -114,8 +128,9 @@ namespace Common.Fabric.FinancialTruthEnforcement.Services
             CancellationToken ct = default)
         {
             var idempotencyKey = $"{transactionId}:{targetState}";
+            var db = _redis.GetDatabase();
 
-            _completedTransitions[idempotencyKey] = new CompletedTransition
+            var completedRecord = new CompletedTransition
             {
                 TransitionId = transitionId,
                 TransactionId = transactionId,
@@ -123,7 +138,12 @@ namespace Common.Fabric.FinancialTruthEnforcement.Services
                 CompletedAt = DateTime.UtcNow
             };
 
-            _transitionLocks.TryRemove(idempotencyKey, out _);
+            await db.StringSetAsync(
+                $"{CompletedPrefix}{idempotencyKey}",
+                JsonSerializer.Serialize(completedRecord),
+                TimeSpan.FromDays(RetentionDays));
+
+            await db.KeyDeleteAsync($"{LockPrefix}{idempotencyKey}");
 
             var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var body = $"TRANSITION_CONFIRMED:{transactionId}:{targetState}:{transitionId}";
@@ -155,7 +175,9 @@ namespace Common.Fabric.FinancialTruthEnforcement.Services
             CancellationToken ct = default)
         {
             var idempotencyKey = $"{transactionId}:{targetState}";
-            _transitionLocks.TryRemove(idempotencyKey, out _);
+            var db = _redis.GetDatabase();
+
+            await db.KeyDeleteAsync($"{LockPrefix}{idempotencyKey}");
 
             var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var body = $"TRANSITION_ROLLBACK:{transactionId}:{targetState}:{transitionId}";
@@ -180,17 +202,19 @@ namespace Common.Fabric.FinancialTruthEnforcement.Services
                 transactionId, targetState, transitionId);
         }
 
-        public Task<bool> HasBeenCreditedAsync(
+        public async Task<bool> HasBeenCreditedAsync(
             string transactionId,
             CancellationToken ct = default)
         {
-            var spendableKey = $"{transactionId}:{APOState.Spendable}";
-            var availableKey = $"{transactionId}:{APOState.Available}";
+            var db = _redis.GetDatabase();
 
-            var credited = _completedTransitions.ContainsKey(spendableKey)
-                        || _completedTransitions.ContainsKey(availableKey);
+            var spendableKey = $"{CompletedPrefix}{transactionId}:{APOState.Spendable}";
+            var availableKey = $"{CompletedPrefix}{transactionId}:{APOState.Available}";
 
-            return Task.FromResult(credited);
+            var spendableExists = await db.KeyExistsAsync(spendableKey);
+            var availableExists = await db.KeyExistsAsync(availableKey);
+
+            return spendableExists || availableExists;
         }
 
         private sealed class TransitionLock
