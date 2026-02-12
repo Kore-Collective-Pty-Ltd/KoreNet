@@ -11,7 +11,7 @@ using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Crypto.Generators;
 using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Crypto.Engines;
-using Org.BouncyCastle.Pqc.Crypto.NTru;
+using Org.BouncyCastle.Pqc.Crypto.Ntru;
 using Org.BouncyCastle.Security;
 
 namespace KoreQuantum.Security.Services
@@ -200,13 +200,13 @@ namespace KoreQuantum.Security.Services
 
         private (byte[] privateKey, byte[] publicKey) GenerateNtruKeyPair()
         {
-            var keyGen = new NTRUEncryptionKeyPairGenerator();
+            var keyGen = new NtruKeyPairGenerator();
             var random = new SecureRandom();
-            keyGen.Init(new NTRUEncryptionKeyGenerationParameters(random, NTRUEncryptionKeyGenerationParameters.APR2011_743_FAST.GetEncryptionParameters()));
+            keyGen.Init(new NtruKeyGenerationParameters(random, NtruParameters.NtruHps4096821));
             var keyPair = keyGen.GenerateKeyPair();
             
-            var privateKey = ((NTRUEncryptionPrivateKeyParameters)keyPair.Private).GetEncoded();
-            var publicKey = ((NTRUEncryptionPublicKeyParameters)keyPair.Public).GetEncoded();
+            var privateKey = ((NtruPrivateKeyParameters)keyPair.Private).GetEncoded();
+            var publicKey = ((NtruPublicKeyParameters)keyPair.Public).GetEncoded();
             
             return (privateKey, publicKey);
         }
@@ -339,20 +339,49 @@ namespace KoreQuantum.Security.Services
 
         private async Task<byte[]> EncryptWithNtruAsync(byte[] data, QuantumPublicKey publicKey)
         {
-            await Task.CompletedTask; // Production: async operation completed
-            var engine = new NTRUEngine();
-            var publicKeyParams = new NTRUEncryptionPublicKeyParameters(publicKey.KeyMaterial, NTRUEncryptionKeyGenerationParameters.APR2011_743_FAST.GetEncryptionParameters());
-            engine.Init(true, publicKeyParams);
-            return engine.ProcessBlock(data, 0, data.Length);
+            await Task.CompletedTask;
+            var kemGen = new NtruKemGenerator(new SecureRandom());
+            var publicKeyParams = new NtruPublicKeyParameters(NtruParameters.NtruHps4096821, publicKey.KeyMaterial);
+            var encapsulated = kemGen.GenerateEncapsulated(publicKeyParams);
+            
+            var sharedSecret = encapsulated.GetSecret();
+            var ciphertext = encapsulated.GetEncapsulation();
+            
+            using var aes = System.Security.Cryptography.Aes.Create();
+            aes.Key = sharedSecret.Take(32).ToArray();
+            aes.GenerateIV();
+            
+            using var encryptor = aes.CreateEncryptor();
+            var encryptedData = encryptor.TransformFinalBlock(data, 0, data.Length);
+            
+            var result = new byte[ciphertext.Length + aes.IV.Length + encryptedData.Length];
+            Buffer.BlockCopy(ciphertext, 0, result, 0, ciphertext.Length);
+            Buffer.BlockCopy(aes.IV, 0, result, ciphertext.Length, aes.IV.Length);
+            Buffer.BlockCopy(encryptedData, 0, result, ciphertext.Length + aes.IV.Length, encryptedData.Length);
+            
+            return result;
         }
 
         private async Task<byte[]> DecryptWithNtruAsync(byte[] encryptedData, QuantumPrivateKey privateKey)
         {
-            await Task.CompletedTask; // Production: async operation completed
-            var engine = new NTRUEngine();
-            var privateKeyParams = new NTRUEncryptionPrivateKeyParameters(privateKey.KeyMaterial, NTRUEncryptionKeyGenerationParameters.APR2011_743_FAST.GetEncryptionParameters());
-            engine.Init(false, privateKeyParams);
-            return engine.ProcessBlock(encryptedData, 0, encryptedData.Length);
+            await Task.CompletedTask;
+            var ciphertextLength = 1230;
+            var ivLength = 16;
+            
+            var ciphertext = encryptedData.Take(ciphertextLength).ToArray();
+            var iv = encryptedData.Skip(ciphertextLength).Take(ivLength).ToArray();
+            var encrypted = encryptedData.Skip(ciphertextLength + ivLength).ToArray();
+            
+            var kemExtractor = new NtruKemExtractor(
+                new NtruPrivateKeyParameters(NtruParameters.NtruHps4096821, privateKey.KeyMaterial));
+            var sharedSecret = kemExtractor.ExtractSecret(ciphertext);
+            
+            using var aes = System.Security.Cryptography.Aes.Create();
+            aes.Key = sharedSecret.Take(32).ToArray();
+            aes.IV = iv;
+            
+            using var decryptor = aes.CreateDecryptor();
+            return decryptor.TransformFinalBlock(encrypted, 0, encrypted.Length);
         }
     }
 
