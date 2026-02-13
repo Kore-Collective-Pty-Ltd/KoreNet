@@ -65,10 +65,6 @@ ESCROW_CONFIG = {
     "usd_amount": 5_000_000_000.00,
 }
 
-PAIRED_ACCOUNTS = [
-    {"type": "Nostro Account", "holder": "Marjorie Bingham", "account": "50023258486", "bank": "Investec", "swift": "IVESZAJJXXX", "status": "ACTIVE"},
-]
-
 SYNCED_SYSTEMS = [
     "STP Ledger Sync",
     "Sovereign Account",
@@ -82,9 +78,6 @@ SYNCED_SYSTEMS = [
 ]
 
 INVESTEC_BLUE = "#003d5c"
-INVESTEC_DARK = "#002a3f"
-KORE_GREEN = "#006400"
-
 SESSION_ID = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
 
@@ -144,7 +137,7 @@ def generate_blackscreen_images(output_dir):
     cyan = (0, 255, 255)
     yellow = (255, 255, 0)
     white = (255, 255, 255)
-    red = (255, 80, 80)
+    ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
     # --- Screen 1: Vault Status & Configuration ---
     img1 = PILImage.new("RGB", (1920, 1080), color="black")
@@ -220,7 +213,6 @@ def generate_blackscreen_images(output_dir):
 
     d.text((40, y), "=" * 105, fill=green, font=font_tiny)
     y += 25
-    ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     d.text((40, y), f"GENERATED: {ts}  |  SESSION: {SESSION_ID}", fill=white, font=font_tiny)
 
     path1 = str(output_dir / f"blackscreen_vault_status_{SESSION_ID}.png")
@@ -312,14 +304,14 @@ def generate_blackscreen_images(output_dir):
     d3.text((40, y), "APO VISIBILITY PIPELINE", fill=yellow, font=font_medium)
     y += 35
     apo_states = [
-        ("PENDING", "COMPLETE", green),
-        ("VISIBLE", "COMPLETE", green),
-        ("DEPENDABLE", "COMPLETE", green),
-        ("AVAILABLE", "COMPLETE", green),
-        ("SPENDABLE", "ACTIVE", green),
+        ("PENDING", "COMPLETE"),
+        ("VISIBLE", "COMPLETE"),
+        ("DEPENDABLE", "COMPLETE"),
+        ("AVAILABLE", "COMPLETE"),
+        ("SPENDABLE", "ACTIVE"),
     ]
-    for state, status, col in apo_states:
-        d3.text((40, y), f"  [{status:^10}]  {state}", fill=col, font=font_small)
+    for state, status in apo_states:
+        d3.text((40, y), f"  [{status:^10}]  {state}", fill=green, font=font_small)
         y += 28
     y += 15
 
@@ -382,7 +374,6 @@ def generate_vault_certificate_pdf(output_dir, blackscreen_images):
     title_style = ParagraphStyle("VaultTitle", parent=styles["Heading1"], fontSize=18, spaceAfter=15, alignment=TA_CENTER, textColor=colors.HexColor(INVESTEC_BLUE), fontName="Helvetica-Bold")
     section_style = ParagraphStyle("SectionHead", parent=styles["Heading2"], fontSize=13, spaceAfter=10, spaceBefore=15, textColor=colors.HexColor(INVESTEC_BLUE), fontName="Helvetica-Bold")
     body_style = ParagraphStyle("Body", parent=styles["Normal"], fontSize=9, leading=13, fontName="Helvetica")
-    small_style = ParagraphStyle("Small", parent=styles["Normal"], fontSize=8, leading=11, fontName="Helvetica")
 
     def make_table(data, col_widths=None):
         if col_widths is None:

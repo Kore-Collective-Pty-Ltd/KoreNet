@@ -127,9 +127,9 @@ def get_auth_headers():
 
 
 def create_strategic5_vault():
-    """Create Strategic 5 Pty Ltd Sovereign Perpetual Vault"""
+    """Create Strategic Five Energy Pty Ltd Sovereign Perpetual Vault"""
     print("\n" + "=" * 80)
-    print("CREATING STRATEGIC FIVE PTY LTD SOVEREIGN PERPETUAL VAULT")
+    print("CREATING STRATEGIC FIVE ENERGY PTY LTD SOVEREIGN PERPETUAL VAULT")
     print("=" * 80)
 
     config = STRATEGIC5_VAULT_CONFIG
