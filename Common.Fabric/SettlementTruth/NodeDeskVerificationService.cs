@@ -141,6 +141,24 @@ namespace Common.Fabric.SettlementTruth
         Task<NodeDeskTrace> GetNodeDeskTraceAsync(
             string koreId,
             CancellationToken ct = default);
+
+        /// <summary>
+        /// Submit a SWIFT gpi international transaction to node desk.
+        /// Uses SWIFT gpi tracker (UETR-based) confirmation instead of PASA rail crossing.
+        /// </summary>
+        Task<NodeDeskSubmissionResult> SubmitSwiftGpiToNodeDeskAsync(
+            SwiftGpiSubmissionRequest request,
+            CancellationToken ct = default);
+
+        /// <summary>
+        /// Update SWIFT gpi tracker status for a transaction.
+        /// Maps gpi statuses (ACSP, ACCC, RJCT) to node desk progression.
+        /// </summary>
+        Task<NodeDeskUpdateResult> UpdateSwiftGpiStatusAsync(
+            string koreId,
+            string gpiStatus,
+            string? gpiReference = null,
+            CancellationToken ct = default);
     }
 
     public class NodeDeskVerificationService : INodeDeskVerificationService
@@ -632,6 +650,7 @@ namespace Common.Fabric.SettlementTruth
                     Found = true,
                     Uetr = state.Uetr,
                     Rail = state.Rail,
+                    RailCategory = state.RailCategory,
                     Amount = state.Amount,
                     Currency = state.Currency,
                     SourceBank = state.SourceBank,
@@ -641,6 +660,7 @@ namespace Common.Fabric.SettlementTruth
                     CurrentStatus = state.Status,
                     RailReference = state.RailReference,
                     VerificationCode = state.VerificationCode,
+                    SwiftGpiStatus = state.SwiftGpiStatus,
                     CreatedAt = state.CreatedAt,
                     VerifiedAt = state.VerifiedAt,
                     SettledAt = state.SettledAt,
@@ -653,6 +673,186 @@ namespace Common.Fabric.SettlementTruth
                     BeneficiaryBankPosted = state.BeneficiaryBankPosted
                 };
             }
+        }
+
+        public async Task<NodeDeskSubmissionResult> SubmitSwiftGpiToNodeDeskAsync(
+            SwiftGpiSubmissionRequest request,
+            CancellationToken ct = default)
+        {
+            _logger.LogInformation(
+                "Submitting SWIFT gpi international transaction {KoreId} to Node Desk via UETR {Uetr}",
+                request.KoreId, request.Uetr);
+
+            var state = new NodeDeskState
+            {
+                KoreId = request.KoreId,
+                Uetr = request.Uetr,
+                Rail = PasaRail.SWIFT_GPI,
+                RailCategory = SettlementRailCategory.SWIFT_GPI_INTERNATIONAL,
+                Amount = request.Amount,
+                Currency = request.Currency,
+                SourceBank = request.SourceBank,
+                BeneficiaryBank = request.BeneficiaryBank,
+                BeneficiaryAccount = request.BeneficiaryAccount,
+                BeneficiaryName = request.BeneficiaryName,
+                Status = NodeDeskStatus.SUBMITTED_PENDING,
+                SwiftGpiStatus = "PDNG",
+                CreatedAt = DateTime.UtcNow,
+                StatusHistory = new List<NodeDeskStatusChange>
+                {
+                    new NodeDeskStatusChange
+                    {
+                        FromStatus = NodeDeskStatus.NOT_SUBMITTED,
+                        ToStatus = NodeDeskStatus.SUBMITTED_PENDING,
+                        Timestamp = DateTime.UtcNow,
+                        Reason = $"SWIFT gpi international submission via UETR {request.Uetr} ({request.SourceBic} -> {request.BeneficiaryBic})"
+                    }
+                }
+            };
+
+            lock (_lock)
+            {
+                _nodeDeskStates[request.KoreId] = state;
+            }
+
+            await _messageBus.PublishAsync("node-desk-submission", new
+            {
+                EventType = "SWIFT_GPI_NODE_DESK_SUBMITTED",
+                state.KoreId,
+                state.Uetr,
+                Rail = "SWIFT_GPI",
+                RailCategory = "SWIFT_GPI_INTERNATIONAL",
+                state.Amount,
+                state.Currency,
+                SourceBic = request.SourceBic,
+                BeneficiaryBic = request.BeneficiaryBic,
+                state.Status,
+                Timestamp = DateTime.UtcNow
+            });
+
+            await _auditTrail.LogAsync("NodeDeskSwiftGpiSubmission", new
+            {
+                state.KoreId,
+                state.Uetr,
+                Rail = "SWIFT_GPI",
+                state.Amount,
+                state.Currency,
+                SourceBic = request.SourceBic,
+                BeneficiaryBic = request.BeneficiaryBic,
+                state.Status
+            });
+
+            _logger.LogInformation(
+                "SWIFT gpi transaction {KoreId} submitted to Node Desk: UETR {Uetr}, Status {Status}",
+                request.KoreId, request.Uetr, state.Status);
+
+            return new NodeDeskSubmissionResult
+            {
+                Success = true,
+                KoreId = state.KoreId,
+                Status = state.Status,
+                Message = $"SWIFT gpi international transaction submitted. UETR: {request.Uetr}. " +
+                         "Settlement verification uses SWIFT gpi tracker (ACCC = settled) instead of PASA node desk."
+            };
+        }
+
+        public async Task<NodeDeskUpdateResult> UpdateSwiftGpiStatusAsync(
+            string koreId,
+            string gpiStatus,
+            string? gpiReference = null,
+            CancellationToken ct = default)
+        {
+            _logger.LogInformation(
+                "Updating SWIFT gpi status for {KoreId}: {GpiStatus}",
+                koreId, gpiStatus);
+
+            lock (_lock)
+            {
+                if (!_nodeDeskStates.TryGetValue(koreId, out var state))
+                {
+                    return new NodeDeskUpdateResult
+                    {
+                        Success = false,
+                        ErrorMessage = $"Transaction {koreId} not found in node desk"
+                    };
+                }
+
+                if (state.RailCategory != SettlementRailCategory.SWIFT_GPI_INTERNATIONAL)
+                {
+                    return new NodeDeskUpdateResult
+                    {
+                        Success = false,
+                        ErrorMessage = $"Transaction {koreId} is not a SWIFT gpi transaction (rail: {state.RailCategory})"
+                    };
+                }
+
+                var previousStatus = state.Status;
+                var normalizedGpiStatus = gpiStatus.ToUpperInvariant();
+                state.SwiftGpiStatus = normalizedGpiStatus;
+                state.RailReference = gpiReference;
+                state.UpdatedAt = DateTime.UtcNow;
+
+                var newNodeDeskStatus = MapGpiStatusToNodeDeskStatus(normalizedGpiStatus);
+
+                if (newNodeDeskStatus > state.Status)
+                {
+                    state.Status = newNodeDeskStatus;
+
+                    switch (newNodeDeskStatus)
+                    {
+                        case NodeDeskStatus.VERIFIED:
+                            state.VerifiedAt = DateTime.UtcNow;
+                            break;
+                        case NodeDeskStatus.SETTLED:
+                            state.SettledAt = DateTime.UtcNow;
+                            break;
+                        case NodeDeskStatus.FINAL:
+                            state.FinalConfirmedAt = DateTime.UtcNow;
+                            state.BeneficiaryBankConfirmed = true;
+                            state.BeneficiaryBankPosted = true;
+                            break;
+                    }
+
+                    state.StatusHistory.Add(new NodeDeskStatusChange
+                    {
+                        FromStatus = previousStatus,
+                        ToStatus = newNodeDeskStatus,
+                        Timestamp = DateTime.UtcNow,
+                        RailReference = gpiReference,
+                        Reason = $"SWIFT gpi status update: {normalizedGpiStatus} -> NodeDesk {newNodeDeskStatus}"
+                    });
+                }
+
+                _logger.LogInformation(
+                    "SWIFT gpi status updated for {KoreId}: gpi={GpiStatus}, NodeDesk={PrevStatus}->{NewStatus}",
+                    koreId, normalizedGpiStatus, previousStatus, state.Status);
+
+                return new NodeDeskUpdateResult
+                {
+                    Success = true,
+                    KoreId = koreId,
+                    PreviousStatus = previousStatus,
+                    NewStatus = state.Status,
+                    CanNowBeCredited = state.Status >= NodeDeskStatus.VERIFIED,
+                    CanNowBePosted = state.Status >= NodeDeskStatus.SETTLED,
+                    CanNowProgressVisibility = state.Status >= NodeDeskStatus.FINAL
+                };
+            }
+        }
+
+        private static NodeDeskStatus MapGpiStatusToNodeDeskStatus(string gpiStatus)
+        {
+            return gpiStatus switch
+            {
+                "PDNG" => NodeDeskStatus.SUBMITTED_PENDING,
+                "ACSP" => NodeDeskStatus.VERIFIED,
+                "ACWC" => NodeDeskStatus.VERIFIED,
+                "PART" => NodeDeskStatus.VERIFIED,
+                "ACCC" => NodeDeskStatus.FINAL,
+                "RJCT" => NodeDeskStatus.REJECTED,
+                "CANC" => NodeDeskStatus.REJECTED,
+                _ => NodeDeskStatus.RECEIVED_PENDING_VERIFICATION
+            };
         }
     }
 
@@ -701,7 +901,7 @@ namespace Common.Fabric.SettlementTruth
     }
 
     /// <summary>
-    /// PASA Rail Type
+    /// Settlement Rail Type - PASA domestic and international rails
     /// </summary>
     public enum PasaRail
     {
@@ -709,7 +909,17 @@ namespace Common.Fabric.SettlementTruth
         EFT = 2,
         RTC = 3,
         PayShap = 4,
-        SASWITCH = 5
+        SASWITCH = 5,
+        SWIFT_GPI = 6
+    }
+
+    /// <summary>
+    /// Settlement rail category - determines which verification path to use
+    /// </summary>
+    public enum SettlementRailCategory
+    {
+        PASA_DOMESTIC = 0,
+        SWIFT_GPI_INTERNATIONAL = 1
     }
 
     #endregion
@@ -721,6 +931,7 @@ namespace Common.Fabric.SettlementTruth
         public string KoreId { get; set; } = string.Empty;
         public string Uetr { get; set; } = string.Empty;
         public PasaRail Rail { get; set; }
+        public SettlementRailCategory RailCategory { get; set; } = SettlementRailCategory.PASA_DOMESTIC;
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string SourceBank { get; set; } = string.Empty;
@@ -730,6 +941,7 @@ namespace Common.Fabric.SettlementTruth
         public NodeDeskStatus Status { get; set; }
         public string? RailReference { get; set; }
         public string? VerificationCode { get; set; }
+        public string? SwiftGpiStatus { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
         public DateTime? VerifiedAt { get; set; }
@@ -816,6 +1028,7 @@ namespace Common.Fabric.SettlementTruth
         public bool Found { get; set; }
         public string Uetr { get; set; } = string.Empty;
         public PasaRail Rail { get; set; }
+        public SettlementRailCategory RailCategory { get; set; }
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string SourceBank { get; set; } = string.Empty;
@@ -825,6 +1038,7 @@ namespace Common.Fabric.SettlementTruth
         public NodeDeskStatus CurrentStatus { get; set; }
         public string? RailReference { get; set; }
         public string? VerificationCode { get; set; }
+        public string? SwiftGpiStatus { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? VerifiedAt { get; set; }
         public DateTime? SettledAt { get; set; }
@@ -835,6 +1049,20 @@ namespace Common.Fabric.SettlementTruth
         public bool CanProgressVisibility { get; set; }
         public bool BeneficiaryBankConfirmed { get; set; }
         public bool BeneficiaryBankPosted { get; set; }
+    }
+
+    public class SwiftGpiSubmissionRequest
+    {
+        public string KoreId { get; set; } = string.Empty;
+        public string Uetr { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "EUR";
+        public string SourceBank { get; set; } = string.Empty;
+        public string SourceBic { get; set; } = string.Empty;
+        public string BeneficiaryBank { get; set; } = string.Empty;
+        public string BeneficiaryBic { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
     }
 
     #endregion
