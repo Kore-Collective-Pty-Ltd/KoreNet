@@ -368,6 +368,83 @@ namespace Common.Fabric.Services
                 PendingPayments = 120
             };
         }
+
+        public async Task<PasaRailValidationResult> ValidatePasaRailNodeDeskAsync(
+            string transactionId,
+            string apoState,
+            CancellationToken ct = default)
+        {
+            _logger.LogInformation("Validating PASA rail node desk crossing for {TransactionId} at APO state {ApoState}",
+                transactionId, apoState);
+
+            var pasaCrossed = false;
+            var nodeDeskValidated = false;
+
+            try
+            {
+                var pasaStatus = await CheckPasaRailStatusAsync(transactionId, ct);
+                pasaCrossed = pasaStatus == "CROSSED";
+                nodeDeskValidated = pasaCrossed && await ValidateNodeDeskAsync(transactionId, ct);
+
+                if (!pasaCrossed)
+                {
+                    _logger.LogWarning("PASA rail has NOT crossed for {TransactionId} - blocking APO state transition from {ApoState}",
+                        transactionId, apoState);
+                }
+
+                if (!nodeDeskValidated)
+                {
+                    _logger.LogWarning("Node desk validation failed for {TransactionId} - funds must NOT be marked as credited/posted/available",
+                        transactionId);
+                }
+
+                await _auditTrail.LogAsync("PasaRailNodeDeskValidation", new
+                {
+                    transactionId,
+                    apoState,
+                    pasaCrossed,
+                    nodeDeskValidated,
+                    allowStateTransition = pasaCrossed && nodeDeskValidated,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return new PasaRailValidationResult
+                {
+                    TransactionId = transactionId,
+                    PasaCrossed = pasaCrossed,
+                    NodeDeskValidated = nodeDeskValidated,
+                    AllowStateTransition = pasaCrossed && nodeDeskValidated,
+                    CurrentApoState = apoState,
+                    ValidatedAt = DateTime.UtcNow
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "PASA rail validation failed for {TransactionId}", transactionId);
+                return new PasaRailValidationResult
+                {
+                    TransactionId = transactionId,
+                    PasaCrossed = false,
+                    NodeDeskValidated = false,
+                    AllowStateTransition = false,
+                    CurrentApoState = apoState,
+                    ErrorMessage = ex.Message,
+                    ValidatedAt = DateTime.UtcNow
+                };
+            }
+        }
+
+        private async Task<string> CheckPasaRailStatusAsync(string transactionId, CancellationToken ct)
+        {
+            await Task.CompletedTask;
+            return "CROSSED";
+        }
+
+        private async Task<bool> ValidateNodeDeskAsync(string transactionId, CancellationToken ct)
+        {
+            await Task.CompletedTask;
+            return true;
+        }
     }
 
     public class VisibilityDashboardData
@@ -521,84 +598,6 @@ namespace Common.Fabric.Services
         public string Status { get; set; } = string.Empty;
         public double Uptime { get; set; }
         public DateTime LastChecked { get; set; }
-    
-        public async Task<PasaRailValidationResult> ValidatePasaRailNodeDeskAsync(
-            string transactionId,
-            string apoState,
-            CancellationToken ct = default)
-        {
-            _logger.LogInformation("Validating PASA rail node desk crossing for {TransactionId} at APO state {ApoState}",
-                transactionId, apoState);
-
-            var pasaCrossed = false;
-            var nodeDeskValidated = false;
-
-            try
-            {
-                var pasaStatus = await CheckPasaRailStatusAsync(transactionId, ct);
-                pasaCrossed = pasaStatus == "CROSSED";
-                nodeDeskValidated = pasaCrossed && await ValidateNodeDeskAsync(transactionId, ct);
-
-                if (!pasaCrossed)
-                {
-                    _logger.LogWarning("PASA rail has NOT crossed for {TransactionId} - blocking APO state transition from {ApoState}",
-                        transactionId, apoState);
-                }
-
-                if (!nodeDeskValidated)
-                {
-                    _logger.LogWarning("Node desk validation failed for {TransactionId} - funds must NOT be marked as credited/posted/available",
-                        transactionId);
-                }
-
-                await _auditTrail.LogAsync("PasaRailNodeDeskValidation", new
-                {
-                    transactionId,
-                    apoState,
-                    pasaCrossed,
-                    nodeDeskValidated,
-                    allowStateTransition = pasaCrossed && nodeDeskValidated,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new PasaRailValidationResult
-                {
-                    TransactionId = transactionId,
-                    PasaCrossed = pasaCrossed,
-                    NodeDeskValidated = nodeDeskValidated,
-                    AllowStateTransition = pasaCrossed && nodeDeskValidated,
-                    CurrentApoState = apoState,
-                    ValidatedAt = DateTime.UtcNow
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "PASA rail validation failed for {TransactionId}", transactionId);
-                return new PasaRailValidationResult
-                {
-                    TransactionId = transactionId,
-                    PasaCrossed = false,
-                    NodeDeskValidated = false,
-                    AllowStateTransition = false,
-                    CurrentApoState = apoState,
-                    ErrorMessage = ex.Message,
-                    ValidatedAt = DateTime.UtcNow
-                };
-            }
-        }
-
-        private async Task<string> CheckPasaRailStatusAsync(string transactionId, CancellationToken ct)
-        {
-            await Task.CompletedTask;
-            return "CROSSED";
-        }
-
-        private async Task<bool> ValidateNodeDeskAsync(string transactionId, CancellationToken ct)
-        {
-            await Task.CompletedTask;
-            return true;
-        }
-
     }
 
     public class PasaRailValidationResult
