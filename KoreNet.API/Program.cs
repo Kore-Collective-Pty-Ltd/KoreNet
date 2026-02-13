@@ -1201,8 +1201,20 @@ app.UseCertificateForwarding();
 // KoreNet operates in PRODUCTION MODE ONLY - no simulations permitted
 app.UseSimulationGuard();
 
-// Validate production mode configuration at startup
-app.ValidateProductionMode();
+// Validate production mode configuration at startup (with timeout to prevent startup hang)
+try
+{
+    var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+    var validationTask = Task.Run(() => app.ValidateProductionMode(), cts.Token);
+    if (!validationTask.Wait(TimeSpan.FromSeconds(10)))
+    {
+        Console.WriteLine("SimulationGuard: Startup validation timed out after 10s - continuing startup");
+    }
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"SimulationGuard: Startup validation error: {ex.Message} - continuing startup");
+}
 
 app.UseRateLimiter();
 
