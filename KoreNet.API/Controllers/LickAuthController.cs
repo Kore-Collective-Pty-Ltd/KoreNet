@@ -16,7 +16,7 @@ namespace KoreNet.API.Controllers
 
         private readonly Common.Fabric.Services.IUniversalLickService? _lickService;
 
-        public LickAuthController(Common.Fabric.Services.IUniversalLickService? lickService = null, ILogger<LickAuthController> logger)
+        public LickAuthController(ILogger<LickAuthController> logger, Common.Fabric.Services.IUniversalLickService? lickService = null)
         {
         _logger = logger;
 
