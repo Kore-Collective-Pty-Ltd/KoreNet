@@ -74,10 +74,6 @@ ingress:
       paths:
         - path: /
           pathType: Prefix
-    - host: portal.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
     - host: unified.korenet.cloud
       paths:
         - path: /
@@ -88,7 +84,6 @@ ingress:
         - admin.korenet.cloud
         - one.korenet.cloud
         - superadmin.korenet.cloud
-        - portal.korenet.cloud
         - unified.korenet.cloud
 
 grpcIngress:
