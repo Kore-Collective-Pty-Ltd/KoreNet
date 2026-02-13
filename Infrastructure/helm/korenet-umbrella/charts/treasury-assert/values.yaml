@@ -46,7 +46,7 @@ ingress:
     - hosts:
         - treasury-assert.korenet.cloud
         - treasury-override.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
 
 resources:
   limits:

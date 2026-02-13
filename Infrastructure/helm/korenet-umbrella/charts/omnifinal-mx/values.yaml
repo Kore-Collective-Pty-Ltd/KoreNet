@@ -38,7 +38,7 @@ ingress:
   tls:
     - hosts:
         - omnifinal.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
 
 resources:
   limits:

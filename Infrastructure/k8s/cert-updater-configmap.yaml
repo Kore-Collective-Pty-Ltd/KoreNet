@@ -22,8 +22,8 @@ data:
     CLOUD_CERT_NAME="wildcardcloudcert2a355947-4abf-421a-88e0-80df83a72a94"
     VIP_CERT_NAME="korenetvipe7163959-e107-4c59-a9bb-34d9ee14705c"
     PFX_PASSWORD=""
-    API_TLS_SECRET="korenetcloud"
-    MONITOR_TLS_SECRET="korenetvip"
+    API_TLS_SECRET="korenet-api-tls"
+    MONITOR_TLS_SECRET="korenet-vip-tls"
 
     download_pfx() {
       local name="$1"
@@ -51,7 +51,7 @@ data:
     download_pfx "$VIP_CERT_NAME" "/tmp/vip.pfx"
     openssl pkcs12 -in "/tmp/vip.pfx" -clcerts -nokeys -out "/tmp/vip.crt" -passin pass:"$PFX_PASSWORD" -nodes
     openssl pkcs12 -in "/tmp/vip.pfx" -nocerts -nodes -out "/tmp/vip.key" -passin pass:"$PFX_PASSWORD"
-    
+
     kubectl delete secret "$MONITOR_TLS_SECRET" -n "$NAMESPACE" 2>/dev/null || true
     kubectl create secret tls "$MONITOR_TLS_SECRET" --cert="/tmp/vip.crt" --key="/tmp/vip.key" -n "$NAMESPACE"
 
