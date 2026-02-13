@@ -35,7 +35,7 @@ def execute_hamilton_150m_eur_payment():
     print("=" * 70)
     print(f"Target: Denzil Thomas Hamilton")
     print(f"Amount: 150,000,000 EUR")
-    print(f"Account: EUR account 8033128801")
+    print(f"Account: EUR account 0010000023823")
     print(f"Routing: SEPA via Barclays GB29BARC20031234567890")
     print(f"Approved Execution: ENABLED")
     print(f"Multi-signature: 3 signatures required for ≥150M")
