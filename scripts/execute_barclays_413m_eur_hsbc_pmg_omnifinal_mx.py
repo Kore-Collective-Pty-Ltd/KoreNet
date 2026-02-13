@@ -521,17 +521,25 @@ def execute_mx_message_dispatch(
     logger.info("=" * 80)
 
     dispatch_payload = {
-        "messageId": mx_message_id,
-        "messageType": "pacs.008.001.08",
-        "koreId": kore_id,
+        "endToEndId": pacs008_id,
+        "instructionId": mx_message_id,
         "uetr": uetr,
-        "pacs008Id": pacs008_id,
-        "message": pacs008_message,
-        "dispatchMode": "PRODUCTION",
-        "clearingSystem": "TARGET2",
-        "priority": "HIGH",
-        "routingVia": "KoreRouter",
-        "escrowRequired": True,
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "debtor": {
+            "name": SOURCE_TREASURY["bank_name"],
+            "bic": SOURCE_TREASURY["swift_bic"],
+            "country": "GB",
+            "accountNumber": SOURCE_TREASURY["account_number"],
+        },
+        "creditor": {
+            "name": f"{DESTINATION_TREASURY['beneficiary_name']}",
+            "bic": DESTINATION_TREASURY["swift_bic"],
+            "country": "GB",
+            "iban": DESTINATION_TREASURY["account_number"],
+        },
+        "remittanceInformation": f"MX103CT EUR {PAYMENT_AMOUNT} T+0 OmniFinal {kore_id}",
+        "approvedExecution": True,
     }
 
     headers, body = make_api_headers_and_body(kore_id, dispatch_payload, "mx-universal", skip_lick=True)
