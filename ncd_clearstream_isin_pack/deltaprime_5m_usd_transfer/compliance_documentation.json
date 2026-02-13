@@ -1,0 +1,60 @@
+{
+  "compliance_certificate": {
+    "certificate_number": "CC-20260209-92937aa901f8",
+    "issued_date": "2026-02-09T10:47:33.679126+00:00",
+    "issuing_authority": "KoreNet Compliance Division"
+  },
+  "aml_screening": {
+    "status": "PASSED",
+    "screening_date": "2026-02-09T10:47:33.679126+00:00",
+    "screening_systems": [
+      "WorldCheck",
+      "Dow Jones",
+      "LexisNexis"
+    ],
+    "risk_score": "LOW",
+    "alerts": []
+  },
+  "kyc_verification": {
+    "status": "VERIFIED",
+    "verification_date": "2026-02-09T10:47:33.679126+00:00",
+    "sender_kyc": {
+      "entity": "Kore Collective Pty Ltd",
+      "registration": "2020/118214/07",
+      "status": "VERIFIED",
+      "verification_level": "ENHANCED"
+    },
+    "beneficiary_kyc": {
+      "entity": "DELTAPRIME TRADING LTD",
+      "status": "VERIFIED",
+      "verification_level": "STANDARD"
+    }
+  },
+  "sanctions_screening": {
+    "status": "CLEARED",
+    "screening_date": "2026-02-09T10:47:33.679126+00:00",
+    "lists_checked": [
+      "OFAC SDN List",
+      "EU Consolidated List",
+      "UN Security Council List",
+      "FATF High-Risk Jurisdictions"
+    ],
+    "matches_found": 0
+  },
+  "pep_screening": {
+    "status": "CLEARED",
+    "screening_date": "2026-02-09T10:47:33.679126+00:00",
+    "pep_matches": 0
+  },
+  "source_of_funds": {
+    "status": "VERIFIED",
+    "source": "Kore Collective Treasury - Investec Nostro Account",
+    "documentation": "Treasury authorization on file"
+  },
+  "regulatory_compliance": {
+    "bank_of_uganda": "COMPLIANT",
+    "fsc_mauritius": "COMPLIANT",
+    "fatf_recommendations": "COMPLIANT",
+    "iso_20022": "COMPLIANT"
+  }
+}
