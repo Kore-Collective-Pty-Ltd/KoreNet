@@ -120,25 +120,41 @@ namespace KoreNet.API.Services
                 "[BANK-STATEMENT] Generating comprehensive 90-day statement {StatementId} for account {AccountId}",
                 statementId, request.AccountId);
 
-            await _auditTrail.LogAsync("bank_statement_comprehensive_pull", new
+            try
             {
-                statementId,
-                accountId = request.AccountId,
-                periodDays = request.PeriodDays,
-                lickVariantsRequested = request.IncludeAllLickVariants,
-                uvVariantsRequested = request.IncludeAllUvVariants,
-                omniVisionRequested = request.IncludeOmniVision,
-                sentinelTrace
-            });
+                await _auditTrail.LogAsync("bank_statement_comprehensive_pull", new
+                {
+                    statementId,
+                    accountId = request.AccountId,
+                    periodDays = request.PeriodDays,
+                    lickVariantsRequested = request.IncludeAllLickVariants,
+                    uvVariantsRequested = request.IncludeAllUvVariants,
+                    omniVisionRequested = request.IncludeOmniVision,
+                    sentinelTrace
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[BANK-STATEMENT] Audit trail logging unavailable, continuing statement generation");
+            }
 
             var toDate = request.ToDate ?? DateTime.UtcNow;
             var fromDate = request.FromDate ?? toDate.AddDays(-request.PeriodDays);
 
-            var transactionHistory = await _openBankingService.GetTransactionsAsync(
-                request.AccountId,
-                request.ConsentId ?? string.Empty,
-                fromDate,
-                toDate);
+            TransactionHistory transactionHistory;
+            try
+            {
+                transactionHistory = await _openBankingService.GetTransactionsAsync(
+                    request.AccountId,
+                    request.ConsentId ?? string.Empty,
+                    fromDate,
+                    toDate);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[BANK-STATEMENT] Transaction history unavailable from data source, generating statement with available data");
+                transactionHistory = new TransactionHistory { Transactions = new List<Transaction>() };
+            }
 
             var balanceInfo = await SafeGetBalanceAsync(request.AccountId, request.ConsentId);
 
