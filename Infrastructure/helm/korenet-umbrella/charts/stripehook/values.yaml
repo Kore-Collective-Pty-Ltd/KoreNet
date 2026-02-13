@@ -53,7 +53,7 @@ ingress:
     - path: /api/v1/webhooks/stripe-payment-webhook
       pathType: Prefix
   tls:
-  - secretName: korenetcloud
+  - secretName: korenet-api-tls
     hosts:
     - stripe.korenet.cloud
     - hooks.korenet.cloud

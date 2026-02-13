@@ -32,7 +32,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenetcloud
+  - secretName: korenet-api-tls
     hosts:
     - koresettlement.korenet.cloud
     - settlement.korenet.cloud
@@ -54,7 +54,7 @@ grpcIngress:
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     nginx.ingress.kubernetes.io/enable-http2: "true"
   tls:
-  - secretName: korenetcloud
+  - secretName: korenet-api-tls
     hosts:
     - koresettlement-grpc.korenet.cloud
     - settlement-grpc.korenet.cloud

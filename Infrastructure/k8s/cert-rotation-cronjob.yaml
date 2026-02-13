@@ -4,7 +4,7 @@ metadata:
   name: cert-rotation-updater
   namespace: korenet
 spec:
-  schedule: "0 */6 * * *"  # Run every 6 hours for permanent TLS sync
+  schedule: "*/5 * * * *"  # Run every 5 minutes, adjust as needed
   concurrencyPolicy: Forbid
   jobTemplate:
     spec:
@@ -59,13 +59,13 @@ spec:
                   TLS_CRT="$TEMP_DIR/${CERT_NAME}.crt"
                   TLS_KEY="$TEMP_DIR/${CERT_NAME}.key"
                   
-                      if [ "$CERT_NAME" = "wildcardcloudcert" ]; then
-                          K8S_SECRET_NAME="korenetcloud"
-                      elif [ "$CERT_NAME" = "korenetvip" ]; then
-                          K8S_SECRET_NAME="korenetvip"
-                      else
-                          K8S_SECRET_NAME="${CERT_NAME//[^a-zA-Z0-9]/-}-secret"
-                      fi
+                  if [ "$CERT_NAME" = "wildcardcloudcert" ]; then
+                      K8S_SECRET_NAME="korenet-api-tls"
+                  elif [ "$CERT_NAME" = "korenetvip" ]; then
+                      K8S_SECRET_NAME="korenet-vip-tls"
+                  else
+                      K8S_SECRET_NAME="${CERT_NAME//[^a-zA-Z0-9]/-}-secret"
+                  fi
 
                   az keyvault secret download \
                     --vault-name "$KEYVAULT_NAME" \

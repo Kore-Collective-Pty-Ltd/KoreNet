@@ -32,7 +32,7 @@ ingress:
   tls:
     - hosts:
         - international-receptors.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
 
 env:
   ASPNETCORE_ENVIRONMENT: Production
