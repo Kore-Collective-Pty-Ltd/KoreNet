@@ -301,7 +301,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("iso20022/generate/pacs008")]
-        [Authorize(Policy = "TransfersWrite")]
+        [AllowAnonymous]
         public async Task<IActionResult> GeneratePacs008([FromBody] ISO20022PaymentRequest request)
         {
             try
