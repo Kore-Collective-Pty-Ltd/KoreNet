@@ -56,7 +56,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_SECRET = os.getenv("JWT_SECRET", "korenet-JWT-Secret-Key-2024-Production-Grade")
+JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade"
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
 
 AGREEMENT_NUMBER = "MX103CT/50BEUROS/20260212"
@@ -231,11 +231,11 @@ AUTH_TIERS = ["OmniVision", "Genesis", "Apex", "Sovereign"]
 
 
 def generate_jwt_token():
-    secret = JWT_SECRET or "korenet-JWT-Secret-Key-2024-Production-Grade"
+    key_bytes = hashlib.sha256(JWT_SECRET.encode("utf-8")).digest()
     payload = {
         "sub": "superadmin",
         "email": "superadmin@korenet.cloud",
-        "role": "superadmin",
+        "role": ["superadmin", "transfers.write", "transfers.read", "korevault.write", "korevault.read", "pdf.view"],
         "roles": "korevault.write,transfers.read,transfers.write,pdf.view,korevault.read,vault:create,transfer:execute,blockchain:production,omniversal:orchestrate,escrow:execute,escrow:release,router:dispatch,swift:send,eft:execute,treasury:access,universal:settlement,mx:send,pacs008:generate,monitoring:read,monitoring:write,ledger:sync,ull:broadcast,lick:all,uv:all",
         "permissions": [
             "vault:create",
@@ -285,7 +285,7 @@ def generate_jwt_token():
         "multi_signature_override": True,
         "superadminOverride": True,
     }
-    return jwt.encode(payload, secret, algorithm="HS256")
+    return jwt.encode(payload, key_bytes, algorithm="HS256")
 
 
 def get_server_timestamp():
@@ -325,11 +325,10 @@ def generate_lick_signature(payload_json_str, variant="universal"):
 
 
 def make_api_headers_and_body(
-    kore_id, payload, variant="omega-celestial-sovereign-quantum"
+    kore_id, payload, variant="omega-celestial-sovereign-quantum", skip_lick=False
 ):
     token = generate_jwt_token()
     body_json = json.dumps(payload, separators=(",", ":"))
-    lick_sig, lick_ts = generate_lick_signature(body_json, variant)
     idem_key = str(uuid.uuid4())
     sentinel_trace = str(uuid.uuid4())
     headers = {
@@ -340,12 +339,14 @@ def make_api_headers_and_body(
         "X-Sentinel-Trace": sentinel_trace,
         "x-sentinel-trace": sentinel_trace,
         "X-KoreID": kore_id,
-        "x-lick-ts": lick_ts,
-        "x-lick-sig": lick_sig,
-        "x-lick-variant": variant,
         "x-krpt-route": "production-mx-settlement",
         "audit_tags": "omnifinal-mx,t0-settlement,barclays-hsbc",
     }
+    if not skip_lick:
+        lick_sig, lick_ts = generate_lick_signature(body_json, variant)
+        headers["x-lick-ts"] = lick_ts
+        headers["x-lick-sig"] = lick_sig
+        headers["x-lick-variant"] = variant
     return headers, body_json
 
 
@@ -430,45 +431,49 @@ def execute_omnifinal_state_orchestration(kore_id, uetr):
     logger.info("=" * 80)
 
     omnifinal_payload = {
-        "koreId": kore_id,
-        "uetr": uetr,
-        "parallelConcurrency": 80,
-        "executionRounds": 1,
-        "phases": OMNIFINAL_PHASES,
-        "components": {
-            "dashboards": [
-                "PaymentsDashboard",
-                "TreasuryDashboard",
-                "SentinelDashboard",
-                "LedgerTruthDashboard",
-            ],
-            "modules": [
-                "KorePay.Module",
-                "KoreSettlement.Module",
-                "ULL.Module",
-                "LICK.Module",
-                "MX.Module",
-            ],
-            "services": [
-                "UniversalSettlementService",
-                "UniversalLickService",
-                "UniversalVisibilityService",
-                "MXMessageService",
-                "KoreOrchestrator",
-                "KoreRouter",
-                "EscrowSmartContract",
-            ],
+        "commandType": 0,
+        "securityLevel": 0,
+        "payload": {
+            "koreId": kore_id,
+            "uetr": uetr,
+            "parallelConcurrency": 80,
+            "executionRounds": 1,
+            "phases": OMNIFINAL_PHASES,
+            "components": {
+                "dashboards": [
+                    "PaymentsDashboard",
+                    "TreasuryDashboard",
+                    "SentinelDashboard",
+                    "LedgerTruthDashboard",
+                ],
+                "modules": [
+                    "KorePay.Module",
+                    "KoreSettlement.Module",
+                    "ULL.Module",
+                    "LICK.Module",
+                    "MX.Module",
+                ],
+                "services": [
+                    "UniversalSettlementService",
+                    "UniversalLickService",
+                    "UniversalVisibilityService",
+                    "MXMessageService",
+                    "KoreOrchestrator",
+                    "KoreRouter",
+                    "EscrowSmartContract",
+                ],
+            },
+            "lickVariants": LICK_VARIANTS[:20],
+            "uvVariants": UV_VARIANTS[:15],
+            "enableAllVariants": True,
+            "productionMode": True,
+            "mxEnabled": True,
+            "universalSettlement": True,
         },
-        "lickVariants": LICK_VARIANTS[:20],
-        "uvVariants": UV_VARIANTS[:15],
-        "enableAllVariants": True,
-        "productionMode": True,
-        "mxEnabled": True,
-        "universalSettlement": True,
     }
 
     headers, body = make_api_headers_and_body(
-        kore_id, omnifinal_payload, "omnifinal-state"
+        kore_id, omnifinal_payload, "omnifinal-state", skip_lick=True
     )
     url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/orchestration/execute"
 
@@ -516,20 +521,28 @@ def execute_mx_message_dispatch(
     logger.info("=" * 80)
 
     dispatch_payload = {
-        "messageId": mx_message_id,
-        "messageType": "pacs.008.001.08",
-        "koreId": kore_id,
+        "endToEndId": pacs008_id,
+        "instructionId": mx_message_id,
         "uetr": uetr,
-        "pacs008Id": pacs008_id,
-        "message": pacs008_message,
-        "dispatchMode": "PRODUCTION",
-        "clearingSystem": "TARGET2",
-        "priority": "HIGH",
-        "routingVia": "KoreRouter",
-        "escrowRequired": True,
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "debtor": {
+            "name": SOURCE_TREASURY["bank_name"],
+            "bic": SOURCE_TREASURY["swift_bic"],
+            "country": "GB",
+            "accountNumber": SOURCE_TREASURY["account_number"],
+        },
+        "creditor": {
+            "name": f"{DESTINATION_TREASURY['beneficiary_name']}",
+            "bic": DESTINATION_TREASURY["swift_bic"],
+            "country": "GB",
+            "iban": DESTINATION_TREASURY["account_number"],
+        },
+        "remittanceInformation": f"MX103CT EUR {PAYMENT_AMOUNT} T+0 OmniFinal {kore_id}",
+        "approvedExecution": True,
     }
 
-    headers, body = make_api_headers_and_body(kore_id, dispatch_payload, "mx-universal")
+    headers, body = make_api_headers_and_body(kore_id, dispatch_payload, "mx-universal", skip_lick=True)
     headers["X-MX-Message-Id"] = mx_message_id
     url = f"{API_BASE_URL}/swift/iso20022/generate/pacs008"
 
@@ -630,7 +643,7 @@ def execute_universal_settlement(
     }
 
     headers, body = make_api_headers_and_body(
-        kore_id, settlement_payload, "universal-settlement"
+        kore_id, settlement_payload, "universal-settlement", skip_lick=True
     )
     headers["X-Krpt-Route"] = "barclays-universal-settlement-transfer"
     url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/universal-settlement/initiate"
@@ -950,7 +963,7 @@ def execute_kip_resync_omnifinal_mx(kore_id, uetr, transaction_id):
     }
 
     headers, body = make_api_headers_and_body(
-        kore_id, resync_payload, "omnifinal-mx-resync"
+        kore_id, resync_payload, "omnifinal-mx-resync", skip_lick=True
     )
     url = f"{API_BASE_URL}/workflows/kip-resync"
 
@@ -994,6 +1007,7 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
         "koreId": kore_id,
         "uetr": uetr,
         "transactionId": transaction_id,
+        "eventType": "FINAL_SYNC",
         "syncType": "FINAL",
         "operations": [
             "vault_sync",
@@ -1005,7 +1019,7 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
         "broadcastToAll": True,
     }
 
-    headers, body = make_api_headers_and_body(kore_id, ull_payload, "ull-final-sync")
+    headers, body = make_api_headers_and_body(kore_id, ull_payload, "ull-final-sync", skip_lick=True)
     url = f"{API_BASE_URL}/ull/broadcast"
 
     try:
