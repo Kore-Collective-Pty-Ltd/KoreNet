@@ -121,7 +121,8 @@ namespace KoreTunnel.Module.Services
             {
                 "Plonk" => await GeneratePlonkProofAsync(request),
                 "Groth16" => await GenerateGroth16ProofAsync(request),
-                _ => throw new NotSupportedException($"Proof type {request.ProofType} not supported")
+                _ => _logger.LogWarning("Proof type {ProofType} not natively supported, using ZK-SNARK fallback", request.ProofType);
+                return await GenerateZkSnarkProofAsync(request)
             };
 
             var publicInputs = GeneratePublicInputs(request.TransactionData);
