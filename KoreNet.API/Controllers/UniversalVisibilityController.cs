@@ -14,7 +14,7 @@ namespace KoreNet.API.Controllers
 
         private readonly Common.Fabric.Services.IUniversalVisibilityService? _uvService;
 
-        public UniversalVisibilityController(Common.Fabric.Services.IUniversalVisibilityService? uvService = null, ILogger<UniversalVisibilityController> logger)
+        public UniversalVisibilityController(ILogger<UniversalVisibilityController> logger, Common.Fabric.Services.IUniversalVisibilityService? uvService = null)
         {
         _logger = logger;
 
