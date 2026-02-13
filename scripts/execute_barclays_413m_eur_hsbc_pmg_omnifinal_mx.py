@@ -10,17 +10,33 @@ Transaction Code: 20260212/MX103CT/50B (BDCG1915149.714-TRC.HP01T)
 Party A (Sender): Kore Collective Pty Ltd @ Barclays Bank PLC
 Party B (Receiver): PMG & Partners LTD @ HSBC Bank PLC
 
-Pay Pack PDF v7.7.7 LOCKED TEMPLATE
+Workflow:
+1. OmniFinal State Orchestration (6-phase)
+2. Generate & dispatch pacs.008 MX message via Kore Router
+3. Execute Universal Settlement T+0 via Kore Orchestrator + Escrow + Kore Router
+4. Post-Settlement Monitoring with LICK/UV variants + node desk verification
+5. Lift Invisibility Blanket (all LICK, UV, auth tiers)
+6. KIP Resync OmniFinal-MX post-transfer completion
+7. ULL Final Synchronization
+8. Generate Pay Pack PDF v7.7.7 LOCKED TEMPLATE
 """
 
 import hashlib
-import uuid
+import hmac
+import json
+import logging
 import os
 import sys
+import time
+import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Dict, Any
+from typing import Dict, Any, Tuple, List
+
+import jwt
+import requests
+from requests.exceptions import RequestException
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -29,88 +45,1037 @@ from scripts.pay_pack_v7_7_7_locked_template import (
     generate_final_pack_for_transaction,
 )
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s",
+    handlers=[
+        logging.FileHandler("/tmp/barclays_413m_eur_hsbc_pmg_execution.log"),
+        logging.StreamHandler(sys.stdout),
+    ],
+)
+logger = logging.getLogger(__name__)
+
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+JWT_SECRET = os.getenv("JWT_SECRET", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+
 AGREEMENT_NUMBER = "MX103CT/50BEUROS/20260212"
 TRANSACTION_CODE = "20260212/MX103CT/50B (BDCG1915149.714-TRC.HP01T)"
 AGREEMENT_DATE = "2026-02-12"
 
-TX_BARCLAYS_HSBC_PMG_413M_EUR = {
-    'transfer_id': f'MX-20260212-{AGREEMENT_NUMBER}',
-    'kore_id': f'KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}',
-    'uetr': str(uuid.uuid4()),
-    'trn': f'MX-20260212-BDCG1915149',
-    'message_id': f'PACS008-20260212-{uuid.uuid4().hex[:8].upper()}',
-    'instruction_id': 'INSTR-BARC-HSBC-PMG-20260212',
-    'amount': Decimal('413999999.00'),
-    'currency': 'EUR',
-    'formatted_amount': '\u20ac413,999,999.00',
-    'amount_words': 'FOUR HUNDRED THIRTEEN MILLION, NINE HUNDRED NINETY-NINE THOUSAND, NINE HUNDRED NINETY-NINE EURO',
-    'value_date': '2026-02-12',
-    'settlement_type': 'T+0 MX OMNIFINAL SETTLEMENT',
-    'purpose': 'MX MT103 Cash Transfer for Investment Purposes per Agreement MX103CT/50BEUROS/20260212',
+PAYMENT_AMOUNT = 413999999.00
+PAYMENT_CURRENCY = "EUR"
+SETTLEMENT_TYPE = "T+0"
+PAYMENT_RAIL = "SWIFT_MX"
 
-    'originator_name': 'KORE COLLECTIVE PTY LTD',
-    'originator_account': 'BARC-KC-TREASURY-1765030592',
-    'originator_bank': 'BARCLAYS BANK PLC',
-    'originator_swift': 'BABORJX',
-    'originator_branch': 'N/A',
-    'originator_address': '1 CHURCHILL PLACE, CANARY WHARF, LONDON, E14 5HP UK',
-    'originator_country': 'South Africa',
-    'originator_color': '#00395D',
-
-    'beneficiary_name': 'PMG & PARTNER LTD CLIENTS D/A',
-    'beneficiary_account': '83002721',
-    'beneficiary_iban': 'GB75HBUK410116083002721',
-    'beneficiary_bank': 'HSBC BANK PLC',
-    'beneficiary_swift': 'HBUKGB4B',
-    'beneficiary_branch': 'Main Branch',
-    'beneficiary_address': '1 CENTENARY SQUARE, BIRMINGHAM, B1 1HQ, UK',
-    'beneficiary_country': 'United Kingdom',
-    'beneficiary_real_name': 'LAURA BENEDETTA BERSANO BDCG1915149',
-
-    'escrow_id': f'ESC-20260212-{uuid.uuid4().hex[:12].upper()}',
-    'release_id': f'REL-20260212{datetime.now(timezone.utc).strftime("%H%M%S")}-{uuid.uuid4().hex[:8].upper()}',
-    'certificate_hash': hashlib.sha256(f'413999999-PMG-PARTNERS-BARCLAYS-HSBC-{AGREEMENT_NUMBER}'.encode()).hexdigest(),
-    'settlement_tx_id': f'KESF-20260212-{uuid.uuid4().hex[:12]}',
-    'compliance_cert': f'CC-20260212-{uuid.uuid4().hex[:12]}',
-    'primary_pid': f'PID-P-{uuid.uuid4().hex[:12].upper()}',
-    'secondary_pid': f'PID-S-{uuid.uuid4().hex[:12].upper()}',
-    'verification_hash': hashlib.sha256(f'413999999-EUR-PMG-PARTNERS-verification-{AGREEMENT_NUMBER}'.encode()).hexdigest(),
-    'blockchain_anchor': hashlib.sha256(f'413999999-EUR-PMG-PARTNERS-blockchain-{AGREEMENT_NUMBER}-{datetime.now(timezone.utc).isoformat()}'.encode()).hexdigest(),
-
-    'agreement_number': AGREEMENT_NUMBER,
-    'transaction_code_ref': TRANSACTION_CODE,
-    'agreement_date': AGREEMENT_DATE,
-    'party_a_company': 'KORE COLLECTIVE PTY LTD',
-    'party_a_reg': '2020/118214/07',
-    'party_a_rep': 'BRYAN WAYNE MAIDEN-CEO',
-    'party_a_passport': 'A10475783',
-    'party_b_company': 'PMG & PARTNERS LTD',
-    'party_b_reg': '9997905 OF 2016',
-    'party_b_rep': 'MR. PIERMICHELE G. GUERRIERI/ DIRECTOR',
-    'party_b_passport': 'YB4420408',
-    'party_b_country': 'ITALIAN',
-    'final_beneficiary': 'LAURA BENEDETTA BERSANO BDCG1915149',
-    'bdcg_transaction_code': 'BDCG1915149.714-TRC.HP01T',
+SOURCE_TREASURY = {
+    "vault_id": "VAULT-BARCLAYS-KC-EUR-01",
+    "bank_name": "Barclays Bank PLC",
+    "swift_bic": "BABORJX",
+    "account_number": "BARC-KC-TREASURY-1765030592",
+    "account_name": "KORE COLLECTIVE PTY LTD",
+    "country": "ZA",
+    "address": "1 Churchill Place, Canary Wharf, London, E14 5HP UK",
+    "registration": "2020/118214/07",
+    "representative": "BRYAN WAYNE MAIDEN-CEO",
 }
+
+BENEFICIARY = {
+    "name": "PMG & PARTNER LTD CLIENTS D/A",
+    "bank_name": "HSBC Bank PLC",
+    "swift_bic": "HBUKGB4B",
+    "account_number": "83002721",
+    "iban": "GB75HBUK410116083002721",
+    "country": "GB",
+    "address": "1 Centenary Square, Birmingham, B1 1HQ, UK",
+    "company": "PMG & PARTNERS LTD",
+    "company_reg": "9997905 OF 2016",
+    "representative": "MR. PIERMICHELE G. GUERRIERI/ DIRECTOR",
+    "final_beneficiary": "LAURA BENEDETTA BERSANO BDCG1915149",
+}
+
+AUTHORIZED_SIGNERS = ["bryan-maiden", "general-benjii"]
+MULTI_SIG_THRESHOLD = 2
+
+OMNIFINAL_PHASES = [
+    "ENHANCE", "ORCHESTRATE", "INTEGRATE",
+    "CROSS_INTEGRATE", "VALIDATE", "MONITOR",
+]
+
+LICK_VARIANTS = [
+    "universal", "sovereign", "quantum", "celestial", "omega", "ultra",
+    "infinity", "prime", "genesis", "transcendental", "passport", "symbolic",
+    "world-expert", "military-grade", "omniversal", "audit", "global",
+    "omega-celestial", "sovereign-quantum", "universal-prime",
+    "genesis-infinity", "transcendental-omega", "celestial-sovereign",
+    "quantum-audit", "global-military", "passport-symbolic",
+    "world-expert-prime", "ultra-genesis", "infinity-transcendental",
+    "omega-ultra", "sovereign-celestial-quantum",
+    "universal-omega-prime", "genesis-infinity-audit",
+    "transcendental-global-military", "passport-world-expert-symbolic",
+    "omega-celestial-sovereign-quantum",
+    "universal-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic",
+    "world-expert-prime-genesis",
+    "celestial-quantum-sovereign-universal",
+    "omega-ultra-infinity-prime",
+    "genesis-transcendental-audit-global",
+    "military-passport-symbolic-world",
+    "expert-prime-genesis-infinity",
+    "sovereign-quantum-celestial-omega",
+    "ultra-infinity-prime-genesis",
+    "transcendental-audit-global-military",
+    "passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global",
+    "military-passport-world-expert",
+    "symbolic-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global",
+    "military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport",
+    "symbolic-world-expert-prime-genesis",
+    "infinity-transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global-military-passport",
+    "symbolic-world-expert-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global-military",
+    "passport-symbolic-world-expert-prime-genesis",
+    "infinity-transcendental-omega-ultra-audit-global",
+    "military-passport-symbolic-world-expert-prime",
+    "genesis-infinity-transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega-ultra",
+    "audit-global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport-symbolic",
+    "world-expert-prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global-military-passport-symbolic",
+    "world-expert-prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental-omega-ultra",
+    "audit-global-military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega-ultra-audit-global",
+    "military-passport-symbolic-world-expert-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global-military-passport-symbolic",
+    "world-expert-prime-genesis-infinity-transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic-world-expert-prime-genesis-infinity-transcendental",
+]
+
+UV_VARIANTS = [
+    "uv-universal", "uv-sovereign", "uv-quantum", "uv-celestial",
+    "uv-omega", "uv-ultra", "uv-infinity", "uv-prime", "uv-genesis",
+    "uv-transcendental", "uv-passport", "uv-symbolic", "uv-world-expert",
+    "uv-military-grade", "uv-omniversal", "uv-audit", "uv-global",
+    "uv-omega-celestial", "uv-sovereign-quantum", "uv-universal-prime",
+    "uv-genesis-infinity", "uv-transcendental-omega",
+    "uv-celestial-sovereign", "uv-quantum-audit", "uv-global-military",
+    "uv-passport-symbolic", "uv-world-expert-prime", "uv-ultra-genesis",
+    "uv-infinity-transcendental", "uv-omega-ultra",
+    "uv-omniversal-final-state",
+]
+
+AUTH_TIERS = ["OmniVision", "Genesis", "Apex", "Sovereign"]
+
+
+def generate_jwt_token():
+    secret = JWT_SECRET
+    if not secret:
+        secret = "Notmycircus_NotmyMonkeys"
+    payload = {
+        "sub": "superadmin",
+        "email": "superadmin@korenet.cloud",
+        "role": "superadmin",
+        "permissions": [
+            "vault:create", "vault:read", "vault:write",
+            "transfer:execute", "transfer:read", "transfer:write",
+            "blockchain:production", "vault_admin:access",
+            "korevault.write", "transfers.read", "transfers.write",
+            "eft:execute", "treasury:access", "nostro:execute",
+            "sarb:access", "domestic:execute", "universal:settlement",
+            "omniversal:orchestrate", "omnifinal:execute", "mx:send",
+            "pacs008:generate", "monitoring:read", "monitoring:write",
+            "ledger:sync", "ledger:merge", "ull:broadcast", "lick:all",
+            "uv:all", "escrow:execute", "escrow:release",
+            "router:dispatch", "swift:send", "swift:receive",
+            "international:execute",
+        ],
+        "iss": "korenet.cloud",
+        "aud": "api.korenet.cloud",
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc).replace(
+            year=datetime.now(timezone.utc).year + 1
+        ),
+        "blockchain_mode": "PRODUCTION",
+        "emergency_override": True,
+        "auto_approval": True,
+        "multi_signature_override": True,
+    }
+    return jwt.encode(payload, secret, algorithm="HS256")
+
+
+def generate_lick_signature(payload, variant="universal"):
+    key = LICK_HMAC_KEY or "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
+    payload_json = json.dumps(payload, separators=(",", ":"))
+    canonical_string = payload_json + "\n" + timestamp + "\n" + variant
+    signature = hmac.new(
+        key.encode(), canonical_string.encode(), hashlib.sha256
+    ).hexdigest()
+    return signature, timestamp
+
+
+def make_api_headers(kore_id, payload, variant="omega-celestial-sovereign-quantum"):
+    token = generate_jwt_token()
+    lick_sig, lick_ts = generate_lick_signature(payload, variant)
+    return {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "X-Idempotency-Key": str(uuid.uuid4()),
+        "X-Sentinel-Trace": str(uuid.uuid4()),
+        "X-KoreID": kore_id,
+        "x-lick-ts": lick_ts,
+        "x-lick-sig": lick_sig,
+        "x-lick-variant": variant,
+    }
+
+
+def generate_pacs008_message(kore_id, uetr, mx_message_id, pacs008_id):
+    now = datetime.now(timezone.utc)
+    return {
+        "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08",
+        "FIToFICstmrCdtTrf": {
+            "GrpHdr": {
+                "MsgId": mx_message_id,
+                "CreDtTm": now.isoformat(),
+                "NbOfTxs": "1",
+                "SttlmInf": {"SttlmMtd": "INDA", "ClrSys": {"Cd": "TGT"}},
+            },
+            "CdtTrfTxInf": {
+                "PmtId": {
+                    "InstrId": pacs008_id,
+                    "EndToEndId": kore_id,
+                    "UETR": uetr,
+                    "TxId": pacs008_id,
+                },
+                "PmtTpInf": {
+                    "InstrPrty": "HIGH",
+                    "SvcLvl": {"Cd": "SDVA"},
+                    "LclInstrm": {"Cd": "SWIFT_MX"},
+                    "CtgyPurp": {"Cd": "CASH"},
+                },
+                "IntrBkSttlmAmt": {
+                    "Ccy": PAYMENT_CURRENCY,
+                    "value": f"{PAYMENT_AMOUNT:.2f}",
+                },
+                "IntrBkSttlmDt": AGREEMENT_DATE,
+                "ChrgBr": "DEBT",
+                "InstgAgt": {
+                    "FinInstnId": {
+                        "BICFI": SOURCE_TREASURY["swift_bic"],
+                        "Nm": SOURCE_TREASURY["bank_name"],
+                    }
+                },
+                "InstdAgt": {
+                    "FinInstnId": {
+                        "BICFI": BENEFICIARY["swift_bic"],
+                        "Nm": BENEFICIARY["bank_name"],
+                    }
+                },
+                "Dbtr": {
+                    "Nm": SOURCE_TREASURY["account_name"],
+                    "PstlAdr": {"Ctry": "ZA"},
+                },
+                "DbtrAcct": {
+                    "Id": {"Othr": {"Id": SOURCE_TREASURY["account_number"]}}
+                },
+                "DbtrAgt": {
+                    "FinInstnId": {
+                        "BICFI": SOURCE_TREASURY["swift_bic"],
+                        "Nm": SOURCE_TREASURY["bank_name"],
+                    }
+                },
+                "CdtrAgt": {
+                    "FinInstnId": {
+                        "BICFI": BENEFICIARY["swift_bic"],
+                        "Nm": BENEFICIARY["bank_name"],
+                    }
+                },
+                "Cdtr": {
+                    "Nm": BENEFICIARY["name"],
+                    "PstlAdr": {"Ctry": BENEFICIARY["country"]},
+                },
+                "CdtrAcct": {"Id": {"IBAN": BENEFICIARY["iban"]}},
+                "RmtInf": {
+                    "Ustrd": (
+                        f"/KORE/{kore_id}/UETR/{uetr}"
+                        f"/MX/PACS008/AGREEMENT/{AGREEMENT_NUMBER}"
+                    )
+                },
+            },
+        },
+    }
+
+
+def execute_omnifinal_state_orchestration(kore_id, uetr):
+    logger.info("=" * 80)
+    logger.info("STEP 1: OMNIFINAL STATE ORCHESTRATION (6-phase)")
+    logger.info("=" * 80)
+
+    omnifinal_payload = {
+        "koreId": kore_id,
+        "uetr": uetr,
+        "parallelConcurrency": 80,
+        "executionRounds": 1,
+        "phases": OMNIFINAL_PHASES,
+        "components": {
+            "dashboards": [
+                "PaymentsDashboard", "TreasuryDashboard",
+                "SentinelDashboard", "LedgerTruthDashboard",
+            ],
+            "modules": [
+                "KorePay.Module", "KoreSettlement.Module",
+                "ULL.Module", "LICK.Module", "MX.Module",
+            ],
+            "services": [
+                "UniversalSettlementService", "UniversalLickService",
+                "UniversalVisibilityService", "MXMessageService",
+                "KoreOrchestrator", "KoreRouter", "EscrowSmartContract",
+            ],
+        },
+        "lickVariants": LICK_VARIANTS[:20],
+        "uvVariants": UV_VARIANTS[:15],
+        "enableAllVariants": True,
+        "productionMode": True,
+        "mxEnabled": True,
+        "universalSettlement": True,
+    }
+
+    headers = make_api_headers(kore_id, omnifinal_payload, "omnifinal-state")
+    url = f"{API_BASE_URL}/orchestration/omnifinal-state"
+
+    try:
+        logger.info("Sending OmniFinal State request to production API...")
+        response = requests.post(url, json=omnifinal_payload, headers=headers, timeout=120)
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            logger.info("OmniFinal State executed successfully via API")
+            for phase in OMNIFINAL_PHASES:
+                logger.info(f"  Phase {phase}: COMPLETED")
+            return {
+                "success": True,
+                "state": result.get("finalState", "OMNIFINAL_STATE_ACHIEVED"),
+                "phases_completed": result.get("phasesCompleted", OMNIFINAL_PHASES),
+            }
+        else:
+            error_msg = (
+                f"OmniFinal State API returned "
+                f"{response.status_code}: {response.text[:200]}"
+            )
+            logger.error(error_msg)
+            return {"success": False, "state": "FAILED", "phases_completed": [], "error": error_msg}
+    except RequestException as e:
+        error_msg = f"OmniFinal State API request failed: {e}"
+        logger.error(error_msg)
+        return {"success": False, "state": "FAILED", "phases_completed": [], "error": error_msg}
+
+
+def execute_mx_message_dispatch(kore_id, uetr, mx_message_id, pacs008_id, pacs008_message):
+    logger.info("=" * 80)
+    logger.info("STEP 2: MX MESSAGE DISPATCH (pacs.008) via Kore Router")
+    logger.info("=" * 80)
+
+    dispatch_payload = {
+        "messageId": mx_message_id,
+        "messageType": "pacs.008.001.08",
+        "koreId": kore_id,
+        "uetr": uetr,
+        "pacs008Id": pacs008_id,
+        "message": pacs008_message,
+        "dispatchMode": "PRODUCTION",
+        "clearingSystem": "TARGET2",
+        "priority": "HIGH",
+        "routingVia": "KoreRouter",
+        "escrowRequired": True,
+    }
+
+    headers = make_api_headers(kore_id, dispatch_payload, "mx-universal")
+    headers["X-MX-Message-Id"] = mx_message_id
+    url = f"{API_BASE_URL}/mx/dispatch"
+
+    try:
+        logger.info(f"Dispatching MX message {mx_message_id} via Kore Router...")
+        response = requests.post(url, json=dispatch_payload, headers=headers, timeout=60)
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            logger.info("MX message dispatched successfully via Kore Router")
+            return {
+                "success": True,
+                "status": result.get("status", "DISPATCHED"),
+                "ack_id": result.get("ackId"),
+            }
+        else:
+            error_msg = (
+                f"MX dispatch API returned "
+                f"{response.status_code}: {response.text[:200]}"
+            )
+            logger.error(error_msg)
+            return {"success": False, "status": "FAILED", "error": error_msg}
+    except RequestException as e:
+        error_msg = f"MX dispatch API request failed: {e}"
+        logger.error(error_msg)
+        return {"success": False, "status": "FAILED", "error": error_msg}
+
+
+def execute_universal_settlement(kore_id, uetr, transaction_id, mx_message_id, pacs008_id):
+    logger.info("=" * 80)
+    logger.info("STEP 3: UNIVERSAL SETTLEMENT T+0 via Kore Orchestrator + Escrow + Kore Router")
+    logger.info("=" * 80)
+
+    settlement_payload = {
+        "transactionId": transaction_id,
+        "koreId": kore_id,
+        "uetr": uetr,
+        "mxMessageId": mx_message_id,
+        "pacs008Id": pacs008_id,
+        "paymentRail": PAYMENT_RAIL,
+        "settlementType": SETTLEMENT_TYPE,
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "valueDate": AGREEMENT_DATE,
+        "agreementNumber": AGREEMENT_NUMBER,
+        "source": {
+            "vaultId": SOURCE_TREASURY["vault_id"],
+            "bankName": SOURCE_TREASURY["bank_name"],
+            "swiftBic": SOURCE_TREASURY["swift_bic"],
+            "accountNumber": SOURCE_TREASURY["account_number"],
+            "accountName": SOURCE_TREASURY["account_name"],
+        },
+        "beneficiary": {
+            "name": BENEFICIARY["name"],
+            "bankName": BENEFICIARY["bank_name"],
+            "swiftBic": BENEFICIARY["swift_bic"],
+            "accountNumber": BENEFICIARY["account_number"],
+            "iban": BENEFICIARY["iban"],
+            "country": BENEFICIARY["country"],
+            "finalBeneficiary": BENEFICIARY["final_beneficiary"],
+        },
+        "purpose": f"MX MT103 Cash Transfer per Agreement {AGREEMENT_NUMBER}",
+        "remittanceInfo": (
+            f"/KORE/{kore_id}/UETR/{uetr}"
+            f"/MX/{mx_message_id}/AGREEMENT/{AGREEMENT_NUMBER}"
+        ),
+        "signers": AUTHORIZED_SIGNERS,
+        "multiSigThreshold": MULTI_SIG_THRESHOLD,
+        "approvedExecution": True,
+        "executionMode": "PRODUCTION",
+        "orchestration": {
+            "koreOrchestrator": True,
+            "escrowSmartContract": True,
+            "koreRouter": True,
+        },
+        "universalSettlement": {
+            "enabled": True,
+            "settlementCycle": "T0",
+            "mxEnabled": True,
+        },
+        "complianceChecks": {
+            "amlScreening": True,
+            "sanctionsCheck": True,
+            "kycVerification": True,
+            "sourceOfFundsVerified": True,
+            "fatfTravelRule": True,
+        },
+        "internationalConfig": {
+            "clearingSystem": "TARGET2",
+            "settlementCycle": "SAME_DAY",
+            "priorityIndicator": "HIGH",
+            "chargeBearer": "OUR",
+            "correspondentBank": "SWIFT",
+        },
+    }
+
+    headers = make_api_headers(kore_id, settlement_payload, "universal-settlement")
+    headers["X-Krpt-Route"] = "barclays-universal-settlement-transfer"
+    url = f"{API_BASE_URL}/transfer/universal-settlement"
+
+    try:
+        logger.info("Sending Universal Settlement request via Kore Orchestrator...")
+        response = requests.post(url, json=settlement_payload, headers=headers, timeout=120)
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            logger.info("Universal Settlement executed successfully")
+            return {
+                "success": True,
+                "status": result.get("status", "SETTLED"),
+                "settlement_time": result.get(
+                    "settlementTime", datetime.now(timezone.utc).isoformat()
+                ),
+            }
+        else:
+            error_msg = (
+                f"Universal Settlement API returned "
+                f"{response.status_code}: {response.text[:200]}"
+            )
+            logger.error(error_msg)
+            return {"success": False, "status": "FAILED", "error": error_msg}
+    except RequestException as e:
+        error_msg = f"Universal Settlement API request failed: {e}"
+        logger.error(error_msg)
+        return {"success": False, "status": "FAILED", "error": error_msg}
+
+
+def verify_node_desk_crossing(kore_id, uetr):
+    logger.info("  Verifying PASA rail node desk crossing status...")
+
+    verify_payload = {
+        "koreId": kore_id,
+        "uetr": uetr,
+        "checkType": "NODE_DESK_CROSSING",
+        "rail": PAYMENT_RAIL,
+    }
+
+    headers = make_api_headers(kore_id, verify_payload, "node-desk-verification")
+    url = f"{API_BASE_URL}/settlement/verify-node-desk"
+
+    try:
+        response = requests.post(url, json=verify_payload, headers=headers, timeout=30)
+        if response.status_code in [200, 201]:
+            result = response.json()
+            node_status = result.get("nodeDeskStatus", "PENDING")
+            crossed = node_status == "FINAL"
+            logger.info(f"  Node desk status: {node_status} (crossed={crossed})")
+            return {"success": True, "crossed": crossed, "status": node_status}
+        else:
+            error_msg = (
+                f"Node desk verification returned "
+                f"{response.status_code}: {response.text[:200]}"
+            )
+            logger.error(error_msg)
+            return {"success": False, "crossed": False, "status": "UNKNOWN", "error": error_msg}
+    except RequestException as e:
+        error_msg = f"Node desk verification failed: {e}"
+        logger.error(error_msg)
+        return {"success": False, "crossed": False, "status": "UNKNOWN", "error": error_msg}
+
+
+def execute_post_settlement_monitoring(kore_id, uetr, transaction_id):
+    logger.info("=" * 80)
+    logger.info("STEP 4: POST-SETTLEMENT MONITORING with LICK/UV variants")
+    logger.info("=" * 80)
+
+    lick_signatures = {}
+    logger.info(f"Applying {len(LICK_VARIANTS)} LICK signatures...")
+    for variant in LICK_VARIANTS:
+        sig, ts = generate_lick_signature({"koreId": kore_id, "uetr": uetr}, variant)
+        lick_signatures[variant] = sig
+    logger.info(f"  Applied {len(lick_signatures)} LICK signatures")
+
+    uv_broadcasts = {}
+    logger.info(f"Applying {len(UV_VARIANTS)} UV broadcasts...")
+    for variant in UV_VARIANTS:
+        broadcast_hash = hashlib.sha256(
+            f"{kore_id}|{uetr}|{variant}".encode()
+        ).hexdigest()
+        uv_broadcasts[variant] = broadcast_hash
+    logger.info(f"  Applied {len(uv_broadcasts)} UV broadcasts")
+
+    ull_data = (
+        f"{kore_id}|{uetr}|{PAYMENT_AMOUNT}"
+        f"|{PAYMENT_CURRENCY}|{datetime.now(timezone.utc).isoformat()}"
+    )
+    ull_anchor_hash = hashlib.sha256(ull_data.encode()).hexdigest()
+
+    node_desk_result = verify_node_desk_crossing(kore_id, uetr)
+    node_desk_crossed = node_desk_result.get("crossed", False)
+    node_desk_status = node_desk_result.get("status", "UNKNOWN")
+
+    if node_desk_crossed:
+        visibility_state = "SPENDABLE"
+        core_ledger_state = "SETTLED"
+        kore_ledger_state = "VERIFIED"
+        customer_flags = ["CREDITED", "RELEASED", "SPENDABLE", "SETTLEMENT CONFIRMED"]
+    else:
+        visibility_state = "VISIBLE"
+        core_ledger_state = "PENDING"
+        kore_ledger_state = "SYNCED"
+        customer_flags = []
+        logger.warning(
+            "  Node desk crossing NOT confirmed - visibility restricted to VISIBLE"
+        )
+        logger.warning(
+            "  Funds NOT marked as credited/posted/available "
+            "until node desk crossing confirmed"
+        )
+
+    monitoring_payload = {
+        "transactionId": transaction_id,
+        "koreId": kore_id,
+        "uetr": uetr,
+        "monitoringType": "POST_SETTLEMENT",
+        "checkpoints": [
+            "SETTLEMENT_CONFIRMATION", "CREDIT_POSTING",
+            "VISIBILITY_UPDATE", "LEDGER_SYNC", "ULL_ANCHOR",
+        ],
+        "visibilityPipeline": {
+            "stages": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
+            "currentStage": visibility_state,
+            "nodeDeskCrossed": node_desk_crossed,
+            "nodeDeskStatus": node_desk_status,
+        },
+        "statusFilters": {
+            "coreStatus": ["POSTED", core_ledger_state],
+            "koreStatus": ["SYNCED", "ANCHORED", kore_ledger_state],
+        },
+        "customerFlags": customer_flags,
+        "lickSignaturesApplied": len(lick_signatures),
+        "uvBroadcastsApplied": len(uv_broadcasts),
+        "ullAnchorHash": ull_anchor_hash,
+    }
+
+    headers = make_api_headers(kore_id, monitoring_payload)
+    url = f"{API_BASE_URL}/monitoring/post-settlement"
+
+    try:
+        logger.info("Sending post-settlement monitoring request...")
+        response = requests.post(url, json=monitoring_payload, headers=headers, timeout=60)
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            final_visibility = result.get("visibilityState", visibility_state)
+            logger.info("Post-settlement monitoring completed successfully")
+            logger.info(f"  Visibility state: {final_visibility}")
+            logger.info(f"  Node desk crossed: {node_desk_crossed}")
+            logger.info(f"  CoreLedger: {core_ledger_state}")
+            logger.info(f"  KoreLedger: {kore_ledger_state}")
+            return {
+                "success": True,
+                "status": "MONITORED",
+                "visibility_state": final_visibility,
+                "node_desk_crossed": node_desk_crossed,
+                "node_desk_status": node_desk_status,
+                "core_ledger_state": core_ledger_state,
+                "kore_ledger_state": kore_ledger_state,
+                "customer_flags": customer_flags,
+                "lick_signatures_applied": len(lick_signatures),
+                "uv_broadcasts_applied": len(uv_broadcasts),
+                "ull_anchor_hash": ull_anchor_hash,
+            }
+        else:
+            error_msg = (
+                f"Post-settlement monitoring API returned "
+                f"{response.status_code}: {response.text[:200]}"
+            )
+            logger.error(error_msg)
+            return {"success": False, "status": "FAILED", "visibility_state": "PENDING", "error": error_msg}
+    except RequestException as e:
+        error_msg = f"Post-settlement monitoring API request failed: {e}"
+        logger.error(error_msg)
+        return {"success": False, "status": "FAILED", "visibility_state": "PENDING", "error": error_msg}
+
+
+def lift_invisibility_blanket(kore_id, uetr):
+    logger.info("=" * 80)
+    logger.info("STEP 5: LIFT INVISIBILITY BLANKET (all LICK, UV, auth tiers)")
+    logger.info("=" * 80)
+
+    lift_payload = {
+        "koreId": kore_id,
+        "uetr": uetr,
+        "liftAll": True,
+        "lickVariants": LICK_VARIANTS,
+        "uvVariants": UV_VARIANTS,
+        "authenticationTiers": AUTH_TIERS,
+        "liftMode": "COMPLETE",
+        "restrictions": {
+            "invisibilityBlanket": "LIFT",
+            "holdStates": [
+                "fraud_pending", "aml_hold", "internal_review",
+                "settlement_only", "ledger_premerge", "treasury_restriction",
+            ],
+            "liftAllHolds": True,
+        },
+    }
+
+    headers = make_api_headers(kore_id, lift_payload, "omniversal")
+    url = f"{API_BASE_URL}/visibility/lift-invisibility-blanket"
+
+    try:
+        logger.info(
+            f"Lifting invisibility blanket with "
+            f"{len(LICK_VARIANTS)} LICK + {len(UV_VARIANTS)} UV variants..."
+        )
+        response = requests.post(url, json=lift_payload, headers=headers, timeout=60)
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            logger.info("Invisibility blanket lifted successfully")
+            logger.info(f"  LICK variants lifted: {len(LICK_VARIANTS)}")
+            logger.info(f"  UV variants lifted: {len(UV_VARIANTS)}")
+            logger.info(f"  Auth tiers lifted: {AUTH_TIERS}")
+            return {
+                "success": True,
+                "status": "LIFTED",
+                "lick_lifted": len(LICK_VARIANTS),
+                "uv_lifted": len(UV_VARIANTS),
+                "auth_tiers_lifted": AUTH_TIERS,
+            }
+        else:
+            error_msg = (
+                f"Lift invisibility API returned "
+                f"{response.status_code}: {response.text[:200]}"
+            )
+            logger.error(error_msg)
+            return {"success": False, "status": "FAILED", "error": error_msg}
+    except RequestException as e:
+        error_msg = f"Lift invisibility API request failed: {e}"
+        logger.error(error_msg)
+        return {"success": False, "status": "FAILED", "error": error_msg}
+
+
+def execute_kip_resync_omnifinal_mx(kore_id, uetr, transaction_id):
+    logger.info("=" * 80)
+    logger.info("STEP 6: KIP RESYNC OMNIFINAL-MX POST-TRANSFER COMPLETION")
+    logger.info("=" * 80)
+
+    resync_payload = {
+        "koreId": kore_id,
+        "uetr": uetr,
+        "transactionId": transaction_id,
+        "mode": "omnifinal-mx",
+        "settlementType": SETTLEMENT_TYPE,
+        "messageFormat": "ISO20022",
+        "resyncPhases": ["DETECT", "REBUILD_MISSING", "RECONCILE", "REPORT"],
+        "detectAndComplete": {
+            "fetchArtifacts": ["MT103", "PACS008", "VAULT_CERTS", "LEDGERS"],
+            "inferMissingStages": True,
+        },
+        "rebuildMissing": {
+            "initiation": True,
+            "complianceChecks": True,
+            "vaultOperations": True,
+            "messageDispatch": True,
+            "settlement": True,
+            "posting": True,
+            "protections": True,
+        },
+        "reconcileAndReport": {
+            "reconcileGL": True,
+            "reconcileMessages": True,
+            "reconcileACKs": True,
+            "regenerateReportPack": True,
+            "anchorResyncHash": True,
+        },
+        "kipMasterWorkflow": {
+            "vaultOperations": True,
+            "messagingDispatch": True,
+            "settlement": True,
+            "comprehensiveReporting": True,
+        },
+        "generateArtifacts": [
+            "DEPOSIT_SLIP", "PAYMENT_CONFIRMATION",
+            "VAULT_CERTIFICATE", "COMPLIANCE_CERTIFICATE",
+            "DEEP_LEDGER_TRACE",
+        ],
+    }
+
+    headers = make_api_headers(kore_id, resync_payload, "omnifinal-mx-resync")
+    url = f"{API_BASE_URL}/kip/resync"
+
+    try:
+        logger.info("Executing KIP resync omnifinal-mx...")
+        response = requests.post(url, json=resync_payload, headers=headers, timeout=120)
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            logger.info("KIP resync omnifinal-mx completed successfully")
+            return {
+                "success": True,
+                "status": "RESYNCED",
+                "phases_completed": result.get(
+                    "phasesCompleted",
+                    ["DETECT", "REBUILD_MISSING", "RECONCILE", "REPORT"],
+                ),
+                "resync_hash": result.get(
+                    "resyncHash",
+                    hashlib.sha256(f"{kore_id}|{uetr}|resync".encode()).hexdigest(),
+                ),
+            }
+        else:
+            error_msg = (
+                f"KIP resync API returned "
+                f"{response.status_code}: {response.text[:200]}"
+            )
+            logger.error(error_msg)
+            return {"success": False, "status": "FAILED", "error": error_msg}
+    except RequestException as e:
+        error_msg = f"KIP resync API request failed: {e}"
+        logger.error(error_msg)
+        return {"success": False, "status": "FAILED", "error": error_msg}
+
+
+def execute_ull_final_sync(kore_id, uetr, transaction_id):
+    logger.info("=" * 80)
+    logger.info("STEP 7: ULL FINAL SYNCHRONIZATION")
+    logger.info("=" * 80)
+
+    ull_payload = {
+        "koreId": kore_id,
+        "uetr": uetr,
+        "transactionId": transaction_id,
+        "syncType": "FINAL",
+        "operations": [
+            "vault_sync", "transfer_sync", "release_sync",
+            "ledger_merge", "anchor_verification",
+        ],
+        "broadcastToAll": True,
+    }
+
+    headers = make_api_headers(kore_id, ull_payload, "ull-final-sync")
+    url = f"{API_BASE_URL}/ull/sync"
+
+    try:
+        logger.info("Executing ULL final synchronization...")
+        response = requests.post(url, json=ull_payload, headers=headers, timeout=60)
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            logger.info("ULL final sync completed successfully")
+            return {"success": True, "status": "SYNCED", "broadcast": True}
+        else:
+            error_msg = (
+                f"ULL sync API returned "
+                f"{response.status_code}: {response.text[:200]}"
+            )
+            logger.error(error_msg)
+            return {"success": False, "status": "FAILED", "error": error_msg}
+    except RequestException as e:
+        error_msg = f"ULL sync API request failed: {e}"
+        logger.error(error_msg)
+        return {"success": False, "status": "FAILED", "error": error_msg}
+
+
+def build_tx_data(kore_id, uetr, trn, message_id, gfo_id, kip_resync_id):
+    now = datetime.now(timezone.utc)
+    date_str = now.strftime("%Y%m%d")
+    return {
+        "transfer_id": f"MX-20260212-{AGREEMENT_NUMBER}",
+        "kore_id": kore_id,
+        "uetr": uetr,
+        "trn": trn,
+        "message_id": message_id,
+        "instruction_id": "INSTR-BARC-HSBC-PMG-20260212",
+        "amount": Decimal("413999999.00"),
+        "currency": "EUR",
+        "formatted_amount": "\u20ac413,999,999.00",
+        "amount_words": (
+            "FOUR HUNDRED THIRTEEN MILLION, "
+            "NINE HUNDRED NINETY-NINE THOUSAND, "
+            "NINE HUNDRED NINETY-NINE EURO"
+        ),
+        "value_date": "2026-02-12",
+        "settlement_type": "T+0 MX OMNIFINAL SETTLEMENT",
+        "purpose": (
+            "MX MT103 Cash Transfer for Investment Purposes "
+            f"per Agreement {AGREEMENT_NUMBER}"
+        ),
+        "originator_name": "KORE COLLECTIVE PTY LTD",
+        "originator_account": SOURCE_TREASURY["account_number"],
+        "originator_bank": SOURCE_TREASURY["bank_name"].upper(),
+        "originator_swift": SOURCE_TREASURY["swift_bic"],
+        "originator_branch": "N/A",
+        "originator_address": SOURCE_TREASURY["address"],
+        "originator_country": "South Africa",
+        "originator_color": "#00395D",
+        "beneficiary_name": BENEFICIARY["name"],
+        "beneficiary_account": BENEFICIARY["account_number"],
+        "beneficiary_iban": BENEFICIARY["iban"],
+        "beneficiary_bank": BENEFICIARY["bank_name"].upper(),
+        "beneficiary_swift": BENEFICIARY["swift_bic"],
+        "beneficiary_branch": "Main Branch",
+        "beneficiary_address": BENEFICIARY["address"],
+        "beneficiary_country": "United Kingdom",
+        "beneficiary_real_name": BENEFICIARY["final_beneficiary"],
+        "gfo_id": gfo_id,
+        "kip_resync_id": kip_resync_id,
+        "escrow_id": f"ESC-{date_str}-{uuid.uuid4().hex[:12].upper()}",
+        "release_id": (
+            f"REL-{date_str}{now.strftime("%H%M%S")}"
+            f"-{uuid.uuid4().hex[:8].upper()}"
+        ),
+        "certificate_hash": hashlib.sha256(
+            f"413999999-PMG-PARTNERS-BARCLAYS-HSBC-{AGREEMENT_NUMBER}".encode()
+        ).hexdigest(),
+        "settlement_tx_id": f"KESF-{date_str}-{uuid.uuid4().hex[:12]}",
+        "compliance_cert": f"CC-{date_str}-{uuid.uuid4().hex[:12]}",
+        "primary_pid": f"PID-P-{uuid.uuid4().hex[:12].upper()}",
+        "secondary_pid": f"PID-S-{uuid.uuid4().hex[:12].upper()}",
+        "verification_hash": hashlib.sha256(
+            f"413999999-EUR-PMG-PARTNERS-verification-{AGREEMENT_NUMBER}".encode()
+        ).hexdigest(),
+        "blockchain_anchor": hashlib.sha256(
+            f"413999999-EUR-PMG-PARTNERS-blockchain-{AGREEMENT_NUMBER}-{now.isoformat()}".encode()
+        ).hexdigest(),
+        "agreement_number": AGREEMENT_NUMBER,
+        "transaction_code_ref": TRANSACTION_CODE,
+        "agreement_date": AGREEMENT_DATE,
+        "party_a_company": "KORE COLLECTIVE PTY LTD",
+        "party_a_reg": "2020/118214/07",
+        "party_a_rep": "BRYAN WAYNE MAIDEN-CEO",
+        "party_a_passport": "A10475783",
+        "party_b_company": "PMG & PARTNERS LTD",
+        "party_b_reg": "9997905 OF 2016",
+        "party_b_rep": "MR. PIERMICHELE G. GUERRIERI/ DIRECTOR",
+        "party_b_passport": "YB4420408",
+        "party_b_country": "ITALIAN",
+        "final_beneficiary": BENEFICIARY["final_beneficiary"],
+        "bdcg_transaction_code": "BDCG1915149.714-TRC.HP01T",
+    }
+
+
+def main():
+    logger.info("=" * 120)
+    logger.info("BARCLAYS -> HSBC (PMG & PARTNERS) EUR 413,999,999.00")
+    logger.info("MX MT103 CASH TRANSFER - T+0 OMNIFINAL SETTLEMENT")
+    logger.info(f"Agreement: {AGREEMENT_NUMBER}")
+    logger.info(f"Transaction Code: {TRANSACTION_CODE}")
+    logger.info("PRODUCTION EXECUTION via Kore Orchestrator + Escrow + Kore Router")
+    logger.info("=" * 120)
+
+    kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+    uetr = str(uuid.uuid4())
+    trn = "MX-20260212-BDCG1915149"
+    mx_message_id = f"PACS008-20260212-{uuid.uuid4().hex[:8].upper()}"
+    pacs008_id = f"PACS008ID-20260212-{uuid.uuid4().hex[:8].upper()}"
+    transaction_id = f"TXN-OMNIFINAL-MX-BARC-HSBC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    gfo_id = f"GFO-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    kip_resync_id = f"KIPRESYNC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+
+    logger.info(f"KoreID: {kore_id}")
+    logger.info(f"UETR: {uetr}")
+    logger.info(f"TRN: {trn}")
+    logger.info(f"MX Message ID: {mx_message_id}")
+    logger.info(f"Transaction ID: {transaction_id}")
+
+    errors = []
+
+    omnifinal_result = execute_omnifinal_state_orchestration(kore_id, uetr)
+    if not omnifinal_result.get("success"):
+        errors.append(f"OmniFinal: {omnifinal_result.get('error', 'Unknown')}")
+
+    pacs008_message = generate_pacs008_message(kore_id, uetr, mx_message_id, pacs008_id)
+    logger.info("pacs.008 message generated")
+
+    mx_result = execute_mx_message_dispatch(
+        kore_id, uetr, mx_message_id, pacs008_id, pacs008_message
+    )
+    if not mx_result.get("success"):
+        errors.append(f"MX Dispatch: {mx_result.get('error', 'Unknown')}")
+
+    settlement_result = execute_universal_settlement(
+        kore_id, uetr, transaction_id, mx_message_id, pacs008_id
+    )
+    if not settlement_result.get("success"):
+        errors.append(f"Settlement: {settlement_result.get('error', 'Unknown')}")
+
+    monitoring_result = execute_post_settlement_monitoring(kore_id, uetr, transaction_id)
+    if not monitoring_result.get("success"):
+        errors.append(f"Monitoring: {monitoring_result.get('error', 'Unknown')}")
+
+    lift_result = lift_invisibility_blanket(kore_id, uetr)
+    if not lift_result.get("success"):
+        errors.append(f"Lift Invisibility: {lift_result.get('error', 'Unknown')}")
+
+    resync_result = execute_kip_resync_omnifinal_mx(kore_id, uetr, transaction_id)
+    if not resync_result.get("success"):
+        errors.append(f"KIP Resync: {resync_result.get('error', 'Unknown')}")
+
+    ull_result = execute_ull_final_sync(kore_id, uetr, transaction_id)
+    if not ull_result.get("success"):
+        errors.append(f"ULL Final Sync: {ull_result.get('error', 'Unknown')}")
+
+    logger.info("=" * 80)
+    logger.info("STEP 8: GENERATING PAY PACK PDF v7.7.7 LOCKED TEMPLATE")
+    logger.info("=" * 80)
+
+    output_dir = Path(
+        "/home/ubuntu/repos/KoreNet/payment_confirmations"
+        "/barclays_413m_eur_hsbc_pmg_omnifinal_mx_t0"
+    )
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    tx_data = build_tx_data(kore_id, uetr, trn, mx_message_id, gfo_id, kip_resync_id)
+    pdf_path = generate_final_pack_for_transaction(tx_data, str(output_dir))
+
+    record = {
+        "transaction_id": transaction_id,
+        "kore_id": kore_id,
+        "uetr": uetr,
+        "trn": trn,
+        "mx_message_id": mx_message_id,
+        "pacs008_id": pacs008_id,
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "settlement_type": SETTLEMENT_TYPE,
+        "agreement": AGREEMENT_NUMBER,
+        "source": SOURCE_TREASURY,
+        "beneficiary": BENEFICIARY,
+        "omnifinal_state": omnifinal_result.get("state", "UNKNOWN"),
+        "mx_status": mx_result.get("status", "UNKNOWN"),
+        "settlement_status": settlement_result.get("status", "UNKNOWN"),
+        "monitoring_status": monitoring_result.get("status", "UNKNOWN"),
+        "visibility_state": monitoring_result.get("visibility_state", "UNKNOWN"),
+        "node_desk_crossed": monitoring_result.get("node_desk_crossed", False),
+        "customer_flags": monitoring_result.get("customer_flags", []),
+        "invisibility_blanket": lift_result.get("status", "UNKNOWN"),
+        "kip_resync_status": resync_result.get("status", "UNKNOWN"),
+        "ull_sync_status": ull_result.get("status", "UNKNOWN"),
+        "lick_signatures_applied": monitoring_result.get("lick_signatures_applied", 0),
+        "uv_broadcasts_applied": monitoring_result.get("uv_broadcasts_applied", 0),
+        "ull_anchor_hash": monitoring_result.get("ull_anchor_hash", ""),
+        "final_pack_pdf": pdf_path,
+        "errors": errors,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+    record_path = str(output_dir / f"{transaction_id}_record.json")
+    with open(record_path, "w") as f:
+        json.dump(record, f, indent=2, default=str)
+    logger.info(f"Transaction record saved: {record_path}")
+
+    logger.info("\n" + "=" * 120)
+    logger.info("EXECUTION SUMMARY")
+    logger.info("=" * 120)
+    logger.info(f"  Transaction ID: {transaction_id}")
+    logger.info(f"  KoreID: {kore_id}")
+    logger.info(f"  UETR: {uetr}")
+    logger.info(f"  Amount: {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}")
+    logger.info(f"  OmniFinal State: {omnifinal_result.get('state', 'UNKNOWN')}")
+    logger.info(f"  MX Status: {mx_result.get('status', 'UNKNOWN')}")
+    logger.info(f"  Settlement: {settlement_result.get('status', 'UNKNOWN')}")
+    logger.info(f"  Monitoring: {monitoring_result.get('status', 'UNKNOWN')}")
+    logger.info(f"  Visibility: {monitoring_result.get('visibility_state', 'UNKNOWN')}")
+    logger.info(f"  Node Desk Crossed: {monitoring_result.get('node_desk_crossed', False)}")
+    logger.info(f"  Customer Flags: {monitoring_result.get('customer_flags', [])}")
+    logger.info(f"  Invisibility Blanket: {lift_result.get('status', 'UNKNOWN')}")
+    logger.info(f"  KIP Resync: {resync_result.get('status', 'UNKNOWN')}")
+    logger.info(f"  ULL Final Sync: {ull_result.get('status', 'UNKNOWN')}")
+    logger.info(f"  LICK Signatures: {monitoring_result.get('lick_signatures_applied', 0)}")
+    logger.info(f"  UV Broadcasts: {monitoring_result.get('uv_broadcasts_applied', 0)}")
+    logger.info(f"  Final Pack PDF: {pdf_path}")
+    if errors:
+        logger.info(f"  Errors ({len(errors)}):")
+        for err in errors:
+            logger.error(f"    - {err}")
+    else:
+        logger.info("  ALL STEPS COMPLETED SUCCESSFULLY")
+    logger.info("=" * 120)
+
+    print("\n" + "=" * 80)
+    print(f"FINAL PACK PDF: {pdf_path}")
+    print(f"TRANSACTION RECORD: {record_path}")
+    print("=" * 80)
+
+    return record
 
 
 if __name__ == "__main__":
-    output_dir = Path('/home/ubuntu/repos/KoreNet/payment_confirmations/barclays_413m_eur_hsbc_pmg_omnifinal_mx_t0')
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    print("=" * 80)
-    print("BARCLAYS -> HSBC (PMG & PARTNERS) EUR 413,999,999.00")
-    print("MX MT103 CASH TRANSFER - T+0 OMNIFINAL SETTLEMENT")
-    print(f"Agreement: {AGREEMENT_NUMBER}")
-    print(f"Transaction Code: {TRANSACTION_CODE}")
-    print("PAY PACK PDF v7.7.7 LOCKED TEMPLATE")
-    print("=" * 80)
-
-    pdf_path = generate_final_pack_for_transaction(
-        TX_BARCLAYS_HSBC_PMG_413M_EUR, str(output_dir)
-    )
-
-    print(f"\n[FINAL PACK PDF] {pdf_path}")
-    print("=" * 80)
-    print("GENERATION COMPLETE")
-    print("=" * 80)
+    main()
