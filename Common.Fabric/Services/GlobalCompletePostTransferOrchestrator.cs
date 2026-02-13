@@ -796,11 +796,12 @@ namespace Common.Fabric.Services
 
                     if (!existingCrossing.Found || existingCrossing.Status == SettlementTruth.PasaRailCrossingStatusEnum.FAILED)
                     {
-                        var domesticRail = DeterminePasaRail(request.Amount, request.Currency);
+                        var domesticRail = request.RequestedPasaRail ?? DeterminePasaRail(request.Amount, request.Currency);
 
                         _logger.LogInformation(
-                            "Phase 6: Executing PASA rail crossing for {DealId} via {Rail}",
-                            request.DealId, domesticRail);
+                            "Phase 6: Executing PASA rail crossing for {DealId} via {Rail} (source: {Source})",
+                            request.DealId, domesticRail,
+                            request.RequestedPasaRail.HasValue ? "caller-specified" : "auto-determined");
 
                         var crossingResult = await _pasaRailService.ExecuteRailCrossingAsync(
                             new SettlementTruth.PasaRailCrossingRequest
@@ -1488,6 +1489,7 @@ namespace Common.Fabric.Services
         public string? SourceBic { get; set; }
         public string? BeneficiaryBic { get; set; }
         public SettlementTruth.SettlementRailCategory SettlementRail { get; set; } = SettlementTruth.SettlementRailCategory.PASA_DOMESTIC;
+        public SettlementTruth.PasaRail? RequestedPasaRail { get; set; }
         public List<string>? VaultIds { get; set; }
         public bool IncludeIndividualVaultPdfs { get; set; } = true;
         public bool IncludeBlackScreen { get; set; } = true;
