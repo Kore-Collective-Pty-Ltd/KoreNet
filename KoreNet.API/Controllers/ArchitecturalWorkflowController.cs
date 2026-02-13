@@ -196,7 +196,6 @@ namespace KoreNet.API.Controllers
         public decimal LenderAmount { get; set; } = 20_000_000m;
         public decimal TotalAmount => ObligeeAmount + LenderAmount;
         public string Jurisdiction { get; set; } = "US";
-    }
 
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
@@ -218,6 +217,8 @@ namespace KoreNet.API.Controllers
                 },
                 timestamp = DateTime.UtcNow
             });
+        }
+
         
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)

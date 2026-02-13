@@ -641,7 +641,6 @@ namespace KoreNet.API.Controllers
         public string ToAddress { get; set; } = string.Empty;
         public double AmountBTC { get; set; }
         public int FeeRate { get; set; }
-    }
 
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
@@ -663,6 +662,8 @@ namespace KoreNet.API.Controllers
                 },
                 timestamp = DateTime.UtcNow
             });
+        }
+
         
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)

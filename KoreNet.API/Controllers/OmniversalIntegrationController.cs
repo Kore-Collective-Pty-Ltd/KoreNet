@@ -353,6 +353,8 @@ public class OmniversalExecutionResponse
     public bool GovernanceOverride { get; set; }
     public bool QuantumOverride { get; set; }
     public DateTime Timestamp { get; set; 
+    }
+
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {
@@ -387,5 +389,4 @@ public class OmniversalExecutionResponse
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "OmniversalIntegration", timestamp = DateTime.UtcNow });
     }
 
-}
 }

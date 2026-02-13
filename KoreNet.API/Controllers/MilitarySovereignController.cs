@@ -370,6 +370,8 @@ public class MilitaryCommandRequest
     public string CommandType { get; set; } = string.Empty;
     public string Priority { get; set; } = "Medium";
     public Dictionary<string, object>? Parameters { get; set; 
+    }
+
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "MilitarySovereign", timestamp = DateTime.UtcNow, version = "7.7.7" });
 
@@ -414,5 +416,4 @@ public class MilitaryCommandRequest
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "MilitarySovereign", timestamp = DateTime.UtcNow });
     }
 
-}
 }

@@ -429,6 +429,8 @@ public class TranscendentUniversalController : ControllerBase
             Concurrency = 20,
             Timestamp = DateTime.UtcNow
         });
+    }
+
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "TranscendentUniversal", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -477,4 +479,3 @@ public class TranscendentUniversalController : ControllerBase
 }
 
     #endregion
-}

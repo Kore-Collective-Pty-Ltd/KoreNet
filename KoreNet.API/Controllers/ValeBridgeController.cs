@@ -205,7 +205,6 @@ public class ValeBridgeController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-}
 
 public class ValeCryptoTransferRequest
 {
@@ -215,7 +214,6 @@ public class ValeCryptoTransferRequest
     public string Currency { get; set; } = "BTC";
     public string Bridge { get; set; } = "vale";
     public string Priority { get; set; } = "high";
-}
 
 public class ValeFiatToCryptoRequest
 {
@@ -225,6 +223,12 @@ public class ValeFiatToCryptoRequest
     public double CryptoAmount { get; set; }
     public string CryptoCurrency { get; set; } = "BTC";
     public string ToAddress { get; set; 
+    }
+
+    }
+
+    }
+
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "ValeBridge", timestamp = DateTime.UtcNow, version = "7.7.7" });
 
@@ -270,4 +274,3 @@ public class ValeFiatToCryptoRequest
     }
 
 } = string.Empty;
-}

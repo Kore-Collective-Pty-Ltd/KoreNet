@@ -438,6 +438,8 @@ public class SettlementExecutionRequest
     public string SourceVault { get; set; } = string.Empty;
     public string DestinationVault { get; set; } = string.Empty;
     public Dictionary<string, object>? Metadata { get; set; 
+    }
+
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "OmniversalSettlement", timestamp = DateTime.UtcNow, version = "7.7.7" });
 
@@ -482,5 +484,4 @@ public class SettlementExecutionRequest
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "OmniversalSettlement", timestamp = DateTime.UtcNow });
     }
 
-}
 }

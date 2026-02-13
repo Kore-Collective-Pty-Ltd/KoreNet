@@ -555,7 +555,6 @@ public class OmegaCelestialController : ControllerBase
     }
 
     #endregion
-}
 
 #region Response Models
 
@@ -570,7 +569,6 @@ public class OmegaCelestialStatus
     public string Version { get; set; } = string.Empty;
     public int ParallelConcurrency { get; set; }
     public DateTime Timestamp { get; set; }
-}
 
 public class OmegaCelestialHealth
 {
@@ -579,6 +577,12 @@ public class OmegaCelestialHealth
     public string Version { get; set; } = string.Empty;
     public int ParallelConcurrency { get; set; }
     public DateTime Timestamp { get; set; 
+    }
+
+    }
+
+    }
+
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {
@@ -614,6 +618,3 @@ public class OmegaCelestialHealth
     }
 
 }
-}
-
-#endregion
