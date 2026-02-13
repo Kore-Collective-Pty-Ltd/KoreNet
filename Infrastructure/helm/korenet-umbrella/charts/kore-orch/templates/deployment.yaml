@@ -47,8 +47,10 @@ spec:
             - name: metrics
               containerPort: 9090
               protocol: TCP
+          {{- if kindIs "slice" .Values.env }}
           env:
             {{- toYaml .Values.env | nindent 12 }}
+          {{- end }}
           {{- with .Values.envFrom }}
           envFrom:
             {{- toYaml . | nindent 12 }}
