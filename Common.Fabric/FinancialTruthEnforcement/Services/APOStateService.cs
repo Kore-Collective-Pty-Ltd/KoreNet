@@ -1,10 +1,5 @@
-// APOStateService.cs
-// Version 7.7.7 - Survivable Financial Operating System
-// Phase 2: Financial Truth Enforcement - APO State Management
-// Funds must NOT be marked as "credited", "posted", or "available" until PASA rails have actually crossed the node desk
-// APO State Pipeline: INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE
-
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -13,7 +8,8 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.FinancialTruthEnforcement.Interfaces;
 using Common.Fabric.FinancialTruthEnforcement.Models;
 using Common.Fabric.Audit;
-using System.Security.Cryptography;
+using Common.Fabric.Security;
+using Common.Fabric.SettlementTruth;
 
 namespace Common.Fabric.FinancialTruthEnforcement.Services;
 
@@ -21,10 +17,14 @@ public class APOStateService : IAPOStateService
 {
     private readonly ILogger<APOStateService> _logger;
     private readonly IAuditTrail _auditTrail;
-    private const string VERSION = "7.7.7";
+    private readonly ITripleAuditService _tripleAudit;
+    private readonly ILickSigner _lickSigner;
+    private readonly IDoubleCreditGuard _doubleCreditGuard;
+    private readonly INodeDeskVerificationService _nodeDeskVerification;
 
-    private readonly Dictionary<string, APOState> _transactionStates = new();
-    private readonly Dictionary<string, List<APOStateTransition>> _transitionHistory = new();
+    private static readonly ConcurrentDictionary<string, APOState> _transactionStates = new();
+    private static readonly ConcurrentDictionary<string, List<APOStateTransition>> _transitionHistory = new();
+    private static readonly ConcurrentDictionary<string, TransactionLedgerState> _ledgerStates = new();
 
     private static readonly Dictionary<APOState, APOStateRequirements> StateRequirements = new()
     {
@@ -46,7 +46,8 @@ public class APOStateService : IAPOStateService
             {
                 "Transaction acknowledged by receiving institution",
                 "Initial compliance checks passed",
-                "AML screening completed"
+                "AML screening completed",
+                "Ledger status filter passed: CoreStatus IN (POSTED, SETTLED) AND KoreStatus IN (SYNCED, ANCHORED, VERIFIED)"
             },
             RequiresPASARailCrossing = false,
             RequiresNodeDeskConfirmation = false,
@@ -62,7 +63,9 @@ public class APOStateService : IAPOStateService
             {
                 "PASA rail settlement initiated",
                 "Settlement instruction accepted",
-                "Counterparty confirmation received"
+                "Counterparty confirmation received",
+                "PASA rail node desk crossing VERIFIED",
+                "Ledger status filter passed: CoreStatus IN (POSTED, SETTLED) AND KoreStatus IN (SYNCED, ANCHORED, VERIFIED)"
             },
             RequiresPASARailCrossing = true,
             RequiresNodeDeskConfirmation = false,
@@ -80,7 +83,8 @@ public class APOStateService : IAPOStateService
                 "Node desk confirmation received",
                 "Settlement verified and finalized",
                 "GL posting completed",
-                "Sub-ledger posting completed"
+                "Sub-ledger posting completed",
+                "Ledger status filter passed: CoreStatus IN (POSTED, SETTLED) AND KoreStatus IN (SYNCED, ANCHORED, VERIFIED)"
             },
             RequiresPASARailCrossing = true,
             RequiresNodeDeskConfirmation = true,
@@ -100,7 +104,8 @@ public class APOStateService : IAPOStateService
                 "No legal holds",
                 "No fraud holds",
                 "No AML holds",
-                "No internal review holds"
+                "No internal review holds",
+                "Ledger status filter passed: CoreStatus IN (POSTED, SETTLED) AND KoreStatus IN (SYNCED, ANCHORED, VERIFIED)"
             },
             RequiresPASARailCrossing = true,
             RequiresNodeDeskConfirmation = true,
@@ -113,108 +118,224 @@ public class APOStateService : IAPOStateService
 
     public APOStateService(
         ILogger<APOStateService> logger,
-        IAuditTrail auditTrail)
+        IAuditTrail auditTrail,
+        ITripleAuditService tripleAudit,
+        ILickSigner lickSigner,
+        IDoubleCreditGuard doubleCreditGuard,
+        INodeDeskVerificationService nodeDeskVerification)
     {
         _logger = logger;
         _auditTrail = auditTrail;
+        _tripleAudit = tripleAudit;
+        _lickSigner = lickSigner;
+        _doubleCreditGuard = doubleCreditGuard;
+        _nodeDeskVerification = nodeDeskVerification;
     }
 
-    public async Task<APOState> GetCurrentStateAsync(string transactionId, CancellationToken ct = default)
+    public Task<APOState> GetCurrentStateAsync(string transactionId, CancellationToken ct = default)
     {
-        await Task.Delay(5, ct);
-
         if (_transactionStates.TryGetValue(transactionId, out var state))
         {
-            return state;
+            return Task.FromResult(state);
         }
 
-        return APOState.Invisible;
+        return Task.FromResult(APOState.Invisible);
     }
 
     public async Task<APOStateTransition> TransitionStateAsync(string transactionId, APOState targetState, CancellationToken ct = default)
     {
-        var transitionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
         var currentState = await GetCurrentStateAsync(transactionId, ct);
 
-        _logger.LogInformation("[{TransitionId}] Attempting APO state transition for {TransactionId}: {From} → {To}",
-            transitionId, transactionId, currentState, targetState);
+        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var signBody = $"{transactionId}:{currentState}:{targetState}:{ts}";
+        var lickSig = _lickSigner.Sign(signBody, ts);
+
+        _logger.LogInformation(
+            "APO transition attempt for {TransactionId}: {From} -> {To} [LICK-signed]",
+            transactionId, currentState, targetState);
 
         var transition = new APOStateTransition
         {
-            TransitionId = transitionId,
             TransactionId = transactionId,
             FromState = currentState,
             ToState = targetState
         };
 
-        var isValid = await ValidateStateTransitionAsync(transactionId, currentState, targetState, ct);
-        if (!isValid)
+        var creditCheck = await _doubleCreditGuard.CheckAndReserveTransitionAsync(transactionId, targetState, ct);
+        if (!creditCheck.IsAllowed)
         {
-            _logger.LogWarning("[{TransitionId}] APO state transition REJECTED: {From} → {To} - prerequisites not met",
-                transitionId, currentState, targetState);
+            _logger.LogWarning(
+                "APO transition REJECTED (double-credit): {TransactionId} -> {To}: {Reason}",
+                transactionId, targetState, creditCheck.Reason);
 
-            await _auditTrail.LogAsync($"[{transitionId}] APO state transition REJECTED for {transactionId}: {currentState} → {targetState}",
-                new { transitionId, transactionId, currentState, targetState, reason = "Prerequisites not met" });
+            await _tripleAudit.LogToAllChannelsAsync(
+                "APO_TRANSITION_REJECTED_DOUBLE_CREDIT",
+                transactionId,
+                new { transactionId, currentState = currentState.ToString(), targetState = targetState.ToString(), creditCheck.Reason },
+                lickSig, ts, ct);
 
+            transition.Reason = creditCheck.Reason;
             return transition;
         }
 
-        var requirements = await GetStateRequirementsAsync(targetState, ct);
-        transition.Prerequisites = requirements.RequiredConditions;
+        var transitionId = creditCheck.TransitionId;
+        transition.TransitionId = transitionId;
 
-        if (requirements.RequiresPASARailCrossing)
+        try
         {
-            transition.PASARailVerified = await VerifyPASARailCrossingAsync(transactionId, ct);
-            if (!transition.PASARailVerified)
+            var isValid = await ValidateStateTransitionAsync(transactionId, currentState, targetState, ct);
+            if (!isValid)
             {
-                _logger.LogWarning("[{TransitionId}] APO state transition BLOCKED: PASA rail has NOT crossed node desk",
-                    transitionId);
+                _logger.LogWarning(
+                    "[{TransitionId}] APO transition REJECTED: {From} -> {To} - invalid transition",
+                    transitionId, currentState, targetState);
 
-                await _auditTrail.LogAsync($"[{transitionId}] APO state transition BLOCKED - PASA rail not crossed: {transactionId}",
-                    new { transitionId, transactionId, targetState, reason = "PASA rail has not crossed node desk" });
+                await _tripleAudit.LogToAllChannelsAsync(
+                    "APO_TRANSITION_REJECTED_INVALID",
+                    transactionId,
+                    new { transitionId, transactionId, from = currentState.ToString(), to = targetState.ToString() },
+                    lickSig, ts, ct);
 
+                await _doubleCreditGuard.RollbackTransitionAsync(transactionId, targetState, transitionId, ct);
                 return transition;
             }
-        }
 
-        if (requirements.RequiresNodeDeskConfirmation)
-        {
-            var nodeDeskConfirmed = await VerifyNodeDeskConfirmationAsync(transactionId, ct);
-            if (!nodeDeskConfirmed)
+            if (targetState >= APOState.Visible)
             {
-                _logger.LogWarning("[{TransitionId}] APO state transition BLOCKED: Node desk confirmation NOT received",
-                    transitionId);
+                var ledgerValidation = ValidateLedgerStatus(transactionId);
+                if (!ledgerValidation.IsValid)
+                {
+                    _logger.LogWarning(
+                        "[{TransitionId}] APO transition BLOCKED: Ledger status filter failed - {Reason}",
+                        transitionId, ledgerValidation.Reason);
 
-                await _auditTrail.LogAsync($"[{transitionId}] APO state transition BLOCKED - Node desk not confirmed: {transactionId}",
-                    new { transitionId, transactionId, targetState, reason = "Node desk confirmation not received" });
+                    await _tripleAudit.LogToAllChannelsAsync(
+                        "APO_TRANSITION_BLOCKED_LEDGER_FILTER",
+                        transactionId,
+                        new
+                        {
+                            transitionId,
+                            transactionId,
+                            targetState = targetState.ToString(),
+                            coreStatus = ledgerValidation.CoreStatus.ToString(),
+                            koreStatus = ledgerValidation.KoreStatus.ToString(),
+                            ledgerValidation.Reason
+                        },
+                        lickSig, ts, ct);
 
-                return transition;
+                    await _doubleCreditGuard.RollbackTransitionAsync(transactionId, targetState, transitionId, ct);
+                    transition.Reason = $"Ledger status filter failed: {ledgerValidation.Reason}";
+                    return transition;
+                }
             }
-            transition.NodeDeskConfirmation = $"NODEDESK-{transitionId}-CONFIRMED";
+
+            var requirements = await GetStateRequirementsAsync(targetState, ct);
+            transition.Prerequisites = requirements.RequiredConditions;
+
+            if (requirements.RequiresPASARailCrossing)
+            {
+                var pasaVerification = await _nodeDeskVerification.CanProgressVisibilityAsync(
+                    transactionId,
+                    MapAPOStateToVisibilityState(targetState),
+                    ct);
+
+                transition.PASARailVerified = pasaVerification.IsAllowed;
+
+                if (!pasaVerification.IsAllowed)
+                {
+                    _logger.LogWarning(
+                        "[{TransitionId}] APO transition BLOCKED: PASA rail node desk crossing NOT verified - {Reason}",
+                        transitionId, pasaVerification.Reason);
+
+                    await _tripleAudit.LogToAllChannelsAsync(
+                        "APO_TRANSITION_BLOCKED_PASA_NOT_CROSSED",
+                        transactionId,
+                        new
+                        {
+                            transitionId,
+                            transactionId,
+                            targetState = targetState.ToString(),
+                            currentNodeDeskStatus = pasaVerification.CurrentStatus.ToString(),
+                            requiredNodeDeskStatus = pasaVerification.RequiredStatus.ToString(),
+                            pasaVerification.Reason
+                        },
+                        lickSig, ts, ct);
+
+                    await _doubleCreditGuard.RollbackTransitionAsync(transactionId, targetState, transitionId, ct);
+                    transition.Reason = pasaVerification.Reason;
+                    return transition;
+                }
+            }
+
+            if (requirements.RequiresNodeDeskConfirmation)
+            {
+                var nodeDeskStatus = await _nodeDeskVerification.GetNodeDeskStatusAsync(transactionId, ct);
+
+                if (!nodeDeskStatus.Found || !nodeDeskStatus.CanProgressVisibility)
+                {
+                    _logger.LogWarning(
+                        "[{TransitionId}] APO transition BLOCKED: Node desk confirmation NOT received",
+                        transitionId);
+
+                    await _tripleAudit.LogToAllChannelsAsync(
+                        "APO_TRANSITION_BLOCKED_NODE_DESK",
+                        transactionId,
+                        new { transitionId, transactionId, targetState = targetState.ToString(), nodeDeskStatus = nodeDeskStatus.Status.ToString() },
+                        lickSig, ts, ct);
+
+                    await _doubleCreditGuard.RollbackTransitionAsync(transactionId, targetState, transitionId, ct);
+                    transition.Reason = "Node desk confirmation not received";
+                    return transition;
+                }
+
+                transition.NodeDeskConfirmation = $"NODEDESK-{transitionId}-CONFIRMED";
+            }
+
+            transition.AllPrerequisitesMet = true;
+            _transactionStates[transactionId] = targetState;
+
+            _transitionHistory.AddOrUpdate(
+                transactionId,
+                _ => new List<APOStateTransition> { transition },
+                (_, list) => { list.Add(transition); return list; });
+
+            await _doubleCreditGuard.ConfirmTransitionAsync(transactionId, targetState, transitionId, ct);
+
+            var confirmTs = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var confirmBody = $"COMPLETED:{transactionId}:{currentState}:{targetState}:{transitionId}";
+            var confirmSig = _lickSigner.Sign(confirmBody, confirmTs);
+
+            await _tripleAudit.LogToAllChannelsAsync(
+                "APO_TRANSITION_COMPLETED",
+                transactionId,
+                new
+                {
+                    transitionId,
+                    transactionId,
+                    from = currentState.ToString(),
+                    to = targetState.ToString(),
+                    transition.PASARailVerified,
+                    transition.NodeDeskConfirmation,
+                    transition.AllPrerequisitesMet
+                },
+                confirmSig, confirmTs, ct);
+
+            _logger.LogInformation(
+                "[{TransitionId}] APO transition COMPLETED: {From} -> {To} [LICK-signed, triple-audited]",
+                transitionId, currentState, targetState);
+
+            return transition;
         }
-
-        transition.AllPrerequisitesMet = true;
-        _transactionStates[transactionId] = targetState;
-
-        if (!_transitionHistory.ContainsKey(transactionId))
+        catch (Exception ex)
         {
-            _transitionHistory[transactionId] = new List<APOStateTransition>();
+            _logger.LogError(ex, "[{TransitionId}] APO transition FAILED for {TransactionId}", transitionId, transactionId);
+            await _doubleCreditGuard.RollbackTransitionAsync(transactionId, targetState, transitionId, ct);
+            throw;
         }
-        _transitionHistory[transactionId].Add(transition);
-
-        await _auditTrail.LogAsync($"[{transitionId}] APO state transition COMPLETED for {transactionId}: {currentState} → {targetState}",
-            new { transitionId, transactionId, currentState, targetState, transition.PASARailVerified, transition.NodeDeskConfirmation });
-
-        _logger.LogInformation("[{TransitionId}] APO state transition COMPLETED: {From} → {To}",
-            transitionId, currentState, targetState);
-
-        return transition;
     }
 
-    public async Task<bool> ValidateStateTransitionAsync(string transactionId, APOState fromState, APOState toState, CancellationToken ct = default)
+    public Task<bool> ValidateStateTransitionAsync(string transactionId, APOState fromState, APOState toState, CancellationToken ct = default)
     {
-        await Task.Delay(5, ct);
-
         var validTransitions = new Dictionary<APOState, List<APOState>>
         {
             [APOState.Invisible] = new List<APOState> { APOState.Visible },
@@ -226,57 +347,74 @@ public class APOStateService : IAPOStateService
 
         if (!validTransitions.TryGetValue(fromState, out var allowedTargets))
         {
-            return false;
+            return Task.FromResult(false);
         }
 
-        return allowedTargets.Contains(toState);
+        return Task.FromResult(allowedTargets.Contains(toState));
     }
 
-    public async Task<APOStateRequirements> GetStateRequirementsAsync(APOState state, CancellationToken ct = default)
+    public Task<APOStateRequirements> GetStateRequirementsAsync(APOState state, CancellationToken ct = default)
     {
-        await Task.Delay(1, ct);
-
         if (StateRequirements.TryGetValue(state, out var requirements))
         {
-            return requirements;
+            return Task.FromResult(requirements);
         }
 
-        return new APOStateRequirements
+        return Task.FromResult(new APOStateRequirements
         {
             State = state,
             RequiredConditions = new List<string>()
+        });
+    }
+
+    public Task<List<APOStateTransition>> GetTransitionHistoryAsync(string transactionId, CancellationToken ct = default)
+    {
+        if (_transitionHistory.TryGetValue(transactionId, out var history))
+        {
+            return Task.FromResult(history);
+        }
+
+        return Task.FromResult(new List<APOStateTransition>());
+    }
+
+    public void SetLedgerState(string transactionId, CoreStatus coreStatus, KoreStatus koreStatus)
+    {
+        _ledgerStates[transactionId] = new TransactionLedgerState
+        {
+            TransactionId = transactionId,
+            CoreStatus = coreStatus,
+            KoreStatus = koreStatus,
+            LastUpdated = DateTime.UtcNow,
+            UpdatedBy = "APOStateService"
         };
     }
 
-    public async Task<List<APOStateTransition>> GetTransitionHistoryAsync(string transactionId, CancellationToken ct = default)
+    private LedgerStatusValidationResult ValidateLedgerStatus(string transactionId)
     {
-        await Task.Delay(5, ct);
-
-        if (_transitionHistory.TryGetValue(transactionId, out var history))
+        if (!_ledgerStates.TryGetValue(transactionId, out var ledgerState))
         {
-            return history;
+            return new LedgerStatusValidationResult
+            {
+                IsValid = false,
+                CoreStatus = CoreStatus.PENDING,
+                KoreStatus = KoreStatus.PENDING,
+                Reason = $"No ledger state found for transaction {transactionId}. " +
+                         "CoreStatus must be IN (POSTED, SETTLED) AND KoreStatus must be IN (SYNCED, ANCHORED, VERIFIED)."
+            };
         }
 
-        return new List<APOStateTransition>(); // Production: empty list return
+        return LedgerStatusFilter.Validate(ledgerState.CoreStatus, ledgerState.KoreStatus);
     }
 
-    #region Private Helper Methods
-
-    private async Task<bool> VerifyPASARailCrossingAsync(string transactionId, CancellationToken ct)
+    private static VisibilityState MapAPOStateToVisibilityState(APOState apoState)
     {
-        _logger.LogInformation("Verifying PASA rail crossing for transaction {TransactionId}", transactionId);
-        await Task.Delay(50, ct);
-
-        return true;
+        return apoState switch
+        {
+            APOState.Visible => VisibilityState.VISIBLE,
+            APOState.Dependable => VisibilityState.DEPENDABLE,
+            APOState.Available => VisibilityState.AVAILABLE,
+            APOState.Spendable => VisibilityState.SPENDABLE,
+            _ => VisibilityState.VISIBLE
+        };
     }
-
-    private async Task<bool> VerifyNodeDeskConfirmationAsync(string transactionId, CancellationToken ct)
-    {
-        _logger.LogInformation("Verifying node desk confirmation for transaction {TransactionId}", transactionId);
-        await Task.Delay(50, ct);
-
-        return true;
-    }
-
-    #endregion
 }
