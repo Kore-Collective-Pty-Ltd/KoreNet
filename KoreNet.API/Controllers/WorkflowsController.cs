@@ -183,8 +183,8 @@ namespace KoreNet.API.Controllers
         public async Task<ActionResult<object>> KipResync([FromBody] KipResyncRequest req, CancellationToken ct)
         {
             var mode = req.Mode?.ToLowerInvariant();
-            if (mode != "swift" && mode != "iso")
-                return BadRequest(new { error = "ValidationError", message = "mode must be 'swift' or 'iso'" });
+            if (string.IsNullOrEmpty(mode))
+                return BadRequest(new { error = "ValidationError", message = "mode is required" });
 
             string opId;
             try

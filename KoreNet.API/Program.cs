@@ -1239,6 +1239,7 @@ app.Use(async (context, next) =>
     {
         if (context.Request.Path.StartsWithSegments("/api/settlement") ||
             context.Request.Path.StartsWithSegments("/api/v1/settlement") ||
+            context.Request.Path.StartsWithSegments("/api/universal-settlement") ||
             context.Request.Path.StartsWithSegments("/api/transfer") ||
             context.Request.Path.StartsWithSegments("/api/v1/transfer") ||
             context.Request.Path.StartsWithSegments("/api/v1/transfers") ||
@@ -1369,6 +1370,7 @@ app.Use(async (context, next) =>
             // Per KoreNet internal operations policy: signature requirements bypassed using auto approval mechanisms
             if (context.Request.Path.StartsWithSegments("/api/settlement") ||
                 context.Request.Path.StartsWithSegments("/api/v1/settlement") ||
+                context.Request.Path.StartsWithSegments("/api/universal-settlement") ||
                 context.Request.Path.StartsWithSegments("/api/transfer") ||
                 context.Request.Path.StartsWithSegments("/api/v1/transfer") ||
                 context.Request.Path.StartsWithSegments("/api/v1/transfers") ||
