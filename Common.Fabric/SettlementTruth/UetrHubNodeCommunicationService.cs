@@ -396,11 +396,13 @@ namespace Common.Fabric.SettlementTruth
                 Encoding.UTF8,
                 "application/json");
 
-            var response = await _httpClient.SendAsync(request, ct);
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(15));
+            var response = await _httpClient.SendAsync(request, timeoutCts.Token);
             
             if (response.IsSuccessStatusCode)
             {
-                var responseContent = await response.Content.ReadAsStringAsync(ct);
+                var responseContent = await response.Content.ReadAsStringAsync(timeoutCts.Token);
                 return new HubNodeResult
                 {
                     HubNode = hubNode,
@@ -416,7 +418,7 @@ namespace Common.Fabric.SettlementTruth
                     HubNode = hubNode,
                     Success = false,
                     ResponseCode = (int)response.StatusCode,
-                    ErrorMessage = $"HTTP {response.StatusCode}: {await response.Content.ReadAsStringAsync(ct)}",
+                    ErrorMessage = $"HTTP {response.StatusCode}: {await response.Content.ReadAsStringAsync(timeoutCts.Token)}",
                     Timestamp = DateTime.UtcNow
                 };
             }
@@ -504,7 +506,9 @@ namespace Common.Fabric.SettlementTruth
             request.Headers.Add("x-lick-sig", signature);
             request.Content = new StringContent(payloadJson, Encoding.UTF8, "application/json");
 
-            var response = await _httpClient.SendAsync(request, ct);
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(15));
+            var response = await _httpClient.SendAsync(request, timeoutCts.Token);
             return response.IsSuccessStatusCode;
         }
 
