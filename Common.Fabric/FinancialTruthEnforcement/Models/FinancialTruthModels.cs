@@ -344,6 +344,7 @@ public class APOStateRequirements
     public APOState State { get; set; }
     public List<string> RequiredConditions { get; set; } = new();
     public bool RequiresPASARailCrossing { get; set; }
+    public bool AcceptsSwiftGpiConfirmation { get; set; }
     public bool RequiresNodeDeskConfirmation { get; set; }
     public bool RequiresSettlementVerification { get; set; }
     public bool RequiresGLPosting { get; set; }
