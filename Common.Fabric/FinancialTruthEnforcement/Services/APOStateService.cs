@@ -61,13 +61,13 @@ public class APOStateService : IAPOStateService
             State = APOState.Dependable,
             RequiredConditions = new List<string>
             {
-                "PASA rail settlement initiated",
+                "Settlement rail confirmation (PASA node desk crossing VERIFIED -OR- SWIFT gpi status ACSP/ACCC)",
                 "Settlement instruction accepted",
                 "Counterparty confirmation received",
-                "PASA rail node desk crossing VERIFIED",
                 "Ledger status filter passed: CoreStatus IN (POSTED, SETTLED) AND KoreStatus IN (SYNCED, ANCHORED, VERIFIED)"
             },
             RequiresPASARailCrossing = true,
+            AcceptsSwiftGpiConfirmation = true,
             RequiresNodeDeskConfirmation = false,
             RequiresSettlementVerification = true,
             RequiresGLPosting = false,
@@ -79,14 +79,15 @@ public class APOStateService : IAPOStateService
             State = APOState.Available,
             RequiredConditions = new List<string>
             {
-                "PASA rail has crossed node desk",
-                "Node desk confirmation received",
+                "Settlement rail finalized (PASA node desk FINAL -OR- SWIFT gpi status ACCC)",
+                "Node desk or gpi confirmation received",
                 "Settlement verified and finalized",
                 "GL posting completed",
                 "Sub-ledger posting completed",
                 "Ledger status filter passed: CoreStatus IN (POSTED, SETTLED) AND KoreStatus IN (SYNCED, ANCHORED, VERIFIED)"
             },
             RequiresPASARailCrossing = true,
+            AcceptsSwiftGpiConfirmation = true,
             RequiresNodeDeskConfirmation = true,
             RequiresSettlementVerification = true,
             RequiresGLPosting = true,
@@ -108,6 +109,7 @@ public class APOStateService : IAPOStateService
                 "Ledger status filter passed: CoreStatus IN (POSTED, SETTLED) AND KoreStatus IN (SYNCED, ANCHORED, VERIFIED)"
             },
             RequiresPASARailCrossing = true,
+            AcceptsSwiftGpiConfirmation = true,
             RequiresNodeDeskConfirmation = true,
             RequiresSettlementVerification = true,
             RequiresGLPosting = true,
@@ -234,61 +236,125 @@ public class APOStateService : IAPOStateService
 
             if (requirements.RequiresPASARailCrossing)
             {
-                var pasaVerification = await _nodeDeskVerification.CanProgressVisibilityAsync(
-                    transactionId,
-                    MapAPOStateToVisibilityState(targetState),
-                    ct);
+                var nodeDeskStatus = await _nodeDeskVerification.GetNodeDeskStatusAsync(transactionId, ct);
+                var isSwiftGpi = nodeDeskStatus.Found && nodeDeskStatus.Rail == PasaRail.SWIFT_GPI;
 
-                transition.PASARailVerified = pasaVerification.IsAllowed;
-
-                if (!pasaVerification.IsAllowed)
+                if (isSwiftGpi && requirements.AcceptsSwiftGpiConfirmation)
                 {
-                    _logger.LogWarning(
-                        "[{TransitionId}] APO transition BLOCKED: PASA rail node desk crossing NOT verified - {Reason}",
-                        transitionId, pasaVerification.Reason);
+                    transition.PASARailVerified = nodeDeskStatus.CanProgressVisibility;
 
-                    await _tripleAudit.LogToAllChannelsAsync(
-                        "APO_TRANSITION_BLOCKED_PASA_NOT_CROSSED",
-                        transactionId,
-                        new
-                        {
-                            transitionId,
+                    if (!nodeDeskStatus.CanProgressVisibility)
+                    {
+                        _logger.LogWarning(
+                            "[{TransitionId}] APO transition BLOCKED: SWIFT gpi settlement NOT confirmed for {TransactionId} - NodeDeskStatus {Status}",
+                            transitionId, transactionId, nodeDeskStatus.Status);
+
+                        await _tripleAudit.LogToAllChannelsAsync(
+                            "APO_TRANSITION_BLOCKED_SWIFT_GPI_NOT_CONFIRMED",
                             transactionId,
-                            targetState = targetState.ToString(),
-                            currentNodeDeskStatus = pasaVerification.CurrentStatus.ToString(),
-                            requiredNodeDeskStatus = pasaVerification.RequiredStatus.ToString(),
-                            pasaVerification.Reason
-                        },
-                        lickSig, ts, ct);
+                            new
+                            {
+                                transitionId,
+                                transactionId,
+                                targetState = targetState.ToString(),
+                                settlementRail = "SWIFT_GPI",
+                                currentNodeDeskStatus = nodeDeskStatus.Status.ToString(),
+                                requiredStatus = "FINAL (gpi ACCC)"
+                            },
+                            lickSig, ts, ct);
 
-                    await _doubleCreditGuard.RollbackTransitionAsync(transactionId, targetState, transitionId, ct);
-                    transition.Reason = pasaVerification.Reason;
-                    return transition;
+                        await _doubleCreditGuard.RollbackTransitionAsync(transactionId, targetState, transitionId, ct);
+                        transition.Reason = $"SWIFT gpi settlement not confirmed. Current status: {nodeDeskStatus.Status}. Required: FINAL (gpi ACCC).";
+                        return transition;
+                    }
+
+                    _logger.LogInformation(
+                        "[{TransitionId}] SWIFT gpi settlement confirmed for {TransactionId} - bypassing PASA rail requirement",
+                        transitionId, transactionId);
+                }
+                else
+                {
+                    var pasaVerification = await _nodeDeskVerification.CanProgressVisibilityAsync(
+                        transactionId,
+                        MapAPOStateToVisibilityState(targetState),
+                        ct);
+
+                    transition.PASARailVerified = pasaVerification.IsAllowed;
+
+                    if (!pasaVerification.IsAllowed)
+                    {
+                        _logger.LogWarning(
+                            "[{TransitionId}] APO transition BLOCKED: PASA rail node desk crossing NOT verified - {Reason}",
+                            transitionId, pasaVerification.Reason);
+
+                        await _tripleAudit.LogToAllChannelsAsync(
+                            "APO_TRANSITION_BLOCKED_PASA_NOT_CROSSED",
+                            transactionId,
+                            new
+                            {
+                                transitionId,
+                                transactionId,
+                                targetState = targetState.ToString(),
+                                currentNodeDeskStatus = pasaVerification.CurrentStatus.ToString(),
+                                requiredNodeDeskStatus = pasaVerification.RequiredStatus.ToString(),
+                                pasaVerification.Reason
+                            },
+                            lickSig, ts, ct);
+
+                        await _doubleCreditGuard.RollbackTransitionAsync(transactionId, targetState, transitionId, ct);
+                        transition.Reason = pasaVerification.Reason;
+                        return transition;
+                    }
                 }
             }
 
             if (requirements.RequiresNodeDeskConfirmation)
             {
-                var nodeDeskStatus = await _nodeDeskVerification.GetNodeDeskStatusAsync(transactionId, ct);
+                var nodeDeskStatusForConfirm = await _nodeDeskVerification.GetNodeDeskStatusAsync(transactionId, ct);
+                var isSwiftGpiForConfirm = nodeDeskStatusForConfirm.Found && nodeDeskStatusForConfirm.Rail == PasaRail.SWIFT_GPI;
 
-                if (!nodeDeskStatus.Found || !nodeDeskStatus.CanProgressVisibility)
+                if (isSwiftGpiForConfirm && requirements.AcceptsSwiftGpiConfirmation)
                 {
-                    _logger.LogWarning(
-                        "[{TransitionId}] APO transition BLOCKED: Node desk confirmation NOT received",
-                        transitionId);
+                    if (!nodeDeskStatusForConfirm.CanProgressVisibility)
+                    {
+                        _logger.LogWarning(
+                            "[{TransitionId}] APO transition BLOCKED: SWIFT gpi node desk confirmation NOT received",
+                            transitionId);
 
-                    await _tripleAudit.LogToAllChannelsAsync(
-                        "APO_TRANSITION_BLOCKED_NODE_DESK",
-                        transactionId,
-                        new { transitionId, transactionId, targetState = targetState.ToString(), nodeDeskStatus = nodeDeskStatus.Status.ToString() },
-                        lickSig, ts, ct);
+                        await _tripleAudit.LogToAllChannelsAsync(
+                            "APO_TRANSITION_BLOCKED_SWIFT_GPI_NODE_DESK",
+                            transactionId,
+                            new { transitionId, transactionId, targetState = targetState.ToString(), nodeDeskStatus = nodeDeskStatusForConfirm.Status.ToString(), rail = "SWIFT_GPI" },
+                            lickSig, ts, ct);
 
-                    await _doubleCreditGuard.RollbackTransitionAsync(transactionId, targetState, transitionId, ct);
-                    transition.Reason = "Node desk confirmation not received";
-                    return transition;
+                        await _doubleCreditGuard.RollbackTransitionAsync(transactionId, targetState, transitionId, ct);
+                        transition.Reason = "SWIFT gpi node desk confirmation not received";
+                        return transition;
+                    }
+
+                    transition.NodeDeskConfirmation = $"SWIFT-GPI-{transitionId}-CONFIRMED";
                 }
+                else
+                {
+                    if (!nodeDeskStatusForConfirm.Found || !nodeDeskStatusForConfirm.CanProgressVisibility)
+                    {
+                        _logger.LogWarning(
+                            "[{TransitionId}] APO transition BLOCKED: Node desk confirmation NOT received",
+                            transitionId);
 
-                transition.NodeDeskConfirmation = $"NODEDESK-{transitionId}-CONFIRMED";
+                        await _tripleAudit.LogToAllChannelsAsync(
+                            "APO_TRANSITION_BLOCKED_NODE_DESK",
+                            transactionId,
+                            new { transitionId, transactionId, targetState = targetState.ToString(), nodeDeskStatus = nodeDeskStatusForConfirm.Status.ToString() },
+                            lickSig, ts, ct);
+
+                        await _doubleCreditGuard.RollbackTransitionAsync(transactionId, targetState, transitionId, ct);
+                        transition.Reason = "Node desk confirmation not received";
+                        return transition;
+                    }
+
+                    transition.NodeDeskConfirmation = $"NODEDESK-{transitionId}-CONFIRMED";
+                }
             }
 
             transition.AllPrerequisitesMet = true;
