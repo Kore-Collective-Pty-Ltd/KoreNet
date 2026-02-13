@@ -108,6 +108,14 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IEscrowEngineService, 
 builder.Services.AddScoped<global::Common.Fabric.Services.IConfigMapVaultService, global::Common.Fabric.Services.ConfigMapVaultService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IConfigMapUpdateService, global::Common.Fabric.Services.ConfigMapUpdateService>();
 
+builder.Services.AddScoped<global::Common.Fabric.SettlementTruth.IPasaRailExecutionService, global::Common.Fabric.SettlementTruth.PasaRailExecutionService>();
+builder.Services.AddScoped<global::Common.Fabric.SettlementTruth.INodeDeskVerificationService, global::Common.Fabric.SettlementTruth.NodeDeskVerificationService>();
+builder.Services.AddScoped<global::Common.Fabric.SettlementTruth.IUetrHubNodeCommunicationService, global::Common.Fabric.SettlementTruth.UetrHubNodeCommunicationService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalReleaseOrchestrator, global::Common.Fabric.Services.GlobalReleaseOrchestrator>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IComprehensiveSettlementOrchestrator, global::Common.Fabric.Services.ComprehensiveSettlementOrchestrator>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IKIPReportPackPDFService19Pages, global::Common.Fabric.Services.KIPReportPackPDFService19Pages>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalCompletePostTransferOrchestrator, global::Common.Fabric.Services.GlobalCompletePostTransferOrchestrator>();
+
 builder.Services.AddScoped<global::Common.Fabric.Services.IKoreOmniOrchestrationClient, global::Common.Fabric.Services.KoreOmniOrchestrationClient>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IFraudScoringService, global::Common.Fabric.Services.FraudScoringService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IAnomalyDetectionService, global::Common.Fabric.Services.AnomalyDetectionService>();
