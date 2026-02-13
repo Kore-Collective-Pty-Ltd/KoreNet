@@ -102,55 +102,6 @@
             gap: 10px;
         }
         
-        .card-visual {
-            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
-            border-radius: 15px;
-            padding: 25px;
-            color: white;
-            margin-bottom: 15px;
-            position: relative;
-            overflow: hidden;
-            min-height: 200px;
-        }
-        
-        .card-visual::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
-        }
-        
-        .card-brand {
-            font-size: 24px;
-            font-weight: 800;
-            margin-bottom: 40px;
-        }
-        
-        .card-number {
-            font-size: 20px;
-            letter-spacing: 3px;
-            margin-bottom: 20px;
-            font-family: 'Courier New', monospace;
-        }
-        
-        .card-details {
-            display: flex;
-            justify-content: space-between;
-            font-size: 14px;
-        }
-        
-        .card-holder {
-            text-transform: uppercase;
-        }
-        
-        .card-actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
         
         .status-badge {
             display: inline-block;
@@ -587,20 +538,12 @@
                     <span class="info-label">Account Status</span>
                     <span class="info-value"><span class="status-badge status-active">Active</span></span>
                 </div>
-                <div class="info-row">
-                    <span class="info-label">Total Cards</span>
-                    <span class="info-value" id="totalCards">0</span>
-                </div>
             </div>
             
             <!-- Quick Actions -->
             <div class="card" style="margin-bottom: 20px;">
                 <h2>⚡ Quick Actions</h2>
                 <div class="quick-actions">
-                    <div class="action-btn" onclick="requestNewCard()">
-                        <div class="action-icon">💳</div>
-                        <div class="action-label">Request Card</div>
-                    </div>
                     <div class="action-btn" onclick="viewTransactions()">
                         <div class="action-icon">📊</div>
                         <div class="action-label">Transactions</div>
@@ -809,11 +752,6 @@
                 </div>
             </div>
             
-            <!-- Cards Section -->
-            <h2 style="color: white; margin-bottom: 15px; font-size: 24px;">💳 Your Cards</h2>
-            <div id="cardsContainer" class="grid">
-                <!-- Cards will be loaded here -->
-            </div>
         </div>
     </div>
     
@@ -825,7 +763,6 @@
         const BFF_BASE = '/api/bff';
         
         let userData = null;
-        let cardsData = [];
         
         // Load dashboard on page load
         window.addEventListener('DOMContentLoaded', async () => {
@@ -852,9 +789,6 @@
                 if (orchestrationLink && !KoreCore.canAccessOrchestration()) {
                     orchestrationLink.style.display = 'none';
                 }
-                
-                // Load cards
-                await loadCards();
                 
                 // Load enhanced dashboard widgets
                 await loadEnhancedDashboardWidgets();
@@ -889,156 +823,12 @@
             }
         }
         
-        async function loadCards() {
-            try {
-                const response = await fetch(`${BFF_BASE}/cards`, {
-                    credentials: 'include'
-                });
-                
-                if (response.ok) {
-                    const data = await response.json();
-                    cardsData = Array.isArray(data) ? data : (data.cards || []);
-                    
-                    document.getElementById('totalCards').textContent = cardsData.length;
-                    
-                    if (cardsData.length === 0) {
-                        showEmptyState();
-                    } else {
-                        renderCards();
-                    }
-                } else {
-                    console.error('Failed to load cards:', response.status);
-                    showEmptyState();
-                }
-            } catch (error) {
-                console.error('Error loading cards:', error);
-                showEmptyState();
-            }
-        }
-        
-        function renderCards() {
-            const container = document.getElementById('cardsContainer');
-            container.innerHTML = '';
-            
-            cardsData.forEach(card => {
-                const cardElement = createCardElement(card);
-                container.appendChild(cardElement);
-            });
-        }
-        
-        function createCardElement(card) {
-            const div = document.createElement('div');
-            div.className = 'card';
-            
-            // Handle status as either number or string
-            let status = card.status || card.activationStatus || 'active';
-            if (typeof status === 'number') {
-                // Map numeric status to string: 0=Pending, 1=Active, 2=Frozen, 3=Cancelled, 4=Active
-                const statusMap = { 0: 'pending', 1: 'active', 2: 'frozen', 3: 'cancelled', 4: 'active' };
-                status = statusMap[status] || 'active';
-            }
-            const statusClass = status.toLowerCase() === 'active' ? 'status-active' : 'status-frozen';
-            const cardNumber = card.cardNumber || card.maskedCardNumber || card.last4 || '**** **** **** ****';
-            const cardHolder = card.cardholderName || card.holderName || userData.email || 'CARDHOLDER';
-            const expiryDate = card.expiryDate || card.expiry || 'MM/YY';
-            const cardType = card.cardType || card.type || card.cardNetwork || 'KoreOne Black';
-            
-            div.innerHTML = `
-                <div class="card-visual">
-                    <div class="card-brand">${cardType}</div>
-                    <div class="card-number">${formatCardNumber(cardNumber)}</div>
-                    <div class="card-details">
-                        <div class="card-holder">${cardHolder}</div>
-                        <div class="card-expiry">${expiryDate}</div>
-                    </div>
-                </div>
-                <div style="margin-bottom: 15px;">
-                    <span class="status-badge ${statusClass}">${status.toUpperCase()}</span>
-                </div>
-                <div class="card-actions">
-                    <button class="btn btn-small" onclick="viewCardDetails('${card.cardId || card.id}')">View Details</button>
-                    <button class="btn btn-small btn-secondary" onclick="freezeCard('${card.cardId || card.id}')">
-                        ${status.toLowerCase() === 'active' ? 'Freeze' : 'Unfreeze'}
-                    </button>
-                    <button class="btn btn-small" onclick="generateCVV('${card.cardId || card.id}')">Get CVV</button>
-                </div>
-            `;
-            
-            return div;
-        }
-        
-        function formatCardNumber(number) {
-            // Format card number with spaces
-            const cleaned = number.replace(/\s/g, '');
-            return cleaned.match(/.{1,4}/g)?.join(' ') || number;
-        }
-        
-        function showEmptyState() {
-            const container = document.getElementById('cardsContainer');
-            container.innerHTML = `
-                <div class="card" style="grid-column: 1 / -1;">
-                    <div class="empty-state">
-                        <div class="empty-state-icon">💳</div>
-                        <h3 style="margin-bottom: 10px;">No Cards Yet</h3>
-                        <p style="margin-bottom: 20px;">Request your first KoreOne card to get started</p>
-                        <button class="btn" onclick="requestNewCard()">Request Card</button>
-                    </div>
-                </div>
-            `;
-        }
-        
         function showError(message) {
             document.getElementById('loading').style.display = 'none';
             const errorDiv = document.getElementById('error');
             errorDiv.className = 'error';
             errorDiv.textContent = message;
             errorDiv.style.display = 'block';
-        }
-        
-        async function viewCardDetails(cardId) {
-            alert(`Card details for ${cardId} - Feature coming soon!`);
-        }
-        
-        async function freezeCard(cardId) {
-            if (confirm('Are you sure you want to freeze/unfreeze this card?')) {
-                try {
-                    const response = await fetch(`${BFF_BASE}/cards/${cardId}/freeze`, {
-                        method: 'POST',
-                        credentials: 'include'
-                    });
-                    
-                    if (response.ok) {
-                        alert('Card status updated successfully!');
-                        await loadCards();
-                    } else {
-                        alert('Failed to update card status');
-                    }
-                } catch (error) {
-                    alert('Error updating card status');
-                }
-            }
-        }
-        
-        async function generateCVV(cardId) {
-            try {
-                const response = await fetch(`${BFF_BASE}/cards/${cardId}/cvv`, {
-                    method: 'POST',
-                    credentials: 'include'
-                });
-                
-                if (response.ok) {
-                    const data = await response.json();
-                    alert(`Dynamic CVV: ${data.cvv}\nValid for: ${data.validFor || '5 minutes'}`);
-                } else {
-                    alert('Failed to generate CVV');
-                }
-            } catch (error) {
-                alert('Error generating CVV');
-            }
-        }
-        
-        function requestNewCard() {
-            window.location.href = '/portal.html?tab=cards';
         }
         
         function viewTransactions() {
