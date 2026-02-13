@@ -226,19 +226,18 @@ namespace Common.Fabric.Services
                     workflowId, request, ct);
                 result.UllBroadcastResult = result.PhaseResults["Phase5_UllBroadcast"];
 
-                // Phase 6: Settlement Rail Verification (PASA domestic or SWIFT gpi international)
+                // Phase 6: Settlement Rail Execution & Verification (PASA domestic or SWIFT gpi international)
                 result.PhaseResults["Phase6_PasaRailVerification"] = await ExecutePhase6PasaRailVerificationAsync(
                     workflowId, request, ct);
                 result.PasaRailVerificationResult = result.PhaseResults["Phase6_PasaRailVerification"];
 
-                // Phase 6b: Hub Node Connectivity & Ledger Routing (for SWIFT gpi international)
-                if (request.SettlementRail == SettlementTruth.SettlementRailCategory.SWIFT_GPI_INTERNATIONAL)
-                {
-                    result.PhaseResults["Phase6b_HubNodeConnectivity"] = await ExecutePhase6bHubNodeConnectivityAsync(
-                        workflowId, request, ct);
-                    result.PhaseResults["Phase6c_LedgerInventoryRouting"] = await ExecutePhase6cLedgerInventoryRoutingAsync(
-                        workflowId, request, ct);
-                }
+                // Phase 6b: Hub Node Connectivity (all settlement rails)
+                result.PhaseResults["Phase6b_HubNodeConnectivity"] = await ExecutePhase6bHubNodeConnectivityAsync(
+                    workflowId, request, ct);
+
+                // Phase 6c: Ledger Inventory Routing (all settlement rails)
+                result.PhaseResults["Phase6c_LedgerInventoryRouting"] = await ExecutePhase6cLedgerInventoryRoutingAsync(
+                    workflowId, request, ct);
 
                 // Phase 7: Reconciliation (GL vs messages vs ACKs)
                 result.PhaseResults["Phase7_Reconciliation"] = await ExecutePhase7ReconciliationAsync(
@@ -759,9 +758,10 @@ namespace Common.Fabric.Services
             {
                 var isSwiftGpi = request.SettlementRail == SettlementTruth.SettlementRailCategory.SWIFT_GPI_INTERNATIONAL;
                 var railDescription = isSwiftGpi ? "SWIFT gpi" : "PASA rail";
+                var uetr = request.Uetr ?? Guid.NewGuid().ToString();
 
                 _logger.LogInformation(
-                    "Phase 6: Verifying {Rail} settlement for {WorkflowId}",
+                    "Phase 6: Executing and verifying {Rail} settlement for {WorkflowId}",
                     railDescription, workflowId);
 
                 if (isSwiftGpi)
@@ -778,7 +778,7 @@ namespace Common.Fabric.Services
                             new SettlementTruth.SwiftGpiSubmissionRequest
                             {
                                 KoreId = request.DealId,
-                                Uetr = request.Uetr ?? Guid.NewGuid().ToString(),
+                                Uetr = uetr,
                                 Amount = request.Amount,
                                 Currency = request.Currency,
                                 SourceBank = request.SourceAccount,
@@ -790,11 +790,41 @@ namespace Common.Fabric.Services
                             }, ct);
                     }
                 }
+                else
+                {
+                    var existingCrossing = await _pasaRailService.GetCrossingStatusAsync(request.DealId, ct);
+
+                    if (!existingCrossing.Found || existingCrossing.Status == SettlementTruth.PasaRailCrossingStatusEnum.FAILED)
+                    {
+                        var domesticRail = DeterminePasaRail(request.Amount, request.Currency);
+
+                        _logger.LogInformation(
+                            "Phase 6: Executing PASA rail crossing for {DealId} via {Rail}",
+                            request.DealId, domesticRail);
+
+                        var crossingResult = await _pasaRailService.ExecuteRailCrossingAsync(
+                            new SettlementTruth.PasaRailCrossingRequest
+                            {
+                                KoreId = request.DealId,
+                                Uetr = uetr,
+                                Rail = domesticRail,
+                                Amount = request.Amount,
+                                Currency = request.Currency,
+                                SourceBank = request.SourceAccount,
+                                SourceAccount = request.SourceAccount,
+                                BeneficiaryBank = request.DestinationAccount,
+                                BeneficiaryAccount = request.BeneficiaryAccountNumber ?? request.DestinationAccount,
+                                BeneficiaryName = request.BeneficiaryName ?? string.Empty
+                            }, ct);
+
+                        _logger.LogInformation(
+                            "Phase 6: PASA rail crossing executed for {DealId}: Status={Status}, NodeDeskCrossed={Crossed}",
+                            request.DealId, crossingResult.Status, crossingResult.NodeDeskCrossed);
+                    }
+                }
 
                 var verificationResult = await VerifyPasaRailCrossingAsync(
-                    request.DealId,
-                    request.Uetr ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
-                    ct);
+                    request.DealId, uetr, ct);
 
                 phase.Success = verificationResult.Success;
                 phase.Details = new Dictionary<string, object>
@@ -819,6 +849,20 @@ namespace Common.Fabric.Services
             }
         }
 
+        private static SettlementTruth.PasaRail DeterminePasaRail(decimal amount, string currency)
+        {
+            if (currency != "ZAR")
+                return SettlementTruth.PasaRail.SAMOS;
+
+            if (amount >= 5_000_000m)
+                return SettlementTruth.PasaRail.SAMOS;
+
+            if (amount >= 100_000m)
+                return SettlementTruth.PasaRail.RTC;
+
+            return SettlementTruth.PasaRail.EFT;
+        }
+
         private async Task<PhaseResult> ExecutePhase6bHubNodeConnectivityAsync(
             string workflowId,
             GlobalCompletePostTransferRequest request,
@@ -832,9 +876,12 @@ namespace Common.Fabric.Services
 
             try
             {
+                var railDescription = request.SettlementRail == SettlementTruth.SettlementRailCategory.SWIFT_GPI_INTERNATIONAL
+                    ? "SWIFT gpi" : "PASA domestic";
+
                 _logger.LogInformation(
-                    "Phase 6b: Connecting communication to hub nodes for SWIFT gpi UETR approval - {WorkflowId}",
-                    workflowId);
+                    "Phase 6b: Connecting communication to hub nodes for {Rail} UETR approval - {WorkflowId}",
+                    railDescription, workflowId);
 
                 var uetr = request.Uetr ?? Guid.NewGuid().ToString();
                 var beneficiaryBank = request.BeneficiaryBic ?? request.DestinationAccount;

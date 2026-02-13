@@ -540,6 +540,8 @@ namespace RailSync.Module.Services
         {
             if (context.IsSwiftGpiInternational)
                 return "BENEFICIARY_POSTING_LAYER";
+            if (context.IsPasaDomestic)
+                return "PASA_NODE_DESK_POSTING_LAYER";
             if (context.IsSettlement)
                 return "SETTLEMENT_LAYER";
             if (context.IsTreasury)
@@ -564,6 +566,13 @@ namespace RailSync.Module.Services
             {
                 path.Add("SWIFT_GPI_VERIFICATION");
                 path.Add("CORRESPONDENT_BANK_CLEARING");
+                path.Add("BENEFICIARY_BANK_POSTING");
+            }
+            else if (context.IsPasaDomestic)
+            {
+                path.Add("PASA_RAIL_SUBMISSION");
+                path.Add("NODE_DESK_CROSSING");
+                path.Add("SETTLEMENT_CONFIRMATION");
                 path.Add("BENEFICIARY_BANK_POSTING");
             }
 
@@ -754,6 +763,8 @@ namespace RailSync.Module.Services
         public bool IsClientFunds { get; set; }
         public bool IsIntercompany { get; set; }
         public bool IsSwiftGpiInternational { get; set; }
+        public bool IsPasaDomestic { get; set; }
+        public string? PasaRail { get; set; }
         public bool RequiresCompliance { get; set; }
         public bool RequiresAmlCheck { get; set; }
         public string? RoutingReason { get; set; }
