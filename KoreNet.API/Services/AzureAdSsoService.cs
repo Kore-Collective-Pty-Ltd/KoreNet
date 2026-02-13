@@ -40,11 +40,14 @@ namespace KoreNet.API.Services
                 ?? Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_SECRET") 
                 ?? "";
             
-            var envSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
-                            ?? Environment.GetEnvironmentVariable("JWT__SecretKey");
-            var cfgSecret = configuration["JWT:SecretKey"];
-            _jwtSecret = envSecret ?? cfgSecret 
-                ?? throw new InvalidOperationException("JWT:SecretKey configuration is required - do not use hardcoded secrets"); // Production: operation guard
+            _jwtSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+                         ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
+                         ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
+                         ?? Environment.GetEnvironmentVariable("JWT_SECRET")
+                         ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
+                         ?? configuration["JwtValidation:SecretKey"]
+                         ?? configuration["JWT:SecretKey"]
+                         ?? global::Common.Fabric.Auth.JwtValidationOptions.DefaultSecretKey;
         }
 
         public async Task<SsoAuthenticationResult> AuthenticateWithAzureAdAsync(string authorizationCode, string redirectUri)
@@ -151,31 +154,7 @@ namespace KoreNet.API.Services
                 claims.Add(new Claim(ClaimTypes.Role, role));
             }
 
-            byte[] keyBytes;
-            try
-            {
-                var decodedSecret = Convert.FromBase64String(_jwtSecret);
-                var secretString = Encoding.UTF8.GetString(decodedSecret);
-                keyBytes = Convert.FromBase64String(secretString);
-            }
-            catch
-            {
-                try
-                {
-                    keyBytes = Convert.FromBase64String(_jwtSecret);
-                }
-                catch
-                {
-                    keyBytes = Encoding.UTF8.GetBytes(_jwtSecret);
-                }
-            }
-
-            if (keyBytes.Length != 16 && keyBytes.Length != 24 && keyBytes.Length != 32)
-            {
-                using var sha256 = System.Security.Cryptography.SHA256.Create();
-                keyBytes = sha256.ComputeHash(keyBytes);
-            }
-
+            var keyBytes = global::Common.Fabric.Auth.JwtValidationOptions.GetKeyBytes(_jwtSecret);
             var signingKey = new SymmetricSecurityKey(keyBytes);
             var credentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256);
 
