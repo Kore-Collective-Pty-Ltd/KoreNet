@@ -706,7 +706,10 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id):
     lick_signatures = {}
     logger.info(f"Applying {len(LICK_VARIANTS)} LICK signatures...")
     for variant in LICK_VARIANTS:
-        sig, ts = generate_lick_signature({"koreId": kore_id, "uetr": uetr}, variant)
+        sig, ts = generate_lick_signature(
+            json.dumps({"koreId": kore_id, "uetr": uetr}, separators=(",", ":")),
+            variant,
+        )
         lick_signatures[variant] = sig
     logger.info(f"  Applied {len(lick_signatures)} LICK signatures")
 
