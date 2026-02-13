@@ -85,6 +85,7 @@ namespace Common.Fabric.Services
         private readonly IPasaRailExecutionService _pasaRailService;
         private readonly INodeDeskVerificationService _nodeDeskService;
         private readonly IReconciliationService _reconciliationService;
+        private readonly IUetrHubNodeCommunicationService _uetrHubNodeService;
 
         // All 21 LICK variants
         private static readonly string[] AllLickVariants = new[]
@@ -149,7 +150,8 @@ namespace Common.Fabric.Services
             IRegulatoryComplianceEngine complianceEngine,
             IPasaRailExecutionService pasaRailService,
             INodeDeskVerificationService nodeDeskService,
-            IReconciliationService reconciliationService)
+            IReconciliationService reconciliationService,
+            IUetrHubNodeCommunicationService uetrHubNodeService)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -164,6 +166,7 @@ namespace Common.Fabric.Services
             _pasaRailService = pasaRailService;
             _nodeDeskService = nodeDeskService;
             _reconciliationService = reconciliationService;
+            _uetrHubNodeService = uetrHubNodeService;
         }
 
         public async Task<GlobalCompletePostTransferResult> ExecuteCompletePostTransferWorkflowAsync(
@@ -223,10 +226,19 @@ namespace Common.Fabric.Services
                     workflowId, request, ct);
                 result.UllBroadcastResult = result.PhaseResults["Phase5_UllBroadcast"];
 
-                // Phase 6: PASA Rail Crossing Verification
+                // Phase 6: Settlement Rail Verification (PASA domestic or SWIFT gpi international)
                 result.PhaseResults["Phase6_PasaRailVerification"] = await ExecutePhase6PasaRailVerificationAsync(
                     workflowId, request, ct);
                 result.PasaRailVerificationResult = result.PhaseResults["Phase6_PasaRailVerification"];
+
+                // Phase 6b: Hub Node Connectivity & Ledger Routing (for SWIFT gpi international)
+                if (request.SettlementRail == SettlementTruth.SettlementRailCategory.SWIFT_GPI_INTERNATIONAL)
+                {
+                    result.PhaseResults["Phase6b_HubNodeConnectivity"] = await ExecutePhase6bHubNodeConnectivityAsync(
+                        workflowId, request, ct);
+                    result.PhaseResults["Phase6c_LedgerInventoryRouting"] = await ExecutePhase6cLedgerInventoryRoutingAsync(
+                        workflowId, request, ct);
+                }
 
                 // Phase 7: Reconciliation (GL vs messages vs ACKs)
                 result.PhaseResults["Phase7_Reconciliation"] = await ExecutePhase7ReconciliationAsync(
@@ -800,6 +812,139 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
+                phase.Success = false;
+                phase.ErrorMessage = ex.Message;
+                phase.CompletedAt = DateTime.UtcNow;
+                return phase;
+            }
+        }
+
+        private async Task<PhaseResult> ExecutePhase6bHubNodeConnectivityAsync(
+            string workflowId,
+            GlobalCompletePostTransferRequest request,
+            CancellationToken ct)
+        {
+            var phase = new PhaseResult
+            {
+                PhaseName = "Phase6b_HubNodeConnectivity",
+                StartedAt = DateTime.UtcNow
+            };
+
+            try
+            {
+                _logger.LogInformation(
+                    "Phase 6b: Connecting communication to hub nodes for SWIFT gpi UETR approval - {WorkflowId}",
+                    workflowId);
+
+                var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+                var beneficiaryBank = request.BeneficiaryBic ?? request.DestinationAccount;
+
+                var connectionResult = await _uetrHubNodeService.ConnectCommunicationToHubNodesAsync(
+                    request.DealId, uetr, beneficiaryBank, ct);
+
+                _logger.LogInformation(
+                    "Phase 6b: Hub node connections established: {Connected}/{Total} for UETR {Uetr}",
+                    connectionResult.HubConnections.Values.Count(c => c),
+                    connectionResult.HubConnections.Count,
+                    uetr);
+
+                var broadcastResult = await _uetrHubNodeService.BroadcastUetrApprovalAsync(
+                    new SettlementTruth.UetrApprovalRequest
+                    {
+                        Uetr = uetr,
+                        KoreId = request.DealId,
+                        Trn = $"MX-{DateTime.UtcNow:yyyyMMdd}-{request.Currency}",
+                        Amount = request.Amount,
+                        Currency = request.Currency,
+                        BeneficiaryBank = request.DestinationAccount,
+                        BeneficiarySwift = request.BeneficiaryBic ?? string.Empty,
+                        BeneficiaryAccount = request.BeneficiaryAccountNumber ?? request.DestinationAccount,
+                        BeneficiaryName = request.BeneficiaryName ?? string.Empty
+                    }, ct);
+
+                _logger.LogInformation(
+                    "Phase 6b: UETR approval broadcast completed: AllHubsSuccessful={AllSuccess} for UETR {Uetr}",
+                    broadcastResult.AllHubsSuccessful, uetr);
+
+                var visibilityResult = await _uetrHubNodeService.VerifyUetrVisibilityAsync(uetr, ct);
+
+                phase.Success = connectionResult.AllHubsConnected || broadcastResult.AllHubsSuccessful;
+                phase.Details = new Dictionary<string, object>
+                {
+                    ["HubsConnected"] = connectionResult.HubConnections.Values.Count(c => c),
+                    ["TotalHubs"] = connectionResult.HubConnections.Count,
+                    ["AllHubsConnected"] = connectionResult.AllHubsConnected,
+                    ["UetrApprovalBroadcast"] = broadcastResult.AllHubsSuccessful,
+                    ["UetrVisibleOnAllHubs"] = visibilityResult.VisibleOnAllHubs,
+                    ["BeneficiaryBank"] = beneficiaryBank,
+                    ["Uetr"] = uetr
+                };
+                phase.CompletedAt = DateTime.UtcNow;
+
+                return phase;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Phase 6b: Hub node connectivity failed for {WorkflowId}", workflowId);
+                phase.Success = false;
+                phase.ErrorMessage = ex.Message;
+                phase.CompletedAt = DateTime.UtcNow;
+                return phase;
+            }
+        }
+
+        private async Task<PhaseResult> ExecutePhase6cLedgerInventoryRoutingAsync(
+            string workflowId,
+            GlobalCompletePostTransferRequest request,
+            CancellationToken ct)
+        {
+            var phase = new PhaseResult
+            {
+                PhaseName = "Phase6c_LedgerInventoryRouting",
+                StartedAt = DateTime.UtcNow
+            };
+
+            try
+            {
+                var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+
+                _logger.LogInformation(
+                    "Phase 6c: Resyncing ledger layers for SWIFT gpi settlement inventory routing - {WorkflowId}, UETR {Uetr}",
+                    workflowId, uetr);
+
+                var resyncResult = await _uetrHubNodeService.ResyncLedgerLayersAsync(
+                    new SettlementTruth.LedgerResyncRequest
+                    {
+                        Uetr = uetr,
+                        KoreId = request.DealId,
+                        Amount = request.Amount,
+                        Currency = request.Currency,
+                        BeneficiaryAccount = request.BeneficiaryAccountNumber ?? request.DestinationAccount,
+                        BeneficiaryBank = request.BeneficiaryBic ?? request.DestinationAccount
+                    }, ct);
+
+                _logger.LogInformation(
+                    "Phase 6c: Ledger layers resynced: AllSynced={AllSynced}, APO State={ApoState} for UETR {Uetr}",
+                    resyncResult.AllLayersSynced, resyncResult.ApoState, uetr);
+
+                phase.Success = resyncResult.AllLayersSynced;
+                phase.Details = new Dictionary<string, object>
+                {
+                    ["AllLayersSynced"] = resyncResult.AllLayersSynced,
+                    ["ApoState"] = resyncResult.ApoState,
+                    ["LayerCount"] = resyncResult.LayerResults.Count,
+                    ["SyncedLayers"] = resyncResult.LayerResults.Where(l => l.Value.Status == "SYNCED").Select(l => l.Key).ToList(),
+                    ["FailedLayers"] = resyncResult.LayerResults.Where(l => l.Value.Status != "SYNCED").Select(l => l.Key).ToList(),
+                    ["BeneficiaryAccount"] = request.BeneficiaryAccountNumber ?? request.DestinationAccount,
+                    ["Uetr"] = uetr
+                };
+                phase.CompletedAt = DateTime.UtcNow;
+
+                return phase;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Phase 6c: Ledger inventory routing failed for {WorkflowId}", workflowId);
                 phase.Success = false;
                 phase.ErrorMessage = ex.Message;
                 phase.CompletedAt = DateTime.UtcNow;
