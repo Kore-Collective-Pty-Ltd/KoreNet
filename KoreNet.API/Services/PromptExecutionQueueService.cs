@@ -145,15 +145,25 @@ namespace KoreNet.API.Services
                 {
                     _retryCounters[request.ExecutionId] = retryCount;
 
-                    var result = request.PromptType switch
+                    object result;
+                    switch (request.PromptType)
                     {
-                        "VAULT_OPERATION" => await ExecuteVaultOperationPromptAsync(request, ct),
-                        "TRANSFER_OPERATION" => await ExecuteTransferOperationPromptAsync(request, ct),
-                        "COMPLIANCE_CHECK" => await ExecuteComplianceCheckPromptAsync(request, ct),
-                        "USER_MIGRATION" => await ExecuteUserMigrationPromptAsync(request, ct),
-                        _ => _logger.LogWarning("Unsupported prompt type {PromptType}, falling back to default handler", request.PromptType);
-                        return await ExecuteDefaultPromptAsync(request)
-                    };
+                        case "VAULT_OPERATION":
+                            result = await ExecuteVaultOperationPromptAsync(request, ct);
+                            break;
+                        case "TRANSFER_OPERATION":
+                            result = await ExecuteTransferOperationPromptAsync(request, ct);
+                            break;
+                        case "COMPLIANCE_CHECK":
+                            result = await ExecuteComplianceCheckPromptAsync(request, ct);
+                            break;
+                        case "USER_MIGRATION":
+                            result = await ExecuteUserMigrationPromptAsync(request, ct);
+                            break;
+                        default:
+                            _logger.LogWarning("Unsupported prompt type {PromptType}, falling back to default handler", request.PromptType);
+                            throw new NotSupportedException($"Unsupported prompt type: {request.PromptType}");
+                    }
 
                     return new PromptExecutionOutput
                     {
