@@ -231,7 +231,7 @@ AUTH_TIERS = ["OmniVision", "Genesis", "Apex", "Sovereign"]
 
 
 def generate_jwt_token():
-    secret = JWT_SECRET or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    secret = JWT_SECRET or "KoreNet-JWT-Secret-Key-2024-Production"
     payload = {
         "sub": "superadmin",
         "email": "superadmin@korenet.cloud",
@@ -995,6 +995,7 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
         "koreId": kore_id,
         "uetr": uetr,
         "transactionId": transaction_id,
+        "eventType": "FINAL_SYNC",
         "syncType": "FINAL",
         "operations": [
             "vault_sync",
