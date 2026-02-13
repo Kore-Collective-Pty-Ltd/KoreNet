@@ -33,8 +33,10 @@ spec:
             - name: signalr
               containerPort: {{ .Values.service.signalr.targetPort }}
               protocol: TCP
+          {{- if kindIs "slice" .Values.env }}
           env:
             {{- toYaml .Values.env | nindent 12 }}
+          {{- end }}
           livenessProbe:
             httpGet:
               path: /health/live
