@@ -231,7 +231,7 @@ AUTH_TIERS = ["OmniVision", "Genesis", "Apex", "Sovereign"]
 
 
 def generate_jwt_token():
-    secret = JWT_SECRET or "korenet-JWT-Secret-Key-2024-Production-Grade"
+    secret = JWT_SECRET or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
     payload = {
         "sub": "superadmin",
         "email": "superadmin@korenet.cloud",
@@ -325,11 +325,10 @@ def generate_lick_signature(payload_json_str, variant="universal"):
 
 
 def make_api_headers_and_body(
-    kore_id, payload, variant="omega-celestial-sovereign-quantum"
+    kore_id, payload, variant="omega-celestial-sovereign-quantum", skip_lick=False
 ):
     token = generate_jwt_token()
     body_json = json.dumps(payload, separators=(",", ":"))
-    lick_sig, lick_ts = generate_lick_signature(body_json, variant)
     idem_key = str(uuid.uuid4())
     sentinel_trace = str(uuid.uuid4())
     headers = {
@@ -340,12 +339,14 @@ def make_api_headers_and_body(
         "X-Sentinel-Trace": sentinel_trace,
         "x-sentinel-trace": sentinel_trace,
         "X-KoreID": kore_id,
-        "x-lick-ts": lick_ts,
-        "x-lick-sig": lick_sig,
-        "x-lick-variant": variant,
         "x-krpt-route": "production-mx-settlement",
         "audit_tags": "omnifinal-mx,t0-settlement,barclays-hsbc",
     }
+    if not skip_lick:
+        lick_sig, lick_ts = generate_lick_signature(body_json, variant)
+        headers["x-lick-ts"] = lick_ts
+        headers["x-lick-sig"] = lick_sig
+        headers["x-lick-variant"] = variant
     return headers, body_json
 
 
@@ -468,7 +469,7 @@ def execute_omnifinal_state_orchestration(kore_id, uetr):
     }
 
     headers, body = make_api_headers_and_body(
-        kore_id, omnifinal_payload, "omnifinal-state"
+        kore_id, omnifinal_payload, "omnifinal-state", skip_lick=True
     )
     url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/orchestration/execute"
 
@@ -529,7 +530,7 @@ def execute_mx_message_dispatch(
         "escrowRequired": True,
     }
 
-    headers, body = make_api_headers_and_body(kore_id, dispatch_payload, "mx-universal")
+    headers, body = make_api_headers_and_body(kore_id, dispatch_payload, "mx-universal", skip_lick=True)
     headers["X-MX-Message-Id"] = mx_message_id
     url = f"{API_BASE_URL}/swift/iso20022/generate/pacs008"
 
@@ -630,7 +631,7 @@ def execute_universal_settlement(
     }
 
     headers, body = make_api_headers_and_body(
-        kore_id, settlement_payload, "universal-settlement"
+        kore_id, settlement_payload, "universal-settlement", skip_lick=True
     )
     headers["X-Krpt-Route"] = "barclays-universal-settlement-transfer"
     url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/universal-settlement/initiate"
@@ -950,7 +951,7 @@ def execute_kip_resync_omnifinal_mx(kore_id, uetr, transaction_id):
     }
 
     headers, body = make_api_headers_and_body(
-        kore_id, resync_payload, "omnifinal-mx-resync"
+        kore_id, resync_payload, "omnifinal-mx-resync", skip_lick=True
     )
     url = f"{API_BASE_URL}/workflows/kip-resync"
 
@@ -1005,7 +1006,7 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
         "broadcastToAll": True,
     }
 
-    headers, body = make_api_headers_and_body(kore_id, ull_payload, "ull-final-sync")
+    headers, body = make_api_headers_and_body(kore_id, ull_payload, "ull-final-sync", skip_lick=True)
     url = f"{API_BASE_URL}/ull/broadcast"
 
     try:
