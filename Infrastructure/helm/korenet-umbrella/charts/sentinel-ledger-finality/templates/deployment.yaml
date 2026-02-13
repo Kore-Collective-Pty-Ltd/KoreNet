@@ -44,8 +44,10 @@ spec:
               protocol: TCP
             {{- end }}
           {{- if .Values.env }}
+          {{- if kindIs "slice" .Values.env }}
           env:
             {{- toYaml .Values.env | nindent 12 }}
+          {{- end }}
           {{- end }}
           livenessProbe:
             {{- toYaml .Values.livenessProbe | nindent 12 }}

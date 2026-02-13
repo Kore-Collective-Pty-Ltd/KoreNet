@@ -421,7 +421,7 @@ namespace Fabric.Data.Services
                 
                 if (vault == null)
                 {
-                    throw new Exception($"Target vault {targetVaultId} not found");
+                    throw new KeyNotFoundException($"Target vault {targetVaultId} not found");
                 }
 
                 step.Success = true;
@@ -541,7 +541,7 @@ namespace Fabric.Data.Services
 
                 if (cardRecord == null)
                 {
-                    throw new Exception("Card record not found"); // Production: configuration required
+                    throw new KeyNotFoundException("Card record not found"); // Production: configuration required
                 }
 
                 var transaction = new CardTransaction

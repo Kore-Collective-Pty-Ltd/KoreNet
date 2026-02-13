@@ -42,8 +42,10 @@ spec:
             - name: http
               containerPort: {{ .Values.service.http.targetPort | default 8080 }}
               protocol: TCP
+          {{- if kindIs "slice" .Values.env }}
           env:
             {{- toYaml .Values.env | nindent 12 }}
+          {{- end }}
             - name: ASPNETCORE_URLS
               value: "http://0.0.0.0:8080"
             - name: KORE_LICK_HMAC_KEY

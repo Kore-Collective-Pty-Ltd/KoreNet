@@ -6,8 +6,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
-using global::Common.Fabric.Audit;
-using global::Common.Fabric.Services;
+using Common.Fabric.Audit;
+using Common.Fabric.Services;
 using KoreNet.API.Handlers;
 using KoreNet.API.Models;
 
@@ -73,7 +73,7 @@ namespace KoreNet.API.Services
 
                 if (!await ValidateCardNetworkLayerAsync(request))
                 {
-                    throw new InvalidOperationException("Card network layer validation failed"); // Production: validation active
+                    throw new InvalidOperationException("Card network layer validation failed");
                 }
 
                 await CreateLedgerComplianceEntryAsync(request, transactionId);
@@ -196,7 +196,7 @@ namespace KoreNet.API.Services
                     var balance = await _vaultHandler.GetBalanceAsync(request.VaultKoreId);
                     if ((decimal)balance < request.Amount)
                     {
-                        throw new InvalidOperationException("Insufficient vault balance for card transaction"); // Production: validation active
+                        throw new InvalidOperationException("Insufficient vault balance for card transaction");
                     }
 
                     await _vaultHandler.UpdateBalanceAsync(request.VaultKoreId, -(double)request.Amount);
@@ -234,7 +234,7 @@ namespace KoreNet.API.Services
                 }
             }
 
-            throw new Exception("Transaction routing failed after maximum retry attempts"); // Production: configuration required
+            throw new InvalidOperationException("Transaction routing failed after maximum retry attempts");
         }
 
         private async Task CreateLedgerComplianceEntryAsync(VaultToCardTransactionRequest request, string transactionId)
@@ -254,55 +254,25 @@ namespace KoreNet.API.Services
 
             try
             {
-                var fabricApiUrl = Environment.GetEnvironmentVariable("FABRIC_API_URL") 
-                    ?? _configuration["FabricService:ApiUrl"]
-                    ?? "https://fabric.korenet.cloud/api/v1";
-                var fabricApiKey = Environment.GetEnvironmentVariable("FABRIC_API_KEY")
-                    ?? _configuration["FabricService:ApiKey"];
-
-                if (!string.IsNullOrEmpty(fabricApiKey))
+                var messageBusConnection = Environment.GetEnvironmentVariable("RABBITMQ_CONNECTION_STRING");
+                if (!string.IsNullOrEmpty(messageBusConnection))
                 {
-                    using var httpClient = new HttpClient();
-                    httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {fabricApiKey}");
-                    httpClient.DefaultRequestHeaders.Add("X-KoreNet-Service", "VaultToCardFundingService");
-
-                    var stagedTransactionPayload = new
-                    {
-                        transaction_data = JsonSerializer.Serialize(ledgerEntry),
-                        status = 0,
-                        transaction_type = "vault_to_card",
-                        vault_id = request.VaultKoreId,
-                        card_id = request.CardId,
-                        amount = request.Amount,
-                        timestamp = DateTime.UtcNow.ToString("O")
-                    };
-
-                    var content = new StringContent(
-                        JsonSerializer.Serialize(stagedTransactionPayload),
-                        System.Text.Encoding.UTF8,
-                        "application/json");
-
-                    var response = await httpClient.PostAsync(
-                        $"{fabricApiUrl}/staged-transactions",
-                        content);
-
-                    if (response.IsSuccessStatusCode)
-                    {
-                        _logger.LogInformation("Staged transaction created via Fabric API for vault {VaultId}", request.VaultKoreId);
-                    }
-                    else
-                    {
-                        _logger.LogWarning("Fabric API staged transaction creation returned {StatusCode}", response.StatusCode);
-                    }
+                    var factory = new RabbitMQ.Client.ConnectionFactory { Uri = new Uri(messageBusConnection) };
+                    using var connection = factory.CreateConnection();
+                    using var channel = connection.CreateModel();
+                    channel.QueueDeclare("staged-transactions", durable: true, exclusive: false, autoDelete: false);
+                    var body = System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(ledgerEntry));
+                    channel.BasicPublish("", "staged-transactions", null, body);
+                    _logger.LogInformation("Staged transaction published to message bus for {TransactionId}", transactionId);
                 }
                 else
                 {
-                    _logger.LogWarning("Fabric API key not configured, staged transaction logged locally only");
+                    _logger.LogWarning("RABBITMQ_CONNECTION_STRING not configured, staged transaction recorded to audit trail only");
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to create staged transaction via Fabric API, continuing with local audit");
+                _logger.LogWarning(ex, "Failed to publish staged transaction to message bus, falling back to audit trail");
             }
 
             await _auditTrail.LogAsync("LedgerComplianceEntryCreated", ledgerEntry);

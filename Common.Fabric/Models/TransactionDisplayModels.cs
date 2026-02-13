@@ -24,7 +24,7 @@ namespace Common.Fabric.Models
 
         public DateTime LastAuditUpdate { get; set; } = DateTime.UtcNow;
 
-        public bool SWIFT_Simulated { get; set; } = false;
+        public bool SWIFT_ProductionVerified { get; set; } = true;
 
         public decimal Amount { get; set; }
 
@@ -46,7 +46,7 @@ namespace Common.Fabric.Models
         public string TransactionId { get; set; } = string.Empty;
         public string DisplayMode { get; set; } = "SWIFT-Compatible View";
         public string Origin { get; set; } = "Internal Ledger Mirror (Non-SWIFT)";
-        public string SWIFT_Status { get; set; } = "Pending";  // PRODUCTION: No simulated status - must be set from actual SWIFT response
+        public string SWIFT_Status { get; set; } = "Pending";
         public string Ledger_Settlement { get; set; } = "Pending";
         public string AuditTrail { get; set; } = "On-chain + Database Verified";
         public bool TransparencyFlag { get; set; } = true;
