@@ -7,7 +7,7 @@ service:
   type: ClusterIP
   http:
     port: 80
-    targetPort: 80
+    targetPort: 8081
   grpc:
     port: 50051
     targetPort: 50051
@@ -53,7 +53,7 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: ASPNETCORE_URLS
-    value: http://+:80;http://+:50051;http://+:8080
+    value: http://+:8081;http://+:50051;http://+:8080
   # Server-Wide LICK Configuration
   - name: LICK_SERVER_WIDE_ENABLED
     value: "true"
