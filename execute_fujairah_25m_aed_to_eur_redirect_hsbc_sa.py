@@ -738,9 +738,15 @@ class FujairahAEDtoEURRedirectWorkflow:
         mt103.append("SANDTON 2196 SOUTH AFRICA")
         mt103.append(f":52A:{INVESTEC_SWIFT_BIC_11}")
         mt103.append(f":53A:{FUJAIRAH_SOURCE_CONFIG['swiftCode']}")
+        mt103.append(f":56A:/{HSBC_UK_CORRESPONDENT_CONFIG['iban']}")
+        mt103.append(f"{HSBC_UK_CORRESPONDENT_CONFIG['swiftCode']}")
+        mt103.append(f"HSBC BANK PLC - UK (CORRESPONDENT)")
         mt103.append(f":57A:{HSBC_SA_DESTINATION_CONFIG['swiftCode']}")
-        mt103.append(f":59:/{HSBC_SA_DESTINATION_CONFIG['iban']}")
+        mt103.append(f"HSBC BANK PLC - SOUTH AFRICA")
+        mt103.append(f":59:/{HSBC_SA_DESTINATION_CONFIG['accountNumber']}")
         mt103.append(f"{HSBC_SA_DESTINATION_CONFIG['beneficiaryName']}")
+        mt103.append("C/O HSBC SOUTH AFRICA")
+        mt103.append("JOHANNESBURG, SOUTH AFRICA")
         mt103.append(f":70:/KORE/{self.kore_id}")
         mt103.append(f"/UETR/{self.uetr}")
         mt103.append(f"/PID/{self.primary_pid}")
@@ -748,6 +754,7 @@ class FujairahAEDtoEURRedirectWorkflow:
         mt103.append(":71A:SHA")
         mt103.append(":72:/ACK/REQUEST ACKNOWLEDGMENT")
         mt103.append("/REC/INTERNATIONAL TRANSFER")
+        mt103.append("/INT/VIA HSBC UK MIDLGB2L CORRESPONDENT")
         mt103.append(f"/FX/AED-EUR T+0 SPOT CONVERSION")
         mt103.append("-}")
         mt103.append("{5:{MAC:00000000}{CHK:000000000000}}")
@@ -783,7 +790,7 @@ class FujairahAEDtoEURRedirectWorkflow:
       <Cdtr>
         <Nm>{HSBC_SA_DESTINATION_CONFIG['beneficiaryName']}</Nm>
       </Cdtr>
-      <CdtrAcct><Id><IBAN>{HSBC_SA_DESTINATION_CONFIG['iban']}</IBAN></Id></CdtrAcct>
+      <CdtrAcct><Id><Othr><Id>{HSBC_SA_DESTINATION_CONFIG['accountNumber']}</Id></Othr></Id></CdtrAcct>
       <Purp><Cd>PROJ</Cd></Purp>
       <RmtInf><Ustrd>/KORE/{self.kore_id}/UETR/{self.uetr}/PID/{self.primary_pid}/PURPOSE/{HSBC_SA_DESTINATION_CONFIG['purpose']}</Ustrd></RmtInf>
     </CdtTrfTxInf>
@@ -798,8 +805,10 @@ class FujairahAEDtoEURRedirectWorkflow:
         mt199.append(f":20:{self.trn}")
         mt199.append(f":21:{self.kore_id}")
         mt199.append(":79:ATTENTION TREASURY OPERATIONS")
-        mt199.append(f"RE: EUR 25,000,000.00 CREDIT TO IBAN {HSBC_SA_DESTINATION_CONFIG['iban']}")
-        mt199.append(f"ACCOUNT {HSBC_SA_DESTINATION_CONFIG['accountNumber']}")
+        mt199.append(f"RE: EUR 25,000,000.00 CREDIT VIA HSBC UK (MIDLGB2L)")
+        mt199.append(f"CORRESPONDENT IBAN: {HSBC_UK_CORRESPONDENT_CONFIG['iban']}")
+        mt199.append(f"DESTINATION: HSBC SA ({HSBC_SA_DESTINATION_CONFIG['swiftCode']})")
+        mt199.append(f"BENEFICIARY ACCOUNT: {HSBC_SA_DESTINATION_CONFIG['accountNumber']}")
         mt199.append(f"BENEFICIARY: {HSBC_SA_DESTINATION_CONFIG['beneficiaryName']}")
         mt199.append(f"PURPOSE: {HSBC_SA_DESTINATION_CONFIG['purpose']}")
         mt199.append(f"UETR: {self.uetr}")
@@ -813,7 +822,7 @@ class FujairahAEDtoEURRedirectWorkflow:
         return "\n".join(mt199)
 
     def save_results(self, results: Dict[str, Any]) -> str:
-        output_dir_name = f"fujairah_25m_aed_eur_hsbc_sa_{TIMESTAMP_STR}"
+        output_dir_name = f"fujairah_25m_aed_eur_via_hsbc_uk_to_hsbc_sa_{TIMESTAMP_STR}"
         output_dir = Path(f"/home/ubuntu/repos/KoreNet/{output_dir_name}")
         output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -822,17 +831,17 @@ class FujairahAEDtoEURRedirectWorkflow:
             json.dump(results, f, indent=2, default=str)
         logger.info(f"Execution summary saved: {summary_path}")
 
-        mt103_path = str(output_dir / f"MT103_FUJAIRAH_AED_EUR_HSBC_SA_{TIMESTAMP_STR}.txt")
+        mt103_path = str(output_dir / f"MT103_FUJAIRAH_AED_EUR_VIA_HSBC_UK_TO_HSBC_SA_{TIMESTAMP_STR}.txt")
         with open(mt103_path, "w") as f:
             f.write(self.build_mt103_text())
         logger.info(f"MT103 saved: {mt103_path}")
 
-        pacs008_path = str(output_dir / f"PACS008_FUJAIRAH_AED_EUR_HSBC_SA_{TIMESTAMP_STR}.xml")
+        pacs008_path = str(output_dir / f"PACS008_FUJAIRAH_AED_EUR_VIA_HSBC_UK_TO_HSBC_SA_{TIMESTAMP_STR}.xml")
         with open(pacs008_path, "w") as f:
             f.write(self.build_pacs008_xml())
         logger.info(f"PACS.008 saved: {pacs008_path}")
 
-        mt199_path = str(output_dir / f"MT199_FUJAIRAH_AED_EUR_HSBC_SA_{TIMESTAMP_STR}.txt")
+        mt199_path = str(output_dir / f"MT199_FUJAIRAH_AED_EUR_VIA_HSBC_UK_TO_HSBC_SA_{TIMESTAMP_STR}.txt")
         with open(mt199_path, "w") as f:
             f.write(self.build_mt199_text())
         logger.info(f"MT199 saved: {mt199_path}")
@@ -842,7 +851,7 @@ class FujairahAEDtoEURRedirectWorkflow:
 
 def main():
     logger.info("=" * 80)
-    logger.info("FUJAIRAH 25M AED -> EUR CONVERSION & REDIRECT TO HSBC SA")
+    logger.info("FUJAIRAH 25M AED -> EUR VIA HSBC UK -> HSBC SA")
     logger.info("Per Debit Note: INVESTEC-NOSTRO-MARJORIE-20B -> EUR 25,000,000")
     logger.info("IBAN: GB83MIDL40492400831549 | Account: 35127972")
     logger.info("Purpose: PROJECT FUNDING ACQUISITION")
@@ -864,7 +873,8 @@ def main():
         logger.info(f"TRN:         {workflow.trn}")
         logger.info(f"Source:      AED 25,000,000 at National Bank of Fujairah (NBFUAEAF)")
         logger.info(f"FX:          AED -> EUR T+0 Spot")
-        logger.info(f"Destination: EUR 25,000,000 -> HSBC SA ({HSBC_SA_DESTINATION_CONFIG['iban']})")
+        logger.info(f"Via:         HSBC UK ({HSBC_UK_CORRESPONDENT_CONFIG['swiftCode']}) IBAN {HSBC_UK_CORRESPONDENT_CONFIG['iban']}")
+        logger.info(f"Destination: EUR 25,000,000 -> HSBC SA ({HSBC_SA_DESTINATION_CONFIG['swiftCode']}) Acct {HSBC_SA_DESTINATION_CONFIG['accountNumber']}")
         logger.info(f"Account:     {HSBC_SA_DESTINATION_CONFIG['accountNumber']}")
         logger.info(f"Beneficiary: {HSBC_SA_DESTINATION_CONFIG['beneficiaryName']}")
         logger.info(f"Purpose:     {HSBC_SA_DESTINATION_CONFIG['purpose']}")
