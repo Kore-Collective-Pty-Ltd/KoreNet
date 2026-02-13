@@ -410,4 +410,4 @@ public class ReconciliationRequest
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "BitcoinSwiftBridge", timestamp = DateTime.UtcNow });
     }
 
-} = string.Empty;
+}
