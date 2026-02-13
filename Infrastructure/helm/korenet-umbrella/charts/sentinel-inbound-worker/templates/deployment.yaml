@@ -37,8 +37,10 @@ spec:
             - name: http
               containerPort: 8080
               protocol: TCP
+          {{- if kindIs "slice" .Values.env }}
           env:
             {{- toYaml .Values.env | nindent 12 }}
+          {{- end }}
           livenessProbe:
             {{- toYaml .Values.livenessProbe | nindent 12 }}
           readinessProbe:
