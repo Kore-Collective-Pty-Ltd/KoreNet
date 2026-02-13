@@ -359,7 +359,7 @@ namespace KoreNet.API.Controllers
                     {
                         email = request.Email,
                         loginTime = DateTime.UtcNow,
-                        note = "Elite external development user login successful",
+                        note = "MATECHPOWER UK Ltd elite user login successful",
                         vaultAccess = "HSBC-UK-ELITE-100B-USD",
                         subdomain = "elite.korenet.cloud"
                     });
@@ -371,7 +371,7 @@ namespace KoreNet.API.Controllers
                         Email = request.Email,
                         Username = "elite",
                         ExpiresAt = DateTime.UtcNow.AddHours(24),
-                        Message = "Login successful. Welcome to KoreNet Elite. Your HSBC UK vault is active."
+                        Message = "Login successful. Welcome to MATECHPOWER UK Ltd. Your HSBC UK vault is active."
                     });
                 }
                 else
