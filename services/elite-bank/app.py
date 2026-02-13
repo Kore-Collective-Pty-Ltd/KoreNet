@@ -43,7 +43,7 @@ JWT_ISSUER = os.getenv("JWT_ISSUER", "korenet.cloud")
 JWT_AUDIENCE = os.getenv("JWT_AUDIENCE", "api.korenet.cloud")
 
 WHITELISTED_IPS = [
-    "65.109.233.89",
+    "65.109.233.241",
 ]
 
 AUTHORIZED_EMAILS = [
