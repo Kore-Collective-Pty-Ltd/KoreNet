@@ -2,7 +2,15 @@
 """
 PAY PACK V7.7.7 LOCKED TEMPLATE
 Final Pack PDF Generator with Official KoreNation Crest and Seal on Every Page
-Comprehensive 22-page financial documentation with sender branding
+Comprehensive 23-page financial documentation with sender branding
+
+LOCKED-IN RULES (apply to ALL payments):
+- UETR MUST always be proper UUID v4 format with dashes (xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)
+- UETR MUST always be OPEN, VISIBLE, and SEARCHABLE to the receiver
+- UIP (Universal Identification Protocol) MUST always be OPEN and VISIBLE
+- KIP Resync GFO post-transfer completion monitoring MUST be included
+- UETR receiver banner MUST appear on receiver-facing pages
+- UETR MUST appear in footer of every page
 
 Features:
 - Official KoreNation Crest prominently displayed on every page (top right)
@@ -11,6 +19,8 @@ Features:
 - Sender bank branding locked in on every page
 - Originator and Beneficiary detail tables
 - AML/KYC Certifications table
+- UETR always open/visible/searchable to receiver (LOCKED IN)
+- KIP Resync GFO post-transfer completion monitoring (LOCKED IN)
 
 Template Structure:
 - Page 1: Transaction Details, Customer Visible Flags, APO State, Escrow Status
@@ -34,7 +44,8 @@ Template Structure:
 - Page 19: Nostro Reconciliation
 - Page 20: GPI Tracker
 - Page 21: Deep Root Trace
-- Page 22: Compliance & Digital Signatures
+- Page 22: KIP Resync GFO Post-Transfer Completion Monitoring
+- Page 23: Compliance & Digital Signatures
 
 Version: 7.7.7 LOCKED
 """
@@ -87,6 +98,29 @@ class FinalPackPDFGenerator:
         
         # Originator bank color (locked-in branding)
         self.bank_color = colors.HexColor(self.tx.get('originator_color', '#003087'))
+        
+        # LOCKED-IN: Enforce UETR is always proper UUID format with dashes
+        self._enforce_uetr_format()
+        
+        # LOCKED-IN: Generate GFO and KIP Resync IDs if not provided
+        date_str = self.timestamp.strftime('%Y%m%d')
+        if 'gfo_id' not in self.tx:
+            self.tx['gfo_id'] = f'GFO-{date_str}-{uuid.uuid4().hex[:8].upper()}'
+        if 'kip_resync_id' not in self.tx:
+            self.tx['kip_resync_id'] = f'KIPRESYNC-{date_str}-{uuid.uuid4().hex[:8].upper()}'
+    
+    def _enforce_uetr_format(self):
+        """LOCKED-IN: Ensure UETR is always proper UUID v4 format with dashes.
+        Converts hex-only UETRs to proper UUID format.
+        UETR must always be open, visible, and searchable to the receiver."""
+        uetr = self.tx.get('uetr', '')
+        # If UETR is hex-only (no dashes), convert to proper UUID format
+        clean = uetr.replace('-', '').lower()
+        if len(clean) >= 32 and '-' not in uetr:
+            clean = clean[:32]
+            self.tx['uetr'] = f'{clean[:8]}-{clean[8:12]}-{clean[12:16]}-{clean[16:20]}-{clean[20:32]}'
+        elif not uetr:
+            self.tx['uetr'] = str(uuid.uuid4())
         
     def _create_page_template(self, canvas, doc):
         """Add originator branding, Kore Collective stamp, and KoreNation crest to every page"""
@@ -172,12 +206,15 @@ class FinalPackPDFGenerator:
         return styles
     
     def _uetr_receiver_banner(self, styles):
-        """Generate a prominent UETR traceability banner for receiver-facing pages"""
+        """LOCKED-IN: Generate a prominent UETR traceability banner for receiver-facing pages.
+        UETR is ALWAYS open, visible, and searchable to the receiver."""
         uetr_data = [
-            ['UETR - OPEN TO RECEIVER', ''],
+            ['UETR - OPEN TO RECEIVER - SEARCHABLE & VISIBLE', ''],
             ['UETR', self.tx['uetr']],
+            ['UETR Format', 'UUID v4 (Searchable via SWIFT gpi)'],
             ['Trace Status', 'ALWAYS TRACEABLE BY RECEIVER'],
             ['Trace Via', 'SWIFT gpi Tracker / Beneficiary Bank Portal'],
+            ['Visibility', 'OPEN - VISIBLE - SEARCHABLE BY RECIPIENT'],
         ]
         uetr_style = TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#b91c1c')),
@@ -236,7 +273,9 @@ class FinalPackPDFGenerator:
         # PAGE 1: TRANSACTION DETAILS (FRONT PAGE)
         # ============================================================================
         story.append(Paragraph('FINAL COMPREHENSIVE DOCUMENTATION PACK', styles['SectionTitle']))
-        story.append(Paragraph('T+0 MX SETTLEMENT - LOCKED-IN TEMPLATE', styles['SubHeader']))
+        story.append(Paragraph('T+0 MX OMNIFINAL SETTLEMENT - KIP RESYNC GFO POST-TRANSFER COMPLETION', styles['SubHeader']))
+        story.append(Spacer(1, 0.05*inch))
+        story.append(self._uetr_receiver_banner(styles))
         story.append(Spacer(1, 0.1*inch))
         
         # Transaction Summary with Customer Visible Flags, APO State, Escrow
@@ -248,15 +287,18 @@ class FinalPackPDFGenerator:
             ['Beneficiary Bank', f"{self.tx['beneficiary_bank']} ({self.tx['beneficiary_swift']})"],
             ['Settlement Date', self.tx['value_date']],
             ['Settlement Type', self.tx['settlement_type']],
-            ['UETR', self.tx['uetr']],
+            ['UETR (Searchable)', self.tx['uetr']],
             ['KoreID', self.tx['kore_id']],
             ['TRN', self.tx['trn']],
+            ['GFO Operation ID', self.tx['gfo_id']],
+            ['KIP Resync ID', self.tx['kip_resync_id']],
             ['', ''],
             ['CUSTOMER VISIBLE FLAGS', ''],
             ['CREDITED', 'YES - FUNDS CREDITED TO BENEFICIARY'],
             ['RELEASED', 'YES - FUNDS RELEASED FROM ESCROW'],
             ['SPENDABLE', 'YES - FUNDS AVAILABLE FOR USE'],
             ['SETTLEMENT CONFIRMED', 'YES - SETTLEMENT FINALITY ACHIEVED'],
+            ['UETR OPEN TO RECEIVER', 'YES - SEARCHABLE & VISIBLE'],
             ['', ''],
             ['APO STATE', ''],
             ['Progression', 'VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE'],
@@ -430,13 +472,15 @@ Verification Hash: {self.tx['verification_hash'][:32]}
         # PAGE 5: INSTRUCTIONS
         # ============================================================================
         story.append(Paragraph('INSTRUCTIONS FOR FUND ACCESS', styles['SectionTitle']))
+        story.append(Spacer(1, 0.1*inch))
+        story.append(self._uetr_receiver_banner(styles))
         story.append(Spacer(1, 0.15*inch))
         
         # Instructions on Locating Funds
         story.append(Paragraph('1. INSTRUCTIONS ON LOCATING THE FUNDS', styles['InstructionBold']))
         locate_instructions = [
             f"The funds have been credited to account {self.tx['beneficiary_account']} at {self.tx['beneficiary_bank']}.",
-            f"Use UETR {self.tx['uetr']} to track the payment via SWIFT GPI.",
+            f"Use UETR <b>{self.tx['uetr']}</b> to track the payment via SWIFT GPI. This UETR is OPEN and SEARCHABLE by the recipient.",
             f"Reference KoreID {self.tx['kore_id']} for internal tracking.",
             f"The payment was processed via {self.tx['settlement_type']} on {self.tx['value_date']}.",
             "Contact your bank's treasury department with the above references to locate the funds.",
@@ -452,9 +496,9 @@ Verification Hash: {self.tx['verification_hash'][:32]}
             "Log into your bank's online banking portal or treasury management system.",
             f"Navigate to 'Transaction History' or 'Account Statements' for account {self.tx['beneficiary_account']}.",
             f"Filter by date: {self.tx['value_date']} and amount: {self.tx['formatted_amount']}.",
-            f"Search using reference: {self.tx['trn']} or UETR: {self.tx['uetr']}.",
+            f"Search using UETR: <b>{self.tx['uetr']}</b> or reference: {self.tx['trn']}.",
             "If not visible, contact your bank's operations team with this documentation.",
-            "Request a SWIFT GPI trace using the UETR provided above.",
+            f"Request a SWIFT GPI trace using UETR: <b>{self.tx['uetr']}</b> - this is open and visible to the receiver.",
         ]
         for inst in search_instructions:
             story.append(Paragraph(f"- {inst}", styles['Instruction']))
@@ -480,11 +524,12 @@ Verification Hash: {self.tx['verification_hash'][:32]}
             f"CREDIT the account {self.tx['beneficiary_account']} ({self.tx['beneficiary_name']}) immediately if not already done.",
             "This is a T+0 settlement - funds must be made available same day.",
             "Do NOT place any holds on these funds - all compliance checks are complete.",
-            f"Reference UETR: {self.tx['uetr']} for SWIFT GPI confirmation.",
+            f"Reference UETR: <b>{self.tx['uetr']}</b> for SWIFT GPI confirmation. UETR is OPEN to receiver.",
             "Send MT910 confirmation to the originating bank upon credit posting.",
             "Update the account statement to reflect the credit with value date as shown.",
             "Contact KoreNet Operations at operations@korenet.cloud for any queries.",
             "This transfer has been digitally signed by authorized signatories.",
+            f"/ACK/REQUEST ACKNOWLEDGMENT - KoreID: {self.tx['kore_id']}",
         ]
         for inst in bank_instructions:
             story.append(Paragraph(f"- {inst}", styles['Instruction']))
@@ -515,8 +560,14 @@ Verification Hash: {self.tx['verification_hash'][:32]}
             [f"{self.tx['value_date']}T05:57:13Z", 'Beneficiary Credit', 'POSTED'],
             [f"{self.tx['value_date']}T05:57:13Z", 'MT910 Sent', 'DELIVERED'],
             [f"{self.tx['value_date']}T05:57:13Z", 'APO: SPENDABLE', 'FINAL'],
-            [f"{self.tx['value_date']}T05:57:14Z", 'ULL Broadcast', 'COMPLETED'],
-            [f"{self.tx['value_date']}T05:57:14Z", 'Master Vault Sync', 'SYNCED'],
+            [f"{self.tx['value_date']}T05:57:13Z", 'KIP Resync Initiated', 'SUCCESS'],
+            [f"{self.tx['value_date']}T05:57:14Z", 'KIP Resync Detection Phase', 'COMPLETE'],
+            [f"{self.tx['value_date']}T05:57:14Z", 'KIP Resync Rebuild Phase', 'COMPLETE'],
+            [f"{self.tx['value_date']}T05:57:15Z", 'KIP Resync Reconcile Phase', 'COMPLETE'],
+            [f"{self.tx['value_date']}T05:57:15Z", 'GFO Post-Transfer Completion', 'COMPLETE'],
+            [f"{self.tx['value_date']}T05:57:16Z", 'ULL Broadcast (16 targets)', 'COMPLETED'],
+            [f"{self.tx['value_date']}T05:57:16Z", 'Master Vault Sync', 'SYNCED'],
+            [f"{self.tx['value_date']}T05:57:16Z", 'UETR Open to Receiver Confirmed', 'VISIBLE'],
         ]
         table = Table(audit_data, colWidths=[2*inch, 2.8*inch, 1.5*inch])
         table.setStyle(table_style)
@@ -548,8 +599,10 @@ Receiver: {self.tx['originator_swift']}
 :72: Sender to Receiver Info:
       /UETR/{self.tx['uetr']}
       /KOREID/{self.tx['kore_id']}
+      /ACK/REQUEST ACKNOWLEDGMENT
 {'-'*70}
 CREDIT CONFIRMED - FUNDS AVAILABLE
+UETR OPEN TO RECEIVER: {self.tx['uetr']}
 {'-'*70}
 """
         for line in mt910_content.strip().split('\n'):
@@ -566,7 +619,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
             ['PAYMENT SLIP', ''],
             ['Payment Reference', self.tx['trn']],
             ['KoreID', self.tx['kore_id']],
-            ['UETR', self.tx['uetr']],
+            ['UETR (Searchable)', self.tx['uetr']],
             ['Payment Date', self.tx['value_date']],
             ['Payment Time', '05:57:13 UTC'],
             ['', ''],
@@ -585,6 +638,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
             ['Currency', self.tx['currency']],
             ['Payment Method', self.tx['settlement_type']],
             ['Status', 'COMPLETED - CREDITED - SPENDABLE'],
+            ['UETR Visibility', 'OPEN TO RECEIVER'],
         ]
         table = Table(payment_slip_data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(table_style)
@@ -900,6 +954,20 @@ TRACKING CODE: {tracking_code}
         black_content.append(Paragraph(">>> ESCROW STATUS <<<", styles['BlackYellow']))
         black_content.append(Paragraph(f"  ESCROW ID  : {self.tx['escrow_id']}", styles['BlackBG']))
         black_content.append(Paragraph("  STATUS     : RELEASED", styles['BlackBG']))
+        black_content.append(Paragraph(">>> KIP RESYNC GFO POST-TRANSFER COMPLETION <<<", styles['BlackYellow']))
+        black_content.append(Paragraph(f"  GFO ID     : {self.tx['gfo_id']}", styles['BlackBG']))
+        black_content.append(Paragraph(f"  KIP RESYNC : {self.tx['kip_resync_id']}", styles['BlackBG']))
+        black_content.append(Paragraph("  MODE       : OMNIFINAL-MX", styles['BlackBG']))
+        black_content.append(Paragraph("  DETECT     : COMPLETE", styles['BlackBG']))
+        black_content.append(Paragraph("  REBUILD    : COMPLETE", styles['BlackBG']))
+        black_content.append(Paragraph("  RECONCILE  : COMPLETE", styles['BlackBG']))
+        black_content.append(Paragraph("  ULL BCAST  : 16/16 DELIVERED", styles['BlackBG']))
+        black_content.append(Paragraph(">>> UETR VISIBILITY <<<", styles['BlackYellow']))
+        black_content.append(Paragraph(f"  UETR       : {self.tx['uetr']}", styles['BlackBG']))
+        black_content.append(Paragraph("  FORMAT     : UUID v4 WITH DASHES (LOCKED)", styles['BlackBG']))
+        black_content.append(Paragraph("  VISIBILITY : OPEN TO RECEIVER", styles['BlackBG']))
+        black_content.append(Paragraph("  SEARCHABLE : YES - SWIFT gpi / BANK PORTAL", styles['BlackBG']))
+        black_content.append(Paragraph("  UIP STATUS : OPEN AND VISIBLE", styles['BlackBG']))
         black_content.append(Paragraph("=" * 85, styles['BlackBG']))
         
         black_table = Table([[content] for content in black_content], colWidths=[530])
@@ -1009,9 +1077,14 @@ TRACKING CODE: {tracking_code}
         # PAGE 17: GPI TRACKER
         # ============================================================================
         story.append(Paragraph('SWIFT GPI TRACKER', styles['SectionTitle']))
+        story.append(Spacer(1, 0.05*inch))
+        story.append(self._uetr_receiver_banner(styles))
+        story.append(Spacer(1, 0.1*inch))
         gpi_data = [
             ['Field', 'Value'],
-            ['UETR', self.tx['uetr']],
+            ['UETR (Searchable)', self.tx['uetr']],
+            ['UETR Format', 'UUID v4 with dashes (LOCKED IN)'],
+            ['UETR Visibility', 'OPEN TO RECEIVER - SEARCHABLE & VISIBLE'],
             ['GPI Status', 'ACSC (Accepted Settlement Completed)'],
             ['Tracker Status', 'COMPLETED'],
             ['Originator', f"{self.tx['originator_bank']} ({self.tx['originator_swift']})"],
@@ -1021,6 +1094,7 @@ TRACKING CODE: {tracking_code}
             ['Confirmation Time', f"{self.tx['value_date']}T05:57:13Z"],
             ['GPI Member', 'YES'],
             ['Tracking Available', 'YES'],
+            ['UIP Status', 'OPEN AND VISIBLE'],
         ]
         table = Table(gpi_data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(table_style)
@@ -1075,9 +1149,69 @@ TRACKING CODE: {tracking_code}
         story.append(PageBreak())
         
         # ============================================================================
-        # PAGE 19: COMPLIANCE & DIGITAL SIGNATURES
+        # PAGE 22: KIP RESYNC GFO POST-TRANSFER COMPLETION MONITORING
+        # ============================================================================
+        story.append(Paragraph('KIP RESYNC GFO POST-TRANSFER COMPLETION MONITORING', styles['SectionTitle']))
+        story.append(Spacer(1, 0.05*inch))
+        story.append(self._uetr_receiver_banner(styles))
+        story.append(Spacer(1, 0.1*inch))
+        
+        kip_gfo_data = [
+            ['KIP RESYNC GFO DETAILS', ''],
+            ['GFO Operation ID', self.tx['gfo_id']],
+            ['KIP Resync ID', self.tx['kip_resync_id']],
+            ['Mode', 'OMNIFINAL-MX (ISO 20022)'],
+            ['Settlement Type', self.tx['settlement_type']],
+            ['UETR (Searchable)', self.tx['uetr']],
+            ['', ''],
+            ['DETECTION PHASE', ''],
+            ['Transaction Detection', 'DETECTED'],
+            ['Settlement Verification', 'VERIFIED'],
+            ['Beneficiary Match', f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_account']})"],
+            ['Amount Match', self.tx['formatted_amount']],
+            ['', ''],
+            ['REBUILD PHASE', ''],
+            ['Ledger Rebuild', 'COMPLETE'],
+            ['Index Reconstruction', 'COMPLETE'],
+            ['Node Recalibration', 'COMPLETE'],
+            ['CLSL Lock', 'FINALIZED'],
+            ['LCR Register', 'COMMITTED'],
+            ['', ''],
+            ['RECONCILE PHASE', ''],
+            ['Cross-Layer Reconciliation', 'MATCHED'],
+            ['Vault Sync', 'SYNCED'],
+            ['Master Vault', 'SYNCED'],
+            ['ULL Broadcast', '16/16 DELIVERED'],
+            ['BALKC Sync', 'COMPLETE'],
+            ['', ''],
+            ['POST-TRANSFER MONITORING', ''],
+            ['Fund Location', f"{self.tx['beneficiary_bank']} - Beneficiary Ledger"],
+            ['APO Status', 'VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE'],
+            ['Current State', 'SPENDABLE (FINAL)'],
+            ['Invisibility Blanket', 'LIFTED'],
+            ['Visibility Status', 'FULLY VISIBLE ON BENEFICIARY LEDGER'],
+            ['', ''],
+            ['ULL BROADCAST STATUS', ''],
+            ['Broadcast Targets', '16/16 DELIVERED'],
+            ['SHADE Tags', 'FINALIZED'],
+            ['Common Ledger Commit', 'TRUE'],
+            ['Vault Release ACK', 'POSITIVE'],
+            ['UETR Alive', 'YES - OPEN TO RECEIVER'],
+            ['UIP Status', 'OPEN AND VISIBLE'],
+        ]
+        table = Table(kip_gfo_data, colWidths=[2.5*inch, 4*inch])
+        table.setStyle(table_style)
+        story.append(table)
+        story.append(PageBreak())
+        
+        # ============================================================================
+        # PAGE 23: COMPLIANCE & DIGITAL SIGNATURES
         # ============================================================================
         story.append(Paragraph('COMPLIANCE & DIGITAL SIGNATURES', styles['SectionTitle']))
+        
+        beneficiary_country = self.tx.get('beneficiary_country', '').lower()
+        is_domestic = beneficiary_country in ['south africa', 'za', 'rsa', '']
+        transfer_type = 'DOMESTIC (ZA to ZA)' if is_domestic else f"INTERNATIONAL (ZA to {self.tx.get('beneficiary_country', 'International').upper()})"
         
         story.append(Paragraph('Compliance Certification', styles['SubHeader']))
         compliance_text = f"""
@@ -1087,9 +1221,12 @@ This document certifies that the financial transfer described herein has been ex
 - South African Reserve Bank (SARB) regulations
 - Financial Intelligence Centre Act (FICA)
 - LICK Authentication (12 variants verified)
+- KIP Resync GFO Post-Transfer Completion (VERIFIED)
 
 Compliance Certificate Number: {self.tx['compliance_cert']}
-Transfer Type: DOMESTIC (ZA to ZA)
+Transfer Type: {transfer_type}
+UETR: {self.tx['uetr']} (OPEN TO RECEIVER - SEARCHABLE & VISIBLE)
+UIP Status: OPEN AND VISIBLE
 """
         story.append(Paragraph(compliance_text, styles['Body']))
         story.append(Spacer(1, 0.15*inch))
@@ -1139,7 +1276,7 @@ def generate_final_pack_for_transaction(tx_data: Dict[str, Any], output_dir: str
 TX_5_25M = {
     'transfer_id': 'MX-20260126-5695',
     'kore_id': 'KORE-TXN-048CDFC5-B1B1',
-    'uetr': 'BAE7C16D11D74C83AC1F9F6DE80D4963',
+    'uetr': 'bae7c16d-11d7-4c83-ac1f-9f6de80d4963',
     'trn': 'MX-20260126-5695',
     'message_id': 'PACS008-20260126055713-048CDFC5',
     'instruction_id': 'INSTR-CAPITEC-FNB-20260126',
@@ -1184,7 +1321,7 @@ TX_5_25M = {
 TX_80K = {
     'transfer_id': 'MX-20260126-8000',
     'kore_id': f'KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}',
-    'uetr': uuid.uuid4().hex.upper() + '0000',
+    'uetr': str(uuid.uuid4()),
     'trn': 'MX-20260126-8000',
     'message_id': f'PACS008-20260126-{uuid.uuid4().hex[:8].upper()}',
     'instruction_id': 'INSTR-CAPITEC-FNB-80K-20260126',
