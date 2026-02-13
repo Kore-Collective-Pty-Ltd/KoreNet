@@ -56,7 +56,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_SECRET = "KoreNet-JWT-Secret-Key-2024-Production"
+JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade"
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
 
 AGREEMENT_NUMBER = "MX103CT/50BEUROS/20260212"
@@ -231,7 +231,7 @@ AUTH_TIERS = ["OmniVision", "Genesis", "Apex", "Sovereign"]
 
 
 def generate_jwt_token():
-    secret = JWT_SECRET
+    key_bytes = hashlib.sha256(JWT_SECRET.encode("utf-8")).digest()
     payload = {
         "sub": "superadmin",
         "email": "superadmin@korenet.cloud",
@@ -285,7 +285,7 @@ def generate_jwt_token():
         "multi_signature_override": True,
         "superadminOverride": True,
     }
-    return jwt.encode(payload, secret, algorithm="HS256")
+    return jwt.encode(payload, key_bytes, algorithm="HS256")
 
 
 def get_server_timestamp():
