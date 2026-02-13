@@ -268,4 +268,4 @@ public class WiseFiatToCryptoRequest
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "WiseBridge", timestamp = DateTime.UtcNow });
     }
 
-} = string.Empty;
+}

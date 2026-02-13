@@ -273,4 +273,4 @@ public class ValeFiatToCryptoRequest
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "ValeBridge", timestamp = DateTime.UtcNow });
     }
 
-} = string.Empty;
+}
