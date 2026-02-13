@@ -32,7 +32,7 @@ import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Dict, Any, Tuple, List
+from typing import Any, Dict, List, Tuple
 
 import jwt
 import requests
@@ -56,7 +56,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-JWT-Secret-Key-2024-Production")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
 
 AGREEMENT_NUMBER = "MX103CT/50BEUROS/20260212"
@@ -98,21 +98,50 @@ AUTHORIZED_SIGNERS = ["bryan-maiden", "general-benjii"]
 MULTI_SIG_THRESHOLD = 2
 
 OMNIFINAL_PHASES = [
-    "ENHANCE", "ORCHESTRATE", "INTEGRATE",
-    "CROSS_INTEGRATE", "VALIDATE", "MONITOR",
+    "ENHANCE",
+    "ORCHESTRATE",
+    "INTEGRATE",
+    "CROSS_INTEGRATE",
+    "VALIDATE",
+    "MONITOR",
 ]
 
 LICK_VARIANTS = [
-    "universal", "sovereign", "quantum", "celestial", "omega", "ultra",
-    "infinity", "prime", "genesis", "transcendental", "passport", "symbolic",
-    "world-expert", "military-grade", "omniversal", "audit", "global",
-    "omega-celestial", "sovereign-quantum", "universal-prime",
-    "genesis-infinity", "transcendental-omega", "celestial-sovereign",
-    "quantum-audit", "global-military", "passport-symbolic",
-    "world-expert-prime", "ultra-genesis", "infinity-transcendental",
-    "omega-ultra", "sovereign-celestial-quantum",
-    "universal-omega-prime", "genesis-infinity-audit",
-    "transcendental-global-military", "passport-world-expert-symbolic",
+    "universal",
+    "sovereign",
+    "quantum",
+    "celestial",
+    "omega",
+    "ultra",
+    "infinity",
+    "prime",
+    "genesis",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world-expert",
+    "military-grade",
+    "omniversal",
+    "audit",
+    "global",
+    "omega-celestial",
+    "sovereign-quantum",
+    "universal-prime",
+    "genesis-infinity",
+    "transcendental-omega",
+    "celestial-sovereign",
+    "quantum-audit",
+    "global-military",
+    "passport-symbolic",
+    "world-expert-prime",
+    "ultra-genesis",
+    "infinity-transcendental",
+    "omega-ultra",
+    "sovereign-celestial-quantum",
+    "universal-omega-prime",
+    "genesis-infinity-audit",
+    "transcendental-global-military",
+    "passport-world-expert-symbolic",
     "omega-celestial-sovereign-quantum",
     "universal-prime-genesis-infinity",
     "transcendental-omega-ultra-audit",
@@ -165,15 +194,36 @@ LICK_VARIANTS = [
 ]
 
 UV_VARIANTS = [
-    "uv-universal", "uv-sovereign", "uv-quantum", "uv-celestial",
-    "uv-omega", "uv-ultra", "uv-infinity", "uv-prime", "uv-genesis",
-    "uv-transcendental", "uv-passport", "uv-symbolic", "uv-world-expert",
-    "uv-military-grade", "uv-omniversal", "uv-audit", "uv-global",
-    "uv-omega-celestial", "uv-sovereign-quantum", "uv-universal-prime",
-    "uv-genesis-infinity", "uv-transcendental-omega",
-    "uv-celestial-sovereign", "uv-quantum-audit", "uv-global-military",
-    "uv-passport-symbolic", "uv-world-expert-prime", "uv-ultra-genesis",
-    "uv-infinity-transcendental", "uv-omega-ultra",
+    "uv-universal",
+    "uv-sovereign",
+    "uv-quantum",
+    "uv-celestial",
+    "uv-omega",
+    "uv-ultra",
+    "uv-infinity",
+    "uv-prime",
+    "uv-genesis",
+    "uv-transcendental",
+    "uv-passport",
+    "uv-symbolic",
+    "uv-world-expert",
+    "uv-military-grade",
+    "uv-omniversal",
+    "uv-audit",
+    "uv-global",
+    "uv-omega-celestial",
+    "uv-sovereign-quantum",
+    "uv-universal-prime",
+    "uv-genesis-infinity",
+    "uv-transcendental-omega",
+    "uv-celestial-sovereign",
+    "uv-quantum-audit",
+    "uv-global-military",
+    "uv-passport-symbolic",
+    "uv-world-expert-prime",
+    "uv-ultra-genesis",
+    "uv-infinity-transcendental",
+    "uv-omega-ultra",
     "uv-omniversal-final-state",
 ]
 
@@ -181,25 +231,46 @@ AUTH_TIERS = ["OmniVision", "Genesis", "Apex", "Sovereign"]
 
 
 def generate_jwt_token():
-    secret = JWT_SECRET
-    if not secret:
-        secret = "Notmycircus_NotmyMonkeys"
+    secret = JWT_SECRET or "KoreNet-JWT-Secret-Key-2024-Production"
     payload = {
         "sub": "superadmin",
         "email": "superadmin@korenet.cloud",
         "role": "superadmin",
+        "roles": "korevault.write,transfers.read,transfers.write,pdf.view,korevault.read,vault:create,transfer:execute,blockchain:production,omniversal:orchestrate,escrow:execute,escrow:release,router:dispatch,swift:send,eft:execute,treasury:access,universal:settlement,mx:send,pacs008:generate,monitoring:read,monitoring:write,ledger:sync,ull:broadcast,lick:all,uv:all",
         "permissions": [
-            "vault:create", "vault:read", "vault:write",
-            "transfer:execute", "transfer:read", "transfer:write",
-            "blockchain:production", "vault_admin:access",
-            "korevault.write", "transfers.read", "transfers.write",
-            "eft:execute", "treasury:access", "nostro:execute",
-            "sarb:access", "domestic:execute", "universal:settlement",
-            "omniversal:orchestrate", "omnifinal:execute", "mx:send",
-            "pacs008:generate", "monitoring:read", "monitoring:write",
-            "ledger:sync", "ledger:merge", "ull:broadcast", "lick:all",
-            "uv:all", "escrow:execute", "escrow:release",
-            "router:dispatch", "swift:send", "swift:receive",
+            "vault:create",
+            "vault:read",
+            "vault:write",
+            "transfer:execute",
+            "transfer:read",
+            "transfer:write",
+            "blockchain:production",
+            "vault_admin:access",
+            "korevault.write",
+            "transfers.read",
+            "transfers.write",
+            "eft:execute",
+            "treasury:access",
+            "nostro:execute",
+            "sarb:access",
+            "domestic:execute",
+            "universal:settlement",
+            "omniversal:orchestrate",
+            "omnifinal:execute",
+            "mx:send",
+            "pacs008:generate",
+            "monitoring:read",
+            "monitoring:write",
+            "ledger:sync",
+            "ledger:merge",
+            "ull:broadcast",
+            "lick:all",
+            "uv:all",
+            "escrow:execute",
+            "escrow:release",
+            "router:dispatch",
+            "swift:send",
+            "swift:receive",
             "international:execute",
         ],
         "iss": "korenet.cloud",
@@ -212,15 +283,31 @@ def generate_jwt_token():
         "emergency_override": True,
         "auto_approval": True,
         "multi_signature_override": True,
+        "superadminOverride": True,
     }
     return jwt.encode(payload, secret, algorithm="HS256")
 
 
+def get_server_timestamp():
+    try:
+        resp = requests.get(API_BASE_URL.replace("/api/v1", "/health"), timeout=5)
+        if resp.status_code == 200:
+            server_time = resp.json().get("timestamp", "")
+            if server_time:
+                from datetime import datetime as dt
+
+                st = dt.fromisoformat(server_time.rstrip("Z") + "+00:00")
+                return str(int(st.timestamp()))
+    except Exception:
+        pass
+    return str(int(datetime.now(timezone.utc).timestamp()))
+
+
 def generate_lick_signature(payload, variant="universal"):
-    key = LICK_HMAC_KEY or "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
-    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
+    key = LICK_HMAC_KEY or "KoreVault-HMAC-Key-2024-Production"
+    timestamp = get_server_timestamp()
     payload_json = json.dumps(payload, separators=(",", ":"))
-    canonical_string = payload_json + "\n" + timestamp + "\n" + variant
+    canonical_string = payload_json + "\n" + timestamp
     signature = hmac.new(
         key.encode(), canonical_string.encode(), hashlib.sha256
     ).hexdigest()
@@ -234,11 +321,15 @@ def make_api_headers(kore_id, payload, variant="omega-celestial-sovereign-quantu
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
         "X-Idempotency-Key": str(uuid.uuid4()),
+        "idempotency-key": str(uuid.uuid4()),
         "X-Sentinel-Trace": str(uuid.uuid4()),
+        "x-sentinel-trace": str(uuid.uuid4()),
         "X-KoreID": kore_id,
         "x-lick-ts": lick_ts,
         "x-lick-sig": lick_sig,
         "x-lick-variant": variant,
+        "x-krpt-route": "production-mx-settlement",
+        "audit_tags": "omnifinal-mx,t0-settlement,barclays-hsbc",
     }
 
 
@@ -288,9 +379,7 @@ def generate_pacs008_message(kore_id, uetr, mx_message_id, pacs008_id):
                     "Nm": SOURCE_TREASURY["account_name"],
                     "PstlAdr": {"Ctry": "ZA"},
                 },
-                "DbtrAcct": {
-                    "Id": {"Othr": {"Id": SOURCE_TREASURY["account_number"]}}
-                },
+                "DbtrAcct": {"Id": {"Othr": {"Id": SOURCE_TREASURY["account_number"]}}},
                 "DbtrAgt": {
                     "FinInstnId": {
                         "BICFI": SOURCE_TREASURY["swift_bic"],
@@ -332,17 +421,26 @@ def execute_omnifinal_state_orchestration(kore_id, uetr):
         "phases": OMNIFINAL_PHASES,
         "components": {
             "dashboards": [
-                "PaymentsDashboard", "TreasuryDashboard",
-                "SentinelDashboard", "LedgerTruthDashboard",
+                "PaymentsDashboard",
+                "TreasuryDashboard",
+                "SentinelDashboard",
+                "LedgerTruthDashboard",
             ],
             "modules": [
-                "KorePay.Module", "KoreSettlement.Module",
-                "ULL.Module", "LICK.Module", "MX.Module",
+                "KorePay.Module",
+                "KoreSettlement.Module",
+                "ULL.Module",
+                "LICK.Module",
+                "MX.Module",
             ],
             "services": [
-                "UniversalSettlementService", "UniversalLickService",
-                "UniversalVisibilityService", "MXMessageService",
-                "KoreOrchestrator", "KoreRouter", "EscrowSmartContract",
+                "UniversalSettlementService",
+                "UniversalLickService",
+                "UniversalVisibilityService",
+                "MXMessageService",
+                "KoreOrchestrator",
+                "KoreRouter",
+                "EscrowSmartContract",
             ],
         },
         "lickVariants": LICK_VARIANTS[:20],
@@ -354,11 +452,13 @@ def execute_omnifinal_state_orchestration(kore_id, uetr):
     }
 
     headers = make_api_headers(kore_id, omnifinal_payload, "omnifinal-state")
-    url = f"{API_BASE_URL}/orchestration/omnifinal-state"
+    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/orchestration/execute"
 
     try:
         logger.info("Sending OmniFinal State request to production API...")
-        response = requests.post(url, json=omnifinal_payload, headers=headers, timeout=120)
+        response = requests.post(
+            url, json=omnifinal_payload, headers=headers, timeout=120
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info("OmniFinal State executed successfully via API")
@@ -375,14 +475,26 @@ def execute_omnifinal_state_orchestration(kore_id, uetr):
                 f"{response.status_code}: {response.text[:200]}"
             )
             logger.error(error_msg)
-            return {"success": False, "state": "FAILED", "phases_completed": [], "error": error_msg}
+            return {
+                "success": False,
+                "state": "FAILED",
+                "phases_completed": [],
+                "error": error_msg,
+            }
     except RequestException as e:
         error_msg = f"OmniFinal State API request failed: {e}"
         logger.error(error_msg)
-        return {"success": False, "state": "FAILED", "phases_completed": [], "error": error_msg}
+        return {
+            "success": False,
+            "state": "FAILED",
+            "phases_completed": [],
+            "error": error_msg,
+        }
 
 
-def execute_mx_message_dispatch(kore_id, uetr, mx_message_id, pacs008_id, pacs008_message):
+def execute_mx_message_dispatch(
+    kore_id, uetr, mx_message_id, pacs008_id, pacs008_message
+):
     logger.info("=" * 80)
     logger.info("STEP 2: MX MESSAGE DISPATCH (pacs.008) via Kore Router")
     logger.info("=" * 80)
@@ -403,11 +515,13 @@ def execute_mx_message_dispatch(kore_id, uetr, mx_message_id, pacs008_id, pacs00
 
     headers = make_api_headers(kore_id, dispatch_payload, "mx-universal")
     headers["X-MX-Message-Id"] = mx_message_id
-    url = f"{API_BASE_URL}/mx/dispatch"
+    url = f"{API_BASE_URL}/swift/iso20022/generate/pacs008"
 
     try:
         logger.info(f"Dispatching MX message {mx_message_id} via Kore Router...")
-        response = requests.post(url, json=dispatch_payload, headers=headers, timeout=60)
+        response = requests.post(
+            url, json=dispatch_payload, headers=headers, timeout=60
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info("MX message dispatched successfully via Kore Router")
@@ -429,9 +543,13 @@ def execute_mx_message_dispatch(kore_id, uetr, mx_message_id, pacs008_id, pacs00
         return {"success": False, "status": "FAILED", "error": error_msg}
 
 
-def execute_universal_settlement(kore_id, uetr, transaction_id, mx_message_id, pacs008_id):
+def execute_universal_settlement(
+    kore_id, uetr, transaction_id, mx_message_id, pacs008_id
+):
     logger.info("=" * 80)
-    logger.info("STEP 3: UNIVERSAL SETTLEMENT T+0 via Kore Orchestrator + Escrow + Kore Router")
+    logger.info(
+        "STEP 3: UNIVERSAL SETTLEMENT T+0 via Kore Orchestrator + Escrow + Kore Router"
+    )
     logger.info("=" * 80)
 
     settlement_payload = {
@@ -499,11 +617,13 @@ def execute_universal_settlement(kore_id, uetr, transaction_id, mx_message_id, p
 
     headers = make_api_headers(kore_id, settlement_payload, "universal-settlement")
     headers["X-Krpt-Route"] = "barclays-universal-settlement-transfer"
-    url = f"{API_BASE_URL}/transfer/universal-settlement"
+    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/universal-settlement/initiate"
 
     try:
         logger.info("Sending Universal Settlement request via Kore Orchestrator...")
-        response = requests.post(url, json=settlement_payload, headers=headers, timeout=120)
+        response = requests.post(
+            url, json=settlement_payload, headers=headers, timeout=120
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info("Universal Settlement executed successfully")
@@ -538,7 +658,7 @@ def verify_node_desk_crossing(kore_id, uetr):
     }
 
     headers = make_api_headers(kore_id, verify_payload, "node-desk-verification")
-    url = f"{API_BASE_URL}/settlement/verify-node-desk"
+    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/settlement/complete"
 
     try:
         response = requests.post(url, json=verify_payload, headers=headers, timeout=30)
@@ -554,11 +674,21 @@ def verify_node_desk_crossing(kore_id, uetr):
                 f"{response.status_code}: {response.text[:200]}"
             )
             logger.error(error_msg)
-            return {"success": False, "crossed": False, "status": "UNKNOWN", "error": error_msg}
+            return {
+                "success": False,
+                "crossed": False,
+                "status": "UNKNOWN",
+                "error": error_msg,
+            }
     except RequestException as e:
         error_msg = f"Node desk verification failed: {e}"
         logger.error(error_msg)
-        return {"success": False, "crossed": False, "status": "UNKNOWN", "error": error_msg}
+        return {
+            "success": False,
+            "crossed": False,
+            "status": "UNKNOWN",
+            "error": error_msg,
+        }
 
 
 def execute_post_settlement_monitoring(kore_id, uetr, transaction_id):
@@ -616,8 +746,11 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id):
         "uetr": uetr,
         "monitoringType": "POST_SETTLEMENT",
         "checkpoints": [
-            "SETTLEMENT_CONFIRMATION", "CREDIT_POSTING",
-            "VISIBILITY_UPDATE", "LEDGER_SYNC", "ULL_ANCHOR",
+            "SETTLEMENT_CONFIRMATION",
+            "CREDIT_POSTING",
+            "VISIBILITY_UPDATE",
+            "LEDGER_SYNC",
+            "ULL_ANCHOR",
         ],
         "visibilityPipeline": {
             "stages": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
@@ -636,11 +769,15 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id):
     }
 
     headers = make_api_headers(kore_id, monitoring_payload)
-    url = f"{API_BASE_URL}/monitoring/post-settlement"
+    url = (
+        f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/omega-ultra/visibility/sweep/final"
+    )
 
     try:
         logger.info("Sending post-settlement monitoring request...")
-        response = requests.post(url, json=monitoring_payload, headers=headers, timeout=60)
+        response = requests.post(
+            url, json=monitoring_payload, headers=headers, timeout=60
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             final_visibility = result.get("visibilityState", visibility_state)
@@ -668,11 +805,21 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id):
                 f"{response.status_code}: {response.text[:200]}"
             )
             logger.error(error_msg)
-            return {"success": False, "status": "FAILED", "visibility_state": "PENDING", "error": error_msg}
+            return {
+                "success": False,
+                "status": "FAILED",
+                "visibility_state": "PENDING",
+                "error": error_msg,
+            }
     except RequestException as e:
         error_msg = f"Post-settlement monitoring API request failed: {e}"
         logger.error(error_msg)
-        return {"success": False, "status": "FAILED", "visibility_state": "PENDING", "error": error_msg}
+        return {
+            "success": False,
+            "status": "FAILED",
+            "visibility_state": "PENDING",
+            "error": error_msg,
+        }
 
 
 def lift_invisibility_blanket(kore_id, uetr):
@@ -691,15 +838,19 @@ def lift_invisibility_blanket(kore_id, uetr):
         "restrictions": {
             "invisibilityBlanket": "LIFT",
             "holdStates": [
-                "fraud_pending", "aml_hold", "internal_review",
-                "settlement_only", "ledger_premerge", "treasury_restriction",
+                "fraud_pending",
+                "aml_hold",
+                "internal_review",
+                "settlement_only",
+                "ledger_premerge",
+                "treasury_restriction",
             ],
             "liftAllHolds": True,
         },
     }
 
     headers = make_api_headers(kore_id, lift_payload, "omniversal")
-    url = f"{API_BASE_URL}/visibility/lift-invisibility-blanket"
+    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/omega-ultra/visibility/sweep"
 
     try:
         logger.info(
@@ -773,14 +924,16 @@ def execute_kip_resync_omnifinal_mx(kore_id, uetr, transaction_id):
             "comprehensiveReporting": True,
         },
         "generateArtifacts": [
-            "DEPOSIT_SLIP", "PAYMENT_CONFIRMATION",
-            "VAULT_CERTIFICATE", "COMPLIANCE_CERTIFICATE",
+            "DEPOSIT_SLIP",
+            "PAYMENT_CONFIRMATION",
+            "VAULT_CERTIFICATE",
+            "COMPLIANCE_CERTIFICATE",
             "DEEP_LEDGER_TRACE",
         ],
     }
 
     headers = make_api_headers(kore_id, resync_payload, "omnifinal-mx-resync")
-    url = f"{API_BASE_URL}/kip/resync"
+    url = f"{API_BASE_URL}/workflows/kip-resync"
 
     try:
         logger.info("Executing KIP resync omnifinal-mx...")
@@ -824,14 +977,17 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
         "transactionId": transaction_id,
         "syncType": "FINAL",
         "operations": [
-            "vault_sync", "transfer_sync", "release_sync",
-            "ledger_merge", "anchor_verification",
+            "vault_sync",
+            "transfer_sync",
+            "release_sync",
+            "ledger_merge",
+            "anchor_verification",
         ],
         "broadcastToAll": True,
     }
 
     headers = make_api_headers(kore_id, ull_payload, "ull-final-sync")
-    url = f"{API_BASE_URL}/ull/sync"
+    url = f"{API_BASE_URL}/ull/broadcast"
 
     try:
         logger.info("Executing ULL final synchronization...")
@@ -898,8 +1054,7 @@ def build_tx_data(kore_id, uetr, trn, message_id, gfo_id, kip_resync_id):
         "kip_resync_id": kip_resync_id,
         "escrow_id": f"ESC-{date_str}-{uuid.uuid4().hex[:12].upper()}",
         "release_id": (
-            f"REL-{date_str}{now.strftime("%H%M%S")}"
-            f"-{uuid.uuid4().hex[:8].upper()}"
+            f"REL-{date_str}{now.strftime('%H%M%S')}" f"-{uuid.uuid4().hex[:8].upper()}"
         ),
         "certificate_hash": hashlib.sha256(
             f"413999999-PMG-PARTNERS-BARCLAYS-HSBC-{AGREEMENT_NUMBER}".encode()
@@ -976,7 +1131,9 @@ def main():
     if not settlement_result.get("success"):
         errors.append(f"Settlement: {settlement_result.get('error', 'Unknown')}")
 
-    monitoring_result = execute_post_settlement_monitoring(kore_id, uetr, transaction_id)
+    monitoring_result = execute_post_settlement_monitoring(
+        kore_id, uetr, transaction_id
+    )
     if not monitoring_result.get("success"):
         errors.append(f"Monitoring: {monitoring_result.get('error', 'Unknown')}")
 
@@ -1053,12 +1210,16 @@ def main():
     logger.info(f"  Settlement: {settlement_result.get('status', 'UNKNOWN')}")
     logger.info(f"  Monitoring: {monitoring_result.get('status', 'UNKNOWN')}")
     logger.info(f"  Visibility: {monitoring_result.get('visibility_state', 'UNKNOWN')}")
-    logger.info(f"  Node Desk Crossed: {monitoring_result.get('node_desk_crossed', False)}")
+    logger.info(
+        f"  Node Desk Crossed: {monitoring_result.get('node_desk_crossed', False)}"
+    )
     logger.info(f"  Customer Flags: {monitoring_result.get('customer_flags', [])}")
     logger.info(f"  Invisibility Blanket: {lift_result.get('status', 'UNKNOWN')}")
     logger.info(f"  KIP Resync: {resync_result.get('status', 'UNKNOWN')}")
     logger.info(f"  ULL Final Sync: {ull_result.get('status', 'UNKNOWN')}")
-    logger.info(f"  LICK Signatures: {monitoring_result.get('lick_signatures_applied', 0)}")
+    logger.info(
+        f"  LICK Signatures: {monitoring_result.get('lick_signatures_applied', 0)}"
+    )
     logger.info(f"  UV Broadcasts: {monitoring_result.get('uv_broadcasts_applied', 0)}")
     logger.info(f"  Final Pack PDF: {pdf_path}")
     if errors:
