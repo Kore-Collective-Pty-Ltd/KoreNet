@@ -1,0 +1,286 @@
+using Microsoft.AspNetCore.Mvc;
+using Common.Fabric.FinancialTruthEnforcement.Interfaces;
+using Common.Fabric.FinancialTruthEnforcement.Models;
+using Common.Fabric.Audit;
+using Common.Fabric.Security;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/v1/financial-truth")]
+    public class FinancialTruthController : ControllerBase
+    {
+        private readonly IAPOStateService _apoStateService;
+        private readonly IDoubleCreditGuard _doubleCreditGuard;
+        private readonly ITripleAuditService _tripleAudit;
+        private readonly IFinancialTruthEnforcementService _financialTruth;
+        private readonly ISettlementVerificationService _settlementVerification;
+        private readonly ILickSigner _lickSigner;
+        private readonly ILogger<FinancialTruthController> _logger;
+
+        public FinancialTruthController(
+            IAPOStateService apoStateService,
+            IDoubleCreditGuard doubleCreditGuard,
+            ITripleAuditService tripleAudit,
+            IFinancialTruthEnforcementService financialTruth,
+            ISettlementVerificationService settlementVerification,
+            ILickSigner lickSigner,
+            ILogger<FinancialTruthController> logger)
+        {
+            _apoStateService = apoStateService;
+            _doubleCreditGuard = doubleCreditGuard;
+            _tripleAudit = tripleAudit;
+            _financialTruth = financialTruth;
+            _settlementVerification = settlementVerification;
+            _lickSigner = lickSigner;
+            _logger = logger;
+        }
+
+        [HttpPost("apo/set-ledger-state")]
+        public async Task<IActionResult> SetLedgerState([FromBody] SetLedgerStateRequest request, CancellationToken ct)
+        {
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var sig = _lickSigner.Sign($"SET_LEDGER:{request.TransactionId}:{request.CoreStatus}:{request.KoreStatus}:{ts}", ts);
+
+            await _apoStateService.SetLedgerStateAsync(
+                request.TransactionId,
+                request.CoreStatus,
+                request.KoreStatus,
+                request.Uetr,
+                request.Uip);
+
+            await _tripleAudit.LogToAllChannelsAsync(
+                "LEDGER_STATE_SET",
+                request.TransactionId,
+                new { request.TransactionId, request.CoreStatus, request.KoreStatus, request.Uetr, request.Uip },
+                sig, ts, ct);
+
+            _logger.LogInformation("Ledger state set for {TransactionId}: Core={Core}, Kore={Kore} [LICK-signed, triple-audited]",
+                request.TransactionId, request.CoreStatus, request.KoreStatus);
+
+            return Ok(new { status = "LEDGER_STATE_SET", request.TransactionId, request.CoreStatus, request.KoreStatus, lickTimestamp = ts });
+        }
+
+        [HttpPost("apo/transition")]
+        public async Task<IActionResult> TransitionState([FromBody] TransitionStateRequest request, CancellationToken ct)
+        {
+            var transition = await _apoStateService.TransitionStateAsync(request.TransactionId, request.TargetState, ct);
+
+            return Ok(new
+            {
+                status = transition.AllPrerequisitesMet ? "TRANSITION_COMPLETED" : "TRANSITION_BLOCKED",
+                transition.TransitionId,
+                transition.TransactionId,
+                transition.Uetr,
+                transition.UetrFormatted,
+                uetrOpenToReceiver = transition.UetrOpenToReceiver,
+                transition.Uip,
+                uipVisible = transition.UipVisible,
+                fromState = transition.FromState.ToString(),
+                toState = transition.ToState.ToString(),
+                transition.PASARailVerified,
+                transition.NodeDeskConfirmation,
+                transition.AllPrerequisitesMet,
+                transition.Reason,
+                transition.Prerequisites,
+                transitionedAt = transition.TransitionedAt
+            });
+        }
+
+        [HttpGet("apo/state/{transactionId}")]
+        public async Task<IActionResult> GetCurrentState(string transactionId, CancellationToken ct)
+        {
+            var state = await _apoStateService.GetCurrentStateAsync(transactionId, ct);
+            return Ok(new { transactionId, currentState = state.ToString() });
+        }
+
+        [HttpGet("apo/history/{transactionId}")]
+        public async Task<IActionResult> GetTransitionHistory(string transactionId, CancellationToken ct)
+        {
+            var history = await _apoStateService.GetTransitionHistoryAsync(transactionId, ct);
+            return Ok(new { transactionId, transitions = history.Select(t => new
+            {
+                t.TransitionId,
+                t.Uetr,
+                t.UetrFormatted,
+                uetrOpenToReceiver = t.UetrOpenToReceiver,
+                t.Uip,
+                uipVisible = t.UipVisible,
+                fromState = t.FromState.ToString(),
+                toState = t.ToState.ToString(),
+                t.PASARailVerified,
+                t.NodeDeskConfirmation,
+                t.AllPrerequisitesMet,
+                t.Reason,
+                t.TransitionedAt
+            })});
+        }
+
+        [HttpGet("apo/requirements/{state}")]
+        public async Task<IActionResult> GetStateRequirements(APOState state, CancellationToken ct)
+        {
+            var requirements = await _apoStateService.GetStateRequirementsAsync(state, ct);
+            return Ok(requirements);
+        }
+
+        [HttpGet("double-credit/check/{transactionId}")]
+        public async Task<IActionResult> CheckDoubleCredit(string transactionId, CancellationToken ct)
+        {
+            var hasBeenCredited = await _doubleCreditGuard.HasBeenCreditedAsync(transactionId, ct);
+            return Ok(new { transactionId, hasBeenCredited });
+        }
+
+        [HttpPost("settlement/verify")]
+        public async Task<IActionResult> VerifySettlement([FromBody] VerifySettlementRequest request, CancellationToken ct)
+        {
+            var verification = await _settlementVerification.VerifySettlementAsync(request.TransactionId, ct);
+            return Ok(verification);
+        }
+
+        [HttpPost("settlement/verify-pasa")]
+        public async Task<IActionResult> VerifyPASARail([FromBody] VerifySettlementRequest request, CancellationToken ct)
+        {
+            var result = await _settlementVerification.VerifyPASARailCrossingAsync(request.TransactionId, ct);
+            return Ok(new { transactionId = request.TransactionId, pasaRailCrossed = result });
+        }
+
+        [HttpGet("settlement/truth-status")]
+        public async Task<IActionResult> GetSettlementTruthStatus(CancellationToken ct)
+        {
+            var status = await _settlementVerification.GetSettlementTruthStatusAsync(ct);
+            return Ok(status);
+        }
+
+        [HttpGet("assess")]
+        public async Task<IActionResult> AssessFinancialTruth(CancellationToken ct)
+        {
+            var state = await _financialTruth.AssessFinancialTruthAsync(ct);
+            return Ok(state);
+        }
+
+        [HttpPost("enforce")]
+        public async Task<IActionResult> EnforceFinancialTruth([FromBody] EnforceRequest request, CancellationToken ct)
+        {
+            var result = await _financialTruth.EnforceFinancialTruthAsync(request.TransactionId, ct);
+            return Ok(new { transactionId = request.TransactionId, enforced = result });
+        }
+
+        [HttpPost("validate-money")]
+        public async Task<IActionResult> ValidateMoneyExists([FromBody] EnforceRequest request, CancellationToken ct)
+        {
+            var exists = await _financialTruth.ValidateMoneyExistsAsync(request.TransactionId, ct);
+            return Ok(new { transactionId = request.TransactionId, moneyExists = exists });
+        }
+
+        [HttpGet("violations")]
+        public async Task<IActionResult> GetActiveViolations(CancellationToken ct)
+        {
+            var violations = await _financialTruth.GetActiveViolationsAsync(ct);
+            return Ok(new { count = violations.Count, violations });
+        }
+
+        [HttpGet("truth-score")]
+        public async Task<IActionResult> GetTruthScore(CancellationToken ct)
+        {
+            var score = await _financialTruth.GetOverallTruthScoreAsync(ct);
+            return Ok(new { overallTruthScore = score });
+        }
+
+        [HttpPost("apo/full-pipeline")]
+        public async Task<IActionResult> RunFullAPOPipeline([FromBody] FullPipelineRequest request, CancellationToken ct)
+        {
+            var results = new List<object>();
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+            await _apoStateService.SetLedgerStateAsync(
+                request.TransactionId,
+                request.CoreStatus,
+                request.KoreStatus,
+                request.Uetr,
+                request.Uip);
+
+            var sig = _lickSigner.Sign($"FULL_PIPELINE:{request.TransactionId}:{ts}", ts);
+            await _tripleAudit.LogToAllChannelsAsync(
+                "APO_FULL_PIPELINE_STARTED",
+                request.TransactionId,
+                new { request.TransactionId, request.Uetr, request.Uip },
+                sig, ts, ct);
+
+            var states = new[] { APOState.Visible, APOState.Dependable, APOState.Available, APOState.Spendable };
+
+            foreach (var targetState in states)
+            {
+                var transition = await _apoStateService.TransitionStateAsync(request.TransactionId, targetState, ct);
+                results.Add(new
+                {
+                    step = targetState.ToString(),
+                    status = transition.AllPrerequisitesMet ? "COMPLETED" : "BLOCKED",
+                    transition.TransitionId,
+                    transition.Uetr,
+                    transition.UetrFormatted,
+                    uetrOpenToReceiver = transition.UetrOpenToReceiver,
+                    transition.Uip,
+                    uipVisible = transition.UipVisible,
+                    fromState = transition.FromState.ToString(),
+                    toState = transition.ToState.ToString(),
+                    transition.PASARailVerified,
+                    transition.NodeDeskConfirmation,
+                    transition.AllPrerequisitesMet,
+                    transition.Reason,
+                    transition.TransitionedAt
+                });
+
+                if (!transition.AllPrerequisitesMet)
+                    break;
+            }
+
+            var history = await _apoStateService.GetTransitionHistoryAsync(request.TransactionId, ct);
+            var currentState = await _apoStateService.GetCurrentStateAsync(request.TransactionId, ct);
+            var hasBeenCredited = await _doubleCreditGuard.HasBeenCreditedAsync(request.TransactionId, ct);
+
+            return Ok(new
+            {
+                transactionId = request.TransactionId,
+                finalState = currentState.ToString(),
+                hasBeenCredited,
+                pipelineSteps = results,
+                totalTransitions = history.Count,
+                timestamp = DateTime.UtcNow
+            });
+        }
+    }
+
+    public class SetLedgerStateRequest
+    {
+        public string TransactionId { get; set; } = string.Empty;
+        public CoreStatus CoreStatus { get; set; }
+        public KoreStatus KoreStatus { get; set; }
+        public string Uetr { get; set; } = string.Empty;
+        public string Uip { get; set; } = string.Empty;
+    }
+
+    public class TransitionStateRequest
+    {
+        public string TransactionId { get; set; } = string.Empty;
+        public APOState TargetState { get; set; }
+    }
+
+    public class VerifySettlementRequest
+    {
+        public string TransactionId { get; set; } = string.Empty;
+    }
+
+    public class EnforceRequest
+    {
+        public string TransactionId { get; set; } = string.Empty;
+    }
+
+    public class FullPipelineRequest
+    {
+        public string TransactionId { get; set; } = string.Empty;
+        public CoreStatus CoreStatus { get; set; } = CoreStatus.POSTED;
+        public KoreStatus KoreStatus { get; set; } = KoreStatus.SYNCED;
+        public string Uetr { get; set; } = string.Empty;
+        public string Uip { get; set; } = string.Empty;
+    }
+}
