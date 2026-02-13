@@ -92,6 +92,7 @@ builder.Services.AddSingleton<global::Common.Fabric.Security.IMilitaryGradeSecur
 builder.Services.AddSingleton<global::Common.Fabric.Security.IIntrusionDetectionSystem, global::Common.Fabric.Security.IntrusionDetectionSystem>();
 builder.Services.AddScoped<global::Common.Fabric.Configuration.IConfigurationManager, global::Common.Fabric.Configuration.ConfigurationManager>();
 builder.Services.AddScoped<global::Common.Fabric.Services.ICISVerificationService, global::Common.Fabric.Services.CISVerificationService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IEliteKycProfileService, global::Common.Fabric.Services.EliteKycProfileService>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IRegulatoryComplianceService, global::Common.Fabric.Compliance.RegulatoryComplianceService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.ITreasuryPidRegistrationService, global::Common.Fabric.Services.TreasuryPidRegistrationService>();
 builder.Services.AddScoped<global::Common.Fabric.Logging.IStructuredLogger, global::Common.Fabric.Logging.StructuredLogger>();
