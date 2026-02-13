@@ -397,64 +397,7 @@ namespace Common.Fabric.Services
             }
             return Convert.ToBase64String(keyBytes);
         }
-    }
 
-    public class LickSignatureResult
-    {
-        public bool Success { get; set; }
-        public string Signature { get; set; } = string.Empty;
-        public string Timestamp { get; set; } = string.Empty;
-        public string Nonce { get; set; } = string.Empty;
-        public string SignerId { get; set; } = string.Empty;
-        public string SignatureAlgorithm { get; set; } = string.Empty;
-        public DateTime GeneratedAt { get; set; }
-        public string ErrorMessage { get; set; } = string.Empty;
-    }
-
-    public class LickValidationResult
-    {
-        public bool IsValid { get; set; }
-        public string SignerId { get; set; } = string.Empty;
-        public DateTime ValidatedAt { get; set; }
-        public string ValidationMethod { get; set; } = string.Empty;
-        public string ComplianceLevel { get; set; } = string.Empty;
-        public string ErrorMessage { get; set; } = string.Empty;
-    }
-
-    public class LickKeyRotationResult
-    {
-        public bool Success { get; set; }
-        public string KeyDomain { get; set; } = string.Empty;
-        public string OldKeyId { get; set; } = string.Empty;
-        public string NewKeyId { get; set; } = string.Empty;
-        public DateTime RotatedAt { get; set; }
-        public DateTime GracePeriodEnd { get; set; }
-        public string ErrorMessage { get; set; } = string.Empty;
-    }
-
-    public class MultiSigValidationResult
-    {
-        public bool IsValid { get; set; }
-        public int RequiredSignatures { get; set; }
-        public int ReceivedSignatures { get; set; }
-        public int ValidSignatures { get; set; }
-        public List<string> SignerIds { get; set; } = new();
-        public DateTime ValidatedAt { get; set; }
-        public string ErrorMessage { get; set; } = string.Empty;
-    }
-
-    public class EscrowSignatureResult
-    {
-        public bool Success { get; set; }
-        public string EscrowId { get; set; } = string.Empty;
-        public string Operation { get; set; } = string.Empty;
-        public string SignerId { get; set; } = string.Empty;
-        public string Signature { get; set; } = string.Empty;
-        public string Timestamp { get; set; } = string.Empty;
-        public string Nonce { get; set; } = string.Empty;
-        public DateTime GeneratedAt { get; set; }
-        public string ErrorMessage { get; set; } = string.Empty;
-    
         private readonly Dictionary<string, string> _variantKeyDomains = new()
         {
             ["standard"] = "LICK_KEY_STANDARD",
@@ -537,6 +480,63 @@ namespace Common.Fabric.Services
 
             return results;
         }
+    }
 
+    public class LickSignatureResult
+    {
+        public bool Success { get; set; }
+        public string Signature { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+        public string Nonce { get; set; } = string.Empty;
+        public string SignerId { get; set; } = string.Empty;
+        public string SignatureAlgorithm { get; set; } = string.Empty;
+        public DateTime GeneratedAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class LickValidationResult
+    {
+        public bool IsValid { get; set; }
+        public string SignerId { get; set; } = string.Empty;
+        public DateTime ValidatedAt { get; set; }
+        public string ValidationMethod { get; set; } = string.Empty;
+        public string ComplianceLevel { get; set; } = string.Empty;
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class LickKeyRotationResult
+    {
+        public bool Success { get; set; }
+        public string KeyDomain { get; set; } = string.Empty;
+        public string OldKeyId { get; set; } = string.Empty;
+        public string NewKeyId { get; set; } = string.Empty;
+        public DateTime RotatedAt { get; set; }
+        public DateTime GracePeriodEnd { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+    }
+
+    public class MultiSigValidationResult
+    {
+        public bool IsValid { get; set; }
+        public int RequiredSignatures { get; set; }
+        public int ReceivedSignatures { get; set; }
+        public int ValidSignatures { get; set; }
+        public List<string> SignerIds { get; set; } = new();
+        public DateTime ValidatedAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class EscrowSignatureResult
+    {
+        public bool Success { get; set; }
+        public string EscrowId { get; set; } = string.Empty;
+        public string Operation { get; set; } = string.Empty;
+        public string SignerId { get; set; } = string.Empty;
+        public string Signature { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+        public string Nonce { get; set; } = string.Empty;
+        public DateTime GeneratedAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
     }
 }
