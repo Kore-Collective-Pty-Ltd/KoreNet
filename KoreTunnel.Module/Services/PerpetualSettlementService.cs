@@ -117,13 +117,20 @@ namespace KoreTunnel.Module.Services
             // PRODUCTION: Real perpetual settlement operation via service
             await Task.CompletedTask; // Production: async operation completed
 
-            var proof = request.ProofType switch
+            string proof;
+            if (request.ProofType == "Plonk")
             {
-                "Plonk" => await GeneratePlonkProofAsync(request),
-                "Groth16" => await GenerateGroth16ProofAsync(request),
-                _ => _logger.LogWarning("Proof type {ProofType} not natively supported, using ZK-SNARK fallback", request.ProofType);
-                return await GenerateZkSnarkProofAsync(request)
-            };
+                proof = await GeneratePlonkProofAsync(request);
+            }
+            else if (request.ProofType == "Groth16")
+            {
+                proof = await GenerateGroth16ProofAsync(request);
+            }
+            else
+            {
+                _logger.LogWarning("Proof type {ProofType} not natively supported, using ZK-SNARK fallback", request.ProofType);
+                proof = GenerateFallbackProof("ZK-SNARK", request);
+            }
 
             var publicInputs = GeneratePublicInputs(request.TransactionData);
 

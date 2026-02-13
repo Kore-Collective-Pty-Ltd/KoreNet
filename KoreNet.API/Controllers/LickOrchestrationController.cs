@@ -197,7 +197,6 @@ namespace KoreNet.API.Controllers
     public class AutonomousRequest
     {
         public string Context { get; set; } = string.Empty;
-    }
 
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
@@ -219,6 +218,8 @@ namespace KoreNet.API.Controllers
                 },
                 timestamp = DateTime.UtcNow
             });
+        }
+
         
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)

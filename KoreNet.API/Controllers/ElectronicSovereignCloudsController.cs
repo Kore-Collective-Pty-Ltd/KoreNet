@@ -105,7 +105,6 @@ namespace KoreNet.API.Controllers
     {
         public string Jurisdiction { get; set; } = string.Empty;
         public string OperationType { get; set; } = string.Empty;
-    }
 
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
@@ -127,6 +126,8 @@ namespace KoreNet.API.Controllers
                 },
                 timestamp = DateTime.UtcNow
             });
+        }
+
         
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)

@@ -224,7 +224,6 @@ namespace KoreNet.API.Controllers
     {
         public string Signature { get; set; }
         public string AuthorizedBy { get; set; } = "General Benjii";
-    }
 
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
@@ -246,6 +245,8 @@ namespace KoreNet.API.Controllers
                 },
                 timestamp = DateTime.UtcNow
             });
+        }
+
         
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)

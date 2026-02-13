@@ -501,19 +501,21 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-    }
 
     public class UvQueryRequest
     {
         public string EntityId { get; set; } = string.Empty;
         public string? Mode { get; set; } = "full";
         public string? EntityType { get; set; } = "transaction";
-    }
 
     public class BroadcastVerifyRequest
     {
         public string? Scope { get; set; } = "ULL=ALL";
         public string? TransactionId { get; set; }
+    }
+
+    }
+
     
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)

@@ -204,7 +204,6 @@ namespace KoreNet.API.Controllers
     {
         public string? OnSuccess { get; set; }
         public string? OnFailure { get; set; }
-    }
 
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
@@ -226,6 +225,8 @@ namespace KoreNet.API.Controllers
                 },
                 timestamp = DateTime.UtcNow
             });
+        }
+
         
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
