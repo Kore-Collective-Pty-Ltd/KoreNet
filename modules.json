@@ -145,5 +145,12 @@
     "dockerfile": "services/customer-portal/Dockerfile",
     "image": "korenetsacr.azurecr.io/korenet/customer-portal",
     "version": "7.7.7"
+  },
+  {
+    "name": "elite-bank",
+    "path": "services/elite-bank",
+    "dockerfile": "services/elite-bank/Dockerfile",
+    "image": "korenetsacr.azurecr.io/elite-bank",
+    "version": "7.7.7"
   }
 ]
