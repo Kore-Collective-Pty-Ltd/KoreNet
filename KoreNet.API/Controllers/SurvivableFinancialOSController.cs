@@ -215,11 +215,14 @@ public class SurvivableFinancialOSController : ControllerBase
             return StatusCode(500, new { error = "Failed to initiate controlled degradation", message = ex.Message });
         }
     }
-}
 
 public class ControlledDegradationRequest
 {
     public string Reason { get; set; 
+    }
+
+    }
+
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "SurvivableFinancialOS", timestamp = DateTime.UtcNow, version = "7.7.7" });
 
@@ -265,4 +268,3 @@ public class ControlledDegradationRequest
     }
 
 } = string.Empty;
-}

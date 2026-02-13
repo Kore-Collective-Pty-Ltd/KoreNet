@@ -377,7 +377,6 @@ namespace KoreNet.API.Controllers
         public string Url { get; set; } = string.Empty;
         public string[] Events { get; set; } = Array.Empty<string>();
         public string Secret { get; set; } = string.Empty;
-    }
 
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
@@ -399,6 +398,8 @@ namespace KoreNet.API.Controllers
                 },
                 timestamp = DateTime.UtcNow
             });
+        }
+
         
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
