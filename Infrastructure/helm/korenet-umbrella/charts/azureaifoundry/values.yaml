@@ -6,7 +6,7 @@ image:
 service:
   type: ClusterIP
   port: 8080
-  targetPort: 5032
+  targetPort: 8080
   name: http
 ingress:
   enabled: true
@@ -30,6 +30,14 @@ ingress:
       name: '{{ include "azureaifoundry.fullname" . }}'
       port:
         number: 8080
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+
 resources:
   requests:
     cpu: 500m

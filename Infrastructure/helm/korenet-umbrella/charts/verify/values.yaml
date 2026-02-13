@@ -45,8 +45,34 @@ resources:
 env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
   - name: BLOCKCHAIN_MODE
     value: "PRODUCTION"
+  - name: ServiceBus__Namespace
+    value: "korenet-servicebus.servicebus.windows.net"
+  - name: ServiceBus__TopicName
+    value: "korenet-events"
+  - name: ServiceBus__SubscriptionName
+    value: "verify-worker"
+  - name: AZURE_CLIENT_ID
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-id
+        optional: true
+  - name: AZURE_TENANT_ID
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-tenant-id
+        optional: true
+  - name: AZURE_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-secret
+        optional: true
 
 livenessProbe:
   httpGet:
