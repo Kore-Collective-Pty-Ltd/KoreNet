@@ -235,7 +235,7 @@ def generate_jwt_token():
     payload = {
         "sub": "superadmin",
         "email": "superadmin@korenet.cloud",
-        "role": "superadmin",
+        "role": ["superadmin", "transfers.write", "transfers.read", "korevault.write", "korevault.read", "pdf.view"],
         "roles": "korevault.write,transfers.read,transfers.write,pdf.view,korevault.read,vault:create,transfer:execute,blockchain:production,omniversal:orchestrate,escrow:execute,escrow:release,router:dispatch,swift:send,eft:execute,treasury:access,universal:settlement,mx:send,pacs008:generate,monitoring:read,monitoring:write,ledger:sync,ull:broadcast,lick:all,uv:all",
         "permissions": [
             "vault:create",
@@ -431,41 +431,45 @@ def execute_omnifinal_state_orchestration(kore_id, uetr):
     logger.info("=" * 80)
 
     omnifinal_payload = {
-        "koreId": kore_id,
-        "uetr": uetr,
-        "parallelConcurrency": 80,
-        "executionRounds": 1,
-        "phases": OMNIFINAL_PHASES,
-        "components": {
-            "dashboards": [
-                "PaymentsDashboard",
-                "TreasuryDashboard",
-                "SentinelDashboard",
-                "LedgerTruthDashboard",
-            ],
-            "modules": [
-                "KorePay.Module",
-                "KoreSettlement.Module",
-                "ULL.Module",
-                "LICK.Module",
-                "MX.Module",
-            ],
-            "services": [
-                "UniversalSettlementService",
-                "UniversalLickService",
-                "UniversalVisibilityService",
-                "MXMessageService",
-                "KoreOrchestrator",
-                "KoreRouter",
-                "EscrowSmartContract",
-            ],
+        "commandType": 0,
+        "securityLevel": 0,
+        "payload": {
+            "koreId": kore_id,
+            "uetr": uetr,
+            "parallelConcurrency": 80,
+            "executionRounds": 1,
+            "phases": OMNIFINAL_PHASES,
+            "components": {
+                "dashboards": [
+                    "PaymentsDashboard",
+                    "TreasuryDashboard",
+                    "SentinelDashboard",
+                    "LedgerTruthDashboard",
+                ],
+                "modules": [
+                    "KorePay.Module",
+                    "KoreSettlement.Module",
+                    "ULL.Module",
+                    "LICK.Module",
+                    "MX.Module",
+                ],
+                "services": [
+                    "UniversalSettlementService",
+                    "UniversalLickService",
+                    "UniversalVisibilityService",
+                    "MXMessageService",
+                    "KoreOrchestrator",
+                    "KoreRouter",
+                    "EscrowSmartContract",
+                ],
+            },
+            "lickVariants": LICK_VARIANTS[:20],
+            "uvVariants": UV_VARIANTS[:15],
+            "enableAllVariants": True,
+            "productionMode": True,
+            "mxEnabled": True,
+            "universalSettlement": True,
         },
-        "lickVariants": LICK_VARIANTS[:20],
-        "uvVariants": UV_VARIANTS[:15],
-        "enableAllVariants": True,
-        "productionMode": True,
-        "mxEnabled": True,
-        "universalSettlement": True,
     }
 
     headers, body = make_api_headers_and_body(
