@@ -299,6 +299,11 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/customer-portal"
     condition: customer-portal.enabled
+  # Elite Bank Portal - Rails & Bank Management for elite.korenet.cloud and bank.korenet.cloud
+  - name: elite-bank
+    version: 7.7.7
+    repository: "file://./charts/elite-bank"
+    condition: elite-bank.enabled
   # Superadmin Dashboard - Celestial Sovereign Quantum Omega Ultra Prime Infinity+++ Totality
   - name: superadmin-dashboard
     version: 7.7.7
