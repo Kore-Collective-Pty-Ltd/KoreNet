@@ -392,11 +392,48 @@ namespace Common.Fabric.Services
 
             try
             {
+                var nodeDeskStatus = await _nodeDeskService.GetNodeDeskStatusAsync(dealId, ct);
+                var isSwiftGpi = nodeDeskStatus.Found && nodeDeskStatus.Rail == SettlementTruth.PasaRail.SWIFT_GPI;
+
+                if (isSwiftGpi)
+                {
+                    _logger.LogInformation(
+                        "Verifying SWIFT gpi settlement for deal {DealId}, UETR {Uetr}",
+                        dealId, uetr);
+
+                    result.SettlementRail = SettlementTruth.SettlementRailCategory.SWIFT_GPI_INTERNATIONAL;
+                    result.NodeDeskCrossed = nodeDeskStatus.CanBeCredited;
+                    result.SettlementConfirmed = nodeDeskStatus.CanBePosted;
+                    result.CanMarkAsPosted = nodeDeskStatus.CanProgressVisibility;
+                    result.PasaExecutionStatus = nodeDeskStatus.Status.ToString();
+
+                    var trace = await _nodeDeskService.GetNodeDeskTraceAsync(dealId, ct);
+                    result.SwiftGpiStatus = trace.SwiftGpiStatus;
+
+                    result.Success = nodeDeskStatus.CanProgressVisibility;
+
+                    if (!result.Success)
+                    {
+                        result.ErrorMessage = $"SWIFT gpi settlement not yet confirmed. " +
+                            $"Current gpi status: {trace.SwiftGpiStatus ?? "UNKNOWN"}. " +
+                            $"Node desk status: {nodeDeskStatus.Status}. Required: FINAL (gpi ACCC).";
+                    }
+
+                    result.CompletedAt = DateTime.UtcNow;
+
+                    _logger.LogInformation(
+                        "SWIFT gpi verification completed for deal {DealId}: GpiStatus={GpiStatus}, NodeDesk={NodeDesk}, CanPost={CanPost}",
+                        dealId, trace.SwiftGpiStatus, nodeDeskStatus.Status, result.CanMarkAsPosted);
+
+                    return result;
+                }
+
                 _logger.LogInformation(
                     "Verifying PASA rail crossing for deal {DealId}, UETR {Uetr}",
                     dealId, uetr);
 
-                // Step 1: Check if PASA rails have crossed the node desk using CanMarkAsCreditedAsync
+                result.SettlementRail = SettlementTruth.SettlementRailCategory.PASA_DOMESTIC;
+
                 var nodeDeskResult = await _nodeDeskService.CanMarkAsCreditedAsync(dealId, ct);
                 result.NodeDeskCrossed = nodeDeskResult.IsAllowed;
 
@@ -412,11 +449,9 @@ namespace Common.Fabric.Services
                     return result;
                 }
 
-                // Step 2: Verify PASA rail execution status using GetCrossingStatusAsync
                 var pasaStatusResult = await _pasaRailService.GetCrossingStatusAsync(dealId, ct);
                 result.PasaExecutionStatus = pasaStatusResult.Status.ToString();
 
-                // Step 3: Verify settlement confirmation
                 var statusString = pasaStatusResult.Status.ToString();
                 var settlementConfirmed = statusString == "SETTLED" || statusString == "COMPLETED";
                 result.SettlementConfirmed = settlementConfirmed;
@@ -433,7 +468,7 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "PASA rail verification failed for deal {DealId}", dealId);
+                _logger.LogError(ex, "Settlement rail verification failed for deal {DealId}", dealId);
                 result.Success = false;
                 result.ErrorMessage = ex.Message;
                 result.CompletedAt = DateTime.UtcNow;
@@ -704,26 +739,60 @@ namespace Common.Fabric.Services
         {
             var phase = new PhaseResult
             {
-                PhaseName = "Phase6_PasaRailVerification",
+                PhaseName = "Phase6_SettlementRailVerification",
                 StartedAt = DateTime.UtcNow
             };
 
             try
             {
-                _logger.LogInformation("Phase 6: Verifying PASA rail crossing for {WorkflowId}", workflowId);
+                var isSwiftGpi = request.SettlementRail == SettlementTruth.SettlementRailCategory.SWIFT_GPI_INTERNATIONAL;
+                var railDescription = isSwiftGpi ? "SWIFT gpi" : "PASA rail";
 
-                var pasaResult = await VerifyPasaRailCrossingAsync(
+                _logger.LogInformation(
+                    "Phase 6: Verifying {Rail} settlement for {WorkflowId}",
+                    railDescription, workflowId);
+
+                if (isSwiftGpi)
+                {
+                    var nodeDeskStatus = await _nodeDeskService.GetNodeDeskStatusAsync(request.DealId, ct);
+
+                    if (!nodeDeskStatus.Found)
+                    {
+                        _logger.LogInformation(
+                            "Phase 6: Submitting SWIFT gpi transaction {DealId} to node desk",
+                            request.DealId);
+
+                        await _nodeDeskService.SubmitSwiftGpiToNodeDeskAsync(
+                            new SettlementTruth.SwiftGpiSubmissionRequest
+                            {
+                                KoreId = request.DealId,
+                                Uetr = request.Uetr ?? Guid.NewGuid().ToString(),
+                                Amount = request.Amount,
+                                Currency = request.Currency,
+                                SourceBank = request.SourceAccount,
+                                SourceBic = request.SourceBic ?? string.Empty,
+                                BeneficiaryBank = request.DestinationAccount,
+                                BeneficiaryBic = request.BeneficiaryBic ?? string.Empty,
+                                BeneficiaryAccount = request.BeneficiaryAccountNumber ?? request.DestinationAccount,
+                                BeneficiaryName = request.BeneficiaryName ?? string.Empty
+                            }, ct);
+                    }
+                }
+
+                var verificationResult = await VerifyPasaRailCrossingAsync(
                     request.DealId,
                     request.Uetr ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
                     ct);
 
-                phase.Success = pasaResult.Success;
+                phase.Success = verificationResult.Success;
                 phase.Details = new Dictionary<string, object>
                 {
-                    ["NodeDeskCrossed"] = pasaResult.NodeDeskCrossed,
-                    ["SettlementConfirmed"] = pasaResult.SettlementConfirmed,
-                    ["CanMarkAsPosted"] = pasaResult.CanMarkAsPosted,
-                    ["PasaExecutionStatus"] = pasaResult.PasaExecutionStatus ?? "UNKNOWN"
+                    ["SettlementRail"] = verificationResult.SettlementRail.ToString(),
+                    ["NodeDeskCrossed"] = verificationResult.NodeDeskCrossed,
+                    ["SettlementConfirmed"] = verificationResult.SettlementConfirmed,
+                    ["CanMarkAsPosted"] = verificationResult.CanMarkAsPosted,
+                    ["PasaExecutionStatus"] = verificationResult.PasaExecutionStatus ?? "N/A",
+                    ["SwiftGpiStatus"] = verificationResult.SwiftGpiStatus ?? "N/A"
                 };
                 phase.CompletedAt = DateTime.UtcNow;
 
@@ -1224,6 +1293,9 @@ namespace Common.Fabric.Services
         public string DestinationAccount { get; set; } = string.Empty;
         public string? BeneficiaryName { get; set; }
         public string? BeneficiaryAccountNumber { get; set; }
+        public string? SourceBic { get; set; }
+        public string? BeneficiaryBic { get; set; }
+        public SettlementTruth.SettlementRailCategory SettlementRail { get; set; } = SettlementTruth.SettlementRailCategory.PASA_DOMESTIC;
         public List<string>? VaultIds { get; set; }
         public bool IncludeIndividualVaultPdfs { get; set; } = true;
         public bool IncludeBlackScreen { get; set; } = true;
@@ -1284,6 +1356,8 @@ namespace Common.Fabric.Services
         public bool SettlementConfirmed { get; set; }
         public bool CanMarkAsPosted { get; set; }
         public string? PasaExecutionStatus { get; set; }
+        public string? SwiftGpiStatus { get; set; }
+        public SettlementTruth.SettlementRailCategory SettlementRail { get; set; }
         public DateTime StartedAt { get; set; }
         public DateTime CompletedAt { get; set; }
     }
