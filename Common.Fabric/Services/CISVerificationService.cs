@@ -39,6 +39,10 @@ namespace Common.Fabric.Services
             var mudzimremaGroup = GetMudzimremaGroupCISData();
             _cisRegistry[mudzimremaGroup.RegistrationNumber] = mudzimremaGroup;
             _tradingNames[mudzimremaGroup.RegistrationNumber] = new List<string> { "ACB", "AFRA" };
+
+            var matechpower = GetMatechpowerEliteCISData();
+            _cisRegistry[matechpower.RegistrationNumber] = matechpower;
+            _tradingNames[matechpower.RegistrationNumber] = new List<string> { "Elite", "MATECHPOWER", "MP" };
         }
 
         private CorporateInformationSheet GetCISByIdOrTradingName(string entityId)
@@ -107,6 +111,57 @@ namespace Common.Fabric.Services
                         LastName = "DAMBA",
                         Title = "Director / Authorized Signatory",
                         CountryOfCitizenship = "Zimbabwe",
+                        Gender = "Male"
+                    }
+                },
+                NonExecutiveDirectors = new List<CorporateOfficer>()
+            };
+        }
+
+        private CorporateInformationSheet GetMatechpowerEliteCISData()
+        {
+            return new CorporateInformationSheet
+            {
+                CorporationName = "MATECHPOWER UK Ltd",
+                RegistrationNumber = "UK-08883501",
+                DateOfIncorporation = new DateTime(2014, 2, 10),
+                IncorporatedCity = "Plymouth",
+                IncorporatedState = "Devon",
+                IncorporatedCountry = "United Kingdom",
+                CertificationDate = new DateTime(2026, 2, 13),
+                CertifyingOfficer = "Sandor Felber",
+                RegisteredAddress = new CorporateAddress
+                {
+                    StreetAddress = "1 Eagle Road, Langage Industrial Park",
+                    City = "Plympton, Plymouth",
+                    State = "Devon",
+                    Country = "United Kingdom",
+                    PostalCode = "PL7 5JY"
+                },
+                MailingAddress = new CorporateAddress
+                {
+                    StreetAddress = "1 Eagle Road, Langage Industrial Park",
+                    City = "Plympton, Plymouth",
+                    State = "Devon",
+                    Country = "United Kingdom",
+                    PostalCode = "PL7 5JY"
+                },
+                AppointedPaymaster = new BankingInformation
+                {
+                    BankName = "HSBC Bank",
+                    BankAddress = "United Kingdom",
+                    SwiftCode = "HBUKGB4BXXX",
+                    AccountName = "MATECHPOWER UK Ltd",
+                    Notes = "IBAN: GB91HBUK40362872831125"
+                },
+                BoardOfDirectors = new List<CorporateOfficer>
+                {
+                    new CorporateOfficer
+                    {
+                        FirstName = "Sandor",
+                        LastName = "Felber",
+                        Title = "Director",
+                        CountryOfCitizenship = "United Kingdom",
                         Gender = "Male"
                     }
                 },
