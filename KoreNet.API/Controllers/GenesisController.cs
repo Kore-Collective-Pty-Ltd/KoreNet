@@ -374,7 +374,8 @@ public class GenesisController : ControllerBase
         {
             return NotFound(new { success = false, errorMessage = ex.Message });
         }
-    
+    }
+
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "Genesis", timestamp = DateTime.UtcNow, version = "7.7.7" });
 
@@ -419,5 +420,4 @@ public class GenesisController : ControllerBase
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Genesis", timestamp = DateTime.UtcNow });
     }
 
-}
 }

@@ -456,6 +456,8 @@ public class ApexSovereignController : ControllerBase
             Status = "Healthy",
             Timestamp = DateTime.UtcNow
         });
+    }
+
     
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
@@ -494,4 +496,3 @@ public class ApexSovereignController : ControllerBase
 }
 
     #endregion
-}

@@ -342,7 +342,6 @@ graph TD";
     {
         public string Format { get; set; } = "json";
         public bool IncludeDetails { get; set; } = true;
-    }
 
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
@@ -364,6 +363,8 @@ graph TD";
                 },
                 timestamp = DateTime.UtcNow
             });
+        }
+
         
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
