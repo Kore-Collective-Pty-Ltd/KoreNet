@@ -138,5 +138,12 @@
     "dockerfile": "InternationalReceptors.Module/Dockerfile",
     "image": "korenetsacr.azurecr.io/international-receptors",
     "version": "7.7.7"
+  },
+  {
+    "name": "customer-portal",
+    "path": "services/customer-portal",
+    "dockerfile": "services/customer-portal/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/customer-portal",
+    "version": "7.7.7"
   }
 ]
