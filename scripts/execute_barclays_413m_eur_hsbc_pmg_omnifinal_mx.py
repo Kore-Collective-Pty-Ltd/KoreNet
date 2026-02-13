@@ -56,7 +56,9 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-JWT-Secret-Key-2024-Production")
+JWT_SECRET = os.getenv(
+    "JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+)
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
 
 AGREEMENT_NUMBER = "MX103CT/50BEUROS/20260212"
@@ -231,7 +233,7 @@ AUTH_TIERS = ["OmniVision", "Genesis", "Apex", "Sovereign"]
 
 
 def generate_jwt_token():
-    secret = JWT_SECRET or "KoreNet-JWT-Secret-Key-2024-Production"
+    secret = JWT_SECRET or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
     payload = {
         "sub": "superadmin",
         "email": "superadmin@korenet.cloud",
@@ -303,27 +305,31 @@ def get_server_timestamp():
     return str(int(datetime.now(timezone.utc).timestamp()))
 
 
-def generate_lick_signature(payload, variant="universal"):
+def generate_lick_signature(payload_json_str, variant="universal"):
     key = LICK_HMAC_KEY or "KoreVault-HMAC-Key-2024-Production"
     timestamp = get_server_timestamp()
-    payload_json = json.dumps(payload, separators=(",", ":"))
-    canonical_string = payload_json + "\n" + timestamp
+    canonical_string = payload_json_str + "\n" + timestamp
     signature = hmac.new(
         key.encode(), canonical_string.encode(), hashlib.sha256
     ).hexdigest()
     return signature, timestamp
 
 
-def make_api_headers(kore_id, payload, variant="omega-celestial-sovereign-quantum"):
+def make_api_headers_and_body(
+    kore_id, payload, variant="omega-celestial-sovereign-quantum"
+):
     token = generate_jwt_token()
-    lick_sig, lick_ts = generate_lick_signature(payload, variant)
-    return {
+    body_json = json.dumps(payload, separators=(",", ":"))
+    lick_sig, lick_ts = generate_lick_signature(body_json, variant)
+    idem_key = str(uuid.uuid4())
+    sentinel_trace = str(uuid.uuid4())
+    headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
-        "X-Idempotency-Key": str(uuid.uuid4()),
-        "idempotency-key": str(uuid.uuid4()),
-        "X-Sentinel-Trace": str(uuid.uuid4()),
-        "x-sentinel-trace": str(uuid.uuid4()),
+        "X-Idempotency-Key": idem_key,
+        "idempotency-key": idem_key,
+        "X-Sentinel-Trace": sentinel_trace,
+        "x-sentinel-trace": sentinel_trace,
         "X-KoreID": kore_id,
         "x-lick-ts": lick_ts,
         "x-lick-sig": lick_sig,
@@ -331,6 +337,7 @@ def make_api_headers(kore_id, payload, variant="omega-celestial-sovereign-quantu
         "x-krpt-route": "production-mx-settlement",
         "audit_tags": "omnifinal-mx,t0-settlement,barclays-hsbc",
     }
+    return headers, body_json
 
 
 def generate_pacs008_message(kore_id, uetr, mx_message_id, pacs008_id):
@@ -451,14 +458,14 @@ def execute_omnifinal_state_orchestration(kore_id, uetr):
         "universalSettlement": True,
     }
 
-    headers = make_api_headers(kore_id, omnifinal_payload, "omnifinal-state")
+    headers, body = make_api_headers_and_body(
+        kore_id, omnifinal_payload, "omnifinal-state"
+    )
     url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/orchestration/execute"
 
     try:
         logger.info("Sending OmniFinal State request to production API...")
-        response = requests.post(
-            url, json=omnifinal_payload, headers=headers, timeout=120
-        )
+        response = requests.post(url, data=body, headers=headers, timeout=120)
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info("OmniFinal State executed successfully via API")
@@ -513,15 +520,13 @@ def execute_mx_message_dispatch(
         "escrowRequired": True,
     }
 
-    headers = make_api_headers(kore_id, dispatch_payload, "mx-universal")
+    headers, body = make_api_headers_and_body(kore_id, dispatch_payload, "mx-universal")
     headers["X-MX-Message-Id"] = mx_message_id
     url = f"{API_BASE_URL}/swift/iso20022/generate/pacs008"
 
     try:
         logger.info(f"Dispatching MX message {mx_message_id} via Kore Router...")
-        response = requests.post(
-            url, json=dispatch_payload, headers=headers, timeout=60
-        )
+        response = requests.post(url, data=body, headers=headers, timeout=60)
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info("MX message dispatched successfully via Kore Router")
@@ -615,15 +620,15 @@ def execute_universal_settlement(
         },
     }
 
-    headers = make_api_headers(kore_id, settlement_payload, "universal-settlement")
+    headers, body = make_api_headers_and_body(
+        kore_id, settlement_payload, "universal-settlement"
+    )
     headers["X-Krpt-Route"] = "barclays-universal-settlement-transfer"
     url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/universal-settlement/initiate"
 
     try:
         logger.info("Sending Universal Settlement request via Kore Orchestrator...")
-        response = requests.post(
-            url, json=settlement_payload, headers=headers, timeout=120
-        )
+        response = requests.post(url, data=body, headers=headers, timeout=120)
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info("Universal Settlement executed successfully")
@@ -657,11 +662,13 @@ def verify_node_desk_crossing(kore_id, uetr):
         "rail": PAYMENT_RAIL,
     }
 
-    headers = make_api_headers(kore_id, verify_payload, "node-desk-verification")
+    headers, body = make_api_headers_and_body(
+        kore_id, verify_payload, "node-desk-verification"
+    )
     url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/settlement/complete"
 
     try:
-        response = requests.post(url, json=verify_payload, headers=headers, timeout=30)
+        response = requests.post(url, data=body, headers=headers, timeout=30)
         if response.status_code in [200, 201]:
             result = response.json()
             node_status = result.get("nodeDeskStatus", "PENDING")
@@ -768,16 +775,14 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id):
         "ullAnchorHash": ull_anchor_hash,
     }
 
-    headers = make_api_headers(kore_id, monitoring_payload)
+    headers, body = make_api_headers_and_body(kore_id, monitoring_payload)
     url = (
         f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/omega-ultra/visibility/sweep/final"
     )
 
     try:
         logger.info("Sending post-settlement monitoring request...")
-        response = requests.post(
-            url, json=monitoring_payload, headers=headers, timeout=60
-        )
+        response = requests.post(url, data=body, headers=headers, timeout=60)
         if response.status_code in [200, 201, 202]:
             result = response.json()
             final_visibility = result.get("visibilityState", visibility_state)
@@ -849,7 +854,7 @@ def lift_invisibility_blanket(kore_id, uetr):
         },
     }
 
-    headers = make_api_headers(kore_id, lift_payload, "omniversal")
+    headers, body = make_api_headers_and_body(kore_id, lift_payload, "omniversal")
     url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/omega-ultra/visibility/sweep"
 
     try:
@@ -857,7 +862,7 @@ def lift_invisibility_blanket(kore_id, uetr):
             f"Lifting invisibility blanket with "
             f"{len(LICK_VARIANTS)} LICK + {len(UV_VARIANTS)} UV variants..."
         )
-        response = requests.post(url, json=lift_payload, headers=headers, timeout=60)
+        response = requests.post(url, data=body, headers=headers, timeout=60)
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info("Invisibility blanket lifted successfully")
@@ -932,12 +937,14 @@ def execute_kip_resync_omnifinal_mx(kore_id, uetr, transaction_id):
         ],
     }
 
-    headers = make_api_headers(kore_id, resync_payload, "omnifinal-mx-resync")
+    headers, body = make_api_headers_and_body(
+        kore_id, resync_payload, "omnifinal-mx-resync"
+    )
     url = f"{API_BASE_URL}/workflows/kip-resync"
 
     try:
         logger.info("Executing KIP resync omnifinal-mx...")
-        response = requests.post(url, json=resync_payload, headers=headers, timeout=120)
+        response = requests.post(url, data=body, headers=headers, timeout=120)
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info("KIP resync omnifinal-mx completed successfully")
@@ -986,12 +993,12 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
         "broadcastToAll": True,
     }
 
-    headers = make_api_headers(kore_id, ull_payload, "ull-final-sync")
+    headers, body = make_api_headers_and_body(kore_id, ull_payload, "ull-final-sync")
     url = f"{API_BASE_URL}/ull/broadcast"
 
     try:
         logger.info("Executing ULL final synchronization...")
-        response = requests.post(url, json=ull_payload, headers=headers, timeout=60)
+        response = requests.post(url, data=body, headers=headers, timeout=60)
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info("ULL final sync completed successfully")
