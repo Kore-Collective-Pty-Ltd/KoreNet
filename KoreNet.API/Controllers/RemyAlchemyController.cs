@@ -471,4 +471,4 @@ public class RemyAlchemyValeBridgeRequest
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "RemyAlchemy", timestamp = DateTime.UtcNow });
     }
 
-} = "USDT";
+}
