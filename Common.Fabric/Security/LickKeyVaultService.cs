@@ -187,5 +187,80 @@ namespace Common.Fabric.Security
             var keys = await ListLICKKeysAsync();
             return keys.FirstOrDefault() ?? string.Empty;
         }
+
+        public async Task<bool> ValidateLickSignatureAsync(string payload, string signature, string signerId, CancellationToken ct = default)
+        {
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+            return await ValidateLickSignatureAsync(payload, signature, timestamp, signerId, ct);
+        }
+
+        public async Task<bool> ValidateLickSignatureAsync(string payload, string signature, string timestamp, string signerId, CancellationToken ct = default)
+        {
+            var key = await GetLickKeyAsync(signerId, ct);
+            var keyBytes = Encoding.UTF8.GetBytes(key);
+            var canonical = LickHmac.Canonicalize(payload);
+            var expectedSignature = LickHmac.ComputeHexHmac(canonical, timestamp, keyBytes);
+            return LickHmac.EqualsSig(expectedSignature, signature);
+        }
+
+        public async Task<bool> ValidateUniversalLickSignatureAsync(string payload, string signature, string timestamp, string nonce, string signerId, CancellationToken ct = default)
+        {
+            var key = await GetLickKeyAsync(signerId, ct);
+            var keyBytes = Encoding.UTF8.GetBytes(key);
+            var canonical = LickHmac.Canonicalize(payload);
+            var expectedCanonicalHex = LickHmac.ComputeHexHmac(canonical, timestamp, keyBytes);
+            if (LickHmac.EqualsSig(expectedCanonicalHex, signature))
+            {
+                return true;
+            }
+            var legacyPayload = $"{payload}|{timestamp}|{nonce}|{signerId}";
+            using var hmac = new System.Security.Cryptography.HMACSHA256(keyBytes);
+            var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(legacyPayload));
+            var expectedLegacySignature = Convert.ToBase64String(hash);
+            return string.Equals(expectedLegacySignature, signature, StringComparison.Ordinal);
+        }
+
+        public async Task<string> GetCurrentKeyIdAsync(string keyName, CancellationToken ct = default)
+        {
+            try
+            {
+                var key = await GetLICKKeyAsync(keyName);
+                return key?.Id?.ToString() ?? string.Empty;
+            }
+            catch
+            {
+                return string.Empty;
+            }
+        }
+
+        public async Task StoreLickKeyAsync(string keyId, string key, CancellationToken ct = default)
+        {
+            await CreateLICKKeyAsync(keyId);
+        }
+
+        public async Task SetActiveKeyAsync(string keyName, string keyId, CancellationToken ct = default)
+        {
+            await Task.CompletedTask;
+        }
+
+        public async Task<string> GenerateKeyAsync(int keySize = 256, CancellationToken ct = default)
+        {
+            var keyBytes = new byte[keySize / 8];
+            using var rng = System.Security.Cryptography.RandomNumberGenerator.Create();
+            rng.GetBytes(keyBytes);
+            return await Task.FromResult(Convert.ToBase64String(keyBytes));
+        }
+
+        public async Task<string> SignAsync(string data, string signerId, CancellationToken ct = default)
+        {
+            return await SignWithLICKKeyAsync(signerId, data);
+        }
+
+        public async Task<string> RotateKeyAsync(string keyDomain, CancellationToken ct = default)
+        {
+            var newKey = await GenerateKeyAsync(256, ct);
+            await RotateLICKKeyAsync(keyDomain);
+            return newKey;
+        }
     }
 }

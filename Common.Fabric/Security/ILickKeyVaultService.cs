@@ -4,12 +4,6 @@ using Azure.Security.KeyVault.Keys;
 
 namespace Common.Fabric.Security
 {
-    public interface ILickKeyService
-    {
-        Task<string> GetLickKeyAsync(string signerId, CancellationToken ct = default);
-            Task<string> RotateKeyAsync(string keyDomain, CancellationToken ct = default);
-}
-
     public interface ILICKKeyService : ILickKeyService
     {
         Task<string> CreateLICKKeyAsync(string keyName, int keySize = 4096, bool hardwareProtected = true);
