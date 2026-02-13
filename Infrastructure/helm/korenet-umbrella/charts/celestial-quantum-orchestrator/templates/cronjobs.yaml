@@ -27,7 +27,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: genesis-monitor
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -80,7 +80,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: health-aggregation
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -131,7 +131,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: krpt-retention
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -184,7 +184,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: proof-pack-emission
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -235,7 +235,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: cross-integration-sync
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -287,7 +287,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: portal-health-check
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -338,7 +338,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: dashboard-sync
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -389,7 +389,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: portal-correlation
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -440,7 +440,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: module-integration
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -491,7 +491,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: unified-status
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -546,7 +546,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: priority-health
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -600,7 +600,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: priority-integrate
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -654,7 +654,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: priority-sync
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -708,7 +708,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: priority-status
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -762,7 +762,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: genesis-phase4
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -826,7 +826,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: military-health
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -885,7 +885,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: blockchain-bridges
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -948,7 +948,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: compliance-orchestration
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -1007,7 +1007,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: military-commands
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
@@ -1067,7 +1067,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: genesis-phase5
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              image: "{{ .Values.cronJobImage.repository }}:{{ .Values.cronJobImage.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               command:
                 - /bin/sh
