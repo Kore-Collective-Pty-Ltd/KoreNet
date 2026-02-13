@@ -538,6 +538,8 @@ namespace RailSync.Module.Services
 
         private string DetermineTargetLedgerLayer(LedgerInventoryRoutingContext context)
         {
+            if (context.IsSwiftGpiInternational)
+                return "BENEFICIARY_POSTING_LAYER";
             if (context.IsSettlement)
                 return "SETTLEMENT_LAYER";
             if (context.IsTreasury)
@@ -557,6 +559,13 @@ namespace RailSync.Module.Services
                 path.Add("COMPLIANCE_CHECK");
             if (context.RequiresAmlCheck)
                 path.Add("AML_SCREENING");
+
+            if (context.IsSwiftGpiInternational)
+            {
+                path.Add("SWIFT_GPI_VERIFICATION");
+                path.Add("CORRESPONDENT_BANK_CLEARING");
+                path.Add("BENEFICIARY_BANK_POSTING");
+            }
 
             path.Add("CLASSIFICATION");
             path.Add(targetLayer);
@@ -744,9 +753,14 @@ namespace RailSync.Module.Services
         public bool IsTreasury { get; set; }
         public bool IsClientFunds { get; set; }
         public bool IsIntercompany { get; set; }
+        public bool IsSwiftGpiInternational { get; set; }
         public bool RequiresCompliance { get; set; }
         public bool RequiresAmlCheck { get; set; }
         public string? RoutingReason { get; set; }
+        public string? BeneficiaryAccountNumber { get; set; }
+        public string? BeneficiaryAccountName { get; set; }
+        public string? BeneficiaryBic { get; set; }
+        public string? Uetr { get; set; }
     }
 
     public class LedgerInventoryRoutingResult
