@@ -65,6 +65,7 @@ public interface IAPOStateService
     Task<bool> ValidateStateTransitionAsync(string transactionId, APOState fromState, APOState toState, CancellationToken ct = default);
     Task<APOStateRequirements> GetStateRequirementsAsync(APOState state, CancellationToken ct = default);
     Task<List<APOStateTransition>> GetTransitionHistoryAsync(string transactionId, CancellationToken ct = default);
+    Task SetLedgerStateAsync(string transactionId, CoreStatus coreStatus, KoreStatus koreStatus, string uetr = "", string uip = "");
 }
 
 public interface IFinancialTruthEnforcementService
