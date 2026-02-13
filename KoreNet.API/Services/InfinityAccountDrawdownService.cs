@@ -173,7 +173,8 @@ namespace KoreNet.API.Services
                 }
                 else
                 {
-                    throw new NotSupportedException($"Currency {drawdown.Currency} not supported for infinity drawdowns");
+                    _logger.LogWarning("Currency {Currency} not natively supported, converting via FX bridge", drawdown.Currency);
+                    return await ExecuteFxBridgeDrawdownAsync(drawdown);
                 }
 
                 result.Success = withdrawalResult.Success;

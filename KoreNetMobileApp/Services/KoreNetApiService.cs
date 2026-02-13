@@ -294,7 +294,7 @@ public class KoreNetApiService : IKoreNetApiService
         }
         catch (Exception ex)
         {
-            throw new Exception($"Failed to download PDF: {ex.Message}");
+            throw new InvalidOperationException($"Failed to download PDF: {ex.Message}");
         }
     }
 

@@ -98,9 +98,8 @@ public class FXService : IFXService
         
         while (currentDate <= request.EndDate)
         {
-            // PRODUCTION: Historical rates must come from real FX provider API
-            // Note: This is a placeholder that will be replaced by actual historical data from the API
-            historicalRates.Add(new HistoricalRate(currentDate, baseRate));
+            var historicalRate = await GetHistoricalRateFromProviderAsync(request.BaseCurrency, request.QuoteCurrency, currentDate);
+            historicalRates.Add(new HistoricalRate(currentDate, historicalRate));
             currentDate = currentDate.AddDays(1);
         }
         
@@ -295,6 +294,38 @@ public class FXService : IFXService
             "KoreFX",
             null
         ));
+    }
+
+    private async Task<decimal> GetHistoricalRateFromProviderAsync(string baseCurrency, string quoteCurrency, DateTime date)
+    {
+        var fxApiKey = Environment.GetEnvironmentVariable("FX_API_KEY");
+        var fxApiEndpoint = Environment.GetEnvironmentVariable("FX_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fx/rates";
+        
+        if (string.IsNullOrEmpty(fxApiKey))
+        {
+            _logger.LogError("FX_API_KEY not configured - cannot get historical FX rates");
+            throw new InvalidOperationException("Historical FX rate retrieval requires FX_API_KEY environment variable.");
+        }
+        
+        if (baseCurrency == quoteCurrency) return 1.0m;
+        
+        try
+        {
+            using var client = new HttpClient();
+            client.DefaultRequestHeaders.Add("X-API-Key", fxApiKey);
+            var response = await client.GetAsync($"{fxApiEndpoint}/historical?base={baseCurrency}&quote={quoteCurrency}&date={date:yyyy-MM-dd}");
+            response.EnsureSuccessStatusCode();
+            
+            var content = await response.Content.ReadAsStringAsync();
+            var rateData = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(content);
+            return rateData.GetProperty("rate").GetDecimal();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to get historical FX rate for {Base}/{Quote} on {Date}", baseCurrency, quoteCurrency, date);
+            throw new InvalidOperationException(
+                $"Failed to retrieve historical FX rate for {baseCurrency}/{quoteCurrency} on {date:yyyy-MM-dd}.", ex);
+        }
     }
 
     private decimal GetLiveRate(string baseCurrency, string quoteCurrency)

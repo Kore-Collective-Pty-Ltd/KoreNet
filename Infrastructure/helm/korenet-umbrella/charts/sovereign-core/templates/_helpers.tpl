@@ -57,6 +57,6 @@ Create the name of the service account to use
 {{- if .Values.serviceAccount.create }}
 {{- default (include "sovereign-core.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
-{{- default "Korenet-deploy" .Values.serviceAccount.name }}
+{{- default "korenet-deploy" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}

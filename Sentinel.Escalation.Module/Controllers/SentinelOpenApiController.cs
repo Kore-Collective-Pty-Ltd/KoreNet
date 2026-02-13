@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Sentinel.Escalation.Module.Controllers;
@@ -10,6 +11,13 @@ namespace Sentinel.Escalation.Module.Controllers;
 [Route("openapi/v1")]
 public class SentinelOpenApiController : ControllerBase
 {
+        private readonly ILogger<SentinelOpenApiController> _logger;
+
+        public SentinelOpenApiController(ILogger<SentinelOpenApiController> logger)
+        {
+            _logger = logger;
+        }
+
     /// <summary>
     /// Get OpenAPI 3.1 specification for Sentinel API.
     /// </summary>

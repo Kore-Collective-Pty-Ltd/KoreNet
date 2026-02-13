@@ -44,8 +44,7 @@ namespace RailSync.Module
             // Evidence bundle service
             services.AddScoped<IEvidenceBundleService, EvidenceBundleService>();
 
-            // Escalation service (placeholder - implement based on Azure Service Bus)
-            services.AddScoped<IEscalationService, DefaultEscalationService>();
+            services.AddScoped<IEscalationService, AzureServiceBusEscalationService>();
 
             // UETR Sync service
             services.AddScoped<IUetrSyncService, UetrSyncService>();
@@ -90,70 +89,103 @@ namespace RailSync.Module
         }
     }
 
-    /// <summary>
-    /// Default escalation service implementation.
-    /// In production, this should be replaced with Azure Service Bus integration.
-    /// </summary>
-    public class DefaultEscalationService : IEscalationService
+    public class AzureServiceBusEscalationService : IEscalationService
     {
-        private readonly ILogger<DefaultEscalationService> _logger;
+        private readonly ILogger<AzureServiceBusEscalationService> _logger;
+        private readonly string _connectionString;
+        private readonly string _topicName;
 
-        public DefaultEscalationService(ILogger<DefaultEscalationService> logger)
+        public AzureServiceBusEscalationService(ILogger<AzureServiceBusEscalationService> logger)
         {
             _logger = logger;
+            _connectionString = Environment.GetEnvironmentVariable("AZURE_SERVICE_BUS_CONNECTION_STRING")
+                ?? throw new InvalidOperationException("AZURE_SERVICE_BUS_CONNECTION_STRING environment variable is required for escalation service");
+            _topicName = Environment.GetEnvironmentVariable("RAILSYNC_ESCALATION_TOPIC") ?? "railsync-escalations";
         }
 
-        public Task NotifyBreakCreatedAsync(
+        public async Task NotifyBreakCreatedAsync(
             Entities.ReconciliationBreakEntity breakEntity,
             CancellationToken cancellationToken = default)
         {
-            _logger.LogWarning(
-                "Break created notification: {BreakId} ({BreakType}), severity: {Severity}",
+            var message = new
+            {
+                EventType = "BreakCreated",
                 breakEntity.BreakId,
                 breakEntity.BreakType,
-                breakEntity.Severity);
+                breakEntity.Severity,
+                Timestamp = DateTime.UtcNow
+            };
 
-            // In production, publish to Azure Service Bus
-            // await _serviceBus.PublishAsync(new BreakCreatedEvent(breakEntity), cancellationToken);
-
-            return Task.CompletedTask;
+            await PublishToServiceBusAsync(message, "break-created", cancellationToken);
+            _logger.LogInformation(
+                "Published break created event to Azure Service Bus: {BreakId} ({BreakType}), severity: {Severity}",
+                breakEntity.BreakId, breakEntity.BreakType, breakEntity.Severity);
         }
 
-        public Task NotifyEscalationAsync(
+        public async Task NotifyEscalationAsync(
             Entities.ReconciliationBreakEntity breakEntity,
             string fromQueue,
             string toQueue,
             string reason,
             CancellationToken cancellationToken = default)
         {
-            _logger.LogWarning(
-                "Break escalation notification: {BreakId} from {FromQueue} to {ToQueue}: {Reason}",
-                breakEntity.BreakId,
-                fromQueue,
-                toQueue,
-                reason);
-
-            // In production, publish to Azure Service Bus
-            // await _serviceBus.PublishAsync(new BreakEscalatedEvent(breakEntity, fromQueue, toQueue, reason), cancellationToken);
-
-            return Task.CompletedTask;
-        }
-
-        public Task NotifySlaBreachAsync(
-            Entities.ReconciliationBreakEntity breakEntity,
-            CancellationToken cancellationToken = default)
-        {
-            _logger.LogError(
-                "SLA breach notification: {BreakId} ({BreakType}), severity: {Severity}, deadline: {Deadline}",
+            var message = new
+            {
+                EventType = "BreakEscalated",
                 breakEntity.BreakId,
                 breakEntity.BreakType,
                 breakEntity.Severity,
-                breakEntity.SlaDeadline);
+                FromQueue = fromQueue,
+                ToQueue = toQueue,
+                Reason = reason,
+                Timestamp = DateTime.UtcNow
+            };
 
-            // In production, publish to Azure Service Bus and trigger pager for P0/P1
-            // await _serviceBus.PublishAsync(new SlaBreachEvent(breakEntity), cancellationToken);
+            await PublishToServiceBusAsync(message, "break-escalated", cancellationToken);
+            _logger.LogWarning(
+                "Published escalation event to Azure Service Bus: {BreakId} from {FromQueue} to {ToQueue}: {Reason}",
+                breakEntity.BreakId, fromQueue, toQueue, reason);
+        }
 
-            return Task.CompletedTask;
+        public async Task NotifySlaBreachAsync(
+            Entities.ReconciliationBreakEntity breakEntity,
+            CancellationToken cancellationToken = default)
+        {
+            var message = new
+            {
+                EventType = "SlaBreach",
+                breakEntity.BreakId,
+                breakEntity.BreakType,
+                breakEntity.Severity,
+                breakEntity.SlaDeadline,
+                Timestamp = DateTime.UtcNow
+            };
+
+            await PublishToServiceBusAsync(message, "sla-breach", cancellationToken);
+            _logger.LogError(
+                "Published SLA breach event to Azure Service Bus: {BreakId} ({BreakType}), severity: {Severity}, deadline: {Deadline}",
+                breakEntity.BreakId, breakEntity.BreakType, breakEntity.Severity, breakEntity.SlaDeadline);
+        }
+
+        private async Task PublishToServiceBusAsync(object message, string subject, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var client = new Azure.Messaging.ServiceBus.ServiceBusClient(_connectionString);
+                await using var sender = client.CreateSender(_topicName);
+                var jsonBody = System.Text.Json.JsonSerializer.Serialize(message);
+                var sbMessage = new Azure.Messaging.ServiceBus.ServiceBusMessage(jsonBody)
+                {
+                    Subject = subject,
+                    ContentType = "application/json"
+                };
+                await sender.SendMessageAsync(sbMessage, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to publish {Subject} event to Azure Service Bus topic {Topic}", subject, _topicName);
+                throw;
+            }
         }
     }
 }
