@@ -56,14 +56,13 @@ ingress:
     nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
   hosts:
     - host: card-issuance.korenet.cloud
       paths:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenetcloud
+    - secretName: korenet-api-tls
       hosts:
         - card-issuance.korenet.cloud
 

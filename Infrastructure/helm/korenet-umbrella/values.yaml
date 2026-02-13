@@ -2,9 +2,34 @@ global:
   registry: korenetsacr.azurecr.io
   version: 7.7.7
   namespace: korenet
-  tlsSecret: korenetcloud
-  tlsVipSecret: korenetvip
-  # Omega Ultra Sovereign Edition - GLOBALLY ACTIVATED
+  tlsSecret: korenet-api-tls
+  tlsVipSecret: korenet-vip-tls
+
+  tls:
+    enabled: true
+    keyVaultName: "korenet-kv"
+    servicePrincipal:
+      clientID: ""
+      tenantID: ""
+    certificates:
+      cloud:
+        secretName: korenet-api-tls
+        keyVaultCertName: korenetcloud
+        domain: "*.korenet.cloud"
+        certManagerEnabled: false
+      vip:
+        secretName: korenet-vip-tls
+        keyVaultCertName: korenetvip
+        domain: "*.korenet.vip"
+        certManagerEnabled: false
+    clusterIssuer:
+      enabled: false
+      email: ops@korenet.cloud
+      azureDNS:
+        clientSecretRef: azure-dns-creds
+        subscriptionID: ""
+        resourceGroupName: ""
+        hostedZoneName: "korenet.cloud"
   omegaUltra: true
   omega777Enabled: true
   militarySovereignMode: true
@@ -428,7 +453,7 @@ sentinel:
     - hosts:
       - sentinel.korenet.cloud
       - security.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   liveMonitor:
     enabled: true
     alertThreshold: 0.8
@@ -466,7 +491,7 @@ sentinel-krpt-api:
     tls:
     - hosts:
       - sentinel-krpt.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   env:
     SENTINEL_CONFIG_PATH: "/app/config/sentinel"
     SENTINEL_ARTIFACTS_PATH: "/app/artifacts"
@@ -596,7 +621,7 @@ superadmin-dashboard:
       - one.korenet.cloud
       - superadmin.korenet.cloud
       - unified.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   omegaUltraSovereign:
     enabled: true
     tier: "Omega Ultra Prime Infinity+++"
@@ -650,7 +675,7 @@ benjii-frontend:
     tls:
     - hosts:
       - benjii.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   aiMl:
     enabled: true
     personas:
@@ -769,7 +794,7 @@ globalmeshDashboard:
     tls:
     - hosts:
       - globalmesh.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
 kores2siban:
   enabled: true
   replicaCount: 2
@@ -787,7 +812,7 @@ kores2siban:
     tls:
     - hosts:
       - s2siban.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   env:
     - name: JWT__Issuer
       value: "sovereign-gateway"
@@ -837,7 +862,7 @@ omniview:
     tls:
     - hosts:
       - omniview.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -893,7 +918,7 @@ sentinel-omniview:
     tls:
     - hosts:
       - sentinel-omniview.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -933,7 +958,7 @@ korequantum:
     tls:
     - hosts:
       - korequantum.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   grpcIngress:
     enabled: true
     className: nginx
@@ -949,7 +974,7 @@ korequantum:
     tls:
     - hosts:
       - korequantum-grpc.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -991,7 +1016,7 @@ koreglobal:
     tls:
     - hosts:
       - koreglobal.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   grpcIngress:
     enabled: true
     className: nginx
@@ -1007,7 +1032,7 @@ koreglobal:
     tls:
     - hosts:
       - koreglobal-grpc.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1051,7 +1076,7 @@ koreaudit:
     tls:
     - hosts:
       - koreaudit.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   grpcIngress:
     enabled: true
     className: nginx
@@ -1067,7 +1092,7 @@ koreaudit:
     tls:
     - hosts:
       - koreaudit-grpc.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1111,7 +1136,7 @@ kore-orch:
     tls:
     - hosts:
       - kore-orch.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   grpcIngress:
     enabled: true
     className: nginx
@@ -1127,7 +1152,7 @@ kore-orch:
     tls:
     - hosts:
       - kore-orch-grpc.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1182,7 +1207,7 @@ ual:
     tls:
     - hosts:
       - ual.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   grpcIngress:
     enabled: true
     className: nginx
@@ -1198,7 +1223,7 @@ ual:
     tls:
     - hosts:
       - ual-grpc.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1261,7 +1286,7 @@ uma:
     tls:
     - hosts:
       - uma.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   grpcIngress:
     enabled: true
     className: nginx
@@ -1277,7 +1302,7 @@ uma:
     tls:
     - hosts:
       - uma-grpc.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   uma:
     protocolVersion: "1.0"
     defaultExpirySeconds: 3600
@@ -1461,7 +1486,7 @@ kma:
     tls:
     - hosts:
       - kma.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   features:
     moneyVisibility: true
     infinityPull: true
@@ -1536,7 +1561,7 @@ ledger-truth:
     tls:
     - hosts:
       - ledger-truth.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   env:
     ASPNETCORE_ENVIRONMENT: Production
     BLOCKCHAIN_MODE: PRODUCTION
@@ -1584,7 +1609,7 @@ international-receptors:
     tls:
     - hosts:
       - international-receptors.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   env:
     ASPNETCORE_ENVIRONMENT: Production
     LICK_VARIANT: sovereign
@@ -1718,7 +1743,7 @@ sentinel-enforce:
     - hosts:
       - sentinel-enforce.korenet.cloud
       - enforcement.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   env:
     ASPNETCORE_ENVIRONMENT: Production
     BLOCKCHAIN_MODE: PRODUCTION
@@ -1809,7 +1834,7 @@ treasury-assert:
     - hosts:
       - treasury-assert.korenet.cloud
       - treasury-override.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   env:
     ASPNETCORE_ENVIRONMENT: Production
     BLOCKCHAIN_MODE: PRODUCTION
@@ -1878,7 +1903,7 @@ forensic-pack:
     - hosts:
       - forensic.korenet.cloud
       - regulator-pack.korenet.cloud
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   env:
     ASPNETCORE_ENVIRONMENT: Production
     BLOCKCHAIN_MODE: PRODUCTION
@@ -2045,7 +2070,7 @@ omnifinal-mx:
     tls:
       - hosts:
           - omnifinal.korenet.cloud
-        secretName: korenetcloud
+        secretName: korenet-api-tls
   pasaRails:
     enabled: true
     strictMode: true
@@ -2096,7 +2121,7 @@ global-restriction-revocation:
     tls:
       - hosts:
           - revocation.korenet.cloud
-        secretName: korenetcloud
+        secretName: korenet-api-tls
   # Revocation Configuration
   revocation:
     enabled: true
