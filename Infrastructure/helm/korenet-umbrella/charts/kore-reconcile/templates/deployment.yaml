@@ -38,8 +38,10 @@ spec:
             - name: grpc
               containerPort: 50051
               protocol: TCP
+          {{- if kindIs "slice" .Values.env }}
           env:
             {{- toYaml .Values.env | nindent 12 }}
+          {{- end }}
             - name: ConnectionStrings__ReconcileDb
               valueFrom:
                 secretKeyRef:
