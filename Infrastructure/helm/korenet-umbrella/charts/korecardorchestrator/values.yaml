@@ -12,6 +12,7 @@ image:
 service:
   type: ClusterIP
   port: 80
+  targetPort: 8080
   grpcPort: 50051
 
 ingress:
@@ -44,10 +45,16 @@ resources:
     memory: 1Gi
 
 livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
   initialDelaySeconds: 30
   periodSeconds: 10
 
 readinessProbe:
+  httpGet:
+    path: /health
+    port: 8080
   initialDelaySeconds: 15
   periodSeconds: 5
 
@@ -71,6 +78,8 @@ database:
 env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080;http://+:50051"
   - name: GrpcServices__FabricData
     value: "http://fabric-data.korenet.svc:50051"
   - name: GrpcServices__KorePulse

@@ -98,11 +98,15 @@ cronJobs:
     enabled: true
     schedule: '*/15 * * * *'
     image:
-      repository: korenetsacr.azurecr.io/payment-reconciliation
-      tag: 7.7.7
+      repository: curlimages/curl
+      tag: "8.5.0"
     command:
-    - python
-    - scripts/scheduled_reconciliation.py
+    - /bin/sh
+    - -c
+    - |
+      curl -sf -X POST http://pay-recon:5000/api/reconcile \
+        -H "Content-Type: application/json" \
+        -d '{"action": "reconcile", "mode": "scheduled"}'
 
 # Celestial Sovereign Quantum Omega Ultra Prime Infinity+++ Configuration
 omegaUltraSovereign:
