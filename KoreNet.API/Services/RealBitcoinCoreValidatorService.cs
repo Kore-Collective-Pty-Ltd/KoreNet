@@ -65,7 +65,7 @@ namespace KoreNet.API.Services
                 {
                     _logger.LogError("Bitcoin RPC call failed: {Method} - Status: {Status} - Response: {Response}", 
                         method, response.StatusCode, responseBody);
-                    throw new Exception($"Bitcoin RPC call failed: {method} - {responseBody}");
+                    throw new InvalidOperationException($"Bitcoin RPC call failed: {method} - {responseBody}");
                 }
 
                 return JsonDocument.Parse(responseBody);
@@ -118,7 +118,7 @@ namespace KoreNet.API.Services
                 var txid = result.RootElement.GetProperty("result").GetString();
                 _logger.LogInformation("Created Bitcoin transaction {TransactionId} to {ToAddress} for {Amount} BTC", 
                     txid, toAddress, amount);
-                return txid ?? throw new Exception("Transaction ID was null"); // Production: configuration required
+                return txid ?? throw new InvalidOperationException("Transaction ID was null"); // Production: configuration required
             }
             catch (Exception ex)
             {
@@ -152,7 +152,7 @@ namespace KoreNet.API.Services
                 
                 if (initialBlockDownload || verificationProgress < 0.999)
                 {
-                    throw new Exception($"Bitcoin node not fully synced. Progress: {verificationProgress:P2}");
+                    throw new InvalidOperationException($"Bitcoin node not fully synced. Progress: {verificationProgress:P2}");
                 }
 
                 var addressValidation = await CallRpcAsync("validateaddress", toAddress);
@@ -160,13 +160,13 @@ namespace KoreNet.API.Services
                 
                 if (!isValid)
                 {
-                    throw new Exception($"Invalid Bitcoin address: {toAddress}");
+                    throw new ArgumentException($"Invalid Bitcoin address: {toAddress}");
                 }
 
                 var balance = await GetBalanceAsync("");
                 if ((double)balance < amountBTC)
                 {
-                    throw new Exception($"Insufficient balance. Available: {balance} BTC, Required: {amountBTC} BTC");
+                    throw new InvalidOperationException($"Insufficient balance. Available: {balance} BTC, Required: {amountBTC} BTC");
                 }
 
                 var txid = await CreateTransactionAsync("", toAddress, (decimal)amountBTC);
@@ -208,7 +208,7 @@ namespace KoreNet.API.Services
                 
                 if (initialBlockDownload || verificationProgress < 0.999)
                 {
-                    throw new Exception($"Bitcoin node not fully synced. Progress: {verificationProgress:P2}, IBD: {initialBlockDownload}");
+                    throw new InvalidOperationException($"Bitcoin node not fully synced. Progress: {verificationProgress:P2}, IBD: {initialBlockDownload}");
                 }
 
                 var addressValidation = await CallRpcAsync("validateaddress", toAddress);
@@ -217,7 +217,7 @@ namespace KoreNet.API.Services
                 
                 if (!isValid)
                 {
-                    throw new Exception($"Invalid Bitcoin address: {toAddress}");
+                    throw new ArgumentException($"Invalid Bitcoin address: {toAddress}");
                 }
 
                 var balance = await GetBalanceAsync("");
@@ -225,7 +225,7 @@ namespace KoreNet.API.Services
                 
                 if ((double)balance < amountBTC + 0.001)
                 {
-                    throw new Exception($"Insufficient balance. Available: {balance} BTC, Required: {amountBTC} BTC + fees");
+                    throw new InvalidOperationException($"Insufficient balance. Available: {balance} BTC, Required: {amountBTC} BTC + fees");
                 }
 
                 var feeRateBtcPerKb = feeRate / 100000.0;
@@ -244,7 +244,7 @@ namespace KoreNet.API.Services
                 
                 if (!complete)
                 {
-                    throw new Exception("Transaction signing incomplete"); // Production: configuration required
+                    throw new InvalidOperationException("Transaction signing incomplete"); // Production: configuration required
                 }
 
                 var sendRawTxResult = await CallRpcAsync("sendrawtransaction", signedTx);
@@ -256,7 +256,7 @@ namespace KoreNet.API.Services
                 return new BitcoinTransactionResult
                 {
                     Success = true,
-                    TransactionHash = txid ?? throw new Exception("Transaction ID was null")
+                    TransactionHash = txid ?? throw new InvalidOperationException("Transaction ID was null")
                 };
             }
             catch (Exception ex)

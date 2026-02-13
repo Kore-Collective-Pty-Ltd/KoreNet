@@ -76,7 +76,7 @@ public class AuthenticationService : IAuthenticationService
         }
         catch (Exception ex)
         {
-            throw new Exception($"Login failed: {ex.Message}");
+            throw new InvalidOperationException($"Login failed: {ex.Message}");
         }
     }
 
