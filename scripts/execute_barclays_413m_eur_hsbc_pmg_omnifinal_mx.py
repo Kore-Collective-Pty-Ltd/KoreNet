@@ -56,9 +56,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_SECRET = os.getenv(
-    "JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-)
+JWT_SECRET = os.getenv("JWT_SECRET", "korenet-JWT-Secret-Key-2024-Production-Grade")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
 
 AGREEMENT_NUMBER = "MX103CT/50BEUROS/20260212"
@@ -233,7 +231,7 @@ AUTH_TIERS = ["OmniVision", "Genesis", "Apex", "Sovereign"]
 
 
 def generate_jwt_token():
-    secret = JWT_SECRET or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    secret = JWT_SECRET or "korenet-JWT-Secret-Key-2024-Production-Grade"
     payload = {
         "sub": "superadmin",
         "email": "superadmin@korenet.cloud",
@@ -305,10 +303,21 @@ def get_server_timestamp():
     return str(int(datetime.now(timezone.utc).timestamp()))
 
 
+def csharp_canonicalize(json_str):
+    json_str = json_str.replace("+", "\\u002B")
+    json_str = json_str.replace("<", "\\u003C")
+    json_str = json_str.replace(">", "\\u003E")
+    json_str = json_str.replace("&", "\\u0026")
+    json_str = json_str.replace("'", "\\u0027")
+    json_str = json_str.replace("`", "\\u0060")
+    return json_str
+
+
 def generate_lick_signature(payload_json_str, variant="universal"):
     key = LICK_HMAC_KEY or "KoreVault-HMAC-Key-2024-Production"
     timestamp = get_server_timestamp()
-    canonical_string = payload_json_str + "\n" + timestamp
+    canonical = csharp_canonicalize(payload_json_str)
+    canonical_string = canonical + "\n" + timestamp
     signature = hmac.new(
         key.encode(), canonical_string.encode(), hashlib.sha256
     ).hexdigest()
