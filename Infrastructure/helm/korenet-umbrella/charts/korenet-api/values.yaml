@@ -106,6 +106,10 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
+  - host: elite.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   - host: eib.bank.korenet.cloud
     paths:
     - path: /
@@ -137,6 +141,7 @@ ingress:
     - jpm.bank.korenet.cloud
     - jpmorgan.bank.korenet.cloud
     - barclays.bank.korenet.cloud
+    - elite.korenet.cloud
     - eib.bank.korenet.cloud
     - fidelity.bank.korenet.cloud
   backend:

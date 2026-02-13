@@ -92,6 +92,7 @@ builder.Services.AddSingleton<global::Common.Fabric.Security.IMilitaryGradeSecur
 builder.Services.AddSingleton<global::Common.Fabric.Security.IIntrusionDetectionSystem, global::Common.Fabric.Security.IntrusionDetectionSystem>();
 builder.Services.AddScoped<global::Common.Fabric.Configuration.IConfigurationManager, global::Common.Fabric.Configuration.ConfigurationManager>();
 builder.Services.AddScoped<global::Common.Fabric.Services.ICISVerificationService, global::Common.Fabric.Services.CISVerificationService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IEliteKycProfileService, global::Common.Fabric.Services.EliteKycProfileService>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IRegulatoryComplianceService, global::Common.Fabric.Compliance.RegulatoryComplianceService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.ITreasuryPidRegistrationService, global::Common.Fabric.Services.TreasuryPidRegistrationService>();
 builder.Services.AddScoped<global::Common.Fabric.Logging.IStructuredLogger, global::Common.Fabric.Logging.StructuredLogger>();
@@ -192,10 +193,24 @@ builder.Services.AddFabricData(builder.Configuration);
 // Production implementation with real FabricDbContext queries
 builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableDataAccess, KoreNet.API.Data.SurvivableDataAccess>();
 
-var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb") ?? builder.Configuration.GetConnectionString("FabricDb");
+var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb")
+    ?? builder.Configuration.GetConnectionString("FabricDb")
+    ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING");
+if (string.IsNullOrWhiteSpace(koreNetDbCs) || koreNetDbCs.StartsWith("${") || koreNetDbCs.StartsWith("#{"))
+{
+    koreNetDbCs = Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
+        ?? Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb");
+}
 if (string.IsNullOrWhiteSpace(koreNetDbCs))
 {
-    throw new InvalidOperationException("FAILED: KoreNetDb or FabricDb connection string is required for production escrow settlement. Database persistence cannot be disabled."); // Production: operation guard
+    throw new InvalidOperationException(
+        "[DB-CONNECTION] No PostgreSQL connection string found. " +
+        "Checked: ConnectionStrings:KoreNetDb, ConnectionStrings:FabricDb (appsettings), " +
+        "FABRIC_DB_CONNECTION_STRING, AZURE_POSTGRESQL_CONNECTION_STRING, " +
+        "ConnectionStrings__FabricDb, ConnectionStrings__KoreNetDb (env vars). " +
+        "Set one of these to a valid Npgsql connection string: " +
+        "Host=<server>;Database=<db>;Username=<user>;Password=<pass>;SSL Mode=Require");
 }
 builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
     options.UseNpgsql(koreNetDbCs));
@@ -670,6 +685,7 @@ builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditTrail, global::Comm
 builder.Services.AddHttpClient("TrueLayer");
 builder.Services.AddScoped<KoreNet.API.Services.IOpenBankingProvider, KoreNet.API.Services.TrueLayerOpenBankingProvider>();
 builder.Services.AddScoped<KoreNet.API.Services.IOpenBankingService, KoreNet.API.Services.OpenBankingServiceWithProvider>();
+builder.Services.AddScoped<KoreNet.API.Services.IBankStatementService, KoreNet.API.Services.BankStatementService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IEscrowSettlementService, KoreNet.API.Services.EscrowSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.INotificationService, KoreNet.API.Services.NotificationService>();

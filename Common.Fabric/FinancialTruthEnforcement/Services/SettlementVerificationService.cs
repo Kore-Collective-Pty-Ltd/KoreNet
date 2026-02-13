@@ -12,6 +12,9 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.FinancialTruthEnforcement.Interfaces;
 using Common.Fabric.FinancialTruthEnforcement.Models;
 using Common.Fabric.Audit;
+using Common.Fabric.Security;
+using Common.Fabric.SettlementTruth;
+using SettlementStatus = Common.Fabric.FinancialTruthEnforcement.Models.SettlementStatus;
 using System.Security.Cryptography;
 
 namespace Common.Fabric.FinancialTruthEnforcement.Services;
@@ -20,14 +23,23 @@ public class SettlementVerificationService : ISettlementVerificationService
 {
     private readonly ILogger<SettlementVerificationService> _logger;
     private readonly IAuditTrail _auditTrail;
+    private readonly ITripleAuditService _tripleAudit;
+    private readonly ILickSigner _lickSigner;
+    private readonly INodeDeskVerificationService _nodeDeskVerification;
     private const string VERSION = "7.7.7";
 
     public SettlementVerificationService(
         ILogger<SettlementVerificationService> logger,
-        IAuditTrail auditTrail)
+        IAuditTrail auditTrail,
+        ITripleAuditService tripleAudit,
+        ILickSigner lickSigner,
+        INodeDeskVerificationService nodeDeskVerification)
     {
         _logger = logger;
         _auditTrail = auditTrail;
+        _tripleAudit = tripleAudit;
+        _lickSigner = lickSigner;
+        _nodeDeskVerification = nodeDeskVerification;
     }
 
     public async Task<SettlementVerification> VerifySettlementAsync(string transactionId, CancellationToken ct = default)
@@ -161,15 +173,19 @@ public class SettlementVerificationService : ISettlementVerificationService
     {
         _logger.LogInformation("Verifying PASA rail crossing for transaction {TransactionId}", transactionId);
 
-        await Task.Delay(50, ct);
+        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var nodeDeskStatus = await _nodeDeskVerification.GetNodeDeskStatusAsync(transactionId, ct);
 
-        var crossed = true;
+        var crossed = nodeDeskStatus.Found && nodeDeskStatus.CanProgressVisibility;
 
-        if (crossed)
-        {
-            await _auditTrail.LogAsync($"PASA rail crossing verified for transaction {transactionId}",
-                new { transactionId, verifiedAt = DateTime.UtcNow });
-        }
+        var body = $"PASA_CROSSING_CHECK:{transactionId}:{crossed}:{nodeDeskStatus.Status}";
+        var sig = _lickSigner.Sign(body, ts);
+
+        await _tripleAudit.LogToAllChannelsAsync(
+            crossed ? "PASA_RAIL_CROSSING_VERIFIED" : "PASA_RAIL_CROSSING_NOT_VERIFIED",
+            transactionId,
+            new { transactionId, crossed, nodeDeskStatus = nodeDeskStatus.Status.ToString(), verifiedAt = DateTime.UtcNow },
+            sig, ts, ct);
 
         return crossed;
     }
@@ -178,15 +194,19 @@ public class SettlementVerificationService : ISettlementVerificationService
     {
         _logger.LogInformation("Verifying node desk confirmation for transaction {TransactionId}", transactionId);
 
-        await Task.Delay(50, ct);
+        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var nodeDeskStatus = await _nodeDeskVerification.GetNodeDeskStatusAsync(transactionId, ct);
 
-        var confirmed = true;
+        var confirmed = nodeDeskStatus.Found && nodeDeskStatus.Status >= NodeDeskStatus.VERIFIED;
 
-        if (confirmed)
-        {
-            await _auditTrail.LogAsync($"Node desk confirmation verified for transaction {transactionId}",
-                new { transactionId, confirmedAt = DateTime.UtcNow });
-        }
+        var body = $"NODE_DESK_CONFIRMATION:{transactionId}:{confirmed}:{nodeDeskStatus.Status}";
+        var sig = _lickSigner.Sign(body, ts);
+
+        await _tripleAudit.LogToAllChannelsAsync(
+            confirmed ? "NODE_DESK_CONFIRMED" : "NODE_DESK_NOT_CONFIRMED",
+            transactionId,
+            new { transactionId, confirmed, nodeDeskStatus = nodeDeskStatus.Status.ToString(), confirmedAt = DateTime.UtcNow },
+            sig, ts, ct);
 
         return confirmed;
     }
