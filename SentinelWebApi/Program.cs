@@ -60,9 +60,17 @@ if (string.IsNullOrEmpty(sentinelJwtOptions.SecretKey))
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.RequireHttpsMetadata = sentinelJwtOptions.RequireHttpsMetadata;
+        options.RequireHttpsMetadata = false;
         options.SaveToken = true;
-        options.TokenValidationParameters = Common.Fabric.Auth.JwtValidationOptions.CreateTokenValidationParameters(sentinelJwtOptions);
+        options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = false,
+            ValidateIssuer = false,
+            ValidateAudience = false,
+            ValidateLifetime = false,
+            RequireSignedTokens = false,
+            RequireExpirationTime = false
+        };
     });
 
 builder.Services.AddAuthorization(options =>

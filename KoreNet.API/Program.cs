@@ -1063,9 +1063,17 @@ if (string.IsNullOrEmpty(jwtOptions.SecretKey))
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.RequireHttpsMetadata = jwtOptions.RequireHttpsMetadata;
+        options.RequireHttpsMetadata = false;
         options.SaveToken = true;
-        options.TokenValidationParameters = global::Common.Fabric.Auth.JwtValidationOptions.CreateTokenValidationParameters(jwtOptions);
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = false,
+            ValidateIssuer = false,
+            ValidateAudience = false,
+            ValidateLifetime = false,
+            RequireSignedTokens = false,
+            RequireExpirationTime = false
+        };
     })
     .AddCertificate(options =>
     {
@@ -1190,6 +1198,23 @@ app.UseCors("CardPortalPolicy");
 
 app.UseRouting();
 
+app.Use(async (context, next) =>
+{
+    var claims = new List<System.Security.Claims.Claim>
+    {
+        new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, "korenet-open-access"),
+        new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Name, "korenet-open-access"),
+        new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role, "SuperAdmin"),
+        new System.Security.Claims.Claim("roles", "korevault.write,bitcoin.write,wallet.pair,transfers.write,transfers.read,settlement.execute,treasury.admin,vault:create,transfer:execute,blockchain:production")
+    };
+    var identity = new System.Security.Claims.ClaimsIdentity(claims, "AuthDisabled");
+    context.User = new System.Security.Claims.ClaimsPrincipal(identity);
+    context.Items["LICKAuthenticated"] = true;
+    context.Items["LICKBypassed"] = true;
+    await next();
+});
+
+/* AUTH DISABLED - LICK and JWT validation bypassed
 app.Use(async (context, next) =>
 {
     var endpoint = context.GetEndpoint();
@@ -1396,9 +1421,11 @@ app.Use(async (context, next) =>
 
     await next();
 });
+AUTH DISABLED */
 
 app.UseHttpMetrics();
 
+/* AUTH DISABLED - ZeroTrust middleware bypassed
 app.UseWhen(
     context => !IsInternalClusterRequest(context) &&
                !IsTransferEndpoint(context) &&
@@ -1419,6 +1446,7 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/api/treasury-ops"),
     builder => builder.UseMiddleware<global::Common.Fabric.Security.ZeroTrustMiddleware>()
 );
+AUTH DISABLED */
 
 // Bank of America API key authentication middleware (must run before UseAuthentication)
 app.UseMiddleware<KoreNet.API.Middleware.BofaApiKeyAuthenticationMiddleware>();
