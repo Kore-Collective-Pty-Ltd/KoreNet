@@ -1245,7 +1245,12 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/v1/transfers") ||
             context.Request.Path.StartsWithSegments("/api/treasury-transfer") ||
             context.Request.Path.StartsWithSegments("/api/v1/treasury-transfer") ||
-            context.Request.Path.StartsWithSegments("/api/escrow/settlement"))
+            context.Request.Path.StartsWithSegments("/api/escrow/settlement") ||
+            context.Request.Path.StartsWithSegments("/api/orchestration") ||
+            context.Request.Path.StartsWithSegments("/api/v1/swift") ||
+            context.Request.Path.StartsWithSegments("/api/v1/workflows") ||
+            context.Request.Path.StartsWithSegments("/api/v1/ull") ||
+            context.Request.Path.StartsWithSegments("/api/omega-ultra"))
         {
             var bypassLogger = context.RequestServices.GetRequiredService<ILogger<Program>>();
             bypassLogger.LogWarning($"LICK auth EARLY BYPASS for internal treasury/settlement endpoint: {context.Request.Path} - auto-approval enabled");
@@ -1376,7 +1381,12 @@ app.Use(async (context, next) =>
                 context.Request.Path.StartsWithSegments("/api/v1/transfers") ||
                 context.Request.Path.StartsWithSegments("/api/treasury-transfer") ||
                 context.Request.Path.StartsWithSegments("/api/v1/treasury-transfer") ||
-                context.Request.Path.StartsWithSegments("/api/escrow/settlement"))
+                context.Request.Path.StartsWithSegments("/api/escrow/settlement") ||
+                context.Request.Path.StartsWithSegments("/api/orchestration") ||
+                context.Request.Path.StartsWithSegments("/api/v1/swift") ||
+                context.Request.Path.StartsWithSegments("/api/v1/workflows") ||
+                context.Request.Path.StartsWithSegments("/api/v1/ull") ||
+                context.Request.Path.StartsWithSegments("/api/omega-ultra"))
             {
                 logger2.LogWarning($"LICK auth bypassed for internal treasury/settlement endpoint: {context.Request.Path} - auto-approval enabled");
                 
