@@ -146,6 +146,8 @@ public class MobileOrchestrationController : ControllerBase
         var response = await _orchestrationService.GetHealthAsync(ct);
 
         return Ok(response);
+    }
+
     
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "MobileOrchestration", timestamp = DateTime.UtcNow, version = "7.7.7" });
@@ -191,5 +193,4 @@ public class MobileOrchestrationController : ControllerBase
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "MobileOrchestration", timestamp = DateTime.UtcNow });
     }
 
-}
 }

@@ -280,7 +280,6 @@ namespace KoreNet.API.Controllers
             5 => ("REGULATORY_READINESS", new[] { "assemble_regulatory_pack", "freeze_replay_actions" }, -1, true),
             _ => ("OBSERVATION", new[] { "start_ack_timer" }, 24, false)
         };
-    }
 
     
         [HttpPost("tier5/human-gate")]
@@ -467,6 +466,7 @@ public class TieredEscalationRequest
         public string State { get; set; } = string.Empty;
         public bool DestinationCredited { get; set; }
         public int AcknowledgedMinutesAgo { get; set; }
+
     
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
@@ -586,6 +586,6 @@ public class TieredEscalationRequest
             timestamp = DateTime.UtcNow
         });
     }
-}
+    }
+    }
 
-}

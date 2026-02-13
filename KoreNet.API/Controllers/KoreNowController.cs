@@ -329,7 +329,6 @@ namespace KoreNet.API.Controllers
             });
         }
 
-}
 
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
@@ -351,6 +350,8 @@ namespace KoreNet.API.Controllers
                 },
                 timestamp = DateTime.UtcNow
             });
+        }
+
         
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)

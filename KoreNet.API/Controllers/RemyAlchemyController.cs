@@ -411,20 +411,17 @@ public class RemyAlchemyController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
-}
 
 public class RemyAlchemyErc20TransferRequest
 {
     public string ToAddress { get; set; } = string.Empty;
     public decimal Amount { get; set; }
     public string TokenSymbol { get; set; } = "USDT";
-}
 
 public class RemyAlchemyEthTransferRequest
 {
     public string ToAddress { get; set; } = string.Empty;
     public decimal Amount { get; set; }
-}
 
 public class RemyAlchemyValeBridgeRequest
 {
@@ -432,6 +429,14 @@ public class RemyAlchemyValeBridgeRequest
     public string ToAddress { get; set; } = string.Empty;
     public decimal Amount { get; set; }
     public string Currency { get; set; 
+    }
+
+    }
+
+    }
+
+    }
+
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {
@@ -467,4 +472,3 @@ public class RemyAlchemyValeBridgeRequest
     }
 
 } = "USDT";
-}
