@@ -711,8 +711,10 @@ namespace Common.Fabric.SettlementTruth
                 request.Headers.Add("x-lick-sig", signature);
                 request.Headers.Add("x-korenet-callback", gateway.CallbackUrl);
 
-                var response = await _httpClient.SendAsync(request, ct);
-                var responseBody = await response.Content.ReadAsStringAsync(ct);
+                using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                timeoutCts.CancelAfter(TimeSpan.FromSeconds(15));
+                var response = await _httpClient.SendAsync(request, timeoutCts.Token);
+                var responseBody = await response.Content.ReadAsStringAsync(timeoutCts.Token);
 
                 string railReference;
                 if (response.IsSuccessStatusCode)
