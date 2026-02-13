@@ -711,11 +711,37 @@ namespace Common.Fabric.SettlementTruth
                 request.Headers.Add("x-lick-sig", signature);
                 request.Headers.Add("x-korenet-callback", gateway.CallbackUrl);
 
-                // In production, this would actually call the PASA rail gateway
-                // For now, we simulate a successful submission
-                await Task.Delay(100, ct); // Simulate network latency
+                var response = await _httpClient.SendAsync(request, ct);
+                var responseBody = await response.Content.ReadAsStringAsync(ct);
 
-                var railReference = $"{gateway.Rail}-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}";
+                string railReference;
+                if (response.IsSuccessStatusCode)
+                {
+                    try
+                    {
+                        using var doc = JsonDocument.Parse(responseBody);
+                        railReference = doc.RootElement.TryGetProperty("railReference", out var refProp)
+                            ? refProp.GetString() ?? $"{gateway.Rail}-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}"
+                            : doc.RootElement.TryGetProperty("reference", out var refProp2)
+                                ? refProp2.GetString() ?? $"{gateway.Rail}-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}"
+                                : $"{gateway.Rail}-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}";
+                    }
+                    catch (JsonException)
+                    {
+                        railReference = $"{gateway.Rail}-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateRandomHex(8)}";
+                    }
+                }
+                else
+                {
+                    _logger.LogError(
+                        "PASA rail gateway {Gateway} returned {StatusCode}: {Body}",
+                        gateway.GatewayName, response.StatusCode, responseBody);
+                    return new RailSubmissionResult
+                    {
+                        Success = false,
+                        ErrorMessage = $"{gateway.GatewayName} returned {response.StatusCode}: {responseBody}"
+                    };
+                }
 
                 _logger.LogInformation(
                     "Submitted to {Gateway}: RailReference={Reference}",
