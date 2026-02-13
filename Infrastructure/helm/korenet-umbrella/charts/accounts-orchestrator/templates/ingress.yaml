@@ -58,7 +58,7 @@ spec:
   tls:
     - hosts:
         - "accounts-orchestrator-grpc.korenet.cloud"
-      secretName: korenetcloud
+      secretName: korenet-api-tls
   rules:
     - host: "accounts-orchestrator-grpc.korenet.cloud"
       http:
