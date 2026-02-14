@@ -1088,6 +1088,21 @@ builder.Services.AddScoped<KoreNet.API.Messaging.TransactionEventHandler>();
 // Migrated from RabbitMQ to Azure Service Bus for transaction event listening
 builder.Services.AddHostedService<KoreNet.API.Services.ServiceBusTransactionEventListenerService>();
 
+// Asset Lifecycle Platform - Asset onboarding, lifecycle, liquidity, tokenisation, monetisation, risk, dissolution (Version 7.7.7)
+builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.IAssetLifecycleStateMachineService, KoreNet.API.Services.AssetLifecycle.AssetLifecycleStateMachineService>();
+builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.IAssetOnboardingService, KoreNet.API.Services.AssetLifecycle.AssetOnboardingService>();
+builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.ICapabilityNegotiationService, KoreNet.API.Services.AssetLifecycle.CapabilityNegotiationService>();
+builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.IAssetPermissionsService, KoreNet.API.Services.AssetLifecycle.AssetPermissionsService>();
+builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.ILiquidityLifecycleService, KoreNet.API.Services.AssetLifecycle.LiquidityLifecycleService>();
+builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.IDissolutionEngineService, KoreNet.API.Services.AssetLifecycle.DissolutionEngineService>();
+builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.ITokenisationEngineService, KoreNet.API.Services.AssetLifecycle.TokenisationEngineService>();
+builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.IMonetisationEngineService, KoreNet.API.Services.AssetLifecycle.MonetisationEngineService>();
+builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.IMonitoringLayerService, KoreNet.API.Services.AssetLifecycle.MonitoringLayerService>();
+builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.IUniversalAssetRiskEngineService, KoreNet.API.Services.AssetLifecycle.UniversalAssetRiskEngineService>();
+builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.IAssetIntegrationService, KoreNet.API.Services.AssetLifecycle.AssetIntegrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.IAssetReportingEngineService, KoreNet.API.Services.AssetLifecycle.AssetReportingEngineService>();
+builder.Services.AddScoped<KoreNet.API.Services.AssetLifecycle.IGoLiveGateService, KoreNet.API.Services.AssetLifecycle.GoLiveGateService>();
+
 AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
 
 // PRODUCTION ENFORCEMENT: FabricData gRPC endpoint must be explicitly configured
