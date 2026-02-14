@@ -209,9 +209,9 @@ class EntitySchema(BaseModel):
     buffer_capacity: float = 0.5
     failure_threshold: float = 1.0
     criticality_params: dict[str, Any] = Field(default_factory=dict)
-    metadata: dict[str, Any] = Field(default_factory=dict)
+    metadata: dict[str, Any] = Field(default_factory=dict, validation_alias="metadata_")
 
-    model_config = {"from_attributes": True}
+    model_config = {"from_attributes": True, "populate_by_name": True}
 
 
 class EntityCreate(BaseModel):
@@ -233,9 +233,9 @@ class DependencySchema(BaseModel):
     strength: float = 0.5
     lag_time: int = 1
     substitutability: float = 0.5
-    metadata: dict[str, Any] = Field(default_factory=dict)
+    metadata: dict[str, Any] = Field(default_factory=dict, validation_alias="metadata_")
 
-    model_config = {"from_attributes": True}
+    model_config = {"from_attributes": True, "populate_by_name": True}
 
 
 class DependencyCreate(BaseModel):
@@ -258,9 +258,9 @@ class SignalSchema(BaseModel):
     unit: str | None = None
     source: str | None = None
     confidence: float = 1.0
-    metadata: dict[str, Any] = Field(default_factory=dict)
+    metadata: dict[str, Any] = Field(default_factory=dict, validation_alias="metadata_")
 
-    model_config = {"from_attributes": True}
+    model_config = {"from_attributes": True, "populate_by_name": True}
 
 
 class SignalCreate(BaseModel):
@@ -311,9 +311,9 @@ class AlertSchema(BaseModel):
     title: str
     body: str | None = None
     resolved_at: datetime | None = None
-    metadata: dict[str, Any] = Field(default_factory=dict)
+    metadata: dict[str, Any] = Field(default_factory=dict, validation_alias="metadata_")
 
-    model_config = {"from_attributes": True}
+    model_config = {"from_attributes": True, "populate_by_name": True}
 
 
 class AlertCreate(BaseModel):
