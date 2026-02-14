@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
@@ -172,15 +173,21 @@ namespace KoreNet.API.Controllers
 
     public class LickVerifyRequest
     {
+        [JsonPropertyName("transaction_id")]
         public string TransactionId { get; set; }
+        [JsonPropertyName("signature")]
         public string Signature { get; set; }
+        [JsonPropertyName("variant")]
         public string Variant { get; set; }
     }
 
     public class LickGenerateRequest
     {
+        [JsonPropertyName("transaction_id")]
         public string TransactionId { get; set; }
+        [JsonPropertyName("variant")]
         public string Variant { get; set; }
+        [JsonPropertyName("metadata")]
         public object Metadata { get; set; }
     }
 }
