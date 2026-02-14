@@ -844,8 +844,8 @@ class EUR25MHSBCPayPackWorkflow:
       <Cdtr>
         <Nm>{HSBC_JERSEY_CONFIG['beneficiaryName']}</Nm>
         <PstlAdr>
-          <StrtNm>Johannesburg</StrtNm>
-          <Ctry>ZA</Ctry>
+          <StrtNm>Villa 1, Street No.13, Sharqan Sharjah</StrtNm>
+          <Ctry>AE</Ctry>
         </PstlAdr>
       </Cdtr>
       <CdtrAcct><Id><Othr><Id>{HSBC_JERSEY_CONFIG['accountNumber']}</Id></Othr></Id></CdtrAcct>
