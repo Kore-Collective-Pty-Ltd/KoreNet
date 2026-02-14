@@ -1,0 +1,136 @@
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Models.CorePlatform;
+using KoreNet.API.Services.CorePlatform;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/rails")]
+    public class RailsController : ControllerBase
+    {
+        private readonly IRailsProvisioningService _railsService;
+        private readonly IRailsSyncService _syncService;
+        private readonly ILogger<RailsController> _logger;
+
+        public RailsController(IRailsProvisioningService railsService, IRailsSyncService syncService, ILogger<RailsController> logger)
+        {
+            _railsService = railsService;
+            _syncService = syncService;
+            _logger = logger;
+        }
+
+        [HttpPost("provision")]
+        public async Task<IActionResult> ProvisionRail([FromBody] RailProvisionRequest request)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+
+            var caps = request.Capabilities ?? new RailCapabilitiesConfig();
+            var rail = await _railsService.ProvisionRailAsync(
+                request.TenantId, request.RailType, request.RailName ?? string.Empty,
+                caps.UipPropagation, caps.UetrPropagation, caps.UniversalLedgerMapping,
+                caps.RealTimeSync, caps.BackfillSync, caps.Reconciliation,
+                caps.DriftDetection, caps.Replay, caps.Idempotency
+            );
+
+            return Ok(new RailProvisionResponse
+            {
+                Success = true,
+                RailId = rail.RailId,
+                RailType = rail.RailType,
+                Status = rail.Status,
+                Message = $"Rail provisioned: {rail.RailName}"
+            });
+        }
+
+        [HttpGet("{railId}")]
+        public async Task<IActionResult> GetRail(string railId)
+        {
+            var rail = await _railsService.GetRailAsync(railId);
+            if (rail == null) return NotFound(new { message = $"Rail {railId} not found" });
+
+            return Ok(new RailDetailDto
+            {
+                RailId = rail.RailId,
+                TenantId = rail.TenantId,
+                RailType = rail.RailType,
+                RailName = rail.RailName,
+                Status = rail.Status,
+                Capabilities = rail.Capabilities,
+                LastSyncStatus = rail.LastSyncStatus,
+                LastSyncAt = rail.LastSyncAt,
+                CreatedAt = rail.CreatedAt
+            });
+        }
+
+        [HttpGet("tenant/{tenantId}")]
+        public async Task<IActionResult> ListRails(string tenantId, [FromQuery] string? railType = null)
+        {
+            var rails = await _railsService.ListRailsAsync(tenantId, railType);
+            return Ok(new RailListResponse
+            {
+                Rails = rails.Select(r => new RailDetailDto
+                {
+                    RailId = r.RailId,
+                    TenantId = r.TenantId,
+                    RailType = r.RailType,
+                    RailName = r.RailName,
+                    Status = r.Status,
+                    Capabilities = r.Capabilities,
+                    LastSyncStatus = r.LastSyncStatus,
+                    LastSyncAt = r.LastSyncAt,
+                    CreatedAt = r.CreatedAt
+                }).ToArray(),
+                TotalCount = rails.Length
+            });
+        }
+
+        [HttpPost("{railId}/activate")]
+        public async Task<IActionResult> ActivateRail(string railId)
+        {
+            var rail = await _railsService.ActivateRailAsync(railId);
+            return Ok(new { success = true, railId = rail.RailId, status = rail.Status });
+        }
+
+        [HttpPost("{railId}/deactivate")]
+        public async Task<IActionResult> DeactivateRail(string railId)
+        {
+            var rail = await _railsService.DeactivateRailAsync(railId);
+            return Ok(new { success = true, railId = rail.RailId, status = rail.Status });
+        }
+
+        [HttpPost("sync")]
+        public async Task<IActionResult> SyncRail([FromBody] RailSyncRequest request)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+
+            var result = await _syncService.ExecuteSyncAsync(request.RailId, request.SyncType, request.Force);
+            return Ok(new RailSyncResponse
+            {
+                Success = result.Success,
+                RailId = result.RailId,
+                SyncStatus = result.SyncStatus,
+                RecordsProcessed = result.RecordsProcessed,
+                DriftsDetected = result.DriftsDetected,
+                Message = result.Message
+            });
+        }
+
+        [HttpPost("{railId}/reconcile")]
+        public async Task<IActionResult> ReconcileRail(string railId)
+        {
+            var result = await _syncService.ExecuteReconciliationAsync(railId);
+            return Ok(result);
+        }
+
+        [HttpPost("{railId}/drift-detect")]
+        public async Task<IActionResult> DetectDrift(string railId)
+        {
+            var result = await _syncService.DetectDriftAsync(railId);
+            return Ok(result);
+        }
+    }
+}
