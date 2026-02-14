@@ -53,7 +53,7 @@ public class CardOrchestrationService : ICardOrchestrationService
         }
         
         // Fail-safe: Return pending result
-        return new CardIssuanceResult { Success = false, CardId = GenerateKoreId("CARD"), Status = "PENDING_PROCESSOR" };
+        return new CardIssuanceResult(GenerateKoreId("CARD"), "", "", "PENDING_PROCESSOR", DateTime.UtcNow, DateTime.UtcNow.AddYears(3), null);
     }
 
     public async Task<CardActivationResult> ActivateCardAsync(string cardId, CardActivationRequest request)
@@ -64,12 +64,12 @@ public class CardOrchestrationService : ICardOrchestrationService
         {
             using var client = _httpClientFactory.CreateClient();
             var response = await client.PostAsJsonAsync($"{_cardProcessorEndpoint}/{cardId}/activate", request);
-            return new CardActivationResult { Success = response.IsSuccessStatusCode, CardId = cardId, Status = response.IsSuccessStatusCode ? "ACTIVATED" : "PENDING" };
+            return new CardActivationResult(cardId, response.IsSuccessStatusCode ? "ACTIVATED" : "PENDING", DateTime.UtcNow);
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Card activation API call failed for card {CardId}", cardId);
-            return new CardActivationResult { Success = false, CardId = cardId, Status = "PENDING_PROCESSOR" };
+            return new CardActivationResult(cardId, "PENDING_PROCESSOR", DateTime.UtcNow);
         }
     }
 
@@ -109,7 +109,7 @@ public class CardOrchestrationService : ICardOrchestrationService
             _logger.LogWarning(ex, "Card details API call failed for card {CardId}", cardId);
         }
         
-        return new CardDetails { CardId = cardId, Status = "UNKNOWN" };
+        return new CardDetails(cardId, "", "", "", "UNKNOWN", "", DateTime.UtcNow, DateTime.UtcNow, new CardLimits(0, 0, 0, 0, false, false, false), new Dictionary<string, string>());
     }
 
     public async Task<IEnumerable<CardSummary>> GetUserCardsAsync(string userId)
@@ -153,7 +153,7 @@ public class CardOrchestrationService : ICardOrchestrationService
             _logger.LogWarning(ex, "Transaction processing API call failed");
         }
         
-        return new CardTransactionResult { Success = false, TransactionId = GenerateKoreId("TXN"), Status = "PENDING_PROCESSOR" };
+        return new CardTransactionResult(GenerateKoreId("TXN"), "", "PENDING_PROCESSOR", 0, "", DateTime.UtcNow, null, null);
     }
 
     public async Task<bool> SetCardLimitsAsync(string cardId, CardLimits limits)
@@ -192,7 +192,7 @@ public class CardOrchestrationService : ICardOrchestrationService
             _logger.LogWarning(ex, "Card limits API call failed for card {CardId}", cardId);
         }
         
-        return new CardLimits();
+        return new CardLimits(0, 0, 0, 0, false, false, false);
     }
 
     public async Task<bool> BlockCardAsync(string cardId, string reason)
@@ -248,7 +248,7 @@ public class CardOrchestrationService : ICardOrchestrationService
             _logger.LogWarning(ex, "Card replacement API call failed for card {CardId}", cardId);
         }
         
-        return new CardReplacementResult { Success = false, NewCardId = GenerateKoreId("CARD"), Status = "PENDING_PROCESSOR" };
+        return new CardReplacementResult(GenerateKoreId("CARD"), cardId, "PENDING_PROCESSOR", DateTime.UtcNow, null);
     }
 
     public async Task<PinChangeResult> ChangePinAsync(string cardId, PinChangeRequest request)
@@ -259,12 +259,12 @@ public class CardOrchestrationService : ICardOrchestrationService
         {
             using var client = _httpClientFactory.CreateClient();
             var response = await client.PostAsJsonAsync($"{_cardProcessorEndpoint}/{cardId}/pin", request);
-            return new PinChangeResult { Success = response.IsSuccessStatusCode, CardId = cardId };
+            return new PinChangeResult(cardId, response.IsSuccessStatusCode, DateTime.UtcNow);
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "PIN change API call failed for card {CardId}", cardId);
-            return new PinChangeResult { Success = false, CardId = cardId };
+            return new PinChangeResult(cardId, false, DateTime.UtcNow);
         }
     }
 
@@ -309,7 +309,7 @@ public class CardOrchestrationService : ICardOrchestrationService
             _logger.LogWarning(ex, "Card balance API call failed for card {CardId}", cardId);
         }
         
-        return new CardBalanceInfo { CardId = cardId, Balance = 0, Currency = "ZAR" };
+        return new CardBalanceInfo(cardId, 0, 0, 0, "ZAR", DateTime.UtcNow);
     }
 
     public async Task<bool> TopUpCardAsync(string cardId, TopUpRequest request)
