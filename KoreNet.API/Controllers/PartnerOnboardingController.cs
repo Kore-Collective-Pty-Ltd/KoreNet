@@ -1,0 +1,344 @@
+using System;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Fabric.Data.Data;
+using Fabric.Data.Entities.PartnerIntegration;
+using KoreNet.API.Models.PartnerIntegration;
+using KoreNet.API.Services.PartnerIntegration;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/partner")]
+    public class PartnerOnboardingController : ControllerBase
+    {
+        private readonly FabricDbContext _db;
+        private readonly IPartnerApplicationStateMachine _stateMachine;
+        private readonly IPartnerVerificationEngine _verificationEngine;
+        private readonly IPartnerSecureUploadService _uploadService;
+        private readonly IPartnerProvisioningService _provisioningService;
+        private readonly IPartnerOrchestrationEngine _orchestrationEngine;
+        private readonly IPartnerRiskEngine _riskEngine;
+        private readonly IAuditTrail _auditTrail;
+        private readonly IKoreIdService _koreIdService;
+        private readonly ILogger<PartnerOnboardingController> _logger;
+
+        public PartnerOnboardingController(
+            FabricDbContext db,
+            IPartnerApplicationStateMachine stateMachine,
+            IPartnerVerificationEngine verificationEngine,
+            IPartnerSecureUploadService uploadService,
+            IPartnerProvisioningService provisioningService,
+            IPartnerOrchestrationEngine orchestrationEngine,
+            IPartnerRiskEngine riskEngine,
+            IAuditTrail auditTrail,
+            IKoreIdService koreIdService,
+            ILogger<PartnerOnboardingController> logger)
+        {
+            _db = db;
+            _stateMachine = stateMachine;
+            _verificationEngine = verificationEngine;
+            _uploadService = uploadService;
+            _provisioningService = provisioningService;
+            _orchestrationEngine = orchestrationEngine;
+            _riskEngine = riskEngine;
+            _auditTrail = auditTrail;
+            _koreIdService = koreIdService;
+            _logger = logger;
+        }
+
+        [HttpPost("apply")]
+        public async Task<IActionResult> Apply([FromBody] PartnerApplicationRequest request)
+        {
+            var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+            try
+            {
+                if (string.IsNullOrWhiteSpace(request.OrganizationName))
+                    return BadRequest(new PartnerApplicationResponse { Success = false, Message = "Organization name is required" });
+
+                if (string.IsNullOrWhiteSpace(request.IntegrationType))
+                    return BadRequest(new PartnerApplicationResponse { Success = false, Message = "Integration type is required" });
+
+                if (!string.IsNullOrEmpty(request.IdempotencyKey))
+                {
+                    var existing = await _db.PartnerApplications
+                        .FirstOrDefaultAsync(a => a.IdempotencyKey == request.IdempotencyKey);
+                    if (existing != null)
+                    {
+                        return Ok(new PartnerApplicationResponse
+                        {
+                            Success = true,
+                            ApplicationId = existing.ApplicationId,
+                            Status = existing.Status,
+                            TrackingUrl = $"https://partners.korenet.cloud/status/{existing.ApplicationId}",
+                            Message = "Application already submitted (idempotent response)",
+                            CreatedAt = existing.CreatedAt
+                        });
+                    }
+                }
+
+                var applicationId = _koreIdService.GenerateEntityKoreId();
+
+                var application = new PartnerApplicationEntity
+                {
+                    ApplicationId = applicationId,
+                    OrganizationName = request.OrganizationName,
+                    IntegrationType = request.IntegrationType,
+                    TechnicalCapabilities = JsonSerializer.Serialize(request.TechnicalCapabilities),
+                    ApisOffered = JsonSerializer.Serialize(request.ApisOffered),
+                    SupportedProtocols = JsonSerializer.Serialize(request.SupportedProtocols),
+                    SecurityModel = JsonSerializer.Serialize(request.SecurityModel),
+                    IpRanges = JsonSerializer.Serialize(request.IpRanges),
+                    ContactMatrix = JsonSerializer.Serialize(request.ContactMatrix),
+                    CompliancePosture = JsonSerializer.Serialize(request.CompliancePosture),
+                    RequestedPermissions = JsonSerializer.Serialize(request.RequestedPermissions),
+                    Website = request.Website,
+                    DomainName = request.DomainName,
+                    HeadquartersAddress = request.HeadquartersAddress,
+                    JurisdictionCountry = request.JurisdictionCountry,
+                    RegistrationNumber = request.RegistrationNumber,
+                    Status = "submitted",
+                    IdempotencyKey = request.IdempotencyKey,
+                    SubmittedByEmail = request.SubmittedByEmail,
+                    SubmittedByName = request.SubmittedByName,
+                    SubmittedByIp = clientIp,
+                    SubmittedAt = DateTime.UtcNow,
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow
+                };
+
+                _db.PartnerApplications.Add(application);
+
+                _db.PartnerApplicationStateTransitions.Add(new PartnerApplicationStateTransitionEntity
+                {
+                    ApplicationId = applicationId,
+                    FromStatus = "draft",
+                    ToStatus = "submitted",
+                    TriggeredBy = request.SubmittedByEmail,
+                    Reason = "Initial submission",
+                    TransitionedAt = DateTime.UtcNow
+                });
+
+                _db.PartnerApplicationAuditEvents.Add(new PartnerApplicationAuditEventEntity
+                {
+                    ApplicationId = applicationId,
+                    EventType = "application_submitted",
+                    Actor = request.SubmittedByEmail,
+                    EventData = JsonSerializer.Serialize(new
+                    {
+                        organizationName = request.OrganizationName,
+                        integrationType = request.IntegrationType,
+                        country = request.JurisdictionCountry
+                    }),
+                    IpAddress = clientIp,
+                    OccurredAt = DateTime.UtcNow
+                });
+
+                await _db.SaveChangesAsync();
+
+                await _auditTrail.LogAsync("PartnerApplicationSubmitted", new
+                {
+                    applicationId,
+                    organizationName = request.OrganizationName,
+                    integrationType = request.IntegrationType,
+                    submittedBy = request.SubmittedByEmail,
+                    ip = clientIp
+                });
+
+                _logger.LogInformation("Partner application submitted: {ApplicationId} for {Organization}",
+                    applicationId, request.OrganizationName);
+
+                return Ok(new PartnerApplicationResponse
+                {
+                    Success = true,
+                    ApplicationId = applicationId,
+                    Status = "submitted",
+                    TrackingUrl = $"https://partners.korenet.cloud/status/{applicationId}",
+                    Message = "Partner application submitted successfully",
+                    CreatedAt = application.CreatedAt
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Partner application submission failed");
+                return StatusCode(500, new PartnerApplicationResponse
+                {
+                    Success = false,
+                    Message = "Internal server error processing application"
+                });
+            }
+        }
+
+        [HttpGet("status/{applicationId}")]
+        public async Task<IActionResult> GetStatus(string applicationId)
+        {
+            try
+            {
+                var application = await _db.PartnerApplications
+                    .FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
+
+                if (application == null)
+                    return NotFound(new { success = false, message = "Application not found" });
+
+                var verifications = await _db.PartnerVerificationResults
+                    .Where(v => v.ApplicationId == applicationId)
+                    .OrderByDescending(v => v.ExecutedAt)
+                    .ToListAsync();
+
+                return Ok(new PartnerStatusResponse
+                {
+                    Success = true,
+                    ApplicationId = application.ApplicationId,
+                    OrganizationName = application.OrganizationName,
+                    Status = application.Status,
+                    ValidationState = application.ValidationState,
+                    RiskScore = application.RiskScore,
+                    CreatedAt = application.CreatedAt,
+                    SubmittedAt = application.SubmittedAt,
+                    ReviewedAt = application.ReviewedAt,
+                    ActivatedAt = application.ActivatedAt,
+                    VerificationResults = verifications.Select(v => new VerificationCheckResult
+                    {
+                        CheckType = v.CheckType,
+                        Result = v.Result,
+                        ConfidenceScore = v.ConfidenceScore,
+                        ExecutedAt = v.ExecutedAt
+                    }).ToList()
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get partner application status for {ApplicationId}", applicationId);
+                return StatusCode(500, new { success = false, message = "Internal server error" });
+            }
+        }
+
+        [HttpPost("verify")]
+        public async Task<IActionResult> Verify([FromBody] PartnerVerifyRequest request)
+        {
+            try
+            {
+                var application = await _db.PartnerApplications
+                    .FirstOrDefaultAsync(a => a.ApplicationId == request.ApplicationId);
+
+                if (application == null)
+                    return NotFound(new PartnerVerifyResponse { Success = false, Message = "Application not found" });
+
+                var result = await _verificationEngine.RunVerificationAsync(request.ApplicationId);
+
+                return Ok(new PartnerVerifyResponse
+                {
+                    Success = true,
+                    ApplicationId = request.ApplicationId,
+                    OverallResult = result.OverallResult,
+                    Checks = result.Checks.Select(c => new VerificationCheckResult
+                    {
+                        CheckType = c.CheckType,
+                        Result = c.Result,
+                        ConfidenceScore = c.ConfidenceScore,
+                        ExecutedAt = DateTime.UtcNow
+                    }).ToList(),
+                    Message = $"Verification complete: {result.OverallResult}"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Partner verification failed for {ApplicationId}", request.ApplicationId);
+                return StatusCode(500, new PartnerVerifyResponse { Success = false, Message = "Internal server error" });
+            }
+        }
+
+        [HttpPost("upload/{applicationId}")]
+        public async Task<IActionResult> Upload(string applicationId, IFormFile file, [FromQuery] string documentType = "general")
+        {
+            try
+            {
+                if (file == null || file.Length == 0)
+                    return BadRequest(new PartnerDocumentUploadResponse { Success = false, Message = "No file provided" });
+
+                var result = await _uploadService.UploadDocumentAsync(applicationId, file, documentType);
+
+                if (!result.Success)
+                    return BadRequest(new PartnerDocumentUploadResponse
+                    {
+                        Success = false,
+                        Message = result.Message
+                    });
+
+                return Ok(new PartnerDocumentUploadResponse
+                {
+                    Success = true,
+                    DocumentId = result.DocumentId,
+                    FileName = result.FileName,
+                    ScanStatus = result.ScanStatus,
+                    Message = result.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Partner document upload failed for {ApplicationId}", applicationId);
+                return StatusCode(500, new PartnerDocumentUploadResponse { Success = false, Message = "Internal server error" });
+            }
+        }
+
+        [HttpPost("onboard")]
+        public async Task<IActionResult> Onboard([FromBody] PartnerOnboardRequest request)
+        {
+            var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+            try
+            {
+                if (string.IsNullOrEmpty(request.ApplicationId))
+                    return BadRequest(new PartnerOnboardResponse { Success = false, Message = "Application ID is required" });
+
+                var threatCheck = await _riskEngine.CheckThreatProtectionAsync(
+                    request.ApplicationId, request.Signature, request.Timestamp, request.Nonce);
+                if (!threatCheck)
+                {
+                    _logger.LogWarning("Threat protection check failed for {ApplicationId} from {IP}", request.ApplicationId, clientIp);
+                    return StatusCode(403, new PartnerOnboardResponse { Success = false, Message = "Request failed security validation" });
+                }
+
+                var result = await _orchestrationEngine.OrchestrateOnboardingAsync(request.ApplicationId);
+
+                if (!result.Success)
+                {
+                    return BadRequest(new PartnerOnboardResponse
+                    {
+                        Success = false,
+                        Status = "failed",
+                        Message = result.Message
+                    });
+                }
+
+                var partnerId = result.Steps
+                    .FirstOrDefault(s => s.StepName == "provisioning" && s.Status == "completed")
+                    ?.Details.Replace("Partner ID: ", "") ?? string.Empty;
+
+                var partner = await _db.Partners.FirstOrDefaultAsync(p => p.PartnerId == partnerId);
+
+                return Ok(new PartnerOnboardResponse
+                {
+                    Success = true,
+                    PartnerId = partnerId,
+                    SandboxEndpoint = partner?.SandboxEndpoint ?? string.Empty,
+                    Status = "activated",
+                    Message = result.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Partner onboarding failed for {ApplicationId}", request.ApplicationId);
+                return StatusCode(500, new PartnerOnboardResponse { Success = false, Message = "Internal server error" });
+            }
+        }
+    }
+}
