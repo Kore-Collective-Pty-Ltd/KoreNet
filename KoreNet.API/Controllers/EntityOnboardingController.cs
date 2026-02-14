@@ -1,0 +1,432 @@
+using System;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Fabric.Data.Data;
+using Fabric.Data.Entities.EntityIntegration;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using global::Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using KoreNet.API.Models.EntityIntegration;
+using KoreNet.API.Services.EntityIntegration;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/entity")]
+    public class EntityOnboardingController : ControllerBase
+    {
+        private readonly FabricDbContext _db;
+        private readonly IKoreIdService _koreIdService;
+        private readonly IAuditTrail _auditTrail;
+        private readonly IEntityApplicationStateMachine _stateMachine;
+        private readonly IEntityVerificationEngine _verificationEngine;
+        private readonly IEntitySecureUploadService _uploadService;
+        private readonly IEntityOrchestrationEngine _orchestrationEngine;
+        private readonly IEntityRiskEngine _riskEngine;
+        private readonly ILogger<EntityOnboardingController> _logger;
+
+        public EntityOnboardingController(
+            FabricDbContext db,
+            IKoreIdService koreIdService,
+            IAuditTrail auditTrail,
+            IEntityApplicationStateMachine stateMachine,
+            IEntityVerificationEngine verificationEngine,
+            IEntitySecureUploadService uploadService,
+            IEntityOrchestrationEngine orchestrationEngine,
+            IEntityRiskEngine riskEngine,
+            ILogger<EntityOnboardingController> logger)
+        {
+            _db = db;
+            _koreIdService = koreIdService;
+            _auditTrail = auditTrail;
+            _stateMachine = stateMachine;
+            _verificationEngine = verificationEngine;
+            _uploadService = uploadService;
+            _orchestrationEngine = orchestrationEngine;
+            _riskEngine = riskEngine;
+            _logger = logger;
+        }
+
+        [HttpPost("apply")]
+        public async Task<IActionResult> Apply([FromBody] EntityApplicationRequest request)
+        {
+            var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+            try
+            {
+                if (string.IsNullOrWhiteSpace(request.EntityName))
+                    return BadRequest(new EntityApplicationResponse { Success = false, Message = "Entity name is required" });
+
+                if (!EntityClassConstants.IsValid(request.EntityClass))
+                    return BadRequest(new EntityApplicationResponse { Success = false, Message = $"Invalid entity class. Valid classes: {string.Join(", ", EntityClassConstants.AllClasses)}" });
+
+                if (!string.IsNullOrEmpty(request.IdempotencyKey))
+                {
+                    var existing = await _db.EntityApplications
+                        .FirstOrDefaultAsync(a => a.IdempotencyKey == request.IdempotencyKey);
+                    if (existing != null)
+                    {
+                        return Ok(new EntityApplicationResponse
+                        {
+                            Success = true,
+                            ApplicationId = existing.ApplicationId,
+                            Status = existing.Status,
+                            TrackingUrl = $"https://entities.kore.cloud/status/{existing.ApplicationId}",
+                            Message = "Application already submitted (idempotent response)",
+                            CreatedAt = existing.CreatedAt
+                        });
+                    }
+                }
+
+                var applicationId = _koreIdService.GenerateEntityKoreId();
+
+                var application = new EntityApplicationEntity
+                {
+                    ApplicationId = applicationId,
+                    EntityName = request.EntityName,
+                    EntityClass = request.EntityClass,
+                    RegulatoryStatus = request.RegulatoryStatus,
+                    Licenses = JsonSerializer.Serialize(request.Licenses),
+                    ServicesProvided = JsonSerializer.Serialize(request.ServicesProvided),
+                    IntegrationsRequired = JsonSerializer.Serialize(request.IntegrationsRequired),
+                    IpRanges = JsonSerializer.Serialize(request.IpRanges),
+                    Contacts = JsonSerializer.Serialize(request.Contacts),
+                    TechnicalCapabilities = JsonSerializer.Serialize(request.TechnicalCapabilities),
+                    SecurityModel = JsonSerializer.Serialize(request.SecurityModel),
+                    CompliancePosture = JsonSerializer.Serialize(request.CompliancePosture),
+                    RequestedPermissions = JsonSerializer.Serialize(request.RequestedPermissions),
+                    Website = request.Website,
+                    DomainName = request.DomainName,
+                    HeadquartersAddress = request.HeadquartersAddress,
+                    JurisdictionCountry = request.JurisdictionCountry,
+                    RegistrationNumber = request.RegistrationNumber,
+                    SubmittedByEmail = request.SubmittedByEmail,
+                    SubmittedByName = request.SubmittedByName,
+                    SubmittedByIp = clientIp,
+                    IdempotencyKey = request.IdempotencyKey,
+                    Status = "submitted",
+                    SubmittedAt = DateTime.UtcNow,
+                    CreatedAt = DateTime.UtcNow,
+                    AuditHash = ComputeHash($"{applicationId}:{request.EntityName}:{DateTime.UtcNow:O}")
+                };
+
+                _db.EntityApplications.Add(application);
+
+                _db.EntityApplicationStateTransitions.Add(new EntityApplicationStateTransitionEntity
+                {
+                    ApplicationId = applicationId,
+                    FromStatus = "draft",
+                    ToStatus = "submitted",
+                    TriggeredBy = request.SubmittedByEmail,
+                    Reason = "Entity application submitted",
+                    AuditHash = ComputeHash($"transition:{applicationId}:submitted:{DateTime.UtcNow:O}"),
+                    TransitionedAt = DateTime.UtcNow
+                });
+
+                _db.EntityApplicationAuditEvents.Add(new EntityApplicationAuditEventEntity
+                {
+                    ApplicationId = applicationId,
+                    EventType = "application_submitted",
+                    Actor = request.SubmittedByEmail,
+                    EventData = JsonSerializer.Serialize(new
+                    {
+                        entityName = request.EntityName,
+                        entityClass = request.EntityClass,
+                        submittedByEmail = request.SubmittedByEmail,
+                        clientIp
+                    }),
+                    IpAddress = clientIp,
+                    AuditHash = ComputeHash($"audit:{applicationId}:submitted:{DateTime.UtcNow:O}"),
+                    OccurredAt = DateTime.UtcNow
+                });
+
+                await _db.SaveChangesAsync();
+
+                await _auditTrail.LogAsync("entity_application_submitted", new
+                {
+                    applicationId,
+                    entityName = request.EntityName,
+                    entityClass = request.EntityClass,
+                    submittedBy = request.SubmittedByEmail,
+                    clientIp
+                });
+
+                _logger.LogInformation("Entity application submitted: {ApplicationId} for {EntityName} (class={EntityClass})",
+                    applicationId, request.EntityName, request.EntityClass);
+
+                return Ok(new EntityApplicationResponse
+                {
+                    Success = true,
+                    ApplicationId = applicationId,
+                    Status = "submitted",
+                    TrackingUrl = $"https://entities.kore.cloud/status/{applicationId}",
+                    Message = "Entity application submitted successfully",
+                    CreatedAt = application.CreatedAt
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing entity application from {Ip}", clientIp);
+                return StatusCode(500, new EntityApplicationResponse { Success = false, Message = "Internal error processing application" });
+            }
+        }
+
+        [HttpGet("status/{applicationId}")]
+        public async Task<IActionResult> GetStatus(string applicationId)
+        {
+            try
+            {
+                var application = await _db.EntityApplications
+                    .FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
+                if (application == null)
+                    return NotFound(new EntityStatusResponse { Success = false });
+
+                var verifications = await _db.EntityVerificationResults
+                    .Where(v => v.ApplicationId == applicationId)
+                    .OrderByDescending(v => v.ExecutedAt)
+                    .ToListAsync();
+
+                return Ok(new EntityStatusResponse
+                {
+                    Success = true,
+                    ApplicationId = application.ApplicationId,
+                    EntityName = application.EntityName,
+                    EntityClass = application.EntityClass,
+                    Status = application.Status,
+                    ValidationState = application.ValidationState,
+                    RiskScore = application.RiskScore,
+                    CreatedAt = application.CreatedAt,
+                    SubmittedAt = application.SubmittedAt,
+                    ReviewedAt = application.ReviewedAt,
+                    ActivatedAt = application.ActivatedAt,
+                    VerificationResults = verifications.Select(v => new EntityVerificationCheckResult
+                    {
+                        CheckType = v.CheckType,
+                        Result = v.Result,
+                        ConfidenceScore = v.ConfidenceScore,
+                        ExecutedAt = v.ExecutedAt
+                    }).ToList()
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving status for {ApplicationId}", applicationId);
+                return StatusCode(500, new EntityStatusResponse { Success = false });
+            }
+        }
+
+        [HttpPost("verify")]
+        public async Task<IActionResult> Verify([FromBody] EntityVerifyRequest request)
+        {
+            try
+            {
+                var application = await _db.EntityApplications
+                    .FirstOrDefaultAsync(a => a.ApplicationId == request.ApplicationId);
+                if (application == null)
+                    return NotFound(new EntityVerifyResponse { Success = false, Message = "Application not found" });
+
+                var result = await _verificationEngine.RunVerificationAsync(request.ApplicationId);
+
+                return Ok(new EntityVerifyResponse
+                {
+                    Success = true,
+                    ApplicationId = request.ApplicationId,
+                    OverallResult = result.OverallResult,
+                    Checks = result.Checks.Select(c => new EntityVerificationCheckResult
+                    {
+                        CheckType = c.CheckType,
+                        Result = c.Result,
+                        ConfidenceScore = c.ConfidenceScore,
+                        ExecutedAt = DateTime.UtcNow
+                    }).ToList(),
+                    Message = $"Verification completed: {result.OverallResult}"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error verifying entity application {ApplicationId}", request.ApplicationId);
+                return StatusCode(500, new EntityVerifyResponse { Success = false, Message = "Internal error during verification" });
+            }
+        }
+
+        [HttpPost("upload/{applicationId}")]
+        public async Task<IActionResult> Upload(string applicationId, [FromForm] Microsoft.AspNetCore.Http.IFormFile file, [FromQuery] string documentType = "general")
+        {
+            try
+            {
+                if (file == null || file.Length == 0)
+                    return BadRequest(new EntityDocumentUploadResponse { Success = false, Message = "No file provided" });
+
+                var result = await _uploadService.UploadDocumentAsync(applicationId, file, documentType);
+
+                if (!result.Success)
+                    return BadRequest(new EntityDocumentUploadResponse { Success = false, Message = result.Message });
+
+                return Ok(new EntityDocumentUploadResponse
+                {
+                    Success = true,
+                    DocumentId = result.DocumentId,
+                    FileName = result.FileName,
+                    ScanStatus = result.ScanStatus,
+                    Message = result.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error uploading document for {ApplicationId}", applicationId);
+                return StatusCode(500, new EntityDocumentUploadResponse { Success = false, Message = "Internal error during upload" });
+            }
+        }
+
+        [HttpPost("onboard")]
+        public async Task<IActionResult> Onboard([FromBody] EntityOnboardRequest request)
+        {
+            var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+            try
+            {
+                var application = await _db.EntityApplications
+                    .FirstOrDefaultAsync(a => a.ApplicationId == request.ApplicationId);
+                if (application == null)
+                    return NotFound(new EntityOnboardResponse { Success = false, Message = "Application not found" });
+
+                if (application.Status == "active")
+                {
+                    var existingEntity = await _db.Entities
+                        .FirstOrDefaultAsync(e => e.ApplicationId == request.ApplicationId);
+                    if (existingEntity != null)
+                    {
+                        return Ok(new EntityOnboardResponse
+                        {
+                            Success = true,
+                            EntityId = existingEntity.EntityId,
+                            PrimaryDomain = existingEntity.PrimaryDomain,
+                            AdminDomain = existingEntity.AdminDomain,
+                            Status = existingEntity.Status,
+                            Message = "Entity already onboarded (idempotent response)"
+                        });
+                    }
+                }
+
+                var isValid = await _riskEngine.CheckThreatProtectionAsync(
+                    request.ApplicationId, request.Signature, request.Timestamp, request.Nonce);
+                if (!isValid)
+                    return BadRequest(new EntityOnboardResponse { Success = false, Message = "Request validation failed (replay or timestamp check)" });
+
+                var orchestrationResult = await _orchestrationEngine.OrchestrateOnboardingAsync(request.ApplicationId);
+
+                if (!orchestrationResult.Success)
+                {
+                    return Ok(new EntityOnboardResponse
+                    {
+                        Success = false,
+                        Status = application.Status,
+                        Message = orchestrationResult.Message
+                    });
+                }
+
+                var entity = await _db.Entities
+                    .FirstOrDefaultAsync(e => e.ApplicationId == request.ApplicationId);
+
+                return Ok(new EntityOnboardResponse
+                {
+                    Success = true,
+                    EntityId = entity?.EntityId ?? string.Empty,
+                    PrimaryDomain = entity?.PrimaryDomain ?? string.Empty,
+                    AdminDomain = entity?.AdminDomain ?? string.Empty,
+                    Status = entity?.Status ?? "active",
+                    Message = orchestrationResult.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error onboarding entity for {ApplicationId}", request.ApplicationId);
+                return StatusCode(500, new EntityOnboardResponse { Success = false, Message = "Internal error during onboarding" });
+            }
+        }
+
+        [HttpGet("directory")]
+        public async Task<IActionResult> GetDirectory([FromQuery] string entityClass = "", [FromQuery] int page = 1, [FromQuery] int pageSize = 50)
+        {
+            try
+            {
+                var query = _db.Entities
+                    .Where(e => e.DirectoryListed && e.Status == "active");
+
+                if (!string.IsNullOrEmpty(entityClass))
+                    query = query.Where(e => e.EntityClass == entityClass);
+
+                var total = await query.CountAsync();
+                var entities = await query
+                    .OrderBy(e => e.EntityName)
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToListAsync();
+
+                return Ok(new EntityDirectoryResponse
+                {
+                    Success = true,
+                    Entities = entities.Select(e => new EntityDirectoryEntry
+                    {
+                        EntityId = e.EntityId,
+                        EntityName = e.EntityName,
+                        EntityClass = e.EntityClass,
+                        PrimaryDomain = e.PrimaryDomain,
+                        Status = e.Status
+                    }).ToList(),
+                    TotalCount = total
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving entity directory");
+                return StatusCode(500, new EntityDirectoryResponse { Success = false });
+            }
+        }
+
+        [HttpGet("{entityId}")]
+        public async Task<IActionResult> GetEntity(string entityId)
+        {
+            try
+            {
+                var entity = await _db.Entities
+                    .FirstOrDefaultAsync(e => e.EntityId == entityId);
+                if (entity == null)
+                    return NotFound(new EntityDetailResponse { Success = false });
+
+                return Ok(new EntityDetailResponse
+                {
+                    Success = true,
+                    EntityId = entity.EntityId,
+                    EntityName = entity.EntityName,
+                    EntityClass = entity.EntityClass,
+                    Status = entity.Status,
+                    PrimaryDomain = entity.PrimaryDomain,
+                    AdminDomain = entity.AdminDomain,
+                    MaturityScore = entity.MaturityScore,
+                    RiskScore = entity.RiskScore,
+                    DirectoryListed = entity.DirectoryListed,
+                    ConfigVersion = entity.ConfigVersion,
+                    CreatedAt = entity.CreatedAt,
+                    ActivatedAt = entity.ActivatedAt
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving entity {EntityId}", entityId);
+                return StatusCode(500, new EntityDetailResponse { Success = false });
+            }
+        }
+
+        private static string ComputeHash(string input)
+        {
+            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));
+            return Convert.ToHexString(bytes).ToLower()[..16];
+        }
+    }
+}
