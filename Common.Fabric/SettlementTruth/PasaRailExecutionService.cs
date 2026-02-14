@@ -118,6 +118,7 @@ namespace Common.Fabric.SettlementTruth
         private readonly INodeDeskVerificationService _nodeDeskVerification;
         private readonly IUetrHubNodeCommunicationService _hubNodeCommunication;
         private readonly HttpClient _httpClient;
+        private readonly IKoreDoctorGatewayResolver _gatewayResolver;
 
         // PASA Rail Gateway Endpoints (production)
         private static readonly Dictionary<PasaRail, PasaRailGatewayConfig> _railGateways = new()
@@ -186,7 +187,8 @@ namespace Common.Fabric.SettlementTruth
             ISABankRegistry bankRegistry,
             INodeDeskVerificationService nodeDeskVerification,
             IUetrHubNodeCommunicationService hubNodeCommunication,
-            HttpClient httpClient)
+            HttpClient httpClient,
+            IKoreDoctorGatewayResolver gatewayResolver)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -196,6 +198,7 @@ namespace Common.Fabric.SettlementTruth
             _nodeDeskVerification = nodeDeskVerification;
             _hubNodeCommunication = hubNodeCommunication;
             _httpClient = httpClient;
+            _gatewayResolver = gatewayResolver;
         }
 
         public async Task<PasaRailCrossingResult> ExecuteRailCrossingAsync(
@@ -297,8 +300,25 @@ namespace Common.Fabric.SettlementTruth
                 Timestamp = DateTime.UtcNow
             });
 
-            // Step 4: Submit to PASA rail gateway
-            _logger.LogInformation("Step 4: Submitting to {Gateway}", gateway.GatewayName);
+            // Step 4: Submit to PASA rail gateway (resolve URL via KoreDoctor)
+            var resolvedUrl = _gatewayResolver.ResolveGatewayUrl(request.Rail.ToString());
+            if (resolvedUrl != gateway.GatewayUrl)
+            {
+                _logger.LogInformation(
+                    "Step 4: KoreDoctor resolved {Rail} gateway: {Original} -> {Resolved}",
+                    request.Rail, gateway.GatewayUrl, resolvedUrl);
+                gateway = new PasaRailGatewayConfig
+                {
+                    Rail = gateway.Rail,
+                    GatewayName = gateway.GatewayName,
+                    GatewayUrl = resolvedUrl,
+                    CallbackUrl = gateway.CallbackUrl,
+                    Protocol = gateway.Protocol,
+                    Operator = gateway.Operator,
+                    IsRealTime = gateway.IsRealTime
+                };
+            }
+            _logger.LogInformation("Step 4: Submitting to {Gateway} at {Url}", gateway.GatewayName, gateway.GatewayUrl);
             crossingState.Status = PasaRailCrossingStatusEnum.SUBMITTED_TO_RAIL;
             
             var railSubmissionResult = await SubmitToRailGatewayAsync(
