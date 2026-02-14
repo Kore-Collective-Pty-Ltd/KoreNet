@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://korenet.cloud/schemas/alie/schema-deprecation/v1.0.0",
+  "title": "ALIE Schema Deprecation Event Payload v1",
+  "description": "Emitted when an event type is being deprecated. Consumers must migrate before sunset_date.",
+  "type": "object",
+  "required": [
+    "deprecated_type",
+    "replacement_type",
+    "dual_emit_start",
+    "sunset_date",
+    "migration_guide_url",
+    "timestamp"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "deprecated_type": {
+      "type": "string",
+      "description": "The event type being deprecated (e.g. alie.decision.made.v1)."
+    },
+    "replacement_type": {
+      "type": "string",
+      "description": "The new event type to migrate to (e.g. alie.decision.made.v2)."
+    },
+    "dual_emit_start": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Start of dual-emission window. Both old and new types are emitted."
+    },
+    "sunset_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date after which the deprecated type will no longer be emitted."
+    },
+    "migration_guide_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "breaking_changes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of breaking changes in the new version."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
