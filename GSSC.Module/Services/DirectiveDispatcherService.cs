@@ -12,6 +12,7 @@ public sealed class DirectiveDispatcherService : IDirectiveDispatcherService
 {
     private readonly GSSCDbContext _db;
     private readonly IEvidencePacketService _evidence;
+    private readonly ISimulationContext _simCtx;
     private readonly ILogger<DirectiveDispatcherService> _logger;
 
     private static readonly Dictionary<string, DirectiveTarget> ActionToTargetMap = new()
@@ -55,10 +56,11 @@ public sealed class DirectiveDispatcherService : IDirectiveDispatcherService
         "pause_go_live", "reduce_capability_grants", "warn", "recommend"
     };
 
-    public DirectiveDispatcherService(GSSCDbContext db, IEvidencePacketService evidence, ILogger<DirectiveDispatcherService> logger)
+    public DirectiveDispatcherService(GSSCDbContext db, IEvidencePacketService evidence, ISimulationContext simCtx, ILogger<DirectiveDispatcherService> logger)
     {
         _db = db;
         _evidence = evidence;
+        _simCtx = simCtx;
         _logger = logger;
     }
 
@@ -88,7 +90,8 @@ public sealed class DirectiveDispatcherService : IDirectiveDispatcherService
                 continue;
             }
 
-            var directiveId = $"GSSC-DIR-{Guid.NewGuid():N}"[..30];
+            var prefix = _simCtx.IsSimulation ? "SIM-DIR" : "GSSC-DIR";
+            var directiveId = $"{prefix}-{Guid.NewGuid():N}"[..30];
             var payload = new Dictionary<string, object>
             {
                 ["action"] = action,
@@ -108,6 +111,8 @@ public sealed class DirectiveDispatcherService : IDirectiveDispatcherService
                 ["target_subsystem"] = target.ToString()
             } : new Dictionary<string, object>();
 
+            var status = _simCtx.IsSimulation ? "SIMULATED" : "DISPATCHED";
+
             var directive = new SystemicDirective
             {
                 DirectiveId = directiveId,
@@ -116,19 +121,24 @@ public sealed class DirectiveDispatcherService : IDirectiveDispatcherService
                 DirectiveType = action,
                 PayloadJson = JsonSerializer.Serialize(payload),
                 IdempotencyKey = idempotencyKey,
-                Status = "DISPATCHED",
+                Status = status,
                 IsReversible = isReversible,
                 RollbackPayloadJson = JsonSerializer.Serialize(rollbackPayload),
+                IsSimulation = _simCtx.IsSimulation,
                 Signature = ComputeSignature(directiveId, action),
                 IssuedAt = DateTime.UtcNow,
-                AcknowledgedAt = DateTime.UtcNow
+                AcknowledgedAt = _simCtx.IsSimulation ? null : DateTime.UtcNow
             };
 
             _db.SystemicDirectives.Add(directive);
             directives.Add(MapToRecord(directive));
 
-            _logger.LogWarning("GSSC Directive dispatched: {DirectiveId} -> {Target} action={Action}",
-                directiveId, target, action);
+            if (_simCtx.IsSimulation)
+                _logger.LogInformation("GSSC SIMULATION directive (NOT dispatched): {DirectiveId} -> {Target} action={Action}",
+                    directiveId, target, action);
+            else
+                _logger.LogWarning("GSSC Directive dispatched: {DirectiveId} -> {Target} action={Action}",
+                    directiveId, target, action);
         }
 
         decision.Status = "EXECUTING";
@@ -157,7 +167,7 @@ public sealed class DirectiveDispatcherService : IDirectiveDispatcherService
     public async Task<List<DirectiveRecord>> GetActiveDirectivesAsync()
     {
         var directives = await _db.SystemicDirectives
-            .Where(d => d.Status == "DISPATCHED" || d.Status == "ACKNOWLEDGED")
+            .Where(d => (d.Status == "DISPATCHED" || d.Status == "ACKNOWLEDGED") && !d.IsSimulation)
             .OrderByDescending(d => d.IssuedAt)
             .ToListAsync();
         return directives.Select(MapToRecord).ToList();
