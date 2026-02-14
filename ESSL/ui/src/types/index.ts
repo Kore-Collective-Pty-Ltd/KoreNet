@@ -83,6 +83,15 @@ export interface CriticalityResult {
   criticality_score: number;
 }
 
+export interface CentralityResult {
+  id: string;
+  name: string;
+  type: string;
+  in_degree: number;
+  out_degree: number;
+  total_degree: number;
+}
+
 export interface FragilityResult {
   entity_id: string;
   entity_name: string;
