@@ -448,7 +448,107 @@ Partner                    Portal                     Admin
 
 ---
 
-## 15. Audit & Retention
+## 15. Platform Targeting Model
+
+### 15.1 Overview
+
+Partners must select which Kore platform(s) they are onboarding to. This selection drives provisioning logic, permissions, routing, integrations, and policies.
+
+**Supported Platforms:**
+
+| Platform | Description |
+|----------|-------------|
+| KoreNet | Financial rails, settlement, liquidity, transaction processing |
+| KoreNation | Identity federation, sovereign routing, national network, trust registry |
+| Both | Unified access to both platforms with scoped permissions |
+
+### 15.2 Platform Compatibility Matrix
+
+| Partner Type | Allowed Platforms |
+|-------------|-------------------|
+| Payments Provider | KoreNet |
+| Identity Provider | KoreNation |
+| Analytics Vendor | Both |
+| Liquidity Provider | KoreNet |
+| Infrastructure Vendor | Both |
+| Compliance Provider | Both |
+| Data Provider | Both |
+| Security Vendor | Both |
+| Settlement Provider | KoreNet |
+| Blockchain Provider | KoreNet |
+| KYC Provider | Both |
+| Banking Partner | KoreNet |
+| Sovereign Partner | KoreNation |
+
+### 15.3 Provisioning Paths
+
+**KoreNet Provisioning:**
+- Rails integration access
+- Settlement routing permissions
+- Transaction data scopes
+- Liquidity hooks
+- Reporting feeds
+
+**KoreNation Provisioning:**
+- Identity federation hooks
+- National network connectors
+- Compliance reporting channels
+- Trust registry access
+- Sovereign routing permissions
+
+**Both Platforms (Unified):**
+- Unified credentials with scoped permissions per platform
+- Cross-platform monitoring
+- Isolated API scopes
+- Platform-specific rate limits
+
+### 15.4 Platform-Scoped Credentials
+
+Generated credentials contain:
+- `platform_access`: List of accessible platforms
+- `allowed_services`: Platform-specific service scopes
+- `permission_tier`: Authorization level per platform
+- Platform-specific signing keys
+- Platform-specific expiration rules
+
+### 15.5 Routing & Endpoints
+
+| Platform | Endpoint Pattern |
+|----------|-----------------|
+| KoreNet | `api.korenet.cloud/partner/{partnerId}` |
+| KoreNation | `api.korenation.cloud/partner/{partnerId}` |
+
+Partners targeting both platforms receive both endpoint sets with independent routing rules.
+
+### 15.6 Platform-Scoped Access Control
+
+Authorization enforces: `partner → platform → service → permission`
+
+- Cross-platform escalation is blocked
+- Platform-scoped keys ensure isolation
+- Independent rate limiting per platform
+- Platform-specific anomaly detection
+
+### 15.7 Monitoring Separation
+
+Metrics tracked separately per platform:
+- Latency
+- Error rates
+- Throughput
+- Incidents
+
+Dashboards support filtering by platform.
+
+### 15.8 Risk Scoring
+
+Risk engine scores separately:
+- `risk_korenet`: KoreNet-specific risk
+- `risk_korenation`: KoreNation-specific risk
+- `risk_combined`: Combined score (never reduces classification)
+
+---
+
+## 16. Audit & Retention
 
 - All partner actions are logged immutably
 - Audit events include: actor, action, timestamp, IP, user-agent
@@ -458,10 +558,11 @@ Partner                    Portal                     Admin
 
 ---
 
-## 16. Version History
+## 17. Version History
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 7.7.7-platform | 2026-02-14 | Added multi-platform targeting (KoreNet/KoreNation/Both) |
 | 7.7.7 | 2026-02-14 | Initial release - Complete partner integration platform |
 
 ---

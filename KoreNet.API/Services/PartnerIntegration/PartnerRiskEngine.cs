@@ -92,11 +92,41 @@ namespace KoreNet.API.Services.PartnerIntegration
                 mitigations.Add(new Dictionary<string, string> { ["action"] = "Restrict API rate limits", ["priority"] = "medium" });
             }
 
+            var targetPlatforms = ParsePlatforms(partner.TargetPlatforms);
+
+            var koreNetMetrics = metrics.Where(m => m.Platform == "KoreNet" || string.IsNullOrEmpty(m.Platform)).ToList();
+            var koreNationMetrics = metrics.Where(m => m.Platform == "KoreNation").ToList();
+
+            decimal riskKoreNet = overallRisk;
+            decimal riskKoreNation = overallRisk;
+
+            if (targetPlatforms.Contains("KoreNet") && koreNetMetrics.Count > 0)
+            {
+                var knUptime = ScoreUptime(koreNetMetrics);
+                var knAnomaly = ScoreAnomalies(koreNetMetrics);
+                riskKoreNet = Math.Round(behaviorScore * 0.20m + knUptime * 0.20m + knAnomaly * 0.25m + schemaViolationScore * 0.15m + incidentScore * 0.20m, 2);
+            }
+
+            if (targetPlatforms.Contains("KoreNation") && koreNationMetrics.Count > 0)
+            {
+                var knUptime = ScoreUptime(koreNationMetrics);
+                var knAnomaly = ScoreAnomalies(koreNationMetrics);
+                riskKoreNation = Math.Round(behaviorScore * 0.20m + knUptime * 0.20m + knAnomaly * 0.25m + schemaViolationScore * 0.15m + incidentScore * 0.20m, 2);
+            }
+
+            if (targetPlatforms.Count > 1)
+            {
+                overallRisk = Math.Min(riskKoreNet, riskKoreNation);
+            }
+
             var assessment = new PartnerRiskAssessmentEntity
             {
                 AssessmentId = _koreIdService.GenerateEntityKoreId(),
                 PartnerId = partnerId,
                 OverallRiskScore = Math.Round(overallRisk, 2),
+                RiskScoreKoreNet = riskKoreNet,
+                RiskScoreKoreNation = riskKoreNation,
+                Platform = targetPlatforms.Count > 1 ? "both" : targetPlatforms.FirstOrDefault() ?? "KoreNet",
                 BehaviorScore = Math.Round(behaviorScore, 2),
                 UptimeScore = Math.Round(uptimeScore, 2),
                 AnomalyScore = Math.Round(anomalyScore, 2),
@@ -113,12 +143,17 @@ namespace KoreNet.API.Services.PartnerIntegration
             _db.PartnerRiskAssessments.Add(assessment);
 
             partner.RiskScore = assessment.OverallRiskScore;
+            partner.RiskScoreKoreNet = riskKoreNet;
+            partner.RiskScoreKoreNation = riskKoreNation;
             partner.RiskDetails = JsonSerializer.Serialize(new
             {
                 riskLevel,
                 behavior = behaviorScore, uptime = uptimeScore,
                 anomaly = anomalyScore, schemaViolations = schemaViolationScore,
-                incidents = incidentScore, assessedAt = DateTime.UtcNow
+                incidents = incidentScore,
+                riskKoreNet, riskKoreNation,
+                platforms = targetPlatforms,
+                assessedAt = DateTime.UtcNow
             });
             partner.UpdatedAt = DateTime.UtcNow;
 
@@ -211,6 +246,18 @@ namespace KoreNet.API.Services.PartnerIntegration
         {
             var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));
             return Convert.ToHexString(bytes).ToLower()[..16];
+        }
+
+        private static List<string> ParsePlatforms(string json)
+        {
+            try
+            {
+                return JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
+            }
+            catch
+            {
+                return new List<string>();
+            }
         }
     }
 }
