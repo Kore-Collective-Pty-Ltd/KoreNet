@@ -944,3 +944,53 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/bank-onboarding"
     condition: bank-onboarding.enabled
+  # Core Platform - Tenant Provisioning Engine
+  - name: tenant-provisioning
+    version: 7.7.7
+    repository: "file://./charts/tenant-provisioning"
+    condition: tenant-provisioning.enabled
+  # Core Platform - Tenant Identity and Credentials
+  - name: tenant-identity
+    version: 7.7.7
+    repository: "file://./charts/tenant-identity"
+    condition: tenant-identity.enabled
+  # Core Platform - Rails Framework
+  - name: rails-provisioning
+    version: 7.7.7
+    repository: "file://./charts/rails-provisioning"
+    condition: rails-provisioning.enabled
+  # Core Platform - Universal Settlement Engine
+  - name: universal-settlement
+    version: 7.7.7
+    repository: "file://./charts/universal-settlement"
+    condition: universal-settlement.enabled
+  # Core Platform - ConfigMap Governance
+  - name: configmap-governance
+    version: 7.7.7
+    repository: "file://./charts/configmap-governance"
+    condition: configmap-governance.enabled
+  # Core Platform - Modules System
+  - name: module-registry
+    version: 7.7.7
+    repository: "file://./charts/module-registry"
+    condition: module-registry.enabled
+  # Core Platform - Reporting Platform
+  - name: reporting-platform
+    version: 7.7.7
+    repository: "file://./charts/reporting-platform"
+    condition: reporting-platform.enabled
+  # Core Platform - Sentinel Chat Persona System
+  - name: sentinel-chat
+    version: 7.7.7
+    repository: "file://./charts/sentinel-chat"
+    condition: sentinel-chat.enabled
+  # Core Platform - SRE Monitoring Layer
+  - name: sre-monitoring
+    version: 7.7.7
+    repository: "file://./charts/sre-monitoring"
+    condition: sre-monitoring.enabled
+  # Core Platform - Rail Maturity Scoring Engine
+  - name: rail-maturity-scoring
+    version: 7.7.7
+    repository: "file://./charts/rail-maturity-scoring"
+    condition: rail-maturity-scoring.enabled
