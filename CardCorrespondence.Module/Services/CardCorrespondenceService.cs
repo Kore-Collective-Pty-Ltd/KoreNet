@@ -34,202 +34,214 @@ public class CardCorrespondenceService : ICardCorrespondenceService
 
     public Task<CorrespondenceResult> SendCardStatementAsync(StatementRequest request)
     {
-        _logger.LogInformation("PRODUCTION: Sending card statement to {Email} for card {CardId}", request.Email, request.CardId);
+        _logger.LogInformation("PRODUCTION: Sending card statement to {Email} for card {CardId}", request.CardholderEmail, request.CardId);
         
+        var correspondenceId = GenerateSecureCorrespondenceId();
         var history = new CorrespondenceHistory(
-            GenerateSecureCorrespondenceId(),
+            correspondenceId,
             request.CardId,
             "STATEMENT",
-            request.Email,
+            $"Monthly statement for period {request.StatementPeriodStart:yyyy-MM-dd} to {request.StatementPeriodEnd:yyyy-MM-dd}",
             "email",
-            DateTime.UtcNow,
             "SENT",
-            $"Monthly statement for period {request.StatementPeriod}"
+            DateTime.UtcNow,
+            null
         );
         
         AddToHistory(request.CardId, history);
         
-        return Task.FromResult(new CorrespondenceResult(true, history.CorrespondenceId, "Statement sent successfully", DateTime.UtcNow));
+        return Task.FromResult(new CorrespondenceResult(true, correspondenceId, "email", "Statement sent successfully", DateTime.UtcNow));
     }
 
     public Task<CorrespondenceResult> SendTransactionAlertAsync(TransactionAlertRequest request)
     {
         _logger.LogInformation("PRODUCTION: Sending transaction alert for card {CardId}, amount {Amount}", request.CardId, request.Amount);
         
+        var correspondenceId = GenerateSecureCorrespondenceId();
+        var deliveryMethod = string.IsNullOrEmpty(request.CardholderPhone) ? "email" : "sms";
         var history = new CorrespondenceHistory(
-            GenerateSecureCorrespondenceId(),
+            correspondenceId,
             request.CardId,
             "TRANSACTION_ALERT",
-            request.PhoneNumber ?? request.Email ?? "",
-            string.IsNullOrEmpty(request.PhoneNumber) ? "email" : "sms",
-            DateTime.UtcNow,
+            $"Transaction alert: {request.Amount} {request.Currency} at {request.MerchantName}",
+            deliveryMethod,
             "SENT",
-            $"Transaction alert: {request.Amount} {request.Currency} at {request.MerchantName}"
+            DateTime.UtcNow,
+            null
         );
         
         AddToHistory(request.CardId, history);
         
-        return Task.FromResult(new CorrespondenceResult(true, history.CorrespondenceId, "Transaction alert sent", DateTime.UtcNow));
+        return Task.FromResult(new CorrespondenceResult(true, correspondenceId, deliveryMethod, "Transaction alert sent", DateTime.UtcNow));
     }
 
     public Task<CorrespondenceResult> SendCardActivationNoticeAsync(ActivationNoticeRequest request)
     {
         _logger.LogInformation("PRODUCTION: Sending card activation notice for card {CardId}", request.CardId);
         
+        var correspondenceId = GenerateSecureCorrespondenceId();
         var history = new CorrespondenceHistory(
-            GenerateSecureCorrespondenceId(),
+            correspondenceId,
             request.CardId,
             "ACTIVATION_NOTICE",
-            request.Email,
+            "Your card has been activated successfully",
             "email",
-            DateTime.UtcNow,
             "SENT",
-            "Your card has been activated successfully"
+            DateTime.UtcNow,
+            null
         );
         
         AddToHistory(request.CardId, history);
         
-        return Task.FromResult(new CorrespondenceResult(true, history.CorrespondenceId, "Activation notice sent", DateTime.UtcNow));
+        return Task.FromResult(new CorrespondenceResult(true, correspondenceId, "email", "Activation notice sent", DateTime.UtcNow));
     }
 
     public Task<CorrespondenceResult> SendPinReminderAsync(PinReminderRequest request)
     {
         _logger.LogInformation("PRODUCTION: Sending PIN reminder for card {CardId}", request.CardId);
         
+        var correspondenceId = GenerateSecureCorrespondenceId();
+        var deliveryMethod = request.DeliveryMethod ?? "email";
         var history = new CorrespondenceHistory(
-            GenerateSecureCorrespondenceId(),
+            correspondenceId,
             request.CardId,
             "PIN_REMINDER",
-            request.PhoneNumber ?? request.Email ?? "",
-            string.IsNullOrEmpty(request.PhoneNumber) ? "email" : "sms",
-            DateTime.UtcNow,
+            "PIN reminder sent securely",
+            deliveryMethod,
             "SENT",
-            "PIN reminder sent securely"
+            DateTime.UtcNow,
+            null
         );
         
         AddToHistory(request.CardId, history);
         
-        return Task.FromResult(new CorrespondenceResult(true, history.CorrespondenceId, "PIN reminder sent", DateTime.UtcNow));
+        return Task.FromResult(new CorrespondenceResult(true, correspondenceId, deliveryMethod, "PIN reminder sent", DateTime.UtcNow));
     }
 
     public Task<CorrespondenceResult> SendFraudAlertAsync(FraudAlertRequest request)
     {
         _logger.LogInformation("PRODUCTION: Sending fraud alert for card {CardId}", request.CardId);
         
+        var correspondenceId = GenerateSecureCorrespondenceId();
         var history = new CorrespondenceHistory(
-            GenerateSecureCorrespondenceId(),
+            correspondenceId,
             request.CardId,
             "FRAUD_ALERT",
-            request.PhoneNumber ?? request.Email ?? "",
+            $"Fraud alert: Suspicious activity detected - {request.FraudType}",
             "sms+email",
-            DateTime.UtcNow,
             "SENT",
-            $"Fraud alert: Suspicious activity detected - {request.AlertReason}"
+            DateTime.UtcNow,
+            null
         );
         
         AddToHistory(request.CardId, history);
         
-        return Task.FromResult(new CorrespondenceResult(true, history.CorrespondenceId, "Fraud alert sent via SMS and email", DateTime.UtcNow));
+        return Task.FromResult(new CorrespondenceResult(true, correspondenceId, "sms+email", "Fraud alert sent via SMS and email", DateTime.UtcNow));
     }
 
     public Task<CorrespondenceResult> SendLimitChangeNotificationAsync(LimitChangeRequest request)
     {
         _logger.LogInformation("PRODUCTION: Sending limit change notification for card {CardId}", request.CardId);
         
+        var correspondenceId = GenerateSecureCorrespondenceId();
         var history = new CorrespondenceHistory(
-            GenerateSecureCorrespondenceId(),
+            correspondenceId,
             request.CardId,
             "LIMIT_CHANGE",
-            request.Email,
+            $"Card limit changed from {request.OldLimit} to {request.NewLimit}",
             "email",
-            DateTime.UtcNow,
             "SENT",
-            $"Card limit changed from {request.OldLimit} to {request.NewLimit}"
+            DateTime.UtcNow,
+            null
         );
         
         AddToHistory(request.CardId, history);
         
-        return Task.FromResult(new CorrespondenceResult(true, history.CorrespondenceId, "Limit change notification sent", DateTime.UtcNow));
+        return Task.FromResult(new CorrespondenceResult(true, correspondenceId, "email", "Limit change notification sent", DateTime.UtcNow));
     }
 
     public Task<CorrespondenceResult> SendCardExpiryReminderAsync(ExpiryReminderRequest request)
     {
         _logger.LogInformation("PRODUCTION: Sending card expiry reminder for card {CardId}", request.CardId);
         
+        var correspondenceId = GenerateSecureCorrespondenceId();
         var history = new CorrespondenceHistory(
-            GenerateSecureCorrespondenceId(),
+            correspondenceId,
             request.CardId,
             "EXPIRY_REMINDER",
-            request.Email,
+            $"Your card expires on {request.ExpiryDate:yyyy-MM-dd}",
             "email",
-            DateTime.UtcNow,
             "SENT",
-            $"Your card expires on {request.ExpiryDate:yyyy-MM-dd}"
+            DateTime.UtcNow,
+            null
         );
         
         AddToHistory(request.CardId, history);
         
-        return Task.FromResult(new CorrespondenceResult(true, history.CorrespondenceId, "Expiry reminder sent", DateTime.UtcNow));
+        return Task.FromResult(new CorrespondenceResult(true, correspondenceId, "email", "Expiry reminder sent", DateTime.UtcNow));
     }
 
     public Task<CorrespondenceResult> SendReplacementCardNoticeAsync(ReplacementNoticeRequest request)
     {
         _logger.LogInformation("PRODUCTION: Sending replacement card notice for card {CardId}", request.CardId);
         
+        var correspondenceId = GenerateSecureCorrespondenceId();
         var history = new CorrespondenceHistory(
-            GenerateSecureCorrespondenceId(),
+            correspondenceId,
             request.CardId,
             "REPLACEMENT_NOTICE",
-            request.Email,
+            $"Replacement card has been dispatched. Tracking: {request.TrackingNumber ?? "N/A"}",
             "email",
-            DateTime.UtcNow,
             "SENT",
-            $"Replacement card has been dispatched. Tracking: {request.TrackingNumber ?? "N/A"}"
+            DateTime.UtcNow,
+            null
         );
         
         AddToHistory(request.CardId, history);
         
-        return Task.FromResult(new CorrespondenceResult(true, history.CorrespondenceId, "Replacement notice sent", DateTime.UtcNow));
+        return Task.FromResult(new CorrespondenceResult(true, correspondenceId, "email", "Replacement notice sent", DateTime.UtcNow));
     }
 
     public Task<CorrespondenceResult> SendDisputeUpdateAsync(DisputeUpdateRequest request)
     {
         _logger.LogInformation("PRODUCTION: Sending dispute update for card {CardId}, dispute {DisputeId}", request.CardId, request.DisputeId);
         
+        var correspondenceId = GenerateSecureCorrespondenceId();
         var history = new CorrespondenceHistory(
-            GenerateSecureCorrespondenceId(),
+            correspondenceId,
             request.CardId,
             "DISPUTE_UPDATE",
-            request.Email,
+            $"Dispute {request.DisputeId} status: {request.DisputeStatus}",
             "email",
-            DateTime.UtcNow,
             "SENT",
-            $"Dispute {request.DisputeId} status: {request.Status}"
+            DateTime.UtcNow,
+            null
         );
         
         AddToHistory(request.CardId, history);
         
-        return Task.FromResult(new CorrespondenceResult(true, history.CorrespondenceId, "Dispute update sent", DateTime.UtcNow));
+        return Task.FromResult(new CorrespondenceResult(true, correspondenceId, "email", "Dispute update sent", DateTime.UtcNow));
     }
 
     public Task<CorrespondenceResult> SendRewardsSummaryAsync(RewardsSummaryRequest request)
     {
         _logger.LogInformation("PRODUCTION: Sending rewards summary for card {CardId}", request.CardId);
         
+        var correspondenceId = GenerateSecureCorrespondenceId();
         var history = new CorrespondenceHistory(
-            GenerateSecureCorrespondenceId(),
+            correspondenceId,
             request.CardId,
             "REWARDS_SUMMARY",
-            request.Email,
+            $"Rewards summary: {request.PointsBalance} points available",
             "email",
-            DateTime.UtcNow,
             "SENT",
-            $"Rewards summary: {request.TotalPoints} points available"
+            DateTime.UtcNow,
+            null
         );
         
         AddToHistory(request.CardId, history);
         
-        return Task.FromResult(new CorrespondenceResult(true, history.CorrespondenceId, "Rewards summary sent", DateTime.UtcNow));
+        return Task.FromResult(new CorrespondenceResult(true, correspondenceId, "email", "Rewards summary sent", DateTime.UtcNow));
     }
 
     public Task<IEnumerable<CorrespondenceHistory>> GetCorrespondenceHistoryAsync(string cardId)
@@ -250,10 +262,10 @@ public class CardCorrespondenceService : ICardCorrespondenceService
         
         var template = templateId switch
         {
-            "STATEMENT" => new CorrespondenceTemplate("STATEMENT", "Monthly Statement", "Your monthly card statement is attached.", "email", true),
-            "TRANSACTION_ALERT" => new CorrespondenceTemplate("TRANSACTION_ALERT", "Transaction Alert", "A transaction of {{amount}} was made on your card.", "sms", true),
-            "FRAUD_ALERT" => new CorrespondenceTemplate("FRAUD_ALERT", "Fraud Alert", "Suspicious activity detected on your card. Please verify.", "sms+email", true),
-            _ => new CorrespondenceTemplate(templateId, "Custom Template", "Template content", "email", true)
+            "STATEMENT" => new CorrespondenceTemplate("STATEMENT", "Monthly Statement", "email", "Your Monthly Card Statement", "Your monthly card statement is attached.", new[] { "CardId", "CardholderEmail" }, true),
+            "TRANSACTION_ALERT" => new CorrespondenceTemplate("TRANSACTION_ALERT", "Transaction Alert", "sms", "Transaction Alert", "A transaction of {{amount}} was made on your card.", new[] { "CardId", "Amount" }, true),
+            "FRAUD_ALERT" => new CorrespondenceTemplate("FRAUD_ALERT", "Fraud Alert", "sms+email", "Fraud Alert", "Suspicious activity detected on your card. Please verify.", new[] { "CardId", "FraudType" }, true),
+            _ => new CorrespondenceTemplate(templateId, "Custom Template", "email", "Custom", "Template content", Array.Empty<string>(), true)
         };
         
         return Task.FromResult(template); // Production: sync result wrapped
@@ -265,16 +277,16 @@ public class CardCorrespondenceService : ICardCorrespondenceService
         
         var templates = new List<CorrespondenceTemplate>
         {
-            new("STATEMENT", "Monthly Statement", "Your monthly card statement is attached.", "email", true),
-            new("TRANSACTION_ALERT", "Transaction Alert", "A transaction of {{amount}} was made on your card.", "sms", true),
-            new("ACTIVATION_NOTICE", "Card Activation", "Your card has been activated successfully.", "email", true),
-            new("PIN_REMINDER", "PIN Reminder", "Your card PIN reminder.", "sms", true),
-            new("FRAUD_ALERT", "Fraud Alert", "Suspicious activity detected on your card.", "sms+email", true),
-            new("LIMIT_CHANGE", "Limit Change", "Your card limit has been updated.", "email", true),
-            new("EXPIRY_REMINDER", "Expiry Reminder", "Your card is expiring soon.", "email", true),
-            new("REPLACEMENT_NOTICE", "Replacement Card", "Your replacement card has been dispatched.", "email", true),
-            new("DISPUTE_UPDATE", "Dispute Update", "Update on your dispute case.", "email", true),
-            new("REWARDS_SUMMARY", "Rewards Summary", "Your rewards points summary.", "email", true)
+            new("STATEMENT", "Monthly Statement", "email", "Your Monthly Card Statement", "Your monthly card statement is attached.", new[] { "CardId", "CardholderEmail" }, true),
+            new("TRANSACTION_ALERT", "Transaction Alert", "sms", "Transaction Alert", "A transaction of {{amount}} was made on your card.", new[] { "CardId", "Amount" }, true),
+            new("ACTIVATION_NOTICE", "Card Activation", "email", "Card Activated", "Your card has been activated successfully.", new[] { "CardId", "CardholderEmail" }, true),
+            new("PIN_REMINDER", "PIN Reminder", "sms", "PIN Reminder", "Your card PIN reminder.", new[] { "CardId" }, true),
+            new("FRAUD_ALERT", "Fraud Alert", "sms+email", "Fraud Alert", "Suspicious activity detected on your card.", new[] { "CardId", "FraudType" }, true),
+            new("LIMIT_CHANGE", "Limit Change", "email", "Limit Updated", "Your card limit has been updated.", new[] { "CardId", "OldLimit", "NewLimit" }, true),
+            new("EXPIRY_REMINDER", "Expiry Reminder", "email", "Card Expiring", "Your card is expiring soon.", new[] { "CardId", "ExpiryDate" }, true),
+            new("REPLACEMENT_NOTICE", "Replacement Card", "email", "Replacement Dispatched", "Your replacement card has been dispatched.", new[] { "CardId", "TrackingNumber" }, true),
+            new("DISPUTE_UPDATE", "Dispute Update", "email", "Dispute Update", "Update on your dispute case.", new[] { "CardId", "DisputeId" }, true),
+            new("REWARDS_SUMMARY", "Rewards Summary", "email", "Rewards Summary", "Your rewards points summary.", new[] { "CardId" }, true)
         };
         
         return Task.FromResult<IEnumerable<CorrespondenceTemplate>>(templates);
@@ -289,13 +301,10 @@ public class CardCorrespondenceService : ICardCorrespondenceService
         
         return Task.FromResult(new CorrespondenceHealth(
             sendGridConfigured || twilioConfigured,
-            "7.7.7",
-            DateTime.UtcNow,
-            new Dictionary<string, bool>
-            {
-                ["sendgrid"] = sendGridConfigured,
-                ["twilio"] = twilioConfigured
-            }
+            10,
+            0L,
+            0L,
+            1.0m
         ));
     }
 
