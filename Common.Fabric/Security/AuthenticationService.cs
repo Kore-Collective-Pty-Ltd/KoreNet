@@ -18,15 +18,22 @@ namespace Common.Fabric.Security
         public AuthenticationService(IConfiguration config)
         {
             _config = config;
-            _secretKey = _config["JWT:SecretKey"] ?? "korenet-JWT-Secret-Key-2024-Production-Grade";
-            _issuer = _config["JWT:Issuer"] ?? "korenet.cloud";
-            _audience = _config["JWT:Audience"] ?? "api.korenet.cloud";
+            _secretKey = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+                         ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
+                         ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
+                         ?? Environment.GetEnvironmentVariable("JWT_SECRET")
+                         ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
+                         ?? _config["JwtValidation:SecretKey"]
+                         ?? _config["JWT:SecretKey"]
+                         ?? Auth.JwtValidationOptions.DefaultSecretKey;
+            _issuer = _config["JwtValidation:Issuer"] ?? _config["JWT:Issuer"] ?? "korenet.cloud";
+            _audience = _config["JwtValidation:Audience"] ?? _config["JWT:Audience"] ?? "api.korenet.cloud";
         }
 
         public async Task<string> GenerateTokenAsync(string userId)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
-            byte[] keyBytes = ProcessJwtSecret(_secretKey);
+            byte[] keyBytes = Auth.JwtValidationOptions.GetKeyBytes(_secretKey);
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {

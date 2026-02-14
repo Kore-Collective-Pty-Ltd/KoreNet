@@ -97,17 +97,29 @@ namespace KoreNet.API.Controllers
         {
             var endpoint = Environment.GetEnvironmentVariable("FABRIC_GRPC_ENDPOINT");
             if (string.IsNullOrWhiteSpace(endpoint))
-                endpoint = "https://fabric.korenet.cloud";
+                endpoint = "http://fabric-grpc.korenet-prod.svc.cluster.local:50051";
 
-            var httpHandler = new HttpClientHandler
+            var handler = new SocketsHttpHandler
             {
-                ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+                EnableMultipleHttp2Connections = true,
+                PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
+                KeepAlivePingDelay = TimeSpan.FromSeconds(60),
+                KeepAlivePingTimeout = TimeSpan.FromSeconds(30)
             };
+
+            if (endpoint.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                handler.SslOptions = new System.Net.Security.SslClientAuthenticationOptions
+                {
+                    RemoteCertificateValidationCallback = (_, _, _, _) => true
+                };
+            }
 
             return GrpcChannel.ForAddress(endpoint, new GrpcChannelOptions
             {
-                HttpHandler = httpHandler,
-                HttpVersion = System.Net.HttpVersion.Version20
+                HttpHandler = handler,
+                HttpVersion = new Version(2, 0),
+                ThrowOperationCanceledOnCancellation = true
             });
         }
 
@@ -176,31 +188,7 @@ namespace KoreNet.API.Controllers
             return Accepted(new { operationId = opId, status = "QUEUED" });
         }
 
-        [HttpPost("kip-resync")]
-        [Consumes(MediaTypeNames.Application.Json)]
-        [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
-        public async Task<ActionResult<object>> KipResync([FromBody] KipResyncRequest req, CancellationToken ct)
-        {
-            var mode = req.Mode?.ToLowerInvariant();
-            if (string.IsNullOrEmpty(mode))
-                return BadRequest(new { error = "ValidationError", message = "mode is required" });
-
-            string opId;
-            try
-            {
-                using var channel = CreateFabricChannel();
-                var client = new FabricData.FabricDataClient(channel);
-                var seq = await client.NextSeqAsync(new NextSeqRequest { SequenceName = "kip_resync_ops" }, cancellationToken: ct);
-                opId = $"KIPR-{seq.NextValue}";
-            }
-            catch
-            {
-                opId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            }
-
-            return Accepted(new { operationId = opId, status = "QUEUED" });
-        }
+        // KIP resync endpoint moved to PaymentOpsController for DI resilience
 
         [HttpPost("absa-sovereign-escrow-with-deed-broadcast")]
         [Consumes(MediaTypeNames.Application.Json)]

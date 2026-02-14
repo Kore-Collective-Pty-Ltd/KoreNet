@@ -43,12 +43,16 @@ cronJob:
   restartPolicy: OnFailure
   
   image:
-    repository: korenetsacr.azurecr.io/credit-settlement
-    tag: 7.7.7
+    repository: curlimages/curl
+    tag: "8.5.0"
   
   command:
-  - python
-  - /app/credit_settlement.py
+  - /bin/sh
+  - -c
+  - |
+    curl -sf -X POST http://credit-settlement:80/api/settle \
+      -H "Content-Type: application/json" \
+      -d '{"action": "settle", "mode": "scheduled"}'
   
   resources:
     limits:

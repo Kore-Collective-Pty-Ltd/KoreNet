@@ -5,6 +5,10 @@ image:
   pullPolicy: IfNotPresent
   tag: 7.7.7
 
+cronJobImage:
+  repository: curlimages/curl
+  tag: "8.5.0"
+
 imagePullSecrets:
   - name: acr-secret
 
