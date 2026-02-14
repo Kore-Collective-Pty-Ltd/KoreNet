@@ -6,6 +6,7 @@ using Fabric.Data.Entities.CardIssuance;
 using Fabric.Data.Entities.SettlementAuthority;
 using Fabric.Data.Entities.Teams;
 using Fabric.Data.Entities.BankOnboarding;
+using Fabric.Data.Entities.PartnerIntegration;
 using Fabric.Data.Entities.CorePlatform;
 
 using Fabric.Data.Entities.LedgerAssertion;
@@ -237,6 +238,22 @@ namespace Fabric.Data.Data
                 public DbSet<PlatformAuditTrailEntity> PlatformAuditTrail { get; set; }
                 public DbSet<PlaybookDocumentEntity> PlaybookDocuments { get; set; }
                 public DbSet<PlaybookAuditEntity> PlaybookAuditEntries { get; set; }
+
+                // Partner Integration Platform - External partner onboarding, provisioning, and lifecycle (Version 7.7.7)
+                public DbSet<PartnerApplicationEntity> PartnerApplications { get; set; }
+                public DbSet<PartnerApplicationDocumentEntity> PartnerApplicationDocuments { get; set; }
+                public DbSet<PartnerApplicationStateTransitionEntity> PartnerApplicationStateTransitions { get; set; }
+                public DbSet<PartnerApplicationAuditEventEntity> PartnerApplicationAuditEvents { get; set; }
+                public DbSet<PartnerVerificationResultEntity> PartnerVerificationResults { get; set; }
+                public DbSet<PartnerEntity> Partners { get; set; }
+                public DbSet<PartnerCredentialEntity> PartnerCredentials { get; set; }
+                public DbSet<PartnerIntegrationEntity> PartnerIntegrations { get; set; }
+                public DbSet<PartnerSyncEventEntity> PartnerSyncEvents { get; set; }
+                public DbSet<PartnerMaturityScoreEntity> PartnerMaturityScores { get; set; }
+                public DbSet<PartnerRiskAssessmentEntity> PartnerRiskAssessments { get; set; }
+                public DbSet<PartnerAuditTrailEntity> PartnerAuditTrail { get; set; }
+                public DbSet<PartnerComplianceMappingEntity> PartnerComplianceMappings { get; set; }
+                public DbSet<PartnerMetricsSnapshotEntity> PartnerMetricsSnapshots { get; set; }
 
                 public DbSet<ZeroTrustPolicyEntity> ZeroTrustPolicies { get; set; }
                 public DbSet<SecurityEventEntity> SecurityEvents { get; set; }

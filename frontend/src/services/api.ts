@@ -225,6 +225,85 @@ export const bankOnboardingService = {
     api.get<any>('/bank-onboarding-admin/metrics', token),
 };
 
+export const partnerIntegrationService = {
+  apply: (data: any) =>
+    api.post<any>('/partner/apply', data),
+
+  getStatus: (applicationId: string) =>
+    api.get<any>(`/partner/status/${applicationId}`),
+
+  verify: (applicationId: string) =>
+    api.post<any>('/partner/verify', { applicationId }),
+
+  listApplications: (token: string, status?: string, page?: number) => {
+    const params = new URLSearchParams();
+    if (status) params.append('status', status);
+    if (page) params.append('page', page.toString());
+    return api.get<any>(`/partner-admin/applications?${params.toString()}`, token);
+  },
+
+  getApplication: (applicationId: string, token: string) =>
+    api.get<any>(`/partner-admin/applications/${applicationId}`, token),
+
+  reviewApplication: (applicationId: string, data: { action: string; notes: string; requestedInfo?: string[] }, token: string) =>
+    api.post<any>(`/partner-admin/applications/${applicationId}/review`, data, token),
+
+  provisionPartner: (applicationId: string, token: string) =>
+    api.post<any>(`/partner-admin/applications/${applicationId}/provision`, {}, token),
+
+  listPartners: (token: string, status?: string, page?: number) => {
+    const params = new URLSearchParams();
+    if (status) params.append('status', status);
+    if (page) params.append('page', page.toString());
+    return api.get<any>(`/partner-admin/partners?${params.toString()}`, token);
+  },
+
+  getPartner: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}`, token),
+
+  suspendPartner: (partnerId: string, reason: string, token: string) =>
+    api.post<any>(`/partner-admin/partners/${partnerId}/suspend`, { reason }, token),
+
+  reactivatePartner: (partnerId: string, token: string) =>
+    api.post<any>(`/partner-admin/partners/${partnerId}/reactivate`, {}, token),
+
+  getPartnerHealth: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}/health`, token),
+
+  getPartnerRisk: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}/risk`, token),
+
+  getPartnerMaturity: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}/maturity`, token),
+
+  getPartnerCompliance: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}/compliance`, token),
+
+  getPlatformReport: (token: string) =>
+    api.get<any>('/partner-admin/platform/report', token),
+
+  getDashboard: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-portal/${partnerId}/dashboard`, token),
+
+  getIntegrations: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-portal/${partnerId}/integrations`, token),
+
+  createIntegration: (partnerId: string, data: any, token: string) =>
+    api.post<any>(`/partner-portal/${partnerId}/integrations`, data, token),
+
+  testIntegration: (partnerId: string, integrationId: string, data: any, token: string) =>
+    api.post<any>(`/partner-portal/${partnerId}/integrations/${integrationId}/test`, data, token),
+
+  rotateCredential: (partnerId: string, credentialType: string, token: string) =>
+    api.post<any>(`/partner-portal/${partnerId}/credentials/rotate`, { credentialType }, token),
+
+  getMetrics: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-portal/${partnerId}/metrics`, token),
+
+  getLogs: (partnerId: string, token: string, page?: number) =>
+    api.get<any>(`/partner-portal/${partnerId}/logs?page=${page || 1}`, token),
+};
+
 export const internationalReceptorsService = {
   getStatus: (token: string) =>
     api.get('/international-receptors/status', token),
