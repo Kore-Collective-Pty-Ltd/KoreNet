@@ -8,6 +8,7 @@ using Fabric.Data.Entities.Teams;
 using Fabric.Data.Entities.BankOnboarding;
 using Fabric.Data.Entities.PartnerIntegration;
 using Fabric.Data.Entities.CorePlatform;
+using Fabric.Data.Entities.NationOnboarding;
 
 using Fabric.Data.Entities.LedgerAssertion;
 using RailSync.Module.Entities;
@@ -266,6 +267,23 @@ namespace Fabric.Data.Data
                 public DbSet<ReliabilityEventEntity> ReliabilityEvents { get; set; }
                 public DbSet<OptimizationRecommendationEntity> OptimizationRecommendations { get; set; }
                 public DbSet<ValidationGateResultEntity> ValidationGateResults { get; set; }
+
+                // Nation Onboarding Platform - Sovereign Country & Kingdom onboarding, provisioning, and governance (Version 7.7.7)
+                public DbSet<CountryApplicationEntity> CountryApplications { get; set; }
+                public DbSet<CountryApplicationDocumentEntity> CountryApplicationDocuments { get; set; }
+                public DbSet<CountryApplicationStateTransitionEntity> CountryApplicationStateTransitions { get; set; }
+                public DbSet<CountryApplicationAuditEventEntity> CountryApplicationAuditEvents { get; set; }
+                public DbSet<KingdomApplicationEntity> KingdomApplications { get; set; }
+                public DbSet<KingdomApplicationDocumentEntity> KingdomApplicationDocuments { get; set; }
+                public DbSet<KingdomApplicationStateTransitionEntity> KingdomApplicationStateTransitions { get; set; }
+                public DbSet<KingdomApplicationAuditEventEntity> KingdomApplicationAuditEvents { get; set; }
+                public DbSet<NationTenantEntity> NationTenants { get; set; }
+                public DbSet<NationTenantCredentialEntity> NationTenantCredentials { get; set; }
+                public DbSet<NationTenantRoleEntity> NationTenantRoles { get; set; }
+                public DbSet<NationTenantModuleEntity> NationTenantModules { get; set; }
+                public DbSet<NationReportSubscriptionEntity> NationReportSubscriptions { get; set; }
+                public DbSet<NationSovereignAuditLogEntity> NationSovereignAuditLog { get; set; }
+                public DbSet<NationComplianceEvidenceEntity> NationComplianceEvidence { get; set; }
 
                 protected override void OnModelCreating(ModelBuilder model)
         {
