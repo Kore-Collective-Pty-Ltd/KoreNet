@@ -201,6 +201,7 @@ builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IReportingService, 
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISentinelChatService, KoreNet.API.Services.CorePlatform.SentinelChatService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISreMonitoringService, KoreNet.API.Services.CorePlatform.SreMonitoringService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IRailMaturityScoringService, KoreNet.API.Services.CorePlatform.RailMaturityScoringService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IPlaybookService, KoreNet.API.Services.CorePlatform.PlaybookService>();
 
 // Universal Abstraction Layer (UAL)- Unified facade to all KoreNet Universal services
 // Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
