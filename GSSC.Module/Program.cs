@@ -70,10 +70,15 @@ builder.WebHost.ConfigureKestrel(options =>
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+try
 {
+    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<GSSCDbContext>();
     await db.Database.EnsureCreatedAsync();
+}
+catch (Exception ex)
+{
+    app.Logger.LogWarning(ex, "GSSC database initialization deferred — will retry on first request");
 }
 
 app.UseSwagger();
