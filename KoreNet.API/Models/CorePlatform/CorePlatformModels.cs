@@ -639,4 +639,171 @@ namespace KoreNet.API.Models.CorePlatform
         public string RailId { get; set; } = string.Empty;
         public RailMaturityScoreResponse[] History { get; set; } = Array.Empty<RailMaturityScoreResponse>();
     }
+
+    public class CreateZeroTrustPolicyRequest
+    {
+        [Required] [MaxLength(64)] public string TenantId { get; set; } = string.Empty;
+        [Required] [MaxLength(128)] public string PolicyName { get; set; } = string.Empty;
+        [Required] [MaxLength(64)] public string PolicyType { get; set; } = string.Empty;
+        public string Rules { get; set; } = "{}";
+    }
+
+    public class UpdatePolicyRequest
+    {
+        public string Rules { get; set; } = "{}";
+    }
+
+    public class RecordSecurityEventRequest
+    {
+        [Required] [MaxLength(64)] public string TenantId { get; set; } = string.Empty;
+        [Required] [MaxLength(64)] public string EventType { get; set; } = string.Empty;
+        [MaxLength(32)] public string Severity { get; set; } = "info";
+        [MaxLength(256)] public string ActorId { get; set; } = string.Empty;
+        [MaxLength(64)] public string SourceIp { get; set; } = string.Empty;
+        [MaxLength(128)] public string DeviceFingerprint { get; set; } = string.Empty;
+        [MaxLength(64)] public string GeoLocation { get; set; } = string.Empty;
+        public string EventData { get; set; } = "{}";
+    }
+
+    public class ScheduleRotationRequest
+    {
+        [Required] [MaxLength(64)] public string CredentialId { get; set; } = string.Empty;
+        [Required] [MaxLength(64)] public string TenantId { get; set; } = string.Empty;
+        public DateTime RotationAt { get; set; } = DateTime.UtcNow.AddDays(90);
+        [MaxLength(256)] public string InitiatedBy { get; set; } = "system";
+    }
+
+    public class RevokeCredentialRequest
+    {
+        [Required] [MaxLength(64)] public string CredentialId { get; set; } = string.Empty;
+        [Required] [MaxLength(64)] public string TenantId { get; set; } = string.Empty;
+        [MaxLength(256)] public string Reason { get; set; } = string.Empty;
+        [MaxLength(256)] public string InitiatedBy { get; set; } = "system";
+    }
+
+    public class RiskAssessmentRequest
+    {
+        [Required] [MaxLength(64)] public string TenantId { get; set; } = string.Empty;
+        [Required] [MaxLength(64)] public string SubjectType { get; set; } = string.Empty;
+        [Required] [MaxLength(128)] public string SubjectId { get; set; } = string.Empty;
+        public decimal JurisdictionScore { get; set; }
+        public decimal BehaviorScore { get; set; }
+        public decimal AnomalyScore { get; set; }
+        public decimal DocumentScore { get; set; }
+        public decimal IpReputationScore { get; set; }
+    }
+
+    public class RecordThreatRequest
+    {
+        [Required] [MaxLength(64)] public string TenantId { get; set; } = string.Empty;
+        [Required] [MaxLength(64)] public string ThreatType { get; set; } = string.Empty;
+        [MaxLength(32)] public string Severity { get; set; } = "medium";
+        [MaxLength(64)] public string SourceIp { get; set; } = string.Empty;
+        [MaxLength(256)] public string RequestPath { get; set; } = string.Empty;
+        [MaxLength(128)] public string PayloadSignature { get; set; } = string.Empty;
+        [MaxLength(128)] public string Nonce { get; set; } = string.Empty;
+        public string Details { get; set; } = "{}";
+        [MaxLength(32)] public string Action { get; set; } = "blocked";
+    }
+
+    public class ValidateSignatureRequest
+    {
+        public string Payload { get; set; } = string.Empty;
+        public string Signature { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+    }
+
+    public class ValidateNonceRequest
+    {
+        public string Nonce { get; set; } = string.Empty;
+    }
+
+    public class CreateCompliancePolicyRequest
+    {
+        [Required] [MaxLength(64)] public string TenantId { get; set; } = string.Empty;
+        [Required] [MaxLength(64)] public string Framework { get; set; } = string.Empty;
+        [Required] [MaxLength(128)] public string ControlId { get; set; } = string.Empty;
+        [Required] [MaxLength(256)] public string ControlName { get; set; } = string.Empty;
+        [MaxLength(512)] public string Description { get; set; } = string.Empty;
+    }
+
+    public class AssessCompliancePolicyRequest
+    {
+        [Required] [MaxLength(32)] public string Status { get; set; } = string.Empty;
+        public string Evidence { get; set; } = "[]";
+        [MaxLength(256)] public string Assessor { get; set; } = string.Empty;
+    }
+
+    public class StartWorkflowRequest
+    {
+        [Required] [MaxLength(64)] public string TenantId { get; set; } = string.Empty;
+        [Required] [MaxLength(64)] public string WorkflowType { get; set; } = string.Empty;
+        [Required] [MaxLength(64)] public string StepName { get; set; } = string.Empty;
+        public string Input { get; set; } = "{}";
+    }
+
+    public class CompleteStepRequest
+    {
+        public string Output { get; set; } = "{}";
+    }
+
+    public class FailStepRequest
+    {
+        [MaxLength(512)] public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class GovernanceLogRequest
+    {
+        [Required] [MaxLength(64)] public string TenantId { get; set; } = string.Empty;
+        [Required] [MaxLength(64)] public string Category { get; set; } = string.Empty;
+        [Required] [MaxLength(128)] public string EventType { get; set; } = string.Empty;
+        [Required] [MaxLength(256)] public string Actor { get; set; } = string.Empty;
+        [Required] [MaxLength(128)] public string ResourceType { get; set; } = string.Empty;
+        [Required] [MaxLength(128)] public string ResourceId { get; set; } = string.Empty;
+        public string EventData { get; set; } = "{}";
+        public string PreviousState { get; set; } = "{}";
+        public string NewState { get; set; } = "{}";
+        [MaxLength(64)] public string IpAddress { get; set; } = string.Empty;
+        [MaxLength(256)] public string UserAgent { get; set; } = string.Empty;
+    }
+
+    public class VerifyIntegrityRequest
+    {
+        [Required] [MaxLength(64)] public string TenantId { get; set; } = string.Empty;
+        public long FromId { get; set; }
+        public long ToId { get; set; }
+    }
+
+    public class RecordReliabilityEventRequest
+    {
+        [Required] [MaxLength(64)] public string TenantId { get; set; } = string.Empty;
+        [Required] [MaxLength(64)] public string EventType { get; set; } = string.Empty;
+        [Required] [MaxLength(128)] public string ServiceName { get; set; } = string.Empty;
+        public string ReplayData { get; set; } = "{}";
+        [MaxLength(128)] public string CorrelationId { get; set; } = string.Empty;
+        [MaxLength(128)] public string IdempotencyKey { get; set; } = string.Empty;
+    }
+
+    public class CreateRecommendationRequest
+    {
+        [Required] [MaxLength(64)] public string TenantId { get; set; } = string.Empty;
+        [Required] [MaxLength(64)] public string Category { get; set; } = string.Empty;
+        [Required] [MaxLength(256)] public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        [MaxLength(32)] public string Impact { get; set; } = "medium";
+        [MaxLength(32)] public string Effort { get; set; } = "medium";
+        public int Priority { get; set; } = 1;
+    }
+
+    public class RunAnalysisRequest
+    {
+        [Required] [MaxLength(64)] public string TenantId { get; set; } = string.Empty;
+    }
+
+    public class RunValidationGateRequest
+    {
+        [Required] [MaxLength(64)] public string TenantId { get; set; } = string.Empty;
+        [Required] [MaxLength(64)] public string GateName { get; set; } = string.Empty;
+        [MaxLength(256)] public string ValidatedBy { get; set; } = "system";
+    }
 }
