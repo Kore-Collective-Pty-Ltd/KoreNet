@@ -1054,3 +1054,8 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/alie"
     condition: alie.enabled
+  # GSSC - Global Systemic Stability Controller
+  - name: gssc
+    version: 7.7.7
+    repository: "file://./charts/gssc"
+    condition: gssc.enabled
