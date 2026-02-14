@@ -202,6 +202,16 @@ builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISentinelChatServic
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISreMonitoringService, KoreNet.API.Services.CorePlatform.SreMonitoringService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IRailMaturityScoringService, KoreNet.API.Services.CorePlatform.RailMaturityScoringService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IPlaybookService, KoreNet.API.Services.CorePlatform.PlaybookService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISecurityEnforcementService, KoreNet.API.Services.CorePlatform.SecurityEnforcementService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ICredentialLifecycleService, KoreNet.API.Services.CorePlatform.CredentialLifecycleService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IRiskEngineService, KoreNet.API.Services.CorePlatform.RiskEngineService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IThreatDefenseService, KoreNet.API.Services.CorePlatform.ThreatDefenseService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ICompliancePolicyService, KoreNet.API.Services.CorePlatform.CompliancePolicyService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IOrchestrationService, KoreNet.API.Services.CorePlatform.OrchestrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IGovernanceAuditService, KoreNet.API.Services.CorePlatform.GovernanceAuditService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IReliabilityService, KoreNet.API.Services.CorePlatform.ReliabilityService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IOptimizationEngineService, KoreNet.API.Services.CorePlatform.OptimizationEngineService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IValidationGateService, KoreNet.API.Services.CorePlatform.ValidationGateService>();
 
 // Universal Abstraction Layer (UAL)- Unified facade to all KoreNet Universal services
 // Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
