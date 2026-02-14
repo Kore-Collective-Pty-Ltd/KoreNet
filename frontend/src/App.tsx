@@ -17,6 +17,7 @@ import JPMorganTreasuryBlackscreen from './components/JPMorganTreasuryBlackscree
 import InternationalReceptorsDashboard from './components/InternationalReceptorsDashboard';
 import InternationalSwiftTransfer from './components/InternationalSwiftTransfer';
 import BankOnboardingAdmin from './components/BankOnboardingAdmin';
+import CorePlatformDashboard from './components/CorePlatformDashboard';
 import './App.css';
 
 interface User {
@@ -65,6 +66,7 @@ function AppContent() {
               <a href="/international-receptors" className="nav-link">IRR</a>
               <a href="/swift-transfer" className="nav-link">SWIFT</a>
               <a href="/bank-onboarding" className="nav-link">Bank Onboarding</a>
+              <a href="/core-platform" className="nav-link">Core Platform</a>
               <a href="/chat" className="nav-link">Chat</a>
               <a href="/profile" className="nav-link">Profile</a>
             </nav>
@@ -175,6 +177,12 @@ function AppContent() {
             path="/bank-onboarding" 
             element={
               user ? <BankOnboardingAdmin user={user} /> : <Navigate to="/login" />
+            } 
+          />
+          <Route 
+            path="/core-platform" 
+            element={
+              user ? <CorePlatformDashboard user={user} /> : <Navigate to="/login" />
             } 
           />
           <Route 
