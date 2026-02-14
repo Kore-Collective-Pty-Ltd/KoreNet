@@ -1,0 +1,384 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Fabric.Data.Data;
+using Fabric.Data.Entities.BankOnboarding;
+using KoreNet.API.Models.BankOnboarding;
+using KoreNet.API.Services.BankOnboarding;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/onboard")]
+    public class BankOnboardingController : ControllerBase
+    {
+        private readonly FabricDbContext _db;
+        private readonly IBankApplicationValidationService _validationService;
+        private readonly ISecureDocumentUploadService _uploadService;
+        private readonly IOnboardingTelemetryService _telemetry;
+        private readonly IOnboardingSecurityService _security;
+        private readonly IAuditTrail _auditTrail;
+        private readonly IKoreIdService _koreIdService;
+        private readonly ILogger<BankOnboardingController> _logger;
+
+        public BankOnboardingController(
+            FabricDbContext db,
+            IBankApplicationValidationService validationService,
+            ISecureDocumentUploadService uploadService,
+            IOnboardingTelemetryService telemetry,
+            IOnboardingSecurityService security,
+            IAuditTrail auditTrail,
+            IKoreIdService koreIdService,
+            ILogger<BankOnboardingController> logger)
+        {
+            _db = db;
+            _validationService = validationService;
+            _uploadService = uploadService;
+            _telemetry = telemetry;
+            _security = security;
+            _auditTrail = auditTrail;
+            _koreIdService = koreIdService;
+            _logger = logger;
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SubmitApplication([FromBody] BankOnboardingRequest request)
+        {
+            var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    _telemetry.RecordInvalidPayload("model_validation_failed", clientIp);
+                    return BadRequest(new BankOnboardingResponse
+                    {
+                        Success = false,
+                        Message = "Invalid request payload"
+                    });
+                }
+
+                if (!_security.ValidateTimestampWindow(request.Timestamp))
+                {
+                    _telemetry.RecordInvalidPayload("timestamp_outside_window", clientIp);
+                    return BadRequest(new BankOnboardingResponse
+                    {
+                        Success = false,
+                        Message = "Request timestamp outside acceptable window"
+                    });
+                }
+
+                var payloadJson = JsonSerializer.Serialize(request);
+                var signatureValid = await _security.ValidateSignatureAsync(
+                    payloadJson, request.Signature, request.Timestamp.ToString());
+                if (!signatureValid)
+                {
+                    _telemetry.RecordInvalidPayload("invalid_signature", clientIp);
+                    return Unauthorized(new BankOnboardingResponse
+                    {
+                        Success = false,
+                        Message = "Invalid payload signature"
+                    });
+                }
+
+                var isNewKey = await _security.CheckIdempotencyAsync(request.IdempotencyKey);
+                if (!isNewKey)
+                {
+                    var existing = await _db.BankApplications
+                        .FirstOrDefaultAsync(a => a.IdempotencyKey == request.IdempotencyKey);
+                    if (existing != null)
+                    {
+                        return Ok(new BankOnboardingResponse
+                        {
+                            Success = true,
+                            ApplicationId = existing.ApplicationId,
+                            TrackingUrl = existing.TrackingUrl,
+                            Status = existing.Status,
+                            Message = "Application already submitted (idempotent response)"
+                        });
+                    }
+                }
+
+                var applicationId = $"BANK-APP-{Guid.NewGuid():N}".Substring(0, 32);
+                var trackingUrl = $"https://bank.korenet.cloud/status/{applicationId}";
+
+                var validationResult = await _validationService.ValidateApplicationAsync(request, clientIp);
+
+                var application = new BankApplicationEntity
+                {
+                    ApplicationId = applicationId,
+                    InstitutionName = request.InstitutionName,
+                    InstitutionType = request.InstitutionType,
+                    SwiftBic = request.SwiftBic,
+                    LegalEntityIdentifier = request.LegalEntityIdentifier,
+                    RegistrationNumber = request.RegistrationNumber,
+                    JurisdictionCountry = request.JurisdictionCountry,
+                    HeadquartersAddress = request.HeadquartersAddress,
+                    Website = request.Website,
+                    RailsCapabilities = request.RailsCapabilities != null
+                        ? JsonSerializer.Serialize(request.RailsCapabilities) : "{}",
+                    ContactMatrix = JsonSerializer.Serialize(request.ContactMatrix),
+                    ComplianceStack = request.ComplianceStack != null
+                        ? JsonSerializer.Serialize(request.ComplianceStack) : "{}",
+                    IpRanges = JsonSerializer.Serialize(request.IpRanges),
+                    RequestedModules = JsonSerializer.Serialize(request.RequestedModules),
+                    RiskScore = validationResult.RiskScore,
+                    Status = BankApplicationStateMachine.Submitted,
+                    ValidationResult = validationResult.OverallResult,
+                    ValidationDetails = JsonSerializer.Serialize(validationResult),
+                    IdempotencyKey = request.IdempotencyKey,
+                    SubmittedByEmail = request.SubmittedByEmail,
+                    SubmittedByName = request.SubmittedByName,
+                    SubmittedByIp = clientIp,
+                    TrackingUrl = trackingUrl,
+                    SubmittedAt = DateTime.UtcNow,
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow
+                };
+
+                application.AuditHash = _security.ComputeAuditHash(
+                    JsonSerializer.Serialize(application));
+
+                _db.BankApplications.Add(application);
+
+                _db.BankApplicationStateTransitions.Add(new BankApplicationStateTransitionEntity
+                {
+                    ApplicationId = applicationId,
+                    FromStatus = BankApplicationStateMachine.Draft,
+                    ToStatus = BankApplicationStateMachine.Submitted,
+                    TriggeredBy = request.SubmittedByEmail,
+                    Reason = "Initial submission",
+                    AuditHash = _security.ComputeAuditHash($"{applicationId}:draft:submitted"),
+                    TransitionedAt = DateTime.UtcNow
+                });
+
+                _db.BankApplicationAuditEvents.Add(new BankApplicationAuditEventEntity
+                {
+                    ApplicationId = applicationId,
+                    EventType = "application_submitted",
+                    Actor = request.SubmittedByEmail,
+                    EventData = JsonSerializer.Serialize(new
+                    {
+                        institutionName = request.InstitutionName,
+                        country = request.JurisdictionCountry,
+                        validationResult = validationResult.OverallResult,
+                        riskScore = validationResult.RiskScore
+                    }),
+                    IpAddress = clientIp,
+                    AuditHash = _security.ComputeAuditHash($"{applicationId}:submitted:{clientIp}"),
+                    OccurredAt = DateTime.UtcNow
+                });
+
+                await _db.SaveChangesAsync();
+
+                await _security.RecordIdempotencyAsync(request.IdempotencyKey, applicationId);
+
+                _telemetry.RecordSubmission(applicationId, request.JurisdictionCountry, validationResult.OverallResult);
+                _telemetry.RecordValidationResult(applicationId, validationResult.OverallResult, validationResult.RiskScore);
+
+                await _auditTrail.LogAsync("BankOnboardingSubmission", new
+                {
+                    applicationId,
+                    institutionName = request.InstitutionName,
+                    country = request.JurisdictionCountry,
+                    validationResult = validationResult.OverallResult,
+                    riskScore = validationResult.RiskScore,
+                    submittedBy = request.SubmittedByEmail,
+                    ip = clientIp
+                });
+
+                if (validationResult.RiskScore >= 70)
+                {
+                    _telemetry.RecordFraudIndicator(applicationId, "high_risk_score",
+                        $"Risk score {validationResult.RiskScore} exceeds threshold");
+                }
+
+                return Ok(new BankOnboardingResponse
+                {
+                    Success = true,
+                    ApplicationId = applicationId,
+                    TrackingUrl = trackingUrl,
+                    Status = BankApplicationStateMachine.Submitted,
+                    ValidationSummary = new ValidationSummaryDto
+                    {
+                        OverallResult = validationResult.OverallResult,
+                        RiskScore = validationResult.RiskScore,
+                        Checks = validationResult.Checks.Select(c => new ValidationCheckDto
+                        {
+                            CheckName = c.CheckName,
+                            Result = c.Result,
+                            Details = c.Details
+                        }).ToArray()
+                    },
+                    Message = "Bank onboarding application submitted successfully"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Bank onboarding submission failed");
+                _telemetry.RecordInvalidPayload("internal_error", clientIp);
+                return StatusCode(500, new BankOnboardingResponse
+                {
+                    Success = false,
+                    Message = "Internal server error processing application"
+                });
+            }
+        }
+
+        [HttpGet("status/{applicationId}")]
+        public async Task<IActionResult> GetApplicationStatus(string applicationId)
+        {
+            try
+            {
+                var application = await _db.BankApplications
+                    .FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
+
+                if (application == null)
+                    return NotFound(new { success = false, message = "Application not found" });
+
+                return Ok(new BankApplicationStatusResponse
+                {
+                    ApplicationId = application.ApplicationId,
+                    InstitutionName = application.InstitutionName,
+                    Status = application.Status,
+                    CreatedAt = application.CreatedAt,
+                    UpdatedAt = application.UpdatedAt,
+                    SubmittedAt = application.SubmittedAt,
+                    ReviewedAt = application.ReviewedAt,
+                    ValidationResult = application.ValidationResult,
+                    RiskScore = application.RiskScore
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get application status for {ApplicationId}", applicationId);
+                return StatusCode(500, new { success = false, message = "Internal server error" });
+            }
+        }
+
+        [HttpPost("upload/{applicationId}")]
+        public async Task<IActionResult> UploadDocument(string applicationId, IFormFile file)
+        {
+            try
+            {
+                var application = await _db.BankApplications
+                    .FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
+
+                if (application == null)
+                    return NotFound(new { success = false, message = "Application not found" });
+
+                if (file == null || file.Length == 0)
+                    return BadRequest(new { success = false, message = "No file provided" });
+
+                using var stream = file.OpenReadStream();
+                var uploadResult = await _uploadService.UploadDocumentAsync(
+                    applicationId, file.FileName, file.ContentType, stream, file.Length);
+
+                if (!uploadResult.Success)
+                    return BadRequest(new DocumentUploadResponse
+                    {
+                        Success = false,
+                        Message = uploadResult.Message
+                    });
+
+                var document = new BankApplicationDocumentEntity
+                {
+                    DocumentId = uploadResult.DocumentId,
+                    ApplicationId = applicationId,
+                    FileName = file.FileName,
+                    ContentType = file.ContentType,
+                    FileSizeBytes = file.Length,
+                    FileHash = uploadResult.FileHash,
+                    BlobStoragePath = uploadResult.BlobStoragePath,
+                    ScanStatus = uploadResult.ScanStatus,
+                    DocumentType = Path.GetExtension(file.FileName)?.TrimStart('.') ?? "unknown",
+                    IsEncrypted = true,
+                    UploadedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddDays(2555)
+                };
+
+                _db.BankApplicationDocuments.Add(document);
+
+                _db.BankApplicationAuditEvents.Add(new BankApplicationAuditEventEntity
+                {
+                    ApplicationId = applicationId,
+                    EventType = "document_uploaded",
+                    Actor = application.SubmittedByEmail,
+                    EventData = JsonSerializer.Serialize(new
+                    {
+                        documentId = uploadResult.DocumentId,
+                        fileName = file.FileName,
+                        contentType = file.ContentType,
+                        fileSize = file.Length,
+                        scanStatus = uploadResult.ScanStatus
+                    }),
+                    IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    OccurredAt = DateTime.UtcNow
+                });
+
+                await _db.SaveChangesAsync();
+
+                _telemetry.RecordUpload(applicationId, file.ContentType, file.Length);
+
+                return Ok(new DocumentUploadResponse
+                {
+                    Success = true,
+                    DocumentId = uploadResult.DocumentId,
+                    FileName = file.FileName,
+                    ScanStatus = uploadResult.ScanStatus,
+                    Message = "Document uploaded successfully"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Document upload failed for {ApplicationId}", applicationId);
+                return StatusCode(500, new { success = false, message = "Internal server error" });
+            }
+        }
+
+        [HttpGet("verify/{applicationId}")]
+        public async Task<IActionResult> VerifyApplication(string applicationId)
+        {
+            try
+            {
+                var application = await _db.BankApplications
+                    .FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
+
+                if (application == null)
+                    return NotFound(new { success = false, message = "Application not found" });
+
+                return Ok(new
+                {
+                    success = true,
+                    applicationId = application.ApplicationId,
+                    institutionName = application.InstitutionName,
+                    status = application.Status,
+                    validationResult = application.ValidationResult,
+                    riskScore = application.RiskScore,
+                    isValid = application.ValidationResult == "pass",
+                    auditHash = application.AuditHash
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Verification failed for {ApplicationId}", applicationId);
+                return StatusCode(500, new { success = false, message = "Internal server error" });
+            }
+        }
+
+        [HttpGet("metrics")]
+        public async Task<IActionResult> GetMetrics()
+        {
+            var metrics = await _telemetry.GetMetricsAsync();
+            return Ok(metrics);
+        }
+    }
+}

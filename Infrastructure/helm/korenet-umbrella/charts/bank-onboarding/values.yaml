@@ -1,0 +1,159 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/bank-onboarding
+  tag: "7.7.7"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+  grpcPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/enable-owasp-core-rules: "true"
+    nginx.ingress.kubernetes.io/modsecurity-snippet: |
+      SecRuleEngine On
+      SecRule REQUEST_HEADERS:Content-Type "text/plain" "id:1,phase:1,deny,status:403"
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: bank.korenet.cloud
+      paths:
+        - path: /apply
+          pathType: Prefix
+        - path: /status
+          pathType: Prefix
+        - path: /verify
+          pathType: Prefix
+        - path: /upload
+          pathType: Prefix
+        - path: /api/onboard
+          pathType: Prefix
+        - path: /api/bank-onboarding-admin
+          pathType: Prefix
+  tls:
+    - secretName: bank-korenet-cloud-tls
+      hosts:
+        - bank.korenet.cloud
+
+waf:
+  enabled: true
+  owasp_crs: true
+  custom_rules:
+    - name: block-known-bad-ips
+      priority: 1
+      action: Block
+    - name: geo-restriction
+      priority: 2
+      action: Block
+      match_conditions:
+        - match_variables: RemoteAddr
+          operator: GeoMatch
+          match_values:
+            - KP
+            - IR
+            - SY
+            - CU
+    - name: bot-detection
+      priority: 3
+      action: Block
+      match_conditions:
+        - match_variables: RequestHeaders
+          selector: User-Agent
+          operator: Contains
+          match_values:
+            - "bot"
+            - "crawler"
+            - "spider"
+            - "scraper"
+
+ddos:
+  enabled: true
+  mode: Prevention
+  customSettings:
+    synFloodProtection: "enabled"
+    synFloodRateLimit: 2000
+    connectionRateLimit: 100
+    requestRateLimit: 1000
+
+rateLimiting:
+  global:
+    requestsPerMinute: 100
+    burstSize: 20
+  perEndpoint:
+    "/api/onboard":
+      requestsPerMinute: 10
+      burstSize: 3
+    "/upload":
+      requestsPerMinute: 20
+      burstSize: 5
+    "/apply":
+      requestsPerMinute: 30
+      burstSize: 10
+
+resources:
+  limits:
+    cpu: "1"
+    memory: 1Gi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+isolation:
+  networkPolicy:
+    enabled: true
+    denyLedgerSystems: true
+    denyProductionRails: true
+    denyInternalTenants: true
+    allowedCIDRs:
+      - "10.200.0.0/16"
+
+database:
+  host: korenet-onboarding-pg.postgres.database.azure.com
+  port: 5432
+  name: korenet_onboarding
+  sslMode: require
+
+servicebus:
+  namespace: sb-korenet-onboarding
+  topic: onboarding-events
+
+storage:
+  accountName: stonboardinguploads
+  containerDocuments: bank-documents
+  containerApplications: bank-applications
+
+monitoring:
+  prometheus:
+    enabled: true
+    port: 9090
+  applicationInsights:
+    enabled: true
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: Onboarding__Isolation
+    value: "true"
+  - name: Onboarding__MaxUploadSizeMB
+    value: "50"
+  - name: Onboarding__RetentionDays
+    value: "2555"

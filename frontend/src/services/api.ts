@@ -203,6 +203,28 @@ export const monitoringService = {
     api.get('/monitoring/alerts', token),
 };
 
+export const bankOnboardingService = {
+  listApplications: (token: string, status?: string, search?: string, page?: number) => {
+    const params = new URLSearchParams();
+    if (status) params.append('status', status);
+    if (search) params.append('search', search);
+    if (page) params.append('page', page.toString());
+    return api.get<any>(`/bank-onboarding-admin/applications?${params.toString()}`, token);
+  },
+
+  getApplicationDetail: (applicationId: string, token: string) =>
+    api.get<any>(`/bank-onboarding-admin/applications/${applicationId}`, token),
+
+  reviewApplication: (applicationId: string, data: { action: string; notes: string }, token: string) =>
+    api.post<any>(`/bank-onboarding-admin/applications/${applicationId}/review`, data, token),
+
+  getAuditTrail: (applicationId: string, token: string) =>
+    api.get<any>(`/bank-onboarding-admin/applications/${applicationId}/audit`, token),
+
+  getMetrics: (token: string) =>
+    api.get<any>('/bank-onboarding-admin/metrics', token),
+};
+
 export const internationalReceptorsService = {
   getStatus: (token: string) =>
     api.get('/international-receptors/status', token),
