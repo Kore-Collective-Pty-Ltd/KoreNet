@@ -35,27 +35,27 @@ public sealed class ReportingService : IReportingService
         var end = periodEnd ?? DateTime.UtcNow;
 
         var sriSnapshots = await _db.SystemicIndices
-            .Where(i => i.ComputedAt >= start && i.ComputedAt <= end)
+            .Where(i => i.ComputedAt >= start && i.ComputedAt <= end && !i.IsSimulation)
             .ToListAsync();
 
         var decisions = await _db.SystemicDecisions
-            .Where(d => d.CreatedAt >= start && d.CreatedAt <= end)
+            .Where(d => d.CreatedAt >= start && d.CreatedAt <= end && !d.IsSimulation)
             .ToListAsync();
 
         var directives = await _db.SystemicDirectives
-            .Where(d => d.IssuedAt >= start && d.IssuedAt <= end)
+            .Where(d => d.IssuedAt >= start && d.IssuedAt <= end && !d.IsSimulation)
             .ToListAsync();
 
         var incidents = await _db.SystemicIncidents
-            .Where(i => i.OpenedAt >= start && i.OpenedAt <= end)
+            .Where(i => i.OpenedAt >= start && i.OpenedAt <= end && !i.IsSimulation)
             .ToListAsync();
 
         var evidencePackets = await _db.SystemicEvidencePackets
-            .Where(p => p.GeneratedAt >= start && p.GeneratedAt <= end)
+            .Where(p => p.GeneratedAt >= start && p.GeneratedAt <= end && !p.IsSimulation)
             .ToListAsync();
 
         var modes = await _db.SystemicModes
-            .Where(m => m.TransitionedAt >= start && m.TransitionedAt <= end)
+            .Where(m => m.TransitionedAt >= start && m.TransitionedAt <= end && !m.IsSimulation)
             .ToListAsync();
 
         var avgSRI = sriSnapshots.Any() ? sriSnapshots.Average(s => s.OverallScore) : 0;
@@ -68,7 +68,7 @@ public sealed class ReportingService : IReportingService
             Math.Round(avgSRI, 2),
             Math.Round(peakSRI, 2),
             dominantMode,
-            await _db.SystemicSignals.CountAsync(s => s.Timestamp >= start && s.Timestamp <= end),
+            await _db.SystemicSignals.CountAsync(s => s.Timestamp >= start && s.Timestamp <= end && !s.IsSimulation),
             decisions.Count,
             directives.Count,
             incidents.Count,
