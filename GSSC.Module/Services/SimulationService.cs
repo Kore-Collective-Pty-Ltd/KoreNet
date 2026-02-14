@@ -9,6 +9,7 @@ public sealed class SimulationService : ISimulationService
     private readonly IModeTransitionService _mode;
     private readonly IDecisionEngineService _decision;
     private readonly IDirectiveDispatcherService _dispatcher;
+    private readonly ISimulationContext _simCtx;
     private readonly ILogger<SimulationService> _logger;
 
     public SimulationService(
@@ -17,6 +18,7 @@ public sealed class SimulationService : ISimulationService
         IModeTransitionService mode,
         IDecisionEngineService decision,
         IDirectiveDispatcherService dispatcher,
+        ISimulationContext simCtx,
         ILogger<SimulationService> logger)
     {
         _ingestion = ingestion;
@@ -24,6 +26,7 @@ public sealed class SimulationService : ISimulationService
         _mode = mode;
         _decision = decision;
         _dispatcher = dispatcher;
+        _simCtx = simCtx;
         _logger = logger;
     }
 
@@ -31,6 +34,7 @@ public sealed class SimulationService : ISimulationService
     {
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
         _logger.LogInformation("Running simulation: {Scenario}", scenario.Name);
+        _simCtx.EnterSimulation();
 
         try
         {
@@ -86,6 +90,10 @@ public sealed class SimulationService : ISimulationService
             return new SimulationResult(
                 scenario.Name, false, "ERROR", new(), new(), new(), 0,
                 $"Exception: {ex.Message}", stopwatch.Elapsed);
+        }
+        finally
+        {
+            _simCtx.ExitSimulation();
         }
     }
 
