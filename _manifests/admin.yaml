@@ -81,7 +81,7 @@ spec:
             - name: BLOCKCHAIN_MODE
               value: PRODUCTION
             - name: ConnectionStrings__DefaultConnection
-              value: Host=postgresql;Port=5432;Database=korenet;Username=postgres;Password=changeme
+              value: Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet;Username=bryanadmin;Password=S!exy!@#12345;Ssl Mode=Require;Trust Server Certificate=true
             - name: ConnectionStrings__RabbitMQ
               valueFrom:
                 secretKeyRef:
