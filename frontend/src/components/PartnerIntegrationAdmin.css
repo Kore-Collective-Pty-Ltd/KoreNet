@@ -341,3 +341,31 @@
 .action-btn.reject { background: #dc2626; }
 .action-btn.info { background: #f59e0b; }
 .action-btn.provision { background: #8b5cf6; }
+
+.platform-tags {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.platform-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.platform-tag.korenet {
+  background: #0ea5e920;
+  color: #0ea5e9;
+  border: 1px solid #0ea5e940;
+}
+
+.platform-tag.korenation {
+  background: #8b5cf620;
+  color: #8b5cf6;
+  border: 1px solid #8b5cf640;
+}
