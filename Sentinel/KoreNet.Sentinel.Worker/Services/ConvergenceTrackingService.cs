@@ -37,7 +37,8 @@ public class ConvergenceTrackingService : IConvergenceTrackingService
     /// and has not progressed to the next stage.
     /// </summary>
     public Task<IReadOnlyList<ConvergenceTransaction>> GetStalledTransactionsAsync(
-        int maxRecords = 100,
+        TimeSpan slaThreshold,
+        int maxRecords,
         CancellationToken ct = default)
     {
         var now = DateTime.UtcNow;
@@ -46,14 +47,14 @@ public class ConvergenceTrackingService : IConvergenceTrackingService
         {
             var stalledTransactions = _trackedTransactions.Values
                 .Where(t => !t.IsTerminal && !HasBeenEscalated(t.KoreId))
-                .Where(t => IsStalled(t, now))
+                .Where(t => (now - t.StageEnteredAt) >= slaThreshold)
                 .OrderBy(t => t.StageEnteredAt)
                 .Take(maxRecords)
                 .ToList();
 
             _logger.LogDebug(
-                "Found {Count} stalled transactions in convergence chain",
-                stalledTransactions.Count);
+                "Found {Count} stalled transactions in convergence chain (SLA threshold: {SlaHours}h)",
+                stalledTransactions.Count, slaThreshold.TotalHours);
 
             return Task.FromResult<IReadOnlyList<ConvergenceTransaction>>(stalledTransactions);
         }
@@ -65,15 +66,25 @@ public class ConvergenceTrackingService : IConvergenceTrackingService
     public Task RecordEscalationAsync(
         Guid koreId,
         string caseId,
-        string triggerType,
-        Dictionary<string, object> metadata,
+        ConvergenceStage stage,
+        string triggerReason,
+        TimeSpan timeInStage,
+        TimeSpan slaThreshold,
         CancellationToken ct = default)
     {
+        var metadata = new Dictionary<string, object>
+        {
+            ["stage"] = stage.ToString(),
+            ["triggerReason"] = triggerReason,
+            ["timeInStageHours"] = timeInStage.TotalHours,
+            ["slaThresholdHours"] = slaThreshold.TotalHours
+        };
+
         var record = new ConvergenceEscalationRecord
         {
             KoreId = koreId,
             CaseId = caseId,
-            TriggerType = triggerType,
+            TriggerType = triggerReason,
             TriggeredAt = DateTime.UtcNow,
             Metadata = metadata
         };
@@ -87,8 +98,29 @@ public class ConvergenceTrackingService : IConvergenceTrackingService
 
         _logger.LogInformation(
             "Recorded convergence escalation for KoreId {KoreId}: CaseId={CaseId}, " +
-            "TriggerType={TriggerType}, Hash={Hash}",
-            koreId, caseId, triggerType, record.Hash);
+            "Stage={Stage}, TriggerType={TriggerType}, Hash={Hash}",
+            koreId, caseId, stage, triggerReason, record.Hash);
+
+        return Task.CompletedTask;
+    }
+
+    public Task MarkTransactionAsEscalatedAsync(
+        Guid koreId,
+        string caseId,
+        string ruleName,
+        CancellationToken ct = default)
+    {
+        lock (_lock)
+        {
+            if (_trackedTransactions.TryGetValue(koreId, out var transaction))
+            {
+                transaction.IsEscalated = true;
+
+                _logger.LogInformation(
+                    "Transaction {KoreId} marked as ESCALATED. CaseId={CaseId}, Rule={RuleName}",
+                    koreId, caseId, ruleName);
+            }
+        }
 
         return Task.CompletedTask;
     }
@@ -114,7 +146,8 @@ public class ConvergenceTrackingService : IConvergenceTrackingService
             Amount = amount,
             Currency = currency,
             CurrentStage = ConvergenceStage.INITIATED,
-            StageEnteredAt = DateTime.UtcNow
+            StageEnteredAt = DateTime.UtcNow,
+            LastStageChangeAt = DateTime.UtcNow
         };
 
         lock (_lock)
@@ -156,6 +189,7 @@ public class ConvergenceTrackingService : IConvergenceTrackingService
 
                 transaction.CurrentStage = newStage;
                 transaction.StageEnteredAt = DateTime.UtcNow;
+                transaction.LastStageChangeAt = DateTime.UtcNow;
 
                 if (!string.IsNullOrEmpty(holdReason))
                 {
@@ -211,6 +245,7 @@ public class ConvergenceTrackingService : IConvergenceTrackingService
                 
                 transaction.CurrentStage = ConvergenceStage.DESTINATION_CREDITED;
                 transaction.StageEnteredAt = creditedAt;
+                transaction.LastStageChangeAt = creditedAt;
                 transaction.HoldReason = null;
                 transaction.HoldStartedAt = null;
 
@@ -365,4 +400,12 @@ public class ConvergenceStats
     public int WithoutHoldReason { get; set; }
     public int EscalationsTriggered { get; set; }
     public Dictionary<string, int> HoldReasonBreakdown { get; set; } = new();
+
+    public int AtInitiated => ByStage.GetValueOrDefault(ConvergenceStage.INITIATED.ToString(), 0);
+    public int AtAckReceived => ByStage.GetValueOrDefault(ConvergenceStage.ACK_RECEIVED.ToString(), 0);
+    public int AtPosted => ByStage.GetValueOrDefault(ConvergenceStage.POSTED.ToString(), 0);
+    public int AtSpendable => ByStage.GetValueOrDefault(ConvergenceStage.SPENDABLE.ToString(), 0);
+    public int AtDestinationCredited => ByStage.GetValueOrDefault(ConvergenceStage.DESTINATION_CREDITED.ToString(), 0);
+    public int WithValidHold => WithHoldReason;
+    public int WithoutHold => WithoutHoldReason;
 }
