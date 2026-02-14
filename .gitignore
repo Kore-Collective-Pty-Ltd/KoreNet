@@ -54,6 +54,10 @@
 *.yml
 !.github/workflows/*.yml
 !.github/workflows/*.yaml
+!ESSL/**/*.yml
+!ESSL/**/*.yaml
+!ESSL/*.yml
+!ESSL/.env.example
 *.zip
 *_production_*.json
 *settlement*_pack_*.txt
