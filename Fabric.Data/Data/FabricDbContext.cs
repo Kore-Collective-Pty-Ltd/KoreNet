@@ -238,6 +238,18 @@ namespace Fabric.Data.Data
                 public DbSet<PlaybookDocumentEntity> PlaybookDocuments { get; set; }
                 public DbSet<PlaybookAuditEntity> PlaybookAuditEntries { get; set; }
 
+                public DbSet<ZeroTrustPolicyEntity> ZeroTrustPolicies { get; set; }
+                public DbSet<SecurityEventEntity> SecurityEvents { get; set; }
+                public DbSet<CredentialLifecycleEntity> CredentialLifecycleEntries { get; set; }
+                public DbSet<RiskAssessmentEntity> RiskAssessments { get; set; }
+                public DbSet<ThreatDefenseEventEntity> ThreatDefenseEvents { get; set; }
+                public DbSet<CompliancePolicyEntity> CompliancePolicies { get; set; }
+                public DbSet<OrchestrationEventEntity> OrchestrationEvents { get; set; }
+                public DbSet<GovernanceAuditLogEntity> GovernanceAuditLogs { get; set; }
+                public DbSet<ReliabilityEventEntity> ReliabilityEvents { get; set; }
+                public DbSet<OptimizationRecommendationEntity> OptimizationRecommendations { get; set; }
+                public DbSet<ValidationGateResultEntity> ValidationGateResults { get; set; }
+
                 protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
