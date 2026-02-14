@@ -1,0 +1,130 @@
+using System;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using KoreNet.API.Models.CorePlatform;
+using KoreNet.API.Services.CorePlatform;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/rail-maturity")]
+    public class RailMaturityController : ControllerBase
+    {
+        private readonly IRailMaturityScoringService _scoringService;
+        private readonly ILogger<RailMaturityController> _logger;
+
+        public RailMaturityController(IRailMaturityScoringService scoringService, ILogger<RailMaturityController> logger)
+        {
+            _scoringService = scoringService;
+            _logger = logger;
+        }
+
+        [HttpPost("score")]
+        public async Task<IActionResult> ScoreRail([FromBody] RailMaturityScoreRequest request)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+
+            var score = await _scoringService.ScoreRailAsync(request.TenantId, request.RailId);
+
+            return Ok(new RailMaturityScoreResponse
+            {
+                Success = true,
+                ScoreId = score.ScoreId,
+                OverallScore = score.OverallScore,
+                Dimensions = new[]
+                {
+                    new RailMaturityDimensionDto { Dimension = "Connectivity", Score = score.ConnectivityScore, Rating = GetRating(score.ConnectivityScore) },
+                    new RailMaturityDimensionDto { Dimension = "Real-Time Capability", Score = score.RealTimeCapabilityScore, Rating = GetRating(score.RealTimeCapabilityScore) },
+                    new RailMaturityDimensionDto { Dimension = "Security", Score = score.SecurityScore, Rating = GetRating(score.SecurityScore) },
+                    new RailMaturityDimensionDto { Dimension = "Sync Reliability", Score = score.SyncReliabilityScore, Rating = GetRating(score.SyncReliabilityScore) },
+                    new RailMaturityDimensionDto { Dimension = "Observability", Score = score.ObservabilityScore, Rating = GetRating(score.ObservabilityScore) },
+                    new RailMaturityDimensionDto { Dimension = "Automation", Score = score.AutomationScore, Rating = GetRating(score.AutomationScore) },
+                    new RailMaturityDimensionDto { Dimension = "Resilience", Score = score.ResilienceScore, Rating = GetRating(score.ResilienceScore) }
+                },
+                QuickWins = DeserializeRoadmapItems(score.QuickWins),
+                MediumUpgrades = DeserializeRoadmapItems(score.MediumUpgrades),
+                ArchitectureUpgrades = DeserializeRoadmapItems(score.ArchitectureUpgrades),
+                Message = $"Rail scored: {score.OverallScore}/100 ({GetRating(score.OverallScore)})"
+            });
+        }
+
+        [HttpGet("score/{scoreId}")]
+        public async Task<IActionResult> GetScore(string scoreId)
+        {
+            var score = await _scoringService.GetScoreAsync(scoreId);
+            if (score == null) return NotFound(new { message = $"Score {scoreId} not found" });
+            return Ok(score);
+        }
+
+        [HttpGet("history/{tenantId}/{railId}")]
+        public async Task<IActionResult> GetScoreHistory(string tenantId, string railId)
+        {
+            var history = await _scoringService.GetScoreHistoryAsync(tenantId, railId);
+            return Ok(new RailMaturityHistoryResponse
+            {
+                RailId = railId,
+                History = history.Select(s => new RailMaturityScoreResponse
+                {
+                    ScoreId = s.ScoreId,
+                    OverallScore = s.OverallScore,
+                    Dimensions = new[]
+                    {
+                        new RailMaturityDimensionDto { Dimension = "Connectivity", Score = s.ConnectivityScore },
+                        new RailMaturityDimensionDto { Dimension = "Real-Time Capability", Score = s.RealTimeCapabilityScore },
+                        new RailMaturityDimensionDto { Dimension = "Security", Score = s.SecurityScore },
+                        new RailMaturityDimensionDto { Dimension = "Sync Reliability", Score = s.SyncReliabilityScore },
+                        new RailMaturityDimensionDto { Dimension = "Observability", Score = s.ObservabilityScore },
+                        new RailMaturityDimensionDto { Dimension = "Automation", Score = s.AutomationScore },
+                        new RailMaturityDimensionDto { Dimension = "Resilience", Score = s.ResilienceScore }
+                    }
+                }).ToArray()
+            });
+        }
+
+        [HttpGet("latest/{tenantId}/{railId}")]
+        public async Task<IActionResult> GetLatestScore(string tenantId, string railId)
+        {
+            var score = await _scoringService.GetLatestScoreAsync(tenantId, railId);
+            if (score == null) return NotFound(new { message = "No scores found" });
+            return Ok(score);
+        }
+
+        private static string GetRating(decimal score)
+        {
+            return score switch
+            {
+                >= 90m => "Excellent",
+                >= 80m => "Good",
+                >= 70m => "Satisfactory",
+                >= 60m => "Needs Improvement",
+                _ => "Critical"
+            };
+        }
+
+        private static RoadmapItemDto[] DeserializeRoadmapItems(string json)
+        {
+            try
+            {
+                var items = JsonSerializer.Deserialize<JsonElement[]>(json);
+                if (items == null) return Array.Empty<RoadmapItemDto>();
+
+                return items.Select(item => new RoadmapItemDto
+                {
+                    Category = item.TryGetProperty("category", out var cat) ? cat.GetString() ?? string.Empty : string.Empty,
+                    Title = item.TryGetProperty("title", out var title) ? title.GetString() ?? string.Empty : string.Empty,
+                    Description = item.TryGetProperty("description", out var desc) ? desc.GetString() ?? string.Empty : string.Empty,
+                    Impact = item.TryGetProperty("impact", out var impact) ? impact.GetString() ?? string.Empty : string.Empty,
+                    Effort = item.TryGetProperty("effort", out var effort) ? effort.GetString() ?? string.Empty : string.Empty,
+                    Priority = item.TryGetProperty("priority", out var priority) ? priority.GetInt32() : 0
+                }).ToArray();
+            }
+            catch
+            {
+                return Array.Empty<RoadmapItemDto>();
+            }
+        }
+    }
+}
