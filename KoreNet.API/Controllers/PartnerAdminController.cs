@@ -437,7 +437,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var report = await _platformEngine.GeneratePlatformReportAsync(partnerId);
+                var report = await _platformEngine.GeneratePlatformReportAsync();
                 return Ok(new { success = true, report });
             }
             catch (Exception ex)
@@ -478,9 +478,9 @@ namespace KoreNet.API.Controllers
                 {
                     Success = true,
                     PartnerId = partnerId,
-                    OverallRisk = assessment.OverallRiskScore,
-                    RiskKoreNet = assessment.RiskScoreKoreNet,
-                    RiskKoreNation = assessment.RiskScoreKoreNation,
+                    OverallRiskScore = assessment.OverallRiskScore,
+                    RiskScoreKoreNet = assessment.RiskScoreKoreNet,
+                    RiskScoreKoreNation = assessment.RiskScoreKoreNation,
                     RiskLevel = assessment.RiskLevel,
                     AssessedAt = assessment.AssessedAt
                 });
