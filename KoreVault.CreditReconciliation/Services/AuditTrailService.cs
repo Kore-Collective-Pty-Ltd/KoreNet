@@ -62,6 +62,29 @@ public class AuditTrailService
         }
     }
 
+    public async Task LogAuditAsync(string action, object details)
+    {
+        var audit = new CreditAudit
+        {
+            Action = action,
+            Status = "INFO",
+            Details = System.Text.Json.JsonSerializer.Serialize(details),
+            Timestamp = DateTime.UtcNow
+        };
+
+        await _dbContext.CreditAudits.AddAsync(audit);
+
+        try
+        {
+            await _dbContext.SaveChangesAsync();
+            _logger.LogInformation("Audit logged: {Action}", action);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to log audit for action {Action}", action);
+        }
+    }
+
     public async Task<List<CreditAudit>> GetAuditTrailAsync(Guid transactionId)
     {
         return await _dbContext.CreditAudits

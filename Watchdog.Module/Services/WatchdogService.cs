@@ -39,7 +39,7 @@ public class WatchdogService : IWatchdogService
             _logger.LogWarning(ex, "Failed to get watchdog status from API");
         }
         
-        return new WatchdogStatus("HEALTHY", DateTime.UtcNow, 0, 0, 0);
+        return new WatchdogStatus("HEALTHY", 0, 0, 0, 0, 0, DateTime.UtcNow, "7.7.7");
     }
 
     public async Task<IEnumerable<MonitoredService>> GetMonitoredServicesAsync()
@@ -119,7 +119,7 @@ public class WatchdogService : IWatchdogService
             _logger.LogWarning(ex, "Failed to check health for service {ServiceId}", serviceId);
         }
         
-        return new ServiceHealth(serviceId, "HEALTHY", DateTime.UtcNow, 0, null);
+        return new ServiceHealth(serviceId, "HEALTHY", DateTime.UtcNow, 0, null, new Dictionary<string, object>());
     }
 
     public async Task<IEnumerable<ServiceHealth>> CheckAllServicesHealthAsync()
@@ -261,7 +261,7 @@ public class WatchdogService : IWatchdogService
             _logger.LogWarning(ex, "Failed to get watchdog metrics");
         }
         
-        return new WatchdogMetrics(0, 0, 0, 0, 0, 0);
+        return new WatchdogMetrics(from, to, 0, 0, 0, 0.0, 0, TimeSpan.Zero, new Dictionary<string, ServiceMetrics>());
     }
 
     public async Task<bool> TriggerManualHealthCheckAsync(string serviceId)
