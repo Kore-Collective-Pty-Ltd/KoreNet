@@ -10,6 +10,7 @@ using Fabric.Data.Entities.PartnerIntegration;
 using Fabric.Data.Entities.EntityIntegration;
 using Fabric.Data.Entities.CorePlatform;
 using Fabric.Data.Entities.NationOnboarding;
+using Fabric.Data.Entities.AssetLifecycle;
 
 using Fabric.Data.Entities.LedgerAssertion;
 using RailSync.Module.Entities;
@@ -302,6 +303,21 @@ namespace Fabric.Data.Data
                 public DbSet<NationReportSubscriptionEntity> NationReportSubscriptions { get; set; }
                 public DbSet<NationSovereignAuditLogEntity> NationSovereignAuditLog { get; set; }
                 public DbSet<NationComplianceEvidenceEntity> NationComplianceEvidence { get; set; }
+
+                // Asset Lifecycle Platform - Asset onboarding, lifecycle, liquidity, tokenisation, monetisation, risk, dissolution (Version 7.7.7)
+                public DbSet<AssetEntity> Assets { get; set; }
+                public DbSet<AssetApplicationEntity> AssetApplications { get; set; }
+                public DbSet<AssetCapabilityContractEntity> AssetCapabilityContracts { get; set; }
+                public DbSet<AssetLiquidityProfileEntity> AssetLiquidityProfiles { get; set; }
+                public DbSet<AssetLiquidityEventEntity> AssetLiquidityEvents { get; set; }
+                public DbSet<AssetDissolutionRecordEntity> AssetDissolutionRecords { get; set; }
+                public DbSet<AssetIntegrationEntity> AssetIntegrations { get; set; }
+                public DbSet<AssetReportingSubscriptionEntity> AssetReportingSubscriptions { get; set; }
+                public DbSet<AssetRiskScoreEntity> AssetRiskScores { get; set; }
+                public DbSet<AssetAuditLogEntity> AssetAuditLog { get; set; }
+                public DbSet<AssetTokenisationRecordEntity> AssetTokenisationRecords { get; set; }
+                public DbSet<AssetMonetisationRecordEntity> AssetMonetisationRecords { get; set; }
+                public DbSet<AssetMonitoringEventEntity> AssetMonitoringEvents { get; set; }
 
                 protected override void OnModelCreating(ModelBuilder model)
         {
