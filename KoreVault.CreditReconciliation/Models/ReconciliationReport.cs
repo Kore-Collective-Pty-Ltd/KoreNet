@@ -2,6 +2,7 @@ namespace KoreVault.CreditReconciliation.Models;
 
 public class ReconciliationReport
 {
+    public Guid Id { get; set; } = Guid.NewGuid();
     public DateTime ReportDate { get; set; } = DateTime.UtcNow;
     public string ReportType { get; set; } = "DAILY";
     public int TotalTransactionsScanned { get; set; }
