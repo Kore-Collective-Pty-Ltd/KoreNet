@@ -10,6 +10,7 @@ interface PartnerApplication {
   riskScore: number;
   createdAt: string;
   submittedAt: string;
+  targetPlatforms: string[];
 }
 
 interface Partner {
@@ -23,6 +24,7 @@ interface Partner {
   sandboxEnabled: boolean;
   createdAt: string;
   activatedAt: string;
+  targetPlatforms: string[];
 }
 
 interface PlatformReport {
@@ -231,7 +233,7 @@ export default function PartnerIntegrationAdmin({ user }: Props) {
               <table>
                 <thead>
                   <tr>
-                    <th>ID</th><th>Organization</th><th>Type</th><th>Status</th><th>Risk</th><th>Submitted</th><th>Actions</th>
+                    <th>ID</th><th>Organization</th><th>Type</th><th>Platforms</th><th>Status</th><th>Risk</th><th>Submitted</th><th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -240,6 +242,7 @@ export default function PartnerIntegrationAdmin({ user }: Props) {
                       <td className="mono">{app.applicationId.substring(0, 12)}...</td>
                       <td>{app.organizationName}</td>
                       <td>{app.integrationType}</td>
+                      <td><div className="platform-tags">{(app.targetPlatforms || []).map((p: string) => (<span key={p} className={`platform-tag ${p.toLowerCase()}`}>{p}</span>))}</div></td>
                       <td><span className="status-badge" style={{ backgroundColor: STATUS_COLORS[app.status] }}>{app.status}</span></td>
                       <td style={{ color: RISK_COLOR(app.riskScore), fontWeight: 'bold' }}>{app.riskScore?.toFixed(1)}</td>
                       <td>{formatDate(app.submittedAt)}</td>
@@ -271,6 +274,7 @@ export default function PartnerIntegrationAdmin({ user }: Props) {
                     <div className="detail-row"><span>Integration Type:</span><span>{selectedApp.application?.integrationType}</span></div>
                     <div className="detail-row"><span>Status:</span><span className="status-badge" style={{ backgroundColor: STATUS_COLORS[selectedApp.application?.status] }}>{selectedApp.application?.status}</span></div>
                     <div className="detail-row"><span>Risk Score:</span><span style={{ color: RISK_COLOR(selectedApp.application?.riskScore || 0), fontWeight: 'bold' }}>{selectedApp.application?.riskScore?.toFixed(1)}</span></div>
+                    <div className="detail-row"><span>Target Platforms:</span><span><div className="platform-tags">{(selectedApp.application?.targetPlatforms ? (typeof selectedApp.application.targetPlatforms === 'string' ? JSON.parse(selectedApp.application.targetPlatforms) : selectedApp.application.targetPlatforms) : []).map((p: string) => (<span key={p} className={`platform-tag ${p.toLowerCase()}`}>{p}</span>))}</div></span></div>
                   </div>
                   {selectedApp.verifications?.length > 0 && (
                     <div className="detail-section">
@@ -325,7 +329,7 @@ export default function PartnerIntegrationAdmin({ user }: Props) {
               <table>
                 <thead>
                   <tr>
-                    <th>Partner ID</th><th>Organization</th><th>Type</th><th>Tier</th><th>Status</th><th>Maturity</th><th>Risk</th><th>Actions</th>
+                    <th>Partner ID</th><th>Organization</th><th>Type</th><th>Platforms</th><th>Tier</th><th>Status</th><th>Maturity</th><th>Risk</th><th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -334,6 +338,7 @@ export default function PartnerIntegrationAdmin({ user }: Props) {
                       <td className="mono">{p.partnerId.substring(0, 12)}...</td>
                       <td>{p.organizationName}</td>
                       <td>{p.integrationType}</td>
+                      <td><div className="platform-tags">{(p.targetPlatforms || []).map((pl: string) => (<span key={pl} className={`platform-tag ${pl.toLowerCase()}`}>{pl}</span>))}</div></td>
                       <td>{p.tier}</td>
                       <td><span className="status-badge" style={{ backgroundColor: STATUS_COLORS[p.status] }}>{p.status}</span></td>
                       <td>{p.maturityScore?.toFixed(1)}</td>
@@ -368,6 +373,15 @@ export default function PartnerIntegrationAdmin({ user }: Props) {
                     <div className="detail-row"><span>Maturity:</span><span>{selectedPartner.partner?.maturityScore?.toFixed(1)}</span></div>
                     <div className="detail-row"><span>Risk:</span><span style={{ color: RISK_COLOR(selectedPartner.partner?.riskScore || 0) }}>{selectedPartner.partner?.riskScore?.toFixed(1)}</span></div>
                     <div className="detail-row"><span>Sandbox:</span><span>{selectedPartner.partner?.sandboxEnabled ? 'Enabled' : 'Disabled'}</span></div>
+                    <div className="detail-row"><span>Target Platforms:</span><span><div className="platform-tags">{(selectedPartner.partner?.targetPlatforms || []).map((pl: string) => (<span key={pl} className={`platform-tag ${pl.toLowerCase()}`}>{pl}</span>))}</div></span></div>
+                    {selectedPartner.partner?.platformEndpoints && Object.keys(selectedPartner.partner.platformEndpoints).length > 0 && (
+                      <>
+                        <h4 style={{ color: '#00d4ff', marginTop: '12px' }}>Platform Endpoints</h4>
+                        {Object.entries(selectedPartner.partner.platformEndpoints).map(([platform, endpoint]: [string, any]) => (
+                          <div key={platform} className="detail-row"><span>{platform}:</span><span className="mono">{String(endpoint)}</span></div>
+                        ))}
+                      </>
+                    )}
                   </div>
                   {selectedPartner.integrations?.length > 0 && (
                     <div className="detail-section">
