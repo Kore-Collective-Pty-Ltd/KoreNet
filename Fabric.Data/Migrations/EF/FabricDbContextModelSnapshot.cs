@@ -1312,6 +1312,1492 @@ namespace Fabric.Data.Migrations.EF
                         });
                 });
 
+            modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetApplicationEntity", b =>
+                {
+                    b.Property<string>("ApplicationId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("application_id");
+
+                    b.Property<string>("ApplicationState")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("application_state");
+
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("approved_at");
+
+                    b.Property<string>("AssetClass")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("asset_class");
+
+                    b.Property<string>("AssetId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("asset_id");
+
+                    b.Property<string>("AssetName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("asset_name");
+
+                    b.Property<string>("AssetType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("asset_type");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<string>("ComplianceDisclosures")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("compliance_disclosures");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CustodyModel")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("custody_model");
+
+                    b.Property<string>("IssuanceModel")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("issuance_model");
+
+                    b.Property<string>("IssuerEntityId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("issuer_entity_id");
+
+                    b.Property<string>("Jurisdictions")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("jurisdictions");
+
+                    b.Property<string>("LegalDocumentation")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("legal_documentation");
+
+                    b.Property<string>("RedemptionModel")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("redemption_model");
+
+                    b.Property<DateTime?>("RejectedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("rejected_at");
+
+                    b.Property<string>("RejectionReasons")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("rejection_reasons");
+
+                    b.Property<string>("RequestedCapabilities")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("requested_capabilities");
+
+                    b.Property<string>("ReserveProof")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("reserve_proof");
+
+                    b.Property<string>("ReviewNotes")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("review_notes");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<string>("ReviewedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("reviewed_by");
+
+                    b.Property<string>("RiskDeclaration")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("risk_declaration");
+
+                    b.Property<string>("SubmissionData")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("submission_data");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<string>("SubmittedBy")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("submitted_by");
+
+                    b.Property<string>("SupplyPolicy")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("supply_policy");
+
+                    b.Property<string>("Symbol")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("symbol");
+
+                    b.Property<string>("TargetPlatforms")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("target_platforms");
+
+                    b.Property<string>("TransferRules")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("transfer_rules");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<DateTime?>("ValidatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("validated_at");
+
+                    b.Property<string>("ValidationResult")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("validation_result");
+
+                    b.Property<string>("ValidationResults")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("validation_results");
+
+                    b.HasKey("ApplicationId");
+
+                    b.ToTable("asset_applications");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetAuditLogEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("action");
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("actor");
+
+                    b.Property<string>("ActorRole")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("actor_role");
+
+                    b.Property<string>("AssetId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("asset_id");
+
+                    b.Property<string>("CorrelationId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("correlation_id");
+
+                    b.Property<string>("Detail")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("detail");
+
+                    b.Property<string>("EvidenceHash")
+                        .HasColumnType("text")
+                        .HasColumnName("evidence_hash");
+
+                    b.Property<string>("FromState")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("from_state");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("ip_address");
+
+                    b.Property<bool>("IsImmutable")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_immutable");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<string>("PolicyEvaluation")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("policy_evaluation");
+
+                    b.Property<DateTime>("RetentionExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("retention_expires_at");
+
+                    b.Property<string>("ToState")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("to_state");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("asset_audit_log");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetCapabilityContractEntity", b =>
+                {
+                    b.Property<string>("ContractId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("contract_id");
+
+                    b.Property<string>("AssetId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("asset_id");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<string>("ComplianceControls")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("compliance_controls");
+
+                    b.Property<string>("ContractSignature")
+                        .HasColumnType("text")
+                        .HasColumnName("contract_signature");
+
+                    b.Property<string>("ContractState")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("contract_state");
+
+                    b.Property<int>("ContractVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("contract_version");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("LedgerRequirements")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("ledger_requirements");
+
+                    b.Property<string>("LiquidityFeatures")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("liquidity_features");
+
+                    b.Property<string>("MonetisationPermissions")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("monetisation_permissions");
+
+                    b.Property<string>("MonitoringControls")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("monitoring_controls");
+
+                    b.Property<string>("ReportingObligations")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("reporting_obligations");
+
+                    b.Property<string>("RiskReport")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("risk_report");
+
+                    b.Property<string>("SettlementRails")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("settlement_rails");
+
+                    b.Property<DateTime?>("SignedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("signed_at");
+
+                    b.Property<string>("SignedBy")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("signed_by");
+
+                    b.Property<string>("TransferPermissions")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("transfer_permissions");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("UpgradeRoadmap")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("upgrade_roadmap");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("ContractId");
+
+                    b.ToTable("asset_capability_contracts");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetDissolutionRecordEntity", b =>
+                {
+                    b.Property<string>("DissolutionId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("dissolution_id");
+
+                    b.Property<string>("Approvals")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("approvals");
+
+                    b.Property<string>("AssetId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("asset_id");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<string>("BalanceMigration")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("balance_migration");
+
+                    b.Property<decimal>("CirculatingAtDissolution")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("circulating_at_dissolution");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DissolutionMode")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("dissolution_mode");
+
+                    b.Property<string>("DissolutionState")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("dissolution_state");
+
+                    b.Property<string>("ExecutionLog")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("execution_log");
+
+                    b.Property<DateTime?>("ExpiryDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expiry_date");
+
+                    b.Property<decimal>("FrozenAtDissolution")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("frozen_at_dissolution");
+
+                    b.Property<DateTime>("InitiatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("initiated_at");
+
+                    b.Property<string>("InitiatedBy")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("initiated_by");
+
+                    b.Property<string>("LedgerEntryHash")
+                        .HasColumnType("text")
+                        .HasColumnName("ledger_entry_hash");
+
+                    b.Property<string>("LickOperationLog")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("lick_operation_log");
+
+                    b.Property<int>("LickOperationsCompleted")
+                        .HasColumnType("integer")
+                        .HasColumnName("lick_operations_completed");
+
+                    b.Property<int>("LickOperationsRequired")
+                        .HasColumnType("integer")
+                        .HasColumnName("lick_operations_required");
+
+                    b.Property<string>("ReconciliationReport")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("reconciliation_report");
+
+                    b.Property<string>("ReplacementAssetId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("replacement_asset_id");
+
+                    b.Property<DateTime?>("ScheduledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("scheduled_at");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<decimal>("SupplyAtDissolution")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("supply_at_dissolution");
+
+                    b.Property<string>("SupplyReconciliation")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("supply_reconciliation");
+
+                    b.Property<string>("TargetAssetId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("target_asset_id");
+
+                    b.Property<string>("ThresholdSignatures")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("threshold_signatures");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("DissolutionId");
+
+                    b.ToTable("asset_dissolution_records");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetEntity", b =>
+                {
+                    b.Property<string>("AssetId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("asset_id");
+
+                    b.Property<DateTime?>("ActivatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("activated_at");
+
+                    b.Property<string>("AssetClass")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("asset_class");
+
+                    b.Property<string>("AssetName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("asset_name");
+
+                    b.Property<string>("AssetType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("asset_type");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<string>("CapabilityContractId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("capability_contract_id");
+
+                    b.Property<decimal>("CirculatingSupply")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("circulating_supply");
+
+                    b.Property<string>("ComplianceDisclosures")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("compliance_disclosures");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("created_by");
+
+                    b.Property<decimal>("CurrentRiskScore")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("current_risk_score");
+
+                    b.Property<string>("CurrentRiskTier")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("current_risk_tier");
+
+                    b.Property<string>("CustodyModel")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("custody_model");
+
+                    b.Property<string>("DenominationCurrency")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("denomination_currency");
+
+                    b.Property<DateTime?>("DissolvedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("dissolved_at");
+
+                    b.Property<decimal>("FrozenSupply")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("frozen_supply");
+
+                    b.Property<bool>("IsBurnable")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_burnable");
+
+                    b.Property<bool>("IsFreezable")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_freezable");
+
+                    b.Property<bool>("IsMintable")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_mintable");
+
+                    b.Property<bool>("IsTransferable")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_transferable");
+
+                    b.Property<string>("IssuanceModel")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("issuance_model");
+
+                    b.Property<string>("IssuerEntityId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("issuer_entity_id");
+
+                    b.Property<string>("Jurisdictions")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("jurisdictions");
+
+                    b.Property<string>("LegalDocumentation")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("legal_documentation");
+
+                    b.Property<string>("LifecycleState")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("lifecycle_state");
+
+                    b.Property<string>("LiquidityProfileId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("liquidity_profile_id");
+
+                    b.Property<string>("Metadata")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("metadata");
+
+                    b.Property<string>("RedemptionModel")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("redemption_model");
+
+                    b.Property<string>("RequestedCapabilities")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("requested_capabilities");
+
+                    b.Property<string>("ReserveProof")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("reserve_proof");
+
+                    b.Property<string>("RiskDeclaration")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("risk_declaration");
+
+                    b.Property<string>("SupplyPolicy")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("supply_policy");
+
+                    b.Property<string>("Symbol")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("symbol");
+
+                    b.Property<string>("TargetPlatforms")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("target_platforms");
+
+                    b.Property<decimal>("TotalSupply")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("total_supply");
+
+                    b.Property<string>("TransferRules")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("transfer_rules");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("AssetId");
+
+                    b.ToTable("assets");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetIntegrationEntity", b =>
+                {
+                    b.Property<string>("IntegrationId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("integration_id");
+
+                    b.Property<string>("AssetId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("asset_id");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<string>("Config")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("config");
+
+                    b.Property<string>("Configuration")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("configuration");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Endpoint")
+                        .HasColumnType("text")
+                        .HasColumnName("endpoint");
+
+                    b.Property<string>("HealthCheckUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("health_check_url");
+
+                    b.Property<string>("IntegrationState")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("integration_state");
+
+                    b.Property<string>("IntegrationType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("integration_type");
+
+                    b.Property<DateTime?>("LastSyncAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_sync_at");
+
+                    b.Property<DateTime?>("LastVerifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_verified_at");
+
+                    b.Property<DateTime>("ProvisionedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("provisioned_at");
+
+                    b.Property<string>("Status")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("status");
+
+                    b.Property<bool>("SupportsFailover")
+                        .HasColumnType("boolean")
+                        .HasColumnName("supports_failover");
+
+                    b.Property<bool>("SupportsIdempotency")
+                        .HasColumnType("boolean")
+                        .HasColumnName("supports_idempotency");
+
+                    b.Property<bool>("SupportsReplay")
+                        .HasColumnType("boolean")
+                        .HasColumnName("supports_replay");
+
+                    b.Property<bool>("SupportsTracing")
+                        .HasColumnType("boolean")
+                        .HasColumnName("supports_tracing");
+
+                    b.Property<string>("TargetSystem")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("target_system");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("IntegrationId");
+
+                    b.ToTable("asset_integrations");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetLiquidityEventEntity", b =>
+                {
+                    b.Property<long>("EventId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("event_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("EventId"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("Approvals")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("approvals");
+
+                    b.Property<string>("AssetId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("asset_id");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<string>("Currency")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("currency");
+
+                    b.Property<string>("InitiatedBy")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("initiated_by");
+
+                    b.Property<bool>("IsReversible")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_reversible");
+
+                    b.Property<decimal>("NewBalance")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("new_balance");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<string>("Operation")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("operation");
+
+                    b.Property<string>("OperationData")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("operation_data");
+
+                    b.Property<string>("PolicyCheck")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("policy_check");
+
+                    b.Property<string>("PolicyCheckResult")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("policy_check_result");
+
+                    b.Property<decimal>("PreviousBalance")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("previous_balance");
+
+                    b.Property<string>("ProfileId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("profile_id");
+
+                    b.Property<string>("ReversalReason")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("reversal_reason");
+
+                    b.Property<DateTime?>("ReversedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reversed_at");
+
+                    b.Property<string>("Signature")
+                        .HasColumnType("text")
+                        .HasColumnName("signature");
+
+                    b.Property<string>("SignatureHash")
+                        .HasColumnType("text")
+                        .HasColumnName("signature_hash");
+
+                    b.Property<string>("SourceType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("source_type");
+
+                    b.HasKey("EventId");
+
+                    b.ToTable("asset_liquidity_events");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetLiquidityProfileEntity", b =>
+                {
+                    b.Property<string>("ProfileId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("profile_id");
+
+                    b.Property<string>("ActiveSources")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("active_sources");
+
+                    b.Property<string>("AssetId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("asset_id");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<decimal>("AvailableLiquidity")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("available_liquidity");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<decimal>("FrozenLiquidity")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("frozen_liquidity");
+
+                    b.Property<bool>("IsFrozen")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_frozen");
+
+                    b.Property<bool>("IsThrottled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_throttled");
+
+                    b.Property<DateTime?>("LastRebalanceAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_rebalance_at");
+
+                    b.Property<string>("LiquiditySources")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("liquidity_sources");
+
+                    b.Property<string>("LiquidityState")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("liquidity_state");
+
+                    b.Property<decimal>("MaximumLiquidityCap")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("maximum_liquidity_cap");
+
+                    b.Property<decimal>("MinimumLiquidityThreshold")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("minimum_liquidity_threshold");
+
+                    b.Property<string>("PoolAllocations")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("pool_allocations");
+
+                    b.Property<string>("RebalanceConfig")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("rebalance_config");
+
+                    b.Property<string>("RebalancePolicy")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("rebalance_policy");
+
+                    b.Property<decimal>("ReservedLiquidity")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("reserved_liquidity");
+
+                    b.Property<string>("ThrottleConfig")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("throttle_config");
+
+                    b.Property<string>("ThrottlePolicy")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("throttle_policy");
+
+                    b.Property<decimal>("ThrottledLiquidity")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("throttled_liquidity");
+
+                    b.Property<decimal>("TotalLiquidity")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("total_liquidity");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("ProfileId");
+
+                    b.ToTable("asset_liquidity_profiles");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetMonetisationRecordEntity", b =>
+                {
+                    b.Property<string>("MonetisationId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("monetisation_id");
+
+                    b.Property<decimal>("AccruedYield")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("accrued_yield");
+
+                    b.Property<string>("Approvals")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("approvals");
+
+                    b.Property<string>("AssetId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("asset_id");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<string>("CounterpartyId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("counterparty_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("DurationDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_days");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("InitiatedBy")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("initiated_by");
+
+                    b.Property<bool>("IsRevocable")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_revocable");
+
+                    b.Property<DateTime?>("MaturityDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("maturity_date");
+
+                    b.Property<string>("MonetisationState")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("monetisation_state");
+
+                    b.Property<string>("MonetisationType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("monetisation_type");
+
+                    b.Property<string>("MonitoringConfig")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("monitoring_config");
+
+                    b.Property<string>("PolicyApproval")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("policy_approval");
+
+                    b.Property<decimal>("PrincipalAmount")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("principal_amount");
+
+                    b.Property<string>("RevocationReason")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("revocation_reason");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<decimal>("RiskScoreAtCreation")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("risk_score_at_creation");
+
+                    b.Property<string>("Terms")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("terms");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<decimal>("YieldRate")
+                        .HasColumnType("decimal(10,6)")
+                        .HasColumnName("yield_rate");
+
+                    b.HasKey("MonetisationId");
+
+                    b.ToTable("asset_monetisation_records");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetMonitoringEventEntity", b =>
+                {
+                    b.Property<long>("EventId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("event_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("EventId"));
+
+                    b.Property<string>("AssetId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("asset_id");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<bool>("AutoActionExecuted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("auto_action_executed");
+
+                    b.Property<string>("AutoActionTaken")
+                        .HasColumnType("text")
+                        .HasColumnName("auto_action_taken");
+
+                    b.Property<string>("AutoActionsTaken")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("auto_actions_taken");
+
+                    b.Property<string>("CorrelationId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("correlation_id");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<DateTime>("DetectedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("detected_at");
+
+                    b.Property<string>("EscalatedTo")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("escalated_to");
+
+                    b.Property<string>("EscalationLevel")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("escalation_level");
+
+                    b.Property<string>("EventData")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("event_data");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("event_type");
+
+                    b.Property<string>("MetricValues")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("metric_values");
+
+                    b.Property<bool>("RequiresEscalation")
+                        .HasColumnType("boolean")
+                        .HasColumnName("requires_escalation");
+
+                    b.Property<string>("ResolutionDetail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("resolution_detail");
+
+                    b.Property<bool>("Resolved")
+                        .HasColumnType("boolean")
+                        .HasColumnName("resolved");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("severity");
+
+                    b.Property<string>("ThresholdBreached")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("threshold_breached");
+
+                    b.Property<string>("ThresholdsBreached")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("thresholds_breached");
+
+                    b.HasKey("EventId");
+
+                    b.ToTable("asset_monitoring_events");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetReportingSubscriptionEntity", b =>
+                {
+                    b.Property<string>("SubscriptionId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("subscription_id");
+
+                    b.Property<string>("AssetId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("asset_id");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<string>("Configuration")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("configuration");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("ReportType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("report_type");
+
+                    b.Property<string>("Schedule")
+                        .HasColumnType("text")
+                        .HasColumnName("schedule");
+
+                    b.Property<string>("SubscribedBy")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("subscribed_by");
+
+                    b.Property<string>("SubscriptionType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("subscription_type");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("WebhookUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("webhook_url");
+
+                    b.HasKey("SubscriptionId");
+
+                    b.ToTable("asset_reporting_subscriptions");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetRiskScoreEntity", b =>
+                {
+                    b.Property<string>("ScoreId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("score_id");
+
+                    b.Property<decimal>("AnomalySignalScore")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("anomaly_signal_score");
+
+                    b.Property<string>("AssetId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("asset_id");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<decimal>("ComplianceFlagScore")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("compliance_flag_score");
+
+                    b.Property<DateTime>("ComputedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("computed_at");
+
+                    b.Property<DateTime>("EvaluatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("evaluated_at");
+
+                    b.Property<string>("EvaluatedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("evaluated_by");
+
+                    b.Property<string>("EvidenceHash")
+                        .HasColumnType("text")
+                        .HasColumnName("evidence_hash");
+
+                    b.Property<string>("FactorWeights")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("factor_weights");
+
+                    b.Property<decimal>("IssuerHealthScore")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("issuer_health_score");
+
+                    b.Property<decimal>("JurisdictionRiskScore")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("jurisdiction_risk_score");
+
+                    b.Property<decimal>("LiquidityDepthScore")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("liquidity_depth_score");
+
+                    b.Property<decimal>("OverallScore")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("overall_score");
+
+                    b.Property<decimal>("PreviousScore")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("previous_score");
+
+                    b.Property<string>("PreviousTier")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("previous_tier");
+
+                    b.Property<decimal>("RedemptionPressureScore")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("redemption_pressure_score");
+
+                    b.Property<string>("RiskTier")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("risk_tier");
+
+                    b.Property<decimal>("ScoreChange")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("score_change");
+
+                    b.Property<string>("ScoringInputs")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("scoring_inputs");
+
+                    b.Property<decimal>("SettlementReliabilityScore")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("settlement_reliability_score");
+
+                    b.Property<string>("TriggeredAction")
+                        .HasColumnType("text")
+                        .HasColumnName("triggered_action");
+
+                    b.Property<string>("TriggeredControls")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("triggered_controls");
+
+                    b.Property<decimal>("VolatilityScore")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("volatility_score");
+
+                    b.HasKey("ScoreId");
+
+                    b.ToTable("asset_risk_scores");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetTokenisationRecordEntity", b =>
+                {
+                    b.Property<string>("TokenisationId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("tokenisation_id");
+
+                    b.Property<string>("Actor")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("actor");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("Approvals")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("approvals");
+
+                    b.Property<string>("AssetId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("asset_id");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CustodyProof")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("custody_proof");
+
+                    b.Property<string>("EvidenceHash")
+                        .HasColumnType("text")
+                        .HasColumnName("evidence_hash");
+
+                    b.Property<string>("InitiatedBy")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("initiated_by");
+
+                    b.Property<string>("IssuanceRules")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("issuance_rules");
+
+                    b.Property<string>("LegalAuthority")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("legal_authority");
+
+                    b.Property<string>("LegalAuthorityProof")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("legal_authority_proof");
+
+                    b.Property<string>("MintTransactionHash")
+                        .HasColumnType("text")
+                        .HasColumnName("mint_transaction_hash");
+
+                    b.Property<string>("RedemptionRules")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("redemption_rules");
+
+                    b.Property<string>("ReserveProof")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("reserve_proof");
+
+                    b.Property<string>("SourceAssetType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("source_asset_type");
+
+                    b.Property<string>("TokenContractAddress")
+                        .HasColumnType("text")
+                        .HasColumnName("token_contract_address");
+
+                    b.Property<string>("TokenisationState")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("tokenisation_state");
+
+                    b.Property<string>("TokenisationType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("tokenisation_type");
+
+                    b.Property<decimal>("TokenisedAmount")
+                        .HasColumnType("decimal(38,18)")
+                        .HasColumnName("tokenised_amount");
+
+                    b.Property<DateTime>("TokenisedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("tokenised_at");
+
+                    b.Property<string>("UnderlyingAssetRef")
+                        .HasColumnType("text")
+                        .HasColumnName("underlying_asset_ref");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("ValidationResults")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("validation_results");
+
+                    b.HasKey("TokenisationId");
+
+                    b.ToTable("asset_tokenisation_records");
+                });
+
             modelBuilder.Entity("Fabric.Data.Entities.AuditEventEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2011,6 +3497,295 @@ namespace Fabric.Data.Migrations.EF
                     b.HasIndex("TargetEntityType", "TargetEntityId");
 
                     b.ToTable("audit_visibility_repairs");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.BankOnboarding.BankApplicationAuditEventEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("EventData")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId");
+
+                    b.HasIndex("EventType");
+
+                    b.ToTable("bank_application_audit_events", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.BankOnboarding.BankApplicationDocumentEntity", b =>
+                {
+                    b.Property<string>("DocumentId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("BlobStoragePath")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("ContentType")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("DocumentType")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FileHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsEncrypted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("ScanResult")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("ScanStatus")
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("pending");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("DocumentId");
+
+                    b.HasIndex("ApplicationId");
+
+                    b.ToTable("bank_application_documents", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.BankOnboarding.BankApplicationEntity", b =>
+                {
+                    b.Property<string>("ApplicationId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("ActivatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ComplianceStack")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ContactMatrix")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Documents")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("HeadquartersAddress")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("InstitutionName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("InstitutionType")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("IpRanges")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("JurisdictionCountry")
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)");
+
+                    b.Property<string>("LegalEntityIdentifier")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("RailsCapabilities")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("RegistrationNumber")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("RequestedModules")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ReviewNotes")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReviewedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<decimal>("RiskScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("draft");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SubmittedByEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("SubmittedByIp")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("SubmittedByName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("SwiftBic")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("TrackingUrl")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ValidationDetails")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ValidationResult")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Website")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("ApplicationId");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("JurisdictionCountry");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("SubmittedByEmail");
+
+                    b.ToTable("bank_applications", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.BankOnboarding.BankApplicationStateTransitionEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("FromStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("TransitionedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TriggeredBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId");
+
+                    b.ToTable("bank_application_state_transitions", (string)null);
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.BeneficiaryEntity", b =>
@@ -3957,6 +5732,1766 @@ namespace Fabric.Data.Migrations.EF
                     b.ToTable("virtual_card_mirrors", "card_issuance");
                 });
 
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.CompliancePolicyEntity", b =>
+                {
+                    b.Property<string>("PolicyId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Assessor")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ControlId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("ControlName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("Evidence")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Framework")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("LastAssessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MappedControls")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime?>("NextAssessmentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("PolicyId");
+
+                    b.ToTable("compliance_policies");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.ConfigMapEntryEntity", b =>
+                {
+                    b.Property<string>("EntryId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ChangeReason")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("ConfigKey")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ConfigType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ConfigValue")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("PreviousValue")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("active");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("EntryId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantId", "ConfigType", "ConfigKey");
+
+                    b.ToTable("config_map_entries", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.CredentialLifecycleEntity", b =>
+                {
+                    b.Property<string>("EntryId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CredentialId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("ExecutedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("InitiatedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("NewStatus")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("NextRotationAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PreviousStatus")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("ScheduledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("EntryId");
+
+                    b.ToTable("credential_lifecycle_entries");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.GovernanceAuditLogEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("EventData")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<bool>("Immutable")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("IntegrityHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("NewState")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PreviousHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("PreviousState")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ResourceId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("ResourceType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("RetainUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("RetentionDays")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("governance_audit_logs");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.ModuleRegistrationEntity", b =>
+                {
+                    b.Property<string>("ModuleId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Configuration")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Endpoint")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("HealthStatus")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime?>("LastHeartbeatAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Metrics")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ModuleName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("ModuleType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("RegisteredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("registered");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Version")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("ModuleId");
+
+                    b.HasIndex("ModuleType");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("module_registrations", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.OptimizationRecommendationEntity", b =>
+                {
+                    b.Property<string>("RecommendationId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("CongestionForecast")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("DetectedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Effort")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Impact")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Metrics")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("RecommendationId");
+
+                    b.ToTable("optimization_recommendations");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.OrchestrationEventEntity", b =>
+                {
+                    b.Property<string>("EventId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("Input")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Output")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("StepName")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("WorkflowId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("WorkflowType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("EventId");
+
+                    b.ToTable("orchestration_events");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.PlatformAuditTrailEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("EventData")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("NewState")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PreviousState")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventType");
+
+                    b.HasIndex("OccurredAt");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("EntityType", "EntityId");
+
+                    b.ToTable("platform_audit_trail", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.PlaybookAuditEntity", b =>
+                {
+                    b.Property<string>("AuditId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("ActorId")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ActorType")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("ContentHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("DocumentSlug")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("AuditId");
+
+                    b.ToTable("playbook_audit_entries");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.PlaybookDocumentEntity", b =>
+                {
+                    b.Property<string>("DocumentId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ChangeReason")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContentHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastSyncedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Status")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Tags")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("DocumentId");
+
+                    b.ToTable("playbook_documents");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.RailMaturityScoreEntity", b =>
+                {
+                    b.Property<string>("ScoreId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ArchitectureUpgrades")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("AutomationScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("ConnectivityScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("DimensionDetails")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("MediumUpgrades")
+                        .HasColumnType("jsonb");
+
+                    b.Property<decimal>("ObservabilityScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("OverallScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("QuickWins")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("RailId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("RealTimeCapabilityScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("ResilienceScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("Roadmap")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("ScoredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("SecurityScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("SyncReliabilityScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ScoreId");
+
+                    b.HasIndex("RailId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantId", "RailId", "ScoredAt");
+
+                    b.ToTable("rail_maturity_scores", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.RailProvisionEntity", b =>
+                {
+                    b.Property<string>("RailId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<bool>("BackfillSync")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Capabilities")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ConnectionConfig")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("DriftDetection")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("Idempotency")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastSyncAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastSyncStatus")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("RailName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("RailType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<bool>("RealTimeSync")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("Reconciliation")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("Replay")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("provisioning");
+
+                    b.Property<string>("SyncState")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<bool>("UetrPropagation")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("UipPropagation")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("UniversalLedgerMapping")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("RailId");
+
+                    b.HasIndex("RailType");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("rail_provisions", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.ReliabilityEventEntity", b =>
+                {
+                    b.Property<string>("EventId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("CorrelationId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("FailoverTarget")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<bool>("IsReplayed")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ReplayCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ReplayData")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime?>("ReplayedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ServiceName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("EventId");
+
+                    b.ToTable("reliability_events");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.ReportArtifactEntity", b =>
+                {
+                    b.Property<string>("ArtifactId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("GeneratedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("OutputFormat")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("ReportName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("generated");
+
+                    b.Property<string>("StoragePath")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("SubscriptionId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("ArtifactId");
+
+                    b.HasIndex("SubscriptionId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("report_artifacts", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.ReportSubscriptionEntity", b =>
+                {
+                    b.Property<string>("SubscriptionId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Filters")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime?>("LastGeneratedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("NextScheduledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("OutputFormat")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Parameters")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Recipients")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ReportName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("ReportType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Schedule")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("active");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("SubscriptionId");
+
+                    b.HasIndex("ReportType");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("report_subscriptions", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.RiskAssessmentEntity", b =>
+                {
+                    b.Property<string>("AssessmentId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("AnomalyScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<DateTime>("AssessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("BehaviorScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("Decision")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<decimal>("DocumentScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("Factors")
+                        .HasColumnType("jsonb");
+
+                    b.Property<decimal>("IpReputationScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("JurisdictionScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("OverallRiskScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("Recommendations")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("SubjectId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("SubjectType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("AssessmentId");
+
+                    b.ToTable("risk_assessments");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.SecurityEventEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActorId")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("DeviceFingerprint")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("EventData")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("GeoLocation")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Resolution")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("SourceIp")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("security_events");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.SentinelChatConversationEntity", b =>
+                {
+                    b.Property<string>("ConversationId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AssignedTo")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EscalatedTo")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<bool>("IsEscalated")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Persona")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Priority")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("RbacContext")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("active");
+
+                    b.Property<string>("Subject")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("Tags")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("ConversationId");
+
+                    b.HasIndex("Persona");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("sentinel_chat_conversations", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.SentinelChatMessageEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Attachments")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ConversationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Metadata")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SenderId")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("SenderType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConversationId");
+
+                    b.ToTable("sentinel_chat_messages", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.SettlementConfigurationEntity", b =>
+                {
+                    b.Property<string>("ConfigId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("CapabilityFlags")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("CounterpartyMappings")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CurrencyMappings")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("CutoffTimes")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("DefaultCurrency")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("RailId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("RoutingLogic")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("SettlementMode")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("SettlementWindows")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("active");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ConfigId");
+
+                    b.HasIndex("RailId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("settlement_configurations", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.SreMetricsSnapshotEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Labels")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("MetricName")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ServiceName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("Value")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "ServiceName", "RecordedAt");
+
+                    b.ToTable("sre_metrics_snapshots", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.SreSloDefinitionEntity", b =>
+                {
+                    b.Property<string>("SloId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AlertConfig")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("CurrentValue")
+                        .HasColumnType("decimal(10,4)");
+
+                    b.Property<string>("ErrorBudget")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("MetricName")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ServiceName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("healthy");
+
+                    b.Property<string>("TargetUnit")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<decimal>("TargetValue")
+                        .HasColumnType("decimal(10,4)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("WindowDays")
+                        .HasColumnType("integer");
+
+                    b.HasKey("SloId");
+
+                    b.HasIndex("ServiceName");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("sre_slo_definitions", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.TenantCredentialEntity", b =>
+                {
+                    b.Property<string>("CredentialId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AdminEmail")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("AdminName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("CredentialType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<bool>("DeviceTrustEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("IpAllowlist")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("IssuedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("JwtConfig")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("LickSignatureConfig")
+                        .HasColumnType("jsonb");
+
+                    b.Property<bool>("MfaEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("MtlsCertificateInfo")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("active");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("CredentialId");
+
+                    b.HasIndex("AdminEmail");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("tenant_credentials", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.TenantProvisionEntity", b =>
+                {
+                    b.Property<string>("TenantId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("ActivatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AdminDomain")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("BankSlug")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DirectoryListing")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("DnsRecords")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("IngressConfig")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("InstitutionName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("OnboardingPortals")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PrimaryDomain")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ProvisionedBy")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("pending");
+
+                    b.Property<string>("TlsCertificates")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("TenantId");
+
+                    b.HasIndex("ApplicationId")
+                        .IsUnique();
+
+                    b.HasIndex("BankSlug")
+                        .IsUnique();
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("tenant_provisions", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.ThreatDefenseEventEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<bool>("CircuitBreakerTripped")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("DetectedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Nonce")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("PayloadSignature")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("RequestPath")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("SourceIp")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ThreatDetails")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ThreatType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("threat_defense_events");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.ValidationGateResultEntity", b =>
+                {
+                    b.Property<string>("ResultId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Blockers")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("CheckDetails")
+                        .HasColumnType("jsonb");
+
+                    b.Property<bool>("FailoverTested")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("GateName")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<bool>("LogsVerified")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("MonitoringLive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("RailsValidated")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ReportingActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<bool>("SecurityActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("ValidatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ValidatedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("ResultId");
+
+                    b.ToTable("validation_gate_results");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.ZeroTrustPolicyEntity", b =>
+                {
+                    b.Property<string>("PolicyId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("BehavioralBaseline")
+                        .HasColumnType("jsonb");
+
+                    b.Property<bool>("ContinuousAuthEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DeviceFingerprints")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("GeoVelocityConfig")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PolicyName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("PolicyType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("PrivilegeAnomalyConfig")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("ReauthIntervalMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Rules")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Status")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("PolicyId");
+
+                    b.ToTable("zero_trust_policies");
+                });
+
             modelBuilder.Entity("Fabric.Data.Entities.CryptoBalanceRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4708,6 +8243,974 @@ namespace Fabric.Data.Migrations.EF
                     b.HasIndex("Tier", "Materiality");
 
                     b.ToTable("transaction_case", "dashboard");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityApplicationAuditEventEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("EventData")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId");
+
+                    b.ToTable("entity_application_audit_events");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityApplicationDocumentEntity", b =>
+                {
+                    b.Property<string>("DocumentId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("BlobStoragePath")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("ContentType")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("DocumentType")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FileHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsEncrypted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("RetentionExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ScanResult")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("ScanStatus")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("SignedUrl")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<DateTime?>("SignedUrlExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("DocumentId");
+
+                    b.HasIndex("ApplicationId");
+
+                    b.ToTable("entity_application_documents");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityApplicationEntity", b =>
+                {
+                    b.Property<string>("ApplicationId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("ActivatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("CompliancePosture")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Contacts")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Documents")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("DomainName")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("EntityClass")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("EntityId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("EntityName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("HeadquartersAddress")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("IntegrationsRequired")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("IpRanges")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("JurisdictionCountry")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Licenses")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("RegistrationNumber")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("RegulatoryStatus")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("RequestedPermissions")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ReviewNotes")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReviewedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<decimal>("RiskScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("SecurityModel")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ServicesProvided")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SubmittedByEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("SubmittedByIp")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("SubmittedByName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("TechnicalCapabilities")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ValidationDetails")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ValidationState")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Website")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("ApplicationId");
+
+                    b.ToTable("entity_applications");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityApplicationStateTransitionEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("FromStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("TransitionedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TriggeredBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId");
+
+                    b.ToTable("entity_application_state_transitions");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityAuditTrailEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("CorrelationId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("EventData")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<bool>("IsImmutable")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("RetentionExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("entity_audit_trail");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityComplianceMappingEntity", b =>
+                {
+                    b.Property<string>("MappingId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ComplianceStatus")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("ControlDescription")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ControlId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Evidence")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Framework")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("GapAnalysis")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime?>("LastAssessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("NextReviewAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("MappingId");
+
+                    b.HasIndex("EntityId");
+
+                    b.ToTable("entity_compliance_mappings");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityConfigVersionEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ChangeReason")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<string>("ChangedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ConfigData")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ConfigType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EntityId");
+
+                    b.ToTable("entity_config_versions");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityCredentialEntity", b =>
+                {
+                    b.Property<string>("CredentialId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("CredentialType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("CredentialValue")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("IssuedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastRotatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastUsedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Metadata")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int>("UsageCount")
+                        .HasColumnType("integer");
+
+                    b.HasKey("CredentialId");
+
+                    b.HasIndex("EntityId");
+
+                    b.ToTable("entity_credentials");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityEntity", b =>
+                {
+                    b.Property<string>("EntityId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("ActivatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AdminDomain")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("AllowedScopes")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ApiCredentials")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ApprovalRequirements")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AutomationTriggers")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("CompliancePosture")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("ConfigVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Contacts")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeactivatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("DirectoryListed")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("EnabledModules")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("EntityClass")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("EntityName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("IntegrationConfig")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("IpAllowlist")
+                        .HasColumnType("jsonb");
+
+                    b.Property<decimal>("MaturityScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("MonitoringThresholds")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PermissionTemplate")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PrimaryDomain")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("RateLimits")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("RiskModel")
+                        .HasColumnType("jsonb");
+
+                    b.Property<decimal>("RiskScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("RoutingLogic")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("SigningKeys")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("SlaRules")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Status")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime?>("SuspendedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Tier")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("EntityId");
+
+                    b.ToTable("entities");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityGovernancePolicyEntity", b =>
+                {
+                    b.Property<string>("PolicyId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("EnforcementLevel")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("PolicyName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("PolicyRules")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PolicyType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("PolicyId");
+
+                    b.HasIndex("EntityId");
+
+                    b.ToTable("entity_governance_policies");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityIntegrationEntity", b =>
+                {
+                    b.Property<string>("IntegrationId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("ConfigVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Endpoint")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("HealthStatus")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("IdempotencyConfig")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("IntegrationType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("LastSyncAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Metrics")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Protocol")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ReconciliationConfig")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ReplayConfig")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("SchemaMapping")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Status")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("TransformationRules")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("IntegrationId");
+
+                    b.HasIndex("EntityId");
+
+                    b.ToTable("entity_integrations");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityMetricsSnapshotEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("AnomalyDetection")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("DetailedMetrics")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("ErrorRate")
+                        .HasColumnType("decimal(5,4)");
+
+                    b.Property<string>("HealthStatus")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("IntegrationId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("LatencyMs")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("RetryCount")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ThroughputRpm")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("entity_metrics_snapshots");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityRiskAssessmentEntity", b =>
+                {
+                    b.Property<string>("AssessmentId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("AnomalyScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<DateTime>("AssessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("BehaviorScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("ComplianceScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("IncidentScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("Mitigations")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime?>("NextAssessmentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("OverallRiskScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("RiskFactors")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("RiskLevel")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<decimal>("UptimeScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("AssessmentId");
+
+                    b.HasIndex("EntityId");
+
+                    b.ToTable("entity_risk_assessments");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntitySecurityEventEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActionTaken")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("CorrelationId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("EventData")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<bool>("IsImmutable")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("RetentionExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("SourceIp")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("entity_security_events");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityVerificationResultEntity", b =>
+                {
+                    b.Property<string>("VerificationId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("CheckType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("ConfidenceScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("ExecutedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Source")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("VerificationId");
+
+                    b.HasIndex("ApplicationId");
+
+                    b.ToTable("entity_verification_results");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.FedwireDetailsEntity", b =>
@@ -7678,6 +12181,1090 @@ namespace Fabric.Data.Migrations.EF
                     b.ToTable("MigrationNotifications");
                 });
 
+            modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.CountryApplicationAuditEventEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Actor")
+                        .HasColumnType("text")
+                        .HasColumnName("actor");
+
+                    b.Property<string>("ApplicationId")
+                        .HasColumnType("text")
+                        .HasColumnName("application_id");
+
+                    b.Property<string>("AuditHash")
+                        .HasColumnType("text")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<string>("EventData")
+                        .HasColumnType("text")
+                        .HasColumnName("event_data");
+
+                    b.Property<string>("EventType")
+                        .HasColumnType("text")
+                        .HasColumnName("event_type");
+
+                    b.Property<string>("IpAddress")
+                        .HasColumnType("text")
+                        .HasColumnName("ip_address");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("country_application_audit_events");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.CountryApplicationDocumentEntity", b =>
+                {
+                    b.Property<string>("DocumentId")
+                        .HasColumnType("text")
+                        .HasColumnName("document_id");
+
+                    b.Property<string>("ApplicationId")
+                        .HasColumnType("text")
+                        .HasColumnName("application_id");
+
+                    b.Property<string>("BlobStoragePath")
+                        .HasColumnType("text")
+                        .HasColumnName("blob_storage_path");
+
+                    b.Property<string>("ContentType")
+                        .HasColumnType("text")
+                        .HasColumnName("content_type");
+
+                    b.Property<string>("DocumentType")
+                        .HasColumnType("text")
+                        .HasColumnName("document_type");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("FileHash")
+                        .HasColumnType("text")
+                        .HasColumnName("file_hash");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("text")
+                        .HasColumnName("file_name");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("file_size_bytes");
+
+                    b.Property<bool>("IsEncrypted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_encrypted");
+
+                    b.Property<bool>("LegalHold")
+                        .HasColumnType("boolean")
+                        .HasColumnName("legal_hold");
+
+                    b.Property<int>("RetentionDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("retention_days");
+
+                    b.Property<string>("ScanStatus")
+                        .HasColumnType("text")
+                        .HasColumnName("scan_status");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("uploaded_at");
+
+                    b.HasKey("DocumentId");
+
+                    b.ToTable("country_application_documents");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.CountryApplicationEntity", b =>
+                {
+                    b.Property<string>("ApplicationId")
+                        .HasColumnType("text")
+                        .HasColumnName("application_id");
+
+                    b.Property<DateTime?>("ActivatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("activated_at");
+
+                    b.Property<string>("AuditHash")
+                        .HasColumnType("text")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<string>("Capital")
+                        .HasColumnType("text")
+                        .HasColumnName("capital");
+
+                    b.Property<string>("CentralBankDomain")
+                        .HasColumnType("text")
+                        .HasColumnName("central_bank_domain");
+
+                    b.Property<string>("CertificatesJson")
+                        .HasColumnType("text")
+                        .HasColumnName("certificates_json");
+
+                    b.Property<string>("ConstitutionalModel")
+                        .HasColumnType("text")
+                        .HasColumnName("constitutional_model");
+
+                    b.Property<string>("ContactEscalationEmail")
+                        .HasColumnType("text")
+                        .HasColumnName("contact_escalation_email");
+
+                    b.Property<string>("ContactManagementEmail")
+                        .HasColumnType("text")
+                        .HasColumnName("contact_management_email");
+
+                    b.Property<string>("ContactOpsEmail")
+                        .HasColumnType("text")
+                        .HasColumnName("contact_ops_email");
+
+                    b.Property<string>("ContactTreasuryOpsEmail")
+                        .HasColumnType("text")
+                        .HasColumnName("contact_treasury_ops_email");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DocumentsJson")
+                        .HasColumnType("text")
+                        .HasColumnName("documents_json");
+
+                    b.Property<string>("ElectionsAuthority")
+                        .HasColumnType("text")
+                        .HasColumnName("elections_authority");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasColumnType("text")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<string>("IpRanges")
+                        .HasColumnType("text")
+                        .HasColumnName("ip_ranges");
+
+                    b.Property<string>("Jurisdiction")
+                        .HasColumnType("text")
+                        .HasColumnName("jurisdiction");
+
+                    b.Property<string>("LegalName")
+                        .HasColumnType("text")
+                        .HasColumnName("legal_name");
+
+                    b.Property<string>("MinistryList")
+                        .HasColumnType("text")
+                        .HasColumnName("ministry_list");
+
+                    b.Property<string>("OfficialFinanceDomain")
+                        .HasColumnType("text")
+                        .HasColumnName("official_finance_domain");
+
+                    b.Property<string>("OfficialGovDomain")
+                        .HasColumnType("text")
+                        .HasColumnName("official_gov_domain");
+
+                    b.Property<DateTime?>("ProvisionedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("provisioned_at");
+
+                    b.Property<string>("RejectionReason")
+                        .HasColumnType("text")
+                        .HasColumnName("rejection_reason");
+
+                    b.Property<string>("RequestedCapabilities")
+                        .HasColumnType("text")
+                        .HasColumnName("requested_capabilities");
+
+                    b.Property<string>("ReviewNotes")
+                        .HasColumnType("text")
+                        .HasColumnName("review_notes");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<string>("ReviewerId")
+                        .HasColumnType("text")
+                        .HasColumnName("reviewer_id");
+
+                    b.Property<string>("ReviewerTeam")
+                        .HasColumnType("text")
+                        .HasColumnName("reviewer_team");
+
+                    b.Property<int>("RiskScore")
+                        .HasColumnType("integer")
+                        .HasColumnName("risk_score");
+
+                    b.Property<string>("ShortName")
+                        .HasColumnType("text")
+                        .HasColumnName("short_name");
+
+                    b.Property<string>("State")
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<string>("SubmittedByEmail")
+                        .HasColumnType("text")
+                        .HasColumnName("submitted_by_email");
+
+                    b.Property<string>("SubmittedByIp")
+                        .HasColumnType("text")
+                        .HasColumnName("submitted_by_ip");
+
+                    b.Property<string>("SubmittedByName")
+                        .HasColumnType("text")
+                        .HasColumnName("submitted_by_name");
+
+                    b.Property<string>("TrackingToken")
+                        .HasColumnType("text")
+                        .HasColumnName("tracking_token");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<DateTime?>("ValidatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("validated_at");
+
+                    b.Property<string>("ValidationStatus")
+                        .HasColumnType("text")
+                        .HasColumnName("validation_status");
+
+                    b.HasKey("ApplicationId");
+
+                    b.ToTable("country_applications");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.CountryApplicationStateTransitionEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ApplicationId")
+                        .HasColumnType("text")
+                        .HasColumnName("application_id");
+
+                    b.Property<string>("AuditHash")
+                        .HasColumnType("text")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<string>("FromState")
+                        .HasColumnType("text")
+                        .HasColumnName("from_state");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("ToState")
+                        .HasColumnType("text")
+                        .HasColumnName("to_state");
+
+                    b.Property<DateTime>("TransitionedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("transitioned_at");
+
+                    b.Property<string>("TriggeredBy")
+                        .HasColumnType("text")
+                        .HasColumnName("triggered_by");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("country_application_state_transitions");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.KingdomApplicationAuditEventEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Actor")
+                        .HasColumnType("text")
+                        .HasColumnName("actor");
+
+                    b.Property<string>("ActorChain")
+                        .HasColumnType("text")
+                        .HasColumnName("actor_chain");
+
+                    b.Property<string>("ApplicationId")
+                        .HasColumnType("text")
+                        .HasColumnName("application_id");
+
+                    b.Property<string>("AuditHash")
+                        .HasColumnType("text")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<string>("EventData")
+                        .HasColumnType("text")
+                        .HasColumnName("event_data");
+
+                    b.Property<string>("EventType")
+                        .HasColumnType("text")
+                        .HasColumnName("event_type");
+
+                    b.Property<string>("IpAddress")
+                        .HasColumnType("text")
+                        .HasColumnName("ip_address");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("kingdom_application_audit_events");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.KingdomApplicationDocumentEntity", b =>
+                {
+                    b.Property<string>("DocumentId")
+                        .HasColumnType("text")
+                        .HasColumnName("document_id");
+
+                    b.Property<string>("ApplicationId")
+                        .HasColumnType("text")
+                        .HasColumnName("application_id");
+
+                    b.Property<string>("BlobStoragePath")
+                        .HasColumnType("text")
+                        .HasColumnName("blob_storage_path");
+
+                    b.Property<string>("ContentType")
+                        .HasColumnType("text")
+                        .HasColumnName("content_type");
+
+                    b.Property<string>("DocumentType")
+                        .HasColumnType("text")
+                        .HasColumnName("document_type");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("FileHash")
+                        .HasColumnType("text")
+                        .HasColumnName("file_hash");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("text")
+                        .HasColumnName("file_name");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("file_size_bytes");
+
+                    b.Property<bool>("IsEncrypted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_encrypted");
+
+                    b.Property<bool>("LegalHold")
+                        .HasColumnType("boolean")
+                        .HasColumnName("legal_hold");
+
+                    b.Property<int>("RetentionDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("retention_days");
+
+                    b.Property<string>("ScanStatus")
+                        .HasColumnType("text")
+                        .HasColumnName("scan_status");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("uploaded_at");
+
+                    b.HasKey("DocumentId");
+
+                    b.ToTable("kingdom_application_documents");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.KingdomApplicationEntity", b =>
+                {
+                    b.Property<string>("ApplicationId")
+                        .HasColumnType("text")
+                        .HasColumnName("application_id");
+
+                    b.Property<DateTime?>("ActivatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("activated_at");
+
+                    b.Property<string>("AuditHash")
+                        .HasColumnType("text")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<string>("Capital")
+                        .HasColumnType("text")
+                        .HasColumnName("capital");
+
+                    b.Property<string>("CentralBankDomain")
+                        .HasColumnType("text")
+                        .HasColumnName("central_bank_domain");
+
+                    b.Property<string>("CertificatesJson")
+                        .HasColumnType("text")
+                        .HasColumnName("certificates_json");
+
+                    b.Property<string>("ContactEscalationEmail")
+                        .HasColumnType("text")
+                        .HasColumnName("contact_escalation_email");
+
+                    b.Property<string>("ContactManagementEmail")
+                        .HasColumnType("text")
+                        .HasColumnName("contact_management_email");
+
+                    b.Property<string>("ContactOpsEmail")
+                        .HasColumnType("text")
+                        .HasColumnName("contact_ops_email");
+
+                    b.Property<string>("ContactTreasuryOpsEmail")
+                        .HasColumnType("text")
+                        .HasColumnName("contact_treasury_ops_email");
+
+                    b.Property<string>("CourtOpsContact")
+                        .HasColumnType("text")
+                        .HasColumnName("court_ops_contact");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DocumentsJson")
+                        .HasColumnType("text")
+                        .HasColumnName("documents_json");
+
+                    b.Property<bool>("DualControlRequired")
+                        .HasColumnType("boolean")
+                        .HasColumnName("dual_control_required");
+
+                    b.Property<string>("GovApprovalStatus")
+                        .HasColumnType("text")
+                        .HasColumnName("gov_approval_status");
+
+                    b.Property<DateTime?>("GovApprovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("gov_approved_at");
+
+                    b.Property<string>("GovApproverId")
+                        .HasColumnType("text")
+                        .HasColumnName("gov_approver_id");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasColumnType("text")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<string>("IpRanges")
+                        .HasColumnType("text")
+                        .HasColumnName("ip_ranges");
+
+                    b.Property<string>("Jurisdiction")
+                        .HasColumnType("text")
+                        .HasColumnName("jurisdiction");
+
+                    b.Property<string>("LegalName")
+                        .HasColumnType("text")
+                        .HasColumnName("legal_name");
+
+                    b.Property<string>("MonarchyType")
+                        .HasColumnType("text")
+                        .HasColumnName("monarchy_type");
+
+                    b.Property<string>("OfficialFinanceDomain")
+                        .HasColumnType("text")
+                        .HasColumnName("official_finance_domain");
+
+                    b.Property<string>("OfficialGovDomain")
+                        .HasColumnType("text")
+                        .HasColumnName("official_gov_domain");
+
+                    b.Property<DateTime?>("ProvisionedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("provisioned_at");
+
+                    b.Property<string>("RejectionReason")
+                        .HasColumnType("text")
+                        .HasColumnName("rejection_reason");
+
+                    b.Property<string>("RequestedCapabilities")
+                        .HasColumnType("text")
+                        .HasColumnName("requested_capabilities");
+
+                    b.Property<string>("ReviewNotes")
+                        .HasColumnType("text")
+                        .HasColumnName("review_notes");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<string>("ReviewerId")
+                        .HasColumnType("text")
+                        .HasColumnName("reviewer_id");
+
+                    b.Property<string>("ReviewerTeam")
+                        .HasColumnType("text")
+                        .HasColumnName("reviewer_team");
+
+                    b.Property<int>("RiskScore")
+                        .HasColumnType("integer")
+                        .HasColumnName("risk_score");
+
+                    b.Property<string>("RoyalApprovalStatus")
+                        .HasColumnType("text")
+                        .HasColumnName("royal_approval_status");
+
+                    b.Property<DateTime?>("RoyalApprovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("royal_approved_at");
+
+                    b.Property<string>("RoyalApproverId")
+                        .HasColumnType("text")
+                        .HasColumnName("royal_approver_id");
+
+                    b.Property<string>("RoyalAuditContact")
+                        .HasColumnType("text")
+                        .HasColumnName("royal_audit_contact");
+
+                    b.Property<bool>("RoyalCaRequired")
+                        .HasColumnType("boolean")
+                        .HasColumnName("royal_ca_required");
+
+                    b.Property<string>("RoyalOffices")
+                        .HasColumnType("text")
+                        .HasColumnName("royal_offices");
+
+                    b.Property<string>("RoyalSigningAuthority")
+                        .HasColumnType("text")
+                        .HasColumnName("royal_signing_authority");
+
+                    b.Property<string>("RoyalTreasuryContact")
+                        .HasColumnType("text")
+                        .HasColumnName("royal_treasury_contact");
+
+                    b.Property<string>("ShortName")
+                        .HasColumnType("text")
+                        .HasColumnName("short_name");
+
+                    b.Property<string>("State")
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<string>("SubmittedByEmail")
+                        .HasColumnType("text")
+                        .HasColumnName("submitted_by_email");
+
+                    b.Property<string>("SubmittedByIp")
+                        .HasColumnType("text")
+                        .HasColumnName("submitted_by_ip");
+
+                    b.Property<string>("SubmittedByName")
+                        .HasColumnType("text")
+                        .HasColumnName("submitted_by_name");
+
+                    b.Property<string>("TrackingToken")
+                        .HasColumnType("text")
+                        .HasColumnName("tracking_token");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<DateTime?>("ValidatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("validated_at");
+
+                    b.Property<string>("ValidationStatus")
+                        .HasColumnType("text")
+                        .HasColumnName("validation_status");
+
+                    b.HasKey("ApplicationId");
+
+                    b.ToTable("kingdom_applications");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.KingdomApplicationStateTransitionEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ApplicationId")
+                        .HasColumnType("text")
+                        .HasColumnName("application_id");
+
+                    b.Property<string>("ApprovalChain")
+                        .HasColumnType("text")
+                        .HasColumnName("approval_chain");
+
+                    b.Property<string>("AuditHash")
+                        .HasColumnType("text")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<string>("FromState")
+                        .HasColumnType("text")
+                        .HasColumnName("from_state");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("ToState")
+                        .HasColumnType("text")
+                        .HasColumnName("to_state");
+
+                    b.Property<DateTime>("TransitionedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("transitioned_at");
+
+                    b.Property<string>("TriggeredBy")
+                        .HasColumnType("text")
+                        .HasColumnName("triggered_by");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("kingdom_application_state_transitions");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationComplianceEvidenceEntity", b =>
+                {
+                    b.Property<string>("EvidenceId")
+                        .HasColumnType("text")
+                        .HasColumnName("evidence_id");
+
+                    b.Property<string>("ApprovalChain")
+                        .HasColumnType("text")
+                        .HasColumnName("approval_chain");
+
+                    b.Property<string>("EvidenceData")
+                        .HasColumnType("text")
+                        .HasColumnName("evidence_data");
+
+                    b.Property<string>("EvidenceType")
+                        .HasColumnType("text")
+                        .HasColumnName("evidence_type");
+
+                    b.Property<DateTime>("GeneratedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("generated_at");
+
+                    b.Property<bool>("IsCompliant")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_compliant");
+
+                    b.Property<string>("PolicyPack")
+                        .HasColumnType("text")
+                        .HasColumnName("policy_pack");
+
+                    b.Property<string>("TenantId")
+                        .HasColumnType("text")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("What")
+                        .HasColumnType("text")
+                        .HasColumnName("what");
+
+                    b.Property<string>("Who")
+                        .HasColumnType("text")
+                        .HasColumnName("who");
+
+                    b.Property<string>("Why")
+                        .HasColumnType("text")
+                        .HasColumnName("why");
+
+                    b.HasKey("EvidenceId");
+
+                    b.ToTable("nation_compliance_evidence");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationReportSubscriptionEntity", b =>
+                {
+                    b.Property<string>("SubscriptionId")
+                        .HasColumnType("text")
+                        .HasColumnName("subscription_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DeliveryMethod")
+                        .HasColumnType("text")
+                        .HasColumnName("delivery_method");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Recipients")
+                        .HasColumnType("text")
+                        .HasColumnName("recipients");
+
+                    b.Property<string>("ReportType")
+                        .HasColumnType("text")
+                        .HasColumnName("report_type");
+
+                    b.Property<string>("ScheduleCron")
+                        .HasColumnType("text")
+                        .HasColumnName("schedule_cron");
+
+                    b.Property<string>("TenantId")
+                        .HasColumnType("text")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("ThresholdConfig")
+                        .HasColumnType("text")
+                        .HasColumnName("threshold_config");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("SubscriptionId");
+
+                    b.ToTable("nation_report_subscriptions");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationSovereignAuditLogEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .HasColumnType("text")
+                        .HasColumnName("action");
+
+                    b.Property<string>("Actor")
+                        .HasColumnType("text")
+                        .HasColumnName("actor");
+
+                    b.Property<string>("ActorChain")
+                        .HasColumnType("text")
+                        .HasColumnName("actor_chain");
+
+                    b.Property<string>("Detail")
+                        .HasColumnType("text")
+                        .HasColumnName("detail");
+
+                    b.Property<string>("DevicePosture")
+                        .HasColumnType("text")
+                        .HasColumnName("device_posture");
+
+                    b.Property<string>("EntityType")
+                        .HasColumnType("text")
+                        .HasColumnName("entity_type");
+
+                    b.Property<string>("EvidenceHash")
+                        .HasColumnType("text")
+                        .HasColumnName("evidence_hash");
+
+                    b.Property<string>("GeoLocation")
+                        .HasColumnType("text")
+                        .HasColumnName("geo_location");
+
+                    b.Property<string>("IpAddress")
+                        .HasColumnType("text")
+                        .HasColumnName("ip_address");
+
+                    b.Property<bool>("IsReversible")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_reversible");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<string>("PolicyCheckResult")
+                        .HasColumnType("text")
+                        .HasColumnName("policy_check_result");
+
+                    b.Property<string>("Resource")
+                        .HasColumnType("text")
+                        .HasColumnName("resource");
+
+                    b.Property<DateTime>("RetentionExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("retention_expires_at");
+
+                    b.Property<DateTime?>("ReversedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reversed_at");
+
+                    b.Property<string>("RiskLevel")
+                        .HasColumnType("text")
+                        .HasColumnName("risk_level");
+
+                    b.Property<string>("TenantId")
+                        .HasColumnType("text")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("nation_sovereign_audit_log");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationTenantCredentialEntity", b =>
+                {
+                    b.Property<string>("CredentialId")
+                        .HasColumnType("text")
+                        .HasColumnName("credential_id");
+
+                    b.Property<string>("CredentialPurpose")
+                        .HasColumnType("text")
+                        .HasColumnName("credential_purpose");
+
+                    b.Property<string>("CredentialType")
+                        .HasColumnType("text")
+                        .HasColumnName("credential_type");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<DateTime>("IssuedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("issued_at");
+
+                    b.Property<string>("Metadata")
+                        .HasColumnType("text")
+                        .HasColumnName("metadata");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<string>("TenantId")
+                        .HasColumnType("text")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("TrustRoot")
+                        .HasColumnType("text")
+                        .HasColumnName("trust_root");
+
+                    b.HasKey("CredentialId");
+
+                    b.ToTable("nation_tenant_credentials");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationTenantEntity", b =>
+                {
+                    b.Property<string>("TenantId")
+                        .HasColumnType("text")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime?>("ActivatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("activated_at");
+
+                    b.Property<string>("AdminPortalDomain")
+                        .HasColumnType("text")
+                        .HasColumnName("admin_portal_domain");
+
+                    b.Property<string>("ApplicationId")
+                        .HasColumnType("text")
+                        .HasColumnName("application_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime?>("DeactivatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deactivated_at");
+
+                    b.Property<bool>("DualControlEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("dual_control_enabled");
+
+                    b.Property<bool>("DualTrustRoots")
+                        .HasColumnType("boolean")
+                        .HasColumnName("dual_trust_roots");
+
+                    b.Property<string>("EnabledModules")
+                        .HasColumnType("text")
+                        .HasColumnName("enabled_modules");
+
+                    b.Property<string>("EntityType")
+                        .HasColumnType("text")
+                        .HasColumnName("entity_type");
+
+                    b.Property<string>("IpAllowlist")
+                        .HasColumnType("text")
+                        .HasColumnName("ip_allowlist");
+
+                    b.Property<int>("JwtValidityDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("jwt_validity_days");
+
+                    b.Property<string>("LegalName")
+                        .HasColumnType("text")
+                        .HasColumnName("legal_name");
+
+                    b.Property<bool>("MtlsEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("mtls_enabled");
+
+                    b.Property<string>("OnboardingSiteUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("onboarding_site_url");
+
+                    b.Property<string>("PortalDomain")
+                        .HasColumnType("text")
+                        .HasColumnName("portal_domain");
+
+                    b.Property<string>("RbacTemplate")
+                        .HasColumnType("text")
+                        .HasColumnName("rbac_template");
+
+                    b.Property<string>("ShortName")
+                        .HasColumnType("text")
+                        .HasColumnName("short_name");
+
+                    b.Property<string>("Status")
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("UserOnboardingSiteUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("user_onboarding_site_url");
+
+                    b.HasKey("TenantId");
+
+                    b.ToTable("nation_tenants");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationTenantModuleEntity", b =>
+                {
+                    b.Property<string>("ModuleId")
+                        .HasColumnType("text")
+                        .HasColumnName("module_id");
+
+                    b.Property<string>("ConfigJson")
+                        .HasColumnType("text")
+                        .HasColumnName("config_json");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime?>("DisabledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("disabled_at");
+
+                    b.Property<DateTime?>("EnabledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("enabled_at");
+
+                    b.Property<bool>("KillSwitchActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("kill_switch_active");
+
+                    b.Property<string>("MetricsEndpoint")
+                        .HasColumnType("text")
+                        .HasColumnName("metrics_endpoint");
+
+                    b.Property<string>("ModuleName")
+                        .HasColumnType("text")
+                        .HasColumnName("module_name");
+
+                    b.Property<string>("ModuleVersion")
+                        .HasColumnType("text")
+                        .HasColumnName("module_version");
+
+                    b.Property<string>("Status")
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TenantId")
+                        .HasColumnType("text")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("ModuleId");
+
+                    b.ToTable("nation_tenant_modules");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationTenantRoleEntity", b =>
+                {
+                    b.Property<string>("RoleId")
+                        .HasColumnType("text")
+                        .HasColumnName("role_id");
+
+                    b.Property<string>("ApprovalChain")
+                        .HasColumnType("text")
+                        .HasColumnName("approval_chain");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Permissions")
+                        .HasColumnType("text")
+                        .HasColumnName("permissions");
+
+                    b.Property<bool>("RequiresDualControl")
+                        .HasColumnType("boolean")
+                        .HasColumnName("requires_dual_control");
+
+                    b.Property<string>("RoleCategory")
+                        .HasColumnType("text")
+                        .HasColumnName("role_category");
+
+                    b.Property<string>("RoleName")
+                        .HasColumnType("text")
+                        .HasColumnName("role_name");
+
+                    b.Property<string>("TenantId")
+                        .HasColumnType("text")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("RoleId");
+
+                    b.ToTable("nation_tenant_roles");
+                });
+
             modelBuilder.Entity("Fabric.Data.Entities.NostroAccountEntity", b =>
                 {
                     b.Property<string>("NostroAccountId")
@@ -10557,6 +16144,968 @@ namespace Fabric.Data.Migrations.EF
                     b.ToTable("txn_state_history", "ops");
                 });
 
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationAuditEventEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("EventData")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId");
+
+                    b.ToTable("partner_application_audit_events");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationDocumentEntity", b =>
+                {
+                    b.Property<string>("DocumentId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("BlobStoragePath")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("ContentType")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("DocumentType")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FileHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsEncrypted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("RetentionExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ScanResult")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("ScanStatus")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("SignedUrl")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<DateTime?>("SignedUrlExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("DocumentId");
+
+                    b.HasIndex("ApplicationId");
+
+                    b.ToTable("partner_application_documents");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationEntity", b =>
+                {
+                    b.Property<string>("ApplicationId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("ActivatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ApisOffered")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("CompliancePosture")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ContactMatrix")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Documents")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("DomainName")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("HeadquartersAddress")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("IntegrationType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("IpRanges")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("JurisdictionCountry")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("OrganizationName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("PartnerId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("PlatformCapabilities")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PlatformIntegrations")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PlatformPermissions")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("RegistrationNumber")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("RequestedPermissions")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ReviewNotes")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReviewedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<decimal>("RiskScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("SecurityModel")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SubmittedByEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("SubmittedByIp")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("SubmittedByName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("SupportedProtocols")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("TargetPlatforms")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("TechnicalCapabilities")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ValidationDetails")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ValidationState")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Website")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("ApplicationId");
+
+                    b.ToTable("partner_applications");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationStateTransitionEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("FromStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("TransitionedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TriggeredBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId");
+
+                    b.ToTable("partner_application_state_transitions");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerAuditTrailEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("CorrelationId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("EventData")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<bool>("IsImmutable")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PartnerId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("RetentionExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("partner_audit_trail");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerComplianceMappingEntity", b =>
+                {
+                    b.Property<string>("MappingId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ComplianceStatus")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("ControlDescription")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ControlId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Evidence")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Framework")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("GapAnalysis")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime?>("LastAssessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("NextReviewAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PartnerId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("MappingId");
+
+                    b.HasIndex("PartnerId");
+
+                    b.ToTable("partner_compliance_mappings");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerCredentialEntity", b =>
+                {
+                    b.Property<string>("CredentialId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("CredentialType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("CredentialValue")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("IssuedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastRotatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastUsedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Metadata")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PartnerId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Platform")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("PlatformScopes")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PlatformSigningKeys")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int>("UsageCount")
+                        .HasColumnType("integer");
+
+                    b.HasKey("CredentialId");
+
+                    b.HasIndex("PartnerId");
+
+                    b.ToTable("partner_credentials");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerEntity", b =>
+                {
+                    b.Property<string>("PartnerId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("ActivatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AllowedScopes")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ApiCredentials")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("CompliancePosture")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ContactMatrix")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeactivatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EnabledModules")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("EndpointRestrictions")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("IntegrationConfig")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("IntegrationType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("IpAllowlist")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("MaturityDetails")
+                        .HasColumnType("jsonb");
+
+                    b.Property<decimal>("MaturityScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("OrganizationName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("PermissionTiers")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PlatformCapabilities")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PlatformEndpoints")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PlatformIntegrations")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PlatformPermissions")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PlatformRateLimits")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("RateLimits")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("RiskDetails")
+                        .HasColumnType("jsonb");
+
+                    b.Property<decimal>("RiskScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("RiskScoreKoreNation")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("RiskScoreKoreNet")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<bool>("SandboxEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("SandboxEndpoint")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("SigningKeys")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Status")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime?>("SuspendedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TargetPlatforms")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Tier")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("WebhookEndpoints")
+                        .HasColumnType("jsonb");
+
+                    b.HasKey("PartnerId");
+
+                    b.ToTable("partners");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerIntegrationEntity", b =>
+                {
+                    b.Property<string>("IntegrationId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Endpoint")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("HealthStatus")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("IntegrationType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("LastSyncAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Metrics")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("NormalizationConfig")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PartnerId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Protocol")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("SchemaMapping")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Status")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("SyncConfig")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("TransformationRules")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ValidationRules")
+                        .HasColumnType("jsonb");
+
+                    b.HasKey("IntegrationId");
+
+                    b.HasIndex("PartnerId");
+
+                    b.ToTable("partner_integrations");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerMaturityScoreEntity", b =>
+                {
+                    b.Property<string>("ScoreId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("AutomationScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("LatencyScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("OverallScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("PartnerId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Recommendations")
+                        .HasColumnType("jsonb");
+
+                    b.Property<decimal>("ReliabilityScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("SchemaComplianceScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("ScoreBreakdown")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("ScoredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("SecurityPostureScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("UpgradeRoadmap")
+                        .HasColumnType("jsonb");
+
+                    b.Property<decimal>("UptimeScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("ScoreId");
+
+                    b.HasIndex("PartnerId");
+
+                    b.ToTable("partner_maturity_scores");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerMetricsSnapshotEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("ApiLatencyMs")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("DetailedMetrics")
+                        .HasColumnType("jsonb");
+
+                    b.Property<decimal>("ErrorRate")
+                        .HasColumnType("decimal(5,4)");
+
+                    b.Property<string>("HealthStatus")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("IntegrationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("PartnerId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Platform")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("RetryCount")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ThroughputRpm")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("partner_metrics_snapshots");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerRiskAssessmentEntity", b =>
+                {
+                    b.Property<string>("AssessmentId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("AnomalyScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<DateTime>("AssessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("BehaviorScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("IncidentScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("Mitigations")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime?>("NextAssessmentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("OverallRiskScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("PartnerId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Platform")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("RiskFactors")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("RiskLevel")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<decimal>("RiskScoreKoreNation")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("RiskScoreKoreNet")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("SchemaViolationScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("UptimeScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("AssessmentId");
+
+                    b.HasIndex("PartnerId");
+
+                    b.ToTable("partner_risk_assessments");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerSyncEventEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Direction")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("DriftReport")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("ErrorDetails")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("IntegrationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("PartnerId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<long>("RecordsFailed")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("RecordsProcessed")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("SyncType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("partner_sync_events");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerVerificationResultEntity", b =>
+                {
+                    b.Property<string>("VerificationId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("CheckType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("ConfidenceScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("ExecutedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Source")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("VerificationId");
+
+                    b.HasIndex("ApplicationId");
+
+                    b.ToTable("partner_verification_results");
+                });
+
             modelBuilder.Entity("Fabric.Data.Entities.PostSettlement.BankAckEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -11035,6 +17584,8 @@ namespace Fabric.Data.Migrations.EF
                     b.HasIndex("LastEvidenceAt");
 
                     b.HasIndex("SlaDeadline");
+
+                    b.HasIndex("UETR");
 
                     b.HasIndex("VisibilityState");
 
@@ -16505,6 +23056,454 @@ namespace Fabric.Data.Migrations.EF
                     b.ToTable("ULLSnapshots");
                 });
 
+            modelBuilder.Entity("Fabric.Data.Entities.UnifiedOnboarding.OnboardingApprovalEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ApprovalChain")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("approval_chain");
+
+                    b.Property<string>("ApprovalType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("approval_type");
+
+                    b.Property<string>("Approver")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("approver");
+
+                    b.Property<string>("ApproverRole")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("approver_role");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<string>("CaseId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("case_id");
+
+                    b.Property<string>("Conditions")
+                        .HasColumnType("text")
+                        .HasColumnName("conditions");
+
+                    b.Property<DateTime>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("Decision")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("decision");
+
+                    b.Property<string>("EvidenceRef")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("evidence_ref");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Signature")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("signature");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("onboarding_approvals");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.UnifiedOnboarding.OnboardingArtifactEntity", b =>
+                {
+                    b.Property<string>("ArtifactId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("artifact_id");
+
+                    b.Property<string>("ArtifactType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("artifact_type");
+
+                    b.Property<string>("BlobStoragePath")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("blob_storage_path");
+
+                    b.Property<string>("CaseId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("case_id");
+
+                    b.Property<string>("ContentJson")
+                        .HasColumnType("text")
+                        .HasColumnName("content_json");
+
+                    b.Property<string>("ContentType")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("FileHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("file_hash");
+
+                    b.Property<string>("FileName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("file_name");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("file_size_bytes");
+
+                    b.Property<bool>("IsEncrypted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_encrypted");
+
+                    b.Property<bool>("IsSigned")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_signed");
+
+                    b.Property<int>("RetentionDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("retention_days");
+
+                    b.Property<string>("Signature")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("signature");
+
+                    b.HasKey("ArtifactId");
+
+                    b.ToTable("onboarding_artifacts");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.UnifiedOnboarding.OnboardingCaseEntity", b =>
+                {
+                    b.Property<string>("CaseId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("case_id");
+
+                    b.Property<DateTime?>("ActivatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("activated_at");
+
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("approved_at");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<string>("CapabilityContractRef")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("capability_contract_ref");
+
+                    b.Property<string>("ContactEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("contact_email");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DomainName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("domain_name");
+
+                    b.Property<string>("EntityClass")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("entity_class");
+
+                    b.Property<string>("EntityName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("entity_name");
+
+                    b.Property<int>("EntityType")
+                        .HasColumnType("integer")
+                        .HasColumnName("entity_type");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<string>("JurisdictionCountry")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("jurisdiction_country");
+
+                    b.Property<string>("MetadataJson")
+                        .HasColumnType("text")
+                        .HasColumnName("metadata_json");
+
+                    b.Property<string>("NegotiatedCapabilitiesRef")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("negotiated_capabilities_ref");
+
+                    b.Property<string>("Owner")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("owner");
+
+                    b.Property<string>("PayloadJson")
+                        .HasColumnType("text")
+                        .HasColumnName("payload_json");
+
+                    b.Property<string>("PayloadSignature")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("payload_signature");
+
+                    b.Property<DateTime?>("ProvisionedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("provisioned_at");
+
+                    b.Property<string>("RegistrationNumber")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("registration_number");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<string>("Reviewers")
+                        .HasColumnType("text")
+                        .HasColumnName("reviewers");
+
+                    b.Property<decimal>("RiskScore")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("risk_score");
+
+                    b.Property<int>("RiskTier")
+                        .HasColumnType("integer")
+                        .HasColumnName("risk_tier");
+
+                    b.Property<DateTime?>("RolledBackAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("rolled_back_at");
+
+                    b.Property<string>("SourceIp")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("source_ip");
+
+                    b.Property<int>("State")
+                        .HasColumnType("integer")
+                        .HasColumnName("state");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<string>("SubmittedPayloadRef")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("submitted_payload_ref");
+
+                    b.Property<string>("TargetPlatforms")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("target_platforms");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("Website")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("website");
+
+                    b.HasKey("CaseId");
+
+                    b.ToTable("onboarding_cases");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.UnifiedOnboarding.OnboardingStateEventEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("actor");
+
+                    b.Property<string>("ActorSignature")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("actor_signature");
+
+                    b.Property<string>("AuditHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("audit_hash");
+
+                    b.Property<string>("CaseId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("case_id");
+
+                    b.Property<int>("FromState")
+                        .HasColumnType("integer")
+                        .HasColumnName("from_state");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("ip_address");
+
+                    b.Property<string>("MetadataJson")
+                        .HasColumnType("text")
+                        .HasColumnName("metadata_json");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)")
+                        .HasColumnName("reason");
+
+                    b.Property<int>("ToState")
+                        .HasColumnType("integer")
+                        .HasColumnName("to_state");
+
+                    b.Property<DateTime>("TransitionedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("transitioned_at");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("onboarding_state_events");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.UnifiedOnboarding.OnboardingTaskEntity", b =>
+                {
+                    b.Property<string>("TaskId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("task_id");
+
+                    b.Property<string>("CaseId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("case_id");
+
+                    b.Property<string>("CompensationStatus")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("compensation_status");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DependsOn")
+                        .HasColumnType("text")
+                        .HasColumnName("depends_on");
+
+                    b.Property<string>("ErrorJson")
+                        .HasColumnType("text")
+                        .HasColumnName("error_json");
+
+                    b.Property<string>("InputJson")
+                        .HasColumnType("text")
+                        .HasColumnName("input_json");
+
+                    b.Property<bool>("IsCompensatable")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_compensatable");
+
+                    b.Property<int>("MaxRetries")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_retries");
+
+                    b.Property<string>("OutputJson")
+                        .HasColumnType("text")
+                        .HasColumnName("output_json");
+
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("retry_count");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("StepName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("step_name");
+
+                    b.Property<int>("StepOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("step_order");
+
+                    b.HasKey("TaskId");
+
+                    b.ToTable("onboarding_tasks");
+                });
+
             modelBuilder.Entity("Fabric.Data.Entities.UserMigrationHistoryRecord", b =>
                 {
                     b.Property<int>("Id")
@@ -18100,6 +25099,39 @@ namespace Fabric.Data.Migrations.EF
                     b.Navigation("Vault");
                 });
 
+            modelBuilder.Entity("Fabric.Data.Entities.BankOnboarding.BankApplicationAuditEventEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.BankOnboarding.BankApplicationEntity", "Application")
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Application");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.BankOnboarding.BankApplicationDocumentEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.BankOnboarding.BankApplicationEntity", "Application")
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Application");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.BankOnboarding.BankApplicationStateTransitionEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.BankOnboarding.BankApplicationEntity", "Application")
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Application");
+                });
+
             modelBuilder.Entity("Fabric.Data.Entities.CISBiometricRecord", b =>
                 {
                     b.HasOne("Fabric.Data.Entities.CISRecord", "CISRecord")
@@ -18219,6 +25251,116 @@ namespace Fabric.Data.Migrations.EF
                         .IsRequired();
 
                     b.Navigation("TransactionCase");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityApplicationAuditEventEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityApplicationEntity", "Application")
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Application");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityApplicationDocumentEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityApplicationEntity", "Application")
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Application");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityApplicationStateTransitionEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityApplicationEntity", "Application")
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Application");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityComplianceMappingEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityEntity", "Entity")
+                        .WithMany()
+                        .HasForeignKey("EntityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Entity");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityConfigVersionEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityEntity", "Entity")
+                        .WithMany()
+                        .HasForeignKey("EntityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Entity");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityCredentialEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityEntity", "Entity")
+                        .WithMany()
+                        .HasForeignKey("EntityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Entity");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityGovernancePolicyEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityEntity", "Entity")
+                        .WithMany()
+                        .HasForeignKey("EntityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Entity");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityIntegrationEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityEntity", "Entity")
+                        .WithMany()
+                        .HasForeignKey("EntityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Entity");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityRiskAssessmentEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityEntity", "Entity")
+                        .WithMany()
+                        .HasForeignKey("EntityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Entity");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityVerificationResultEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityApplicationEntity", "Application")
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Application");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.FedwireDetailsEntity", b =>
@@ -18398,6 +25540,105 @@ namespace Fabric.Data.Migrations.EF
                         .IsRequired();
 
                     b.Navigation("TxnState");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationAuditEventEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationEntity", "Application")
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Application");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationDocumentEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationEntity", "Application")
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Application");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationStateTransitionEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationEntity", "Application")
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Application");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerComplianceMappingEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerEntity", "Partner")
+                        .WithMany()
+                        .HasForeignKey("PartnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Partner");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerCredentialEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerEntity", "Partner")
+                        .WithMany()
+                        .HasForeignKey("PartnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Partner");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerIntegrationEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerEntity", "Partner")
+                        .WithMany()
+                        .HasForeignKey("PartnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Partner");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerMaturityScoreEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerEntity", "Partner")
+                        .WithMany()
+                        .HasForeignKey("PartnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Partner");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerRiskAssessmentEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerEntity", "Partner")
+                        .WithMany()
+                        .HasForeignKey("PartnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Partner");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerVerificationResultEntity", b =>
+                {
+                    b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationEntity", "Application")
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Application");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PostSettlement.BankAckEntity", b =>
