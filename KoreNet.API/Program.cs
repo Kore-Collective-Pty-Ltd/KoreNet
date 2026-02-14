@@ -193,6 +193,7 @@ builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IOnboardingSecuri
 builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerApplicationStateMachine, KoreNet.API.Services.PartnerIntegration.PartnerApplicationStateMachine>();
 builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerVerificationEngine, KoreNet.API.Services.PartnerIntegration.PartnerVerificationEngine>();
 builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerSecureUploadService, KoreNet.API.Services.PartnerIntegration.PartnerSecureUploadService>();
+builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPlatformCompatibilityEngine, KoreNet.API.Services.PartnerIntegration.PlatformCompatibilityEngine>();
 builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerProvisioningService, KoreNet.API.Services.PartnerIntegration.PartnerProvisioningService>();
 builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerIntegrationFrameworkService, KoreNet.API.Services.PartnerIntegration.PartnerIntegrationFrameworkService>();
 builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerSyncEngine, KoreNet.API.Services.PartnerIntegration.PartnerSyncEngine>();

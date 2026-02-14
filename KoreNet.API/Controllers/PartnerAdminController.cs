@@ -27,6 +27,7 @@ namespace KoreNet.API.Controllers
         private readonly IPartnerRiskEngine _riskEngine;
         private readonly IPartnerMaturityScoringService _maturityService;
         private readonly IPartnerComplianceService _complianceService;
+        private readonly IPlatformCompatibilityEngine _platformEngine;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<PartnerAdminController> _logger;
 
@@ -39,6 +40,7 @@ namespace KoreNet.API.Controllers
             IPartnerRiskEngine riskEngine,
             IPartnerMaturityScoringService maturityService,
             IPartnerComplianceService complianceService,
+            IPlatformCompatibilityEngine platformEngine,
             IAuditTrail auditTrail,
             ILogger<PartnerAdminController> logger)
         {
@@ -50,6 +52,7 @@ namespace KoreNet.API.Controllers
             _riskEngine = riskEngine;
             _maturityService = maturityService;
             _complianceService = complianceService;
+            _platformEngine = platformEngine;
             _auditTrail = auditTrail;
             _logger = logger;
         }
@@ -84,7 +87,8 @@ namespace KoreNet.API.Controllers
                     Status = a.Status,
                     RiskScore = a.RiskScore,
                     CreatedAt = a.CreatedAt,
-                    SubmittedAt = a.SubmittedAt
+                    SubmittedAt = a.SubmittedAt,
+                    TargetPlatforms = ParsePlatforms(a.TargetPlatforms)
                 }).ToList(),
                 TotalCount = totalCount,
                 Page = page,
@@ -311,7 +315,8 @@ namespace KoreNet.API.Controllers
                     p.RiskScore,
                     p.SandboxEnabled,
                     p.CreatedAt,
-                    p.ActivatedAt
+                    p.ActivatedAt,
+                    TargetPlatforms = ParsePlatforms(p.TargetPlatforms)
                 }),
                 totalCount,
                 page,
@@ -424,6 +429,77 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet("partners/{partnerId}/platform-report")]
+        public async Task<IActionResult> GetPartnerPlatformReport(string partnerId)
+        {
+            try
+            {
+                var report = await _platformEngine.GeneratePlatformReportAsync(partnerId);
+                return Ok(new { success = true, report });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost("partners/{partnerId}/validate-platform")]
+        public async Task<IActionResult> ValidatePlatformCompatibility(string partnerId)
+        {
+            try
+            {
+                var partner = await _db.Partners.FirstOrDefaultAsync(p => p.PartnerId == partnerId);
+                if (partner == null)
+                    return NotFound(new { success = false, message = "Partner not found" });
+
+                var platforms = ParsePlatforms(partner.TargetPlatforms);
+                var result = _platformEngine.ValidateCompatibility(partner.IntegrationType, platforms);
+                return Ok(new { success = true, result });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet("partners/{partnerId}/risk-platforms")]
+        public async Task<IActionResult> GetPartnerPlatformRisk(string partnerId)
+        {
+            try
+            {
+                var assessment = await _riskEngine.GetLatestAssessmentAsync(partnerId);
+                if (assessment == null)
+                    assessment = await _riskEngine.AssessRiskAsync(partnerId);
+
+                return Ok(new PartnerRiskResponse
+                {
+                    Success = true,
+                    PartnerId = partnerId,
+                    OverallRisk = assessment.OverallRiskScore,
+                    RiskKoreNet = assessment.RiskScoreKoreNet,
+                    RiskKoreNation = assessment.RiskScoreKoreNation,
+                    RiskLevel = assessment.RiskLevel,
+                    AssessedAt = assessment.AssessedAt
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        private static List<string> ParsePlatforms(string json)
+        {
+            try
+            {
+                return JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
+            }
+            catch
+            {
+                return new List<string>();
             }
         }
     }

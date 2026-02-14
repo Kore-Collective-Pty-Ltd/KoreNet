@@ -26,6 +26,7 @@ namespace KoreNet.API.Controllers
         private readonly IPartnerProvisioningService _provisioningService;
         private readonly IPartnerOrchestrationEngine _orchestrationEngine;
         private readonly IPartnerRiskEngine _riskEngine;
+        private readonly IPlatformCompatibilityEngine _platformEngine;
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
         private readonly ILogger<PartnerOnboardingController> _logger;
@@ -38,6 +39,7 @@ namespace KoreNet.API.Controllers
             IPartnerProvisioningService provisioningService,
             IPartnerOrchestrationEngine orchestrationEngine,
             IPartnerRiskEngine riskEngine,
+            IPlatformCompatibilityEngine platformEngine,
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
             ILogger<PartnerOnboardingController> logger)
@@ -49,6 +51,7 @@ namespace KoreNet.API.Controllers
             _provisioningService = provisioningService;
             _orchestrationEngine = orchestrationEngine;
             _riskEngine = riskEngine;
+            _platformEngine = platformEngine;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
             _logger = logger;
@@ -66,6 +69,13 @@ namespace KoreNet.API.Controllers
 
                 if (string.IsNullOrWhiteSpace(request.IntegrationType))
                     return BadRequest(new PartnerApplicationResponse { Success = false, Message = "Integration type is required" });
+
+                if (request.TargetPlatforms != null && request.TargetPlatforms.Count > 0)
+                {
+                    var compatibility = _platformEngine.ValidateCompatibility(request.IntegrationType, request.TargetPlatforms);
+                    if (!compatibility.IsCompatible)
+                        return BadRequest(new PartnerApplicationResponse { Success = false, Message = compatibility.Message });
+                }
 
                 if (!string.IsNullOrEmpty(request.IdempotencyKey))
                 {
@@ -100,6 +110,12 @@ namespace KoreNet.API.Controllers
                     ContactMatrix = JsonSerializer.Serialize(request.ContactMatrix),
                     CompliancePosture = JsonSerializer.Serialize(request.CompliancePosture),
                     RequestedPermissions = JsonSerializer.Serialize(request.RequestedPermissions),
+                    TargetPlatforms = request.TargetPlatforms?.Count > 0
+                        ? JsonSerializer.Serialize(request.TargetPlatforms)
+                        : "[\"KoreNet\"]",
+                    PlatformCapabilities = JsonSerializer.Serialize(request.PlatformCapabilities),
+                    PlatformPermissions = JsonSerializer.Serialize(request.PlatformPermissions),
+                    PlatformIntegrations = JsonSerializer.Serialize(request.PlatformIntegrations),
                     Website = request.Website,
                     DomainName = request.DomainName,
                     HeadquartersAddress = request.HeadquartersAddress,
@@ -325,11 +341,36 @@ namespace KoreNet.API.Controllers
 
                 var partner = await _db.Partners.FirstOrDefaultAsync(p => p.PartnerId == partnerId);
 
+                var targetPlatforms = new List<string> { "KoreNet" };
+                Dictionary<string, object> platformEndpoints = new();
+                Dictionary<string, PlatformCredentials> platformCreds = new();
+                if (partner != null)
+                {
+                    try { targetPlatforms = JsonSerializer.Deserialize<List<string>>(partner.TargetPlatforms) ?? targetPlatforms; } catch { }
+                    try { platformEndpoints = JsonSerializer.Deserialize<Dictionary<string, object>>(partner.PlatformEndpoints) ?? new(); } catch { }
+                    var creds = await _db.PartnerCredentials
+                        .Where(c => c.PartnerId == partnerId && c.Status == "active")
+                        .ToListAsync();
+                    foreach (var cred in creds.Where(c => !string.IsNullOrEmpty(c.Platform)))
+                    {
+                        platformCreds[cred.Platform] = new PlatformCredentials
+                        {
+                            ApiKeyId = cred.CredentialId,
+                            Scopes = JsonSerializer.Deserialize<List<string>>(cred.PlatformScopes) ?? new(),
+                            Endpoint = platformEndpoints.ContainsKey(cred.Platform) ? platformEndpoints[cred.Platform]?.ToString() ?? string.Empty : string.Empty,
+                            ExpiresAt = cred.ExpiresAt
+                        };
+                    }
+                }
+
                 return Ok(new PartnerOnboardResponse
                 {
                     Success = true,
                     PartnerId = partnerId,
                     SandboxEndpoint = partner?.SandboxEndpoint ?? string.Empty,
+                    TargetPlatforms = targetPlatforms,
+                    PlatformCredentials = platformCreds,
+                    PlatformEndpoints = platformEndpoints.ToDictionary(k => k.Key, v => v.Value?.ToString() ?? string.Empty),
                     Status = "activated",
                     Message = result.Message
                 });
