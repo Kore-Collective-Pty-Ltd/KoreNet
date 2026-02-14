@@ -112,6 +112,56 @@ resources:
     cpu: 200m
     memory: 512Mi
 
+alieEngine:
+  configValidation:
+    schemaValidationEnabled: true
+    policyValidationEnabled: true
+    crossValidationEnabled: true
+    rejectOnFailure: true
+  configRegistry:
+    dualApprovalRequired: true
+    versionRetentionCount: 100
+    immutableStorage: true
+    hashAlgorithm: SHA256
+  policyEnforcement:
+    hardLimitsEnabled: true
+    softLimitsEnabled: true
+    shutdownConditionsEnabled: true
+    prohibitionsEnabled: true
+  decisionTracing:
+    enabled: true
+    retainDays: 3650
+    explainabilityRequired: true
+    maxRecentDecisions: 50
+  failover:
+    dataSourceMaxFailures: 3
+    modelConfidenceThreshold: 0.6
+    safeStrategyEnabled: true
+  governance:
+    humanOverrideEnabled: true
+    overrideRoles:
+      - chief_risk_officer
+      - treasury_head
+      - system_admin
+  security:
+    authentication: multi_factor
+    encryption: required
+    keyRotationDays: 30
+  learning:
+    adaptiveModels: true
+    retrainIntervalHours: 12
+    driftDetection: true
+  azureServiceBus:
+    enabled: true
+    topicName: alie-decisions
+    subscriptionName: alie-engine
+  azureRedisCache:
+    enabled: true
+    cachePrefix: alie
+  azureKeyVault:
+    enabled: true
+    vaultName: korenet-kv
+
 omniversalIntegration:
   enabled: true
   aiMl:
