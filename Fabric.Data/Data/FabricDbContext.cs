@@ -7,6 +7,7 @@ using Fabric.Data.Entities.SettlementAuthority;
 using Fabric.Data.Entities.Teams;
 using Fabric.Data.Entities.BankOnboarding;
 using Fabric.Data.Entities.PartnerIntegration;
+using Fabric.Data.Entities.EntityIntegration;
 using Fabric.Data.Entities.CorePlatform;
 
 using Fabric.Data.Entities.LedgerAssertion;
@@ -254,6 +255,23 @@ namespace Fabric.Data.Data
                 public DbSet<PartnerAuditTrailEntity> PartnerAuditTrail { get; set; }
                 public DbSet<PartnerComplianceMappingEntity> PartnerComplianceMappings { get; set; }
                 public DbSet<PartnerMetricsSnapshotEntity> PartnerMetricsSnapshots { get; set; }
+
+                // Entity Integration Platform - Internal entity onboarding, provisioning, and lifecycle (Version 7.7.7)
+                public DbSet<EntityApplicationEntity> EntityApplications { get; set; }
+                public DbSet<EntityApplicationDocumentEntity> EntityApplicationDocuments { get; set; }
+                public DbSet<EntityApplicationStateTransitionEntity> EntityApplicationStateTransitions { get; set; }
+                public DbSet<EntityApplicationAuditEventEntity> EntityApplicationAuditEvents { get; set; }
+                public DbSet<EntityVerificationResultEntity> EntityVerificationResults { get; set; }
+                public DbSet<EntityEntity> Entities { get; set; }
+                public DbSet<EntityCredentialEntity> EntityCredentials { get; set; }
+                public DbSet<EntityIntegrationEntity> EntityIntegrations { get; set; }
+                public DbSet<EntityRiskAssessmentEntity> EntityRiskAssessments { get; set; }
+                public DbSet<EntityAuditTrailEntity> EntityAuditTrail { get; set; }
+                public DbSet<EntityMetricsSnapshotEntity> EntityMetricsSnapshots { get; set; }
+                public DbSet<EntityComplianceMappingEntity> EntityComplianceMappings { get; set; }
+                public DbSet<EntityConfigVersionEntity> EntityConfigVersions { get; set; }
+                public DbSet<EntityGovernancePolicyEntity> EntityGovernancePolicies { get; set; }
+                public DbSet<EntitySecurityEventEntity> EntitySecurityEvents { get; set; }
 
                 public DbSet<ZeroTrustPolicyEntity> ZeroTrustPolicies { get; set; }
                 public DbSet<SecurityEventEntity> SecurityEvents { get; set; }
