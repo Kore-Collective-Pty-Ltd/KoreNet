@@ -56,6 +56,9 @@ using Common.Fabric.LedgerLayers.DLT;
 using Common.Fabric.LedgerLayers.BEL;
 using Common.Fabric.LedgerLayers.Orchestrator;
 
+using Common.Fabric.ALIE.Interfaces;
+using Common.Fabric.ALIE.Services;
+
 namespace Common.Fabric
 {
     public static class DependencyInjection
@@ -1202,6 +1205,11 @@ namespace Common.Fabric
             services.AddScoped<IDLTLedgerLayer, DLTLedgerLayer>();
             services.AddScoped<IBELLedgerLayer, BELLedgerLayer>();
             services.AddScoped<ILedgerLayerOrchestrator, LedgerLayerOrchestrator>();
+
+            services.AddScoped<IAlieConfigValidationService, AlieConfigValidationService>();
+            services.AddScoped<IAlieConfigRegistryService, AlieConfigRegistryService>();
+            services.AddScoped<IAliePolicyEnforcementService, AliePolicyEnforcementService>();
+            services.AddScoped<IAlieEngineService, AlieEngineService>();
 
                                     return services;
         }
