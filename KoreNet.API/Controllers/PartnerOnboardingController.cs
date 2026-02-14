@@ -358,7 +358,7 @@ namespace KoreNet.API.Controllers
                             ApiKeyId = cred.CredentialId,
                             Scopes = JsonSerializer.Deserialize<List<string>>(cred.PlatformScopes) ?? new(),
                             Endpoint = platformEndpoints.ContainsKey(cred.Platform) ? platformEndpoints[cred.Platform]?.ToString() ?? string.Empty : string.Empty,
-                            ExpiresAt = cred.ExpiresAt
+                            ExpiresAt = cred.ExpiresAt ?? DateTime.UtcNow.AddYears(1)
                         };
                     }
                 }
