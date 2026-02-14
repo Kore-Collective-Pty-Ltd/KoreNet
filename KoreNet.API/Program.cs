@@ -202,6 +202,18 @@ builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerRiskE
 builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerComplianceService, KoreNet.API.Services.PartnerIntegration.PartnerComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerOrchestrationEngine, KoreNet.API.Services.PartnerIntegration.PartnerOrchestrationEngine>();
 
+// Entity Integration Platform - Internal entity onboarding, provisioning, and lifecycle (Version 7.7.7)
+builder.Services.AddScoped<KoreNet.API.Services.EntityIntegration.IEntityApplicationStateMachine, KoreNet.API.Services.EntityIntegration.EntityApplicationStateMachine>();
+builder.Services.AddScoped<KoreNet.API.Services.EntityIntegration.IEntityVerificationEngine, KoreNet.API.Services.EntityIntegration.EntityVerificationEngine>();
+builder.Services.AddScoped<KoreNet.API.Services.EntityIntegration.IEntitySecureUploadService, KoreNet.API.Services.EntityIntegration.EntitySecureUploadService>();
+builder.Services.AddScoped<KoreNet.API.Services.EntityIntegration.IEntityProvisioningService, KoreNet.API.Services.EntityIntegration.EntityProvisioningService>();
+builder.Services.AddScoped<KoreNet.API.Services.EntityIntegration.IEntityIntegrationFrameworkService, KoreNet.API.Services.EntityIntegration.EntityIntegrationFrameworkService>();
+builder.Services.AddScoped<KoreNet.API.Services.EntityIntegration.IEntityMonitoringService, KoreNet.API.Services.EntityIntegration.EntityMonitoringService>();
+builder.Services.AddScoped<KoreNet.API.Services.EntityIntegration.IEntityRiskEngine, KoreNet.API.Services.EntityIntegration.EntityRiskEngine>();
+builder.Services.AddScoped<KoreNet.API.Services.EntityIntegration.IEntityGovernanceService, KoreNet.API.Services.EntityIntegration.EntityGovernanceService>();
+builder.Services.AddScoped<KoreNet.API.Services.EntityIntegration.IEntityReportingService, KoreNet.API.Services.EntityIntegration.EntityReportingService>();
+builder.Services.AddScoped<KoreNet.API.Services.EntityIntegration.IEntityOrchestrationEngine, KoreNet.API.Services.EntityIntegration.EntityOrchestrationEngine>();
+
 // Core Platform - Tenant Provisioning, Identity, Rails, Settlement, Governance, Modules, Reporting, Sentinel Chat, SRE, Maturity (Version 7.7.7)
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantProvisioningService, KoreNet.API.Services.CorePlatform.TenantProvisioningService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantIdentityService, KoreNet.API.Services.CorePlatform.TenantIdentityService>();
