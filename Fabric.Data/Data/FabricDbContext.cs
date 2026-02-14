@@ -6,6 +6,7 @@ using Fabric.Data.Entities.CardIssuance;
 using Fabric.Data.Entities.SettlementAuthority;
 using Fabric.Data.Entities.Teams;
 using Fabric.Data.Entities.BankOnboarding;
+using Fabric.Data.Entities.CorePlatform;
 
 using Fabric.Data.Entities.LedgerAssertion;
 using RailSync.Module.Entities;
@@ -219,6 +220,21 @@ namespace Fabric.Data.Data
                 public DbSet<BankApplicationDocumentEntity> BankApplicationDocuments { get; set; }
                 public DbSet<BankApplicationStateTransitionEntity> BankApplicationStateTransitions { get; set; }
                 public DbSet<BankApplicationAuditEventEntity> BankApplicationAuditEvents { get; set; }
+
+                public DbSet<TenantProvisionEntity> TenantProvisions { get; set; }
+                public DbSet<TenantCredentialEntity> TenantCredentials { get; set; }
+                public DbSet<RailProvisionEntity> RailProvisions { get; set; }
+                public DbSet<SettlementConfigurationEntity> SettlementConfigurations { get; set; }
+                public DbSet<ConfigMapEntryEntity> ConfigMapEntries { get; set; }
+                public DbSet<ModuleRegistrationEntity> ModuleRegistrations { get; set; }
+                public DbSet<ReportSubscriptionEntity> ReportSubscriptions { get; set; }
+                public DbSet<ReportArtifactEntity> ReportArtifacts { get; set; }
+                public DbSet<SentinelChatConversationEntity> SentinelChatConversations { get; set; }
+                public DbSet<SentinelChatMessageEntity> SentinelChatMessages { get; set; }
+                public DbSet<SreSloDefinitionEntity> SreSloDefinitions { get; set; }
+                public DbSet<SreMetricsSnapshotEntity> SreMetricsSnapshots { get; set; }
+                public DbSet<RailMaturityScoreEntity> RailMaturityScores { get; set; }
+                public DbSet<PlatformAuditTrailEntity> PlatformAuditTrail { get; set; }
 
                 protected override void OnModelCreating(ModelBuilder model)
         {
@@ -2795,6 +2811,278 @@ namespace Fabric.Data.Data
                 entity.Property(e => e.AuditHash).HasMaxLength(64);
                 entity.HasIndex(e => e.ApplicationId);
                 entity.HasIndex(e => e.EventType);
+            });
+
+            model.Entity<TenantProvisionEntity>(entity =>
+            {
+                entity.ToTable("tenant_provisions");
+                entity.HasKey(e => e.TenantId);
+                entity.Property(e => e.TenantId).HasMaxLength(64);
+                entity.Property(e => e.ApplicationId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.InstitutionName).HasMaxLength(256).IsRequired();
+                entity.Property(e => e.BankSlug).HasMaxLength(128).IsRequired();
+                entity.Property(e => e.PrimaryDomain).HasMaxLength(256).IsRequired();
+                entity.Property(e => e.AdminDomain).HasMaxLength(256).IsRequired();
+                entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("pending");
+                entity.Property(e => e.DirectoryListing).HasColumnType("jsonb");
+                entity.Property(e => e.OnboardingPortals).HasColumnType("jsonb");
+                entity.Property(e => e.DnsRecords).HasColumnType("jsonb");
+                entity.Property(e => e.TlsCertificates).HasColumnType("jsonb");
+                entity.Property(e => e.IngressConfig).HasColumnType("jsonb");
+                entity.Property(e => e.AuditHash).HasMaxLength(64);
+                entity.HasIndex(e => e.ApplicationId).IsUnique();
+                entity.HasIndex(e => e.BankSlug).IsUnique();
+                entity.HasIndex(e => e.Status);
+            });
+
+            model.Entity<TenantCredentialEntity>(entity =>
+            {
+                entity.ToTable("tenant_credentials");
+                entity.HasKey(e => e.CredentialId);
+                entity.Property(e => e.CredentialId).HasMaxLength(64);
+                entity.Property(e => e.TenantId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.CredentialType).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.AdminEmail).HasMaxLength(256).IsRequired();
+                entity.Property(e => e.AdminName).HasMaxLength(256);
+                entity.Property(e => e.JwtConfig).HasColumnType("jsonb");
+                entity.Property(e => e.MtlsCertificateInfo).HasColumnType("jsonb");
+                entity.Property(e => e.LickSignatureConfig).HasColumnType("jsonb");
+                entity.Property(e => e.IpAllowlist).HasColumnType("jsonb");
+                entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("active");
+                entity.Property(e => e.AuditHash).HasMaxLength(64);
+                entity.HasIndex(e => e.TenantId);
+                entity.HasIndex(e => e.AdminEmail);
+                entity.HasIndex(e => e.Status);
+            });
+
+            model.Entity<RailProvisionEntity>(entity =>
+            {
+                entity.ToTable("rail_provisions");
+                entity.HasKey(e => e.RailId);
+                entity.Property(e => e.RailId).HasMaxLength(64);
+                entity.Property(e => e.TenantId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.RailType).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.RailName).HasMaxLength(128).IsRequired();
+                entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("provisioning");
+                entity.Property(e => e.ConnectionConfig).HasColumnType("jsonb");
+                entity.Property(e => e.Capabilities).HasColumnType("jsonb");
+                entity.Property(e => e.SyncState).HasColumnType("jsonb");
+                entity.Property(e => e.LastSyncStatus).HasMaxLength(64);
+                entity.Property(e => e.AuditHash).HasMaxLength(64);
+                entity.HasIndex(e => e.TenantId);
+                entity.HasIndex(e => e.RailType);
+                entity.HasIndex(e => e.Status);
+            });
+
+            model.Entity<SettlementConfigurationEntity>(entity =>
+            {
+                entity.ToTable("settlement_configurations");
+                entity.HasKey(e => e.ConfigId);
+                entity.Property(e => e.ConfigId).HasMaxLength(64);
+                entity.Property(e => e.TenantId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.RailId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.SettlementWindows).HasColumnType("jsonb");
+                entity.Property(e => e.CutoffTimes).HasColumnType("jsonb");
+                entity.Property(e => e.CurrencyMappings).HasColumnType("jsonb");
+                entity.Property(e => e.CounterpartyMappings).HasColumnType("jsonb");
+                entity.Property(e => e.RoutingLogic).HasColumnType("jsonb");
+                entity.Property(e => e.CapabilityFlags).HasColumnType("jsonb");
+                entity.Property(e => e.DefaultCurrency).HasMaxLength(16);
+                entity.Property(e => e.SettlementMode).HasMaxLength(64);
+                entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("active");
+                entity.Property(e => e.AuditHash).HasMaxLength(64);
+                entity.HasIndex(e => e.TenantId);
+                entity.HasIndex(e => e.RailId);
+            });
+
+            model.Entity<ConfigMapEntryEntity>(entity =>
+            {
+                entity.ToTable("config_map_entries");
+                entity.HasKey(e => e.EntryId);
+                entity.Property(e => e.EntryId).HasMaxLength(64);
+                entity.Property(e => e.TenantId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.ConfigType).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.ConfigKey).HasMaxLength(256).IsRequired();
+                entity.Property(e => e.ConfigValue).HasColumnType("jsonb");
+                entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("active");
+                entity.Property(e => e.ModifiedBy).HasMaxLength(256);
+                entity.Property(e => e.ChangeReason).HasMaxLength(512);
+                entity.Property(e => e.PreviousValue).HasColumnType("jsonb");
+                entity.Property(e => e.AuditHash).HasMaxLength(64);
+                entity.HasIndex(e => e.TenantId);
+                entity.HasIndex(e => new { e.TenantId, e.ConfigType, e.ConfigKey });
+                entity.HasIndex(e => e.Status);
+            });
+
+            model.Entity<ModuleRegistrationEntity>(entity =>
+            {
+                entity.ToTable("module_registrations");
+                entity.HasKey(e => e.ModuleId);
+                entity.Property(e => e.ModuleId).HasMaxLength(64);
+                entity.Property(e => e.TenantId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.ModuleName).HasMaxLength(128).IsRequired();
+                entity.Property(e => e.ModuleType).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.Version).HasMaxLength(32);
+                entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("registered");
+                entity.Property(e => e.Configuration).HasColumnType("jsonb");
+                entity.Property(e => e.Metrics).HasColumnType("jsonb");
+                entity.Property(e => e.HealthStatus).HasColumnType("jsonb");
+                entity.Property(e => e.Endpoint).HasMaxLength(256);
+                entity.Property(e => e.AuditHash).HasMaxLength(64);
+                entity.HasIndex(e => e.TenantId);
+                entity.HasIndex(e => e.ModuleType);
+                entity.HasIndex(e => e.Status);
+            });
+
+            model.Entity<ReportSubscriptionEntity>(entity =>
+            {
+                entity.ToTable("report_subscriptions");
+                entity.HasKey(e => e.SubscriptionId);
+                entity.Property(e => e.SubscriptionId).HasMaxLength(64);
+                entity.Property(e => e.TenantId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.ReportName).HasMaxLength(128).IsRequired();
+                entity.Property(e => e.ReportType).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.Schedule).HasMaxLength(64);
+                entity.Property(e => e.Recipients).HasColumnType("jsonb");
+                entity.Property(e => e.Filters).HasColumnType("jsonb");
+                entity.Property(e => e.Parameters).HasColumnType("jsonb");
+                entity.Property(e => e.OutputFormat).HasMaxLength(32);
+                entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("active");
+                entity.Property(e => e.AuditHash).HasMaxLength(64);
+                entity.HasIndex(e => e.TenantId);
+                entity.HasIndex(e => e.ReportType);
+                entity.HasIndex(e => e.Status);
+            });
+
+            model.Entity<ReportArtifactEntity>(entity =>
+            {
+                entity.ToTable("report_artifacts");
+                entity.HasKey(e => e.ArtifactId);
+                entity.Property(e => e.ArtifactId).HasMaxLength(64);
+                entity.Property(e => e.SubscriptionId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.TenantId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.ReportName).HasMaxLength(128).IsRequired();
+                entity.Property(e => e.OutputFormat).HasMaxLength(32);
+                entity.Property(e => e.StoragePath).HasMaxLength(512);
+                entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("generated");
+                entity.Property(e => e.AuditHash).HasMaxLength(64);
+                entity.HasIndex(e => e.SubscriptionId);
+                entity.HasIndex(e => e.TenantId);
+            });
+
+            model.Entity<SentinelChatConversationEntity>(entity =>
+            {
+                entity.ToTable("sentinel_chat_conversations");
+                entity.HasKey(e => e.ConversationId);
+                entity.Property(e => e.ConversationId).HasMaxLength(64);
+                entity.Property(e => e.TenantId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.UserId).HasMaxLength(256).IsRequired();
+                entity.Property(e => e.Persona).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("active");
+                entity.Property(e => e.AssignedTo).HasMaxLength(64);
+                entity.Property(e => e.Priority).HasMaxLength(32);
+                entity.Property(e => e.EscalatedTo).HasMaxLength(256);
+                entity.Property(e => e.Subject).HasMaxLength(512);
+                entity.Property(e => e.Tags).HasColumnType("jsonb");
+                entity.Property(e => e.RbacContext).HasColumnType("jsonb");
+                entity.Property(e => e.AuditHash).HasMaxLength(64);
+                entity.HasIndex(e => e.TenantId);
+                entity.HasIndex(e => e.Persona);
+                entity.HasIndex(e => e.Status);
+            });
+
+            model.Entity<SentinelChatMessageEntity>(entity =>
+            {
+                entity.ToTable("sentinel_chat_messages");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).ValueGeneratedOnAdd();
+                entity.Property(e => e.ConversationId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.SenderId).HasMaxLength(256).IsRequired();
+                entity.Property(e => e.SenderType).HasMaxLength(32).IsRequired();
+                entity.Property(e => e.Attachments).HasColumnType("jsonb");
+                entity.Property(e => e.Metadata).HasColumnType("jsonb");
+                entity.Property(e => e.AuditHash).HasMaxLength(64);
+                entity.HasIndex(e => e.ConversationId);
+            });
+
+            model.Entity<SreSloDefinitionEntity>(entity =>
+            {
+                entity.ToTable("sre_slo_definitions");
+                entity.HasKey(e => e.SloId);
+                entity.Property(e => e.SloId).HasMaxLength(64);
+                entity.Property(e => e.TenantId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.ServiceName).HasMaxLength(128).IsRequired();
+                entity.Property(e => e.MetricName).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.TargetValue).HasColumnType("decimal(10,4)");
+                entity.Property(e => e.TargetUnit).HasMaxLength(16);
+                entity.Property(e => e.CurrentValue).HasColumnType("decimal(10,4)");
+                entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("healthy");
+                entity.Property(e => e.AlertConfig).HasColumnType("jsonb");
+                entity.Property(e => e.ErrorBudget).HasColumnType("jsonb");
+                entity.Property(e => e.AuditHash).HasMaxLength(64);
+                entity.HasIndex(e => e.TenantId);
+                entity.HasIndex(e => e.ServiceName);
+                entity.HasIndex(e => e.Status);
+            });
+
+            model.Entity<SreMetricsSnapshotEntity>(entity =>
+            {
+                entity.ToTable("sre_metrics_snapshots");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).ValueGeneratedOnAdd();
+                entity.Property(e => e.TenantId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.ServiceName).HasMaxLength(128).IsRequired();
+                entity.Property(e => e.MetricName).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.Value).HasColumnType("decimal(18,6)");
+                entity.Property(e => e.Labels).HasColumnType("jsonb");
+                entity.HasIndex(e => new { e.TenantId, e.ServiceName, e.RecordedAt });
+            });
+
+            model.Entity<RailMaturityScoreEntity>(entity =>
+            {
+                entity.ToTable("rail_maturity_scores");
+                entity.HasKey(e => e.ScoreId);
+                entity.Property(e => e.ScoreId).HasMaxLength(64);
+                entity.Property(e => e.TenantId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.RailId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.OverallScore).HasColumnType("decimal(5,2)");
+                entity.Property(e => e.ConnectivityScore).HasColumnType("decimal(5,2)");
+                entity.Property(e => e.RealTimeCapabilityScore).HasColumnType("decimal(5,2)");
+                entity.Property(e => e.SecurityScore).HasColumnType("decimal(5,2)");
+                entity.Property(e => e.SyncReliabilityScore).HasColumnType("decimal(5,2)");
+                entity.Property(e => e.ObservabilityScore).HasColumnType("decimal(5,2)");
+                entity.Property(e => e.AutomationScore).HasColumnType("decimal(5,2)");
+                entity.Property(e => e.ResilienceScore).HasColumnType("decimal(5,2)");
+                entity.Property(e => e.DimensionDetails).HasColumnType("jsonb");
+                entity.Property(e => e.Roadmap).HasColumnType("jsonb");
+                entity.Property(e => e.QuickWins).HasColumnType("jsonb");
+                entity.Property(e => e.MediumUpgrades).HasColumnType("jsonb");
+                entity.Property(e => e.ArchitectureUpgrades).HasColumnType("jsonb");
+                entity.Property(e => e.AuditHash).HasMaxLength(64);
+                entity.HasIndex(e => e.TenantId);
+                entity.HasIndex(e => e.RailId);
+                entity.HasIndex(e => new { e.TenantId, e.RailId, e.ScoredAt });
+            });
+
+            model.Entity<PlatformAuditTrailEntity>(entity =>
+            {
+                entity.ToTable("platform_audit_trail");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).ValueGeneratedOnAdd();
+                entity.Property(e => e.TenantId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.EntityType).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.EntityId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.EventType).HasMaxLength(128).IsRequired();
+                entity.Property(e => e.Actor).HasMaxLength(256).IsRequired();
+                entity.Property(e => e.EventData).HasColumnType("jsonb");
+                entity.Property(e => e.PreviousState).HasColumnType("jsonb");
+                entity.Property(e => e.NewState).HasColumnType("jsonb");
+                entity.Property(e => e.IpAddress).HasMaxLength(64);
+                entity.Property(e => e.AuditHash).HasMaxLength(64);
+                entity.HasIndex(e => e.TenantId);
+                entity.HasIndex(e => new { e.EntityType, e.EntityId });
+                entity.HasIndex(e => e.EventType);
+                entity.HasIndex(e => e.OccurredAt);
             });
         }
     }
