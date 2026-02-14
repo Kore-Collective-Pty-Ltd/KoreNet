@@ -152,5 +152,19 @@
     "dockerfile": "services/elite-bank/Dockerfile",
     "image": "korenetsacr.azurecr.io/elite-bank",
     "version": "7.7.7"
+  },
+  {
+    "name": "alie",
+    "path": "ALIE.Module",
+    "dockerfile": "ALIE.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/alie",
+    "version": "7.7.7"
+  },
+  {
+    "name": "gssc",
+    "path": "GSSC.Module",
+    "dockerfile": "GSSC.Module/Dockerfile",
+    "image": "korenetsacr.azurecr.io/gssc",
+    "version": "7.7.7"
   }
 ]
