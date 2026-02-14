@@ -16,6 +16,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.0" />
     <PackageReference Include="Nethereum.Web3" Version="4.21.4" />
     <PackageReference Include="NBitcoin" Version="7.0.39" />
     <PackageReference Include="Grpc.AspNetCore" Version="2.70.0" />
