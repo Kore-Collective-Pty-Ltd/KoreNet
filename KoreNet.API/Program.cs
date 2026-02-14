@@ -189,7 +189,20 @@ builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.ISecureDocumentUp
 builder.Services.AddSingleton<KoreNet.API.Services.BankOnboarding.IOnboardingTelemetryService, KoreNet.API.Services.BankOnboarding.OnboardingTelemetryService>();
 builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IOnboardingSecurityService, KoreNet.API.Services.BankOnboarding.OnboardingSecurityService>();
 
-// Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services
+// Core Platform - Tenant Provisioning, Identity, Rails, Settlement, Governance, Modules, Reporting, Sentinel Chat, SRE, Maturity (Version 7.7.7)
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantProvisioningService, KoreNet.API.Services.CorePlatform.TenantProvisioningService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantIdentityService, KoreNet.API.Services.CorePlatform.TenantIdentityService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IRailsProvisioningService, KoreNet.API.Services.CorePlatform.RailsProvisioningService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IRailsSyncService, KoreNet.API.Services.CorePlatform.RailsSyncService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IUniversalSettlementService, KoreNet.API.Services.CorePlatform.UniversalSettlementService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IConfigMapGovernanceService, KoreNet.API.Services.CorePlatform.ConfigMapGovernanceService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IModuleRegistryService, KoreNet.API.Services.CorePlatform.ModuleRegistryService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IReportingService, KoreNet.API.Services.CorePlatform.ReportingPlatformService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISentinelChatService, KoreNet.API.Services.CorePlatform.SentinelChatService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISreMonitoringService, KoreNet.API.Services.CorePlatform.SreMonitoringService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IRailMaturityScoringService, KoreNet.API.Services.CorePlatform.RailMaturityScoringService>();
+
+// Universal Abstraction Layer (UAL)- Unified facade to all KoreNet Universal services
 // Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalAbstractionLayer, global::Common.Fabric.Services.UniversalAbstractionLayerService>();
 builder.Services.AddScoped<KoreNet.API.Services.IUALIntegrationService, KoreNet.API.Services.UALIntegrationService>();
