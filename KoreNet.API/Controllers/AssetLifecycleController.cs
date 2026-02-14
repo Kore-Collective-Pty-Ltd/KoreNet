@@ -1,0 +1,394 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using KoreNet.API.Services.AssetLifecycle;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class AssetLifecycleController : ControllerBase
+    {
+        private readonly IAssetOnboardingService _onboarding;
+        private readonly ICapabilityNegotiationService _capability;
+        private readonly ILiquidityLifecycleService _liquidity;
+        private readonly IDissolutionEngineService _dissolution;
+        private readonly ITokenisationEngineService _tokenisation;
+        private readonly IMonetisationEngineService _monetisation;
+        private readonly IMonitoringLayerService _monitoring;
+        private readonly IUniversalAssetRiskEngineService _riskEngine;
+        private readonly IAssetIntegrationService _integrations;
+        private readonly IAssetReportingEngineService _reporting;
+        private readonly IGoLiveGateService _goLiveGate;
+        private readonly IAssetLifecycleStateMachineService _stateMachine;
+        private readonly ILogger<AssetLifecycleController> _logger;
+
+        public AssetLifecycleController(
+            IAssetOnboardingService onboarding,
+            ICapabilityNegotiationService capability,
+            ILiquidityLifecycleService liquidity,
+            IDissolutionEngineService dissolution,
+            ITokenisationEngineService tokenisation,
+            IMonetisationEngineService monetisation,
+            IMonitoringLayerService monitoring,
+            IUniversalAssetRiskEngineService riskEngine,
+            IAssetIntegrationService integrations,
+            IAssetReportingEngineService reporting,
+            IGoLiveGateService goLiveGate,
+            IAssetLifecycleStateMachineService stateMachine,
+            ILogger<AssetLifecycleController> logger)
+        {
+            _onboarding = onboarding;
+            _capability = capability;
+            _liquidity = liquidity;
+            _dissolution = dissolution;
+            _tokenisation = tokenisation;
+            _monetisation = monetisation;
+            _monitoring = monitoring;
+            _riskEngine = riskEngine;
+            _integrations = integrations;
+            _reporting = reporting;
+            _goLiveGate = goLiveGate;
+            _stateMachine = stateMachine;
+            _logger = logger;
+        }
+
+        [HttpPost("onboard")]
+        public async Task<IActionResult> SubmitApplication([FromBody] AssetOnboardingRequest request)
+        {
+            var actor = User.Identity?.Name ?? "unknown";
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+            if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
+
+            var application = await _onboarding.SubmitApplicationAsync(request, actor, ipAddress, correlationId);
+            return Ok(new { success = true, applicationId = application.ApplicationId, assetId = application.AssetId });
+        }
+
+        [HttpPost("onboard/{applicationId}/validate")]
+        public async Task<IActionResult> ValidateApplication(string applicationId)
+        {
+            var result = await _onboarding.ValidateApplicationAsync(applicationId);
+            return Ok(new { success = result.IsValid, validationResult = result });
+        }
+
+        [HttpPost("onboard/{applicationId}/review")]
+        public async Task<IActionResult> ReviewApplication(string applicationId, [FromBody] ReviewRequest request)
+        {
+            var reviewer = User.Identity?.Name ?? "unknown";
+            var application = await _onboarding.ReviewApplicationAsync(applicationId, reviewer, request.Approved, request.Notes);
+            return Ok(new { success = true, applicationId = application.ApplicationId, state = application.ApplicationState });
+        }
+
+        [HttpPost("{assetId}/negotiate-capabilities")]
+        public async Task<IActionResult> NegotiateCapabilities(string assetId)
+        {
+            var actor = User.Identity?.Name ?? "unknown";
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+            if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
+
+            var output = await _capability.NegotiateCapabilitiesAsync(assetId, actor, ipAddress, correlationId);
+            return Ok(new { success = true, contractId = output.ContractId, signatureHash = output.SignatureHash });
+        }
+
+        [HttpPost("capability-contracts/{contractId}/sign")]
+        public async Task<IActionResult> SignContract(string contractId, [FromBody] SignContractRequest request)
+        {
+            var signer = User.Identity?.Name ?? "unknown";
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+            if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
+
+            var contract = await _capability.SignContractAsync(contractId, signer, request.SignatureHash, ipAddress, correlationId);
+            return Ok(new { success = true, contractId = contract.ContractId, state = contract.ContractState });
+        }
+
+        [HttpPost("{assetId}/liquidity/initialize")]
+        public async Task<IActionResult> InitializeLiquidity(string assetId)
+        {
+            var actor = User.Identity?.Name ?? "unknown";
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+            if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
+
+            var profile = await _liquidity.InitializeLiquidityProfileAsync(assetId, actor, ipAddress, correlationId);
+            return Ok(new { success = true, profileId = profile.ProfileId, state = profile.LiquidityState });
+        }
+
+        [HttpPost("{assetId}/liquidity/operate")]
+        public async Task<IActionResult> ExecuteLiquidityOperation(string assetId, [FromBody] LiquidityOperationRequest request)
+        {
+            request.AssetId = assetId;
+            if (string.IsNullOrEmpty(request.Actor)) request.Actor = User.Identity?.Name ?? "unknown";
+            if (string.IsNullOrEmpty(request.IpAddress)) request.IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            if (string.IsNullOrEmpty(request.CorrelationId))
+            {
+                request.CorrelationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+                if (string.IsNullOrEmpty(request.CorrelationId)) request.CorrelationId = Guid.NewGuid().ToString();
+            }
+
+            var eventResult = await _liquidity.ExecuteOperationAsync(request);
+            return Ok(new { success = true, eventId = eventResult.EventId, operation = eventResult.Operation, amount = eventResult.Amount, newBalance = eventResult.NewBalance });
+        }
+
+        [HttpPost("{assetId}/liquidity/transition")]
+        public async Task<IActionResult> TransitionLiquidityState(string assetId, [FromBody] StateTransitionRequest request)
+        {
+            var actor = User.Identity?.Name ?? "unknown";
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+            if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
+
+            var profile = await _liquidity.TransitionLiquidityStateAsync(assetId, request.TargetState, actor, ipAddress, correlationId);
+            return Ok(new { success = true, profileId = profile.ProfileId, state = profile.LiquidityState });
+        }
+
+        [HttpPost("{assetId}/dissolve")]
+        public async Task<IActionResult> InitiateDissolution(string assetId, [FromBody] DissolutionRequest request)
+        {
+            request.AssetId = assetId;
+            if (string.IsNullOrEmpty(request.InitiatedBy)) request.InitiatedBy = User.Identity?.Name ?? "unknown";
+            if (string.IsNullOrEmpty(request.IpAddress)) request.IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            if (string.IsNullOrEmpty(request.CorrelationId))
+            {
+                request.CorrelationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+                if (string.IsNullOrEmpty(request.CorrelationId)) request.CorrelationId = Guid.NewGuid().ToString();
+            }
+
+            var record = await _dissolution.InitiateDissolutionAsync(request);
+            return Ok(new { success = true, dissolutionId = record.DissolutionId, mode = record.DissolutionMode, state = record.DissolutionState });
+        }
+
+        [HttpPost("dissolutions/{dissolutionId}/execute")]
+        public async Task<IActionResult> ExecuteDissolution(string dissolutionId)
+        {
+            var actor = User.Identity?.Name ?? "unknown";
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+            if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
+
+            var record = await _dissolution.ExecuteDissolutionAsync(dissolutionId, actor, ipAddress, correlationId);
+            return Ok(new { success = true, dissolutionId = record.DissolutionId, state = record.DissolutionState, lickOps = record.LickOperationsCompleted });
+        }
+
+        [HttpGet("dissolutions/{dissolutionId}")]
+        public async Task<IActionResult> GetDissolutionRecord(string dissolutionId)
+        {
+            var record = await _dissolution.GetDissolutionRecordAsync(dissolutionId);
+            return Ok(record);
+        }
+
+        [HttpPost("{assetId}/tokenise")]
+        public async Task<IActionResult> Tokenise(string assetId, [FromBody] TokenisationRequest request)
+        {
+            request.AssetId = assetId;
+            if (string.IsNullOrEmpty(request.Actor)) request.Actor = User.Identity?.Name ?? "unknown";
+            if (string.IsNullOrEmpty(request.IpAddress)) request.IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            if (string.IsNullOrEmpty(request.CorrelationId))
+            {
+                request.CorrelationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+                if (string.IsNullOrEmpty(request.CorrelationId)) request.CorrelationId = Guid.NewGuid().ToString();
+            }
+
+            var record = await _tokenisation.TokeniseAsync(request);
+            return Ok(new { success = true, tokenisationId = record.TokenisationId, amount = record.Amount, state = record.TokenisationState });
+        }
+
+        [HttpGet("{assetId}/tokenisations")]
+        public async Task<IActionResult> GetTokenisations(string assetId)
+        {
+            var records = await _tokenisation.GetTokenisationsByAssetAsync(assetId);
+            return Ok(records);
+        }
+
+        [HttpPost("{assetId}/monetise")]
+        public async Task<IActionResult> CreateMonetisation(string assetId, [FromBody] MonetisationRequest request)
+        {
+            request.AssetId = assetId;
+            if (string.IsNullOrEmpty(request.Actor)) request.Actor = User.Identity?.Name ?? "unknown";
+            if (string.IsNullOrEmpty(request.IpAddress)) request.IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            if (string.IsNullOrEmpty(request.CorrelationId))
+            {
+                request.CorrelationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+                if (string.IsNullOrEmpty(request.CorrelationId)) request.CorrelationId = Guid.NewGuid().ToString();
+            }
+
+            var record = await _monetisation.CreateMonetisationAsync(request);
+            return Ok(new { success = true, monetisationId = record.MonetisationId, type = record.MonetisationType, state = record.MonetisationState });
+        }
+
+        [HttpPost("monetisations/{monetisationId}/revoke")]
+        public async Task<IActionResult> RevokeMonetisation(string monetisationId, [FromBody] RevokeRequest request)
+        {
+            var actor = User.Identity?.Name ?? "unknown";
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+            if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
+
+            var record = await _monetisation.RevokeMonetisationAsync(monetisationId, actor, request.Reason, ipAddress, correlationId);
+            return Ok(new { success = true, monetisationId = record.MonetisationId, state = record.MonetisationState });
+        }
+
+        [HttpGet("{assetId}/monetisations")]
+        public async Task<IActionResult> GetActiveMonetisations(string assetId)
+        {
+            var records = await _monetisation.GetActiveMonetisationsByAssetAsync(assetId);
+            return Ok(records);
+        }
+
+        [HttpPost("{assetId}/monitor/evaluate")]
+        public async Task<IActionResult> EvaluateAssetHealth(string assetId)
+        {
+            var alerts = await _monitoring.EvaluateAssetHealthAsync(assetId);
+            if (alerts.Count > 0)
+                await _monitoring.ExecuteAutoActionsAsync(assetId, alerts);
+
+            return Ok(new { success = true, assetId, alertCount = alerts.Count, alerts });
+        }
+
+        [HttpGet("{assetId}/monitor/events")]
+        public async Task<IActionResult> GetMonitoringEvents(string assetId, [FromQuery] int count = 50)
+        {
+            var events = await _monitoring.GetRecentEventsAsync(assetId, count);
+            return Ok(events);
+        }
+
+        [HttpPost("{assetId}/risk/evaluate")]
+        public async Task<IActionResult> EvaluateRisk(string assetId, [FromBody] RiskEvaluationInput input)
+        {
+            var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+            if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
+
+            var score = await _riskEngine.EvaluateRiskAsync(assetId, input, "RiskEngine", correlationId);
+            return Ok(new { success = true, scoreId = score.ScoreId, score = score.OverallScore, tier = score.RiskTier, action = score.TriggeredAction });
+        }
+
+        [HttpGet("{assetId}/risk/latest")]
+        public async Task<IActionResult> GetLatestRiskScore(string assetId)
+        {
+            var score = await _riskEngine.GetLatestRiskScoreAsync(assetId);
+            return Ok(score);
+        }
+
+        [HttpPost("{assetId}/integrations/provision")]
+        public async Task<IActionResult> ProvisionIntegrations(string assetId)
+        {
+            var actor = User.Identity?.Name ?? "unknown";
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+            if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
+
+            var integrations = await _integrations.ProvisionIntegrationsAsync(assetId, actor, ipAddress, correlationId);
+            return Ok(new { success = true, count = integrations.Count, integrations = integrations.Select(i => new { i.IntegrationId, i.IntegrationType, i.IntegrationState }) });
+        }
+
+        [HttpPost("integrations/{integrationId}/verify")]
+        public async Task<IActionResult> VerifyIntegration(string integrationId)
+        {
+            var integration = await _integrations.VerifyIntegrationAsync(integrationId);
+            return Ok(new { success = true, integrationId = integration.IntegrationId, state = integration.IntegrationState });
+        }
+
+        [HttpPost("{assetId}/reports/generate")]
+        public async Task<IActionResult> GenerateReport(string assetId, [FromBody] GenerateReportRequest request)
+        {
+            var report = await _reporting.GenerateReportAsync(assetId, request.ReportType, request.PeriodStart, request.PeriodEnd);
+            return Ok(report);
+        }
+
+        [HttpPost("{assetId}/reports/subscribe")]
+        public async Task<IActionResult> CreateSubscription(string assetId, [FromBody] CreateSubscriptionRequest request)
+        {
+            var subscribedBy = User.Identity?.Name ?? "unknown";
+            var subscription = await _reporting.CreateSubscriptionAsync(assetId, request.ReportType, request.SubscriptionType, request.Schedule, request.WebhookUrl, subscribedBy);
+            return Ok(new { success = true, subscriptionId = subscription.SubscriptionId });
+        }
+
+        [HttpGet("{assetId}/reports/subscriptions")]
+        public async Task<IActionResult> GetSubscriptions(string assetId)
+        {
+            var subs = await _reporting.GetSubscriptionsAsync(assetId);
+            return Ok(subs);
+        }
+
+        [HttpDelete("reports/subscriptions/{subscriptionId}")]
+        public async Task<IActionResult> CancelSubscription(string subscriptionId)
+        {
+            await _reporting.CancelSubscriptionAsync(subscriptionId);
+            return Ok(new { success = true });
+        }
+
+        [HttpPost("{assetId}/go-live/evaluate")]
+        public async Task<IActionResult> EvaluateGoLiveGate(string assetId)
+        {
+            var result = await _goLiveGate.EvaluateGoLiveReadinessAsync(assetId);
+            return Ok(result);
+        }
+
+        [HttpPost("{assetId}/go-live/activate")]
+        public async Task<IActionResult> ActivateAsset(string assetId)
+        {
+            var actor = User.Identity?.Name ?? "unknown";
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+            if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
+
+            var asset = await _goLiveGate.ActivateAssetAsync(assetId, actor, ipAddress, correlationId);
+            return Ok(new { success = true, assetId = asset.AssetId, state = asset.LifecycleState, activatedAt = asset.ActivatedAt });
+        }
+
+        [HttpPost("{assetId}/state/transition")]
+        public async Task<IActionResult> TransitionState(string assetId, [FromBody] StateTransitionRequest request)
+        {
+            var actor = User.Identity?.Name ?? "unknown";
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
+            if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
+
+            var asset = await _stateMachine.TransitionStateAsync(assetId, request.TargetState, actor, request.ActorRole, ipAddress, correlationId);
+            return Ok(new { success = true, assetId = asset.AssetId, state = asset.LifecycleState });
+        }
+    }
+
+    public class ReviewRequest
+    {
+        public bool Approved { get; set; }
+        public string Notes { get; set; } = string.Empty;
+    }
+
+    public class SignContractRequest
+    {
+        public string SignatureHash { get; set; } = string.Empty;
+    }
+
+    public class StateTransitionRequest
+    {
+        public string TargetState { get; set; } = string.Empty;
+        public string ActorRole { get; set; } = string.Empty;
+    }
+
+    public class RevokeRequest
+    {
+        public string Reason { get; set; } = string.Empty;
+    }
+
+    public class GenerateReportRequest
+    {
+        public string ReportType { get; set; } = string.Empty;
+        public DateTime PeriodStart { get; set; }
+        public DateTime PeriodEnd { get; set; }
+    }
+
+    public class CreateSubscriptionRequest
+    {
+        public string ReportType { get; set; } = string.Empty;
+        public string SubscriptionType { get; set; } = string.Empty;
+        public string Schedule { get; set; } = string.Empty;
+        public string WebhookUrl { get; set; } = string.Empty;
+    }
+}
