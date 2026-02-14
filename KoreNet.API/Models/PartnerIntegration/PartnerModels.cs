@@ -7,6 +7,10 @@ namespace KoreNet.API.Models.PartnerIntegration
     {
         public string OrganizationName { get; set; } = string.Empty;
         public string IntegrationType { get; set; } = string.Empty;
+        public List<string> TargetPlatforms { get; set; } = new(); // KoreNet, KoreNation
+        public Dictionary<string, object> PlatformCapabilities { get; set; } = new();
+        public Dictionary<string, object> PlatformPermissions { get; set; } = new();
+        public Dictionary<string, object> PlatformIntegrations { get; set; } = new();
         public Dictionary<string, object> TechnicalCapabilities { get; set; } = new();
         public List<string> ApisOffered { get; set; } = new();
         public List<string> SupportedProtocols { get; set; } = new();
@@ -97,13 +101,26 @@ namespace KoreNet.API.Models.PartnerIntegration
     {
         public bool Success { get; set; }
         public string PartnerId { get; set; } = string.Empty;
+        public List<string> TargetPlatforms { get; set; } = new();
+        public Dictionary<string, PlatformCredentials> PlatformCredentials { get; set; } = new();
         public string ApiKeyId { get; set; } = string.Empty;
         public string ApiKey { get; set; } = string.Empty;
         public string WebhookSecret { get; set; } = string.Empty;
         public string SigningKeyPublic { get; set; } = string.Empty;
         public string SandboxEndpoint { get; set; } = string.Empty;
+        public Dictionary<string, string> PlatformEndpoints { get; set; } = new();
         public string Status { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
+    }
+
+    public class PlatformCredentials
+    {
+        public string ApiKeyId { get; set; } = string.Empty;
+        public string ApiKey { get; set; } = string.Empty;
+        public string SigningKeyPublic { get; set; } = string.Empty;
+        public List<string> Scopes { get; set; } = new();
+        public string Endpoint { get; set; } = string.Empty;
+        public DateTime ExpiresAt { get; set; }
     }
 
     public class PartnerReviewRequest
@@ -136,6 +153,7 @@ namespace KoreNet.API.Models.PartnerIntegration
         public string ApplicationId { get; set; } = string.Empty;
         public string OrganizationName { get; set; } = string.Empty;
         public string IntegrationType { get; set; } = string.Empty;
+        public List<string> TargetPlatforms { get; set; } = new();
         public string Status { get; set; } = string.Empty;
         public decimal RiskScore { get; set; }
         public DateTime CreatedAt { get; set; }
@@ -251,5 +269,51 @@ namespace KoreNet.API.Models.PartnerIntegration
         public bool SchemaValid { get; set; }
         public bool SignatureValid { get; set; }
         public string Message { get; set; } = string.Empty;
+    }
+
+    public class PlatformCompatibilityResult
+    {
+        public bool IsCompatible { get; set; }
+        public string PartnerType { get; set; } = string.Empty;
+        public List<string> RequestedPlatforms { get; set; } = new();
+        public List<string> AllowedPlatforms { get; set; } = new();
+        public List<string> BlockedPlatforms { get; set; } = new();
+        public string Message { get; set; } = string.Empty;
+    }
+
+    public class PlatformReportResponse
+    {
+        public bool Success { get; set; }
+        public int TotalPartners { get; set; }
+        public int KoreNetPartners { get; set; }
+        public int KoreNationPartners { get; set; }
+        public int DualPlatformPartners { get; set; }
+        public Dictionary<string, PlatformMetricsSummary> PlatformMetrics { get; set; } = new();
+        public DateTime GeneratedAt { get; set; }
+    }
+
+    public class PlatformMetricsSummary
+    {
+        public string Platform { get; set; } = string.Empty;
+        public int ActivePartners { get; set; }
+        public int ActiveIntegrations { get; set; }
+        public decimal AverageLatencyMs { get; set; }
+        public decimal AverageErrorRate { get; set; }
+        public long TotalApiCalls { get; set; }
+        public int Incidents { get; set; }
+        public decimal AverageRiskScore { get; set; }
+    }
+
+    public class PartnerRiskResponse
+    {
+        public bool Success { get; set; }
+        public string PartnerId { get; set; } = string.Empty;
+        public decimal OverallRiskScore { get; set; }
+        public decimal RiskScoreKoreNet { get; set; }
+        public decimal RiskScoreKoreNation { get; set; }
+        public string RiskLevel { get; set; } = string.Empty;
+        public List<string> RiskFactors { get; set; } = new();
+        public List<string> Mitigations { get; set; } = new();
+        public DateTime AssessedAt { get; set; }
     }
 }
