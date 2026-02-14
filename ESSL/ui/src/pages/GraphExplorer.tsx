@@ -4,11 +4,11 @@ import {
   TableCell, TableContainer, TableHead, TableRow, Paper, Chip, CircularProgress,
 } from '@mui/material';
 import { graphClient } from '../api/client';
-import { GraphStats, CriticalityResult } from '../types';
+import { GraphStats, CentralityResult } from '../types';
 
 export default function GraphExplorer() {
   const [stats, setStats] = useState<GraphStats | null>(null);
-  const [centrality, setCentrality] = useState<CriticalityResult[]>([]);
+  const [centrality, setCentrality] = useState<CentralityResult[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -106,8 +106,8 @@ export default function GraphExplorer() {
                 {centrality.map((c, i) => (
                   <TableRow key={c.id}>
                     <TableCell>{i + 1}</TableCell>
-                    <TableCell>{c.entity_name}</TableCell>
-                    <TableCell><Chip label={c.entity_type} size="small" /></TableCell>
+                    <TableCell>{c.name}</TableCell>
+                    <TableCell><Chip label={c.type} size="small" /></TableCell>
                     <TableCell align="right">{c.in_degree}</TableCell>
                     <TableCell align="right">{c.out_degree}</TableCell>
                     <TableCell align="right">{c.total_degree}</TableCell>
