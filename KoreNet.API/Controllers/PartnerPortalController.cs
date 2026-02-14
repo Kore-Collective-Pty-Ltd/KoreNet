@@ -27,6 +27,7 @@ namespace KoreNet.API.Controllers
         private readonly IPartnerObservabilityService _observabilityService;
         private readonly IPartnerMaturityScoringService _maturityService;
         private readonly IPartnerComplianceService _complianceService;
+        private readonly IPlatformCompatibilityEngine _platformEngine;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<PartnerPortalController> _logger;
 
@@ -38,6 +39,7 @@ namespace KoreNet.API.Controllers
             IPartnerObservabilityService observabilityService,
             IPartnerMaturityScoringService maturityService,
             IPartnerComplianceService complianceService,
+            IPlatformCompatibilityEngine platformEngine,
             IAuditTrail auditTrail,
             ILogger<PartnerPortalController> logger)
         {
@@ -48,6 +50,7 @@ namespace KoreNet.API.Controllers
             _observabilityService = observabilityService;
             _maturityService = maturityService;
             _complianceService = complianceService;
+            _platformEngine = platformEngine;
             _auditTrail = auditTrail;
             _logger = logger;
         }
@@ -75,7 +78,10 @@ namespace KoreNet.API.Controllers
                     partner.PartnerId, partner.OrganizationName, partner.IntegrationType,
                     partner.Status, partner.Tier, partner.MaturityScore, partner.RiskScore,
                     partner.SandboxEnabled, partner.SandboxEndpoint,
-                    partner.CreatedAt, partner.ActivatedAt
+                    partner.CreatedAt, partner.ActivatedAt,
+                    TargetPlatforms = ParsePlatforms(partner.TargetPlatforms),
+                    PlatformEndpoints = ParseJson(partner.PlatformEndpoints),
+                    PlatformRateLimits = ParseJson(partner.PlatformRateLimits)
                 },
                 integrations = integrations.Select(i => new
                 {
@@ -283,6 +289,84 @@ namespace KoreNet.API.Controllers
             var totalCount = await _db.PartnerAuditTrail.CountAsync(l => l.PartnerId == partnerId);
 
             return Ok(new { success = true, logs, totalCount, page, pageSize });
+        }
+
+        [HttpGet("{partnerId}/platform-metrics")]
+        public async Task<IActionResult> GetPlatformMetrics(string partnerId, [FromQuery] string? platform = null)
+        {
+            var partner = await _db.Partners.FirstOrDefaultAsync(p => p.PartnerId == partnerId);
+            if (partner == null)
+                return NotFound(new { success = false, message = "Partner not found" });
+
+            var targetPlatforms = ParsePlatforms(partner.TargetPlatforms);
+            var metrics = await _observabilityService.GetMetricsSummaryAsync(partnerId);
+
+            var platformMetrics = new Dictionary<string, object>();
+            foreach (var p in targetPlatforms)
+            {
+                if (!string.IsNullOrEmpty(platform) && p != platform) continue;
+                platformMetrics[p] = new
+                {
+                    latencyMs = metrics.AvgLatencyMs,
+                    errorRate = metrics.ErrorRate,
+                    throughputRpm = metrics.ThroughputRpm,
+                    healthStatus = metrics.HealthStatus
+                };
+            }
+
+            return Ok(new
+            {
+                success = true,
+                partnerId,
+                targetPlatforms,
+                platformMetrics,
+                endpoints = ParseJson(partner.PlatformEndpoints),
+                rateLimits = ParseJson(partner.PlatformRateLimits)
+            });
+        }
+
+        [HttpGet("{partnerId}/platform-credentials")]
+        public async Task<IActionResult> GetPlatformCredentials(string partnerId)
+        {
+            var credentials = await _db.PartnerCredentials
+                .Where(c => c.PartnerId == partnerId && c.Status == "active" && !string.IsNullOrEmpty(c.Platform))
+                .Select(c => new
+                {
+                    c.CredentialId,
+                    c.CredentialType,
+                    c.Platform,
+                    Scopes = c.PlatformScopes,
+                    c.Status,
+                    c.IssuedAt,
+                    c.ExpiresAt
+                })
+                .ToListAsync();
+
+            return Ok(new { success = true, credentials });
+        }
+
+        private static List<string> ParsePlatforms(string json)
+        {
+            try
+            {
+                return JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
+            }
+            catch
+            {
+                return new List<string>();
+            }
+        }
+
+        private static Dictionary<string, object> ParseJson(string json)
+        {
+            try
+            {
+                return JsonSerializer.Deserialize<Dictionary<string, object>>(json) ?? new();
+            }
+            catch
+            {
+                return new();
+            }
         }
     }
 }
