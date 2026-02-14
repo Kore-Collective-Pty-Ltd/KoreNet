@@ -550,7 +550,10 @@ def execute_mx_message_dispatch(
         logger.info(f"Dispatching MX message {mx_message_id} via Kore Router...")
         response = requests.post(url, data=body, headers=headers, timeout=60)
         if response.status_code in [200, 201, 202]:
-            result = response.json()
+            try:
+                result = response.json()
+            except Exception:
+                result = {}
             logger.info("MX message dispatched successfully via Kore Router")
             return {
                 "success": True,
