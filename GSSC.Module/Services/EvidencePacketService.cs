@@ -11,17 +11,20 @@ namespace GSSC.Module.Services;
 public sealed class EvidencePacketService : IEvidencePacketService
 {
     private readonly GSSCDbContext _db;
+    private readonly ISimulationContext _simCtx;
     private readonly ILogger<EvidencePacketService> _logger;
 
-    public EvidencePacketService(GSSCDbContext db, ILogger<EvidencePacketService> logger)
+    public EvidencePacketService(GSSCDbContext db, ISimulationContext simCtx, ILogger<EvidencePacketService> logger)
     {
         _db = db;
+        _simCtx = simCtx;
         _logger = logger;
     }
 
     public async Task<EvidencePacketRecord> GeneratePacketAsync(string packetType, string triggerEvent, Dictionary<string, object> content)
     {
-        var packetId = $"GSSC-EVD-{Guid.NewGuid():N}"[..30];
+        var prefix = _simCtx.IsSimulation ? "SIM-EVD" : "GSSC-EVD";
+        var packetId = $"{prefix}-{Guid.NewGuid():N}"[..30];
         var contentJson = JsonSerializer.Serialize(content);
         var contentHash = ComputeHash(contentJson);
         var signature = ComputeSignature(packetId, contentHash);
@@ -45,6 +48,7 @@ public sealed class EvidencePacketService : IEvidencePacketService
             ModeAtGeneration = latestMode?.Mode ?? "NORMAL",
             SriAtGeneration = latestSRI?.OverallScore ?? 0,
             GeneratedAt = DateTime.UtcNow,
+            IsSimulation = _simCtx.IsSimulation,
             RetainUntil = DateTime.UtcNow.AddDays(2555)
         };
 
@@ -74,7 +78,7 @@ public sealed class EvidencePacketService : IEvidencePacketService
     public async Task<List<EvidencePacketRecord>> GetPacketsByTypeAsync(string packetType, int limit)
     {
         var packets = await _db.SystemicEvidencePackets
-            .Where(p => p.PacketType == packetType)
+            .Where(p => p.PacketType == packetType && !p.IsSimulation)
             .OrderByDescending(p => p.GeneratedAt)
             .Take(limit)
             .ToListAsync();
