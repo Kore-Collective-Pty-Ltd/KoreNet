@@ -93,6 +93,7 @@ public class LiquidityPoolRules
 
 public class BroadcastConfig
 {
+    public string FabricEndpoint { get; set; } = string.Empty;
     public BroadcastTargets BroadcastTargets { get; set; } = new();
     public BroadcastGating Gating { get; set; } = new();
 }

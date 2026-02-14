@@ -2,6 +2,7 @@ namespace KoreVault.CreditReconciliation.Models;
 
 public class VaultBalance
 {
+    public Guid Id { get; set; } = Guid.NewGuid();
     public string VaultId { get; set; } = string.Empty;
     public string Currency { get; set; } = string.Empty;
     public decimal Balance { get; set; }
