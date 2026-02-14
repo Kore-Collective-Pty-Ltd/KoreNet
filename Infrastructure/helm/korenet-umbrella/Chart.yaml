@@ -939,3 +939,8 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/international-receptors"
     condition: international-receptors.enabled
+  # Bank Onboarding Platform - Isolated external intake, validation, and provisioning
+  - name: bank-onboarding
+    version: 7.7.7
+    repository: "file://./charts/bank-onboarding"
+    condition: bank-onboarding.enabled
