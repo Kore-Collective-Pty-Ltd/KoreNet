@@ -235,6 +235,8 @@ namespace Fabric.Data.Data
                 public DbSet<SreMetricsSnapshotEntity> SreMetricsSnapshots { get; set; }
                 public DbSet<RailMaturityScoreEntity> RailMaturityScores { get; set; }
                 public DbSet<PlatformAuditTrailEntity> PlatformAuditTrail { get; set; }
+                public DbSet<PlaybookDocumentEntity> PlaybookDocuments { get; set; }
+                public DbSet<PlaybookAuditEntity> PlaybookAuditEntries { get; set; }
 
                 protected override void OnModelCreating(ModelBuilder model)
         {

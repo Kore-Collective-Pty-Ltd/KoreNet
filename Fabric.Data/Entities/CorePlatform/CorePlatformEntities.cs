@@ -649,4 +649,79 @@ namespace Fabric.Data.Entities.CorePlatform
 
         public DateTime OccurredAt { get; set; } = DateTime.UtcNow;
     }
+
+    [Table("playbook_documents")]
+    public class PlaybookDocumentEntity
+    {
+        [Key]
+        [MaxLength(64)]
+        public string DocumentId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(128)]
+        public string Slug { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(256)]
+        public string Title { get; set; } = string.Empty;
+
+        [Required]
+        public string Content { get; set; } = string.Empty;
+
+        [MaxLength(128)]
+        public string ContentHash { get; set; } = string.Empty;
+
+        public int Version { get; set; } = 1;
+
+        [MaxLength(32)]
+        public string Status { get; set; } = "draft";
+
+        [MaxLength(64)]
+        public string Category { get; set; } = "operations";
+
+        [Column(TypeName = "jsonb")]
+        public string Tags { get; set; } = "[]";
+
+        [MaxLength(512)]
+        public string ChangeReason { get; set; } = string.Empty;
+
+        [MaxLength(256)]
+        public string ModifiedBy { get; set; } = string.Empty;
+
+        public DateTime? LastSyncedAt { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    }
+
+    [Table("playbook_audit_entries")]
+    public class PlaybookAuditEntity
+    {
+        [Key]
+        [MaxLength(64)]
+        public string AuditId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(128)]
+        public string DocumentSlug { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(32)]
+        public string Action { get; set; } = string.Empty;
+
+        [MaxLength(256)]
+        public string ActorId { get; set; } = string.Empty;
+
+        [MaxLength(32)]
+        public string ActorType { get; set; } = "user";
+
+        public int Version { get; set; }
+
+        [MaxLength(128)]
+        public string ContentHash { get; set; } = string.Empty;
+
+        [Column(TypeName = "jsonb")]
+        public string Details { get; set; } = "{}";
+
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+    }
 }
