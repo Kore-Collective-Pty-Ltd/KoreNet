@@ -108,6 +108,8 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IEscrowEngineService, 
 builder.Services.AddScoped<global::Common.Fabric.Services.IConfigMapVaultService, global::Common.Fabric.Services.ConfigMapVaultService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IConfigMapUpdateService, global::Common.Fabric.Services.ConfigMapUpdateService>();
 
+builder.Services.AddSingleton<global::Common.Fabric.SettlementTruth.IKoreDoctorGatewayResolver, global::Common.Fabric.SettlementTruth.KoreDoctorGatewayResolver>();
+builder.Services.AddScoped<global::Common.Fabric.SettlementTruth.IKoreDoctorService, global::Common.Fabric.SettlementTruth.KoreDoctorService>();
 builder.Services.AddScoped<global::Common.Fabric.SettlementTruth.IPasaRailExecutionService, global::Common.Fabric.SettlementTruth.PasaRailExecutionService>();
 builder.Services.AddScoped<global::Common.Fabric.SettlementTruth.INodeDeskVerificationService, global::Common.Fabric.SettlementTruth.NodeDeskVerificationService>();
 builder.Services.AddScoped<global::Common.Fabric.SettlementTruth.IUetrHubNodeCommunicationService, global::Common.Fabric.SettlementTruth.UetrHubNodeCommunicationService>();
@@ -197,7 +199,7 @@ builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IRailsSyncService, 
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IUniversalSettlementService, KoreNet.API.Services.CorePlatform.UniversalSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IConfigMapGovernanceService, KoreNet.API.Services.CorePlatform.ConfigMapGovernanceService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IModuleRegistryService, KoreNet.API.Services.CorePlatform.ModuleRegistryService>();
-builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IReportingService, KoreNet.API.Services.CorePlatform.ReportingPlatformService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IReportingPlatformService, KoreNet.API.Services.CorePlatform.ReportingPlatformService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISentinelChatService, KoreNet.API.Services.CorePlatform.SentinelChatService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISreMonitoringService, KoreNet.API.Services.CorePlatform.SreMonitoringService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IRailMaturityScoringService, KoreNet.API.Services.CorePlatform.RailMaturityScoringService>();
