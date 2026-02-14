@@ -17,7 +17,7 @@ securityContext:
   capabilities:
     drop:
     - ALL
-  readOnlyRootFilesystem: true
+  readOnlyRootFilesystem: false
   runAsNonRoot: true
   runAsUser: 1000
   allowPrivilegeEscalation: false
@@ -27,7 +27,7 @@ service:
   type: ClusterIP
   http:
     port: 5014
-    targetPort: 5014
+    targetPort: 8081
 ingress:
   enabled: true
   className: nginx

@@ -1,0 +1,73 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bank-onboarding
+  labels:
+    app.kubernetes.io/name: bank-onboarding
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/enable-owasp-core-rules: "true"
+    nginx.ingress.kubernetes.io/modsecurity-snippet: |
+      SecRuleEngine On
+      SecRule REQUEST_HEADERS:Content-Type "text/plain" "id:1,phase:1,deny,status:403"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/http2-push-preload: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - secretName: wildcardcloudcert
+      hosts:
+        - bank.korenet.cloud
+  rules:
+    - host: bank.korenet.cloud
+      http:
+        paths:
+          - path: /apply
+            pathType: Prefix
+            backend:
+              service:
+                name: bank-onboarding
+                port:
+                  number: {{ .Values.service.port }}
+          - path: /status
+            pathType: Prefix
+            backend:
+              service:
+                name: bank-onboarding
+                port:
+                  number: {{ .Values.service.port }}
+          - path: /verify
+            pathType: Prefix
+            backend:
+              service:
+                name: bank-onboarding
+                port:
+                  number: {{ .Values.service.port }}
+          - path: /upload
+            pathType: Prefix
+            backend:
+              service:
+                name: bank-onboarding
+                port:
+                  number: {{ .Values.service.port }}
+          - path: /api/onboard
+            pathType: Prefix
+            backend:
+              service:
+                name: bank-onboarding
+                port:
+                  number: {{ .Values.service.port }}
+          - path: /api/bank-onboarding-admin
+            pathType: Prefix
+            backend:
+              service:
+                name: bank-onboarding
+                port:
+                  number: {{ .Values.service.port }}
+{{- end }}
