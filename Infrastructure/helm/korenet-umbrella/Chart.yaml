@@ -1049,3 +1049,8 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/validation-gate"
     condition: validation-gate.enabled
+  # ALIE - Autonomous Liquidity Intelligence Engine
+  - name: alie
+    version: 7.7.7
+    repository: "file://./charts/alie"
+    condition: alie.enabled
