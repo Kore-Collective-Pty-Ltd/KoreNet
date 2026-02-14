@@ -304,6 +304,77 @@ export const partnerIntegrationService = {
     api.get<any>(`/partner-portal/${partnerId}/logs?page=${page || 1}`, token),
 };
 
+export const entityIntegrationService = {
+  apply: (data: any) =>
+    api.post<any>('/entity/apply', data),
+
+  getStatus: (applicationId: string) =>
+    api.get<any>(`/entity/status/${applicationId}`),
+
+  verify: (applicationId: string) =>
+    api.post<any>('/entity/verify', { applicationId }),
+
+  upload: (applicationId: string, file: File, documentType: string, token: string) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('documentType', documentType);
+    return api.post<any>(`/entity/upload/${applicationId}`, formData, token);
+  },
+
+  listApplications: (token: string, status?: string, entityClass?: string, page?: number) => {
+    const params = new URLSearchParams();
+    if (status) params.append('status', status);
+    if (entityClass) params.append('entityClass', entityClass);
+    if (page) params.append('page', page.toString());
+    return api.get<any>(`/entity/admin/applications?${params.toString()}`, token);
+  },
+
+  reviewApplication: (data: { applicationId: string; action: string; notes: string }, token: string) =>
+    api.post<any>('/entity/admin/review', data, token),
+
+  onboard: (applicationId: string, token: string) =>
+    api.post<any>('/entity/onboard', { applicationId }, token),
+
+  getEntity: (entityId: string, token: string) =>
+    api.get<any>(`/entity/${entityId}`, token),
+
+  getDirectory: (token: string) =>
+    api.get<any>('/entity/directory', token),
+
+  setupIntegration: (data: any, token: string) =>
+    api.post<any>('/entity/admin/integration/setup', data, token),
+
+  testIntegration: (data: { entityId: string; integrationId: string; testPayload?: string }, token: string) =>
+    api.post<any>('/entity/admin/integration/test', data, token),
+
+  getMonitoring: (entityId: string, token: string) =>
+    api.get<any>(`/entity/admin/monitoring/${entityId}`, token),
+
+  recordMetrics: (entityId: string, token: string) =>
+    api.post<any>(`/entity/admin/monitoring/${entityId}/record`, {}, token),
+
+  assessRisk: (entityId: string, token: string) =>
+    api.post<any>(`/entity/admin/risk/${entityId}/assess`, {}, token),
+
+  createPolicy: (data: any, token: string) =>
+    api.post<any>('/entity/admin/governance/policy', data, token),
+
+  getPolicies: (entityId: string, token: string) =>
+    api.get<any>(`/entity/admin/governance/${entityId}/policies`, token),
+
+  rotateCredential: (data: { entityId: string; credentialType: string }, token: string) =>
+    api.post<any>('/entity/admin/credential/rotate', data, token),
+
+  generateReport: (data: { entityId: string; reportType: string }, token: string) =>
+    api.post<any>('/entity/admin/report', data, token),
+
+  suspendEntity: (entityId: string, reason: string, token: string) =>
+    api.post<any>(`/entity/admin/${entityId}/suspend`, { reason }, token),
+
+  reactivateEntity: (entityId: string, token: string) =>
+    api.post<any>(`/entity/admin/${entityId}/reactivate`, {}, token),
+};
+
 export const internationalReceptorsService = {
   getStatus: (token: string) =>
     api.get('/international-receptors/status', token),
