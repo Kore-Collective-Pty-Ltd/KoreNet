@@ -16,6 +16,7 @@ import AccountProperties from './components/AccountProperties';
 import JPMorganTreasuryBlackscreen from './components/JPMorganTreasuryBlackscreen';
 import InternationalReceptorsDashboard from './components/InternationalReceptorsDashboard';
 import InternationalSwiftTransfer from './components/InternationalSwiftTransfer';
+import BankOnboardingAdmin from './components/BankOnboardingAdmin';
 import './App.css';
 
 interface User {
@@ -63,6 +64,7 @@ function AppContent() {
               <a href="/jpm-treasury" className="nav-link">JPM Treasury</a>
               <a href="/international-receptors" className="nav-link">IRR</a>
               <a href="/swift-transfer" className="nav-link">SWIFT</a>
+              <a href="/bank-onboarding" className="nav-link">Bank Onboarding</a>
               <a href="/chat" className="nav-link">Chat</a>
               <a href="/profile" className="nav-link">Profile</a>
             </nav>
@@ -167,6 +169,12 @@ function AppContent() {
             path="/swift-transfer" 
             element={
               user ? <InternationalSwiftTransfer user={user} /> : <Navigate to="/login" />
+            } 
+          />
+          <Route 
+            path="/bank-onboarding" 
+            element={
+              user ? <BankOnboardingAdmin user={user} /> : <Navigate to="/login" />
             } 
           />
           <Route 
