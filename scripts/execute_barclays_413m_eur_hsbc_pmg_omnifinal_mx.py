@@ -71,7 +71,7 @@ PAYMENT_RAIL = "SWIFT_MX"
 SOURCE_TREASURY = {
     "vault_id": "VAULT-BARCLAYS-KC-EUR-01",
     "bank_name": "Barclays Bank PLC",
-    "swift_bic": "BABORJX",
+    "swift_bic": "BABORJXX",
     "account_number": "BARC-KC-TREASURY-1765030592",
     "account_name": "KORE COLLECTIVE PTY LTD",
     "country": "ZA",
@@ -533,10 +533,10 @@ def execute_mx_message_dispatch(
             "accountNumber": SOURCE_TREASURY["account_number"],
         },
         "creditor": {
-            "name": f"{DESTINATION_TREASURY['beneficiary_name']}",
-            "bic": DESTINATION_TREASURY["swift_bic"],
-            "country": "GB",
-            "iban": DESTINATION_TREASURY["account_number"],
+            "name": BENEFICIARY["name"],
+            "bic": BENEFICIARY["swift_bic"],
+            "country": BENEFICIARY["country"],
+            "iban": BENEFICIARY["iban"],
         },
         "remittanceInformation": f"MX103CT EUR {PAYMENT_AMOUNT} T+0 OmniFinal {kore_id}",
         "approvedExecution": True,
@@ -550,7 +550,10 @@ def execute_mx_message_dispatch(
         logger.info(f"Dispatching MX message {mx_message_id} via Kore Router...")
         response = requests.post(url, data=body, headers=headers, timeout=60)
         if response.status_code in [200, 201, 202]:
-            result = response.json()
+            try:
+                result = response.json()
+            except Exception:
+                result = {}
             logger.info("MX message dispatched successfully via Kore Router")
             return {
                 "success": True,

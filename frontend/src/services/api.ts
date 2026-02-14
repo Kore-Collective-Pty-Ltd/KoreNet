@@ -203,6 +203,195 @@ export const monitoringService = {
     api.get('/monitoring/alerts', token),
 };
 
+export const bankOnboardingService = {
+  listApplications: (token: string, status?: string, search?: string, page?: number) => {
+    const params = new URLSearchParams();
+    if (status) params.append('status', status);
+    if (search) params.append('search', search);
+    if (page) params.append('page', page.toString());
+    return api.get<any>(`/bank-onboarding-admin/applications?${params.toString()}`, token);
+  },
+
+  getApplicationDetail: (applicationId: string, token: string) =>
+    api.get<any>(`/bank-onboarding-admin/applications/${applicationId}`, token),
+
+  reviewApplication: (applicationId: string, data: { action: string; notes: string }, token: string) =>
+    api.post<any>(`/bank-onboarding-admin/applications/${applicationId}/review`, data, token),
+
+  getAuditTrail: (applicationId: string, token: string) =>
+    api.get<any>(`/bank-onboarding-admin/applications/${applicationId}/audit`, token),
+
+  getMetrics: (token: string) =>
+    api.get<any>('/bank-onboarding-admin/metrics', token),
+};
+
+export const partnerIntegrationService = {
+  apply: (data: any) =>
+    api.post<any>('/partner/apply', data),
+
+  getStatus: (applicationId: string) =>
+    api.get<any>(`/partner/status/${applicationId}`),
+
+  verify: (applicationId: string) =>
+    api.post<any>('/partner/verify', { applicationId }),
+
+  listApplications: (token: string, status?: string, page?: number) => {
+    const params = new URLSearchParams();
+    if (status) params.append('status', status);
+    if (page) params.append('page', page.toString());
+    return api.get<any>(`/partner-admin/applications?${params.toString()}`, token);
+  },
+
+  getApplication: (applicationId: string, token: string) =>
+    api.get<any>(`/partner-admin/applications/${applicationId}`, token),
+
+  reviewApplication: (applicationId: string, data: { action: string; notes: string; requestedInfo?: string[] }, token: string) =>
+    api.post<any>(`/partner-admin/applications/${applicationId}/review`, data, token),
+
+  provisionPartner: (applicationId: string, token: string) =>
+    api.post<any>(`/partner-admin/applications/${applicationId}/provision`, {}, token),
+
+  listPartners: (token: string, status?: string, page?: number) => {
+    const params = new URLSearchParams();
+    if (status) params.append('status', status);
+    if (page) params.append('page', page.toString());
+    return api.get<any>(`/partner-admin/partners?${params.toString()}`, token);
+  },
+
+  getPartner: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}`, token),
+
+  suspendPartner: (partnerId: string, reason: string, token: string) =>
+    api.post<any>(`/partner-admin/partners/${partnerId}/suspend`, { reason }, token),
+
+  reactivatePartner: (partnerId: string, token: string) =>
+    api.post<any>(`/partner-admin/partners/${partnerId}/reactivate`, {}, token),
+
+  getPartnerHealth: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}/health`, token),
+
+  getPartnerRisk: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}/risk`, token),
+
+  getPartnerMaturity: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}/maturity`, token),
+
+  getPartnerCompliance: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}/compliance`, token),
+
+  getPlatformReport: (token: string) =>
+    api.get<any>('/partner-admin/platform/report', token),
+
+  getPartnerPlatformReport: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}/platform-report`, token),
+
+  validatePlatformCompatibility: (partnerId: string, token: string) =>
+    api.post<any>(`/partner-admin/partners/${partnerId}/validate-platform`, {}, token),
+
+  getPartnerPlatformRisk: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}/risk-platforms`, token),
+
+  getPlatformMetrics: (partnerId: string, token: string, platform?: string) => {
+    const params = platform ? `?platform=${platform}` : '';
+    return api.get<any>(`/partner-portal/${partnerId}/platform-metrics${params}`, token);
+  },
+
+  getPlatformCredentials: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-portal/${partnerId}/platform-credentials`, token),
+
+  getDashboard: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-portal/${partnerId}/dashboard`, token),
+
+  getIntegrations: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-portal/${partnerId}/integrations`, token),
+
+  createIntegration: (partnerId: string, data: any, token: string) =>
+    api.post<any>(`/partner-portal/${partnerId}/integrations`, data, token),
+
+  testIntegration: (partnerId: string, integrationId: string, data: any, token: string) =>
+    api.post<any>(`/partner-portal/${partnerId}/integrations/${integrationId}/test`, data, token),
+
+  rotateCredential: (partnerId: string, credentialType: string, token: string) =>
+    api.post<any>(`/partner-portal/${partnerId}/credentials/rotate`, { credentialType }, token),
+
+  getMetrics: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-portal/${partnerId}/metrics`, token),
+
+  getLogs: (partnerId: string, token: string, page?: number) =>
+    api.get<any>(`/partner-portal/${partnerId}/logs?page=${page || 1}`, token),
+};
+
+export const entityIntegrationService = {
+  apply: (data: any) =>
+    api.post<any>('/entity/apply', data),
+
+  getStatus: (applicationId: string) =>
+    api.get<any>(`/entity/status/${applicationId}`),
+
+  verify: (applicationId: string) =>
+    api.post<any>('/entity/verify', { applicationId }),
+
+  upload: (applicationId: string, file: File, documentType: string, token: string) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('documentType', documentType);
+    return api.post<any>(`/entity/upload/${applicationId}`, formData, token);
+  },
+
+  listApplications: (token: string, status?: string, entityClass?: string, page?: number) => {
+    const params = new URLSearchParams();
+    if (status) params.append('status', status);
+    if (entityClass) params.append('entityClass', entityClass);
+    if (page) params.append('page', page.toString());
+    return api.get<any>(`/entity/admin/applications?${params.toString()}`, token);
+  },
+
+  reviewApplication: (data: { applicationId: string; action: string; notes: string }, token: string) =>
+    api.post<any>('/entity/admin/review', data, token),
+
+  onboard: (applicationId: string, token: string) =>
+    api.post<any>('/entity/onboard', { applicationId }, token),
+
+  getEntity: (entityId: string, token: string) =>
+    api.get<any>(`/entity/${entityId}`, token),
+
+  getDirectory: (token: string) =>
+    api.get<any>('/entity/directory', token),
+
+  setupIntegration: (data: any, token: string) =>
+    api.post<any>('/entity/admin/integration/setup', data, token),
+
+  testIntegration: (data: { entityId: string; integrationId: string; testPayload?: string }, token: string) =>
+    api.post<any>('/entity/admin/integration/test', data, token),
+
+  getMonitoring: (entityId: string, token: string) =>
+    api.get<any>(`/entity/admin/monitoring/${entityId}`, token),
+
+  recordMetrics: (entityId: string, token: string) =>
+    api.post<any>(`/entity/admin/monitoring/${entityId}/record`, {}, token),
+
+  assessRisk: (entityId: string, token: string) =>
+    api.post<any>(`/entity/admin/risk/${entityId}/assess`, {}, token),
+
+  createPolicy: (data: any, token: string) =>
+    api.post<any>('/entity/admin/governance/policy', data, token),
+
+  getPolicies: (entityId: string, token: string) =>
+    api.get<any>(`/entity/admin/governance/${entityId}/policies`, token),
+
+  rotateCredential: (data: { entityId: string; credentialType: string }, token: string) =>
+    api.post<any>('/entity/admin/credential/rotate', data, token),
+
+  generateReport: (data: { entityId: string; reportType: string }, token: string) =>
+    api.post<any>('/entity/admin/report', data, token),
+
+  suspendEntity: (entityId: string, reason: string, token: string) =>
+    api.post<any>(`/entity/admin/${entityId}/suspend`, { reason }, token),
+
+  reactivateEntity: (entityId: string, token: string) =>
+    api.post<any>(`/entity/admin/${entityId}/reactivate`, {}, token),
+};
+
 export const internationalReceptorsService = {
   getStatus: (token: string) =>
     api.get('/international-receptors/status', token),
