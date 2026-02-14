@@ -316,26 +316,7 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        /// <summary>
-        /// Universal settlement initiation endpoint.
-        /// Alias for /api/settlement/initiate with universal settlement workflow.
-        /// </summary>
-        [HttpPost("api/universal-settlement/initiate")]
-        public async Task<IActionResult> InitiateUniversalSettlement([FromBody] SettlementInitiateRequest request)
-        {
-            try
-            {
-                _logger.LogInformation("Universal settlement initiation for KoreID: {KoreId}", request.KoreId);
-
-                // Delegate to the standard initiate endpoint
-                return await InitiateSettlement(request);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error in universal settlement initiation");
-                return StatusCode(500, new { error = "Universal settlement initiation failed", details = ex.Message });
-            }
-        }
+        // Universal settlement endpoint moved to PaymentOpsController for DI resilience
 
         /// <summary>
         /// V1 settlement creation endpoint.
