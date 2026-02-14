@@ -29,6 +29,7 @@ public class GSSCDbContext : DbContext
                 .HasDatabaseName("IX_signal_dedup");
             entity.HasIndex(e => e.Timestamp);
             entity.HasIndex(e => e.Category);
+            entity.HasIndex(e => e.IsSimulation).HasDatabaseName("IX_signal_simulation");
         });
 
         modelBuilder.Entity<SystemicIndex>(entity =>
@@ -44,6 +45,7 @@ public class GSSCDbContext : DbContext
             entity.Property(e => e.DependencyFragilityScore).HasPrecision(10, 4);
             entity.Property(e => e.IdentityAnomalyScore).HasPrecision(10, 4);
             entity.Property(e => e.SovereignConstraintScore).HasPrecision(10, 4);
+            entity.HasIndex(e => e.IsSimulation).HasDatabaseName("IX_index_simulation");
         });
 
         modelBuilder.Entity<SystemicMode>(entity =>
@@ -53,6 +55,7 @@ public class GSSCDbContext : DbContext
             entity.HasIndex(e => e.ModeId).IsUnique();
             entity.HasIndex(e => e.TransitionedAt);
             entity.Property(e => e.SriAtTransition).HasPrecision(10, 4);
+            entity.HasIndex(e => e.IsSimulation).HasDatabaseName("IX_mode_simulation");
         });
 
         modelBuilder.Entity<SystemicDecision>(entity =>
@@ -63,6 +66,7 @@ public class GSSCDbContext : DbContext
             entity.HasIndex(e => e.Status);
             entity.HasIndex(e => e.ControlLoop);
             entity.Property(e => e.SriAtDecision).HasPrecision(10, 4);
+            entity.HasIndex(e => e.IsSimulation).HasDatabaseName("IX_decision_simulation");
         });
 
         modelBuilder.Entity<SystemicDirective>(entity =>
@@ -73,6 +77,7 @@ public class GSSCDbContext : DbContext
             entity.HasIndex(e => e.IdempotencyKey).IsUnique();
             entity.HasIndex(e => e.Status);
             entity.HasIndex(e => e.TargetSubsystem);
+            entity.HasIndex(e => e.IsSimulation).HasDatabaseName("IX_directive_simulation");
         });
 
         modelBuilder.Entity<SystemicIncident>(entity =>
@@ -82,6 +87,7 @@ public class GSSCDbContext : DbContext
             entity.HasIndex(e => e.IncidentId).IsUnique();
             entity.HasIndex(e => e.Status);
             entity.HasIndex(e => e.Severity);
+            entity.HasIndex(e => e.IsSimulation).HasDatabaseName("IX_incident_simulation");
         });
 
         modelBuilder.Entity<SystemicEvidencePacket>(entity =>
@@ -92,6 +98,7 @@ public class GSSCDbContext : DbContext
             entity.HasIndex(e => e.PacketType);
             entity.HasIndex(e => e.GeneratedAt);
             entity.Property(e => e.SriAtGeneration).HasPrecision(10, 4);
+            entity.HasIndex(e => e.IsSimulation).HasDatabaseName("IX_evidence_simulation");
         });
     }
 }
