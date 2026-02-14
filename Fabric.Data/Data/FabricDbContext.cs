@@ -11,6 +11,7 @@ using Fabric.Data.Entities.EntityIntegration;
 using Fabric.Data.Entities.CorePlatform;
 using Fabric.Data.Entities.NationOnboarding;
 using Fabric.Data.Entities.AssetLifecycle;
+using Fabric.Data.Entities.UnifiedOnboarding;
 
 using Fabric.Data.Entities.LedgerAssertion;
 using RailSync.Module.Entities;
@@ -318,6 +319,13 @@ namespace Fabric.Data.Data
                 public DbSet<AssetTokenisationRecordEntity> AssetTokenisationRecords { get; set; }
                 public DbSet<AssetMonetisationRecordEntity> AssetMonetisationRecords { get; set; }
                 public DbSet<AssetMonitoringEventEntity> AssetMonitoringEvents { get; set; }
+
+                // Unified Onboarding Orchestrator - Cross-entity onboarding, negotiation, and governance (Version 7.7.7)
+                public DbSet<OnboardingCaseEntity> OnboardingCases { get; set; }
+                public DbSet<OnboardingStateEventEntity> OnboardingStateEvents { get; set; }
+                public DbSet<OnboardingArtifactEntity> OnboardingArtifacts { get; set; }
+                public DbSet<OnboardingApprovalEntity> OnboardingApprovals { get; set; }
+                public DbSet<OnboardingTaskEntity> OnboardingTasks { get; set; }
 
                 protected override void OnModelCreating(ModelBuilder model)
         {
