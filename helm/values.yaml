@@ -276,7 +276,7 @@ microservices:
 postgresql:
   enabled: true
   auth:
-    postgresPassword: "secure-postgres-password"
+    postgresPassword: "S!exy!@#12345"
     database: korenet
   primary:
     persistence:
