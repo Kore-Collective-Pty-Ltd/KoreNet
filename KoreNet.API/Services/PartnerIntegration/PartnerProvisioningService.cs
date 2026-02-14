@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -32,6 +33,8 @@ namespace KoreNet.API.Services.PartnerIntegration
         public string WebhookSecret { get; set; } = string.Empty;
         public string SigningKeyPublic { get; set; } = string.Empty;
         public string SandboxEndpoint { get; set; } = string.Empty;
+        public List<string> TargetPlatforms { get; set; } = new();
+        public Dictionary<string, string> PlatformEndpoints { get; set; } = new();
         public string Message { get; set; } = string.Empty;
     }
 
@@ -50,17 +53,20 @@ namespace KoreNet.API.Services.PartnerIntegration
         private readonly FabricDbContext _db;
         private readonly IKoreIdService _koreIdService;
         private readonly IAuditTrail _auditTrail;
+        private readonly IPlatformCompatibilityEngine _platformEngine;
         private readonly ILogger<PartnerProvisioningService> _logger;
 
         public PartnerProvisioningService(
             FabricDbContext db,
             IKoreIdService koreIdService,
             IAuditTrail auditTrail,
+            IPlatformCompatibilityEngine platformEngine,
             ILogger<PartnerProvisioningService> logger)
         {
             _db = db;
             _koreIdService = koreIdService;
             _auditTrail = auditTrail;
+            _platformEngine = platformEngine;
             _logger = logger;
         }
 
@@ -79,6 +85,18 @@ namespace KoreNet.API.Services.PartnerIntegration
             var webhookSecret = GenerateSecureToken(32);
             var signingKeyPair = GenerateSigningKeyPair();
 
+            var targetPlatforms = ParsePlatforms(application.TargetPlatforms);
+            if (targetPlatforms.Count == 0)
+                targetPlatforms = new List<string> { "KoreNet" };
+
+            var compatibility = _platformEngine.ValidateCompatibility(application.IntegrationType, targetPlatforms);
+            if (!compatibility.IsCompatible)
+                return new PartnerProvisionResult { Success = false, Message = compatibility.Message };
+
+            var platformScopes = _platformEngine.GetPlatformProvisioningScopes(targetPlatforms);
+            var platformEndpoints = _platformEngine.GetPlatformEndpoints(partnerId, targetPlatforms);
+            var platformRateLimits = _platformEngine.GetPlatformRateLimits(targetPlatforms);
+
             var partner = new PartnerEntity
             {
                 PartnerId = partnerId,
@@ -87,6 +105,12 @@ namespace KoreNet.API.Services.PartnerIntegration
                 IntegrationType = application.IntegrationType,
                 Status = "active",
                 Tier = "standard",
+                TargetPlatforms = application.TargetPlatforms,
+                PlatformCapabilities = application.PlatformCapabilities,
+                PlatformPermissions = JsonSerializer.Serialize(platformScopes),
+                PlatformIntegrations = application.PlatformIntegrations,
+                PlatformEndpoints = JsonSerializer.Serialize(platformEndpoints),
+                PlatformRateLimits = JsonSerializer.Serialize(platformRateLimits),
                 ApiCredentials = JsonSerializer.Serialize(new { apiKeyId = _koreIdService.GenerateEntityKoreId() }),
                 WebhookEndpoints = "[]",
                 SigningKeys = JsonSerializer.Serialize(new { publicKey = signingKeyPair.publicKey, algorithm = "ECDSA-P256" }),
@@ -104,39 +128,74 @@ namespace KoreNet.API.Services.PartnerIntegration
 
             _db.Partners.Add(partner);
 
-            var apiKeyCredential = new PartnerCredentialEntity
+            var platformCredentialsMap = new Dictionary<string, object>();
+            foreach (var platform in targetPlatforms)
             {
-                CredentialId = _koreIdService.GenerateEntityKoreId(),
-                PartnerId = partnerId,
-                CredentialType = "api_key",
-                CredentialValue = ComputeHash(apiKey),
-                Metadata = JsonSerializer.Serialize(new { prefix = apiKey[..8] }),
-                Status = "active",
-                IssuedAt = DateTime.UtcNow,
-                ExpiresAt = DateTime.UtcNow.AddYears(1),
-                AuditHash = ComputeHash($"api_key:{partnerId}:{DateTime.UtcNow:O}")
-            };
-            _db.PartnerCredentials.Add(apiKeyCredential);
+                var platformApiKey = GenerateApiKey();
+                var platformSigningKey = GenerateSigningKeyPair();
+                var scopes = platformScopes.ContainsKey(platform) ? platformScopes[platform] : new List<string>();
 
-            var jwtCredential = new PartnerCredentialEntity
+                var platformApiKeyCred = new PartnerCredentialEntity
+                {
+                    CredentialId = _koreIdService.GenerateEntityKoreId(),
+                    PartnerId = partnerId,
+                    CredentialType = "api_key",
+                    Platform = platform,
+                    PlatformScopes = JsonSerializer.Serialize(scopes),
+                    PlatformSigningKeys = JsonSerializer.Serialize(new { publicKey = platformSigningKey.publicKey, algorithm = "ECDSA-P256" }),
+                    CredentialValue = ComputeHash(platformApiKey),
+                    Metadata = JsonSerializer.Serialize(new { prefix = platformApiKey[..8], platform, platformAccess = platform, permissionTier = "standard" }),
+                    Status = "active",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddYears(1),
+                    AuditHash = ComputeHash($"api_key:{partnerId}:{platform}:{DateTime.UtcNow:O}")
+                };
+                _db.PartnerCredentials.Add(platformApiKeyCred);
+
+                var platformJwtCred = new PartnerCredentialEntity
+                {
+                    CredentialId = _koreIdService.GenerateEntityKoreId(),
+                    PartnerId = partnerId,
+                    CredentialType = "jwt_token",
+                    Platform = platform,
+                    PlatformScopes = JsonSerializer.Serialize(scopes),
+                    CredentialValue = "issued",
+                    Metadata = JsonSerializer.Serialize(new { shortLived = "7d", longLived = "365d", platform_access = platform, allowed_services = scopes, permission_tier = "standard" }),
+                    Status = "active",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddDays(7),
+                    AuditHash = ComputeHash($"jwt:{partnerId}:{platform}:{DateTime.UtcNow:O}")
+                };
+                _db.PartnerCredentials.Add(platformJwtCred);
+
+                platformCredentialsMap[platform] = new { apiKeyId = platformApiKeyCred.CredentialId, scopes };
+            }
+
+            if (targetPlatforms.Count > 1)
             {
-                CredentialId = _koreIdService.GenerateEntityKoreId(),
-                PartnerId = partnerId,
-                CredentialType = "jwt_token",
-                CredentialValue = "issued",
-                Metadata = JsonSerializer.Serialize(new { shortLived = "7d", longLived = "365d" }),
-                Status = "active",
-                IssuedAt = DateTime.UtcNow,
-                ExpiresAt = DateTime.UtcNow.AddDays(7),
-                AuditHash = ComputeHash($"jwt:{partnerId}:{DateTime.UtcNow:O}")
-            };
-            _db.PartnerCredentials.Add(jwtCredential);
+                var unifiedCred = new PartnerCredentialEntity
+                {
+                    CredentialId = _koreIdService.GenerateEntityKoreId(),
+                    PartnerId = partnerId,
+                    CredentialType = "api_key",
+                    Platform = "unified",
+                    PlatformScopes = JsonSerializer.Serialize(platformScopes.SelectMany(kv => kv.Value).Distinct().ToList()),
+                    CredentialValue = ComputeHash(apiKey),
+                    Metadata = JsonSerializer.Serialize(new { prefix = apiKey[..8], platforms = targetPlatforms }),
+                    Status = "active",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddYears(1),
+                    AuditHash = ComputeHash($"api_key:{partnerId}:unified:{DateTime.UtcNow:O}")
+                };
+                _db.PartnerCredentials.Add(unifiedCred);
+            }
 
             var webhookCredential = new PartnerCredentialEntity
             {
                 CredentialId = _koreIdService.GenerateEntityKoreId(),
                 PartnerId = partnerId,
                 CredentialType = "webhook_secret",
+                Platform = targetPlatforms.Count > 1 ? "unified" : targetPlatforms[0],
                 CredentialValue = ComputeHash(webhookSecret),
                 Status = "active",
                 IssuedAt = DateTime.UtcNow,
@@ -149,6 +208,7 @@ namespace KoreNet.API.Services.PartnerIntegration
                 CredentialId = _koreIdService.GenerateEntityKoreId(),
                 PartnerId = partnerId,
                 CredentialType = "signing_key",
+                Platform = targetPlatforms.Count > 1 ? "unified" : targetPlatforms[0],
                 CredentialValue = signingKeyPair.publicKey,
                 Metadata = JsonSerializer.Serialize(new { algorithm = "ECDSA-P256" }),
                 Status = "active",
@@ -180,22 +240,29 @@ namespace KoreNet.API.Services.PartnerIntegration
                 partnerId,
                 applicationId,
                 organizationName = application.OrganizationName,
-                integrationType = application.IntegrationType
+                integrationType = application.IntegrationType,
+                targetPlatforms
             });
 
-            _logger.LogInformation("Partner provisioned: {PartnerId} for {Organization}",
-                partnerId, application.OrganizationName);
+            _logger.LogInformation("Partner provisioned: {PartnerId} for {Organization} on platforms: {Platforms}",
+                partnerId, application.OrganizationName, string.Join(", ", targetPlatforms));
+
+            var resultEndpoints = new Dictionary<string, string>();
+            foreach (var platform in targetPlatforms)
+                resultEndpoints[platform] = $"https://api.{platform.ToLowerInvariant()}.cloud/partner/{partnerId}";
 
             return new PartnerProvisionResult
             {
                 Success = true,
                 PartnerId = partnerId,
-                ApiKeyId = apiKeyCredential.CredentialId,
+                ApiKeyId = signingCredential.CredentialId,
                 ApiKey = apiKey,
                 WebhookSecret = webhookSecret,
                 SigningKeyPublic = signingKeyPair.publicKey,
                 SandboxEndpoint = partner.SandboxEndpoint,
-                Message = "Partner provisioned successfully"
+                TargetPlatforms = targetPlatforms,
+                PlatformEndpoints = resultEndpoints,
+                Message = $"Partner provisioned on {string.Join(", ", targetPlatforms)}"
             };
         }
 
@@ -346,6 +413,18 @@ namespace KoreNet.API.Services.PartnerIntegration
         {
             var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));
             return Convert.ToHexString(bytes).ToLower()[..16];
+        }
+
+        private static List<string> ParsePlatforms(string json)
+        {
+            try
+            {
+                return JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
+            }
+            catch
+            {
+                return new List<string>();
+            }
         }
     }
 }
