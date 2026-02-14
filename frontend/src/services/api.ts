@@ -282,6 +282,23 @@ export const partnerIntegrationService = {
   getPlatformReport: (token: string) =>
     api.get<any>('/partner-admin/platform/report', token),
 
+  getPartnerPlatformReport: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}/platform-report`, token),
+
+  validatePlatformCompatibility: (partnerId: string, token: string) =>
+    api.post<any>(`/partner-admin/partners/${partnerId}/validate-platform`, {}, token),
+
+  getPartnerPlatformRisk: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-admin/partners/${partnerId}/risk-platforms`, token),
+
+  getPlatformMetrics: (partnerId: string, token: string, platform?: string) => {
+    const params = platform ? `?platform=${platform}` : '';
+    return api.get<any>(`/partner-portal/${partnerId}/platform-metrics${params}`, token);
+  },
+
+  getPlatformCredentials: (partnerId: string, token: string) =>
+    api.get<any>(`/partner-portal/${partnerId}/platform-credentials`, token),
+
   getDashboard: (partnerId: string, token: string) =>
     api.get<any>(`/partner-portal/${partnerId}/dashboard`, token),
 
