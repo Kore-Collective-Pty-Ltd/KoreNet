@@ -10,18 +10,21 @@ public sealed class IncidentService : IIncidentService
 {
     private readonly GSSCDbContext _db;
     private readonly IEvidencePacketService _evidence;
+    private readonly ISimulationContext _simCtx;
     private readonly ILogger<IncidentService> _logger;
 
-    public IncidentService(GSSCDbContext db, IEvidencePacketService evidence, ILogger<IncidentService> logger)
+    public IncidentService(GSSCDbContext db, IEvidencePacketService evidence, ISimulationContext simCtx, ILogger<IncidentService> logger)
     {
         _db = db;
         _evidence = evidence;
+        _simCtx = simCtx;
         _logger = logger;
     }
 
     public async Task<IncidentRecord> CreateIncidentAsync(string title, string description, string severity, string controlLoop, List<string>? relatedDecisionIds = null)
     {
-        var incidentId = $"GSSC-INC-{Guid.NewGuid():N}"[..30];
+        var prefix = _simCtx.IsSimulation ? "SIM-INC" : "GSSC-INC";
+        var incidentId = $"{prefix}-{Guid.NewGuid():N}"[..30];
 
         var incident = new SystemicIncident
         {
@@ -32,6 +35,7 @@ public sealed class IncidentService : IIncidentService
             ControlLoop = controlLoop,
             RelatedDecisionIds = JsonSerializer.Serialize(relatedDecisionIds ?? new()),
             Status = "OPEN",
+            IsSimulation = _simCtx.IsSimulation,
             OpenedAt = DateTime.UtcNow
         };
 
@@ -64,7 +68,7 @@ public sealed class IncidentService : IIncidentService
     public async Task<List<IncidentRecord>> GetOpenIncidentsAsync()
     {
         var incidents = await _db.SystemicIncidents
-            .Where(i => i.Status == "OPEN")
+            .Where(i => i.Status == "OPEN" && !i.IsSimulation)
             .OrderByDescending(i => i.OpenedAt)
             .ToListAsync();
         return incidents.Select(MapToRecord).ToList();
