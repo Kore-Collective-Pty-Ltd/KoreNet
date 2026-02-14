@@ -2297,6 +2297,63 @@ global-restriction-revocation:
 # TLS Certificate Sync from Azure Key Vault
 # Permanently syncs wildcard certificates from korenet-kv to Kubernetes TLS secrets
 # used by all ingresses. Runs on schedule and on Helm deploy.
+bank-onboarding:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/bank-onboarding
+    tag: 7.7.7
+  service:
+    type: ClusterIP
+    port: 8080
+    grpcPort: 50051
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+    - host: bank.korenet.cloud
+      paths:
+      - path: /apply
+        pathType: Prefix
+      - path: /status
+        pathType: Prefix
+      - path: /verify
+        pathType: Prefix
+      - path: /upload
+        pathType: Prefix
+      - path: /api/onboard
+        pathType: Prefix
+      - path: /api/bank-onboarding-admin
+        pathType: Prefix
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+      nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+      nginx.ingress.kubernetes.io/modsecurity-snippet: |
+        SecRuleEngine On
+        Include /etc/nginx/owasp-modsecurity-crs/nginx-modsecurity.conf
+    tls:
+    - hosts:
+      - bank.korenet.cloud
+      secretName: korenetcloud
+  database:
+    host: korenet-onboarding-pg.postgres.database.azure.com
+    port: 5432
+    name: korenet_onboarding
+  storage:
+    accountName: stonboardinguploads
+    containers:
+      documents: bank-documents
+      applications: bank-applications
+  isolation:
+    networkPolicies: true
+    denyLedgerSystems: true
+    denyProductionRails: true
+    denyInternalTenants: true
+
 tlsSync:
   enabled: true
   keyVaultName: "korenet-kv"
