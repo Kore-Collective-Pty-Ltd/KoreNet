@@ -994,3 +994,8 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/rail-maturity-scoring"
     condition: rail-maturity-scoring.enabled
+  # Core Platform - Playbook Service
+  - name: playbook-service
+    version: 7.7.7
+    repository: "file://./charts/playbook-service"
+    condition: playbook-service.enabled
