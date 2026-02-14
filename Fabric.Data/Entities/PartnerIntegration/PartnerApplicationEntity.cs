@@ -20,6 +20,18 @@ namespace Fabric.Data.Entities.PartnerIntegration
         public string IntegrationType { get; set; } = string.Empty;
 
         [Column(TypeName = "jsonb")]
+        public string TargetPlatforms { get; set; } = "[]"; // KoreNet, KoreNation, or both
+
+        [Column(TypeName = "jsonb")]
+        public string PlatformCapabilities { get; set; } = "{}";
+
+        [Column(TypeName = "jsonb")]
+        public string PlatformPermissions { get; set; } = "{}";
+
+        [Column(TypeName = "jsonb")]
+        public string PlatformIntegrations { get; set; } = "{}";
+
+        [Column(TypeName = "jsonb")]
         public string TechnicalCapabilities { get; set; } = "{}";
 
         [Column(TypeName = "jsonb")]

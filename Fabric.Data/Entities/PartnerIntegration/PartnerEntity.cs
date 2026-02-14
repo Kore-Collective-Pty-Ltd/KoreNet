@@ -30,6 +30,24 @@ namespace Fabric.Data.Entities.PartnerIntegration
         public string Tier { get; set; } = "standard";
 
         [Column(TypeName = "jsonb")]
+        public string TargetPlatforms { get; set; } = "[]"; // KoreNet, KoreNation, or both
+
+        [Column(TypeName = "jsonb")]
+        public string PlatformCapabilities { get; set; } = "{}";
+
+        [Column(TypeName = "jsonb")]
+        public string PlatformPermissions { get; set; } = "{}";
+
+        [Column(TypeName = "jsonb")]
+        public string PlatformIntegrations { get; set; } = "{}";
+
+        [Column(TypeName = "jsonb")]
+        public string PlatformEndpoints { get; set; } = "{}";
+
+        [Column(TypeName = "jsonb")]
+        public string PlatformRateLimits { get; set; } = "{}";
+
+        [Column(TypeName = "jsonb")]
         public string ApiCredentials { get; set; } = "{}";
 
         [Column(TypeName = "jsonb")]
@@ -74,6 +92,12 @@ namespace Fabric.Data.Entities.PartnerIntegration
         [Column(TypeName = "decimal(5,2)")]
         public decimal RiskScore { get; set; }
 
+        [Column(TypeName = "decimal(5,2)")]
+        public decimal RiskScoreKoreNet { get; set; }
+
+        [Column(TypeName = "decimal(5,2)")]
+        public decimal RiskScoreKoreNation { get; set; }
+
         [Column(TypeName = "jsonb")]
         public string RiskDetails { get; set; } = "{}";
 
@@ -106,6 +130,15 @@ namespace Fabric.Data.Entities.PartnerIntegration
         [Required]
         [MaxLength(64)]
         public string CredentialType { get; set; } = string.Empty;
+
+        [MaxLength(32)]
+        public string Platform { get; set; } = string.Empty; // KoreNet, KoreNation, or unified
+
+        [Column(TypeName = "jsonb")]
+        public string PlatformScopes { get; set; } = "[]"; // platform-restricted claims
+
+        [Column(TypeName = "jsonb")]
+        public string PlatformSigningKeys { get; set; } = "{}";
 
         [MaxLength(512)]
         public string CredentialValue { get; set; } = string.Empty;
@@ -141,6 +174,10 @@ namespace Fabric.Data.Entities.PartnerIntegration
         [Required]
         [MaxLength(64)]
         public string PartnerId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(32)]
+        public string Platform { get; set; } = string.Empty; // KoreNet or KoreNation
 
         [Required]
         [MaxLength(64)]
@@ -296,6 +333,15 @@ namespace Fabric.Data.Entities.PartnerIntegration
         public decimal OverallRiskScore { get; set; }
 
         [Column(TypeName = "decimal(5,2)")]
+        public decimal RiskScoreKoreNet { get; set; }
+
+        [Column(TypeName = "decimal(5,2)")]
+        public decimal RiskScoreKoreNation { get; set; }
+
+        [MaxLength(32)]
+        public string Platform { get; set; } = string.Empty;
+
+        [Column(TypeName = "decimal(5,2)")]
         public decimal BehaviorScore { get; set; }
 
         [Column(TypeName = "decimal(5,2)")]
@@ -427,6 +473,9 @@ namespace Fabric.Data.Entities.PartnerIntegration
         [Required]
         [MaxLength(64)]
         public string IntegrationId { get; set; } = string.Empty;
+
+        [MaxLength(32)]
+        public string Platform { get; set; } = string.Empty;
 
         [Column(TypeName = "decimal(10,2)")]
         public decimal ApiLatencyMs { get; set; }
