@@ -5,6 +5,7 @@ using Fabric.Data.Entities.Dashboard;
 using Fabric.Data.Entities.CardIssuance;
 using Fabric.Data.Entities.SettlementAuthority;
 using Fabric.Data.Entities.Teams;
+using Fabric.Data.Entities.BankOnboarding;
 
 using Fabric.Data.Entities.LedgerAssertion;
 using RailSync.Module.Entities;
@@ -213,6 +214,11 @@ namespace Fabric.Data.Data
                 // Per Global Restriction Removal Orchestrator specification
                 // Sources: SARB, OFAC, ECB, Fed, and 9 bank datastores
                 public DbSet<RegulatoryRestrictionEntity> RegulatoryRestrictions { get; set; }
+
+                public DbSet<BankApplicationEntity> BankApplications { get; set; }
+                public DbSet<BankApplicationDocumentEntity> BankApplicationDocuments { get; set; }
+                public DbSet<BankApplicationStateTransitionEntity> BankApplicationStateTransitions { get; set; }
+                public DbSet<BankApplicationAuditEventEntity> BankApplicationAuditEvents { get; set; }
 
                 protected override void OnModelCreating(ModelBuilder model)
         {
@@ -2706,6 +2712,89 @@ namespace Fabric.Data.Data
                     .WithMany()
                     .HasForeignKey(e => e.BreakId)
                     .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            model.Entity<BankApplicationEntity>(entity =>
+            {
+                entity.ToTable("bank_applications");
+                entity.HasKey(e => e.ApplicationId);
+                entity.Property(e => e.ApplicationId).HasMaxLength(64);
+                entity.Property(e => e.InstitutionName).HasMaxLength(256).IsRequired();
+                entity.Property(e => e.InstitutionType).HasMaxLength(64);
+                entity.Property(e => e.SwiftBic).HasMaxLength(16);
+                entity.Property(e => e.LegalEntityIdentifier).HasMaxLength(32);
+                entity.Property(e => e.RegistrationNumber).HasMaxLength(64);
+                entity.Property(e => e.JurisdictionCountry).HasMaxLength(4);
+                entity.Property(e => e.HeadquartersAddress).HasMaxLength(512);
+                entity.Property(e => e.Website).HasMaxLength(256);
+                entity.Property(e => e.RailsCapabilities).HasColumnType("jsonb");
+                entity.Property(e => e.ContactMatrix).HasColumnType("jsonb");
+                entity.Property(e => e.ComplianceStack).HasColumnType("jsonb");
+                entity.Property(e => e.IpRanges).HasColumnType("jsonb");
+                entity.Property(e => e.RequestedModules).HasColumnType("jsonb");
+                entity.Property(e => e.Documents).HasColumnType("jsonb");
+                entity.Property(e => e.RiskScore).HasColumnType("decimal(5,2)");
+                entity.Property(e => e.Status).HasMaxLength(32).HasDefaultValue("draft");
+                entity.Property(e => e.ValidationResult).HasMaxLength(64);
+                entity.Property(e => e.ValidationDetails).HasColumnType("jsonb");
+                entity.Property(e => e.IdempotencyKey).HasMaxLength(128);
+                entity.Property(e => e.SubmittedByEmail).HasMaxLength(256);
+                entity.Property(e => e.SubmittedByName).HasMaxLength(256);
+                entity.Property(e => e.SubmittedByIp).HasMaxLength(64);
+                entity.Property(e => e.ReviewedBy).HasMaxLength(256);
+                entity.Property(e => e.ReviewNotes).HasMaxLength(2048);
+                entity.Property(e => e.TrackingUrl).HasMaxLength(512);
+                entity.Property(e => e.AuditHash).HasMaxLength(64);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.IdempotencyKey).IsUnique();
+                entity.HasIndex(e => e.JurisdictionCountry);
+                entity.HasIndex(e => e.SubmittedByEmail);
+            });
+
+            model.Entity<BankApplicationDocumentEntity>(entity =>
+            {
+                entity.ToTable("bank_application_documents");
+                entity.HasKey(e => e.DocumentId);
+                entity.Property(e => e.DocumentId).HasMaxLength(64);
+                entity.Property(e => e.ApplicationId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.FileName).HasMaxLength(256);
+                entity.Property(e => e.ContentType).HasMaxLength(128);
+                entity.Property(e => e.FileHash).HasMaxLength(128);
+                entity.Property(e => e.BlobStoragePath).HasMaxLength(512);
+                entity.Property(e => e.ScanStatus).HasMaxLength(32).HasDefaultValue("pending");
+                entity.Property(e => e.ScanResult).HasMaxLength(512);
+                entity.Property(e => e.DocumentType).HasMaxLength(64);
+                entity.Property(e => e.IsEncrypted).HasDefaultValue(true);
+                entity.HasIndex(e => e.ApplicationId);
+            });
+
+            model.Entity<BankApplicationStateTransitionEntity>(entity =>
+            {
+                entity.ToTable("bank_application_state_transitions");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).ValueGeneratedOnAdd();
+                entity.Property(e => e.ApplicationId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.FromStatus).HasMaxLength(32);
+                entity.Property(e => e.ToStatus).HasMaxLength(32);
+                entity.Property(e => e.TriggeredBy).HasMaxLength(256);
+                entity.Property(e => e.Reason).HasMaxLength(1024);
+                entity.Property(e => e.AuditHash).HasMaxLength(64);
+                entity.HasIndex(e => e.ApplicationId);
+            });
+
+            model.Entity<BankApplicationAuditEventEntity>(entity =>
+            {
+                entity.ToTable("bank_application_audit_events");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).ValueGeneratedOnAdd();
+                entity.Property(e => e.ApplicationId).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.EventType).HasMaxLength(128);
+                entity.Property(e => e.Actor).HasMaxLength(256);
+                entity.Property(e => e.EventData).HasColumnType("jsonb");
+                entity.Property(e => e.IpAddress).HasMaxLength(64);
+                entity.Property(e => e.AuditHash).HasMaxLength(64);
+                entity.HasIndex(e => e.ApplicationId);
+                entity.HasIndex(e => e.EventType);
             });
         }
     }
