@@ -11,6 +11,7 @@ namespace GSSC.Module.Services;
 public sealed class SRIComputationService : ISRIComputationService
 {
     private readonly GSSCDbContext _db;
+    private readonly ISimulationContext _simCtx;
     private readonly ILogger<SRIComputationService> _logger;
 
     private const double WeightAssetRisk = 0.20;
@@ -20,17 +21,19 @@ public sealed class SRIComputationService : ISRIComputationService
     private const double WeightIdentityAnomaly = 0.15;
     private const double WeightSovereignConstraint = 0.15;
 
-    public SRIComputationService(GSSCDbContext db, ILogger<SRIComputationService> logger)
+    public SRIComputationService(GSSCDbContext db, ISimulationContext simCtx, ILogger<SRIComputationService> logger)
     {
         _db = db;
+        _simCtx = simCtx;
         _logger = logger;
     }
 
     public async Task<SRISnapshot> ComputeCurrentSRIAsync()
     {
         var windowStart = DateTime.UtcNow.AddHours(-1);
+        var isSimulation = _simCtx.IsSimulation;
         var signals = await _db.SystemicSignals
-            .Where(s => s.Timestamp >= windowStart && !s.Deduplicated)
+            .Where(s => s.Timestamp >= windowStart && !s.Deduplicated && s.IsSimulation == isSimulation)
             .ToListAsync();
 
         var assetRisk = ComputeCategoryScore(signals, nameof(SignalCategory.AssetRisk));
@@ -51,7 +54,8 @@ public sealed class SRIComputationService : ISRIComputationService
         overall = Math.Clamp(overall, 0, 100);
 
         var riskTier = ClassifyRiskTier(overall);
-        var indexId = $"GSSC-SRI-{Guid.NewGuid():N}"[..28];
+        var prefix = _simCtx.IsSimulation ? "SIM-SRI" : "GSSC-SRI";
+        var indexId = $"{prefix}-{Guid.NewGuid():N}"[..28];
 
         var components = new Dictionary<string, double>
         {
@@ -77,6 +81,7 @@ public sealed class SRIComputationService : ISRIComputationService
             RiskTier = riskTier.ToString(),
             ComponentsJson = JsonSerializer.Serialize(components),
             Signature = ComputeSignature(indexId, overall),
+            IsSimulation = _simCtx.IsSimulation,
             ComputedAt = DateTime.UtcNow
         };
 
@@ -95,7 +100,7 @@ public sealed class SRIComputationService : ISRIComputationService
     public async Task<List<SRISnapshot>> GetSRITimelineAsync(DateTime since, int limit)
     {
         var indices = await _db.SystemicIndices
-            .Where(i => i.ComputedAt >= since)
+            .Where(i => i.ComputedAt >= since && !i.IsSimulation)
             .OrderByDescending(i => i.ComputedAt)
             .Take(limit)
             .ToListAsync();
@@ -110,7 +115,9 @@ public sealed class SRIComputationService : ISRIComputationService
 
     public async Task<SRISnapshot?> GetLatestSRIAsync()
     {
+        var isSimulation = _simCtx.IsSimulation;
         var latest = await _db.SystemicIndices
+            .Where(i => i.IsSimulation == isSimulation)
             .OrderByDescending(i => i.ComputedAt)
             .FirstOrDefaultAsync();
 

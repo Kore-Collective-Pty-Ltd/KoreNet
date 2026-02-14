@@ -12,18 +12,22 @@ public sealed class ModeTransitionService : IModeTransitionService
 {
     private readonly GSSCDbContext _db;
     private readonly IEvidencePacketService _evidence;
+    private readonly ISimulationContext _simCtx;
     private readonly ILogger<ModeTransitionService> _logger;
 
-    public ModeTransitionService(GSSCDbContext db, IEvidencePacketService evidence, ILogger<ModeTransitionService> logger)
+    public ModeTransitionService(GSSCDbContext db, IEvidencePacketService evidence, ISimulationContext simCtx, ILogger<ModeTransitionService> logger)
     {
         _db = db;
         _evidence = evidence;
+        _simCtx = simCtx;
         _logger = logger;
     }
 
     public async Task<ModeSnapshot> GetCurrentModeAsync()
     {
+        var isSimulation = _simCtx.IsSimulation;
         var latest = await _db.SystemicModes
+            .Where(m => m.IsSimulation == isSimulation)
             .OrderByDescending(m => m.TransitionedAt)
             .FirstOrDefaultAsync();
 
@@ -48,7 +52,8 @@ public sealed class ModeTransitionService : IModeTransitionService
         if (current.Mode == targetModeStr)
             return current;
 
-        var modeId = $"GSSC-MODE-{Guid.NewGuid():N}"[..30];
+        var prefix = _simCtx.IsSimulation ? "SIM-MODE" : "GSSC-MODE";
+        var modeId = $"{prefix}-{Guid.NewGuid():N}"[..30];
         var signature = ComputeSignature(modeId, targetModeStr, current.Mode, currentSRI);
 
         var evidenceContent = new Dictionary<string, object>
@@ -76,6 +81,7 @@ public sealed class ModeTransitionService : IModeTransitionService
             Signature = signature,
             EvidencePacketId = evidencePacket.PacketId,
             NotificationsJson = JsonSerializer.Serialize(notifications),
+            IsSimulation = _simCtx.IsSimulation,
             TransitionedAt = DateTime.UtcNow
         };
 
@@ -108,6 +114,7 @@ public sealed class ModeTransitionService : IModeTransitionService
     public async Task<List<ModeSnapshot>> GetModeHistoryAsync(int limit)
     {
         var modes = await _db.SystemicModes
+            .Where(m => !m.IsSimulation)
             .OrderByDescending(m => m.TransitionedAt)
             .Take(limit)
             .ToListAsync();

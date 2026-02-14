@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://korenet.cloud/schemas/alie/decision-made/v1.0.0",
+  "title": "ALIE Decision Made Event Payload v1",
+  "type": "object",
+  "required": [
+    "decision_id",
+    "objective_id",
+    "action",
+    "market_condition",
+    "rationale",
+    "timestamp"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "decision_id": {
+      "type": "string"
+    },
+    "objective_id": {
+      "type": "string",
+      "pattern": "^OBJ-[A-Z0-9]{4}-[A-Z0-9]{8}$"
+    },
+    "action": {
+      "type": "string",
+      "description": "The action decided (e.g. rebalance, increase_cash, reduce_exposure, hold)."
+    },
+    "market_condition": {
+      "type": "string",
+      "enum": ["normal", "volatile", "stressed"]
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable explanation."
+    },
+    "factors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "value", "weight"],
+        "properties": {
+          "name": { "type": "string" },
+          "value": { "type": "number" },
+          "weight": { "type": "number" }
+        }
+      }
+    },
+    "pep_attestation_id": {
+      "type": "string"
+    },
+    "policy_version": {
+      "type": "integer"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
