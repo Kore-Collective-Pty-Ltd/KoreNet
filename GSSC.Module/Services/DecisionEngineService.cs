@@ -12,6 +12,7 @@ public sealed class DecisionEngineService : IDecisionEngineService
     private readonly ISRIComputationService _sri;
     private readonly IModeTransitionService _mode;
     private readonly IEvidencePacketService _evidence;
+    private readonly ISimulationContext _simCtx;
     private readonly ILogger<DecisionEngineService> _logger;
 
     private static readonly List<InterventionPolicyEntry> PolicyMatrix = new()
@@ -36,12 +37,14 @@ public sealed class DecisionEngineService : IDecisionEngineService
         ISRIComputationService sri,
         IModeTransitionService mode,
         IEvidencePacketService evidence,
+        ISimulationContext simCtx,
         ILogger<DecisionEngineService> logger)
     {
         _db = db;
         _sri = sri;
         _mode = mode;
         _evidence = evidence;
+        _simCtx = simCtx;
         _logger = logger;
     }
 
@@ -54,8 +57,9 @@ public sealed class DecisionEngineService : IDecisionEngineService
         var modeStr = currentMode.Mode;
 
         var windowStart = DateTime.UtcNow.AddMinutes(-15);
+        var isSimulation = _simCtx.IsSimulation;
         var recentSignals = await _db.SystemicSignals
-            .Where(s => s.Timestamp >= windowStart && !s.Deduplicated)
+            .Where(s => s.Timestamp >= windowStart && !s.Deduplicated && s.IsSimulation == isSimulation)
             .ToListAsync();
 
         decisions.AddRange(await EvaluateLiquidityStabilityAsync(recentSignals, sri, modeStr));
@@ -78,7 +82,7 @@ public sealed class DecisionEngineService : IDecisionEngineService
     public async Task<List<DecisionRecord>> GetPendingDecisionsAsync()
     {
         var decisions = await _db.SystemicDecisions
-            .Where(d => d.Status == "PENDING" || d.Status == "POLICY_CHECK")
+            .Where(d => (d.Status == "PENDING" || d.Status == "POLICY_CHECK") && !d.IsSimulation)
             .OrderByDescending(d => d.CreatedAt)
             .ToListAsync();
         return decisions.Select(MapToRecord).ToList();
@@ -288,7 +292,8 @@ public sealed class DecisionEngineService : IDecisionEngineService
         string condition, List<string> recommendedActions, string reasoning,
         string currentMode, double sri)
     {
-        var decisionId = $"GSSC-DEC-{Guid.NewGuid():N}"[..30];
+        var prefix = _simCtx.IsSimulation ? "SIM-DEC" : "GSSC-DEC";
+        var decisionId = $"{prefix}-{Guid.NewGuid():N}"[..30];
 
         var isSovereignAction = controlLoop == nameof(ControlLoop.SovereignConstraint);
         var requiresPolicy = recommendedActions.Any(a =>
@@ -310,6 +315,7 @@ public sealed class DecisionEngineService : IDecisionEngineService
             RollbackFeasible = !recommendedActions.Contains("freeze_operations"),
             Status = requiresPolicy ? "POLICY_CHECK" : "APPROVED",
             Signature = ComputeSignature(decisionId),
+            IsSimulation = _simCtx.IsSimulation,
             CreatedAt = DateTime.UtcNow
         };
 
