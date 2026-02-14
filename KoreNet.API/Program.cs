@@ -197,7 +197,7 @@ builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IRailsSyncService, 
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IUniversalSettlementService, KoreNet.API.Services.CorePlatform.UniversalSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IConfigMapGovernanceService, KoreNet.API.Services.CorePlatform.ConfigMapGovernanceService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IModuleRegistryService, KoreNet.API.Services.CorePlatform.ModuleRegistryService>();
-builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IReportingService, KoreNet.API.Services.CorePlatform.ReportingPlatformService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IReportingPlatformService, KoreNet.API.Services.CorePlatform.ReportingPlatformService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISentinelChatService, KoreNet.API.Services.CorePlatform.SentinelChatService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISreMonitoringService, KoreNet.API.Services.CorePlatform.SreMonitoringService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IRailMaturityScoringService, KoreNet.API.Services.CorePlatform.RailMaturityScoringService>();
