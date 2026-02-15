@@ -17,7 +17,7 @@ public static class ServiceCollectionExtensions
 
         var messagingConfig = configuration.GetSection("Messaging");
         var enableServiceBus = messagingConfig.GetValue<bool>("EnableServiceBus", true);
-        var enableRabbitMQ = messagingConfig.GetValue<bool>("EnableRabbitMQ", true);
+        var enableRabbitMQ = messagingConfig.GetValue<bool>("EnableRabbitMQ", false);
         var enableRedis = messagingConfig.GetValue<bool>("EnableRedis", true);
         var useFailover = messagingConfig.GetValue<bool>("UseFailover", true);
 
@@ -43,10 +43,10 @@ public static class ServiceCollectionExtensions
                 var logger = sp.GetRequiredService<ILogger<FailoverEventBus>>();
                 var buses = new List<IEventBus>();
 
-                if (enableRabbitMQ)
+                if (enableServiceBus)
                 {
-                    var rabbitMQ = sp.GetService<RabbitMQEventBus>();
-                    if (rabbitMQ != null) buses.Add(rabbitMQ);
+                    var serviceBus = sp.GetService<ServiceBusEventBus>();
+                    if (serviceBus != null) buses.Add(serviceBus);
                 }
 
                 if (enableRedis)
@@ -55,10 +55,10 @@ public static class ServiceCollectionExtensions
                     if (redis != null) buses.Add(redis);
                 }
 
-                if (enableServiceBus)
+                if (enableRabbitMQ)
                 {
-                    var serviceBus = sp.GetService<ServiceBusEventBus>();
-                    if (serviceBus != null) buses.Add(serviceBus);
+                    var rabbitMQ = sp.GetService<RabbitMQEventBus>();
+                    if (rabbitMQ != null) buses.Add(rabbitMQ);
                 }
 
                 return new FailoverEventBus(logger, buses);
