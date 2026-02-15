@@ -57,13 +57,15 @@ public class SecurityOptions
 }
 
 /// <summary>
-/// Cache configuration options
+/// Cache configuration options - Azure Cache for Redis
 /// </summary>
 public class CacheOptions
 {
     public string RedisConnectionString { get; set; } = string.Empty;
     public int DefaultExpirationMinutes { get; set; } = 30;
     public bool EnableDistributedCache { get; set; } = true;
+    public bool UseSsl { get; set; } = true;
+    public int Port { get; set; } = 6380;
 }
 
 /// <summary>
@@ -76,4 +78,7 @@ public class MessagingOptions
     public string TopicName { get; set; } = "korenet-events";
     public string SubscriptionName { get; set; } = "korenet-api";
     public bool EnableMessageBus { get; set; } = true;
+    public bool EnableServiceBus { get; set; } = true;
+    public bool EnableRedis { get; set; } = true;
+    public bool EnableRabbitMQ { get; set; } = false;
 }

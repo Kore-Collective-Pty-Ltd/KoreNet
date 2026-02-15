@@ -68,13 +68,13 @@ public static class ServiceCollectionExtensions
         {
             services.AddSingleton<IEventBus>(sp => sp.GetRequiredService<ServiceBusEventBus>());
         }
-        else if (enableRabbitMQ)
-        {
-            services.AddSingleton<IEventBus>(sp => sp.GetRequiredService<RabbitMQEventBus>());
-        }
         else if (enableRedis)
         {
             services.AddSingleton<IEventBus>(sp => sp.GetRequiredService<RedisEventBus>());
+        }
+        else if (enableRabbitMQ)
+        {
+            services.AddSingleton<IEventBus>(sp => sp.GetRequiredService<RabbitMQEventBus>());
         }
 
         services.AddSingleton<IEventPublisher>(sp => sp.GetRequiredService<IEventBus>());
