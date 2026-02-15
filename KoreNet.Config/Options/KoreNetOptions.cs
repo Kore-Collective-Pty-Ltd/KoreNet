@@ -61,7 +61,7 @@ public class SecurityOptions
 /// </summary>
 public class CacheOptions
 {
-    public string RedisConnectionString { get; set; } = string.Empty;
+    public string AzureRedisCacheConnectionString { get; set; } = string.Empty;
     public int DefaultExpirationMinutes { get; set; } = 30;
     public bool EnableDistributedCache { get; set; } = true;
     public bool UseSsl { get; set; } = true;
