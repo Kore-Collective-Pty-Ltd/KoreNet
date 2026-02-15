@@ -11,13 +11,16 @@
 
   <ItemGroup>
     <PackageReference Include="Azure.Storage.Blobs" Version="12.21.2" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.9" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.9" />
     <PackageReference Include="System.Text.Json" Version="9.0.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="../KoreNet.Recognition/KoreNet.Recognition.csproj" />
+    <ProjectReference Include="../KoreNet.Sovereign/KoreNet.Sovereign.csproj" />
+    <ProjectReference Include="../KoreNet.Territorial/KoreNet.Territorial.csproj" />
+    <ProjectReference Include="../KoreNet.TreasuryGrant/KoreNet.TreasuryGrant.csproj" />
     <ProjectReference Include="../../Common.Fabric/Common.Fabric.csproj" />
     <ProjectReference Include="../../KoreNet.Common/KoreNet.Common.csproj" />
   </ItemGroup>
