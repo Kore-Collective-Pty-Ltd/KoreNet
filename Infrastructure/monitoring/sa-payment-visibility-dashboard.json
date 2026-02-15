@@ -1,0 +1,348 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 1,
+      "title": "SA Payment Visibility - Overview",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 50 }, { "color": "red", "value": 100 }] }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 1 },
+      "id": 2,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "title": "Payments Initiated (24h)",
+      "type": "stat",
+      "targets": [{ "expr": "increase(sa_payment_initiated_total[24h])", "legendFormat": "Initiated" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "green", "value": null }] }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 1 },
+      "id": 3,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "title": "Payments Reconciled (24h)",
+      "type": "stat",
+      "targets": [{ "expr": "increase(sa_payment_reconciled_total[24h])", "legendFormat": "Reconciled" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 1 },
+      "id": 4,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "title": "Active Compliance Holds",
+      "type": "stat",
+      "targets": [{ "expr": "sa_payment_compliance_active_holds", "legendFormat": "Active Holds" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 1 }, { "color": "red", "value": 5 }] }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 1 },
+      "id": 5,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "title": "Unresolved Suspense",
+      "type": "stat",
+      "targets": [{ "expr": "sa_payment_suspense_unresolved", "legendFormat": "Unresolved" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 1 },
+      "id": 6,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "title": "Channel Sync Divergences (1h)",
+      "type": "stat",
+      "targets": [{ "expr": "increase(sa_payment_channel_sync_divergences_total[1h])", "legendFormat": "Divergences" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 1 },
+      "id": 7,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "title": "Audit Chain Failures",
+      "type": "stat",
+      "targets": [{ "expr": "increase(sa_payment_audit_chain_verification_failures_total[24h])", "legendFormat": "Chain Failures" }]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 },
+      "id": 10,
+      "title": "State Transitions",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 15, "pointSize": 5 } } },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "id": 11,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom" } },
+      "title": "State Transitions by State",
+      "type": "timeseries",
+      "targets": [{ "expr": "rate(sa_payment_state_transitions_total[5m])", "legendFormat": "{{state}}" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "bars", "fillOpacity": 80 } } },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "id": 12,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom" } },
+      "title": "Payments Initiated by Rail",
+      "type": "timeseries",
+      "targets": [{ "expr": "rate(sa_payment_initiated_total[5m])", "legendFormat": "{{rail}}" }]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 14 },
+      "id": 20,
+      "title": "SAMOS Reconciliation",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10 } } },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 15 },
+      "id": 21,
+      "title": "SAMOS Reconciliation Rate",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "rate(sa_payment_samos_reconciliations_total[5m])", "legendFormat": "Matched" },
+        { "expr": "rate(sa_payment_samos_reconciliation_failures_total[5m])", "legendFormat": "Unmatched" }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "unit": "currencyZAR" } },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 15 },
+      "id": 22,
+      "title": "Amount Discrepancies (ZAR)",
+      "type": "timeseries",
+      "targets": [{ "expr": "histogram_quantile(0.95, rate(sa_payment_samos_amount_discrepancy_zar_bucket[5m]))", "legendFormat": "P95 Discrepancy" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] } } },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 15 },
+      "id": 23,
+      "title": "Missing SAMOS References (24h)",
+      "type": "stat",
+      "targets": [{ "expr": "increase(sa_payment_samos_missing_references_total[24h])", "legendFormat": "Missing" }]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 23 },
+      "id": 30,
+      "title": "Compliance & Holds",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "bars", "fillOpacity": 80 } } },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 24 },
+      "id": 31,
+      "title": "Compliance Holds by Type",
+      "type": "timeseries",
+      "targets": [{ "expr": "rate(sa_payment_compliance_holds_total[5m])", "legendFormat": "{{hold_type}}" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineWidth": 2 } } },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 24 },
+      "id": 32,
+      "title": "Hold Releases",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "rate(sa_payment_compliance_holds_total[5m])", "legendFormat": "Holds Applied" },
+        { "expr": "rate(sa_payment_compliance_hold_releases_total[5m])", "legendFormat": "Holds Released" }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 1 }] } } },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 24 },
+      "id": 33,
+      "title": "FIC Reports Generated (24h)",
+      "type": "stat",
+      "targets": [{ "expr": "increase(sa_payment_compliance_fic_reports_total[24h])", "legendFormat": "FIC Reports" }]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 32 },
+      "id": 40,
+      "title": "Ledger & Value Date Validation",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineWidth": 2 } } },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 33 },
+      "id": 41,
+      "title": "Ledger Verification",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "rate(sa_payment_ledger_verification_success_total[5m])", "legendFormat": "Success" },
+        { "expr": "rate(sa_payment_ledger_verification_failures_total[5m])", "legendFormat": "Failure ({{failure_type}})" }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineWidth": 2 } } },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 33 },
+      "id": 42,
+      "title": "Value Date Validation",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "rate(sa_payment_value_date_validation_success_total[5m])", "legendFormat": "Valid" },
+        { "expr": "rate(sa_payment_value_date_validation_failures_total[5m])", "legendFormat": "Invalid ({{reason}})" }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineWidth": 2 } } },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 33 },
+      "id": 43,
+      "title": "Suspense Detections & Resolutions",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "rate(sa_payment_suspense_detections_total[5m])", "legendFormat": "Detections" },
+        { "expr": "rate(sa_payment_suspense_resolutions_total[5m])", "legendFormat": "Resolutions" }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 41 },
+      "id": 50,
+      "title": "Channel Sync & Events",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineWidth": 2 } } },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 42 },
+      "id": 51,
+      "title": "Channel Sync by Rail",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "rate(sa_payment_channel_sync_success_total[5m])", "legendFormat": "Synced ({{rail}})" },
+        { "expr": "rate(sa_payment_channel_sync_divergences_total[5m])", "legendFormat": "Diverged ({{rail}})" }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineWidth": 2 } } },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 42 },
+      "id": 52,
+      "title": "Events Published",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "rate(sa_payment_events_published_total[5m])", "legendFormat": "Published ({{event_type}})" },
+        { "expr": "rate(sa_payment_events_publish_failures_total[5m])", "legendFormat": "Failed ({{event_type}})" }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineWidth": 2 } } },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 42 },
+      "id": 53,
+      "title": "Audit Log Entries",
+      "type": "timeseries",
+      "targets": [{ "expr": "rate(sa_payment_audit_entries_total[5m])", "legendFormat": "{{event_type}}" }]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 50 },
+      "id": 60,
+      "title": "Payment Amounts",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "unit": "currencyZAR" } },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 51 },
+      "id": 61,
+      "title": "Payment Amount Distribution (ZAR)",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "histogram_quantile(0.50, rate(sa_payment_amount_zar_bucket[5m]))", "legendFormat": "P50" },
+        { "expr": "histogram_quantile(0.90, rate(sa_payment_amount_zar_bucket[5m]))", "legendFormat": "P90" },
+        { "expr": "histogram_quantile(0.99, rate(sa_payment_amount_zar_bucket[5m]))", "legendFormat": "P99" }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "bars", "fillOpacity": 80 } } },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 51 },
+      "id": 62,
+      "title": "SARB Daily Report Matches",
+      "type": "timeseries",
+      "targets": [{ "expr": "rate(sa_payment_sarb_report_matches_total[5m])", "legendFormat": "SARB Matches" }]
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["korenet", "sa-payment", "visibility", "bankservafrica", "samos", "compliance"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": false, "text": "Prometheus", "value": "prometheus" },
+        "name": "DS_PROMETHEUS",
+        "type": "datasource",
+        "query": "prometheus"
+      }
+    ]
+  },
+  "time": { "from": "now-6h", "to": "now" },
+  "title": "KoreNet SA Payment Visibility",
+  "uid": "sa-payment-visibility-v1",
+  "version": 1
+}
