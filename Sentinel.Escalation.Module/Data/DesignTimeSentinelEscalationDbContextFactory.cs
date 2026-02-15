@@ -9,7 +9,11 @@ namespace Sentinel.Escalation.Module.Data
         public SentinelDbContext CreateDbContext(string[] args)
         {
             var cs = Environment.GetEnvironmentVariable("SENTINEL_ESCALATION_DB_CONNECTION")
-                     ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=sentinel_escalation;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
+                     ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
+                     ?? Environment.GetEnvironmentVariable("ConnectionStrings__SentinelDb");
+
+            if (string.IsNullOrWhiteSpace(cs))
+                throw new InvalidOperationException("[DB-CONNECTION] Set SENTINEL_ESCALATION_DB_CONNECTION (PostgreSQL)");
             var opts = new DbContextOptionsBuilder<SentinelDbContext>()
                 .UseNpgsql(cs)
                 .Options;
