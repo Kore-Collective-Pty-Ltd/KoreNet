@@ -32,14 +32,14 @@ namespace KoreNet.Data
 
             services.AddDbContext<KoreNetLedgerDbContext>(options =>
             {
-                options.UseSqlServer(connectionString, sqlOptions =>
+                options.UseNpgsql(connectionString, npgsqlOptions =>
                 {
-                    sqlOptions.EnableRetryOnFailure(
+                    npgsqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
-                        errorNumbersToAdd: null);
-                    sqlOptions.CommandTimeout(60);
-                    sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
+                        errorCodesToAdd: null);
+                    npgsqlOptions.CommandTimeout(60);
+                    npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
                 });
             });
 
@@ -61,14 +61,14 @@ namespace KoreNet.Data
         {
             services.AddDbContext<KoreNetLedgerDbContext>(options =>
             {
-                options.UseSqlServer(connectionString, sqlOptions =>
+                options.UseNpgsql(connectionString, npgsqlOptions =>
                 {
-                    sqlOptions.EnableRetryOnFailure(
+                    npgsqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
-                        errorNumbersToAdd: null);
-                    sqlOptions.CommandTimeout(60);
-                    sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
+                        errorCodesToAdd: null);
+                    npgsqlOptions.CommandTimeout(60);
+                    npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
                 });
             });
 
