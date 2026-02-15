@@ -172,19 +172,6 @@ namespace KoreNet.API.Controllers
                 });
             }
 
-            var repo = HttpContext.RequestServices.GetService<ISettlementTransactionRepository>();
-            if (repo == null)
-            {
-                logger?.LogError("ISettlementTransactionRepository unavailable via DI for KIP resync");
-                return StatusCode(503, new
-                {
-                    error = "ServiceUnavailable",
-                    message = "KIP resync service is temporarily unavailable. Infrastructure dependencies could not be resolved.",
-                    mode,
-                    retryAfter = 30
-                });
-            }
-
             try
             {
                 var paymentId = idempotencyKey ?? koreId ?? Guid.NewGuid().ToString();
