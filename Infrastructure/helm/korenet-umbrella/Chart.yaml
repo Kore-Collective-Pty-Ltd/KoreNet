@@ -1225,3 +1225,50 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/gfv-tokens"
     condition: gfv-tokens.enabled
+  # ============================================================================
+  # Pre-existing charts missing from dependencies
+  # ============================================================================
+  - name: kore-reconcile
+    version: 7.7.7
+    repository: "file://./charts/kore-reconcile"
+    condition: kore-reconcile.enabled
+  - name: mlg-anomaly-hunt
+    version: 7.7.7
+    repository: "file://./charts/mlg-anomaly-hunt"
+    condition: mlg-anomaly-hunt.enabled
+  - name: activation
+    version: 7.7.7
+    repository: "file://./charts/activation"
+    condition: activation.enabled
+  - name: sovereign-core
+    version: 7.7.7
+    repository: "file://./charts/sovereign-core"
+    condition: sovereign-core.enabled
+  - name: teams-integration
+    version: 7.7.7
+    repository: "file://./charts/teams-integration"
+    condition: teams-integration.enabled
+  - name: regulatory-gateway
+    version: 7.7.7
+    repository: "file://./charts/regulatory-gateway"
+    condition: regulatory-gateway.enabled
+  - name: settlement-authority
+    version: 7.7.7
+    repository: "file://./charts/settlement-authority"
+    condition: settlement-authority.enabled
+  - name: emirates-islamic-bank-module
+    version: 7.7.7
+    repository: "file://./charts/emirates-islamic-bank-module"
+    condition: emirates-islamic-bank-module.enabled
+  - name: posting
+    version: 7.7.7
+    repository: "file://./charts/posting"
+    condition: posting.enabled
+  - name: sentinel-ledger-finality
+    version: 7.7.7
+    repository: "file://./charts/sentinel-ledger-finality"
+    condition: sentinel-ledger-finality.enabled
+  - name: genesis-reconcile
+    version: 7.7.7
+    repository: "file://./charts/genesis-reconcile"
+    condition: genesis-reconcile.enabled
