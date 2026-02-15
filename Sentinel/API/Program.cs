@@ -140,9 +140,13 @@ catch (Exception ex)
         throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
 }
 
+if (string.IsNullOrWhiteSpace(connectionString) || connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException("[DB-CONNECTION] PostgreSQL connection string is required. SQL Server is not supported.");
+
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseNpgsql(connectionString, 
-        npgsqlOptions => {
+    options.UseNpgsql(connectionString,
+        npgsqlOptions =>
+        {
             npgsqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
@@ -151,7 +155,7 @@ builder.Services.AddDbContext<SentinelDbContext>(options =>
         }));
 
 builder.Services.AddDbContext<KorePulse.Data.KorePulseDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(connectionString));
 builder.Services.AddScoped<KorePulse.Services.IFinancialMessageIngestor, KorePulse.Services.FinancialMessageIngestor>();
 builder.Services.AddScoped<IVideoGenerationService, VideoGenerationService>();
 builder.Services.AddScoped<IPersonaAlertService, PersonaAlertService>();
