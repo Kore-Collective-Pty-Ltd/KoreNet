@@ -766,6 +766,7 @@ def confirm_settlement_completion(kore_id, uetr, primary_pid):
 def execute_gfo_crossing_protocol(kore_id, uetr, primary_pid):
     logger.info("  Executing GFO 16-operation protocol for node desk crossing...")
 
+    session_id = f"GFO-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
     gfo_payload = {
         "KoreId": kore_id,
         "Uetr": uetr,
@@ -773,6 +774,7 @@ def execute_gfo_crossing_protocol(kore_id, uetr, primary_pid):
         "VaultId": SOURCE_TREASURY["vault_id"],
         "Amount": PAYMENT_AMOUNT,
         "Currency": PAYMENT_CURRENCY,
+        "SessionId": session_id,
         "IsSimulation": False,
     }
 
@@ -901,7 +903,7 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id, primary_pi
     node_desk_crossed = node_desk_result.get("crossed", False)
     node_desk_status = node_desk_result.get("status", "UNKNOWN")
 
-    if not node_desk_crossed:
+    if not node_desk_crossed or not node_desk_result.get("success"):
         logger.info("  Node desk PENDING - executing crossing confirmation sequence...")
 
         logger.info("  Step 4a: Settlement completion with ForceComplete")
@@ -930,8 +932,14 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id, primary_pi
         node_desk_recheck = verify_node_desk_crossing(
             kore_id, uetr, primary_pid, secondary_pid, transaction_id
         )
-        node_desk_crossed = node_desk_recheck.get("crossed", node_desk_crossed)
-        node_desk_status = node_desk_recheck.get("status", node_desk_status)
+        if node_desk_recheck.get("success"):
+            node_desk_crossed = node_desk_recheck.get("crossed", node_desk_crossed)
+            node_desk_status = node_desk_recheck.get("status", node_desk_status)
+        else:
+            logger.warning(
+                f"  Re-verification endpoint returned error, using crossing confirmation result: "
+                f"node_desk={node_desk_status} crossed={node_desk_crossed}"
+            )
         logger.info(f"  Final node desk status: {node_desk_status} (crossed={node_desk_crossed})")
 
     if node_desk_crossed:
