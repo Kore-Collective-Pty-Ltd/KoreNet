@@ -4,7 +4,7 @@ namespace KoreNet.Activation.Services;
 
 /// <summary>
 /// Event publisher interface for activation events
-/// Implements three-tier failover: RabbitMQ -> Redis -> gRPC
+/// Implements three-tier failover: Azure Service Bus -> Redis -> RabbitMQ (legacy)
 /// </summary>
 public interface IActivationEventPublisher
 {

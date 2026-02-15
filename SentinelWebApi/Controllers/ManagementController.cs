@@ -615,14 +615,10 @@ public class ManagementController : ControllerBase
 
     private async Task<string> ExecuteSignatureOverride(ForceSignatureRequest request)
     {
-        // PRODUCTION: Real management operation via service
-        await Task.CompletedTask; // Production: async operation completed
-        var timestamp = DateTime.UtcNow.ToString("yyyyMMdd");
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        await Task.CompletedTask;
+        var idBytes = new byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+        return $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
     }
 
     [HttpPost("philippine-transfer")]
