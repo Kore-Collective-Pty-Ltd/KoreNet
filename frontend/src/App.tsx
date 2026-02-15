@@ -22,6 +22,7 @@ import PlaybookViewer from './components/PlaybookViewer';
 import PartnerIntegrationAdmin from './components/PartnerIntegrationAdmin';
 import GovernanceDashboard from './components/GovernanceDashboard';
 import EntityIntegrationAdmin from './components/EntityIntegrationAdmin';
+import BankOnboardingPortal from './components/BankOnboardingPortal';
 import './App.css';
 
 interface User {
@@ -75,6 +76,7 @@ function AppContent() {
               <a href="/playbook" className="nav-link">Playbook</a>
               <a href="/entity-integration" className="nav-link">Entities</a>
               <a href="/governance" className="nav-link">Governance</a>
+              <a href="/bank-onboarding-enhanced" className="nav-link">Enhanced Onboarding</a>
               <a href="/chat" className="nav-link">Chat</a>
               <a href="/profile" className="nav-link">Profile</a>
             </nav>
@@ -209,6 +211,12 @@ function AppContent() {
             path="/entity-integration" 
             element={
               user ? <EntityIntegrationAdmin user={user} /> : <Navigate to="/login" />
+            } 
+          />
+          <Route 
+            path="/bank-onboarding-enhanced" 
+            element={
+              user ? <BankOnboardingPortal user={user} /> : <Navigate to="/login" />
             } 
           />
           <Route 

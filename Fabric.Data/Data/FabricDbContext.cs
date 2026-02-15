@@ -226,6 +226,13 @@ namespace Fabric.Data.Data
                 public DbSet<BankApplicationStateTransitionEntity> BankApplicationStateTransitions { get; set; }
                 public DbSet<BankApplicationAuditEventEntity> BankApplicationAuditEvents { get; set; }
 
+                public DbSet<BankOnboardingLickSignatureEntity> BankOnboardingLickSignatures { get; set; }
+                public DbSet<BankOnboardingUvCheckEntity> BankOnboardingUvChecks { get; set; }
+                public DbSet<BankOnboardingCrossIntegrationEntity> BankOnboardingCrossIntegrations { get; set; }
+                public DbSet<BankOnboardingOrchestrationStepEntity> BankOnboardingOrchestrationSteps { get; set; }
+                public DbSet<BankOnboardingMonitoringEventEntity> BankOnboardingMonitoringEvents { get; set; }
+                public DbSet<BankOnboardingValidationGateEntity> BankOnboardingValidationGates { get; set; }
+
                 public DbSet<TenantProvisionEntity> TenantProvisions { get; set; }
                 public DbSet<TenantCredentialEntity> TenantCredentials { get; set; }
                 public DbSet<RailProvisionEntity> RailProvisions { get; set; }
