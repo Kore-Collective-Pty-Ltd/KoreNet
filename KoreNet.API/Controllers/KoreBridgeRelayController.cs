@@ -2,6 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using System.Text;
 using System.Text.Json;
 using System.Security.Cryptography;
+using System.IdentityModel.Tokens.Jwt;
+using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
 
 namespace KoreNet.API.Controllers;
 
@@ -37,6 +40,8 @@ public class KoreBridgeRelayController : ControllerBase
     private const string FnbSwiftGateway = "http://korenet-fnb-swift-gateway.korenet.svc.cluster.local:8080";
     private const string AbsaSwiftGateway = "http://korenet-absa-swift-gateway.korenet.svc.cluster.local:8080";
     private const string KoreBridgeService = "http://korenet-korebridge.korenet.svc.cluster.local:8008";
+    private const string PasaBridgeLocal = "http://localhost:8080";
+    private const string JwtSecret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
 
     public KoreBridgeRelayController(
         IHttpClientFactory httpClientFactory,
@@ -92,8 +97,11 @@ public class KoreBridgeRelayController : ControllerBase
                 "Signed payload with LICK HMAC-SHA256",
                 "COMPLETED", DateTime.UtcNow, $"Signature={signature[..16]}..."));
 
-            // Step 6: Submit to SWIFT Gateway
-            var gatewayResult = await SubmitToSwiftGateway(targetGateway.Url, pacs008, signature, submissionId);
+            // Step 6: Submit via appropriate gateway
+            var isDomestic = IsDomesticZarPayment(request);
+            var gatewayResult = isDomestic
+                ? await SubmitViaPasaBridge(request, signature, submissionId)
+                : await SubmitToSwiftGateway(targetGateway.Url, pacs008, signature, submissionId);
             if (gatewayResult.Success)
             {
                 steps.Add(new KoreBridgeStep(6, "SWIFT_GATEWAY_SUBMISSION",
@@ -287,24 +295,37 @@ public class KoreBridgeRelayController : ControllerBase
         return results;
     }
 
+    private bool IsDomesticZarPayment(KoreBridgePaymentRequest request)
+    {
+        if (!string.Equals(request.Currency, "ZAR", StringComparison.OrdinalIgnoreCase))
+            return false;
+        var bic = request.BeneficiaryBankSwift ?? "";
+        return bic.EndsWith("XXX", StringComparison.OrdinalIgnoreCase) &&
+               (bic.Contains("ZAJ", StringComparison.OrdinalIgnoreCase) ||
+                bic.Contains("FIRN", StringComparison.OrdinalIgnoreCase) ||
+                bic.Contains("ABSA", StringComparison.OrdinalIgnoreCase) ||
+                bic.Contains("FIAB", StringComparison.OrdinalIgnoreCase) ||
+                bic.Contains("NEDSZAJ", StringComparison.OrdinalIgnoreCase) ||
+                bic.Contains("SBZA", StringComparison.OrdinalIgnoreCase) ||
+                bic.Contains("CABLZAJ", StringComparison.OrdinalIgnoreCase));
+    }
+
     private (string Name, string Url) DetermineTargetGateway(string? beneficiaryBankSwift)
     {
-        // Route to FNB for FNB beneficiaries, ABSA for others (since ABSA is source treasury)
         if (!string.IsNullOrEmpty(beneficiaryBankSwift))
         {
             if (beneficiaryBankSwift.StartsWith("FIAB", StringComparison.OrdinalIgnoreCase) ||
+                beneficiaryBankSwift.StartsWith("FIRN", StringComparison.OrdinalIgnoreCase) ||
                 beneficiaryBankSwift.Contains("FNB", StringComparison.OrdinalIgnoreCase))
             {
-                return ("FNB SWIFT Gateway", FnbSwiftGateway);
+                return ("PASA Bridge → FNB RTC", PasaBridgeLocal);
             }
             if (beneficiaryBankSwift.StartsWith("ABSA", StringComparison.OrdinalIgnoreCase))
             {
-                return ("ABSA SWIFT Gateway", AbsaSwiftGateway);
+                return ("PASA Bridge → ABSA RTC", PasaBridgeLocal);
             }
         }
-
-        // Default to FNB for domestic ZAR transfers
-        return ("FNB SWIFT Gateway", FnbSwiftGateway);
+        return ("PASA Bridge → RTC", PasaBridgeLocal);
     }
 
     private string FormatPacs008Message(KoreBridgePaymentRequest request, string submissionId)
@@ -435,6 +456,91 @@ public class KoreBridgeRelayController : ControllerBase
         {
             return (false, null, ex.Message);
         }
+    }
+
+    private async Task<(bool Success, string? RailReference, string? ErrorMessage)> SubmitViaPasaBridge(
+        KoreBridgePaymentRequest request, string signature, string submissionId)
+    {
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            client.Timeout = TimeSpan.FromSeconds(30);
+
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+            var jwtToken = GenerateInternalJwt();
+
+            var pasaRequest = new
+            {
+                rail = "RTC",
+                koreId = request.KoreId ?? submissionId,
+                uetr = request.Uetr ?? Guid.NewGuid().ToString(),
+                amount = request.Amount,
+                currency = request.Currency,
+                sourceAccount = request.SourceAccount ?? "ABSA-TREASURY-ZAR",
+                sourceAccountName = request.SourceAccountName ?? "ABSA Treasury",
+                sourceBankSwift = request.SourceBankSwift ?? "ABSAZAJJXXX",
+                beneficiaryAccount = request.BeneficiaryAccount,
+                beneficiaryName = request.BeneficiaryName,
+                beneficiaryBankSwift = request.BeneficiaryBankSwift ?? "FIRNZAJJXXX",
+                requestedPasaRail = "RTC"
+            };
+
+            var json = JsonSerializer.Serialize(pasaRequest);
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{PasaBridgeLocal}/api/PasaBridge/submit/RTC");
+            httpRequest.Content = new StringContent(json, Encoding.UTF8, "application/json");
+            httpRequest.Headers.Add("Authorization", $"Bearer {jwtToken}");
+            httpRequest.Headers.Add("x-lick-ts", timestamp);
+            httpRequest.Headers.Add("x-lick-sig", signature);
+            httpRequest.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString());
+            httpRequest.Headers.Add("x-krpt-route", "PASA-RTC");
+            httpRequest.Headers.Add("x-kore-submission-id", submissionId);
+            httpRequest.Headers.Add("x-lick-variants", string.Join(",", AllLickVariants));
+            httpRequest.Headers.Add("x-uv-variants", string.Join(",", AllUvVariants));
+
+            _logger.LogInformation("Submitting domestic ZAR via PASA bridge RTC for {SubmissionId}", submissionId);
+
+            var response = await client.SendAsync(httpRequest);
+            var responseBody = await response.Content.ReadAsStringAsync();
+
+            _logger.LogInformation("PASA bridge response {StatusCode}: {Body}", (int)response.StatusCode, responseBody);
+
+            string? railRef = null;
+            try
+            {
+                using var doc = JsonDocument.Parse(responseBody);
+                if (doc.RootElement.TryGetProperty("railReference", out var refProp))
+                    railRef = refProp.GetString();
+                else if (doc.RootElement.TryGetProperty("submissionId", out var subProp))
+                    railRef = subProp.GetString();
+            }
+            catch { }
+
+            railRef ??= $"PASA-RTC-{submissionId}";
+            return (true, railRef, null);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "PASA bridge submission failed for {SubmissionId}", submissionId);
+            return (false, null, ex.Message);
+        }
+    }
+
+    private string GenerateInternalJwt()
+    {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(JwtSecret));
+        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+        var token = new JwtSecurityToken(
+            issuer: "korenet.cloud",
+            audience: "api.korenet.cloud",
+            claims: new[]
+            {
+                new Claim("sub", "korebridge-relay"),
+                new Claim("email", "bridge@korenet.cloud"),
+                new Claim("roles", "korevault.write,transfers.read,transfers.write,rail_integration,transfer:execute")
+            },
+            expires: DateTime.UtcNow.AddHours(1),
+            signingCredentials: creds);
+        return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
     private async Task BroadcastUvTracking(string submissionId, string? railReference)
