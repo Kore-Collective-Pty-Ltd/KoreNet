@@ -17,7 +17,7 @@ public static class ServiceCollectionExtensions
 
         var messagingConfig = configuration.GetSection("Messaging");
         var enableServiceBus = messagingConfig.GetValue<bool>("EnableServiceBus", true);
-        var enableRabbitMQ = messagingConfig.GetValue<bool>("EnableRabbitMQ", true);
+        var enableRabbitMQ = messagingConfig.GetValue<bool>("EnableRabbitMQ", false);
         var enableRedis = messagingConfig.GetValue<bool>("EnableRedis", true);
         var useFailover = messagingConfig.GetValue<bool>("UseFailover", true);
 
