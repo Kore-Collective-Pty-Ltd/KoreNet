@@ -1499,8 +1499,10 @@ kma:
     amlCheckEnabled: true
     kycVerificationEnabled: true
 
-# RabbitMQ Configuration (Note: KoreNet uses Azure Service Bus, not RabbitMQ)
+# RabbitMQ disabled - migrated to Azure Service Bus
+# Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
 rabbitmq:
+  enabled: false
   auth:
     username: korenet
     password: ""
@@ -1931,7 +1933,7 @@ forensic-pack:
     confidentialityNotice: true
     registrationNumber: "2020/118214/07"
 
-# KoreNet Messaging - Azure Service Bus, RabbitMQ, Redis messaging with failover
+# KoreNet Messaging - Azure Service Bus (primary), Azure Cache for Redis (fallback)
 messaging:
   enabled: true
   replicaCount: 2
@@ -1941,24 +1943,21 @@ messaging:
     pullPolicy: IfNotPresent
   serviceBus:
     enabled: true
+    namespace: korenet-servicebus
+    fqdn: korenet-servicebus.servicebus.windows.net
     topics:
       - ledger-events
       - sentinel-alerts
       - artifact-generated
       - forensic-events
+      - korenet-events
   rabbitMQ:
-    enabled: true
-    host: rabbitmq.korenet.svc
-    port: 5672
-    exchanges:
-      - ledger-events
-      - sentinel-alerts
-      - artifact-generated
-      - forensic-events
+    enabled: false
   redis:
     enabled: true
-    host: redis.korenet.svc
-    port: 6379
+    host: korenet-redis.redis.cache.windows.net
+    port: 6380
+    ssl: true
     channels:
       - ledger-events
       - sentinel-alerts
@@ -1966,9 +1965,8 @@ messaging:
       - forensic-events
   failover:
     enabled: true
-    primaryProvider: RabbitMQ
+    primaryProvider: ServiceBus
     secondaryProvider: Redis
-    fallbackProvider: ServiceBus
     healthCheckIntervalSeconds: 30
     maxRetries: 3
   encryption:
