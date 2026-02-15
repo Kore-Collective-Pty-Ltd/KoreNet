@@ -20,6 +20,7 @@ public sealed class SystemicSignal
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public DateTime IngestedAt { get; set; } = DateTime.UtcNow;
     public bool Deduplicated { get; set; }
+    public bool IsSimulation { get; set; }
 }
 
 public sealed class SystemicIndex
@@ -36,6 +37,7 @@ public sealed class SystemicIndex
     public string RiskTier { get; set; } = "NORMAL";
     public string ComponentsJson { get; set; } = "{}";
     public string Signature { get; set; } = string.Empty;
+    public bool IsSimulation { get; set; }
     public DateTime ComputedAt { get; set; } = DateTime.UtcNow;
 }
 
@@ -51,6 +53,7 @@ public sealed class SystemicMode
     public string Signature { get; set; } = string.Empty;
     public string EvidencePacketId { get; set; } = string.Empty;
     public string NotificationsJson { get; set; } = "[]";
+    public bool IsSimulation { get; set; }
     public DateTime TransitionedAt { get; set; } = DateTime.UtcNow;
 }
 
@@ -72,6 +75,7 @@ public sealed class SystemicDecision
     public string Status { get; set; } = "PENDING";
     public string Signature { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public bool IsSimulation { get; set; }
     public DateTime? ExecutedAt { get; set; }
 }
 
@@ -92,6 +96,7 @@ public sealed class SystemicDirective
     public DateTime IssuedAt { get; set; } = DateTime.UtcNow;
     public DateTime? AcknowledgedAt { get; set; }
     public DateTime? CompletedAt { get; set; }
+    public bool IsSimulation { get; set; }
     public DateTime? RolledBackAt { get; set; }
 }
 
@@ -110,6 +115,7 @@ public sealed class SystemicIncident
     public string ResolutionNotes { get; set; } = string.Empty;
     public string EvidencePacketId { get; set; } = string.Empty;
     public DateTime OpenedAt { get; set; } = DateTime.UtcNow;
+    public bool IsSimulation { get; set; }
     public DateTime? ResolvedAt { get; set; }
 }
 
@@ -129,5 +135,6 @@ public sealed class SystemicEvidencePacket
     public string ModeAtGeneration { get; set; } = string.Empty;
     public double SriAtGeneration { get; set; }
     public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
+    public bool IsSimulation { get; set; }
     public DateTime RetainUntil { get; set; } = DateTime.UtcNow.AddDays(2555);
 }
