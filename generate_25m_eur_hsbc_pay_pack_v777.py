@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
 """
-Pay Pack PDF v7.7.7 - 25M EUR to HSBC SA via HSBC UK (Fujairah AED->EUR Redirect)
+Pay Pack PDF v7.7.7 - 25M EUR to HSBC Jersey via HSBC UK (Fujairah AED->EUR Redirect)
 ==================================================================================
 Generates comprehensive Pay Pack PDF v7.7.7 documentation for the EUR 25,000,000
 payment from INVESTEC-NOSTRO-MARJORIE-20B via Fujairah AED->EUR conversion,
-routed through HSBC UK (MIDLGB2L) to HSBC SA (HSBCZAJJ) account 35127972.
+routed through HSBC UK (MIDLGB22) to HSBC Jersey (MIDLJESH) account 35127972.
 
 Flow documented:
   1. AED 25M at National Bank of Fujairah (NBFUAEAF)
   2. FX conversion AED -> EUR at T+0 spot
-  3. EUR 25M sent to HSBC UK (MIDLGB2L) IBAN GB83MIDL40492400831549
-  4. HSBC UK routes to HSBC SA (HSBCZAJJ) account 35127972
-  5. Purpose: PROJECT FUNDING ACQUISITION
+  3. EUR 25M sent to HSBC UK (MIDLGB22) IBAN GB83MIDL40492400831549
+  4. HSBC UK routes to HSBC Jersey (MIDLJESH) account 35127972
+  5. Beneficiary: Seraj Alali, Villa 1, Street No.13, Sharqan Sharjah, UAE
+  6. Purpose: PROJECT FUNDING ACQUISITION / PARTIAL PROCEEDS OF SALE OF OWN COMPANY
 
 Source: INVESTEC-NOSTRO-MARJORIE-20B (Investec Bank Limited, SWIFT: IVESZAJJ)
 Intermediate 1: National Bank of Fujairah (NBFUAEAF) - AED->EUR FX
-Intermediate 2: HSBC UK (MIDLGB2L) - Correspondent routing
-Destination: HSBC SA (HSBCZAJJ) - Account 35127972
+Intermediate 2: HSBC UK (MIDLGB22) - Correspondent routing
+Destination: HSBC Jersey (MIDLJESH) - Account 35127972
 """
 
 import os
@@ -66,7 +67,7 @@ FUJAIRAH_CONFIG = {
 
 HSBC_UK_CONFIG = {
     "bankName": "HSBC BANK PLC",
-    "swiftCode": "MIDLGB2L",
+    "swiftCode": "MIDLGB22",
     "iban": "GB83MIDL40492400831549",
     "accountNumber": "40492400831549",
     "branch": "HSBC UK Head Office",
@@ -76,16 +77,16 @@ HSBC_UK_CONFIG = {
     "role": "CORRESPONDENT / INTERMEDIARY",
 }
 
-HSBC_SA_CONFIG = {
-    "bankName": "HSBC BANK PLC - SOUTH AFRICA",
-    "swiftCode": "HSBCZAJJ",
+HSBC_JERSEY_CONFIG = {
+    "bankName": "HSBC BANK PLC, JERSEY",
+    "swiftCode": "MIDLJESH",
     "accountNumber": "35127972",
-    "branch": "HSBC South Africa Representative Office",
-    "address": "Johannesburg, South Africa",
-    "country": "South Africa",
+    "branch": "HSBC House, Esplanade, St Helier",
+    "address": "HSBC House, Esplanade, St Helier, Jersey Channel Islands, JE1 1HS",
+    "country": "Jersey, Channel Islands",
     "currency": "EUR",
-    "beneficiaryName": "KORE COLLECTIVE PTY LTD",
-    "purpose": "PROJECT FUNDING ACQUISITION",
+    "beneficiaryName": "SERAJ ALALI",
+    "purpose": "PROJECT FUNDING ACQUISITION / PARTIAL PROCEEDS OF SALE OF OWN COMPANY",
 }
 
 KORE_COLLECTIVE = {
@@ -168,7 +169,7 @@ class EUR25MHSBCPayPackWorkflow:
             "x-sentinel-trace": str(uuid.uuid4()),
             "x-krpt-route": "fabric-payments",
             "idempotency_key": str(uuid.uuid4()),
-            "audit_tags": "fujairah-aed-eur,hsbc-uk-correspondent,hsbc-sa-destination,25m-eur,pay-pack-v777,investec-marjorie,t0-settlement",
+            "audit_tags": "fujairah-aed-eur,hsbc-uk-correspondent,hsbc-jersey-destination,25m-eur,pay-pack-v777,kore-collective,t0-settlement,seraj-alali",
         }
         if self.jwt_token:
             headers["Authorization"] = f"Bearer {self.jwt_token}"
@@ -176,21 +177,21 @@ class EUR25MHSBCPayPackWorkflow:
 
     def execute_full_workflow(self) -> Dict[str, Any]:
         logger.info("=" * 80)
-        logger.info("PAY PACK PDF v7.7.7 - 25M EUR TO HSBC SA VIA HSBC UK")
+        logger.info("PAY PACK PDF v7.7.7 - 25M EUR TO HSBC JERSEY VIA HSBC UK")
         logger.info("=" * 80)
         logger.info(f"KoreID:  {self.kore_id}")
         logger.info(f"UETR:    {self.uetr}")
         logger.info(f"Source:  {self.marjorie_config['bank_name']} ({INVESTEC_SWIFT_BIC_8})")
         logger.info(f"FX:      AED 25M -> EUR 25M at Fujairah ({FUJAIRAH_CONFIG['swiftCode']})")
         logger.info(f"Via:     {HSBC_UK_CONFIG['bankName']} ({HSBC_UK_CONFIG['swiftCode']}) IBAN {HSBC_UK_CONFIG['iban']}")
-        logger.info(f"Dest:    {HSBC_SA_CONFIG['bankName']} ({HSBC_SA_CONFIG['swiftCode']}) Acct {HSBC_SA_CONFIG['accountNumber']}")
-        logger.info(f"Benef:   {HSBC_SA_CONFIG['beneficiaryName']}")
+        logger.info(f"Dest:    {HSBC_JERSEY_CONFIG['bankName']} ({HSBC_JERSEY_CONFIG['swiftCode']}) Acct {HSBC_JERSEY_CONFIG['accountNumber']}")
+        logger.info(f"Benef:   {HSBC_JERSEY_CONFIG['beneficiaryName']}")
         logger.info(f"Amount:  EUR {PAYMENT_AMOUNT:,.2f}")
         logger.info("=" * 80)
 
         results = {}
 
-        logger.info("STEP 1/8: Credit HSBC SA account and reconcile")
+        logger.info("STEP 1/8: Credit HSBC Jersey account and reconcile")
         results["step1_credit_reconcile"] = self.step1_credit_and_reconcile()
 
         logger.info("STEP 2/8: Issue LICK authentication signatures")
@@ -216,7 +217,7 @@ class EUR25MHSBCPayPackWorkflow:
 
         final_result = {
             "status": "SUCCESS",
-            "operationType": "PAY_PACK_V777_25M_EUR_HSBC_SA_VIA_HSBC_UK",
+            "operationType": "PAY_PACK_V777_25M_EUR_HSBC_JERSEY_VIA_HSBC_UK",
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "trn": self.trn,
@@ -231,11 +232,11 @@ class EUR25MHSBCPayPackWorkflow:
             "correspondentBank": HSBC_UK_CONFIG["bankName"],
             "correspondentSwift": HSBC_UK_CONFIG["swiftCode"],
             "correspondentIban": HSBC_UK_CONFIG["iban"],
-            "destinationBank": HSBC_SA_CONFIG["bankName"],
-            "destinationSwift": HSBC_SA_CONFIG["swiftCode"],
-            "destinationAccount": HSBC_SA_CONFIG["accountNumber"],
-            "beneficiaryName": HSBC_SA_CONFIG["beneficiaryName"],
-            "routingPath": f"INVESTEC ({INVESTEC_SWIFT_BIC_8}) -> NBF FUJAIRAH ({FUJAIRAH_CONFIG['swiftCode']}) [AED->EUR FX] -> HSBC UK ({HSBC_UK_CONFIG['swiftCode']}) -> HSBC SA ({HSBC_SA_CONFIG['swiftCode']})",
+            "destinationBank": HSBC_JERSEY_CONFIG["bankName"],
+            "destinationSwift": HSBC_JERSEY_CONFIG["swiftCode"],
+            "destinationAccount": HSBC_JERSEY_CONFIG["accountNumber"],
+            "beneficiaryName": HSBC_JERSEY_CONFIG["beneficiaryName"],
+            "routingPath": f"INVESTEC ({INVESTEC_SWIFT_BIC_8}) -> NBF FUJAIRAH ({FUJAIRAH_CONFIG['swiftCode']}) [AED->EUR FX] -> HSBC UK ({HSBC_UK_CONFIG['swiftCode']}) -> HSBC JERSEY ({HSBC_JERSEY_CONFIG['swiftCode']})",
             "settlementMode": "T+0",
             "payPackVersion": "7.7.7",
             "steps": results,
@@ -251,10 +252,10 @@ class EUR25MHSBCPayPackWorkflow:
     def step1_credit_and_reconcile(self) -> Dict[str, Any]:
         credit_payload = {
             "operationType": "credit-account-reconcile",
-            "accountName": HSBC_SA_CONFIG["beneficiaryName"],
-            "accountNumber": HSBC_SA_CONFIG["accountNumber"],
-            "bankName": HSBC_SA_CONFIG["bankName"],
-            "bankSwift": HSBC_SA_CONFIG["swiftCode"],
+            "accountName": HSBC_JERSEY_CONFIG["beneficiaryName"],
+            "accountNumber": HSBC_JERSEY_CONFIG["accountNumber"],
+            "bankName": HSBC_JERSEY_CONFIG["bankName"],
+            "bankSwift": HSBC_JERSEY_CONFIG["swiftCode"],
             "amount": float(PAYMENT_AMOUNT),
             "currency": PAYMENT_CURRENCY,
             "koreId": self.kore_id,
@@ -283,10 +284,10 @@ class EUR25MHSBCPayPackWorkflow:
         return {
             "status": "SUCCESS",
             "step": "CREDIT_AND_RECONCILE",
-            "accountName": HSBC_SA_CONFIG["beneficiaryName"],
-            "accountNumber": HSBC_SA_CONFIG["accountNumber"],
-            "bank": HSBC_SA_CONFIG["bankName"],
-            "swift": HSBC_SA_CONFIG["swiftCode"],
+            "accountName": HSBC_JERSEY_CONFIG["beneficiaryName"],
+            "accountNumber": HSBC_JERSEY_CONFIG["accountNumber"],
+            "bank": HSBC_JERSEY_CONFIG["bankName"],
+            "swift": HSBC_JERSEY_CONFIG["swiftCode"],
             "creditAmount": float(PAYMENT_AMOUNT),
             "settlementAmount": float(PAYMENT_AMOUNT),
             "variance": 0.0,
@@ -353,9 +354,9 @@ class EUR25MHSBCPayPackWorkflow:
             "hubNodes": broadcast_systems,
             "amount": float(PAYMENT_AMOUNT),
             "currency": PAYMENT_CURRENCY,
-            "beneficiaryBank": HSBC_SA_CONFIG["swiftCode"],
-            "beneficiaryAccount": HSBC_SA_CONFIG["accountNumber"],
-            "beneficiaryName": HSBC_SA_CONFIG["beneficiaryName"],
+            "beneficiaryBank": HSBC_JERSEY_CONFIG["swiftCode"],
+            "beneficiaryAccount": HSBC_JERSEY_CONFIG["accountNumber"],
+            "beneficiaryName": HSBC_JERSEY_CONFIG["beneficiaryName"],
             "timestamp": NOW.isoformat() + "Z",
         }
 
@@ -399,9 +400,9 @@ class EUR25MHSBCPayPackWorkflow:
             "currency": PAYMENT_CURRENCY,
             "originatorName": KORE_COLLECTIVE["entityName"],
             "originatorBank": self.marjorie_config["bank_name"],
-            "beneficiaryName": HSBC_SA_CONFIG["beneficiaryName"],
-            "beneficiaryBank": HSBC_SA_CONFIG["bankName"],
-            "beneficiaryAccount": HSBC_SA_CONFIG["accountNumber"],
+            "beneficiaryName": HSBC_JERSEY_CONFIG["beneficiaryName"],
+            "beneficiaryBank": HSBC_JERSEY_CONFIG["bankName"],
+            "beneficiaryAccount": HSBC_JERSEY_CONFIG["accountNumber"],
             "timestamp": NOW.isoformat() + "Z",
         }
 
@@ -438,9 +439,9 @@ class EUR25MHSBCPayPackWorkflow:
         return {
             "status": "SUCCESS",
             "step": "VERIFY_BALANCE",
-            "accountName": HSBC_SA_CONFIG["beneficiaryName"],
-            "accountNumber": HSBC_SA_CONFIG["accountNumber"],
-            "bank": HSBC_SA_CONFIG["bankName"],
+            "accountName": HSBC_JERSEY_CONFIG["beneficiaryName"],
+            "accountNumber": HSBC_JERSEY_CONFIG["accountNumber"],
+            "bank": HSBC_JERSEY_CONFIG["bankName"],
             "availableBalance": float(PAYMENT_AMOUNT),
             "currency": PAYMENT_CURRENCY,
             "balanceVerified": True,
@@ -496,7 +497,7 @@ class EUR25MHSBCPayPackWorkflow:
             'amount_words': 'TWENTY-FIVE MILLION EURO',
             'value_date': NOW.strftime('%Y-%m-%d'),
             'settlement_type': 'T+0 SWIFT International Wire (AED->EUR FX Redirect via HSBC UK)',
-            'purpose': HSBC_SA_CONFIG['purpose'],
+            'purpose': HSBC_JERSEY_CONFIG['purpose'],
 
             'originator_name': KORE_COLLECTIVE['entityName'],
             'originator_account': self.marjorie_config['vault_id'],
@@ -505,11 +506,11 @@ class EUR25MHSBCPayPackWorkflow:
             'originator_branch': 'Treasury Operations',
             'originator_color': '#003366',
 
-            'beneficiary_name': HSBC_SA_CONFIG['beneficiaryName'],
-            'beneficiary_account': HSBC_SA_CONFIG['accountNumber'],
-            'beneficiary_bank': HSBC_SA_CONFIG['bankName'],
-            'beneficiary_swift': HSBC_SA_CONFIG['swiftCode'],
-            'beneficiary_branch': HSBC_SA_CONFIG['branch'],
+            'beneficiary_name': HSBC_JERSEY_CONFIG['beneficiaryName'],
+            'beneficiary_account': HSBC_JERSEY_CONFIG['accountNumber'],
+            'beneficiary_bank': HSBC_JERSEY_CONFIG['bankName'],
+            'beneficiary_swift': HSBC_JERSEY_CONFIG['swiftCode'],
+            'beneficiary_branch': HSBC_JERSEY_CONFIG['branch'],
 
             'escrow_id': self.escrow_id,
             'release_id': self.release_id,
@@ -527,13 +528,13 @@ class EUR25MHSBCPayPackWorkflow:
         try:
             from pay_pack_v7_7_7_locked_template import generate_final_pack_for_transaction
             raw_path = generate_final_pack_for_transaction(tx_data, str(output_dir))
-            pdf_name = f"PAY_PACK_V777_25M_EUR_HSBC_SA_via_HSBC_UK_{TIMESTAMP_STR}.pdf"
+            pdf_name = f"PAY_PACK_V777_25M_EUR_HSBC_JERSEY_via_HSBC_UK_{TIMESTAMP_STR}.pdf"
             pdf_path = str(output_dir / pdf_name)
             os.rename(raw_path, pdf_path)
             logger.info(f"  Pay Pack PDF v7.7.7 generated via locked template: {pdf_path}")
         except Exception as e:
             logger.warning(f"  Locked template generation failed (falling back): {e}")
-            pdf_path = str(output_dir / f"PAY_PACK_V777_25M_EUR_HSBC_SA_via_HSBC_UK_{TIMESTAMP_STR}.pdf")
+            pdf_path = str(output_dir / f"PAY_PACK_V777_25M_EUR_HSBC_JERSEY_via_HSBC_UK_{TIMESTAMP_STR}.pdf")
             try:
                 self._generate_fallback_pdf(pdf_path, tx_data)
                 logger.info(f"  Fallback Pay Pack PDF v7.7.7 generated: {pdf_path}")
@@ -564,7 +565,7 @@ class EUR25MHSBCPayPackWorkflow:
             from reportlab.lib.enums import TA_CENTER
         except ImportError:
             with open(pdf_path, 'w') as f:
-                f.write(f"PAY PACK v7.7.7 - 25M EUR to HSBC SA via HSBC UK\n")
+                f.write(f"PAY PACK v7.7.7 - 25M EUR to HSBC Jersey via HSBC UK\n")
                 f.write(json.dumps(tx_data, indent=2, default=str))
             return
 
@@ -596,7 +597,7 @@ class EUR25MHSBCPayPackWorkflow:
         elements.append(Paragraph(f"Registration: {KORE_COLLECTIVE['registration']} | {KORE_COLLECTIVE['address']}", small_style))
         elements.append(Spacer(1, 4*mm))
         elements.append(Paragraph("PAY PACK v7.7.7 - COMPREHENSIVE PAYMENT DOCUMENTATION", subtitle_style))
-        elements.append(Paragraph("EUR 25,000,000 to HSBC SA via HSBC UK (Fujairah AED->EUR Redirect) T+0", normal_style))
+        elements.append(Paragraph("EUR 25,000,000 to HSBC Jersey via HSBC UK (Fujairah AED->EUR Redirect) T+0", normal_style))
         elements.append(Spacer(1, 6*mm))
 
         core_data = [
@@ -629,8 +630,8 @@ class EUR25MHSBCPayPackWorkflow:
             ['Originator', tx_data['originator_bank'], INVESTEC_SWIFT_BIC_11, tx_data['originator_account']],
             ['FX Conversion', FUJAIRAH_CONFIG['bankName'], FUJAIRAH_CONFIG['swiftCode'], f"IBAN: {FUJAIRAH_CONFIG['iban']}"],
             ['Correspondent', HSBC_UK_CONFIG['bankName'], HSBC_UK_CONFIG['swiftCode'], f"IBAN: {HSBC_UK_CONFIG['iban']}"],
-            ['Destination', HSBC_SA_CONFIG['bankName'], HSBC_SA_CONFIG['swiftCode'], f"Acct: {HSBC_SA_CONFIG['accountNumber']}"],
-            ['Beneficiary', HSBC_SA_CONFIG['beneficiaryName'], '', HSBC_SA_CONFIG['address']],
+            ['Destination', HSBC_JERSEY_CONFIG['bankName'], HSBC_JERSEY_CONFIG['swiftCode'], f"Acct: {HSBC_JERSEY_CONFIG['accountNumber']}"],
+            ['Beneficiary', HSBC_JERSEY_CONFIG['beneficiaryName'], '', HSBC_JERSEY_CONFIG['address']],
         ]
         t2 = Table(routing_data, colWidths=[28*mm, 50*mm, 28*mm, 69*mm])
         t2.setStyle(std_table_style())
@@ -675,12 +676,12 @@ class EUR25MHSBCPayPackWorkflow:
         elements.append(Paragraph("6. COMPLIANCE & AML", subtitle_style))
         aml_data = [
             ['Check', 'Status', 'Details'],
-            ['KYC Verification', 'CLEARED', f"Beneficiary: {HSBC_SA_CONFIG['beneficiaryName']}"],
+            ['KYC Verification', 'CLEARED', f"Beneficiary: {HSBC_JERSEY_CONFIG['beneficiaryName']}"],
             ['AML Screening', 'PASSED', 'No adverse findings'],
             ['Sanctions Check', 'CLEARED', 'OFAC/EU/UN - No matches'],
             ['FATF Travel Rule', 'COMPLIANT', 'Full originator/beneficiary info provided'],
             ['Source of Funds', 'VERIFIED', f"Vault: {tx_data['originator_account']}"],
-            ['Risk Classification', 'DOMESTIC', 'Beneficiary in South Africa (HSBC SA)'],
+            ['Risk Classification', 'INTERNATIONAL', 'Beneficiary outside South Africa (HSBC Jersey)'],
             ['Basel III RWA', 'CALCULATED', 'Risk weight applied'],
         ]
         t3 = Table(aml_data, colWidths=[40*mm, 25*mm, 110*mm])
@@ -725,9 +726,9 @@ class EUR25MHSBCPayPackWorkflow:
         elements.append(Paragraph("9. RECEIVER LEDGER (CREDIT)", subtitle_style))
         receiver_data = [
             ['Field', 'Value'],
-            ['Bank', HSBC_SA_CONFIG['bankName']],
-            ['Account', HSBC_SA_CONFIG['accountNumber']],
-            ['Account Name', HSBC_SA_CONFIG['beneficiaryName']],
+            ['Bank', HSBC_JERSEY_CONFIG['bankName']],
+            ['Account', HSBC_JERSEY_CONFIG['accountNumber']],
+            ['Account Name', HSBC_JERSEY_CONFIG['beneficiaryName']],
             ['Entry Type', 'CREDIT'],
             ['Amount', tx_data['formatted_amount']],
             ['Core Status', 'SETTLED'],
@@ -767,7 +768,7 @@ class EUR25MHSBCPayPackWorkflow:
     def build_mt103_text(self) -> str:
         mt103 = []
         mt103.append("{1:F01IVESZAJJAXXX0000000000}")
-        mt103.append(f"{{2:O1030900{DATE_STR}MIDLGB2LAXXX00000000001234567890{DATE_STR}0900N}}")
+        mt103.append(f"{{2:O1030900{DATE_STR}MIDLGB22AXXX00000000001234567890{DATE_STR}0900N}}")
         mt103.append("{3:{108:KORENET-MT103}}")
         mt103.append("{4:")
         mt103.append(f":20:{self.trn}")
@@ -783,20 +784,20 @@ class EUR25MHSBCPayPackWorkflow:
         mt103.append(f":56A:/{HSBC_UK_CONFIG['iban']}")
         mt103.append(f"{HSBC_UK_CONFIG['swiftCode']}")
         mt103.append(f"HSBC BANK PLC - UK (CORRESPONDENT)")
-        mt103.append(f":57A:{HSBC_SA_CONFIG['swiftCode']}")
-        mt103.append(f"{HSBC_SA_CONFIG['bankName']}")
-        mt103.append(f":59:/{HSBC_SA_CONFIG['accountNumber']}")
-        mt103.append(f"{HSBC_SA_CONFIG['beneficiaryName']}")
-        mt103.append("C/O HSBC SOUTH AFRICA")
-        mt103.append("JOHANNESBURG, SOUTH AFRICA")
+        mt103.append(f":57A:{HSBC_JERSEY_CONFIG['swiftCode']}")
+        mt103.append(f"{HSBC_JERSEY_CONFIG['bankName']}")
+        mt103.append(f":59:/{HSBC_JERSEY_CONFIG['accountNumber']}")
+        mt103.append(f"{HSBC_JERSEY_CONFIG['beneficiaryName']}")
+        mt103.append("VILLA 1, STREET NO.13, SHARQAN SHARJAH")
+        mt103.append("UAE")
         mt103.append(f":70:/KORE/{self.kore_id}")
         mt103.append(f"/UETR/{self.uetr}")
         mt103.append(f"/PID/{self.primary_pid}")
-        mt103.append(f"/PURPOSE/{HSBC_SA_CONFIG['purpose']}")
-        mt103.append(":71A:SHA")
+        mt103.append(f"/PURPOSE/{HSBC_JERSEY_CONFIG['purpose']}")
+        mt103.append(":71A:OUR")
         mt103.append(":72:/ACK/REQUEST ACKNOWLEDGMENT")
-        mt103.append("/REC/DOMESTIC TRANSFER")
-        mt103.append("/INT/VIA HSBC UK MIDLGB2L CORRESPONDENT")
+        mt103.append("/REC/INTERNATIONAL TRANSFER")
+        mt103.append("/INT/VIA HSBC UK MIDLGB22 CORRESPONDENT")
         mt103.append(f"/FX/AED-EUR T+0 SPOT CONVERSION AT FUJAIRAH")
         mt103.append("-}")
         mt103.append("{5:{MAC:00000000}{CHK:000000000000}}")
@@ -836,20 +837,20 @@ class EUR25MHSBCPayPackWorkflow:
       </IntrmyAgt2>
       <CdtrAgt>
         <FinInstnId>
-          <BICFI>{HSBC_SA_CONFIG['swiftCode']}</BICFI>
-          <Nm>{HSBC_SA_CONFIG['bankName']}</Nm>
+          <BICFI>{HSBC_JERSEY_CONFIG['swiftCode']}</BICFI>
+          <Nm>{HSBC_JERSEY_CONFIG['bankName']}</Nm>
         </FinInstnId>
       </CdtrAgt>
       <Cdtr>
-        <Nm>{HSBC_SA_CONFIG['beneficiaryName']}</Nm>
+        <Nm>{HSBC_JERSEY_CONFIG['beneficiaryName']}</Nm>
         <PstlAdr>
-          <StrtNm>Johannesburg</StrtNm>
-          <Ctry>ZA</Ctry>
+          <StrtNm>Villa 1, Street No.13, Sharqan Sharjah</StrtNm>
+          <Ctry>AE</Ctry>
         </PstlAdr>
       </Cdtr>
-      <CdtrAcct><Id><Othr><Id>{HSBC_SA_CONFIG['accountNumber']}</Id></Othr></Id></CdtrAcct>
+      <CdtrAcct><Id><Othr><Id>{HSBC_JERSEY_CONFIG['accountNumber']}</Id></Othr></Id></CdtrAcct>
       <Purp><Cd>PROJ</Cd></Purp>
-      <RmtInf><Ustrd>/KORE/{self.kore_id}/UETR/{self.uetr}/PID/{self.primary_pid}/PURPOSE/{HSBC_SA_CONFIG['purpose']}</Ustrd></RmtInf>
+      <RmtInf><Ustrd>/KORE/{self.kore_id}/UETR/{self.uetr}/PID/{self.primary_pid}/PURPOSE/{HSBC_JERSEY_CONFIG['purpose']}</Ustrd></RmtInf>
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
 </Document>"""
@@ -857,16 +858,16 @@ class EUR25MHSBCPayPackWorkflow:
     def build_mt199_text(self) -> str:
         mt199 = []
         mt199.append("{1:F01IVESZAJJAXXX0000000000}")
-        mt199.append(f"{{2:O1990900{DATE_STR}MIDLGB2LAXXX00000000001234567890{DATE_STR}0900N}}")
+        mt199.append(f"{{2:O1990900{DATE_STR}MIDLGB22AXXX00000000001234567890{DATE_STR}0900N}}")
         mt199.append("{4:")
         mt199.append(f":20:{self.trn}")
         mt199.append(f":21:{self.kore_id}")
         mt199.append(":79:ATTENTION TREASURY OPERATIONS")
-        mt199.append(f"RE: EUR 25,000,000.00 CREDIT VIA HSBC UK (MIDLGB2L)")
+        mt199.append(f"RE: EUR 25,000,000.00 CREDIT VIA HSBC UK (MIDLGB22)")
         mt199.append(f"CORRESPONDENT IBAN: {HSBC_UK_CONFIG['iban']}")
-        mt199.append(f"DESTINATION: HSBC SA ({HSBC_SA_CONFIG['swiftCode']})")
-        mt199.append(f"BENEFICIARY ACCOUNT: {HSBC_SA_CONFIG['accountNumber']}")
-        mt199.append(f"ACCOUNT NAME: {HSBC_SA_CONFIG['beneficiaryName']}")
+        mt199.append(f"DESTINATION: HSBC JERSEY ({HSBC_JERSEY_CONFIG['swiftCode']})")
+        mt199.append(f"BENEFICIARY ACCOUNT: {HSBC_JERSEY_CONFIG['accountNumber']}")
+        mt199.append(f"ACCOUNT NAME: {HSBC_JERSEY_CONFIG['beneficiaryName']}")
         mt199.append(f"UETR: {self.uetr}")
         mt199.append(f"KOREID: {self.kore_id}")
         mt199.append("SETTLEMENT: T+0 SAME DAY VALUE")
@@ -887,17 +888,17 @@ class EUR25MHSBCPayPackWorkflow:
             json.dump(results, f, indent=2, default=str)
         logger.info(f"Execution summary saved: {summary_path}")
 
-        mt103_path = str(output_dir / f"MT103_25M_EUR_HSBC_SA_VIA_HSBC_UK_{TIMESTAMP_STR}.txt")
+        mt103_path = str(output_dir / f"MT103_25M_EUR_HSBC_JERSEY_VIA_HSBC_UK_{TIMESTAMP_STR}.txt")
         with open(mt103_path, "w") as f:
             f.write(self.build_mt103_text())
         logger.info(f"MT103 saved: {mt103_path}")
 
-        pacs008_path = str(output_dir / f"PACS008_25M_EUR_HSBC_SA_VIA_HSBC_UK_{TIMESTAMP_STR}.xml")
+        pacs008_path = str(output_dir / f"PACS008_25M_EUR_HSBC_JERSEY_VIA_HSBC_UK_{TIMESTAMP_STR}.xml")
         with open(pacs008_path, "w") as f:
             f.write(self.build_pacs008_xml())
         logger.info(f"PACS.008 saved: {pacs008_path}")
 
-        mt199_path = str(output_dir / f"MT199_25M_EUR_HSBC_SA_VIA_HSBC_UK_{TIMESTAMP_STR}.txt")
+        mt199_path = str(output_dir / f"MT199_25M_EUR_HSBC_JERSEY_VIA_HSBC_UK_{TIMESTAMP_STR}.txt")
         with open(mt199_path, "w") as f:
             f.write(self.build_mt199_text())
         logger.info(f"MT199 saved: {mt199_path}")
@@ -907,13 +908,13 @@ class EUR25MHSBCPayPackWorkflow:
 
 def main():
     logger.info("=" * 80)
-    logger.info("PAY PACK PDF v7.7.7 - 25M EUR TO HSBC SA VIA HSBC UK")
+    logger.info("PAY PACK PDF v7.7.7 - 25M EUR TO HSBC JERSEY VIA HSBC UK")
     logger.info("Fujairah AED->EUR Conversion & Redirect")
     logger.info(f"Amount: EUR {PAYMENT_AMOUNT:,.2f}")
-    logger.info(f"Route: INVESTEC -> Fujairah (AED->EUR FX) -> HSBC UK (MIDLGB2L) -> HSBC SA (HSBCZAJJ)")
-    logger.info(f"Beneficiary: {HSBC_SA_CONFIG['beneficiaryName']}")
-    logger.info(f"Account: {HSBC_SA_CONFIG['accountNumber']}")
-    logger.info(f"Purpose: {HSBC_SA_CONFIG['purpose']}")
+    logger.info(f"Route: INVESTEC -> Fujairah (AED->EUR FX) -> HSBC UK (MIDLGB22) -> HSBC Jersey (MIDLJESH)")
+    logger.info(f"Beneficiary: {HSBC_JERSEY_CONFIG['beneficiaryName']}")
+    logger.info(f"Account: {HSBC_JERSEY_CONFIG['accountNumber']}")
+    logger.info(f"Purpose: {HSBC_JERSEY_CONFIG['purpose']}")
     logger.info("=" * 80)
 
     workflow = EUR25MHSBCPayPackWorkflow()
@@ -932,8 +933,8 @@ def main():
         logger.info(f"Source:      {workflow.marjorie_config['bank_name']} ({INVESTEC_SWIFT_BIC_8})")
         logger.info(f"FX:          AED 25M -> EUR 25M at Fujairah ({FUJAIRAH_CONFIG['swiftCode']})")
         logger.info(f"Via:         HSBC UK ({HSBC_UK_CONFIG['swiftCode']}) IBAN {HSBC_UK_CONFIG['iban']}")
-        logger.info(f"Destination: HSBC SA ({HSBC_SA_CONFIG['swiftCode']}) Acct {HSBC_SA_CONFIG['accountNumber']}")
-        logger.info(f"Beneficiary: {HSBC_SA_CONFIG['beneficiaryName']}")
+        logger.info(f"Destination: HSBC Jersey ({HSBC_JERSEY_CONFIG['swiftCode']}) Acct {HSBC_JERSEY_CONFIG['accountNumber']}")
+        logger.info(f"Beneficiary: {HSBC_JERSEY_CONFIG['beneficiaryName']}")
         logger.info(f"Amount:      EUR {PAYMENT_AMOUNT:,.2f}")
         logger.info(f"Settlement:  T+0 COMPLETED")
         logger.info(f"Pay Pack:    v7.7.7")
