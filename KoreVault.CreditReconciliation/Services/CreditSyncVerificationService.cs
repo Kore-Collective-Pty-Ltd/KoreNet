@@ -93,7 +93,7 @@ namespace KoreVault.CreditReconciliation.Services
                     ["amount"] = transaction.Amount,
                     ["confirmations"] = transaction.Confirmations,
                     ["status"] = transaction.Status,
-                    ["credited"] = transaction.Credited,
+                    ["credited"] = transaction.IsCredited,
                     ["from_address"] = transaction.FromAddress,
                     ["to_address"] = transaction.ToAddress
                 };
@@ -102,13 +102,13 @@ namespace KoreVault.CreditReconciliation.Services
                 {
                     _logger.LogInformation("Performing deep check for {TransactionId}", transactionId);
 
-                    var auditRecords = await _dbContext.CreditAudit
-                        .Where(a => a.TxHash == transactionId)
-                        .OrderByDescending(a => a.CreatedAt)
+                    var auditRecords = await _dbContext.CreditAudits
+                        .Where(a => a.TransactionId == transaction.Id)
+                        .OrderByDescending(a => a.Timestamp)
                         .ToListAsync();
 
                     details["audit_count"] = auditRecords.Count;
-                    details["last_audit"] = auditRecords.FirstOrDefault()?.CreatedAt;
+                    details["last_audit"] = auditRecords.FirstOrDefault()?.Timestamp;
 
                     if (!string.IsNullOrEmpty(transaction.VaultId))
                     {
@@ -137,8 +137,8 @@ namespace KoreVault.CreditReconciliation.Services
                     details["verification_hash"] = hash;
                 }
 
-                var settlementStatus = transaction.Credited 
-                    ? "SETTLED" 
+                var settlementStatus = transaction.IsCredited 
+                    ? "SETTLED"
                     : transaction.Confirmations >= 12 
                         ? "PENDING_CREDIT" 
                         : "CONFIRMING";
@@ -187,14 +187,14 @@ namespace KoreVault.CreditReconciliation.Services
             try
             {
                 var pendingCount = await _dbContext.BlockchainTransactions
-                    .CountAsync(t => !t.Credited && t.Confirmations >= 12 && t.Status == "confirmed");
+                    .CountAsync(t => !t.IsCredited && t.Confirmations >= 12 && t.Status == "confirmed");
 
-                var failedCount = await _dbContext.CreditAudit
-                    .CountAsync(a => a.Status == "failed" && a.CreatedAt > DateTime.UtcNow.AddHours(-24));
+                var failedCount = await _dbContext.CreditAudits
+                    .CountAsync(a => a.Status == "failed" && a.Timestamp > DateTime.UtcNow.AddHours(-24));
 
-                var lastSync = await _dbContext.CreditAudit
-                    .OrderByDescending(a => a.CreatedAt)
-                    .Select(a => a.CreatedAt)
+                var lastSync = await _dbContext.CreditAudits
+                    .OrderByDescending(a => a.Timestamp)
+                    .Select(a => a.Timestamp)
                     .FirstOrDefaultAsync();
 
                 var status = new DaemonStatus
