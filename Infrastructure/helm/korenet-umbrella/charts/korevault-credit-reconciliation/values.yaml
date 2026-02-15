@@ -74,14 +74,12 @@ redis:
     persistence:
       enabled: true
       size: 10Gi
-rabbitmq:
+azureServiceBus:
   enabled: true
-  auth:
-    username: kore_user
-    password: secure_pass
-  persistence:
-    enabled: true
-    size: 20Gi
+  namespace: korenet-servicebus
+  fqdn: korenet-servicebus.servicebus.windows.net
+  topicName: korenet-events
+  subscriptionName: korevault-credit-recon
 env:
 - name: ASPNETCORE_ENVIRONMENT
   value: Production

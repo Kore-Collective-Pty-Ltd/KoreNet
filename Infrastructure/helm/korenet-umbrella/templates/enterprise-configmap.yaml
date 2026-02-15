@@ -106,8 +106,8 @@ data:
   TLS_ENABLED: "true"
   MTLS_ENABLED: "true"
   
+  AZURE_SERVICEBUS_ENABLED: "true"
   RABBITMQ_ENABLED: "false"
-  AZURE_SERVICE_BUS_ENABLED: "true"
   REDIS_ENABLED: "true"
   REDIS_PROVIDER: "azure-cache"
   KAFKA_ENABLED: "true"
