@@ -56,12 +56,12 @@ builder.Services.AddOpenTelemetry()
         tracerProviderBuilder
             .AddSource("KoreNet.Orchestration")
             .AddAspNetCoreInstrumentation();
-            // Jaeger exporter disabled - use Azure Application Insights for telemetry
-            // .AddJaegerExporter(options =>
-            // {
-            //     options.AgentHost = builder.Configuration["OpenTelemetry:JaegerHost"] ?? "localhost";
-            //     options.AgentPort = int.Parse(builder.Configuration["OpenTelemetry:JaegerPort"] ?? "6831");
-            // });
+        // Jaeger exporter disabled - use Azure Application Insights for telemetry
+        // .AddJaegerExporter(options =>
+        // {
+        //     options.AgentHost = builder.Configuration["OpenTelemetry:JaegerHost"] ?? "localhost";
+        //     options.AgentPort = int.Parse(builder.Configuration["OpenTelemetry:JaegerPort"] ?? "6831");
+        // });
     });
 builder.Services.Configure<global::Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
@@ -213,7 +213,14 @@ builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerRiskE
 builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerComplianceService, KoreNet.API.Services.PartnerIntegration.PartnerComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerOrchestrationEngine, KoreNet.API.Services.PartnerIntegration.PartnerOrchestrationEngine>();
 
-// Entity Integration Platform - Internal entity onboarding, provisioning, and lifecycle (Version 7.7.7)
+// Partner Enhanced - LICK, UV, Cross-Integration, Orchestration, Monitoring (Version 7.7.7)
+builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerOnboardingLickService, KoreNet.API.Services.PartnerIntegration.PartnerOnboardingLickService>();
+builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerOnboardingUvService, KoreNet.API.Services.PartnerIntegration.PartnerOnboardingUvService>();
+builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerOnboardingCrossIntegrationService, KoreNet.API.Services.PartnerIntegration.PartnerOnboardingCrossIntegrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerOnboardingOrchestrationService, KoreNet.API.Services.PartnerIntegration.PartnerOnboardingOrchestrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.PartnerIntegration.IPartnerOnboardingMonitoringService, KoreNet.API.Services.PartnerIntegration.PartnerOnboardingMonitoringService>();
+
+// Entity Integration Platform- Internal entity onboarding, provisioning, and lifecycle (Version 7.7.7)
 builder.Services.AddScoped<KoreNet.API.Services.EntityIntegration.IEntityApplicationStateMachine, KoreNet.API.Services.EntityIntegration.EntityApplicationStateMachine>();
 builder.Services.AddScoped<KoreNet.API.Services.EntityIntegration.IEntityVerificationEngine, KoreNet.API.Services.EntityIntegration.EntityVerificationEngine>();
 builder.Services.AddScoped<KoreNet.API.Services.EntityIntegration.IEntitySecureUploadService, KoreNet.API.Services.EntityIntegration.EntitySecureUploadService>();
@@ -589,26 +596,26 @@ builder.Services.AddCertificateForwarding(options =>
         try
         {
             var pem = Uri.UnescapeDataString(header);
-            
+
             var beginMarker = "-----BEGIN CERTIFICATE-----";
             var endMarker = "-----END CERTIFICATE-----";
             var startIndex = pem.IndexOf(beginMarker);
             var endIndex = pem.IndexOf(endMarker);
-            
+
             if (startIndex == -1 || endIndex == -1)
             {
                 Console.WriteLine("Failed to find certificate markers in header");
                 return null;
             }
-            
+
             var base64Content = pem.Substring(startIndex + beginMarker.Length, endIndex - startIndex - beginMarker.Length)
                 .Replace(" ", "")
                 .Replace("\n", "")
                 .Replace("\r", "")
                 .Replace("\t", "");
-            
+
             var derBytes = Convert.FromBase64String(base64Content);
-            
+
             return new System.Security.Cryptography.X509Certificates.X509Certificate2(derBytes);
         }
         catch (Exception ex)
@@ -626,10 +633,10 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("PdfView", p => p.RequireRole("pdf.view"));
     options.AddPolicy("KoreVaultRead", p => p.RequireRole("korevault.read"));
     options.AddPolicy("KoreVaultWrite", p => p.RequireRole("korevault.write"));
-    
+
     // Sentinel Admin policy for Shadow Mode management and live-fire transition
     options.AddPolicy("SentinelAdmin", p => p.RequireRole("sentinel.admin"));
-    
+
     options.AddPolicy("ZeroTrust", policy =>
     {
         policy.RequireAuthenticatedUser();
@@ -866,7 +873,7 @@ builder.Services.AddSingleton<KoreNet.API.Services.Idempotency.ISettlementIdempo
     var cfg = sp.GetRequiredService<IConfiguration>();
     var logger = sp.GetRequiredService<ILoggerFactory>().CreateLogger("IdempotencyStore");
     var primary = new KoreNet.API.Services.Idempotency.RedisIdempotencyStore(cfg);
-    
+
     // Check if blob backup is configured - if not, use primary only
     var blobConnectionString = cfg["Idempotency:Blob:ConnectionString"];
     if (string.IsNullOrWhiteSpace(blobConnectionString))
@@ -874,7 +881,7 @@ builder.Services.AddSingleton<KoreNet.API.Services.Idempotency.ISettlementIdempo
         logger.LogInformation("Blob backup idempotency store not configured - using Redis-only idempotency");
         return primary;
     }
-    
+
     try
     {
         return new KoreNet.API.Services.Idempotency.BlobBackupIdempotencyStore(cfg, primary);
@@ -1161,7 +1168,7 @@ AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport
 // PRODUCTION ENFORCEMENT: FabricData gRPC endpoint must be explicitly configured
 builder.Services.AddScoped(provider =>
 {
-    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] 
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"]
         ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:FabricData must be configured."); // Production: operation guard
     var socketsHandler = new SocketsHttpHandler
     {
@@ -1183,7 +1190,7 @@ builder.Services.AddScoped(provider =>
 });
 builder.Services.AddScoped<global::Common.Fabric.Clients.IFabricClient>(provider =>
 {
-    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] 
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"]
         ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:FabricData must be configured."); // Production: operation guard
     return new global::Common.Fabric.Clients.FabricGrpcClient(grpcEndpoint);
 });
@@ -1218,23 +1225,23 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         options.RevocationMode = System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck;
         options.ValidateCertificateUse = true;
         options.ValidateValidityPeriod = true;
-        
+
         options.Events = new Microsoft.AspNetCore.Authentication.Certificate.CertificateAuthenticationEvents
         {
             OnCertificateValidated = context =>
             {
                 var cert = context.ClientCertificate;
                 var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
-                
+
                 logger.LogInformation($"Client certificate validation - Subject: {cert.Subject}");
-                
-                if (cert.Subject.Contains("bryan@korenet.cloud") || 
+
+                if (cert.Subject.Contains("bryan@korenet.cloud") ||
                     cert.SubjectName.Name.Contains("bryan@korenet.cloud") ||
                     cert.Subject.Contains("superadmin@korenet.cloud") ||
                     cert.SubjectName.Name.Contains("superadmin@korenet.cloud"))
                 {
                     logger.LogInformation("✅ Superadmin certificate validated");
-                    
+
                     var claims = new System.Collections.Generic.List<System.Security.Claims.Claim>
                     {
                         new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Name, "bryan@korenet.cloud"),
@@ -1246,7 +1253,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                         new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role, "superadmin"),
                         new System.Security.Claims.Claim("roles", "korevault.write,transfers.read,transfers.write,blockchain:production,vault:create,vault:read,vault:write,crypto:withdraw,zerotrust:bypass,superadmin:override")
                     };
-                    
+
                     context.Principal = new System.Security.Claims.ClaimsPrincipal(
                         new System.Security.Claims.ClaimsIdentity(claims, context.Scheme.Name));
                     context.Success();
@@ -1256,7 +1263,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                     logger.LogWarning($"❌ Client certificate rejected - Subject: {cert.Subject}");
                     context.Fail("Client certificate not recognized");
                 }
-                
+
                 return Task.CompletedTask;
             },
             OnAuthenticationFailed = context =>
@@ -1688,7 +1695,8 @@ app.MapGet("/api/info", () => Results.Ok(new
     timestamp = DateTime.UtcNow
 }));
 
-app.MapGet("/api/test-auth", () => {
+app.MapGet("/api/test-auth", () =>
+{
     // PRODUCTION ENFORCEMENT: Test endpoints are blocked in production
     var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
     if (isProduction)
@@ -1700,7 +1708,7 @@ app.MapGet("/api/test-auth", () => {
             timestamp = DateTime.UtcNow
         });
     }
-    
+
     return Results.Ok(new
     {
         message = "Test endpoint - no auth required",
@@ -1743,7 +1751,7 @@ static bool IsInternalClusterRequest(HttpContext context)
 {
     return context.Request.Headers.ContainsKey("X-Internal-Call") ||
            context.Request.Headers.ContainsKey("X-Cluster-Internal") ||
-           (context.Connection.RemoteIpAddress != null && 
+           (context.Connection.RemoteIpAddress != null &&
             IsPrivateIP(context.Connection.RemoteIpAddress));
 }
 
@@ -1757,15 +1765,15 @@ static bool IsTransferEndpoint(HttpContext context)
 static bool IsPrivateIP(IPAddress ip)
 {
     if (IPAddress.IsLoopback(ip)) return true;
-    
+
     var bytes = ip.GetAddressBytes();
     if (bytes.Length == 4)
     {
-        return (bytes[0] == 10) || 
-               (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31) || 
+        return (bytes[0] == 10) ||
+               (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31) ||
                (bytes[0] == 192 && bytes[1] == 168);
     }
-    
+
     return false;
 }
 
