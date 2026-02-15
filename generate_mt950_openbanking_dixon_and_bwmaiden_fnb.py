@@ -241,50 +241,83 @@ def fetch_openbanking_balance(account: Dict, api_available: bool) -> Optional[Di
     if not api_available or not requests:
         return None
 
-    balance_payload = {
-        "entityName": ENTITY_CONFIG['legal_name'],
-        "bankCode": "FNB",
-        "bankName": account['bank_name'],
-        "swiftCode": account['swift_code'],
+    headers = get_comprehensive_auth_headers({"accountNumber": account['account_number']})
+
+    mt950_payload = {
         "accountNumber": account['account_number'],
         "accountHolder": account['account_holder'],
+        "swiftCode": account['swift_code'],
+        "bankName": account['bank_name'],
         "branchCode": account['branch_code'],
-        "country": "South Africa",
         "currency": account['currency'],
-        "queryType": "BALANCE_INQUIRY",
-        "koreId": generate_kore_id(),
-        "lickVariants": [v[0] for v in LICK_VARIANTS],
-        "uvModes": [v[0] for v in UV_VARIANTS],
-        "omnivision": {"enabled": True, "mode": "FULL", "depth": "MAXIMUM"},
-        "genesis": {"enabled": True, "tier": "SOVEREIGN", "mode": "PRODUCTION"},
-        "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
     }
+    try:
+        logger.info(f"    Trying: /open-banking/statement/account-balance")
+        response = requests.post(
+            f"{KORENET_API_URL}/open-banking/statement/account-balance",
+            json=mt950_payload, headers=headers, timeout=60
+        )
+        if response.status_code in [200, 201]:
+            result = response.json()
+            logger.info(f"    Balance from account-balance endpoint: {result.get('available_balance', 'N/A')}")
+            return result
+        logger.info(f"    account-balance returned {response.status_code}")
+    except RequestException as e:
+        logger.warning(f"    account-balance failed: {e}")
 
-    headers = get_comprehensive_auth_headers(balance_payload)
+    comprehensive_payload = {
+        "accountId": account['account_number'],
+        "accountNumber": account['account_number'],
+        "accountHolder": account['account_holder'],
+        "swiftCode": account['swift_code'],
+        "bankName": account['bank_name'],
+        "branchCode": account['branch_code'],
+        "currency": account['currency'],
+        "periodDays": 90,
+        "includeAllLickVariants": True,
+        "includeAllUvVariants": True,
+        "includeOmniVision": True,
+        "includeBranding": True,
+    }
+    try:
+        logger.info(f"    Trying: /open-banking/statement/comprehensive")
+        response = requests.post(
+            f"{KORENET_API_URL}/open-banking/statement/comprehensive",
+            json=comprehensive_payload, headers=headers, timeout=60
+        )
+        if response.status_code in [200, 201]:
+            result = response.json()
+            bal = result.get("balance_summary", {})
+            logger.info(f"    Comprehensive balance: closing={bal.get('closingBalance', 'N/A')}")
+            return {
+                "availableBalance": bal.get("availableBalance", 0),
+                "openingBalance": bal.get("openingBalance", 0),
+                "closingBalance": bal.get("closingBalance", 0),
+                "source": "comprehensive",
+                "full_response": result,
+            }
+        logger.info(f"    comprehensive returned {response.status_code}")
+    except RequestException as e:
+        logger.warning(f"    comprehensive failed: {e}")
 
-    endpoints = [
-        f"{KORENET_API_URL}/open-banking/statement/account-balance",
-        f"{KORENET_API_URL}/open-banking/nostro/accounts",
-        f"{KORENET_API_URL}/open-banking/statement/comprehensive",
-    ]
-
-    for endpoint in endpoints:
-        try:
-            logger.info(f"    Trying balance endpoint: {endpoint}")
-            response = requests.post(
-                endpoint,
-                json=balance_payload,
-                headers=headers,
-                timeout=60
-            )
-            if response.status_code in [200, 201]:
-                result = response.json()
-                logger.info(f"    Balance retrieved from API: {result}")
-                return result
-            else:
-                logger.info(f"    Endpoint returned {response.status_code}")
-        except RequestException as e:
-            logger.warning(f"    Balance endpoint failed: {e}")
+    try:
+        logger.info(f"    Trying: /open-banking/nostro/accounts (GET)")
+        response = requests.get(
+            f"{KORENET_API_URL}/open-banking/nostro/accounts",
+            headers=headers, timeout=30
+        )
+        if response.status_code == 200:
+            result = response.json()
+            accounts = result.get("accounts", [])
+            for acct in accounts:
+                if acct.get("swift") == account['swift_code'] or acct.get("bank", "").upper().startswith("FNB"):
+                    logger.info(f"    Found FNB nostro account: {acct}")
+                    return {"availableBalance": 0, "source": "nostro", "nostro_account": acct}
+            logger.info(f"    No matching FNB account in {len(accounts)} nostro accounts")
+        else:
+            logger.info(f"    nostro/accounts returned {response.status_code}")
+    except RequestException as e:
+        logger.warning(f"    nostro/accounts failed: {e}")
 
     return None
 
@@ -293,59 +326,86 @@ def fetch_openbanking_transactions(account: Dict, api_available: bool) -> Option
     if not api_available or not requests:
         return None
 
-    txn_payload = {
-        "entityName": ENTITY_CONFIG['legal_name'],
-        "bankCode": "FNB",
-        "bankName": account['bank_name'],
-        "swiftCode": account['swift_code'],
-        "accountNumber": account['account_number'],
-        "accountHolder": account['account_holder'],
-        "branchCode": account['branch_code'],
-        "startDate": PERIOD_START.isoformat(),
-        "endDate": PERIOD_END.isoformat(),
-        "includeSimulated": False,
-        "includeBlockchainTransactions": True,
-        "includeVaultOperations": True,
-        "includeTransferOperations": True,
-        "currency": account['currency'],
-        "queryType": "TRANSACTION_HISTORY",
-        "koreId": generate_kore_id(),
-        "lickVariants": [v[0] for v in LICK_VARIANTS],
-        "uvModes": [v[0] for v in UV_VARIANTS],
-        "omnivision": {"enabled": True, "mode": "FULL", "depth": "MAXIMUM"},
-        "genesis": {"enabled": True, "tier": "SOVEREIGN", "mode": "PRODUCTION"},
-        "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
-    }
-
-    headers = get_comprehensive_auth_headers(txn_payload)
+    headers = get_comprehensive_auth_headers({"accountNumber": account['account_number']})
     all_transactions: List[Dict] = []
 
-    openbanking_endpoints = [
-        ("POST", f"{KORENET_API_URL}/open-banking/statement/account-transactions"),
-        ("POST", f"{KORENET_API_URL}/open-banking/statement/comprehensive"),
-        ("POST", f"{KORENET_API_URL}/open-banking/sync/accounts"),
-    ]
+    mt950_txn_payload = {
+        "accountNumber": account['account_number'],
+        "accountHolder": account['account_holder'],
+        "swiftCode": account['swift_code'],
+        "bankName": account['bank_name'],
+        "branchCode": account['branch_code'],
+        "currency": account['currency'],
+        "fromDate": PERIOD_START.isoformat(),
+        "toDate": PERIOD_END.isoformat(),
+    }
+    try:
+        logger.info(f"    Trying: /open-banking/statement/account-transactions")
+        response = requests.post(
+            f"{KORENET_API_URL}/open-banking/statement/account-transactions",
+            json=mt950_txn_payload, headers=headers, timeout=60
+        )
+        if response.status_code in [200, 201]:
+            result = response.json()
+            txns = result.get("transactions", [])
+            if txns:
+                logger.info(f"    Retrieved {len(txns)} transactions from account-transactions")
+                all_transactions.extend(txns)
+                return all_transactions
+        else:
+            logger.info(f"    account-transactions returned {response.status_code}")
+    except RequestException as e:
+        logger.warning(f"    account-transactions failed: {e}")
 
-    for method, endpoint in openbanking_endpoints:
-        try:
-            logger.info(f"    Trying transaction endpoint: {endpoint}")
-            response = requests.post(
-                endpoint,
-                json=txn_payload,
-                headers=headers,
-                timeout=60
-            )
-            if response.status_code in [200, 201]:
-                result = response.json()
-                txns = result.get("transactions", result.get("data", []))
-                if txns:
-                    logger.info(f"    Retrieved {len(txns)} transactions from OpenBanking")
-                    all_transactions.extend(txns)
-                    break
-            else:
-                logger.info(f"    Endpoint returned {response.status_code}")
-        except RequestException as e:
-            logger.warning(f"    Transaction endpoint failed: {e}")
+    comprehensive_payload = {
+        "accountId": account['account_number'],
+        "accountNumber": account['account_number'],
+        "accountHolder": account['account_holder'],
+        "swiftCode": account['swift_code'],
+        "bankName": account['bank_name'],
+        "branchCode": account['branch_code'],
+        "currency": account['currency'],
+        "periodDays": 90,
+        "fromDate": PERIOD_START.isoformat(),
+        "toDate": PERIOD_END.isoformat(),
+        "includeAllLickVariants": True,
+        "includeAllUvVariants": True,
+        "includeOmniVision": True,
+        "includeBranding": True,
+    }
+    try:
+        logger.info(f"    Trying: /open-banking/statement/comprehensive")
+        response = requests.post(
+            f"{KORENET_API_URL}/open-banking/statement/comprehensive",
+            json=comprehensive_payload, headers=headers, timeout=60
+        )
+        if response.status_code in [200, 201]:
+            result = response.json()
+            txns = result.get("transactions", [])
+            if txns:
+                for tx in txns:
+                    tx["source"] = "comprehensive"
+                logger.info(f"    Retrieved {len(txns)} transactions from comprehensive")
+                all_transactions.extend(txns)
+                return all_transactions
+        else:
+            logger.info(f"    comprehensive returned {response.status_code}")
+    except RequestException as e:
+        logger.warning(f"    comprehensive failed: {e}")
+
+    sync_payload = {"bankSwift": account['swift_code']}
+    try:
+        logger.info(f"    Trying: /open-banking/sync/accounts")
+        response = requests.post(
+            f"{KORENET_API_URL}/open-banking/sync/accounts",
+            json=sync_payload, headers=headers, timeout=30
+        )
+        if response.status_code == 200:
+            result = response.json()
+            accts = result.get("accounts", [])
+            logger.info(f"    Sync returned {len(accts)} accounts")
+    except RequestException as e:
+        logger.warning(f"    sync/accounts failed: {e}")
 
     audit_payload = {
         "startDate": PERIOD_START.isoformat(),
@@ -366,10 +426,7 @@ def fetch_openbanking_transactions(account: Dict, api_available: bool) -> Option
         try:
             logger.info(f"    Trying audit endpoint: {endpoint}")
             response = requests.post(
-                endpoint,
-                json=audit_payload,
-                headers=headers,
-                timeout=30
+                endpoint, json=audit_payload, headers=headers, timeout=30
             )
             if response.status_code == 200:
                 data = response.json()
@@ -485,9 +542,12 @@ def fetch_real_account_data(account: Dict) -> Tuple[Optional[List[Dict]], str]:
     if balance_data:
         data_source = "OPENBANKING_API"
         opening_balance = float(
-            balance_data.get("openingBalance")
+            balance_data.get("available_balance")
+            or balance_data.get("openingBalance")
             or balance_data.get("availableBalance")
             or balance_data.get("currentBalance")
+            or balance_data.get("booked_balance")
+            or balance_data.get("closingBalance")
             or balance_data.get("balance", {}).get("available", 0)
             or 0
         )
