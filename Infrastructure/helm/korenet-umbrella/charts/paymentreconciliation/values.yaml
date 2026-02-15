@@ -93,7 +93,7 @@ omniversalIntegration:
   crossModule:
     enabled: true
     grpc: true
-    rabbitmq: true
+    azureServiceBus: true
     redis: true
 
 # Celestial Sovereign Quantum Omega Ultra Prime Infinity+++ Configuration
