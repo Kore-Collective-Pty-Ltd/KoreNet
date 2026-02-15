@@ -153,6 +153,9 @@ public sealed class SAVisibilityTelemetry
     public void RecordAuditChainVerificationSuccess() => _auditChainVerificationSuccesses.Add(1);
     public void RecordAuditChainVerificationFailure() => _auditChainVerificationFailures.Add(1);
 
+    public void RecordHashChainVerificationSuccess() => _auditChainVerificationSuccesses.Add(1, new KeyValuePair<string, object?>("source", "ledger_posting"));
+    public void RecordHashChainVerificationFailure() => _auditChainVerificationFailures.Add(1, new KeyValuePair<string, object?>("source", "ledger_posting"));
+
     public void RecordEventPublished(string eventType) =>
         _eventsPublished.Add(1, new KeyValuePair<string, object?>("event_type", eventType));
     public void RecordEventPublishFailure(string eventType) =>
