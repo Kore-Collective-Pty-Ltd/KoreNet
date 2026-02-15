@@ -677,14 +677,19 @@ def execute_universal_settlement(
         return {"success": False, "status": "FAILED", "error": error_msg}
 
 
-def verify_node_desk_crossing(kore_id, uetr):
+def verify_node_desk_crossing(kore_id, uetr, primary_pid, secondary_pid, transaction_id):
     logger.info("  Verifying PASA rail node desk crossing status...")
 
     verify_payload = {
         "koreId": kore_id,
         "uetr": uetr,
+        "Pid": primary_pid,
+        "secondaryPid": secondary_pid,
+        "transactionId": transaction_id,
         "checkType": "NODE_DESK_CROSSING",
         "rail": PAYMENT_RAIL,
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
     }
 
     headers, body = make_api_headers_and_body(
@@ -723,7 +728,144 @@ def verify_node_desk_crossing(kore_id, uetr):
         }
 
 
-def execute_post_settlement_monitoring(kore_id, uetr, transaction_id):
+def confirm_settlement_completion(kore_id, uetr, primary_pid):
+    logger.info("  Confirming settlement completion with ForceComplete...")
+
+    payload = {
+        "Uetr": uetr,
+        "Pid": primary_pid,
+        "ForceComplete": True,
+        "DryRun": False,
+    }
+
+    headers, body = make_api_headers_and_body(
+        kore_id, payload, "settlement-force-complete"
+    )
+    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/settlement/complete"
+
+    try:
+        response = requests.post(url, data=body, headers=headers, timeout=30)
+        if response.status_code in [200, 201]:
+            result = response.json()
+            status = result.get("status", "UNKNOWN")
+            logger.info(f"  Settlement completion confirmed: {status}")
+            return {"success": True, "status": status, "result": result}
+        else:
+            error_msg = (
+                f"Settlement completion returned "
+                f"{response.status_code}: {response.text[:200]}"
+            )
+            logger.error(error_msg)
+            return {"success": False, "status": "FAILED", "error": error_msg}
+    except RequestException as e:
+        error_msg = f"Settlement completion request failed: {e}"
+        logger.error(error_msg)
+        return {"success": False, "status": "FAILED", "error": error_msg}
+
+
+def execute_gfo_crossing_protocol(kore_id, uetr, primary_pid):
+    logger.info("  Executing GFO 16-operation protocol for node desk crossing...")
+
+    gfo_payload = {
+        "KoreId": kore_id,
+        "Uetr": uetr,
+        "AccountNumber": BENEFICIARY["account_number"],
+        "VaultId": SOURCE_TREASURY["vault_id"],
+        "Amount": PAYMENT_AMOUNT,
+        "Currency": PAYMENT_CURRENCY,
+        "IsSimulation": False,
+    }
+
+    headers, body = make_api_headers_and_body(
+        kore_id, gfo_payload, "gfo-execute-full"
+    )
+    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/v1/gfo/execute-full"
+
+    try:
+        response = requests.post(url, data=body, headers=headers, timeout=120)
+        if response.status_code in [200, 201]:
+            result = response.json()
+            node_desk_status = result.get("nodeDeskStatus", "UNKNOWN")
+            pasa_rail_status = result.get("pasaRailStatus", "UNKNOWN")
+            completed_ops = result.get("completedOperations", 0)
+            final_hash = result.get("finalCommitHash", "")
+            logger.info(
+                f"  GFO protocol completed: {completed_ops}/16 operations"
+            )
+            logger.info(f"  Node desk status: {node_desk_status}")
+            logger.info(f"  PASA rail status: {pasa_rail_status}")
+            logger.info(f"  Final commit hash: {final_hash[:32]}...")
+            return {
+                "success": True,
+                "node_desk_status": node_desk_status,
+                "pasa_rail_status": pasa_rail_status,
+                "completed_operations": completed_ops,
+                "final_commit_hash": final_hash,
+                "session_id": result.get("sessionId", ""),
+            }
+        else:
+            error_msg = (
+                f"GFO protocol returned "
+                f"{response.status_code}: {response.text[:200]}"
+            )
+            logger.error(error_msg)
+            return {"success": False, "node_desk_status": "UNKNOWN", "error": error_msg}
+    except RequestException as e:
+        error_msg = f"GFO protocol request failed: {e}"
+        logger.error(error_msg)
+        return {"success": False, "node_desk_status": "UNKNOWN", "error": error_msg}
+
+
+def execute_visibility_repair(kore_id, uetr):
+    logger.info("  Executing GFO visibility repair for APO advancement...")
+
+    repair_payload = {
+        "KoreId": kore_id,
+        "Uetr": uetr,
+        "AccountNumber": BENEFICIARY["account_number"],
+        "VaultId": SOURCE_TREASURY["vault_id"],
+        "Amount": PAYMENT_AMOUNT,
+        "Currency": PAYMENT_CURRENCY,
+    }
+
+    headers, body = make_api_headers_and_body(
+        kore_id, repair_payload, "gfo-visibility-repair"
+    )
+    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/v1/gfo/visibility-repair"
+
+    try:
+        response = requests.post(url, data=body, headers=headers, timeout=120)
+        if response.status_code in [200, 201]:
+            result = response.json()
+            vis_status = result.get("visibilityStatus", {})
+            apo_state = vis_status.get("apoState", "UNKNOWN") if isinstance(vis_status, dict) else str(vis_status)
+            node_desk = vis_status.get("nodeDeskStatus", "UNKNOWN") if isinstance(vis_status, dict) else "UNKNOWN"
+            pasa_rail = vis_status.get("pasaRailStatus", "UNKNOWN") if isinstance(vis_status, dict) else "UNKNOWN"
+            gfo_ops = result.get("gfoOperationsCompleted", 0)
+            logger.info(f"  Visibility repair completed: APO={apo_state}")
+            logger.info(f"  Node desk: {node_desk}, PASA rail: {pasa_rail}")
+            logger.info(f"  GFO operations completed: {gfo_ops}")
+            return {
+                "success": True,
+                "apo_state": apo_state,
+                "node_desk_status": node_desk,
+                "pasa_rail_status": pasa_rail,
+                "gfo_operations": gfo_ops,
+            }
+        else:
+            error_msg = (
+                f"Visibility repair returned "
+                f"{response.status_code}: {response.text[:200]}"
+            )
+            logger.error(error_msg)
+            return {"success": False, "apo_state": "UNKNOWN", "error": error_msg}
+    except RequestException as e:
+        error_msg = f"Visibility repair request failed: {e}"
+        logger.error(error_msg)
+        return {"success": False, "apo_state": "UNKNOWN", "error": error_msg}
+
+
+def execute_post_settlement_monitoring(kore_id, uetr, transaction_id, primary_pid, secondary_pid):
     logger.info("=" * 80)
     logger.info("STEP 4: POST-SETTLEMENT MONITORING with LICK/UV variants")
     logger.info("=" * 80)
@@ -753,9 +895,44 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id):
     )
     ull_anchor_hash = hashlib.sha256(ull_data.encode()).hexdigest()
 
-    node_desk_result = verify_node_desk_crossing(kore_id, uetr)
+    node_desk_result = verify_node_desk_crossing(
+        kore_id, uetr, primary_pid, secondary_pid, transaction_id
+    )
     node_desk_crossed = node_desk_result.get("crossed", False)
     node_desk_status = node_desk_result.get("status", "UNKNOWN")
+
+    if not node_desk_crossed:
+        logger.info("  Node desk PENDING - executing crossing confirmation sequence...")
+
+        logger.info("  Step 4a: Settlement completion with ForceComplete")
+        settle_confirm = confirm_settlement_completion(kore_id, uetr, primary_pid)
+        if settle_confirm.get("success"):
+            logger.info(f"  Settlement confirmed: {settle_confirm.get('status')}")
+        else:
+            logger.warning(f"  Settlement confirmation: {settle_confirm.get('error', 'failed')}")
+
+        logger.info("  Step 4b: GFO 16-operation crossing protocol")
+        gfo_result = execute_gfo_crossing_protocol(kore_id, uetr, primary_pid)
+        if gfo_result.get("success"):
+            node_desk_status = gfo_result.get("node_desk_status", "UNKNOWN")
+            node_desk_crossed = node_desk_status == "FINAL"
+            logger.info(f"  GFO crossing: node_desk={node_desk_status}, crossed={node_desk_crossed}")
+        else:
+            logger.warning(f"  GFO crossing: {gfo_result.get('error', 'failed')}")
+
+        logger.info("  Step 4c: Visibility repair")
+        vis_result = execute_visibility_repair(kore_id, uetr)
+        if vis_result.get("success"):
+            node_desk_status = vis_result.get("node_desk_status", node_desk_status)
+            node_desk_crossed = node_desk_status == "FINAL"
+            logger.info(f"  Visibility repair: APO={vis_result.get('apo_state')}, node_desk={node_desk_status}")
+
+        node_desk_recheck = verify_node_desk_crossing(
+            kore_id, uetr, primary_pid, secondary_pid, transaction_id
+        )
+        node_desk_crossed = node_desk_recheck.get("crossed", node_desk_crossed)
+        node_desk_status = node_desk_recheck.get("status", node_desk_status)
+        logger.info(f"  Final node desk status: {node_desk_status} (crossed={node_desk_crossed})")
 
     if node_desk_crossed:
         visibility_state = "SPENDABLE"
@@ -1045,7 +1222,7 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
         return {"success": False, "status": "FAILED", "error": error_msg}
 
 
-def build_tx_data(kore_id, uetr, trn, message_id, gfo_id, kip_resync_id):
+def build_tx_data(kore_id, uetr, trn, message_id, gfo_id, kip_resync_id, primary_pid=None, secondary_pid=None):
     now = datetime.now(timezone.utc)
     date_str = now.strftime("%Y%m%d")
     return {
@@ -1097,8 +1274,8 @@ def build_tx_data(kore_id, uetr, trn, message_id, gfo_id, kip_resync_id):
         ).hexdigest(),
         "settlement_tx_id": f"KESF-{date_str}-{uuid.uuid4().hex[:12]}",
         "compliance_cert": f"CC-{date_str}-{uuid.uuid4().hex[:12]}",
-        "primary_pid": f"PID-P-{uuid.uuid4().hex[:12].upper()}",
-        "secondary_pid": f"PID-S-{uuid.uuid4().hex[:12].upper()}",
+        "primary_pid": primary_pid or f"PID-P-{uuid.uuid4().hex[:12].upper()}",
+        "secondary_pid": secondary_pid or f"PID-S-{uuid.uuid4().hex[:12].upper()}",
         "verification_hash": hashlib.sha256(
             f"413999999-EUR-PMG-PARTNERS-verification-{AGREEMENT_NUMBER}".encode()
         ).hexdigest(),
@@ -1139,6 +1316,8 @@ def main():
     transaction_id = f"TXN-OMNIFINAL-MX-BARC-HSBC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
     gfo_id = f"GFO-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     kip_resync_id = f"KIPRESYNC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    primary_pid = f"PID-P-{uuid.uuid4().hex[:12].upper()}"
+    secondary_pid = f"PID-S-{uuid.uuid4().hex[:12].upper()}"
 
     logger.info(f"KoreID: {kore_id}")
     logger.info(f"UETR: {uetr}")
@@ -1168,7 +1347,7 @@ def main():
         errors.append(f"Settlement: {settlement_result.get('error', 'Unknown')}")
 
     monitoring_result = execute_post_settlement_monitoring(
-        kore_id, uetr, transaction_id
+        kore_id, uetr, transaction_id, primary_pid, secondary_pid
     )
     if not monitoring_result.get("success"):
         errors.append(f"Monitoring: {monitoring_result.get('error', 'Unknown')}")
@@ -1195,7 +1374,7 @@ def main():
     )
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    tx_data = build_tx_data(kore_id, uetr, trn, mx_message_id, gfo_id, kip_resync_id)
+    tx_data = build_tx_data(kore_id, uetr, trn, mx_message_id, gfo_id, kip_resync_id, primary_pid, secondary_pid)
     pdf_path = generate_final_pack_for_transaction(tx_data, str(output_dir))
 
     record = {
