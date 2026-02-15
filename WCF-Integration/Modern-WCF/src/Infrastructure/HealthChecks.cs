@@ -22,11 +22,11 @@ public class GrpcHealthCheck : IHealthCheck
 
 public class RabbitMQHealthCheck : IHealthCheck
 {
-    private readonly IRabbitMQService _rabbitMQ;
+    private readonly IRabbitMQService _serviceBus;
     
-    public RabbitMQHealthCheck(IRabbitMQService rabbitMQ)
+    public RabbitMQHealthCheck(IRabbitMQService serviceBus)
     {
-        _rabbitMQ = rabbitMQ;
+        _serviceBus = serviceBus;
     }
     
     public async Task<HealthCheckResult> CheckHealthAsync(
@@ -35,14 +35,14 @@ public class RabbitMQHealthCheck : IHealthCheck
     {
         try
         {
-            var isConnected = await _rabbitMQ.HealthCheckAsync();
+            var isConnected = await _serviceBus.HealthCheckAsync();
             return isConnected 
-                ? HealthCheckResult.Healthy("RabbitMQ connection is healthy")
-                : HealthCheckResult.Unhealthy("RabbitMQ connection failed");
+                ? HealthCheckResult.Healthy("Azure Service Bus connection is healthy")
+                : HealthCheckResult.Unhealthy("Azure Service Bus connection failed");
         }
         catch (Exception ex)
         {
-            return HealthCheckResult.Unhealthy("RabbitMQ health check failed", ex);
+            return HealthCheckResult.Unhealthy("Azure Service Bus health check failed", ex);
         }
     }
 }
