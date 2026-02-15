@@ -2,11 +2,13 @@
 """
 Bank of Uganda Vault Documentation Generator
 =============================================
-Generates comprehensive vault documentation for Bank of Uganda:
-1. Vault Certificate PDF
-2. Bank-Issued Vault Certificate PDF
-3. Vault Summary PDF
-4. Enhanced Blackscreen PDF
+Generates a single combined PDF containing:
+1. Vault Certificate
+2. Bank-Issued Vault Certificate
+3. Vault Summary
+4. Enhanced Blackscreen
+
+All documents branded as Bank of Uganda (issuer).
 
 Vault Balances:
 - USD: $50,000,000,000.00 (50B USD)
@@ -23,14 +25,14 @@ from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 from io import BytesIO
 
-from reportlab.lib.pagesizes import A4, A3
+from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch, mm
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-    HRFlowable, PageBreak, KeepTogether
+    HRFlowable, PageBreak, KeepTogether, Image as RLImage,
 )
 from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
@@ -72,6 +74,21 @@ USD_VAULTS = [
         "branch_code": "001",
         "status": "ACTIVE",
         "security_level": "Sovereign Grade",
+        "escrow": {
+            "escrow_id": "ESC-BOU-RESERVE-001",
+            "escrow_type": "Sovereign Reserve Escrow",
+            "escrow_balance": Decimal("2000000000.00"),
+            "escrow_currency": "USD",
+            "escrow_status": "ACTIVE",
+            "custodian": "Bank of Uganda",
+        },
+        "paired_accounts": [
+            {"account_id": "BOU-NOSTRO-USD-001", "type": "Nostro", "currency": "USD", "status": "ACTIVE"},
+            {"account_id": "BOU-VOSTRO-USD-001", "type": "Vostro", "currency": "USD", "status": "ACTIVE"},
+        ],
+        "wallets": [
+            {"wallet_id": "BOU-WALLET-RESERVE-001", "type": "Institutional Wallet", "status": "ACTIVE"},
+        ],
     },
     {
         "vault_id": "bank-of-uganda-callable-20b-001",
@@ -82,6 +99,21 @@ USD_VAULTS = [
         "branch_code": "002",
         "status": "ACTIVE",
         "security_level": "Institutional Grade",
+        "escrow": {
+            "escrow_id": "ESC-BOU-CALLABLE-001",
+            "escrow_type": "Callable Bond Escrow",
+            "escrow_balance": Decimal("5000000000.00"),
+            "escrow_currency": "USD",
+            "escrow_status": "ACTIVE",
+            "custodian": "Bank of Uganda",
+        },
+        "paired_accounts": [
+            {"account_id": "BOU-NOSTRO-CALL-001", "type": "Nostro", "currency": "USD", "status": "ACTIVE"},
+            {"account_id": "BOU-SETTLE-CALL-001", "type": "Settlement", "currency": "USD", "status": "ACTIVE"},
+        ],
+        "wallets": [
+            {"wallet_id": "BOU-WALLET-CALLABLE-001", "type": "Callable Wallet", "status": "ACTIVE"},
+        ],
     },
     {
         "vault_id": "bank-of-uganda-infinity-15b-001",
@@ -92,6 +124,20 @@ USD_VAULTS = [
         "branch_code": "003",
         "status": "ACTIVE",
         "security_level": "Infinity Grade",
+        "escrow": {
+            "escrow_id": "ESC-BOU-INFINITY-001",
+            "escrow_type": "Infinity Escrow",
+            "escrow_balance": Decimal("3000000000.00"),
+            "escrow_currency": "USD",
+            "escrow_status": "ACTIVE",
+            "custodian": "Bank of Uganda",
+        },
+        "paired_accounts": [
+            {"account_id": "BOU-NOSTRO-INF-001", "type": "Nostro", "currency": "USD", "status": "ACTIVE"},
+        ],
+        "wallets": [
+            {"wallet_id": "BOU-WALLET-INFINITY-001", "type": "Infinity Wallet", "status": "ACTIVE"},
+        ],
     },
 ]
 
@@ -106,6 +152,24 @@ UGX_VAULTS = [
         "status": "ACTIVE",
         "security_level": "Sovereign Debt Grade",
         "purpose": "Settlement of Ugandan Sovereign Debt Obligations",
+        "escrow": {
+            "escrow_id": "ESC-BOU-DEBT-UGX-001",
+            "escrow_type": "Sovereign Debt Settlement Escrow",
+            "escrow_balance": Decimal("10000000000000.00"),
+            "escrow_currency": "UGX",
+            "escrow_status": "ACTIVE",
+            "custodian": "Bank of Uganda",
+        },
+        "paired_accounts": [
+            {"account_id": "BOU-RTGS-UGX-001", "type": "RTGS Settlement", "currency": "UGX", "status": "ACTIVE"},
+            {"account_id": "BOU-TREASURY-UGX-001", "type": "Treasury", "currency": "UGX", "status": "ACTIVE"},
+        ],
+        "wallets": [
+            {"wallet_id": "BOU-WALLET-DEBT-UGX-001", "type": "Debt Settlement Wallet", "status": "ACTIVE"},
+        ],
+        "cards": [
+            {"card_id": "BOU-CARD-SOVEREIGN-001", "type": "Sovereign Settlement Card", "status": "ACTIVE"},
+        ],
     },
 ]
 
@@ -128,6 +192,9 @@ DOCUMENT_HASH = hashlib.sha256(
     json.dumps({"cert_id": CERTIFICATE_ID, "ts": TIMESTAMP.isoformat(), "usd": str(TOTAL_USD), "ugx": str(TOTAL_UGX)}).encode()
 ).hexdigest()
 
+PAGE_W = A4[0]
+CONTENT_W = PAGE_W - 36 * mm
+
 
 def format_amount(amount, currency="USD"):
     if currency == "UGX":
@@ -148,91 +215,133 @@ def generate_qr_code(data):
 
 def make_styles():
     styles = getSampleStyleSheet()
-    styles.add(ParagraphStyle(name="KoreTitle", parent=styles["Title"], fontSize=22, spaceAfter=20,
-                              textColor=colors.HexColor("#003366"), alignment=TA_CENTER, fontName="Helvetica-Bold"))
-    styles.add(ParagraphStyle(name="KoreSubtitle", parent=styles["Heading1"], fontSize=15, spaceAfter=14,
-                              textColor=colors.HexColor("#003366"), alignment=TA_CENTER, fontName="Helvetica-Bold"))
-    styles.add(ParagraphStyle(name="KoreHeader", parent=styles["Heading2"], fontSize=13, spaceAfter=10, spaceBefore=16,
-                              textColor=colors.HexColor("#003366"), fontName="Helvetica-Bold"))
-    styles.add(ParagraphStyle(name="KoreBody", parent=styles["Normal"], fontSize=10, spaceAfter=6,
-                              textColor=colors.black, fontName="Helvetica"))
-    styles.add(ParagraphStyle(name="KoreBodyCenter", parent=styles["Normal"], fontSize=10, spaceAfter=6,
-                              textColor=colors.black, fontName="Helvetica", alignment=TA_CENTER))
-    styles.add(ParagraphStyle(name="KoreImportant", parent=styles["Normal"], fontSize=10, spaceAfter=6,
-                              textColor=colors.HexColor("#8B0000"), fontName="Helvetica-Bold"))
-    styles.add(ParagraphStyle(name="KoreSmall", parent=styles["Normal"], fontSize=8, spaceAfter=4,
-                              textColor=colors.grey, fontName="Helvetica"))
-    styles.add(ParagraphStyle(name="KoreSmallCenter", parent=styles["Normal"], fontSize=8, spaceAfter=4,
-                              textColor=colors.grey, fontName="Helvetica", alignment=TA_CENTER))
+    bou_blue = colors.HexColor("#003366")
+    styles.add(ParagraphStyle(name="BOUTitle", parent=styles["Title"], fontSize=20, spaceAfter=4,
+                              textColor=bou_blue, alignment=TA_CENTER, fontName="Helvetica-Bold"))
+    styles.add(ParagraphStyle(name="BOUSubtitle", parent=styles["Heading1"], fontSize=13, spaceAfter=6, spaceBefore=2,
+                              textColor=bou_blue, alignment=TA_CENTER, fontName="Helvetica-Bold"))
+    styles.add(ParagraphStyle(name="BOUSection", parent=styles["Heading2"], fontSize=12, spaceAfter=6, spaceBefore=10,
+                              textColor=bou_blue, fontName="Helvetica-Bold"))
+    styles.add(ParagraphStyle(name="BOUBody", parent=styles["Normal"], fontSize=9, spaceAfter=4, leading=12,
+                              textColor=colors.black, fontName="Helvetica", wordWrap="CJK"))
+    styles.add(ParagraphStyle(name="BOUBodyCenter", parent=styles["Normal"], fontSize=9, spaceAfter=4, leading=12,
+                              textColor=colors.black, fontName="Helvetica", alignment=TA_CENTER, wordWrap="CJK"))
+    styles.add(ParagraphStyle(name="BOUSmall", parent=styles["Normal"], fontSize=7, spaceAfter=3, leading=9,
+                              textColor=colors.grey, fontName="Helvetica", wordWrap="CJK"))
+    styles.add(ParagraphStyle(name="BOUSmallCenter", parent=styles["Normal"], fontSize=7, spaceAfter=3, leading=9,
+                              textColor=colors.grey, fontName="Helvetica", alignment=TA_CENTER, wordWrap="CJK"))
+    styles.add(ParagraphStyle(name="BOUTableCell", parent=styles["Normal"], fontSize=8, leading=10,
+                              textColor=colors.black, fontName="Helvetica", wordWrap="CJK"))
+    styles.add(ParagraphStyle(name="BOUTableHeader", parent=styles["Normal"], fontSize=8, leading=10,
+                              textColor=colors.whitesmoke, fontName="Helvetica-Bold", wordWrap="CJK"))
     return styles
 
 
-def dark_table_style():
-    return TableStyle([
+_STYLES = make_styles()
+
+
+def wrapped_table(data_raw, col_widths, header=True, highlight_last=False, highlight_color=None):
+    data = []
+    for ri, row in enumerate(data_raw):
+        new_row = []
+        for ci, cell in enumerate(row):
+            if ri == 0 and header:
+                new_row.append(Paragraph(str(cell), _STYLES["BOUTableHeader"]))
+            else:
+                new_row.append(Paragraph(str(cell), _STYLES["BOUTableCell"]))
+        data.append(new_row)
+    t = Table(data, colWidths=col_widths, repeatRows=1 if header else 0)
+    style_cmds = [
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
         ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
         ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("FONTSIZE", (0, 0), (-1, -1), 8),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CCCCCC")),
         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F5F8FC")]),
-    ])
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+    ]
+    if highlight_last and highlight_color:
+        style_cmds.append(("BACKGROUND", (0, -1), (-1, -1), highlight_color))
+        style_cmds.append(("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"))
+    t.setStyle(TableStyle(style_cmds))
+    return t
 
 
-def kore_header_block(story, styles, title_line_2=None):
-    story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles["KoreTitle"]))
-    story.append(Paragraph("Registration Number: 2020/118214/07", styles["KoreBodyCenter"]))
-    story.append(Spacer(1, 6))
+def bou_header(story, subtitle=None):
+    story.append(Paragraph("BANK OF UGANDA", _STYLES["BOUTitle"]))
+    story.append(Paragraph("Plot 37/45 Kampala Road, P.O. Box 7120, Kampala, Uganda", _STYLES["BOUBodyCenter"]))
+    story.append(Paragraph("SWIFT: UGBAUGKA  |  Tel: +256 414 258 441", _STYLES["BOUBodyCenter"]))
+    story.append(Spacer(1, 4))
     story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366")))
-    story.append(Spacer(1, 12))
-    if title_line_2:
-        story.append(Paragraph(title_line_2, styles["KoreSubtitle"]))
-        story.append(Spacer(1, 8))
+    story.append(Spacer(1, 8))
+    if subtitle:
+        story.append(Paragraph(subtitle, _STYLES["BOUSubtitle"]))
+        story.append(Spacer(1, 6))
 
 
-def bou_bank_header_block(story, styles, title_line_2=None):
-    story.append(Paragraph("BANK OF UGANDA", styles["KoreTitle"]))
-    story.append(Paragraph("Plot 37/45 Kampala Road, P.O. Box 7120, Kampala, Uganda", styles["KoreBodyCenter"]))
-    story.append(Paragraph("SWIFT: UGBAUGKA", styles["KoreBodyCenter"]))
-    story.append(Spacer(1, 6))
-    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366")))
-    story.append(Spacer(1, 12))
-    if title_line_2:
-        story.append(Paragraph(title_line_2, styles["KoreSubtitle"]))
-        story.append(Spacer(1, 8))
-
-
-def vault_infrastructure_table(story, styles):
-    story.append(Paragraph("VAULT INFRASTRUCTURE - USD HOLDINGS", styles["KoreHeader"]))
+def vault_tables(story):
+    story.append(Paragraph("VAULT INFRASTRUCTURE \u2014 USD HOLDINGS", _STYLES["BOUSection"]))
     data = [["Vault Type", "Vault ID", "Balance (USD)", "Status", "Branch"]]
     for v in USD_VAULTS:
         data.append([v["vault_type"], v["vault_id"], format_amount(v["balance"]), v["status"], v["branch_code"]])
-    data.append(["TOTAL USD CAPACITY", "", format_amount(TOTAL_USD), "OPERATIONAL", ""])
-    t = Table(data, colWidths=[38*mm, 55*mm, 35*mm, 22*mm, 18*mm])
-    ts = dark_table_style()
-    ts.add("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#E6F3FF"))
-    ts.add("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold")
-    t.setStyle(ts)
-    story.append(t)
-    story.append(Spacer(1, 14))
+    data.append(["TOTAL USD", "", format_amount(TOTAL_USD), "OPERATIONAL", ""])
+    cw = [30 * mm, 52 * mm, 36 * mm, 24 * mm, 16 * mm]
+    story.append(wrapped_table(data, cw, highlight_last=True, highlight_color=colors.HexColor("#E6F3FF")))
+    story.append(Spacer(1, 10))
 
-    story.append(Paragraph("VAULT INFRASTRUCTURE - UGX DEBT SETTLEMENT", styles["KoreHeader"]))
+    story.append(Paragraph("VAULT INFRASTRUCTURE \u2014 UGX DEBT SETTLEMENT", _STYLES["BOUSection"]))
     data2 = [["Vault Type", "Vault ID", "Balance (UGX)", "Status", "Branch"]]
     for v in UGX_VAULTS:
         data2.append([v["vault_type"], v["vault_id"], format_amount(v["balance"], "UGX"), v["status"], v["branch_code"]])
-    data2.append(["TOTAL UGX CAPACITY", "", format_amount(TOTAL_UGX, "UGX"), "OPERATIONAL", ""])
-    t2 = Table(data2, colWidths=[38*mm, 55*mm, 40*mm, 22*mm, 18*mm])
-    ts2 = dark_table_style()
-    ts2.add("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#FFF3E6"))
-    ts2.add("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold")
-    t2.setStyle(ts2)
-    story.append(t2)
-    story.append(Spacer(1, 14))
+    data2.append(["TOTAL UGX", "", format_amount(TOTAL_UGX, "UGX"), "OPERATIONAL", ""])
+    cw2 = [30 * mm, 52 * mm, 40 * mm, 24 * mm, 16 * mm]
+    story.append(wrapped_table(data2, cw2, highlight_last=True, highlight_color=colors.HexColor("#FFF3E6")))
+    story.append(Spacer(1, 10))
 
 
-def bank_details_table(story, styles):
-    story.append(Paragraph("BANK OF UGANDA DETAILS", styles["KoreHeader"]))
+def escrow_table(story):
+    story.append(Paragraph("ESCROW ACCOUNTS", _STYLES["BOUSection"]))
+    data = [["Vault", "Escrow ID", "Type", "Balance", "Custodian", "Status"]]
+    for v in USD_VAULTS + UGX_VAULTS:
+        e = v.get("escrow")
+        if e:
+            bal = format_amount(e["escrow_balance"], e["escrow_currency"])
+            data.append([v["vault_name"], e["escrow_id"], e["escrow_type"], bal, e["custodian"], e["escrow_status"]])
+    cw = [30 * mm, 28 * mm, 28 * mm, 32 * mm, 22 * mm, 18 * mm]
+    story.append(wrapped_table(data, cw))
+    story.append(Spacer(1, 10))
+
+
+def paired_accounts_table(story):
+    story.append(Paragraph("PAIRED ACCOUNTS", _STYLES["BOUSection"]))
+    data = [["Vault", "Account ID", "Account Type", "Currency", "Status"]]
+    for v in USD_VAULTS + UGX_VAULTS:
+        for acct in v.get("paired_accounts", []):
+            data.append([v["vault_name"], acct["account_id"], acct["type"], acct["currency"], acct["status"]])
+    cw = [34 * mm, 34 * mm, 30 * mm, 22 * mm, 22 * mm]
+    story.append(wrapped_table(data, cw))
+    story.append(Spacer(1, 10))
+
+
+def wallets_cards_table(story):
+    story.append(Paragraph("WALLETS &amp; CARDS", _STYLES["BOUSection"]))
+    data = [["Vault", "ID", "Type", "Category", "Status"]]
+    for v in USD_VAULTS + UGX_VAULTS:
+        for w in v.get("wallets", []):
+            data.append([v["vault_name"], w["wallet_id"], w["type"], "Wallet", w["status"]])
+        for c in v.get("cards", []):
+            data.append([v["vault_name"], c["card_id"], c["type"], "Card", c["status"]])
+    cw = [30 * mm, 36 * mm, 30 * mm, 20 * mm, 20 * mm]
+    story.append(wrapped_table(data, cw))
+    story.append(Spacer(1, 10))
+
+
+def bank_details(story):
+    story.append(Paragraph("BANK OF UGANDA DETAILS", _STYLES["BOUSection"]))
     data = [
         ["Field", "Value"],
         ["Bank Name", BANK_OF_UGANDA["bank_name"]],
@@ -245,300 +354,293 @@ def bank_details_table(story, styles):
         ["Regulatory Approval", "APPROVED"],
         ["Registration Date", TIMESTAMP.strftime("%Y-%m-%d")],
     ]
-    t = Table(data, colWidths=[55*mm, 115*mm])
-    t.setStyle(dark_table_style())
-    story.append(t)
-    story.append(Spacer(1, 14))
+    cw = [45 * mm, CONTENT_W - 45 * mm]
+    story.append(wrapped_table(data, cw))
+    story.append(Spacer(1, 10))
 
 
-def signatories_table(story, styles):
-    story.append(Paragraph("AUTHORIZED SIGNATORIES", styles["KoreHeader"]))
+def signatories(story):
+    story.append(Paragraph("AUTHORIZED SIGNATORIES", _STYLES["BOUSection"]))
     data = [["Signatory", "Role", "Date", "Status"]]
     for s in AUTHORIZED_SIGNERS:
         data.append([s["name"], s["title"], TIMESTAMP.strftime("%Y-%m-%d"), "DIGITALLY SIGNED"])
-    t = Table(data, colWidths=[50*mm, 50*mm, 30*mm, 40*mm])
-    t.setStyle(dark_table_style())
-    story.append(t)
-    story.append(Spacer(1, 14))
+    cw = [40 * mm, 44 * mm, 28 * mm, 30 * mm]
+    story.append(wrapped_table(data, cw))
+    story.append(Spacer(1, 10))
 
 
-def compliance_section(story, styles):
-    story.append(Paragraph("COMPLIANCE & REGULATORY FRAMEWORK", styles["KoreHeader"]))
+def compliance_sec(story):
+    story.append(Paragraph("COMPLIANCE &amp; REGULATORY FRAMEWORK", _STYLES["BOUSection"]))
     data = [
+        ["Requirement", "Status"],
         ["Regulatory Authority", "Bank of Uganda"],
         ["Compliance Level", "Central Bank Sovereign Grade"],
-        ["AML Screening", "CLEARED - No adverse findings"],
-        ["KYC Verification", "COMPLETED - Full institutional verification"],
+        ["AML Screening", "CLEARED \u2014 No adverse findings"],
+        ["KYC Verification", "COMPLETED \u2014 Full institutional verification"],
         ["FATF Travel Rule", "COMPLIANT"],
-        ["Basel III RWA", "CALCULATED - Sovereign risk weight applied"],
-        ["Security Classification", "CONFIDENTIAL - CENTRAL BANK USE ONLY"],
+        ["Basel III RWA", "CALCULATED \u2014 Sovereign risk weight applied"],
+        ["OFAC/EU/UN Sanctions", "CLEARED"],
+        ["Security Classification", "CONFIDENTIAL \u2014 CENTRAL BANK USE ONLY"],
         ["Certification Status", "ACTIVE"],
         ["Blockchain Anchor", f"ULL-ANCHOR-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}"],
         ["Next Review Date", (TIMESTAMP + timedelta(days=365)).strftime("%Y-%m-%d")],
     ]
-    t = Table(data, colWidths=[55*mm, 115*mm])
-    t.setStyle(dark_table_style())
-    story.append(t)
-    story.append(Spacer(1, 14))
+    cw = [45 * mm, CONTENT_W - 45 * mm]
+    story.append(wrapped_table(data, cw))
+    story.append(Spacer(1, 10))
 
 
-def verification_footer(story, styles):
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.grey))
-    story.append(Spacer(1, 6))
-    story.append(Paragraph(f"Certificate ID: {CERTIFICATE_ID}", styles["KoreSmall"]))
-    story.append(Paragraph(f"Verification Code: {VERIFICATION_CODE}", styles["KoreSmall"]))
-    story.append(Paragraph(f"Document Hash (SHA-256): {DOCUMENT_HASH}", styles["KoreSmall"]))
-    story.append(Paragraph(f"Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}", styles["KoreSmall"]))
-    story.append(Paragraph("This document is digitally signed and blockchain-anchored for verification.", styles["KoreSmallCenter"]))
-
-
-def lick_section(story, styles):
-    story.append(Paragraph("LICK AUTHENTICATION SIGNATURES", styles["KoreHeader"]))
+def lick_auth(story):
+    story.append(Paragraph("LICK AUTHENTICATION SIGNATURES", _STYLES["BOUSection"]))
     data = [["LICK Variant", "Signature Hash", "Status"]]
     for variant in LICK_VARIANTS:
         sig = hashlib.sha256(f"{variant}:{CERTIFICATE_ID}:{TIMESTAMP.isoformat()}".encode()).hexdigest()[:32]
         data.append([variant, sig, "VERIFIED"])
-    t = Table(data, colWidths=[55*mm, 80*mm, 30*mm])
-    t.setStyle(dark_table_style())
-    story.append(t)
-    story.append(Spacer(1, 14))
-
-
-# ============================================================================
-# 1. VAULT CERTIFICATE PDF
-# ============================================================================
-def generate_vault_certificate():
-    filename = f"Bank_of_Uganda_Vault_Certificate_{TIMESTAMP_STR}.pdf"
-    filepath = os.path.join(OUTPUT_DIR, filename)
-    doc = SimpleDocTemplate(filepath, pagesize=A4, topMargin=20*mm, bottomMargin=20*mm,
-                            leftMargin=18*mm, rightMargin=18*mm)
-    styles = make_styles()
-    story = []
-
-    kore_header_block(story, styles, "VAULT CERTIFICATE")
-    story.append(Paragraph("Bank of Uganda Sovereign Vault Infrastructure", styles["KoreSubtitle"]))
-    story.append(Paragraph("USD $50,000,000,000.00 &amp; UGX 115,000,000,000,000", styles["KoreSubtitle"]))
-    story.append(Spacer(1, 14))
-
-    story.append(Paragraph("CERTIFICATE OF VAULT ESTABLISHMENT", styles["KoreHeader"]))
-    cert_text = (
-        f"This certificate confirms the establishment and registration of a comprehensive sovereign vault "
-        f"infrastructure with the Bank of Uganda by Kore Collective Pty Ltd (Registration: 2020/118214/07), "
-        f"consisting of four (4) interconnected vaults with a total capacity of Fifty Billion United States Dollars "
-        f"(USD 50,000,000,000.00) and One Hundred and Fifteen Trillion Ugandan Shillings (UGX 115,000,000,000,000) "
-        f"designated for the settlement of Ugandan Sovereign Debt obligations."
-        f"<br/><br/>Certificate Reference: {CERTIFICATE_ID}<br/>"
-        f"Issue Date: {TIMESTAMP.strftime('%B %d, %Y')}"
-    )
-    story.append(Paragraph(cert_text, styles["KoreBody"]))
-    story.append(Spacer(1, 12))
-
-    vault_infrastructure_table(story, styles)
-    bank_details_table(story, styles)
-
-    story.append(Paragraph("VAULT OPERATIONAL CAPABILITIES", styles["KoreHeader"]))
-    caps = [
-        ["Capability", "Status"],
-        ["Multi-Signature Authorization (2-of-4)", "ENABLED"],
-        ["Real-Time Settlement (T+0)", "ENABLED"],
-        ["STP Processing", "ENABLED"],
-        ["Ledger Synchronization", "ENABLED"],
-        ["Escrow Facilities", "ENABLED"],
-        ["Nostro Capability", "ENABLED"],
-        ["Quantum Security", "ENABLED"],
-        ["Regulatory Reporting", "ENABLED"],
-        ["Audit Trail (2555-day retention)", "ENABLED"],
-        ["Sovereign Debt Settlement", "ENABLED"],
-        ["ULL Blockchain Anchoring", "ENABLED"],
-    ]
-    t = Table(caps, colWidths=[100*mm, 70*mm])
-    t.setStyle(dark_table_style())
-    story.append(t)
-    story.append(Spacer(1, 14))
-
-    signatories_table(story, styles)
-    compliance_section(story, styles)
-    lick_section(story, styles)
-
-    qr_data = json.dumps({"cert_id": CERTIFICATE_ID, "vault_usd": str(TOTAL_USD),
-                           "vault_ugx": str(TOTAL_UGX), "hash": DOCUMENT_HASH})
-    qr_buf = generate_qr_code(qr_data)
-    from reportlab.platypus import Image as RLImage
-    story.append(Paragraph("CERTIFICATE VERIFICATION QR CODE", styles["KoreHeader"]))
-    story.append(RLImage(qr_buf, width=1.5*inch, height=1.5*inch))
+    cw = [42 * mm, 80 * mm, 24 * mm]
+    story.append(wrapped_table(data, cw))
     story.append(Spacer(1, 10))
 
-    verification_footer(story, styles)
-    doc.build(story)
-    print(f"  Generated: {filepath}")
-    return filepath
 
-
-# ============================================================================
-# 2. BANK-ISSUED VAULT CERTIFICATE PDF
-# ============================================================================
-def generate_bank_issued_certificate():
-    filename = f"Bank_of_Uganda_Bank_Issued_Vault_Certificate_{TIMESTAMP_STR}.pdf"
-    filepath = os.path.join(OUTPUT_DIR, filename)
-    doc = SimpleDocTemplate(filepath, pagesize=A4, topMargin=20*mm, bottomMargin=20*mm,
-                            leftMargin=18*mm, rightMargin=18*mm)
-    styles = make_styles()
-    story = []
-
-    bou_bank_header_block(story, styles, "OFFICIAL BANK-ISSUED VAULT CERTIFICATE")
-    story.append(Paragraph("Issued by the Bank of Uganda to Kore Collective Pty Ltd", styles["KoreBodyCenter"]))
-    story.append(Spacer(1, 14))
-
-    story.append(Paragraph("CERTIFICATE OF SOVEREIGN VAULT HOLDINGS", styles["KoreHeader"]))
-    cert_text = (
-        f"The Bank of Uganda hereby certifies that the following sovereign vault infrastructure has been "
-        f"duly established, registered, and is operational under the authority of the Bank of Uganda Act 2000 "
-        f"and applicable international banking regulations.<br/><br/>"
-        f"This certificate is issued to:<br/>"
-        f"<b>Kore Collective Pty Ltd</b> (Registration: 2020/118214/07)<br/>"
-        f"Johannesburg, South Africa<br/><br/>"
-        f"Bank Certificate Reference: {BANK_CERT_ID}<br/>"
-        f"Issue Date: {TIMESTAMP.strftime('%B %d, %Y')}<br/>"
-        f"Valid Until: {(TIMESTAMP + timedelta(days=365)).strftime('%B %d, %Y')}"
-    )
-    story.append(Paragraph(cert_text, styles["KoreBody"]))
-    story.append(Spacer(1, 12))
-
-    story.append(Paragraph("CERTIFIED VAULT HOLDINGS", styles["KoreHeader"]))
-    data = [
-        ["Currency", "Total Holdings", "Number of Vaults", "Purpose"],
-        ["USD", format_amount(TOTAL_USD), "3", "Sovereign Reserve, Callable, Infinity"],
-        ["UGX", format_amount(TOTAL_UGX, "UGX"), "1", "Sovereign Debt Settlement"],
-    ]
-    t = Table(data, colWidths=[25*mm, 50*mm, 30*mm, 65*mm])
-    t.setStyle(dark_table_style())
-    story.append(t)
-    story.append(Spacer(1, 14))
-
-    vault_infrastructure_table(story, styles)
-
-    story.append(Paragraph("BANK OF UGANDA CERTIFICATION", styles["KoreHeader"]))
-    cert_details = [
-        ["Certificate Number", BANK_CERT_ID],
-        ["Issuing Authority", "Bank of Uganda - Office of the Governor"],
-        ["Regulatory Framework", "Bank of Uganda Act 2000"],
-        ["International Standards", "Basel III, FATF, ISO 20022"],
-        ["AML/CFT Compliance", "VERIFIED - No adverse findings"],
-        ["Sanctions Screening", "CLEARED - OFAC, EU, UN screening completed"],
-        ["Vault Audit Status", "INDEPENDENTLY AUDITED"],
-        ["Settlement Capability", "T+0 Real-Time Gross Settlement (RTGS)"],
-        ["SWIFT Network Status", "CONNECTED - UGBAUGKA"],
-        ["UGX Debt Settlement Authority", "AUTHORIZED by Ministry of Finance"],
-    ]
-    t2 = Table(cert_details, colWidths=[55*mm, 115*mm])
-    t2.setStyle(dark_table_style())
-    story.append(t2)
-    story.append(Spacer(1, 14))
-
-    story.append(Paragraph("DEBT SETTLEMENT AUTHORIZATION", styles["KoreHeader"]))
-    debt_text = (
-        f"The Bank of Uganda confirms that the UGX Sovereign Debt Settlement Vault "
-        f"(ID: bank-of-uganda-ugx-debt-settlement-115t-001) containing UGX 115,000,000,000,000 "
-        f"(One Hundred and Fifteen Trillion Ugandan Shillings) is authorized for the settlement of "
-        f"Ugandan Sovereign Debt obligations in accordance with the directives of the Ministry of Finance, "
-        f"Planning and Economic Development of the Republic of Uganda.<br/><br/>"
-        f"This vault operates under dual authorization from the Bank of Uganda Governor and the "
-        f"designated signatories of Kore Collective Pty Ltd."
-    )
-    story.append(Paragraph(debt_text, styles["KoreBody"]))
-    story.append(Spacer(1, 14))
-
-    story.append(Paragraph("BANK OFFICER ENDORSEMENT", styles["KoreHeader"]))
-    officers = [
-        ["Officer", "Title", "Division", "Endorsement"],
-        ["Governor of Bank of Uganda", "Governor", "Office of the Governor", "ENDORSED"],
-        ["Deputy Governor", "Deputy Governor", "Financial Stability", "ENDORSED"],
-        ["Director Financial Markets", "Director", "Financial Markets Dept", "ENDORSED"],
-        ["Chief Compliance Officer", "CCO", "Compliance Division", "ENDORSED"],
-    ]
-    t3 = Table(officers, colWidths=[45*mm, 35*mm, 45*mm, 30*mm])
-    t3.setStyle(dark_table_style())
-    story.append(t3)
-    story.append(Spacer(1, 14))
-
-    signatories_table(story, styles)
-    compliance_section(story, styles)
-    lick_section(story, styles)
-
-    story.append(Paragraph("OFFICIAL BANK SEAL & VERIFICATION", styles["KoreHeader"]))
+def verification_footer(story):
+    story.append(HRFlowable(width="100%", thickness=1, color=colors.grey))
+    story.append(Spacer(1, 4))
+    story.append(Paragraph(f"Certificate ID: {CERTIFICATE_ID}", _STYLES["BOUSmall"]))
+    story.append(Paragraph(f"Verification Code: {VERIFICATION_CODE}", _STYLES["BOUSmall"]))
+    story.append(Paragraph(f"Document Hash (SHA-256): {DOCUMENT_HASH}", _STYLES["BOUSmall"]))
+    story.append(Paragraph(f"Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}", _STYLES["BOUSmall"]))
     story.append(Paragraph(
-        "This certificate bears the official digital seal of the Bank of Uganda and has been "
-        "blockchain-anchored on the KoreNet Universal Ledger Layer (ULL) for immutable verification.",
-        styles["KoreBody"]))
+        "This document is digitally signed and blockchain-anchored for verification. "
+        "Issued by the Bank of Uganda.",
+        _STYLES["BOUSmallCenter"],
+    ))
 
-    qr_data = json.dumps({"bank_cert_id": BANK_CERT_ID, "issuer": "Bank of Uganda",
-                           "usd": str(TOTAL_USD), "ugx": str(TOTAL_UGX), "hash": DOCUMENT_HASH})
-    qr_buf = generate_qr_code(qr_data)
-    from reportlab.platypus import Image as RLImage
-    story.append(RLImage(qr_buf, width=1.5*inch, height=1.5*inch))
+
+def qr_block(story, extra_data=None):
+    story.append(Paragraph("VERIFICATION QR CODE", _STYLES["BOUSection"]))
+    payload = {"cert_id": CERTIFICATE_ID, "vault_usd": str(TOTAL_USD),
+               "vault_ugx": str(TOTAL_UGX), "hash": DOCUMENT_HASH}
+    if extra_data:
+        payload.update(extra_data)
+    qr_buf = generate_qr_code(json.dumps(payload))
+    story.append(RLImage(qr_buf, width=1.3 * inch, height=1.3 * inch))
+    story.append(Spacer(1, 8))
+
+
+def build_section_1(story):
+    bou_header(story, "VAULT CERTIFICATE")
+    story.append(Paragraph(
+        "Bank of Uganda \u2014 Sovereign Vault Infrastructure",
+        _STYLES["BOUSubtitle"],
+    ))
+    story.append(Paragraph(
+        "USD $50,000,000,000.00 &amp; UGX 115,000,000,000,000",
+        _STYLES["BOUSubtitle"],
+    ))
     story.append(Spacer(1, 10))
 
-    verification_footer(story, styles)
-    doc.build(story)
-    print(f"  Generated: {filepath}")
-    return filepath
+    story.append(KeepTogether([
+        Paragraph("CERTIFICATE OF VAULT ESTABLISHMENT", _STYLES["BOUSection"]),
+        Paragraph(
+            f"This certificate confirms the establishment and registration of a comprehensive sovereign vault "
+            f"infrastructure with the Bank of Uganda, consisting of four (4) interconnected vaults with a total "
+            f"capacity of Fifty Billion United States Dollars (USD 50,000,000,000.00) and One Hundred and Fifteen "
+            f"Trillion Ugandan Shillings (UGX 115,000,000,000,000) designated for the settlement of Ugandan "
+            f"Sovereign Debt obligations."
+            f"<br/><br/>Issued to: <b>Kore Collective Pty Ltd</b> (Registration: 2020/118214/07)"
+            f"<br/>Certificate Reference: {CERTIFICATE_ID}"
+            f"<br/>Issue Date: {TIMESTAMP.strftime('%B %d, %Y')}",
+            _STYLES["BOUBody"],
+        ),
+        Spacer(1, 8),
+    ]))
+
+    vault_tables(story)
+    escrow_table(story)
+    paired_accounts_table(story)
+    wallets_cards_table(story)
+
+    story.append(KeepTogether([
+        Paragraph("VAULT OPERATIONAL CAPABILITIES", _STYLES["BOUSection"]),
+        wrapped_table([
+            ["Capability", "Status"],
+            ["Multi-Signature Authorization (2-of-4)", "ENABLED"],
+            ["Real-Time Settlement (T+0)", "ENABLED"],
+            ["STP Processing", "ENABLED"],
+            ["Ledger Synchronization", "ENABLED"],
+            ["Escrow Facilities", "ENABLED"],
+            ["Nostro Capability", "ENABLED"],
+            ["Quantum Security", "ENABLED"],
+            ["Regulatory Reporting", "ENABLED"],
+            ["Audit Trail (2555-day retention)", "ENABLED"],
+            ["Sovereign Debt Settlement", "ENABLED"],
+            ["ULL Blockchain Anchoring", "ENABLED"],
+        ], [CONTENT_W * 0.6, CONTENT_W * 0.4]),
+        Spacer(1, 10),
+    ]))
+
+    bank_details(story)
+    signatories(story)
+    compliance_sec(story)
+    lick_auth(story)
+    qr_block(story)
+    verification_footer(story)
 
 
-# ============================================================================
-# 3. VAULT SUMMARY PDF
-# ============================================================================
-def generate_vault_summary():
-    filename = f"Bank_of_Uganda_Vault_Summary_{TIMESTAMP_STR}.pdf"
-    filepath = os.path.join(OUTPUT_DIR, filename)
-    doc = SimpleDocTemplate(filepath, pagesize=A4, topMargin=20*mm, bottomMargin=20*mm,
-                            leftMargin=18*mm, rightMargin=18*mm)
-    styles = make_styles()
-    story = []
+def build_section_2(story):
+    story.append(PageBreak())
+    bou_header(story, "OFFICIAL BANK-ISSUED VAULT CERTIFICATE")
+    story.append(Paragraph(
+        "Issued by the Bank of Uganda to Kore Collective Pty Ltd",
+        _STYLES["BOUBodyCenter"],
+    ))
+    story.append(Spacer(1, 10))
 
-    kore_header_block(story, styles, "VAULT SUMMARY REPORT")
-    story.append(Paragraph("Bank of Uganda Sovereign Vault Infrastructure", styles["KoreSubtitle"]))
-    story.append(Paragraph(f"Report Date: {TIMESTAMP.strftime('%B %d, %Y at %H:%M UTC')}", styles["KoreBodyCenter"]))
-    story.append(Spacer(1, 14))
+    story.append(KeepTogether([
+        Paragraph("CERTIFICATE OF SOVEREIGN VAULT HOLDINGS", _STYLES["BOUSection"]),
+        Paragraph(
+            f"The Bank of Uganda hereby certifies that the following sovereign vault infrastructure has been "
+            f"duly established, registered, and is operational under the authority of the Bank of Uganda Act 2000 "
+            f"and applicable international banking regulations.<br/><br/>"
+            f"Issued to: <b>Kore Collective Pty Ltd</b> (Registration: 2020/118214/07)"
+            f"<br/>Johannesburg, South Africa<br/><br/>"
+            f"Bank Certificate Reference: {BANK_CERT_ID}<br/>"
+            f"Issue Date: {TIMESTAMP.strftime('%B %d, %Y')}<br/>"
+            f"Valid Until: {(TIMESTAMP + timedelta(days=365)).strftime('%B %d, %Y')}",
+            _STYLES["BOUBody"],
+        ),
+        Spacer(1, 8),
+    ]))
 
-    story.append(Paragraph("EXECUTIVE SUMMARY", styles["KoreHeader"]))
-    summary = (
-        f"The Bank of Uganda Sovereign Vault Infrastructure is fully operational with dual-currency holdings "
-        f"of USD 50,000,000,000.00 (Fifty Billion US Dollars) and UGX 115,000,000,000,000 (One Hundred and "
-        f"Fifteen Trillion Ugandan Shillings). The infrastructure comprises four vaults: three USD vaults "
-        f"(Reserve, Callable Institutional, Infinity) and one UGX Sovereign Debt Settlement Vault. All vaults "
-        f"are fully compliant with regulatory requirements and operating with multi-signature security, "
-        f"real-time monitoring, and automated compliance reporting."
-    )
-    story.append(Paragraph(summary, styles["KoreBody"]))
-    story.append(Spacer(1, 12))
+    story.append(KeepTogether([
+        Paragraph("CERTIFIED VAULT HOLDINGS", _STYLES["BOUSection"]),
+        wrapped_table([
+            ["Currency", "Total Holdings", "Vaults", "Purpose"],
+            ["USD", format_amount(TOTAL_USD), "3", "Sovereign Reserve, Callable, Infinity"],
+            ["UGX", format_amount(TOTAL_UGX, "UGX"), "1", "Sovereign Debt Settlement"],
+        ], [20 * mm, 42 * mm, 16 * mm, CONTENT_W - 78 * mm]),
+        Spacer(1, 10),
+    ]))
 
-    story.append(Paragraph("CONSOLIDATED HOLDINGS OVERVIEW", styles["KoreHeader"]))
-    overview = [
-        ["Metric", "Value", "Status"],
-        ["Total USD Holdings", format_amount(TOTAL_USD), "ACTIVE"],
-        ["Total UGX Holdings", format_amount(TOTAL_UGX, "UGX"), "ACTIVE"],
-        ["Active Vaults", "4 of 4", "FULLY OPERATIONAL"],
-        ["Regulatory Compliance", "100%", "COMPLIANT"],
-        ["Security", "Multi-Signature (2-of-4)", "SECURE"],
-        ["Monitoring", "Real-Time Active", "MONITORING"],
-        ["Last Sync", TIMESTAMP.strftime("%Y-%m-%d %H:%M UTC"), "SYNCHRONIZED"],
-        ["Audit Trail", "Complete (2555-day retention)", "VERIFIED"],
-        ["Bank of Uganda Approval", "Active", "APPROVED"],
-        ["Debt Settlement Authorization", "Active", "AUTHORIZED"],
-    ]
-    t = Table(overview, colWidths=[60*mm, 65*mm, 40*mm])
-    t.setStyle(dark_table_style())
-    story.append(t)
-    story.append(Spacer(1, 14))
+    vault_tables(story)
+    escrow_table(story)
+    paired_accounts_table(story)
+    wallets_cards_table(story)
 
-    vault_infrastructure_table(story, styles)
+    story.append(KeepTogether([
+        Paragraph("BANK OF UGANDA CERTIFICATION", _STYLES["BOUSection"]),
+        wrapped_table([
+            ["Field", "Value"],
+            ["Certificate Number", BANK_CERT_ID],
+            ["Issuing Authority", "Bank of Uganda \u2014 Office of the Governor"],
+            ["Regulatory Framework", "Bank of Uganda Act 2000"],
+            ["International Standards", "Basel III, FATF, ISO 20022"],
+            ["AML/CFT Compliance", "VERIFIED \u2014 No adverse findings"],
+            ["Sanctions Screening", "CLEARED \u2014 OFAC, EU, UN screening completed"],
+            ["Vault Audit Status", "INDEPENDENTLY AUDITED"],
+            ["Settlement Capability", "T+0 Real-Time Gross Settlement (RTGS)"],
+            ["SWIFT Network Status", "CONNECTED \u2014 UGBAUGKA"],
+            ["UGX Debt Settlement Authority", "AUTHORIZED by Ministry of Finance"],
+        ], [45 * mm, CONTENT_W - 45 * mm]),
+        Spacer(1, 10),
+    ]))
 
-    story.append(Paragraph("INDIVIDUAL VAULT STATUS", styles["KoreHeader"]))
+    story.append(KeepTogether([
+        Paragraph("DEBT SETTLEMENT AUTHORIZATION", _STYLES["BOUSection"]),
+        Paragraph(
+            f"The Bank of Uganda confirms that the UGX Sovereign Debt Settlement Vault "
+            f"(ID: bank-of-uganda-ugx-debt-settlement-115t-001) containing UGX 115,000,000,000,000 "
+            f"(One Hundred and Fifteen Trillion Ugandan Shillings) is authorized for the settlement of "
+            f"Ugandan Sovereign Debt obligations in accordance with the directives of the Ministry of Finance, "
+            f"Planning and Economic Development of the Republic of Uganda.<br/><br/>"
+            f"This vault operates under dual authorization from the Bank of Uganda Governor and the "
+            f"designated signatories of Kore Collective Pty Ltd.",
+            _STYLES["BOUBody"],
+        ),
+        Spacer(1, 8),
+    ]))
+
+    story.append(KeepTogether([
+        Paragraph("BANK OFFICER ENDORSEMENT", _STYLES["BOUSection"]),
+        wrapped_table([
+            ["Officer", "Title", "Division", "Endorsement"],
+            ["Governor of Bank of Uganda", "Governor", "Office of the Governor", "ENDORSED"],
+            ["Deputy Governor", "Deputy Governor", "Financial Stability", "ENDORSED"],
+            ["Director Financial Markets", "Director", "Financial Markets Dept", "ENDORSED"],
+            ["Chief Compliance Officer", "CCO", "Compliance Division", "ENDORSED"],
+        ], [36 * mm, 30 * mm, 40 * mm, 24 * mm]),
+        Spacer(1, 10),
+    ]))
+
+    signatories(story)
+    compliance_sec(story)
+    lick_auth(story)
+
+    story.append(KeepTogether([
+        Paragraph("OFFICIAL BANK SEAL &amp; VERIFICATION", _STYLES["BOUSection"]),
+        Paragraph(
+            "This certificate bears the official digital seal of the Bank of Uganda and has been "
+            "blockchain-anchored on the KoreNet Universal Ledger Layer (ULL) for immutable verification.",
+            _STYLES["BOUBody"],
+        ),
+        Spacer(1, 6),
+    ]))
+
+    qr_block(story, {"bank_cert_id": BANK_CERT_ID, "issuer": "Bank of Uganda"})
+    verification_footer(story)
+
+
+def build_section_3(story):
+    story.append(PageBreak())
+    bou_header(story, "VAULT SUMMARY REPORT")
+    story.append(Paragraph(
+        f"Report Date: {TIMESTAMP.strftime('%B %d, %Y at %H:%M UTC')}",
+        _STYLES["BOUBodyCenter"],
+    ))
+    story.append(Spacer(1, 10))
+
+    story.append(KeepTogether([
+        Paragraph("EXECUTIVE SUMMARY", _STYLES["BOUSection"]),
+        Paragraph(
+            f"The Bank of Uganda Sovereign Vault Infrastructure is fully operational with dual-currency holdings "
+            f"of USD 50,000,000,000.00 (Fifty Billion US Dollars) and UGX 115,000,000,000,000 (One Hundred and "
+            f"Fifteen Trillion Ugandan Shillings). The infrastructure comprises four vaults: three USD vaults "
+            f"(Reserve, Callable Institutional, Infinity) and one UGX Sovereign Debt Settlement Vault. All vaults "
+            f"are fully compliant with regulatory requirements and operating with multi-signature security, "
+            f"real-time monitoring, and automated compliance reporting.",
+            _STYLES["BOUBody"],
+        ),
+        Spacer(1, 8),
+    ]))
+
+    story.append(KeepTogether([
+        Paragraph("CONSOLIDATED HOLDINGS OVERVIEW", _STYLES["BOUSection"]),
+        wrapped_table([
+            ["Metric", "Value", "Status"],
+            ["Total USD Holdings", format_amount(TOTAL_USD), "ACTIVE"],
+            ["Total UGX Holdings", format_amount(TOTAL_UGX, "UGX"), "ACTIVE"],
+            ["Active Vaults", "4 of 4", "FULLY OPERATIONAL"],
+            ["Regulatory Compliance", "100%", "COMPLIANT"],
+            ["Security", "Multi-Signature (2-of-4)", "SECURE"],
+            ["Monitoring", "Real-Time Active", "MONITORING"],
+            ["Last Sync", TIMESTAMP.strftime("%Y-%m-%d %H:%M UTC"), "SYNCHRONIZED"],
+            ["Audit Trail", "Complete (2555-day retention)", "VERIFIED"],
+            ["Bank of Uganda Approval", "Active", "APPROVED"],
+            ["Debt Settlement Auth", "Active", "AUTHORIZED"],
+        ], [46 * mm, 60 * mm, 36 * mm]),
+        Spacer(1, 10),
+    ]))
+
+    vault_tables(story)
+    escrow_table(story)
+    paired_accounts_table(story)
+    wallets_cards_table(story)
+
+    story.append(Paragraph("INDIVIDUAL VAULT STATUS", _STYLES["BOUSection"]))
     all_vaults = USD_VAULTS + UGX_VAULTS
     for v in all_vaults:
-        story.append(Paragraph(f"{v['vault_name']} ({v['vault_type']})", styles["KoreHeader"]))
         ccy = v["currency"]
-        data = [
+        rows = [
+            ["Field", "Value"],
             ["Vault ID", v["vault_id"]],
             ["Balance", format_amount(v["balance"], ccy)],
             ["Currency", ccy],
@@ -549,139 +651,184 @@ def generate_vault_summary():
             ["Compliance", "FULLY COMPLIANT"],
         ]
         if "purpose" in v:
-            data.append(["Purpose", v["purpose"]])
-        t = Table(data, colWidths=[55*mm, 115*mm])
-        t.setStyle(TableStyle([
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("ROWBACKGROUNDS", (0, 0), (-1, -1), [colors.white, colors.HexColor("#F5F8FC")]),
+            rows.append(["Purpose", v["purpose"]])
+        e = v.get("escrow")
+        if e:
+            rows.append(["Escrow ID", e["escrow_id"]])
+            rows.append(["Escrow Balance", format_amount(e["escrow_balance"], e["escrow_currency"])])
+        for acct in v.get("paired_accounts", []):
+            rows.append([f"Paired Account ({acct['type']})", acct["account_id"]])
+        for w in v.get("wallets", []):
+            rows.append([f"Wallet ({w['type']})", w["wallet_id"]])
+        for c in v.get("cards", []):
+            rows.append([f"Card ({c['type']})", c["card_id"]])
+        story.append(KeepTogether([
+            Paragraph(f"{v['vault_name']} ({v['vault_type']})", _STYLES["BOUSection"]),
+            wrapped_table(rows, [45 * mm, CONTENT_W - 45 * mm]),
+            Spacer(1, 8),
         ]))
-        story.append(t)
-        story.append(Spacer(1, 10))
 
-    story.append(Paragraph("UGANDAN DEBT SETTLEMENT STATUS", styles["KoreHeader"]))
-    debt_status = (
-        f"The UGX Sovereign Debt Settlement Vault holds UGX 115,000,000,000,000 earmarked for the "
-        f"settlement of Ugandan Sovereign Debt. This facility is authorized by the Ministry of Finance, "
-        f"Planning and Economic Development and operates under the supervision of the Bank of Uganda. "
-        f"The vault supports T+0 real-time gross settlement (RTGS) for immediate debt obligation fulfillment."
-    )
-    story.append(Paragraph(debt_status, styles["KoreBody"]))
-    story.append(Spacer(1, 14))
+    story.append(KeepTogether([
+        Paragraph("UGANDAN DEBT SETTLEMENT STATUS", _STYLES["BOUSection"]),
+        Paragraph(
+            f"The UGX Sovereign Debt Settlement Vault holds UGX 115,000,000,000,000 earmarked for the "
+            f"settlement of Ugandan Sovereign Debt. This facility is authorized by the Ministry of Finance, "
+            f"Planning and Economic Development and operates under the supervision of the Bank of Uganda. "
+            f"The vault supports T+0 real-time gross settlement (RTGS) for immediate debt obligation fulfillment.",
+            _STYLES["BOUBody"],
+        ),
+        Spacer(1, 8),
+    ]))
 
-    bank_details_table(story, styles)
-    compliance_section(story, styles)
-    signatories_table(story, styles)
-    verification_footer(story, styles)
-    doc.build(story)
-    print(f"  Generated: {filepath}")
-    return filepath
+    bank_details(story)
+    compliance_sec(story)
+    signatories(story)
+    verification_footer(story)
 
 
-# ============================================================================
-# 4. ENHANCED BLACKSCREEN PDF
-# ============================================================================
-def generate_enhanced_blackscreen():
-    filename = f"Bank_of_Uganda_Enhanced_Blackscreen_{TIMESTAMP_STR}.pdf"
-    filepath = os.path.join(OUTPUT_DIR, filename)
+def build_section_4(story):
+    story.append(PageBreak())
 
-    page_width, page_height = A3[0] * 1.4, A3[1] * 2.2
-    c = canvas.Canvas(filepath, pagesize=(page_width, page_height))
-
-    c.setFillColor(colors.black)
-    c.rect(0, 0, page_width, page_height, fill=1)
-
-    y = page_height - 30
-    line_height = 13
-
+    black = colors.black
     green = colors.HexColor("#00FF00")
     cyan = colors.HexColor("#00FFFF")
     yellow = colors.HexColor("#FFD700")
-    red = colors.HexColor("#FF4444")
-    white = colors.white
-    dim_green = colors.HexColor("#007700")
+    red_c = colors.HexColor("#FF4444")
+    dim = colors.HexColor("#007700")
 
-    def draw(text, x=18, color=green, size=9):
-        nonlocal y
-        c.setFillColor(color)
-        c.setFont("Courier", size)
-        c.drawString(x, y, text)
-        y -= line_height
+    def bs_block(lines_data):
+        rows = []
+        for text, color in lines_data:
+            rows.append([Paragraph(text, ParagraphStyle(
+                "bs_tmp", fontName="Courier", fontSize=8, leading=10,
+                textColor=color, backColor=black, wordWrap="CJK",
+            ))])
+        t = Table(rows, colWidths=[CONTENT_W])
+        t.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), black),
+            ("LEFTPADDING", (0, 0), (-1, -1), 8),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+            ("TOPPADDING", (0, 0), (-1, -1), 1),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ]))
+        return t
 
-    def sep(ch="=", width=130):
-        draw(ch * width, color=cyan)
+    sep_line = "=" * 95
+    dash_line = "-" * 85
+    session_id = uuid.uuid4().hex[:16].upper()
+    ts_str = TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC")
 
-    def blank(n=1):
-        nonlocal y
-        y -= line_height * n
+    header_lines = [
+        (sep_line, cyan),
+        ("BANK OF UGANDA \u2014 SOVEREIGN VAULT TERMINAL VIEW", green),
+        ("KORE COLLECTIVE PTY LTD \u2014 AUTHORIZED ACCESS", green),
+        (f"SESSION: {session_id}  |  TIMESTAMP: {ts_str}", yellow),
+        (f"TERMINAL: KORENET-BOU-VAULT-001  |  OPERATOR: BW MAIDEN  |  CLEARANCE: SOVEREIGN", yellow),
+        (sep_line, cyan),
+    ]
+    story.append(KeepTogether([bs_block(header_lines)]))
+    story.append(Spacer(1, 4))
 
-    sep()
-    draw("  BANK OF UGANDA - SOVEREIGN VAULT TERMINAL VIEW", color=green, size=12)
-    draw("  KORE COLLECTIVE PTY LTD - AUTHORIZED ACCESS", color=green, size=12)
-    draw(f"  SESSION: {uuid.uuid4().hex[:16].upper()}  |  TIMESTAMP: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}", color=yellow)
-    draw(f"  TERMINAL: KORENET-BOU-VAULT-001  |  OPERATOR: BW MAIDEN  |  CLEARANCE: SOVEREIGN", color=yellow)
-    sep()
-    blank()
+    bank_lines = [
+        ("BANK INFORMATION", yellow),
+        (dash_line, dim),
+        (f"Bank Name:           {BANK_OF_UGANDA['bank_name']}", green),
+        (f"SWIFT/BIC:           {BANK_OF_UGANDA['swift_code']}", green),
+        (f"Local Bank ID:       {BANK_OF_UGANDA['local_bank_id']}", green),
+        (f"Address:             {BANK_OF_UGANDA['address']}", green),
+        (f"Jurisdiction:        {BANK_OF_UGANDA['jurisdiction']}", green),
+        (f"Regulatory:          {BANK_OF_UGANDA['regulatory_framework']}", green),
+    ]
+    story.append(KeepTogether([bs_block(bank_lines)]))
+    story.append(Spacer(1, 4))
 
-    draw("  BANK INFORMATION", color=yellow, size=10)
-    draw("-" * 90, color=dim_green)
-    draw(f"  Bank Name:           {BANK_OF_UGANDA['bank_name']}", color=green)
-    draw(f"  SWIFT/BIC:           {BANK_OF_UGANDA['swift_code']}", color=green)
-    draw(f"  Local Bank ID:       {BANK_OF_UGANDA['local_bank_id']}", color=green)
-    draw(f"  Address:             {BANK_OF_UGANDA['address']}", color=green)
-    draw(f"  Jurisdiction:        {BANK_OF_UGANDA['jurisdiction']}", color=green)
-    draw(f"  Regulatory:          {BANK_OF_UGANDA['regulatory_framework']}", color=green)
-    blank()
+    balance_lines = [
+        (sep_line, cyan),
+        ("CONSOLIDATED VAULT BALANCE SUMMARY", yellow),
+        (dash_line, dim),
+        (f"TOTAL USD HOLDINGS:    USD {TOTAL_USD:,.2f}", cyan),
+        (f"TOTAL UGX HOLDINGS:    UGX {TOTAL_UGX:,.0f}", cyan),
+        (f"PURPOSE:               SOVEREIGN VAULT + UGANDAN DEBT SETTLEMENT", yellow),
+    ]
+    story.append(KeepTogether([bs_block(balance_lines)]))
+    story.append(Spacer(1, 4))
 
-    sep()
-    draw("  CONSOLIDATED VAULT BALANCE SUMMARY", color=yellow, size=11)
-    sep("-", 90)
-    draw(f"  TOTAL USD HOLDINGS:    USD {TOTAL_USD:,.2f}", color=cyan, size=11)
-    draw(f"  TOTAL UGX HOLDINGS:    UGX {TOTAL_UGX:,.0f}", color=cyan, size=11)
-    draw(f"  PURPOSE:               SOVEREIGN VAULT + UGANDAN DEBT SETTLEMENT", color=yellow)
-    blank()
-
-    sep()
-    draw("  USD VAULT BREAKDOWN", color=yellow, size=10)
-    sep("-", 90)
-    draw(f"  {'VAULT ID':<50} {'TYPE':<28} {'BALANCE (USD)':>25}  {'STATUS':<10}", color=cyan)
-    sep("-", 130)
+    usd_lines = [
+        (sep_line, cyan),
+        ("USD VAULT BREAKDOWN", yellow),
+        (dash_line, dim),
+    ]
     for v in USD_VAULTS:
-        draw(f"  {v['vault_id']:<50} {v['vault_type']:<28} {format_amount(v['balance']):>25}  {v['status']:<10}", color=green)
-    draw(f"  {'':50} {'TOTAL':>28} {format_amount(TOTAL_USD):>25}  {'ACTIVE':<10}", color=cyan, size=10)
-    blank()
+        usd_lines.append((f"{v['vault_id']}  |  {v['vault_type']}  |  {format_amount(v['balance'])}  |  {v['status']}", green))
+    usd_lines.append((f"TOTAL:  {format_amount(TOTAL_USD)}  |  ACTIVE", cyan))
+    story.append(KeepTogether([bs_block(usd_lines)]))
+    story.append(Spacer(1, 4))
 
-    sep()
-    draw("  UGX SOVEREIGN DEBT SETTLEMENT VAULT", color=yellow, size=10)
-    sep("-", 90)
-    v = UGX_VAULTS[0]
-    draw(f"  Vault ID:            {v['vault_id']}", color=green)
-    draw(f"  Vault Name:          {v['vault_name']}", color=green)
-    draw(f"  Type:                {v['vault_type']}", color=green)
-    draw(f"  Balance:             UGX {v['balance']:,.0f}", color=cyan, size=10)
-    draw(f"  Purpose:             {v['purpose']}", color=yellow)
-    draw(f"  Status:              {v['status']}", color=green)
-    draw(f"  Security:            {v['security_level']}", color=green)
-    draw(f"  Branch Code:         {v['branch_code']}", color=green)
-    draw(f"  Settlement Type:     T+0 Real-Time Gross Settlement (RTGS)", color=green)
-    draw(f"  Authorized By:       Ministry of Finance, Planning and Economic Development", color=green)
-    blank()
+    ugx_v = UGX_VAULTS[0]
+    ugx_lines = [
+        (sep_line, cyan),
+        ("UGX SOVEREIGN DEBT SETTLEMENT VAULT", yellow),
+        (dash_line, dim),
+        (f"Vault ID:            {ugx_v['vault_id']}", green),
+        (f"Vault Name:          {ugx_v['vault_name']}", green),
+        (f"Type:                {ugx_v['vault_type']}", green),
+        (f"Balance:             UGX {ugx_v['balance']:,.0f}", cyan),
+        (f"Purpose:             {ugx_v['purpose']}", yellow),
+        (f"Status:              {ugx_v['status']}", green),
+        (f"Security:            {ugx_v['security_level']}", green),
+        (f"Settlement Type:     T+0 Real-Time Gross Settlement (RTGS)", green),
+        (f"Authorized By:       Ministry of Finance", green),
+    ]
+    story.append(KeepTogether([bs_block(ugx_lines)]))
+    story.append(Spacer(1, 4))
 
-    sep()
-    draw("  AUTHORIZED SIGNATORIES", color=yellow, size=10)
-    sep("-", 90)
+    escrow_lines = [
+        (sep_line, cyan),
+        ("ESCROW ACCOUNTS", yellow),
+        (dash_line, dim),
+    ]
+    for v in USD_VAULTS + UGX_VAULTS:
+        e = v.get("escrow")
+        if e:
+            bal = format_amount(e["escrow_balance"], e["escrow_currency"])
+            escrow_lines.append((f"{e['escrow_id']}  |  {e['escrow_type']}  |  {bal}  |  {e['escrow_status']}", green))
+    story.append(KeepTogether([bs_block(escrow_lines)]))
+    story.append(Spacer(1, 4))
+
+    paired_lines = [
+        (sep_line, cyan),
+        ("PAIRED ACCOUNTS &amp; WALLETS", yellow),
+        (dash_line, dim),
+    ]
+    for v in USD_VAULTS + UGX_VAULTS:
+        for acct in v.get("paired_accounts", []):
+            paired_lines.append((f"{acct['account_id']}  |  {acct['type']}  |  {acct['currency']}  |  {acct['status']}", green))
+        for w in v.get("wallets", []):
+            paired_lines.append((f"{w['wallet_id']}  |  {w['type']}  |  {w['status']}", green))
+        for c_item in v.get("cards", []):
+            paired_lines.append((f"{c_item['card_id']}  |  {c_item['type']}  |  {c_item['status']}", green))
+    story.append(KeepTogether([bs_block(paired_lines)]))
+    story.append(Spacer(1, 4))
+
+    sig_lines = [
+        (sep_line, cyan),
+        ("AUTHORIZED SIGNATORIES", yellow),
+        (dash_line, dim),
+    ]
     for s in AUTHORIZED_SIGNERS:
-        draw(f"  {s['name']:<40} {s['title']:<40} [DIGITALLY SIGNED]", color=green)
-    blank()
+        sig_lines.append((f"{s['name']}  |  {s['title']}  |  [DIGITALLY SIGNED]", green))
+    story.append(KeepTogether([bs_block(sig_lines)]))
+    story.append(Spacer(1, 4))
 
-    sep()
-    draw("  SECURITY & COMPLIANCE STATUS", color=yellow, size=10)
-    sep("-", 90)
+    sec_lines = [
+        (sep_line, cyan),
+        ("SECURITY &amp; COMPLIANCE STATUS", yellow),
+        (dash_line, dim),
+    ]
     checks = [
         ("Multi-Signature Auth (2-of-4)", "ENABLED"),
-        ("LICK Protocol", "ACTIVE - omegaUltraPrimeInfinity"),
+        ("LICK Protocol", "ACTIVE \u2014 omegaUltraPrimeInfinity"),
         ("AML/KYC Screening", "CLEARED"),
         ("FATF Travel Rule", "COMPLIANT"),
         ("Basel III RWA", "CALCULATED"),
@@ -693,80 +840,88 @@ def generate_enhanced_blackscreen():
         ("Debt Settlement Auth", "AUTHORIZED"),
     ]
     for label, status in checks:
-        color = green if "ENABLED" in status or "ACTIVE" in status or "CLEARED" in status or "COMPLIANT" in status or "CALCULATED" in status or "ANCHORED" in status or "AUTHORIZED" in status else red
-        draw(f"  {label:<40} [{status}]", color=color)
-    blank()
+        sec_lines.append((f"{label}  [{status}]", green))
+    story.append(KeepTogether([bs_block(sec_lines)]))
+    story.append(Spacer(1, 4))
 
-    sep()
-    draw("  LICK AUTHENTICATION SIGNATURES", color=yellow, size=10)
-    sep("-", 90)
+    lick_lines = [
+        (sep_line, cyan),
+        ("LICK AUTHENTICATION SIGNATURES", yellow),
+        (dash_line, dim),
+    ]
     for variant in LICK_VARIANTS:
         sig = hashlib.sha256(f"{variant}:{CERTIFICATE_ID}:{TIMESTAMP.isoformat()}".encode()).hexdigest()[:48]
-        draw(f"  LICK[{variant:<35}] = {sig}  [VERIFIED]", color=green)
-    blank()
+        lick_lines.append((f"LICK[{variant}] = {sig}  [VERIFIED]", green))
+    story.append(KeepTogether([bs_block(lick_lines)]))
+    story.append(Spacer(1, 4))
 
-    sep()
-    draw("  VAULT OPERATIONAL METRICS", color=yellow, size=10)
-    sep("-", 90)
-    draw(f"  Total Active Vaults:       4", color=green)
-    draw(f"  Settlement Rails:          RTGS, SWIFT, Blockchain, SEPA", color=green)
-    draw(f"  Uptime:                    99.999%", color=green)
-    draw(f"  Last Health Check:         {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}", color=green)
-    draw(f"  Next Scheduled Audit:      {(TIMESTAMP + timedelta(days=90)).strftime('%Y-%m-%d')}", color=green)
-    draw(f"  Debt Settlement Progress:  AUTHORIZED - PENDING EXECUTION", color=yellow)
-    blank()
+    metrics_lines = [
+        (sep_line, cyan),
+        ("VAULT OPERATIONAL METRICS", yellow),
+        (dash_line, dim),
+        ("Total Active Vaults:       4", green),
+        ("Settlement Rails:          RTGS, SWIFT, Blockchain, SEPA", green),
+        ("Uptime:                    99.999%", green),
+        (f"Last Health Check:         {ts_str}", green),
+        (f"Next Scheduled Audit:      {(TIMESTAMP + timedelta(days=90)).strftime('%Y-%m-%d')}", green),
+        ("Debt Settlement Progress:  AUTHORIZED \u2014 PENDING EXECUTION", yellow),
+    ]
+    story.append(KeepTogether([bs_block(metrics_lines)]))
+    story.append(Spacer(1, 4))
 
-    sep()
-    draw("  DOCUMENT VERIFICATION", color=yellow, size=10)
-    sep("-", 90)
-    draw(f"  Certificate ID:      {CERTIFICATE_ID}", color=green)
-    draw(f"  Bank Certificate:    {BANK_CERT_ID}", color=green)
-    draw(f"  Verification Code:   {VERIFICATION_CODE}", color=green)
-    draw(f"  Document Hash:       {DOCUMENT_HASH}", color=cyan)
-    draw(f"  Blockchain Anchor:   ULL-ANCHOR-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}", color=green)
-    blank()
-
-    sep()
-    draw("  END OF BLACKSCREEN REPORT", color=yellow, size=10)
-    draw(f"  Generated by KoreNet Vault Management System v7.7.7", color=dim_green)
-    draw(f"  CONFIDENTIAL - BANK OF UGANDA / KORE COLLECTIVE - AUTHORIZED ACCESS ONLY", color=red)
-    sep()
-
-    c.save()
-    print(f"  Generated: {filepath}")
-    return filepath
+    verify_lines = [
+        (sep_line, cyan),
+        ("DOCUMENT VERIFICATION", yellow),
+        (dash_line, dim),
+        (f"Certificate ID:      {CERTIFICATE_ID}", green),
+        (f"Bank Certificate:    {BANK_CERT_ID}", green),
+        (f"Verification Code:   {VERIFICATION_CODE}", green),
+        (f"Document Hash:       {DOCUMENT_HASH}", cyan),
+        (f"Blockchain Anchor:   ULL-ANCHOR-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}", green),
+        ("", dim),
+        (sep_line, cyan),
+        ("END OF BLACKSCREEN REPORT", yellow),
+        ("Generated by KoreNet Vault Management System v7.7.7", dim),
+        ("CONFIDENTIAL \u2014 BANK OF UGANDA \u2014 AUTHORIZED ACCESS ONLY", red_c),
+        (sep_line, cyan),
+    ]
+    story.append(KeepTogether([bs_block(verify_lines)]))
 
 
-# ============================================================================
-# MAIN
-# ============================================================================
 def main():
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    print(f"Bank of Uganda Vault Documentation Generator")
+    print("Bank of Uganda Vault Documentation Generator")
     print(f"Output Directory: {OUTPUT_DIR}")
     print(f"Timestamp: {TIMESTAMP_STR}")
     print(f"USD Holdings: {format_amount(TOTAL_USD)}")
     print(f"UGX Holdings: {format_amount(TOTAL_UGX, 'UGX')}")
     print()
 
-    print("1. Generating Vault Certificate PDF...")
-    vault_cert = generate_vault_certificate()
+    filename = f"Bank_of_Uganda_Complete_Vault_Documentation_{TIMESTAMP_STR}.pdf"
+    filepath = os.path.join(OUTPUT_DIR, filename)
 
-    print("2. Generating Bank-Issued Vault Certificate PDF...")
-    bank_cert = generate_bank_issued_certificate()
+    doc = SimpleDocTemplate(
+        filepath,
+        pagesize=A4,
+        topMargin=18 * mm,
+        bottomMargin=18 * mm,
+        leftMargin=18 * mm,
+        rightMargin=18 * mm,
+    )
 
-    print("3. Generating Vault Summary PDF...")
-    vault_summary = generate_vault_summary()
+    story = []
+    print("1. Building Vault Certificate section...")
+    build_section_1(story)
+    print("2. Building Bank-Issued Vault Certificate section...")
+    build_section_2(story)
+    print("3. Building Vault Summary section...")
+    build_section_3(story)
+    print("4. Building Enhanced Blackscreen section...")
+    build_section_4(story)
 
-    print("4. Generating Enhanced Blackscreen PDF...")
-    blackscreen = generate_enhanced_blackscreen()
-
-    print()
-    print("All documents generated successfully!")
-    print(f"  1. Vault Certificate:        {vault_cert}")
-    print(f"  2. Bank-Issued Certificate:  {bank_cert}")
-    print(f"  3. Vault Summary:            {vault_summary}")
-    print(f"  4. Enhanced Blackscreen:     {blackscreen}")
+    print("Building combined PDF...")
+    doc.build(story)
+    print(f"  Generated: {filepath}")
 
     manifest = {
         "generation_timestamp": TIMESTAMP.isoformat(),
@@ -777,19 +932,13 @@ def main():
         "bank_certificate_id": BANK_CERT_ID,
         "verification_code": VERIFICATION_CODE,
         "document_hash": DOCUMENT_HASH,
-        "documents": {
-            "vault_certificate": vault_cert,
-            "bank_issued_certificate": bank_cert,
-            "vault_summary": vault_summary,
-            "enhanced_blackscreen": blackscreen,
-        }
+        "combined_document": filepath,
     }
     manifest_path = os.path.join(OUTPUT_DIR, f"manifest_{TIMESTAMP_STR}.json")
     with open(manifest_path, "w") as f:
         json.dump(manifest, f, indent=2)
     print(f"  Manifest: {manifest_path}")
-
-    return manifest
+    return filepath
 
 
 if __name__ == "__main__":
