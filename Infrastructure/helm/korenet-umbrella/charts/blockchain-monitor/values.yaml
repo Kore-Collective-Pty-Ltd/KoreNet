@@ -69,11 +69,11 @@ env:
     secretKeyRef:
       name: koreconfigsa
       key: DATABASE_CONNECTION_STRING
-- name: RABBITMQ_CONNECTION_STRING
+- name: AZURE_SERVICEBUS_CONNECTION_STRING
   valueFrom:
     secretKeyRef:
       name: koreconfigsa
-      key: RABBITMQ_CONNECTION_STRING
+      key: AZURE_SERVICEBUS_CONNECTION_STRING
 - name: REDIS_CONNECTION_STRING
   valueFrom:
     secretKeyRef:
